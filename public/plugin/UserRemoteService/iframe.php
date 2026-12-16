@@ -13,6 +13,13 @@ if (!$plugin->isEnabled()) {
     api_not_allowed(true);
 }
 
+// A service reserved to other roles is refused like on redirect.php, not reported as misconfigured.
+$service = $plugin->getService($plugin->getActiveServiceId());
+
+if (null !== $service && !$plugin->isServiceAllowedToCurrentUser($service)) {
+    api_not_allowed(true);
+}
+
 Display::display_header($plugin->get_title());
 
 echo $plugin->getIFrame();

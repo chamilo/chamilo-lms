@@ -77,5 +77,24 @@ final class MessageRelUserApiSecurityTest extends AbstractApiTest
             '/api/message_rel_users/'.$bobRow->getId()
         );
         $this->assertResponseStatusCodeSame(403);
+
+        // Deleting Alice's own copy must not delete Bob's copy or the message.
+        $this->createClientWithCredentials($token)->request(
+            'DELETE',
+            '/api/message_rel_users/'.$aliceRow->getId()
+        );
+        $this->assertResponseStatusCodeSame(204);
+
+        $bobToken = $this->getUserTokenFromUser($bob);
+        $this->createClientWithCredentials($bobToken)->request(
+            'GET',
+            '/api/message_rel_users/'.$bobRow->getId()
+        );
+        $this->assertResponseStatusCodeSame(200);
+        $this->createClientWithCredentials($bobToken)->request(
+            'GET',
+            '/api/messages/'.$message->getId()
+        );
+        $this->assertResponseStatusCodeSame(200);
     }
 }

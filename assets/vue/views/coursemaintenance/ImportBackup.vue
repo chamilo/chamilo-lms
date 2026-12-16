@@ -436,15 +436,24 @@ async function doRestore() {
     }
     const res = await svc.restoreBackup(node.value, backupId.value, payload)
     const failedTools = Array.isArray(res.failedTools) ? res.failedTools : []
+    // The page redirects right away: a persistent toast is the only message the user will see.
     if (failedTools.length) {
-      // The page redirects right away: a persistent toast is the only message the user will see.
       showWarningNotification(
         t("The import finished, but some content could not be restored: {0}", [failedToolLabels(failedTools)]),
         {
           persistent: true,
         },
       )
-    } else {
+    }
+    if (res.scormImportDisabled) {
+      showWarningNotification(
+        t(
+          "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings.",
+        ),
+        { persistent: true },
+      )
+    }
+    if (!failedTools.length && !res.scormImportDisabled) {
       notice.value = res.message || t("Import finished")
     }
     step.value = 4

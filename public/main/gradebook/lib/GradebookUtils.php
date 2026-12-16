@@ -2,12 +2,24 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\GradebookComment;
+use Chamilo\CoreBundle\Entity\GradebookEvaluation;
+use Chamilo\CoreBundle\Entity\GradebookLink;
+use Chamilo\CoreBundle\Entity\GradebookLinkevalLog;
+use Chamilo\CoreBundle\Entity\GradebookResult;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CAttendance;
+use Chamilo\CourseBundle\Entity\CForumThread;
+use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 
 /**
  * Class GradebookUtils.
@@ -96,10 +108,17 @@ class GradebookUtils
     ): bool
     {
         if (!empty($link_id) && !empty($courseId)) {
-            $sql = 'UPDATE '.Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK).'
-                    SET weight = '.$weight.'
-                    WHERE c_id = '.$courseId.' AND id = '.$link_id;
-            Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->update(GradebookLink::class, 'l')
+                ->set('l.weight', ':weight')
+                ->where('l.id = :id')
+                ->andWhere('l.course = :course')
+                ->setParameter('weight', $weight)
+                ->setParameter('id', $link_id)
+                ->setParameter('course', $courseId)
+                ->getQuery()
+                ->execute()
+            ;
         }
 
         return true;
@@ -119,9 +138,13 @@ class GradebookUtils
         }
 
         // TODO find the corresponding category (the first one for this course, ordered by ID)
-        $l = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-        $sql = "DELETE FROM $l WHERE id = ".(int) $link_id;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(GradebookLink::class, 'l')
+            ->where('l.id = :id')
+            ->setParameter('id', (int) $link_id)
+            ->getQuery()
+            ->execute()
+        ;
 
         return true;
     }
@@ -147,35 +170,296 @@ class GradebookUtils
     }
 
     /**
-     * Tells whether a gradebook category (root or sub-category) belongs to the given course.
-     * Every page that takes a category id from the request must check this before reading
-     * or writing through Category::load()/save()/delete_all()/move_to_cat()...
+     * Dependencies of a gradebook category on other courses, as shown in the category edit form of
+     * admin/gradebook_list.php.
+     *
+     * @return array{depends: ?string, minimum_to_validate: ?string, gradebooks_to_validate_in_dependence: ?string}|false
      */
-    public static function categoryBelongsToCourse(int $categoryId, int $courseId): bool
+    public static function getCategoryDependencyData(int $categoryId): array|false
     {
-        return self::rowBelongsToCourse('gradebook_category', $categoryId, $courseId);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.depends AS depends',
+                'c.minimumToValidate AS minimum_to_validate',
+                'c.gradeBooksToValidateInDependence AS gradebooks_to_validate_in_dependence'
+            )
+            ->from(GradebookCategory::class, 'c')
+            ->where('c.id = :id')
+            ->setParameter('id', $categoryId)
+            ->getQuery()
+            ->getArrayResult();
+
+        return $rows[0] ?? false;
     }
 
     /**
-     * Tells whether a gradebook evaluation belongs to the given course.
+     * Evaluations of a gradebook category ordered by title, as listed by gradebook_edit_all.php.
+     *
+     * @return array<int, array{id: int, title: string, weight: float}>
      */
-    public static function evaluationBelongsToCourse(int $evaluationId, int $courseId): bool
+    public static function getEvaluationRowsOfCategory(int $categoryId): array
     {
-        return self::rowBelongsToCourse('gradebook_evaluation', $evaluationId, $courseId);
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('e.id AS id', 'e.title AS title', 'e.weight AS weight')
+            ->from(GradebookEvaluation::class, 'e')
+            ->where('IDENTITY(e.category) = :categoryId')
+            ->setParameter('categoryId', $categoryId)
+            ->orderBy('e.title', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
-     * Tells whether a gradebook link belongs to the given course.
+     * The links (id, type, weight) of a gradebook category, in creation order.
+     *
+     * @return array<int, array{id: int, type: int, weight: float}>
      */
-    public static function linkBelongsToCourse(int $linkId, int $courseId): bool
+    public static function getCategoryLinkRows(int $categoryId): array
     {
-        return self::rowBelongsToCourse('gradebook_link', $linkId, $courseId);
+        return Database::getManager()->createQueryBuilder()
+            ->select('l.id AS id', 'l.type AS type', 'l.weight AS weight')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.category) = :categoryId')
+            ->orderBy('l.id')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
-     * Tells whether a gradebook result (a score of one user in one evaluation) belongs to the given course.
+     * Saves the weights posted by the "Weight in report" form of gradebook_edit_all.php: only the links and the
+     * evaluations of the given category are touched, whatever ids the request carries. The form is a hand-built one
+     * (legacy page, no route for CsrfProtectionListener): nothing is written unless the POST carries the session token.
+     *
+     * @param array $post The posted values: "link" and "evaluation", weights by id
+     *
+     * @return bool false when the token is missing or wrong (nothing was written)
      */
-    public static function resultBelongsToCourse(int $resultId, int $courseId): bool
+    public static function saveSubmittedWeights(int $categoryId, array $post): bool
+    {
+        if (!Security::check_token('post')) {
+            return false;
+        }
+
+        $postedLinks = isset($post['link']) && is_array($post['link']) ? $post['link'] : [];
+        $postedEvaluations = isset($post['evaluation']) && is_array($post['evaluation']) ? $post['evaluation'] : [];
+
+        $linkIds = Container::getEntityManager()->createQueryBuilder()
+            ->select('l.id')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.category) = :categoryId')
+            ->setParameter('categoryId', $categoryId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        foreach ($linkIds as $linkId) {
+            $linkId = (int) $linkId;
+            if (isset($postedLinks[$linkId]) && is_scalar($postedLinks[$linkId])) {
+                self::updateLinkWeight($linkId, self::getLinkResourceName($linkId), trim((string) $postedLinks[$linkId]));
+            }
+        }
+
+        foreach (self::getEvaluationRowsOfCategory($categoryId) as $evaluation) {
+            $evaluationId = (int) $evaluation['id'];
+            if (isset($postedEvaluations[$evaluationId]) && is_scalar($postedEvaluations[$evaluationId])) {
+                self::updateEvaluationWeight($evaluationId, api_float_val(trim((string) $postedEvaluations[$evaluationId])));
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Sets the weight kept in an attendance sheet when its gradebook link is edited (gradebook_edit_link.php).
+     */
+    public static function setAttendanceWeight(int $attendanceId, float $weight): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAttendance::class, 'a')
+            ->set('a.attendanceWeight', ':weight')
+            ->where('a.iid = :attendanceId')
+            ->setParameter('weight', $weight)
+            ->setParameter('attendanceId', $attendanceId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Sets the weight kept in a forum thread when its gradebook link is edited (gradebook_edit_link.php).
+     */
+    public static function setForumThreadWeight(int $threadId, float $weight): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadWeight', ':weight')
+            ->where('t.iid = :threadId')
+            ->setParameter('weight', $weight)
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Name of the resource (test, assignment, lesson, forum thread, attendance, survey) a gradebook link points to,
+     * as listed by gradebook_edit_all.php. Empty when the link does not exist.
+     */
+    public static function getLinkResourceName(int $linkId): string
+    {
+        $links = LinkFactory::load($linkId);
+        if (empty($links)) {
+            return '';
+        }
+
+        return (string) $links[0]->get_name();
+    }
+
+    /**
+     * Clears the qualification kept in a forum thread when its gradebook link is deleted (gradebook/index.php).
+     */
+    public static function resetForumThreadQualification(int $threadId): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadQualifyMax', 0)
+            ->set('t.threadWeight', 0)
+            ->set('t.threadTitleQualify', ':title')
+            ->where('t.iid = :threadId')
+            ->setParameter('title', '')
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Number of gradebook links of the course (all gradebooks) pointing to a forum thread resource node
+     * (gradebook/gradebook_add_link.php).
+     */
+    public static function countForumThreadLinks(int $resourceNodeId, int $courseId): int
+    {
+        return (int) Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(l.id)')
+            ->from(GradebookLink::class, 'l')
+            ->where('IDENTITY(l.resourceNode) = :nodeId')
+            ->andWhere('IDENTITY(l.course) = :courseId')
+            ->andWhere('l.type = 5')
+            ->setParameter('nodeId', $resourceNodeId)
+            ->setParameter('courseId', $courseId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+    }
+
+    /**
+     * Stores in a forum thread the weight and the title it is graded with (gradebook/gradebook_add_link.php).
+     */
+    public static function setForumThreadQualification(int $threadId, float $weight, string $title): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CForumThread::class, 't')
+            ->set('t.threadQualifyMax', ':weight')
+            ->set('t.threadWeight', ':weight')
+            ->set('t.threadTitleQualify', ':title')
+            ->where('t.iid = :threadId')
+            ->setParameter('weight', $weight)
+            ->setParameter('title', $title)
+            ->setParameter('threadId', $threadId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Rows of the history of an evaluation or of a link: title, description, weight, visible, type, created_at,
+     * then the id of the user who changed it ($type 'evaluation') or his username ($type 'link').
+     * Rows without author are not listed.
+     *
+     * @return array<int, array<int, mixed>>
+     */
+    public static function getLinkEvalLogRows(int $linkEvalId, string $type): array
+    {
+        $type = 'link' === $type ? 'link' : 'evaluation';
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('le.title', 'le.description', 'le.weight', 'le.visible', 'le.type', 'le.createdAt')
+            ->addSelect('link' === $type ? 'us.username AS author' : 'us.id AS author')
+            ->from(GradebookLinkevalLog::class, 'le')
+            ->innerJoin('le.user', 'us')
+            ->where('le.idLinkevalLog = :id')
+            ->andWhere('le.type = :type')
+            ->setParameter('id', $linkEvalId)
+            ->setParameter('type', $type)
+            ->orderBy('le.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return array_map(
+            static fn (array $row): array => [
+                $row['title'],
+                $row['description'],
+                $row['weight'],
+                null === $row['visible'] ? null : (int) $row['visible'],
+                $row['type'],
+                $row['createdAt']->format('Y-m-d H:i:s'),
+                $row['author'],
+            ],
+            $rows
+        );
+    }
+
+    /**
+     * Clears the qualification kept in an attendance sheet when its gradebook link is deleted (gradebook/index.php).
+     */
+    public static function resetAttendanceQualification(int $attendanceId): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(CAttendance::class, 'a')
+            ->set('a.attendanceWeight', 0)
+            ->set('a.attendanceQualifyTitle', ':title')
+            ->where('a.iid = :attendanceId')
+            ->setParameter('title', '')
+            ->setParameter('attendanceId', $attendanceId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
+     * Tells whether a gradebook category (root or sub-category) belongs to the given course and session
+     * (0 for the base course), the rule of the API (GradebookContextResolver). Every page that takes a
+     * category id from the request must check this before reading or writing through
+     * Category::load()/save()/delete_all()/move_to_cat()...
+     */
+    public static function categoryBelongsToCourse(int $categoryId, int $courseId, int $sessionId): bool
+    {
+        return self::rowBelongsToCourse('gradebook_category', $categoryId, $courseId, $sessionId);
+    }
+
+    /**
+     * Tells whether a gradebook evaluation belongs to the given course and to a category of the given session.
+     */
+    public static function evaluationBelongsToCourse(int $evaluationId, int $courseId, int $sessionId): bool
+    {
+        return self::rowBelongsToCourse('gradebook_evaluation', $evaluationId, $courseId, $sessionId);
+    }
+
+    /**
+     * Tells whether a gradebook link belongs to the given course and to a category of the given session.
+     */
+    public static function linkBelongsToCourse(int $linkId, int $courseId, int $sessionId): bool
+    {
+        return self::rowBelongsToCourse('gradebook_link', $linkId, $courseId, $sessionId);
+    }
+
+    /**
+     * Tells whether a gradebook result (a score of one user in one evaluation) belongs to the given course
+     * and session.
+     */
+    public static function resultBelongsToCourse(int $resultId, int $courseId, int $sessionId): bool
     {
         if ($resultId <= 0 || $courseId <= 0) {
             return false;
@@ -185,35 +469,53 @@ class GradebookUtils
             'SELECT r.id
              FROM gradebook_result r
              INNER JOIN gradebook_evaluation e ON e.id = r.evaluation_id
-             WHERE r.id = :id AND e.c_id = :cid
+             INNER JOIN gradebook_category c ON c.id = e.category_id
+             WHERE r.id = :id AND e.c_id = :cid AND COALESCE(c.session_id, 0) = :sid
              LIMIT 1',
-            ['id' => $resultId, 'cid' => $courseId]
+            ['id' => $resultId, 'cid' => $courseId, 'sid' => $sessionId]
         );
 
         return false !== $found;
     }
 
     /**
-     * SQL condition (on the c_id column of gradebook_evaluation/gradebook_link) restricting rows to the courses
-     * the user teaches, or coaches inside a session. It replaces the old creator filter (user_id column), which
-     * the tables no longer have. A user without such course matches nothing.
+     * Restricts the query builder (a DBAL one, on gradebook_evaluation/gradebook_link or an alias of them) to the
+     * rows of the courses the user teaches, or coaches inside a session. It replaces the old creator filter
+     * (user_id column), which the tables no longer have. A user without such course matches nothing.
+     * The user id is bound; the column must be a plain (alias-qualified) identifier, c_id otherwise.
      */
-    public static function taughtCoursesCondition(int $userId, string $column = 'c_id'): string
+    public static function applyTaughtCourses(DbalQueryBuilder $qb, int $userId, string $column = 'c_id'): DbalQueryBuilder
     {
         if (!preg_match('/^[a-z_.]+$/', $column)) {
             $column = 'c_id';
         }
 
-        return '('.$column.' IN (SELECT cu.c_id FROM course_rel_user cu WHERE cu.user_id = '.$userId
-            .' AND cu.status = '.COURSEMANAGER.')'
-            .' OR '.$column.' IN (SELECT sc.c_id FROM session_rel_course_rel_user sc WHERE sc.user_id = '.$userId
-            .' AND sc.status = 2))';
+        $connection = $qb->getConnection();
+        $taught = $connection->createQueryBuilder()
+            ->select('cu.c_id')
+            ->from('course_rel_user', 'cu')
+            ->where('cu.user_id = :taught_user_id')
+            ->andWhere('cu.status = :taught_manager_status')
+            ->getSQL();
+        $coached = $connection->createQueryBuilder()
+            ->select('sc.c_id')
+            ->from('session_rel_course_rel_user', 'sc')
+            ->where('sc.user_id = :taught_user_id')
+            ->andWhere('sc.status = :taught_coach_status')
+            ->getSQL();
+
+        return $qb
+            ->andWhere($qb->expr()->or($column.' IN ('.$taught.')', $column.' IN ('.$coached.')'))
+            ->setParameter('taught_user_id', $userId)
+            ->setParameter('taught_manager_status', COURSEMANAGER)
+            ->setParameter('taught_coach_status', 2)
+        ;
     }
 
     /**
      * Tells whether a certificate was issued for a category of the given course.
      */
-    public static function certificateBelongsToCourse(int $certificateId, int $courseId): bool
+    public static function certificateBelongsToCourse(int $certificateId, int $courseId, int $sessionId): bool
     {
         if ($certificateId <= 0 || $courseId <= 0) {
             return false;
@@ -223,9 +525,9 @@ class GradebookUtils
             'SELECT gc.id
              FROM gradebook_certificate gc
              INNER JOIN gradebook_category c ON c.id = gc.cat_id
-             WHERE gc.id = :id AND c.c_id = :cid
+             WHERE gc.id = :id AND c.c_id = :cid AND COALESCE(c.session_id, 0) = :sid
              LIMIT 1',
-            ['id' => $certificateId, 'cid' => $courseId]
+            ['id' => $certificateId, 'cid' => $courseId, 'sid' => $sessionId]
         );
 
         return false !== $found;
@@ -233,7 +535,7 @@ class GradebookUtils
 
     /**
      * Page guard: stops the request (api_not_allowed) unless the gradebook element of the given kind
-     * (CATE, EVAL, LINK) belongs to the current course. Platform admins are not restricted. Category 0 is the
+     * (CATE, EVAL, LINK) belongs to the current course and session. Platform admins are not restricted. Category 0 is the
      * virtual root of the course and holds no data, so it is accepted.
      */
     public static function protectElementInCurrentCourse(string $kind, $id): void
@@ -246,10 +548,11 @@ class GradebookUtils
             return;
         }
         $courseId = (int) api_get_course_int_id();
+        $sessionId = (int) api_get_session_id();
         $allowed = match ($kind) {
-            'CATE' => self::categoryBelongsToCourse($id, $courseId),
-            'EVAL' => self::evaluationBelongsToCourse($id, $courseId),
-            'LINK' => self::linkBelongsToCourse($id, $courseId),
+            'CATE' => self::categoryBelongsToCourse($id, $courseId, $sessionId),
+            'EVAL' => self::evaluationBelongsToCourse($id, $courseId, $sessionId),
+            'LINK' => self::linkBelongsToCourse($id, $courseId, $sessionId),
             default => false,
         };
         if (!$allowed) {
@@ -257,7 +560,7 @@ class GradebookUtils
         }
     }
 
-    private static function rowBelongsToCourse(string $table, int $id, int $courseId): bool
+    private static function rowBelongsToCourse(string $table, int $id, int $courseId, int $sessionId): bool
     {
         if ($id <= 0 || $courseId <= 0) {
             return false;
@@ -266,9 +569,17 @@ class GradebookUtils
             return false;
         }
 
+        // The session is the one of the category: evaluations and links hold no session of their own.
+        $sql = 'gradebook_category' === $table
+            ? 'SELECT t.id FROM gradebook_category t
+               WHERE t.id = :id AND t.c_id = :cid AND COALESCE(t.session_id, 0) = :sid LIMIT 1'
+            : 'SELECT t.id FROM '.$table.' t
+               INNER JOIN gradebook_category c ON c.id = t.category_id
+               WHERE t.id = :id AND t.c_id = :cid AND COALESCE(c.session_id, 0) = :sid LIMIT 1';
+
         $found = Database::getManager()->getConnection()->fetchOne(
-            'SELECT id FROM '.$table.' WHERE id = :id AND c_id = :cid LIMIT 1',
-            ['id' => $id, 'cid' => $courseId]
+            $sql,
+            ['id' => $id, 'cid' => $courseId, 'sid' => $sessionId]
         );
 
         return false !== $found;
@@ -577,7 +888,6 @@ class GradebookUtils
         ?int $session_id
     ): array
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
         if (empty($courseId) or empty($resource_type) or empty($resource_id)) {
             return [];
         }
@@ -587,18 +897,47 @@ class GradebookUtils
             return [];
         }
 
-        $sql = "SELECT * FROM $table l
-                WHERE
-                    c_id = $courseId AND
-                    type = $resource_type AND
-                    ref_id = $resourceNodeId";
-        $res = Database::query($sql);
+        $row = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'l.id AS id',
+                'IDENTITY(l.resourceNode) AS ref_id',
+                'IDENTITY(l.course) AS c_id',
+                'IDENTITY(l.category) AS category_id',
+                'l.type AS type',
+                'l.createdAt AS created_at',
+                'l.weight AS weight',
+                'l.visible AS visible',
+                'l.locked AS locked',
+                'l.bestScore AS best_score',
+                'l.averageScore AS average_score',
+                'l.scoreWeight AS score_weight',
+                'l.userScoreList AS user_score_list',
+                'l.minScore AS min_score',
+                'l.pointsOne AS points_one',
+                'l.pointsMany AS points_many'
+            )
+            ->from(GradebookLink::class, 'l')
+            ->where('l.course = :course')
+            ->andWhere('l.type = :type')
+            ->andWhere('l.resourceNode = :node')
+            ->setParameter('course', (int) $courseId)
+            ->setParameter('type', (int) $resource_type)
+            ->setParameter('node', $resourceNodeId)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
-        if (Database::num_rows($res) < 1) {
+        if (null === $row) {
             return [];
         }
 
-        return Database::fetch_assoc($res);
+        // The raw table row came back with these columns as they are stored: dates as strings, the JSON as text.
+        $row['created_at'] = $row['created_at'] instanceof DateTimeInterface ? $row['created_at']->format('Y-m-d H:i:s') : $row['created_at'];
+        $row['user_score_list'] = null === $row['user_score_list'] ? null : json_encode($row['user_score_list']);
+        foreach (['ref_id', 'c_id', 'category_id'] as $key) {
+            $row[$key] = null === $row[$key] ? null : (int) $row[$key];
+        }
+
+        return $row;
     }
 
     /**
@@ -610,18 +949,19 @@ class GradebookUtils
      */
     public static function get_course_id_by_link_id($id_link)
     {
-        $course_table = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tbl_grade_links = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
         $id_link = (int) $id_link;
 
-        $sql = 'SELECT c.id FROM '.$course_table.' c
-                INNER JOIN '.$tbl_grade_links.' l
-                ON c.id = l.c_id
-                WHERE l.id='.intval($id_link).' OR l.category_id='.intval($id_link);
-        $res = Database::query($sql);
-        $array = Database::fetch_assoc($res);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.id AS id')
+            ->from(GradebookLink::class, 'l')
+            ->innerJoin('l.course', 'c')
+            ->where('l.id = :id OR l.category = :id')
+            ->setParameter('id', $id_link)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return $array['id'];
+        return $rows[0]['id'] ?? null;
     }
 
     /**
@@ -758,32 +1098,32 @@ class GradebookUtils
      */
     public static function get_list_users_certificates($cat_id = null, $userList = [])
     {
-        $table_certificate = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE);
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-
-        $sql = 'SELECT DISTINCT u.id AS user_id, u.lastname, u.firstname, u.username, gc.created_at
-            FROM '.$table_user.' u
-            INNER JOIN '.$table_certificate.' gc ON u.id = gc.user_id';
-
-        $where = [];
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.username AS username',
+                'gc.createdAt AS created_at'
+            )
+            ->distinct()
+            ->from(GradebookCertificate::class, 'gc')
+            ->innerJoin('gc.user', 'u')
+        ;
 
         if (!is_null($cat_id) && $cat_id > 0) {
-            $where[] = 'gc.cat_id = '.(int) $cat_id;
+            $qb->andWhere('gc.category = :cat')->setParameter('cat', (int) $cat_id);
         }
         if (!empty($userList)) {
-            $ids = array_map('intval', $userList);
-            $where[] = 'u.id IN ('.implode(',', $ids).')';
-        }
-        if ($where) {
-            $sql .= ' WHERE '.implode(' AND ', $where);
+            $qb->andWhere('u.id IN (:users)')->setParameter('users', array_map('intval', $userList));
         }
 
-        $sql .= ' ORDER BY '.(api_sort_by_first_name() ? 'u.firstname' : 'u.lastname');
-        $rs = Database::query($sql);
+        $qb->orderBy(api_sort_by_first_name() ? 'u.firstname' : 'u.lastname');
 
         $list_users = [];
-        while ($row = Database::fetch_array($rs)) {
-            $list_users[] = $row;
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $row['created_at'] = self::formatDatabaseDate($row['created_at']);
+            $list_users[] = self::withNumericKeys($row);
         }
 
         return $list_users;
@@ -802,25 +1142,32 @@ class GradebookUtils
         $cat_id = null
     ) {
         $user_id = (int) $user_id;
-        $table_certificate = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE);
-        $sql = 'SELECT
-                    gc.score_certificate,
-                    gc.created_at,
-                    gc.path_certificate,
-                    gc.cat_id,
-                    gc.user_id,
-                    gc.id,
-                    gc.publish
-                FROM  '.$table_certificate.' gc
-                WHERE gc.user_id = "'.$user_id.'" ';
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'gc.scoreCertificate AS score_certificate',
+                'gc.createdAt AS created_at',
+                'gc.pathCertificate AS path_certificate',
+                'IDENTITY(gc.category) AS cat_id',
+                'IDENTITY(gc.user) AS user_id',
+                'gc.id AS id',
+                'gc.publish AS publish'
+            )
+            ->from(GradebookCertificate::class, 'gc')
+            ->where('gc.user = :user')
+            ->setParameter('user', $user_id)
+        ;
         if (!is_null($cat_id) && $cat_id > 0) {
-            $sql .= ' AND cat_id='.intval($cat_id);
+            $qb->andWhere('gc.category = :cat')->setParameter('cat', (int) $cat_id);
         }
 
-        $rs = Database::query($sql);
         $list = [];
-        while ($row = Database::fetch_array($rs)) {
-            $list[] = $row;
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $row['created_at'] = self::formatDatabaseDate($row['created_at']);
+            foreach (['cat_id', 'user_id'] as $key) {
+                $row[$key] = null === $row[$key] ? null : (int) $row[$key];
+            }
+            $row['publish'] = (int) $row['publish'];
+            $list[] = self::withNumericKeys($row);
         }
 
         return $list;
@@ -910,17 +1257,20 @@ class GradebookUtils
             }
             $session_id = api_get_session_id();
 
-            $t = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
-            $sql = "SELECT * FROM $t
-                    WHERE c_id = $courseId ";
+            $qb = Container::getEntityManager()->createQueryBuilder()
+                ->select('c.id AS id')
+                ->from(GradebookCategory::class, 'c')
+                ->where('c.course = :course')
+                ->orderBy('c.id')
+                ->setParameter('course', (int) $courseId)
+            ;
             if (!empty($session_id)) {
-                $sql .= " AND session_id = ".$session_id;
+                $qb->andWhere('c.session = :session')->setParameter('session', (int) $session_id);
             } else {
-                $sql .= ' AND (session_id IS NULL OR session_id = 0) ';
+                $qb->andWhere('c.session IS NULL OR IDENTITY(c.session) = 0');
             }
-            $sql .= ' ORDER BY id ';
-            $res = Database::query($sql);
-            if (Database::num_rows($res) < 1) {
+            $existing = $qb->getQuery()->getArrayResult();
+            if (empty($existing)) {
                 //there is no unique category for this course+session combination,
                 $cat = new Category();
                 if (!empty($session_id)) {
@@ -945,8 +1295,7 @@ class GradebookUtils
                 $category_id = $cat->get_id();
                 unset($cat);
             } else {
-                $row = Database::fetch_array($res);
-                $category_id = $row['id'];
+                $category_id = $existing[0]['id'];
             }
 
             return $category_id;
@@ -1181,37 +1530,47 @@ class GradebookUtils
      */
     public static function get_users_in_course(?int $courseId = 0)
     {
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname ASC' : ' ORDER BY lastname, firstname ASC';
         $current_session = api_get_session_id();
 
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.username AS username',
+                'u.lastname AS lastname',
+                'u.firstname AS firstname',
+                'u.officialCode AS official_code'
+            )
+        ;
+
         if (!empty($current_session)) {
-            $sql = "SELECT user.id as user_id, user.username, lastname, firstname, official_code
-                    FROM $tbl_session_course_user as scru
-                    INNER JOIN $tbl_user as user
-                    ON (scru.user_id = user.id)
-                    WHERE
-                        scru.status = ".Session::STUDENT." AND
-                        scru.c_id = $courseId AND
-                        session_id = '$current_session'
-                    $order_clause
-                    ";
+            $qb
+                ->from(SessionRelCourseRelUser::class, 'scru')
+                ->innerJoin('scru.user', 'u')
+                ->where('scru.status = :status')
+                ->andWhere('scru.course = :course')
+                ->andWhere('scru.session = :session')
+                ->setParameter('status', Session::STUDENT)
+                ->setParameter('course', (int) $courseId)
+                ->setParameter('session', (int) $current_session)
+            ;
         } else {
-            $sql = 'SELECT user.id as user_id, user.username, lastname, firstname, official_code
-                    FROM '.$tbl_course_user.' as course_rel_user
-                    INNER JOIN '.$tbl_user.' as user
-                    ON (course_rel_user.user_id = user.id)
-                    WHERE
-                        course_rel_user.status = '.STUDENT.' AND
-                        course_rel_user.c_id = '.$courseId.' '.
-                    $order_clause;
+            $qb
+                ->from(CourseRelUser::class, 'cru')
+                ->innerJoin('cru.user', 'u')
+                ->where('cru.status = :status')
+                ->andWhere('cru.course = :course')
+                ->setParameter('status', STUDENT)
+                ->setParameter('course', (int) $courseId)
+            ;
         }
 
-        $result = Database::query($sql);
+        if (api_sort_by_first_name()) {
+            $qb->orderBy('u.firstname')->addOrderBy('u.lastname', 'ASC');
+        } else {
+            $qb->orderBy('u.lastname')->addOrderBy('u.firstname', 'ASC');
+        }
 
-        return self::get_user_array_from_sql_result($result);
+        return self::getUserArrayFromRows($qb->getQuery()->getArrayResult());
     }
 
     /**
@@ -1221,8 +1580,21 @@ class GradebookUtils
      */
     public static function get_user_array_from_sql_result($result)
     {
-        $a_students = [];
+        $rows = [];
         while ($user = Database::fetch_array($result)) {
+            $rows[] = $user;
+        }
+
+        return self::getUserArrayFromRows($rows);
+    }
+
+    /**
+     * Same as get_user_array_from_sql_result() for rows that are already fetched.
+     */
+    private static function getUserArrayFromRows(array $rows): array
+    {
+        $a_students = [];
+        foreach ($rows as $user) {
             if (!array_key_exists($user['user_id'], $a_students)) {
                 $a_current_student = [];
                 $a_current_student[] = $user['user_id'];
@@ -1262,25 +1634,28 @@ class GradebookUtils
                 }
             } else {
                 // course independent evaluation
-                $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-                $tbl_res = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
-
-                $sql = 'SELECT user.id as user_id, user.username, lastname, firstname, user.official_code
-                        FROM '.$tbl_res.' as res, '.$tbl_user.' as user
-                        WHERE
-                            res.evaluation_id = '.$eval->get_id().' AND
-                            res.user_id = user.id
-                        ';
+                $qb = Container::getEntityManager()->createQueryBuilder()
+                    ->select(
+                        'u.id AS user_id',
+                        'u.username AS username',
+                        'u.lastname AS lastname',
+                        'u.firstname AS firstname',
+                        'u.officialCode AS official_code'
+                    )
+                    ->from(GradebookResult::class, 'res')
+                    ->innerJoin('res.user', 'u')
+                    ->where('res.evaluation = :evaluation')
+                    ->setParameter('evaluation', (int) $eval->get_id())
+                ;
                 if (api_is_western_name_order()) {
-                    $sql .= ' ORDER BY firstname, lastname';
+                    $qb->orderBy('u.firstname')->addOrderBy('u.lastname');
                 } else {
-                    $sql .= ' ORDER BY lastname, firstname';
+                    $qb->orderBy('u.lastname')->addOrderBy('u.firstname');
                 }
 
-                $result = Database::query($sql);
                 $users = array_merge(
                     $users,
-                    self::get_user_array_from_sql_result($result)
+                    self::getUserArrayFromRows($qb->getQuery()->getArrayResult())
                 );
             }
         }
@@ -1312,17 +1687,18 @@ class GradebookUtils
         $course_id = api_get_course_int_id();
 
         AbstractLink::add_link_log($linkId, $name);
-        $table_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 
         $em = Database::getManager();
-        $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-        $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 
-        $sql = 'UPDATE '.$table_link.'
-                SET weight = '."'".Database::escape_string($weight)."'".'
-                WHERE id = '.$linkId;
-
-        Database::query($sql);
+        $em->createQueryBuilder()
+            ->update(GradebookLink::class, 'l')
+            ->set('l.weight', ':weight')
+            ->where('l.id = :id')
+            ->setParameter('weight', $weight)
+            ->setParameter('id', $linkId)
+            ->getQuery()
+            ->execute()
+        ;
 
         $links = LinkFactory::load($linkId);
         $legacyLink = $links[0] ?? null;
@@ -1334,17 +1710,27 @@ class GradebookUtils
         $linkType = (int) $legacyLink->get_type();
 
         if (LINK_ATTENDANCE === $linkType) {
-            $sql = 'UPDATE '.$tbl_attendance.' SET
-                    attendance_weight ='.api_float_val($weight).'
-                    WHERE iid = '.(int) $resourceId;
-            Database::query($sql);
+            $em->createQueryBuilder()
+                ->update(CAttendance::class, 'a')
+                ->set('a.attendanceWeight', ':weight')
+                ->where('a.iid = :id')
+                ->setParameter('weight', api_float_val($weight))
+                ->setParameter('id', (int) $resourceId)
+                ->getQuery()
+                ->execute()
+            ;
         }
 
         if (LINK_FORUM_THREAD === $linkType) {
-            $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                    thread_weight = '.api_float_val($weight).'
-                    WHERE iid = '.(int) $resourceId;
-            Database::query($sql);
+            $em->createQueryBuilder()
+                ->update(CForumThread::class, 't')
+                ->set('t.threadWeight', ':weight')
+                ->where('t.iid = :id')
+                ->setParameter('weight', api_float_val($weight))
+                ->setParameter('id', (int) $resourceId)
+                ->getQuery()
+                ->execute()
+            ;
         }
 
         if (LINK_STUDENTPUBLICATION === $linkType) {
@@ -1367,14 +1753,18 @@ class GradebookUtils
      */
     public static function updateEvaluationWeight($id, $weight)
     {
-        $table_evaluation = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
         $id = (int) $id;
         $evaluation = new Evaluation();
         $evaluation->addEvaluationLog($id);
-        $sql = 'UPDATE '.$table_evaluation.'
-               SET weight = '."'".Database::escape_string($weight)."'".'
-               WHERE id = '.$id;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(GradebookEvaluation::class, 'e')
+            ->set('e.weight', ':weight')
+            ->where('e.id = :id')
+            ->setParameter('weight', $weight)
+            ->setParameter('id', $id)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -1687,12 +2077,54 @@ class GradebookUtils
         $gradeBookId = (int) $gradeBookId;
         $userId = (int) $userId;
 
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_COMMENT);
-        $sql = "SELECT * FROM $table
-                WHERE user_id = $userId AND gradebook_id = $gradeBookId";
-        $result = Database::query($sql);
+        $row = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'c.id AS id',
+                'IDENTITY(c.user) AS user_id',
+                'IDENTITY(c.gradeBook) AS gradebook_id',
+                'c.comment AS comment',
+                'c.createdAt AS created_at',
+                'c.updatedAt AS updated_at'
+            )
+            ->from(GradebookComment::class, 'c')
+            ->where('c.user = :user')
+            ->andWhere('c.gradeBook = :gradebook')
+            ->setParameter('user', $userId)
+            ->setParameter('gradebook', $gradeBookId)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
-        return Database::fetch_array($result);
+        if (null === $row) {
+            return [];
+        }
+
+        $row['user_id'] = (int) $row['user_id'];
+        $row['gradebook_id'] = (int) $row['gradebook_id'];
+        $row['created_at'] = self::formatDatabaseDate($row['created_at']);
+        $row['updated_at'] = self::formatDatabaseDate($row['updated_at']);
+
+        return self::withNumericKeys($row);
+    }
+
+    /**
+     * The raw table rows came back like Database::fetch_array(): every value under its column name, then again
+     * under its position.
+     */
+    private static function withNumericKeys(array $row): array
+    {
+        foreach ($row as $value) {
+            $row[] = $value;
+        }
+
+        return $row;
+    }
+
+    /**
+     * Dates of the raw table rows were strings in the database format.
+     */
+    private static function formatDatabaseDate(mixed $date): mixed
+    {
+        return $date instanceof DateTimeInterface ? $date->format('Y-m-d H:i:s') : $date;
     }
 
     public static function saveComment($gradeBookId, $userId, $comment)

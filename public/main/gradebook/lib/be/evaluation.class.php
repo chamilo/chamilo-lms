@@ -3,6 +3,9 @@
 
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookEvaluation;
+use Chamilo\CoreBundle\Entity\GradebookResult;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use ChamiloSession as Session;
 
 /**
@@ -237,66 +240,36 @@ class Evaluation implements GradebookItem
         ?int $visible = -1,
         ?int $locked = -1
     ): array {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = 'SELECT * FROM '.$table;
-        $parametersCount = 0;
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION));
 
         if (!empty($id)) {
-            $sql .= ' WHERE id = '.$id;
-            $parametersCount++;
+            $qb->andWhere('id = :id')->setParameter('id', (int) $id);
         }
 
         if (!empty($userId)) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
             // The user_id column is gone: the user now selects the evaluations of the courses taught or coached.
-            $sql .= ' '.GradebookUtils::taughtCoursesCondition((int) $userId);
-            $parametersCount++;
+            GradebookUtils::applyTaughtCourses($qb, (int) $userId);
         }
 
         if (!empty($courseId) && 0 < $courseId) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= " c_id = $courseId";
-            $parametersCount++;
+            $qb->andWhere('c_id = :course_id')->setParameter('course_id', $courseId);
         }
 
         if (!empty($categoryId)) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' category_id = '.$categoryId;
-            $parametersCount++;
+            $qb->andWhere('category_id = :category_id')->setParameter('category_id', $categoryId);
         }
 
         if (isset($visible) && -1 < $visible) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' visible = '.$visible;
-            $parametersCount++;
+            $qb->andWhere('visible = :visible')->setParameter('visible', $visible);
         }
 
         if (isset($locked) && -1 < $locked) {
-            if (0 != $parametersCount) {
-                $sql .= ' AND';
-            } else {
-                $sql .= ' WHERE';
-            }
-            $sql .= ' locked = '.$locked;
+            $qb->andWhere('locked = :locked')->setParameter('locked', $locked);
         }
 
-        $result = Database::query($sql);
+        $result = $qb->executeQuery();
 
         return self::create_evaluation_objects_from_sql_result($result);
     }
@@ -360,16 +333,18 @@ class Evaluation implements GradebookItem
     public function addEvaluationLog($id)
     {
         if (!empty($id)) {
-            $tbl_grade_evaluations = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
             $tbl_grade_linkeval_log = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINKEVAL_LOG);
             $eval = new Evaluation();
             $dateobject = $eval->load($id, null, null, null, null);
             $arreval = get_object_vars($dateobject[0]);
             if (!empty($arreval['id'])) {
-                $sql = 'SELECT weight from '.$tbl_grade_evaluations.'
-                        WHERE id='.$arreval['id'];
-                $rs = Database::query($sql);
-                $row_old_weight = Database::fetch_assoc($rs);
+                $row_old_weight = Container::getEntityManager()->createQueryBuilder()
+                    ->select('e.weight AS weight')
+                    ->from(GradebookEvaluation::class, 'e')
+                    ->where('e.id = :id')
+                    ->setParameter('id', (int) $arreval['id'])
+                    ->getQuery()
+                    ->getArrayResult()[0] ?? false;
                 $current_date = api_get_utc_datetime();
                 $params = [
                     'id_linkeval_log' => $arreval['id'],
@@ -392,36 +367,30 @@ class Evaluation implements GradebookItem
      */
     public function save()
     {
-        $tbl_grade_evaluations = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = 'UPDATE '.$tbl_grade_evaluations
-            ." SET title = '".Database::escape_string($this->get_name())."'"
-            .', description = ';
-        if (isset($this->description)) {
-            $sql .= "'".Database::escape_string($this->get_description())."'";
-        } else {
-            $sql .= 'null';
-        }
-        $sql .= ', c_id = ';
-        if (isset($this->courseId)) {
-            $sql .= $this->getCourseId();
-        } else {
-            $sql .= 'null';
-        }
-        $sql .= ', category_id = ';
-        if (!empty($this->category)) {
-            $sql .= $this->get_category_id();
-        } else {
-            $sql .= 'null';
-        }
-        $sql .= ', weight = "'.Database::escape_string($this->get_weight()).'" '
-            .', max = '.intval($this->get_max())
-            .', visible = '.intval($this->is_visible())
-            .' WHERE id = '.intval($this->id);
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->update(GradebookEvaluation::class, 'e')
+            ->set('e.title', ':title')
+            ->set('e.description', ':description')
+            ->set('e.course', ':course')
+            ->set('e.category', ':category')
+            ->set('e.weight', ':weight')
+            ->set('e.max', ':max')
+            ->set('e.visible', ':visible')
+            ->where('e.id = :id')
+            ->setParameter('title', $this->get_name())
+            ->setParameter('description', isset($this->description) ? $this->get_description() : null)
+            ->setParameter('course', isset($this->courseId) ? (int) $this->getCourseId() : null)
+            ->setParameter('category', !empty($this->category) ? (int) $this->get_category_id() : null)
+            ->setParameter('weight', $this->get_weight())
+            ->setParameter('max', intval($this->get_max()))
+            ->setParameter('visible', intval($this->is_visible()))
+            ->setParameter('id', intval($this->id))
+        ;
         //recorded history
 
         $eval_log = new Evaluation();
         $eval_log->addEvaluationLog($this->id);
-        Database::query($sql);
+        $qb->getQuery()->execute();
     }
 
     /**
@@ -430,59 +399,13 @@ class Evaluation implements GradebookItem
      */
     public function delete(): void
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = 'DELETE FROM '.$table.'
-                WHERE id = '.$this->get_id();
-        Database::query($sql);
-    }
-
-    /**
-     * Check if an evaluation name (with the same parent category) already exists.
-     *
-     * @param string $name to check (if not given, the name property of this object will be checked)
-     * @param        $parent parent category
-     *
-     * @return bool
-     * @throws Exception
-     */
-    public function does_name_exist($name, $parent)
-    {
-        if (!isset($name)) {
-            $name = $this->name;
-            $parent = $this->category;
-        }
-        $tbl_grade_evaluations = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = "SELECT count(id) AS number
-                FROM $tbl_grade_evaluations
-                WHERE title = '".Database::escape_string($name)."'";
-
-        if (api_is_allowed_to_edit()) {
-            $parent = Category::load($parent);
-            $courseId = $parent[0]->getCourseId();
-            if (isset($courseId) && !empty($courseId)) {
-                $table = Database :: get_main_table(TABLE_MAIN_COURSE_USER);
-                $sql .= ' AND user_id IN (
-					 SELECT user_id FROM '.$table.'
-					 WHERE
-						c_id = '.$courseId.' AND
-						status = '.COURSEMANAGER.'
-					)';
-            } else {
-                $sql .= ' AND user_id = '.api_get_user_id();
-            }
-        } else {
-            $sql .= ' AND user_id = '.api_get_user_id();
-        }
-
-        if (!isset($parent)) {
-            $sql .= ' AND category_id is null';
-        } else {
-            $sql .= ' AND category_id = '.intval($parent);
-        }
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
-
-        return 0 != $number[0];
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(GradebookEvaluation::class, 'e')
+            ->where('e.id = :id')
+            ->setParameter('id', $this->get_id())
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -494,14 +417,17 @@ class Evaluation implements GradebookItem
      */
     public function has_results(): bool
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
-        $sql = 'SELECT count(id) AS number
-                FROM '.$table.'
-                WHERE evaluation_id = '.$this->get_id().' AND score IS NOT NULL';
-        $result = Database::query($sql);
-        $number = Database::fetch_row($result);
+        $number = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(r.id)')
+            ->from(GradebookResult::class, 'r')
+            ->where('r.evaluation = :evaluation')
+            ->andWhere('r.score IS NOT NULL')
+            ->setParameter('evaluation', $this->get_id())
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        return 0 != $number[0];
+        return 0 != $number;
     }
 
     /**
@@ -510,10 +436,13 @@ class Evaluation implements GradebookItem
      */
     public function delete_results(): void
     {
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
-        $sql = 'DELETE FROM '.$table.'
-                WHERE evaluation_id = '.$this->get_id();
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(GradebookResult::class, 'r')
+            ->where('r.evaluation = :evaluation')
+            ->setParameter('evaluation', $this->get_id())
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -753,26 +682,43 @@ class Evaluation implements GradebookItem
      */
     public static function get_evaluations_with_result_for_student(int $stud_id, ?int $cat_id = null): array
     {
-        $tbl_grade_evaluations = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $tbl_grade_results = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
-
-        $sql = 'SELECT * FROM '.$tbl_grade_evaluations.'
-                WHERE id IN (
-                    SELECT evaluation_id FROM '.$tbl_grade_results.'
-                    WHERE user_id = '.$stud_id.' AND score IS NOT NULL
-                )';
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'e.id AS id',
+                'e.title AS title',
+                'e.description AS description',
+                'IDENTITY(e.course) AS c_id',
+                'IDENTITY(e.category) AS category_id',
+                'e.createdAt AS created_at',
+                'e.weight AS weight',
+                'e.max AS max',
+                'e.visible AS visible',
+                'e.type AS type',
+                'e.locked AS locked'
+            )
+            ->from(GradebookEvaluation::class, 'e')
+            ->where('e.id IN (SELECT IDENTITY(r.evaluation) FROM '.GradebookResult::class.' r WHERE r.user = :user AND r.score IS NOT NULL)')
+            ->setParameter('user', $stud_id)
+        ;
         if (!api_is_allowed_to_edit()) {
-            $sql .= ' AND visible = 1';
+            $qb->andWhere('e.visible = 1');
         }
         if (isset($cat_id)) {
-            $sql .= ' AND category_id = '.$cat_id;
+            $qb->andWhere('e.category = :category')->setParameter('category', (int) $cat_id);
         } else {
-            $sql .= ' AND category_id >= 0';
+            $qb->andWhere('IDENTITY(e.category) >= 0');
         }
 
-        $result = Database::query($sql);
+        $rows = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            foreach (['c_id', 'category_id'] as $key) {
+                $row[$key] = null === $row[$key] ? null : (int) $row[$key];
+            }
+            $row['created_at'] = $row['created_at']->format('Y-m-d H:i:s');
+            $rows[] = $row;
+        }
 
-        return self::create_evaluation_objects_from_sql_result($result);
+        return self::createEvaluationObjectsFromRows($rows);
     }
 
     /**
@@ -784,23 +730,30 @@ class Evaluation implements GradebookItem
      */
     public function get_not_subscribed_students($first_letter_user = '')
     {
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
+        $em = Container::getEntityManager();
+        $subscribed = $em->createQueryBuilder()
+            ->select('IDENTITY(r.user)')
+            ->from(GradebookResult::class, 'r')
+            ->where('IDENTITY(r.evaluation) = :evaluationId')
+            ->getDQL()
+        ;
+        $rows = $em->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username')
+            ->from(User::class, 'u')
+            ->where('u.lastname LIKE :letter')
+            ->andWhere('u.status = :status')
+            ->andWhere('u.id NOT IN ('.$subscribed.')')
+            ->setParameter('letter', addcslashes($first_letter_user, '%_\\').'%')
+            ->setParameter('status', STUDENT)
+            ->setParameter('evaluationId', (int) $this->get_id())
+            ->orderBy('u.lastname', 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        $sql = "SELECT user_id,lastname,firstname,username
-                FROM $tbl_user
-                WHERE
-                    lastname LIKE '".Database::escape_string($first_letter_user)."%' AND
-                    status = ".STUDENT." AND user_id NOT IN (
-                        SELECT user_id FROM $table
-                        WHERE evaluation_id = ".$this->get_id()."
-                    )
-                ORDER BY lastname";
-
-        $result = Database::query($sql);
-        $users = Database::store_result($result);
-
-        return $users;
+        // Callers read the columns by position (id, lastname, firstname, username).
+        return array_map(static fn (array $row): array => array_merge(array_values($row), $row), $rows);
     }
 
     /**
@@ -846,11 +799,15 @@ class Evaluation implements GradebookItem
      */
     public function lock($locked)
     {
-        $table_evaluation = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
-        $sql = "UPDATE $table_evaluation
-                SET locked = '".intval($locked)."'
-                WHERE id='".$this->get_id()."'";
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(GradebookEvaluation::class, 'e')
+            ->set('e.locked', ':locked')
+            ->where('e.id = :id')
+            ->setParameter('locked', intval($locked))
+            ->setParameter('id', $this->get_id())
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     public function check_lock_permissions()
@@ -954,6 +911,18 @@ class Evaluation implements GradebookItem
      */
     private static function create_evaluation_objects_from_sql_result($result): array
     {
+        $rows = [];
+        if (Database::num_rows($result)) {
+            while ($data = Database::fetch_array($result)) {
+                $rows[] = $data;
+            }
+        }
+
+        return self::createEvaluationObjectsFromRows($rows);
+    }
+
+    private static function createEvaluationObjectsFromRows(array $rows): array
+    {
         $alleval = [];
         $allow = ('true' === api_get_setting('gradebook.allow_gradebook_stats'));
         if ($allow) {
@@ -961,28 +930,26 @@ class Evaluation implements GradebookItem
             $repo = $em->getRepository(GradebookEvaluation::class);
         }
 
-        if (Database::num_rows($result)) {
-            while ($data = Database::fetch_array($result)) {
-                $eval = new Evaluation();
-                $eval->set_id($data['id']);
-                $eval->set_name($data['title']);
-                $eval->set_description($data['description']);
-                $eval->setCourseId($data['c_id']);
-                $eval->set_category_id($data['category_id']);
-                $eval->set_date(api_get_local_time($data['created_at']));
-                $eval->set_weight($data['weight']);
-                $eval->set_max($data['max']);
-                $eval->set_visible($data['visible']);
-                $eval->set_type($data['type'] ?? '');
-                $eval->set_locked($data['locked'] ?? 0);
-                $eval->setSessionId(api_get_session_id());
+        foreach ($rows as $data) {
+            $eval = new Evaluation();
+            $eval->set_id($data['id']);
+            $eval->set_name($data['title']);
+            $eval->set_description($data['description']);
+            $eval->setCourseId($data['c_id']);
+            $eval->set_category_id($data['category_id']);
+            $eval->set_date(api_get_local_time($data['created_at']));
+            $eval->set_weight($data['weight']);
+            $eval->set_max($data['max']);
+            $eval->set_visible($data['visible']);
+            $eval->set_type($data['type'] ?? '');
+            $eval->set_locked($data['locked'] ?? 0);
+            $eval->setSessionId(api_get_session_id());
 
-                if ($allow) {
-                    $eval->entity = $repo->find($data['id']);
-                }
-
-                $alleval[] = $eval;
+            if ($allow) {
+                $eval->entity = $repo->find($data['id']);
             }
+
+            $alleval[] = $eval;
         }
 
         return $alleval;

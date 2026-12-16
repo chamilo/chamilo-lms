@@ -17,6 +17,8 @@ use Chamilo\CoreBundle\Entity\GradebookResultAttempt;
 use Chamilo\CoreBundle\Entity\GradebookResultLog;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -32,6 +34,7 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * @implements ProcessorInterface<GradebookEvaluationResultAction, GradebookEvaluationResultAction>
@@ -56,6 +59,7 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
         private CsrfTokenManagerInterface $csrfTokenManager,
         private UserRepository $userRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -119,12 +123,51 @@ final readonly class GradebookEvaluationResultActionProcessor implements Process
         $this->updateEvaluationStats($evaluation);
         $this->entityManager->flush();
 
+        $savedResults = $this->findSavedResults($action, $data, $evaluation);
+        if ([] !== $savedResults) {
+            $this->eventDispatcher->dispatch(
+                new GradebookResultsSavedEvent([
+                    'evaluation' => $evaluation,
+                    'results' => $savedResults,
+                    'course' => $course,
+                    'session' => $session,
+                ]),
+                Events::GRADEBOOK_RESULTS_SAVED
+            );
+        }
+
         $response = new GradebookEvaluationResultAction();
         $response->action = $action;
         $response->evaluationId = (int) $evaluation->getId();
         $response->success = true;
 
         return $response;
+    }
+
+    /**
+     * The results whose score the action just set, so listeners can tell the learners.
+     *
+     * @return array<int, GradebookResult>
+     */
+    private function findSavedResults(string $action, GradebookEvaluationResultAction $data, GradebookEvaluation $evaluation): array
+    {
+        $userIds = match ($action) {
+            self::ACTION_SAVE_SCORES => array_keys(array_filter(
+                $data->scores,
+                static fn (mixed $score): bool => null !== $score && '' !== $score,
+            )),
+            self::ACTION_SET_SCORE, self::ACTION_ADD_ATTEMPT => [(int) ($data->userId ?? 0)],
+            default => [],
+        };
+        $userIds = array_values(array_filter(array_map('intval', $userIds)));
+        if ([] === $userIds) {
+            return [];
+        }
+
+        return $this->entityManager->getRepository(GradebookResult::class)->findBy([
+            'evaluation' => $evaluation,
+            'user' => $userIds,
+        ]);
     }
 
     /**

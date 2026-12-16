@@ -62,4 +62,4 @@ jobs:
 
             - name: ecs (easy-coding-standard)
               id: analyse
-              run: vendor/bin/ecs check
+              run: vendor/bin/ecs check --no-blink

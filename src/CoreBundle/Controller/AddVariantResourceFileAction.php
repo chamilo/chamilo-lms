@@ -66,12 +66,25 @@ class AddVariantResourceFileAction
             ? $this->findLanguageFromRequest($request, $em)
             : null;
 
-        $existingResourceFile = $em->getRepository(ResourceFile::class)->findOneBy([
+        $existingResourceFile = null;
+        foreach ($em->getRepository(ResourceFile::class)->findBy([
             'resourceNode' => $resourceNode,
             'accessUrl' => $accessUrl,
-        ]);
+        ], ['id' => 'ASC']) as $candidate) {
+            if (!$candidate->isDocumentAlternativeFormat()) {
+                $existingResourceFile = $candidate;
+
+                break;
+            }
+        }
 
         if ($existingResourceFile) {
+            foreach ($resourceNode->getResourceFiles() as $candidate) {
+                if ($candidate->getDocumentFormatSourceId() === $existingResourceFile->getId()) {
+                    throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                }
+            }
+
             $existingResourceFile->setTitle($uploadedFile->getClientOriginalName());
             $existingResourceFile->setFile($uploadedFile);
             $existingResourceFile->setUpdatedAt(DateTime::createFromImmutable(new DateTimeImmutable()));

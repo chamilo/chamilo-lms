@@ -269,7 +269,9 @@
                     v-for="row in form.categoryMatrix"
                     :key="`category-matrix-${row.categoryId}`"
                   >
-                    <td class="px-3 py-2 font-medium text-gray-90">{{ row.title }}</td>
+                    <td class="px-3 py-2 font-medium text-gray-90">
+                      {{ row.categoryId === 0 ? t("No category") : row.title }}
+                    </td>
                     <td class="px-3 py-2 text-gray-70">{{ row.availableQuestions }}</td>
                     <td class="px-3 py-2">
                       <BaseInputNumber
@@ -377,6 +379,17 @@
                 :key="`hide-question-title-${option.booleanValue}`"
                 v-model="form.hideQuestionTitle"
                 name="hideQuestionTitle"
+                :option="option"
+                value-key="booleanValue"
+              />
+            </FieldGroup>
+
+            <FieldGroup :title="t('Hide question type')">
+              <RadioChoice
+                v-for="option in booleanOptions"
+                :key="`hide-question-type-${option.booleanValue}`"
+                v-model="form.hideQuestionType"
+                name="hideQuestionType"
                 :option="option"
                 value-key="booleanValue"
               />
@@ -1043,6 +1056,7 @@ const form = reactive({
   questionSelectionType: 1,
   displayCategoryName: true,
   hideQuestionTitle: false,
+  hideQuestionType: false,
   showQuestionMaxScore: true,
   hideQuestionNumber: false,
   propagateNeg: false,
@@ -1392,6 +1406,7 @@ function fillForm(data) {
   form.questionSelectionType = Number(data.questionSelectionType || 1)
   form.displayCategoryName = true === data.displayCategoryName
   form.hideQuestionTitle = true === data.hideQuestionTitle
+  form.hideQuestionType = true === data.hideQuestionType
   form.showQuestionMaxScore = true === data.showQuestionMaxScore
   form.hideQuestionNumber = true === data.hideQuestionNumber
   form.propagateNeg = true === data.propagateNeg
@@ -1704,6 +1719,7 @@ function buildPayload() {
     questionSelectionType: Number(form.questionSelectionType || 1),
     displayCategoryName: form.displayCategoryName,
     hideQuestionTitle: form.hideQuestionTitle,
+    hideQuestionType: form.hideQuestionType,
     showQuestionMaxScore: form.showQuestionMaxScore,
     hideQuestionNumber: form.hideQuestionNumber,
     propagateNeg: form.propagateNeg,

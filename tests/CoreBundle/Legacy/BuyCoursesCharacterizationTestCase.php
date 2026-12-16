@@ -70,8 +70,12 @@ abstract class BuyCoursesCharacterizationTestCase extends KernelTestCase
             : false;
         $hasCents = false !== $priceColumn && str_contains((string) $priceColumn['Type'], ',2)')
             && false !== $couponColumn && str_contains((string) $couponColumn['Type'], ',2)');
-        // The installer creates 30 plugin tables.
-        if ($count >= 30 && $hasVatColumns && $hasCents) {
+        $hasReminders = $count > 0
+            && (bool) $pdo->query("SHOW TABLES LIKE 'plugin_buycourses_reminder'")->fetch();
+        $hasCouponRestrict = $count > 0
+            && (bool) $pdo->query("SHOW COLUMNS FROM plugin_buycourses_coupon LIKE 'restricted_user_id'")->fetch();
+        // The installer creates the plugin tables (including purchase reminders).
+        if ($count >= 30 && $hasVatColumns && $hasCents && $hasReminders && $hasCouponRestrict) {
             return;
         }
 
@@ -103,6 +107,9 @@ abstract class BuyCoursesCharacterizationTestCase extends KernelTestCase
         self::bootKernel();
         self::prepareLegacyContext();
         $this->conn = self::getContainer()->get('doctrine')->getConnection();
+        // hasPluginTable() remembers the answer for the whole process: an earlier test may have asked before the schema of
+        // this class was installed, and would leave every infrastructure check answering "no".
+        (new ReflectionProperty(BuyCoursesPlugin::class, 'tableExists'))->setValue(null, []);
         $this->plugin = new BuyCoursesPlugin();
         $this->loginAs(0);
     }

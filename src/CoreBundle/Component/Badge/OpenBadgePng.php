@@ -20,9 +20,7 @@ final class OpenBadgePng
         $chunks = self::chunks($png);
         $output = substr($png, 0, 8);
         foreach ($chunks as [$type, $data, $raw]) {
-            if (\in_array($type, ['tEXt', 'iTXt', 'zTXt'], true)
-                && 'openbadges' === explode("\0", $data, 2)[0]
-            ) {
+            if (self::isBadgeMetadata($type, $data)) {
                 continue;
             }
             if ('IEND' === $type) {
@@ -35,9 +33,27 @@ final class OpenBadgePng
         return $output;
     }
 
+    public static function stripBadgeMetadata(string $png): string
+    {
+        $output = substr($png, 0, 8);
+        foreach (self::chunks($png) as [$type, $data, $raw]) {
+            if (!self::isBadgeMetadata($type, $data)) {
+                $output .= $raw;
+            }
+        }
+
+        return $output;
+    }
+
     public static function validate(string $png): void
     {
         self::chunks($png);
+    }
+
+    private static function isBadgeMetadata(string $type, string $data): bool
+    {
+        return \in_array($type, ['tEXt', 'iTXt', 'zTXt'], true)
+            && \in_array(explode("\0", $data, 2)[0], ['openbadges', 'openbadgecredential'], true);
     }
 
     private static function chunks(string $png): array

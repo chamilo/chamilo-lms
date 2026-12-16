@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * The amount returned (and signed) by the Redsys / Cecabank gateways must equal the price of the sale it
@@ -35,9 +36,7 @@ final class BuyCoursesGatewayAmountTest extends BuyCoursesCharacterizationTestCa
         self::assertTrue(BuyCoursesPlugin::gatewayAmountMatchesSale(1999, $sale));
     }
 
-    /**
-     * @dataProvider wrongAmounts
-     */
+    #[DataProvider('wrongAmounts')]
     public function testAnyOtherAmountIsRefused(float|int|string|null $received): void
     {
         self::assertFalse(BuyCoursesPlugin::gatewayAmountMatchesSale($received, ['price' => '19.99']));
@@ -71,9 +70,7 @@ final class BuyCoursesGatewayAmountTest extends BuyCoursesCharacterizationTestCa
         self::assertFalse(BuyCoursesPlugin::gatewayAmountMatchesSale('0', ['price' => '0.00']));
     }
 
-    /**
-     * @dataProvider gatewayPages
-     */
+    #[DataProvider('gatewayPages')]
     public function testGatewayPagesCheckTheAmountBeforeCompletingTheSale(string $page): void
     {
         $source = (string) file_get_contents(self::SRC.$page);

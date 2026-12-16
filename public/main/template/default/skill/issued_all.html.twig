@@ -37,26 +37,47 @@
 
                 {% if badge.allow_download_export %}
                     <div class="mt-4 mx-auto grid grid-cols-1 gap-3">
-                        <a
-                                href="{{ badge.personal_badge }}"
-                                class="btn btn--primary w-full block max-w-full text-center whitespace-normal break-words leading-snug"
-                                download
-                        >
-                            <i class="mdi mdi-download" aria-hidden="true"></i>
-                            {{ 'Download badge'|trans }}
-                        </a>
-
-                        <a
-                                href="{{ badge.issue_info.badge_assertion }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                id="badge-export-button-{{ badge.issue_info.id }}"
-                                class="btn btn--success w-full block max-w-full text-center whitespace-normal break-words leading-snug"
-                                aria-label="{{ 'Export badge'|trans }}"
-                        >
-                            <i class="mdi mdi-link-variant" aria-hidden="true"></i>
-                            {{ 'Export badge'|trans }}
-                        </a>
+                        {% set links = badge.export_links %}
+                        {% if links is not empty %}
+                            {% set primary = links.v3 is defined ? 'v3' : (links.requestV3 is defined or links.pendingV3 is defined ? '' : 'v2') %}
+                            <div class="flex flex-wrap items-center justify-center gap-2" data-testid="badge-export-versions">
+                                {% if links.requestV3 is defined %}
+                                    <form action="{{ links.requestV3 }}" method="post" class="text-center ob3-issuance-request">
+                                        <p class="text-xs mb-2">{{ 'I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address.'|trans }}</p>
+                                        <input type="hidden" name="confirmed" value="1">
+                                        <button type="submit" class="btn btn--primary">{{ 'Request issuance'|trans }} · v3</button>
+                                        <p class="text-sm mt-2" role="status" data-ob3-request-status></p>
+                                    </form>
+                                {% elseif links.pendingV3 is defined %}
+                                    <p class="text-sm" role="status">{{ 'Issuance requested. Refresh this page when processing is complete.'|trans }}</p>
+                                {% elseif primary %}
+                                    <a href="{{ links[primary] }}" class="btn btn--primary" download referrerpolicy="no-referrer">
+                                        <i class="mdi mdi-download" aria-hidden="true"></i> {{ 'Download badge'|trans }} · {{ primary }}
+                                    </a>
+                                {% endif %}
+                                {% for version in ['v2', 'v1'] %}
+                                    {% if version != primary and links[version] is defined %}
+                                        <a href="{{ links[version] }}" class="inline-flex rounded border border-gray-20 px-2 py-1 text-xs hover:bg-gray-15" title="{{ 'Download badge'|trans }} · {{ version }}" download referrerpolicy="no-referrer">{{ version }}</a>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            {% if links.jwt is defined %}
+                                <a href="{{ links.jwt }}" class="block text-xs text-center underline mt-2" download referrerpolicy="no-referrer">{{ 'Download'|trans }} OB3 JWT</a>
+                            {% endif %}
+                        {% endif %}
+                        {% if links.v2 is defined %}
+                            <a
+                                    href="{{ badge.issue_info.badge_assertion }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    id="badge-export-button-{{ badge.issue_info.id }}"
+                                    class="text-xs underline text-center"
+                                    aria-label="{{ 'Export badge'|trans }} · v2"
+                            >
+                                <i class="mdi mdi-link-variant" aria-hidden="true"></i>
+                                {{ 'Export badge'|trans }} · v2
+                            </a>
+                        {% endif %}
                     </div>
                     {% if "display.hide_social_media_links"|api_get_setting == 'false' %}
                         <div class="mt-4 text-center">
@@ -269,6 +290,34 @@
             Swal.fire({ icon: 'error', title: {{ 'Error'|trans|json_encode|raw }}, text: error.message })
           })
       })
+    })
+  })
+</script>
+
+<script>
+  $(function () {
+    $('.ob3-issuance-request').on('submit', async function (event) {
+      event.preventDefault()
+      const form = this
+      const button = form.querySelector('button[type="submit"]')
+      const status = form.querySelector('[data-ob3-request-status]')
+      if (button.disabled) return
+      button.disabled = true
+      status.textContent = ''
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          credentials: 'same-origin',
+          redirect: 'error',
+          headers: { Accept: 'application/json' },
+          body: new URLSearchParams(new FormData(form)),
+        })
+        if (response.status !== 202) throw new Error('Issuance request unavailable')
+        status.textContent = {{ 'Issuance requested. Refresh this page when processing is complete.'|trans|json_encode|raw }}
+      } catch (error) {
+        status.textContent = {{ 'The operation could not be queued. Refresh and review the request.'|trans|json_encode|raw }}
+        button.disabled = false
+      }
     })
   })
 </script>

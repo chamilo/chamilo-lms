@@ -67,7 +67,7 @@ final class HTTPExceptionListenerTest extends TestCase
     private function makeEvent(string $uri, Throwable $exception): ExceptionEvent
     {
         return new ExceptionEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             Request::create($uri),
             HttpKernelInterface::MAIN_REQUEST,
             $exception

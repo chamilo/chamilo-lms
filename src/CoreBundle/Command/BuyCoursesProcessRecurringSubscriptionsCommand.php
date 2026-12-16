@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Command;
 
 use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
+use Chamilo\CoreBundle\Helpers\NamedLock;
 use Chamilo\CoreBundle\Service\BuyCoursesCourseDeletionService;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -99,7 +100,7 @@ final class BuyCoursesProcessRecurringSubscriptionsCommand extends Command
 
         try {
             $lockConnection = DriverManager::getConnection($this->entityManager->getConnection()->getParams());
-            $locked = '1' === (string) $lockConnection->fetchOne('SELECT GET_LOCK(?, 0)', [$lockName]);
+            $locked = NamedLock::acquire($lockConnection, $lockName);
 
             if (!$locked) {
                 $output->writeln('<error>Another BuyCourses lifecycle run is already active.</error>');
@@ -116,7 +117,7 @@ final class BuyCoursesProcessRecurringSubscriptionsCommand extends Command
             if (null !== $lockConnection) {
                 if ($locked) {
                     try {
-                        $lockConnection->fetchOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+                        NamedLock::release($lockConnection, $lockName);
                     } catch (Throwable $exception) {
                         $output->writeln('<comment>Could not explicitly release the lifecycle lock; closing its connection.</comment>');
                     }

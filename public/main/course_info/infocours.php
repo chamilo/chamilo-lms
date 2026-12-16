@@ -172,29 +172,7 @@ if (!function_exists('customcertificate_save_course_setting')) {
             return;
         }
 
-        $courseSettingTable = Database::get_course_table(TABLE_COURSE_SETTING);
-        $escapedVariable = Database::escape_string($variable);
-        $escapedValue = Database::escape_string((string) $value);
-        $escapedTitle = Database::escape_string($variable);
-
-        $sql = "SELECT variable
-                FROM $courseSettingTable
-                WHERE c_id = $courseId AND variable = '$escapedVariable'
-                LIMIT 1";
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) > 0) {
-            $sql = "UPDATE $courseSettingTable
-                    SET value = '$escapedValue'
-                    WHERE c_id = $courseId AND variable = '$escapedVariable'";
-            Database::query($sql);
-
-            return;
-        }
-
-        $sql = "INSERT INTO $courseSettingTable (c_id, variable, value, title)
-                VALUES ($courseId, '$escapedVariable', '$escapedValue', '$escapedTitle')";
-        Database::query($sql);
+        CourseManager::setCourseSettingValue($courseId, $variable, (string) $value);
     }
 }
 
@@ -611,7 +589,7 @@ $form->addEndPanel();
 
 // --- End of legacy block, from here panels start as usual ---
 
-$directUrl = api_get_path(WEB_CODE_PATH)."auth/registration.php?c=$courseId&e=1";
+$directUrl = api_get_path(WEB_PATH)."register?c=$courseId&e=1";
 $directUrlLink = Display::url($directUrl, $directUrl);
 
 $directLinkHtml = sprintf(

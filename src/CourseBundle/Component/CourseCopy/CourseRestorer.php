@@ -238,6 +238,13 @@ class CourseRestorer
     private array $failedTools = [];
 
     /**
+     * SCORM learning paths were left out because the administrator does not allow SCORM packages in
+     * course imports and copies (lp.allow_import_scorm_package_in_course_builder). Kept apart from
+     * $failedTools so that the user is told which setting to change.
+     */
+    private bool $scormImportDisabled = false;
+
+    /**
      * @param Course $course
      */
     public function __construct($course)
@@ -1366,9 +1373,10 @@ class CourseRestorer
             $resolveItemVisibility,
             &$docResources
         ): void {
-            // Documents created from the learning path editor are stored with the 'html'
-            // filetype, not DOCUMENT ('file'); skipping them left the copied LP items empty.
-            if (!\in_array($item->file_type, [DOCUMENT, 'html'], true)) {
+            // Chamilo ZIP exports use 'document' for regular files, while the
+            // resource model uses DOCUMENT ('file') or 'html'. Accept both formats.
+            $fileType = 'document' === $item->file_type ? DOCUMENT : $item->file_type;
+            if (!\in_array($fileType, [DOCUMENT, 'html'], true)) {
                 return;
             }
 
@@ -1496,7 +1504,7 @@ class CourseRestorer
             $entity = DocumentManager::addDocument(
                 ['real_id' => $courseInfo['real_id'], 'code' => $courseInfo['code']],
                 $rel,
-                $item->file_type,
+                'document' === $item->file_type && $isHtml ? 'html' : $fileType,
                 (int) ($item->size ?? 0),
                 $finalTitle,
                 $item->comment ?? '',
@@ -2088,6 +2096,7 @@ class CourseRestorer
                     $existingForum->setForumComment($forumComment);
                     $existingForum->setAllowAnonymous((int) ($p['allow_anonymous'] ?? 0));
                     $existingForum->setAllowEdit((int) ($p['allow_edit'] ?? 0));
+                    $existingForum->setQuestionAnswer((bool) ($p['question_answer'] ?? $existingForum->isQuestionAnswer()));
                     $existingForum->setApprovalDirectPost((string) ($p['approval_direct_post'] ?? '0'));
                     $existingForum->setAllowAttachments((int) ($p['allow_attachments'] ?? 1));
                     $existingForum->setAllowNewThreads((int) ($p['allow_new_threads'] ?? 1));
@@ -2131,6 +2140,7 @@ class CourseRestorer
             $forum->setForumCategory($dstCategory);
             $forum->setAllowAnonymous((int) ($p['allow_anonymous'] ?? 0));
             $forum->setAllowEdit((int) ($p['allow_edit'] ?? 0));
+            $forum->setQuestionAnswer((bool) ($p['question_answer'] ?? false));
             $forum->setApprovalDirectPost((string) ($p['approval_direct_post'] ?? '0'));
             $forum->setAllowAttachments((int) ($p['allow_attachments'] ?? 1));
             $forum->setAllowNewThreads((int) ($p['allow_new_threads'] ?? 1));
@@ -3630,20 +3640,6 @@ class CourseRestorer
 
             return;
         }
-
-        // legacy lookup from old course tables when ->orig present
-        if (!empty($this->course->orig)) {
-            $table = Database::get_course_table(TABLE_AGENDA_ATTACHMENT);
-            $sql = 'SELECT path, comment, filename
-                FROM '.$table.'
-                WHERE c_id = '.$this->destination_course_id.'
-                  AND agenda_id = '.(int) ($raw->source_id ?? 0);
-            $res = Database::query($sql);
-            while ($row = Database::fetch_object($res)) {
-                $src = rtrim($originPath, '/').'/'.$row->path;
-                $persistAttachmentFromFile($src, (string) $row->filename, (string) $row->comment);
-            }
-        }
     }
 
     /**
@@ -3741,6 +3737,26 @@ class CourseRestorer
             $this->dlog('restore_course_descriptions: invalid resource list, aborting', []);
 
             return;
+        }
+
+        // The backup's optional order describes relative presentation order.
+        // Create links in that order, allowing the existing Sortable listener to append them.
+        // Keep the original iteration order of legacy backups and existing destination links.
+        $positions = [];
+        foreach ($items as $id => $item) {
+            $position = filter_var(\is_object($item) ? ($item->display_order ?? null) : null, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0],
+            ]);
+            if (false === $position) {
+                $positions = [];
+
+                break;
+            }
+            $positions[$id] = $position;
+        }
+        if ([] !== $positions) {
+            asort($positions, SORT_NUMERIC);
+            $items = array_replace($positions, $items);
         }
 
         // Preload existing by type in SAME scope (session vs base)
@@ -4577,6 +4593,7 @@ class CourseRestorer
                 ->setSaveCorrectAnswers(isset($quiz->save_correct_answers) ? (int) $quiz->save_correct_answers : 0)
                 ->setPropagateNeg((int) ($quiz->propagate_neg ?? 0))
                 ->setHideQuestionTitle((bool) ($quiz->hide_question_title ?? false))
+                ->setHideQuestionType((bool) ($quiz->hide_question_type ?? false))
                 ->setHideQuestionNumber((int) ($quiz->hide_question_number ?? 0))
                 ->setPreventBackwards((int) ($quiz->prevent_backwards ?? 0))
                 ->setShowPreviousButton((bool) ($quiz->show_previous_button ?? true))
@@ -5541,6 +5558,20 @@ class CourseRestorer
      */
     public function restore_scorm_documents(): void
     {
+        try {
+            $this->attachScormPackages();
+        } finally {
+            $this->removeScormLearningPathsWithoutPackage();
+        }
+    }
+
+    /**
+     * Gives each restored SCORM learning path its package, and keeps a copy of the zip among the course
+     * documents. Each package is handled on its own: an error on one (a storage folder that cannot be
+     * written, for instance) must not leave the following learning paths without theirs.
+     */
+    private function attachScormPackages(): void
+    {
         if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
             return;
         }
@@ -5634,6 +5665,15 @@ class CourseRestorer
         $lpTop = $docRepo->ensureLearningPathSystemFolder($courseEntity, $session);
         $seen = [];
 
+        // A failed flush closes the entity manager. Reopen it and reload what the next packages use.
+        $recover = function () use (&$em, &$courseEntity, &$session, &$lpTop, $docRepo, $courseInfo, $sid): void {
+            $this->reopenEntityManagerIfClosed();
+            $em = Database::getManager();
+            $courseEntity = api_get_course_entity((int) $courseInfo['real_id']);
+            $session = api_get_session_entity($sid);
+            $lpTop = $docRepo->ensureLearningPathSystemFolder($courseEntity, $session);
+        };
+
         foreach ($entries as $sc) {
             $srcLpId = (int) ($sc->source_lp_id ?? 0);
             $pkg = $this->findScormPackageForEntry($sc);
@@ -5648,56 +5688,130 @@ class CourseRestorer
             $zipTemp = (bool) ($pkg['temp'] ?? false);
 
             try {
-                $lpId = 0;
-                if (!empty($sc->lp_id_dest)) {
-                    $lpId = (int) $sc->lp_id_dest;
-                } elseif ($srcLpId > 0 && !empty($lpBucket[$srcLpId]->destination_id)) {
-                    $lpId = (int) $lpBucket[$srcLpId]->destination_id;
-                }
+                try {
+                    $lpId = 0;
+                    if (!empty($sc->lp_id_dest)) {
+                        $lpId = (int) $sc->lp_id_dest;
+                    } elseif ($srcLpId > 0 && !empty($lpBucket[$srcLpId]->destination_id)) {
+                        $lpId = (int) $lpBucket[$srcLpId]->destination_id;
+                    }
 
-                /** @var CLp|null $lpEntity */
-                $lpEntity = $lpId > 0 ? $lpRepo->find($lpId) : null;
-                if (!$lpEntity instanceof CLp) {
-                    error_log($logp.'Destination LP not found for SCORM entry');
+                    /** @var CLp|null $lpEntity */
+                    $lpEntity = $lpId > 0 ? $lpRepo->find($lpId) : null;
+                    if (!$lpEntity instanceof CLp) {
+                        error_log($logp.'Destination LP not found for SCORM entry');
 
-                    continue;
-                }
+                        continue;
+                    }
 
-                $lpTitle = trim((string) ($lpEntity->getTitle() ?? ''));
-                if ('' === $lpTitle) {
-                    $lpTitle = trim((string) ($sc->name ?? 'Untitled'));
-                }
-                if ('' === $lpTitle) {
-                    $lpTitle = 'Untitled';
-                }
+                    $lpTitle = trim((string) ($lpEntity->getTitle() ?? ''));
+                    if ('' === $lpTitle) {
+                        $lpTitle = trim((string) ($sc->name ?? 'Untitled'));
+                    }
+                    if ('' === $lpTitle) {
+                        $lpTitle = 'Untitled';
+                    }
 
-                $lpPath = $normalizeLpPath(
-                    (string) ($lpEntity->getPath() ?? ($sc->path ?? '')),
-                    $lpTitle
-                );
+                    $lpPath = $normalizeLpPath(
+                        (string) ($lpEntity->getPath() ?? ($sc->path ?? '')),
+                        $lpTitle
+                    );
 
-                $dedupeKey = $lpId > 0 ? 'lp:'.$lpId : 'src:'.$srcLpId;
-                if (isset($seen[$dedupeKey])) {
-                    continue;
-                }
-                $seen[$dedupeKey] = true;
+                    $dedupeKey = $lpId > 0 ? 'lp:'.$lpId : 'src:'.$srcLpId;
+                    if (isset($seen[$dedupeKey])) {
+                        continue;
+                    }
+                    $seen[$dedupeKey] = true;
 
-                $oldAsset = $lpEntity->getAsset();
-                if (null !== $oldAsset) {
-                    if (FILE_SKIP === $this->file_option) {
-                        error_log($logp."LP #{$lpId} already has asset, keeping existing one (SKIP)");
-                    } else {
-                        $lpEntity->setAsset(null);
-                        $em->persist($lpEntity);
+                    $oldAsset = $lpEntity->getAsset();
+                    if (null !== $oldAsset) {
+                        if (FILE_SKIP === $this->file_option) {
+                            error_log($logp."LP #{$lpId} already has asset, keeping existing one (SKIP)");
+                        } else {
+                            $lpEntity->setAsset(null);
+                            $em->persist($lpEntity);
+                            $em->flush();
+
+                            $assetRepo->delete($oldAsset);
+                        }
+                    }
+
+                    if (null === $lpEntity->getAsset()) {
+                        $assetTitle = 'scorm_lp_'.$lpId;
+                        $assetUpload = new UploadedFile(
+                            $zipAbs,
+                            basename($zipAbs),
+                            'application/zip',
+                            null,
+                            true
+                        );
+
+                        $asset = (new Asset())
+                            ->setCategory(Asset::SCORM)
+                            ->setTitle($assetTitle)
+                            ->setOriginalName(basename($zipAbs))
+                            ->setMimeType('application/zip')
+                            ->setCompressed(true)
+                            ->setFile($assetUpload)
+                        ;
+
+                        $em->persist($asset);
                         $em->flush();
 
-                        $assetRepo->delete($oldAsset);
+                        if ('' !== $lpPath) {
+                            $assetRepo->unZipFile($asset, $lpPath);
+                        } else {
+                            $assetRepo->unZipFile($asset);
+                        }
+
+                        $lpEntity->setAsset($asset);
+                        if ('' !== $lpPath) {
+                            $lpEntity->setPath($lpPath);
+                        }
+
+                        $em->persist($lpEntity);
+                        $em->flush();
                     }
+                } catch (Throwable $e) {
+                    error_log($logp.'Package not attached '.json_encode([
+                        'source_lp_id' => $srcLpId,
+                        'error' => $e->getMessage(),
+                        'at' => $e->getFile().':'.$e->getLine(),
+                    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+                    $recover();
+
+                    continue;
                 }
 
-                if (null === $lpEntity->getAsset()) {
-                    $assetTitle = 'scorm_lp_'.$lpId;
-                    $assetUpload = new UploadedFile(
+                // The copy among the documents is only a trace of the package: the learning path
+                // already plays without it, so an error here is logged and the import goes on.
+                try {
+                    $cleanTitle = preg_replace('/\s+/', ' ', trim(str_replace(['/', '\\'], '-', (string) $lpTitle))) ?: 'Untitled';
+                    $folderTitleBase = \sprintf('SCORM - %d - %s', $lpId ?: 0, $cleanTitle);
+                    $folderTitle = $folderTitleBase;
+
+                    $exists = $docRepo->findChildNodeByTitle($lpTop, $folderTitle);
+                    if ($exists) {
+                        if (FILE_SKIP === $this->file_option) {
+                            continue;
+                        }
+
+                        if (FILE_RENAME === $this->file_option) {
+                            $i = 1;
+                            do {
+                                $folderTitle = $folderTitleBase.' ('.$i.')';
+                                $exists = $docRepo->findChildNodeByTitle($lpTop, $folderTitle);
+                                $i++;
+                            } while ($exists);
+                        }
+
+                        if (FILE_OVERWRITE === $this->file_option) {
+                            $docRepo->purgeScormZip($courseEntity, $lpEntity);
+                            $em->flush();
+                        }
+                    }
+
+                    $traceUpload = new UploadedFile(
                         $zipAbs,
                         basename($zipAbs),
                         'application/zip',
@@ -5705,83 +5819,31 @@ class CourseRestorer
                         true
                     );
 
-                    $asset = (new Asset())
-                        ->setCategory(Asset::SCORM)
-                        ->setTitle($assetTitle)
-                        ->setOriginalName(basename($zipAbs))
-                        ->setMimeType('application/zip')
-                        ->setCompressed(true)
-                        ->setFile($assetUpload)
-                    ;
+                    $lpFolder = $docRepo->ensureFolder(
+                        $courseEntity,
+                        $lpTop,
+                        $folderTitle,
+                        ResourceLink::VISIBILITY_DRAFT,
+                        $session
+                    );
 
-                    $em->persist($asset);
+                    $docRepo->createFileInFolder(
+                        $courseEntity,
+                        $lpFolder,
+                        $traceUpload,
+                        \sprintf('SCORM ZIP for LP #%d', $lpId),
+                        ResourceLink::VISIBILITY_DRAFT,
+                        $session
+                    );
                     $em->flush();
-
-                    if ('' !== $lpPath) {
-                        $assetRepo->unZipFile($asset, $lpPath);
-                    } else {
-                        $assetRepo->unZipFile($asset);
-                    }
-
-                    $lpEntity->setAsset($asset);
-                    if ('' !== $lpPath) {
-                        $lpEntity->setPath($lpPath);
-                    }
-
-                    $em->persist($lpEntity);
-                    $em->flush();
+                } catch (Throwable $e) {
+                    error_log($logp.'Package copy not added to the documents '.json_encode([
+                        'lp_id' => $lpId,
+                        'error' => $e->getMessage(),
+                        'at' => $e->getFile().':'.$e->getLine(),
+                    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+                    $recover();
                 }
-
-                $cleanTitle = preg_replace('/\s+/', ' ', trim(str_replace(['/', '\\'], '-', (string) $lpTitle))) ?: 'Untitled';
-                $folderTitleBase = \sprintf('SCORM - %d - %s', $lpId ?: 0, $cleanTitle);
-                $folderTitle = $folderTitleBase;
-
-                $exists = $docRepo->findChildNodeByTitle($lpTop, $folderTitle);
-                if ($exists) {
-                    if (FILE_SKIP === $this->file_option) {
-                        continue;
-                    }
-
-                    if (FILE_RENAME === $this->file_option) {
-                        $i = 1;
-                        do {
-                            $folderTitle = $folderTitleBase.' ('.$i.')';
-                            $exists = $docRepo->findChildNodeByTitle($lpTop, $folderTitle);
-                            $i++;
-                        } while ($exists);
-                    }
-
-                    if (FILE_OVERWRITE === $this->file_option) {
-                        $docRepo->purgeScormZip($courseEntity, $lpEntity);
-                        $em->flush();
-                    }
-                }
-
-                $traceUpload = new UploadedFile(
-                    $zipAbs,
-                    basename($zipAbs),
-                    'application/zip',
-                    null,
-                    true
-                );
-
-                $lpFolder = $docRepo->ensureFolder(
-                    $courseEntity,
-                    $lpTop,
-                    $folderTitle,
-                    ResourceLink::VISIBILITY_DRAFT,
-                    $session
-                );
-
-                $docRepo->createFileInFolder(
-                    $courseEntity,
-                    $lpFolder,
-                    $traceUpload,
-                    \sprintf('SCORM ZIP for LP #%d', $lpId),
-                    ResourceLink::VISIBILITY_DRAFT,
-                    $session
-                );
-                $em->flush();
             } finally {
                 if ($zipTemp) {
                     @unlink($zipAbs);
@@ -6364,6 +6426,24 @@ class CourseRestorer
             $title = (string) ($lpWrap->title ?? $lpWrap->name ?? ('LP '.$srcLpId));
             $desc = (string) ($lpWrap->description ?? '');
             $lpType = (int) ($lpWrap->lp_type ?? $lpWrap->type ?? ($lpWrap->lpType ?? 1));
+
+            // A SCORM learning path only runs from its package (restore_scorm_documents() attaches it).
+            // Without one it would be created empty and fail as soon as a learner opens it.
+            if (CLp::SCORM_TYPE === $lpType && !$this->isScormPackageRestorable((int) $srcLpId, $lpWrap)) {
+                $scormImportEnabled = 'true' === api_get_setting('lp.allow_import_scorm_package_in_course_builder');
+                error_log('COURSE_RESTORE: SCORM learning path not restored, its package is not available '.json_encode([
+                    'source_lp_id' => (int) $srcLpId,
+                    'title' => $title,
+                    'scorm_import_enabled' => $scormImportEnabled,
+                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+                if (!$scormImportEnabled) {
+                    $this->scormImportDisabled = true;
+                } elseif (!\in_array('learnpaths', $this->failedTools, true)) {
+                    $this->failedTools[] = 'learnpaths';
+                }
+
+                continue;
+            }
 
             $lp = (new CLp())
                 ->setLpType($lpType)
@@ -8498,6 +8578,8 @@ class CourseRestorer
 
                 $extensions = isset($p['extensions']) ? trim((string) $p['extensions']) : '';
                 $extensions = '' !== $extensions ? $extensions : null;
+                $allowMultipleFiles = filter_var($p['allow_multiple_files'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $maxSubmissions = max(0, min(1000, (int) ($p['max_submissions'] ?? 0)));
 
                 $groupCategoryWorkId = 0;
                 $postGroupId = 0;
@@ -8585,6 +8667,8 @@ class CourseRestorer
                     $assignment = (new CStudentPublicationAssignment())
                         ->setPublication($pub)
                         ->setEnableQualification($enableQualification || $qualification > 0.0)
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
                         ->setExpiresOn($expiresOn)
                         ->setEndsOn($endsOn)
                     ;
@@ -8660,6 +8744,12 @@ class CourseRestorer
                     ->setPostGroupId($postGroupId)
                 ;
 
+                if (null !== $existing->getAssignment()) {
+                    $existing->getAssignment()
+                        ->setAllowMultipleFiles($allowMultipleFiles)
+                        ->setMaxSubmissions($maxSubmissions)
+                    ;
+                }
                 $em->persist($existing);
                 $em->flush();
 
@@ -9706,6 +9796,63 @@ class CourseRestorer
     }
 
     /**
+     * Whether SCORM learning paths were left out because the administrator does not allow SCORM
+     * packages in course imports and copies.
+     */
+    public function isScormImportDisabled(): bool
+    {
+        return $this->scormImportDisabled;
+    }
+
+    /**
+     * A SCORM learning path only plays from its package. restore_learnpaths() creates it once the
+     * package is found in the backup, but attaching it can still fail (storage, disk space): such a
+     * learning path is removed and reported, rather than left to fail when a learner opens it.
+     */
+    private function removeScormLearningPathsWithoutPackage(): void
+    {
+        $this->reopenEntityManagerIfClosed();
+        $lpRepo = Container::getLpRepository();
+
+        foreach ($this->course->resources[RESOURCE_LEARNPATH] ?? [] as $srcLpId => $lpWrap) {
+            if (!\is_object($lpWrap)) {
+                continue;
+            }
+            $lpType = (int) ($lpWrap->lp_type ?? $lpWrap->type ?? ($lpWrap->lpType ?? 1));
+            $lpId = (int) ($lpWrap->destination_id ?? 0);
+            if (CLp::SCORM_TYPE !== $lpType || $lpId <= 0) {
+                continue;
+            }
+
+            $lp = $lpRepo->find($lpId);
+            if (!$lp instanceof CLp || null !== $lp->getAsset()) {
+                continue;
+            }
+
+            error_log('COURSE_RESTORE: SCORM learning path removed, its package could not be attached '.json_encode([
+                'source_lp_id' => (int) $srcLpId,
+                'lp_id' => $lpId,
+                'title' => $lp->getTitle(),
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+            try {
+                $lpRepo->delete($lp);
+                $lpWrap->destination_id = 0;
+            } catch (Throwable $e) {
+                error_log('COURSE_RESTORE: SCORM learning path without package could not be removed '.json_encode([
+                    'lp_id' => $lpId,
+                    'error' => $e->getMessage(),
+                ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+                $this->reopenEntityManagerIfClosed();
+            }
+
+            if (!\in_array('learnpaths', $this->failedTools, true)) {
+                $this->failedTools[] = 'learnpaths';
+            }
+        }
+    }
+
+    /**
      * Given a RESOURCE_* bucket and legacy id, return destination id (if that item was restored).
      *
      * @param mixed $type
@@ -10211,6 +10358,49 @@ class CourseRestorer
      *  2) Heuristics: scan typical folders for *.zip
      *  3) Heuristics: scan backup recursively for an imsmanifest.xml, then zip that folder.
      */
+    /**
+     * Whether restore_scorm_documents() will be able to attach a package to this learning path: the
+     * administrator allows SCORM packages in course imports, and the backup carries one, looked up
+     * the same way restore_scorm_documents() does.
+     */
+    private function isScormPackageRestorable(int $srcLpId, object $lpWrap): bool
+    {
+        if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
+            return false;
+        }
+
+        $entries = [];
+        foreach ($this->course->resources ?? [] as $type => $bucket) {
+            if (!\is_string($type) || strtolower($type) !== strtolower(RESOURCE_SCORM) || !\is_array($bucket)) {
+                continue;
+            }
+            foreach ($bucket as $entry) {
+                if (\is_object($entry) && (int) ($entry->source_lp_id ?? 0) === $srcLpId) {
+                    $entries[] = $entry;
+                }
+            }
+        }
+        $entries[] = (object) [
+            'source_lp_id' => $srcLpId,
+            'path' => (string) ($lpWrap->path ?? ''),
+            'name' => (string) ($lpWrap->title ?? $lpWrap->name ?? ''),
+        ];
+
+        foreach ($entries as $entry) {
+            $package = $this->findScormPackageForEntry($entry);
+            if (empty($package['zip'])) {
+                continue;
+            }
+            if (!empty($package['temp'])) {
+                @unlink($package['zip']);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
     private function findScormPackageForLp(int $srcLpId): array
     {
         $out = ['zip' => '', 'temp' => false];
@@ -10296,6 +10486,14 @@ class CourseRestorer
             } catch (Throwable $e) {
                 error_log('SCORM FINDER: Recursive scan failed: '.$e->getMessage());
             }
+        }
+
+        // Only a course copy, which has no backup folder, takes the package of a learning path of this
+        // platform: the copy has already checked access to the source course. The learning path ids
+        // of an imported backup come from another platform, and a tampered backup could otherwise
+        // bring the package of any course of this one.
+        if ('' !== $backupPath) {
+            return $out;
         }
 
         /** @var CLp|null $sourceLp */
@@ -10580,6 +10778,17 @@ class CourseRestorer
     /**
      * Reset Doctrine if the EntityManager is closed; otherwise clear it.
      */
+    /**
+     * Unlike resetDoctrineIfClosed(), leaves an open entity manager as it is: clearing it would detach
+     * the entities the next restore steps still use (the destination course, for instance).
+     */
+    private function reopenEntityManagerIfClosed(): void
+    {
+        if (!Database::getManager()->isOpen()) {
+            Container::$container->get('doctrine')->resetManager();
+        }
+    }
+
     private function resetDoctrineIfClosed(): void
     {
         try {
@@ -10715,13 +10924,10 @@ class CourseRestorer
     private function findScormPackageForEntry(object $sc): array
     {
         $backupPath = rtrim((string) ($this->course->backup_path ?? ''), '/');
-        if ('' === $backupPath) {
-            return ['zip' => '', 'temp' => false];
-        }
 
         // 1) Strongest source: explicit sidecar zip path (e.g. files/95/<contenthash>)
         $rawZip = trim(str_replace('\\', '/', (string) ($sc->zip ?? '')));
-        if ('' !== $rawZip) {
+        if ('' !== $backupPath && '' !== $rawZip) {
             // Security: zip comes from the backup. Both candidates go through the same
             // confinement below, so an absolute path of the server is never accepted.
             $zipCandidates = [
@@ -10744,13 +10950,18 @@ class CourseRestorer
             }
         }
 
-        // 2) If bound to an LP, reuse the LP-aware resolver
+        // 2) If bound to an LP, reuse the LP-aware resolver. A course copy has no backup folder: this
+        // resolver then takes the package of the source learning path.
         $srcLpId = (int) ($sc->source_lp_id ?? 0);
         if ($srcLpId > 0) {
             $pkg = $this->findScormPackageForLp($srcLpId);
             if (!empty($pkg['zip'])) {
                 return $pkg;
             }
+        }
+
+        if ('' === $backupPath) {
+            return ['zip' => '', 'temp' => false];
         }
 
         // 3) Fallback: resolve by folder/path/name

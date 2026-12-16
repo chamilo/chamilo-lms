@@ -26,7 +26,7 @@ final class WeakPasswordAccountDisablerTest extends TestCase
 
     private function disabler(bool $allow, UserRepository $repository): WeakPasswordAccountDisabler
     {
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         // AccessUrlScopeHelper::isUnrestricted() tests the actor's root URL first.
         $connection->method('fetchOne')->willReturn($allow ? 1 : false);
         $scope = new AccessUrlScopeHelper($connection);

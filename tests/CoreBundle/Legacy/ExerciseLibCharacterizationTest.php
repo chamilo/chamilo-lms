@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -288,7 +289,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
     /**
      * @return int[] exe ids of the rows (key 'exe_id') returned by get_exam_results_data
      */
-    private function results(int $quizId, string $where = '', ?string $column = 'exe_id', string $dir = 'asc', int $courseId = 1): array
+    private function results(int $quizId, array|string $where = '', ?string $column = 'exe_id', string $dir = 'asc', int $courseId = 1): array
     {
         $rows = ExerciseLib::get_exam_results_data(0, 100, $column, $dir, $quizId, $where, false, $courseId, false, true);
         $this->assertIsArray($rows);
@@ -296,7 +297,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         return array_map(static fn (array $r): int => (int) $r['exe_id'], $rows);
     }
 
-    private function examCount(int $quizId, string $where = '', int $courseId = 1, bool $showSession = false): int
+    private function examCount(int $quizId, array|string $where = '', int $courseId = 1, bool $showSession = false): int
     {
         return (int) ExerciseLib::get_count_exam_results($quizId, $where, $courseId, $showSession);
     }
@@ -467,9 +468,9 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $low = $this->exe(['exe_exo_id' => $quiz, 'score' => 1, 'max_score' => 5]);
         $high = $this->exe(['exe_exo_id' => $quiz, 'score' => 4, 'max_score' => 5]);
 
-        $this->assertSame([$high], $this->results($quiz, ' AND te.score >= 4 '));
+        $this->assertSame([$high], $this->results($quiz, ['filters' => [new GridFilter('score', 'ge', '4')]]));
         $this->assertSame([$low, $high], $this->results($quiz, '', 'exe_id', 'bogus; DROP TABLE x'), 'direction falls back to asc');
-        $this->assertSame(1, $this->examCount($quiz, ' AND te.score >= 4 '));
+        $this->assertSame(1, $this->examCount($quiz, ['filters' => [new GridFilter('score', 'ge', '4')]]));
     }
 
     public function testResultsPageWithOffsetAndLimit(): void
@@ -483,6 +484,14 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
 
         $page = ExerciseLib::get_exam_results_data(1, 2, 'exe_id', 'asc', $quiz, '', false, 1, false, true);
         $this->assertSame([$ids[1], $ids[2]], array_map(static fn ($r) => (int) $r['exe_id'], $page));
+    }
+
+    /**
+     * @return array<string, mixed> the structured conditions of one grid rule
+     */
+    private function ruleOn(string $field, string $operator, string $value): array
+    {
+        return ['filters' => [new GridFilter($field, $operator, $value)]];
     }
 
     private function group(string $title): int
@@ -522,10 +531,10 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $outsider]);
         $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $otherMember]);
 
-        $this->assertSame([$inGroup], $this->results($quiz, " AND group_id = $groupId "));
-        $rows = ExerciseLib::get_exam_results_data(0, 100, 'exe_id', 'asc', $quiz, " AND group_id = $groupId ", false, 1, false, true);
+        $this->assertSame([$inGroup], $this->results($quiz, $this->ruleOn('group_id', 'eq', (string) $groupId)));
+        $rows = ExerciseLib::get_exam_results_data(0, 100, 'exe_id', 'asc', $quiz, $this->ruleOn('group_id', 'eq', (string) $groupId), false, 1, false, true);
         $this->assertSame('qs_group', $rows[0]['group_name']);
-        $this->assertSame(1, $this->examCount($quiz, " AND group_id = $groupId "));
+        $this->assertSame(1, $this->examCount($quiz, $this->ruleOn('group_id', 'eq', (string) $groupId)));
     }
 
     public function testResultsGroupNoneFilterKeepsUsersWithoutAGroupInTheCourse(): void
@@ -539,7 +548,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $member]);
         $noGroup = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $loner]);
 
-        $this->assertSame([$noGroup], $this->results($quiz, " AND group_id = 'group_none' "));
+        $this->assertSame([$noGroup], $this->results($quiz, $this->ruleOn('group_id', 'eq', 'group_none')));
     }
 
     public function testResultsGroupAllFilterListsEveryone(): void
@@ -548,7 +557,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $quiz = $this->quiz();
         $one = $this->exe(['exe_exo_id' => $quiz]);
 
-        $this->assertSame([$one], $this->results($quiz, " AND group_id = 'group_all' "));
+        $this->assertSame([$one], $this->results($quiz, $this->ruleOn('group_id', 'eq', 'group_all')));
     }
 
     public function testResultsAreFalseForANonEditorAndEmptyForAnUnknownCourse(): void
@@ -680,7 +689,7 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $student = $this->rawUser('stats_student');
         $this->subscribe($student, 1);
         $this->subscribe(1, 1, 1);
-        $a = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $student]);
+        $a = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $student, 'status' => 'completed']);
         $b = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => 1]);
         $c = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $student, 'status' => 'incomplete']);
         $this->attempt($a, $student, $q, 'x', 1.0);
@@ -714,8 +723,8 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->subscribe($s1, 1);
         $this->subscribe($s2, 1);
         $this->subscribe($tutor, 1, STUDENT, 2); // relation_type 2 = HRM-like, excluded
-        foreach ([[$s1, '7'], [$s2, '7'], [$s2, '8'], [$tutor, '7']] as [$uid, $ans]) {
-            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid]);
+        foreach ([[$s1, '7', 'completed'], [$s2, '7', ''], [$s2, '8', 'completed'], [$tutor, '7', '']] as [$uid, $ans, $status]) {
+            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid, 'status' => $status]);
             $this->attempt($exe, $uid, $q, $ans);
         }
         $incomplete = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s1, 'status' => 'incomplete']);
@@ -740,8 +749,8 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->subscribeInSession($inSession, 1, $sid);
         $this->subscribeInSession($coach, 1, $sid, SessionEntity::COURSE_COACH);
         $this->subscribe($baseOnly, 1);
-        foreach ([[$inSession, $sid], [$coach, $sid], [$baseOnly, null]] as [$uid, $sess]) {
-            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid, 'session_id' => $sess]);
+        foreach ([[$inSession, $sid, 'completed'], [$coach, $sid, 'completed'], [$baseOnly, null, '']] as [$uid, $sess, $status]) {
+            $exe = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $uid, 'session_id' => $sess, 'status' => $status]);
             $this->attempt($exe, $uid, $q, '7');
         }
         $code = $this->getCourse(1)->getCode();
@@ -762,7 +771,9 @@ final class ExerciseLibCharacterizationTest extends KernelTestCase
         $this->subscribe($s2, 1);
         $e1 = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s1]);
         $e1b = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s1]);
-        $e2 = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s2]);
+        $e2 = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s2, 'status' => 'completed']);
+        $incomplete = $this->exe(['exe_exo_id' => $quiz, 'exe_user_id' => $s2, 'status' => 'incomplete']);
+        $this->hotspot($incomplete, $s2, $q, 3, 1);
         $this->hotspot($e1, $s1, $q, 1, 1);
         $this->hotspot($e1b, $s1, $q, 1, 1); // same student twice: counted once (DISTINCT)
         $this->hotspot($e2, $s2, $q, 1, 0);  // not correct

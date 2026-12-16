@@ -327,7 +327,7 @@ final readonly class GradebookExportService
 
     private function setXlsTextCell(Worksheet $sheet, int $column, int $row, string $value): void
     {
-        $sheet->setCellValueExplicit([$column, $row], $this->sanitizeSpreadsheetValue($value), DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit([$column, $row], $value, DataType::TYPE_STRING);
     }
 
     private function setXlsNumberCell(Worksheet $sheet, int $column, int $row, mixed $value, ?string $format = null): void
@@ -409,9 +409,9 @@ final readonly class GradebookExportService
         if (false === $stream) {
             throw new RuntimeException('Failed to create the CSV export stream.');
         }
-        fputcsv($stream, CsvFormulaEscaper::escapeRow(array_map(fn (string $value): string => $this->sanitizeSpreadsheetValue($value), $headers)), ';');
+        fputcsv($stream, CsvFormulaEscaper::escapeRow($headers), ';');
         foreach ($rows as $row) {
-            fputcsv($stream, CsvFormulaEscaper::escapeRow(array_map(fn (string $value): string => $this->sanitizeSpreadsheetValue($value), $row)), ';');
+            fputcsv($stream, CsvFormulaEscaper::escapeRow($row), ';');
         }
         rewind($stream);
         $content = stream_get_contents($stream);
@@ -691,16 +691,6 @@ final readonly class GradebookExportService
         }
 
         return date('d/m/Y H:i', $timestamp);
-    }
-
-    private function sanitizeSpreadsheetValue(string $value): string
-    {
-        $trimmed = ltrim($value);
-        if ('' !== $trimmed && \in_array($trimmed[0], ['=', '+', '-', '@'], true)) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 
     private function safeFileName(string $value): string

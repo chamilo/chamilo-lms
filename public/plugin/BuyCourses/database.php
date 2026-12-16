@@ -31,9 +31,12 @@ if (!function_exists('buycourses_plugin_table')) {
      */
     function buycourses_plugin_table_has_rows(string $table): bool
     {
-        $result = Database::query("SELECT 1 FROM $table LIMIT 1");
-
-        return false !== $result && Database::num_rows($result) > 0;
+        return false !== Database::getConnection()->createQueryBuilder()
+            ->select('1')
+            ->from($table)
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
     }
 }
 
@@ -769,15 +772,67 @@ if (false === $sm->tablesExist($subscriptionCourseTableName)) {
     $subscriptionCourseTable->addIndex(['status'], 'idx_buycourses_subscription_course_status');
 }
 
-$queries = $pluginSchema->toSql($platform);
+
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER))) {
+    $reminderTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER));
+    $reminderTable->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'unsigned' => true]);
+    $reminderTable->addColumn('days_after', Types::INTEGER, ['unsigned' => true]);
+    $reminderTable->addColumn('subject', Types::TEXT);
+    $reminderTable->addColumn('body', Types::TEXT);
+    $reminderTable->addColumn('discount_type', Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+    $reminderTable->addColumn('discount_amount', Types::DECIMAL, ['precision' => 10, 'scale' => 2, 'notnull' => false]);
+    $reminderTable->addColumn('discount_valid_days', Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+    $reminderTable->addColumn('active', Types::BOOLEAN, ['default' => true]);
+    $reminderTable->addColumn('created_at', Types::DATETIME_MUTABLE);
+    $reminderTable->addColumn('updated_at', Types::DATETIME_MUTABLE);
+    $reminderTable->setPrimaryKey(['id']);
+    $reminderTable->addIndex(['days_after'], 'idx_buycourses_reminder_days');
+    $reminderTable->addIndex(['active'], 'idx_buycourses_reminder_active');
+}
+
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_ITEM))) {
+    $reminderItemTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_ITEM));
+    $reminderItemTable->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'unsigned' => true]);
+    $reminderItemTable->addColumn('reminder_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderItemTable->addColumn('product_type', Types::INTEGER, ['unsigned' => true]);
+    $reminderItemTable->addColumn('product_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderItemTable->setPrimaryKey(['id']);
+    $reminderItemTable->addUniqueIndex(['reminder_id', 'product_type', 'product_id'], 'uniq_buycourses_reminder_item');
+    $reminderItemTable->addIndex(['product_type', 'product_id'], 'idx_buycourses_reminder_item_product');
+}
+
+if (false === $sm->tablesExist(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_SENT))) {
+    $reminderSentTable = $pluginSchema->createTable(buycourses_plugin_table(BuyCoursesPlugin::TABLE_REMINDER_SENT));
+    $reminderSentTable->addColumn('id', Types::INTEGER, ['autoincrement' => true, 'unsigned' => true]);
+    $reminderSentTable->addColumn('reminder_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderSentTable->addColumn('sale_kind', Types::STRING, ['length' => 16]);
+    $reminderSentTable->addColumn('sale_id', Types::INTEGER, ['unsigned' => true]);
+    $reminderSentTable->addColumn('coupon_id', Types::INTEGER, ['unsigned' => true, 'notnull' => false]);
+    $reminderSentTable->addColumn('sent_at', Types::DATETIME_MUTABLE);
+    $reminderSentTable->setPrimaryKey(['id']);
+    $reminderSentTable->addUniqueIndex(['reminder_id', 'sale_kind', 'sale_id'], 'uniq_buycourses_reminder_sent');
+    $reminderSentTable->addIndex(['sale_kind', 'sale_id'], 'idx_buycourses_reminder_sent_sale');
+}
+
+// DBAL creates a table in utf8 (utf8mb3) when no character set is given: name the one the platform uses everywhere else.
+foreach ($pluginSchema->getTables() as $pluginTable) {
+    $pluginTable->addOption('engine', 'InnoDB');
+    $pluginTable->addOption('charset', 'utf8mb4');
+    $pluginTable->addOption('collation', 'utf8mb4_unicode_ci');
+}
+
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }
 
 if ($globalConfigNeedsInfoEmailExtra) {
     $globalTableName = Database::get_main_table(BuyCoursesPlugin::TABLE_GLOBAL_CONFIG);
-    Database::query("ALTER TABLE $globalTableName ADD COLUMN info_email_extra TEXT");
+    $currentGlobalTable = $sm->introspectTable($globalTableName);
+    $newGlobalTable = clone $currentGlobalTable;
+    $newGlobalTable->addColumn('info_email_extra', Types::TEXT, ['length' => 65535, 'notnull' => false]);
+    \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::alterTable($connection, $sm->createComparator()->compareTables($currentGlobalTable, $newGlobalTable));
 }
 
 // Insert data

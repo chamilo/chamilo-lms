@@ -28,9 +28,19 @@ $oLP = null;
 $debug = false;
 $current_course_tool = TOOL_LEARNPATH;
 $lpItemId = (int) ($_REQUEST['id'] ?? $_REQUEST['lp_item_id'] ?? $_REQUEST['item_id'] ?? 0);
+// The included pages read lp_id from the query string, the body or $_REQUEST (which can hold a cookie): all of them
+// must name the same learning path.
+$lpIdSources = array_filter(
+    [$_GET['lp_id'] ?? null, $_POST['lp_id'] ?? null, $_REQUEST['lp_id'] ?? null],
+    static fn (mixed $value): bool => null !== $value
+);
+if (count(array_unique(array_map('intval', $lpIdSources))) > 1) {
+    api_not_allowed(true);
+}
 $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
-$courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-$sessionId = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : api_get_session_id();
+// The course and session that api_protect_course_script() checked, never a cid or sid of the body.
+$courseId = api_get_course_int_id();
+$sessionId = api_get_session_id();
 $lpRepo = Container::getLpRepository();
 $lpItemRepo = Container::getLpItemRepository();
 $courseInfo = api_get_course_info_by_id($courseId);
@@ -157,12 +167,9 @@ if (!empty($lpItemId)) {
 }
 
 if ($lpId) {
-    /** @var CLp $lp */
-    $lp = $lpRepo->find($lpId);
     // Ignore a learning path that is not linked to the current course.
-    if ($lp && (null === $course || null === $lp->getFirstResourceLinkFromCourseSession($course))) {
-        $lp = null;
-    }
+    /** @var CLp|null $lp */
+    $lp = learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null;
     // Regenerate a new lp object? Not always as some pages don't need the object (like upload?)
     if ($lp) {
         $logInfo = [
@@ -188,7 +195,15 @@ if ($lpId) {
                 break;
         }
         Session::write('oLP', $oLP);
+    } else {
+        // Never fall back to the learning path cached in the session for a lp_id that was refused.
+        $lp_found = false;
+        $oLP = null;
     }
+}
+// An item id of the request is only used with the learning path checked above.
+if ($lpItem && (null === $lp || (int) $lpItem->getLp()->getIid() !== (int) $lp->getIid())) {
+    $lpItem = null;
 }
 
 $is_allowed_to_edit = api_is_allowed_to_edit(false, true, false, false);
@@ -428,7 +443,7 @@ $isAdvancedAccessAllowed = static function (
         $sessionEntity = $entityManager->getReference(Chamilo\CoreBundle\Entity\Session::class, $sessionId);
     }
 
-    $advancedAccessHelper = new LpAdvancedAccessHelper($entityManager);
+    $advancedAccessHelper = Container::$container->get(LpAdvancedAccessHelper::class);
 
     return $advancedAccessHelper->isAllowed($courseEntity, $lp, $sessionEntity, $userEntity);
 };
@@ -530,47 +545,9 @@ switch ($action) {
         $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder', ['panel' => 'author-price']));
         break;
     case 'send_notify_teacher':
-        $requireToken();
-        // Send notification to the teacher
-        $studentInfo = api_get_user_info();
-        $courseName = $courseInfo['title'];
-        $courseUrl = $courseInfo['course_public_url'];
-        if (!empty($sessionId)) {
-            $sessionInfo = api_get_session_info($sessionId);
-            $courseName = $sessionInfo['name'];
-            $courseUrl .= '?sid='.$sessionId;
-        }
-
-        $url = Display::url($courseName, $courseUrl, ['title' => get_lang('Go to the course')]);
-        $coachList = CourseManager::get_coachs_from_course($sessionId, $courseId);
-        foreach ($coachList as $coach_course) {
-            $recipientName = $coach_course['full_name'];
-            $coachInfo = api_get_user_info($coach_course['user_id']);
-
-            if (empty($coachInfo)) {
-                continue;
-            }
-            $email = $coachInfo['email'];
-
-            $tplContent = new Template(null, false, false, false, false, false);
-            $tplContent->assign('name_teacher', $recipientName);
-            $tplContent->assign('name_student', $studentInfo['complete_name']);
-            $tplContent->assign('course_name', $courseName);
-            $tplContent->assign('course_url', $url);
-            $layoutContent = $tplContent->get_template('mail/content_ending_learnpath.tpl');
-            $emailBody = $tplContent->fetch($layoutContent);
-
-            MessageManager::send_message_simple(
-                $coachInfo['user_id'],
-                sprintf(get_lang('Student %s has completed his/her learning paths.'), $studentInfo['complete_name']),
-                $emailBody,
-                $studentInfo['user_id']
-            );
-        }
-        Display::addFlash(Display::return_message(get_lang('Message Sent')));
+        // Notification is now a validated POST from the Vue learning-path list.
         $goList();
         exit;
-        break;
     case 'add_item':
         if (!$is_allowed_to_edit || !$lp_found) {
             api_not_allowed(true);
@@ -593,40 +570,10 @@ switch ($action) {
         } else {
             Session::write('refresh', 1);
 
-            if (isset($_REQUEST['id'])) {
-                // The item must belong to this learning path (the id comes from the request).
-                if (!learnpath::lpItemBelongsToLp((int) $_REQUEST['id'], $lpId)) {
-                    api_not_allowed(true);
-                }
-                $requireToken();
-                $lp_item_obj = new learnpathItem((int) $_REQUEST['id']);
-
-                $url = api_get_self().
-                    '?action=add_audio&lp_id='.$oLP->lp_id.'&id='.$lp_item_obj->get_id().'&'.api_get_cidreq();
-
-                // Remove audio
-                if (isset($_GET['delete_file']) && 1 == $_GET['delete_file']) {
-                    $lp_item_obj->removeAudio();
-                    Display::addFlash(Display::return_message(get_lang('File deleted')));
-                    api_location($url);
-                }
-
-                // Upload audio.
-                if (isset($_FILES['file']) && !empty($_FILES['file'])) {
-                    // Updating the lp.modified_on
-                    $oLP->set_modified_on();
-                    $lp_item_obj->addAudio();
-                    Display::addFlash(Display::return_message(get_lang('File upload succeeded!')));
-                    api_location($url);
-                }
-
-                // Add audio file from documents.
-                if (isset($_REQUEST['document_id']) && !empty($_REQUEST['document_id'])) {
-                    $oLP->set_modified_on();
-                    $lp_item_obj->add_audio_from_documents($_REQUEST['document_id']);
-                    Display::addFlash(Display::return_message(get_lang('Updated')));
-                    api_location($url);
-                }
+            // The audio of an item is managed by the builder (uploading, picking a document, removing it).
+            if (isset($_REQUEST['id']) && !learnpath::lpItemBelongsToLp((int) $_REQUEST['id'], $lpId)) {
+                // The item id comes from the request: it must belong to this learning path.
+                api_not_allowed(true);
             }
 
             $extra = ['panel' => 'audio'];

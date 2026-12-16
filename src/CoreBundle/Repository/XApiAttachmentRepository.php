@@ -12,11 +12,6 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<XApiAttachment>
- *
- * @method XApiAttachment|null find($id, $lockMode = null, $lockVersion = null)
- * @method XApiAttachment|null findOneBy(array $criteria, array $orderBy = null)
- * @method XApiAttachment[]    findAll()
- * @method XApiAttachment[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 class XApiAttachmentRepository extends ServiceEntityRepository
 {

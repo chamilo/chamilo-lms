@@ -2,6 +2,8 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\SkillRelProfile;
+
 class SkillProfileModel extends Model
 {
     public $columns = ['id', 'name', 'description'];
@@ -17,12 +19,21 @@ class SkillProfileModel extends Model
      */
     public function getProfiles()
     {
-        $sql = "SELECT * FROM $this->table p
-                INNER JOIN $this->table_rel_profile sp
-                ON (p.id = sp.profile_id) ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
+        // One row per skill of each profile; "id" is the id of the skill-profile relation, as in the old SELECT *.
+        return Database::getManager()->createQueryBuilder()
+            ->select(
+                'rp.id AS id',
+                'pr.title AS title',
+                'pr.description AS description',
+                'IDENTITY(rp.skill) AS skill_id',
+                'IDENTITY(rp.profile) AS profile_id'
+            )
+            ->from(SkillRelProfile::class, 'rp')
+            ->innerJoin('rp.profile', 'pr')
+            ->orderBy('rp.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**

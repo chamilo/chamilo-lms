@@ -15,6 +15,23 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 api_protect_admin_script();
 
+if ('session' === $extraFieldType) {
+    $request = Container::getRequest();
+    $action = $request->query->getString('action');
+    if (!in_array($request->getMethod(), ['GET', 'HEAD'], true) || !in_array($action, ['', 'add', 'edit'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $destination = match ($action) {
+        'add' => '/admin/session-extra-field-add',
+        'edit' => '/admin/session-extra-field-edit/'.$request->query->getInt('id'),
+        default => '/admin/session-extra-fields',
+    };
+    header('Location: '.$destination);
+    exit;
+}
+
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
 

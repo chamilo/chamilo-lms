@@ -85,7 +85,7 @@ if (isset($_REQUEST['id_category'])) {
     $sessionCategory = SessionManager::get_session_category($_REQUEST['id_category']);
     if (!empty($sessionCategory)) {
         //Begin with see the searchOper param
-        $url = api_get_path(WEB_AJAX_PATH).'model.ajax.php?a=get_sessions&_force_search=true&rows=20&page=1&sidx=&sord=asc&filters=&searchField=sc.title&searchString='.Security::remove_XSS($sessionCategory['name']).'&searchOper=in';
+        $url = api_get_path(WEB_AJAX_PATH).'model.ajax.php?a=get_sessions&_force_search=true&rows=20&page=1&sidx=&sord=asc&filters=&searchField=sc.title&searchString='.Security::remove_XSS($sessionCategory['title']).'&searchOper=in';
     }
 }
 
@@ -132,7 +132,7 @@ $action_links = 'function action_formatter(cellvalue, options, rowObject) {
 }';
 
 $urlAjaxExtraField = api_get_path(WEB_AJAX_PATH).'extra_field.ajax.php?1=1';
-$orderUrl = api_get_path(WEB_AJAX_PATH).'session.ajax.php?a=order';
+$orderUrl = api_get_path(WEB_AJAX_PATH).'session.ajax.php?a=order&sec_token='.Security::get_existing_token();
 
 ?>
     <script>
@@ -316,9 +316,9 @@ $orderUrl = api_get_path(WEB_AJAX_PATH).'session.ajax.php?a=order';
 echo '<a href="'.api_get_path(WEB_CODE_PATH).'session/session_add.php">'.
     Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add a training session')).'</a>';
 if (api_is_platform_admin()) {
-    echo '<a href="'.api_get_path(WEB_CODE_PATH).'session/add_many_session_to_category.php">'.
+    echo '<a href="/admin/session-category-assign">'.
         Display::getMdiIcon(ActionIcon::CREATE_CATEGORY, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Add sessions in categories')).'</a>';
-    echo '<a href="'.api_get_path(WEB_CODE_PATH).'session/session_category_list.php">'.
+    echo '<a href="/admin/session-categories">'.
         Display::getMdiIcon(ObjectIcon::CATEGORY, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Sessions categories list')).'</a>';
 }
 

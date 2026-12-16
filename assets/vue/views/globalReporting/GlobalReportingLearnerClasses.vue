@@ -1,6 +1,6 @@
 <template>
   <ul
-    class="divide-y divide-gray-25 rounded-lg border border-gray-25 text-sm text-gray-90"
+    class="divide-y divide-gray-25 rounded-lg border border-gray-25 text-body-2 text-gray-90"
     data-testid="learner-classes"
   >
     <li

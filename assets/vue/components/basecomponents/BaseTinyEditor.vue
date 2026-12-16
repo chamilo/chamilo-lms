@@ -41,6 +41,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref } from "vue"
 import TinyEditor from "../../components/Editor"
+import { buildGeoGebraEmbed, preserveGeoGebraIframeSandbox } from "../../utils/geogebraEmbed"
 import api from "../../config/api"
 import { useRoute, useRouter } from "vue-router"
 import { useCidReqStore } from "../../store/cidReq"
@@ -72,6 +73,9 @@ const props = defineProps({
   fullPage: { type: Boolean, default: true },
   // Keep translate_html enabled by default, but allow language-specific editors to opt out.
   enableTranslateHtml: { type: Boolean, default: true },
+  allowGeogebra: { type: Boolean, default: false },
+  // Short toolbar (basic formatting, lists, link and a fullscreen button); the full one appears in fullscreen.
+  compactToolbar: { type: Boolean, default: false },
 })
 
 /* Derived UI flags */
@@ -154,7 +158,10 @@ function getLanguageConfig(locale) {
     }
   }
 
-  return { language: lang, language_url: `${url}${file}` }
+  // Refresh the catalogs updated for the translatehtml UI without disabling browser caching.
+  const revision = ["es", "fr_FR"].includes(lang) ? "?v=translatehtml_i18n_20261125_1" : ""
+
+  return { language: lang, language_url: `${url}${file}${revision}` }
 }
 const languageConfig = getLanguageConfig(appLocale.value)
 const editorDirectionality = document.documentElement.dir === "rtl" ? "rtl" : "ltr"
@@ -259,7 +266,7 @@ function ensureTinyContentStyles(contentStyleRaw) {
 }
 
 function ensureExtendedValidElements(raw) {
-  const add = "img[class|style|src|alt|title|width|height]"
+  const add = "img[class|style|src|alt|title|width|height|usemap]"
   const s = String(raw ?? "").trim()
   if (!s) return add
   if (s.includes("img[")) return s
@@ -421,6 +428,42 @@ function getWorkspaceFullscreenBounds() {
   }
 }
 
+/**
+ * Top-left corner of the box that `position: fixed` is measured from for this element.
+ *
+ * It is the viewport, unless an ancestor has a transform, perspective, filter or similar: such an ancestor
+ * becomes the containing block of fixed descendants. A PrimeVue dialog is one (it is centred and animated
+ * with a transform), so an editor fullscreen inside a dialog would otherwise open offset by the dialog's own
+ * position.
+ *
+ * @param {HTMLElement} element
+ * @returns {{top: number, left: number}}
+ */
+function getFixedContainingBlockOrigin(element) {
+  for (
+    let ancestor = element.parentElement;
+    ancestor && ancestor !== document.body;
+    ancestor = ancestor.parentElement
+  ) {
+    const style = window.getComputedStyle(ancestor)
+    const createsContainingBlock =
+      "none" !== style.transform ||
+      "none" !== style.perspective ||
+      "none" !== style.filter ||
+      ("none" !== style.backdropFilter && "" !== style.backdropFilter) ||
+      /transform|perspective|filter/.test(style.willChange) ||
+      /paint|layout|strict|content/.test(style.contain)
+
+    if (createsContainingBlock) {
+      const rect = ancestor.getBoundingClientRect()
+
+      return { top: rect.top, left: rect.left }
+    }
+  }
+
+  return { top: 0, left: 0 }
+}
+
 function applyWorkspaceFullscreen(editor) {
   const container = editor?.getContainer?.()
 
@@ -429,11 +472,12 @@ function applyWorkspaceFullscreen(editor) {
   }
 
   const bounds = getWorkspaceFullscreenBounds()
+  const origin = getFixedContainingBlockOrigin(container)
   const setImportant = (property, value) => container.style.setProperty(property, value, "important")
 
   setImportant("position", "fixed")
-  setImportant("top", `${bounds.top}px`)
-  setImportant("left", `${bounds.left}px`)
+  setImportant("top", `${bounds.top - origin.top}px`)
+  setImportant("left", `${bounds.left - origin.left}px`)
   setImportant("right", "auto")
   setImportant("bottom", "auto")
   setImportant("width", `${bounds.width}px`)
@@ -564,6 +608,62 @@ const editorFeatureFlags = computed(() => ({
   enableIframeInclusion: toBool(platformConfigStore.getSetting("editor.enable_iframe_inclusion")),
   enabledSupportSvg: allowSvgInEditor.value,
 }))
+
+const showGeogebra = computed(
+  () =>
+    props.allowGeogebra &&
+    securityStore.isCurrentTeacher &&
+    editorFeatureFlags.value.enabledInsertHtml &&
+    editorFeatureFlags.value.enableIframeInclusion,
+)
+
+const GEOGEBRA_ICON = `<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <path d="M4 18L9 7L20 15L4 18Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  <circle cx="4" cy="18" r="2" fill="#6366F1"/><circle cx="9" cy="7" r="2" fill="#6366F1"/>
+  <circle cx="20" cy="15" r="2" fill="#6366F1"/>
+</svg>`
+
+function registerGeogebraButton(editor) {
+  editor.ui.registry.addIcon("chamiloGeogebra", GEOGEBRA_ICON)
+  editor.ui.registry.addButton("chamiloGeogebra", {
+    icon: "chamiloGeogebra",
+    text: "GeoGebra",
+    tooltip: t("Insert GeoGebra"),
+    onAction: () => openGeogebraDialog(editor),
+  })
+}
+
+function openGeogebraDialog(editor) {
+  if (!showGeogebra.value) return
+
+  editor.focus()
+  const bookmark = editor.selection.getBookmark(2, true)
+  editor.windowManager.open({
+    title: t("Insert GeoGebra"),
+    body: {
+      type: "panel",
+      items: [{ type: "input", name: "url", label: t("GeoGebra material URL") }],
+    },
+    buttons: [
+      { type: "cancel", text: t("Cancel") },
+      { type: "submit", text: t("Insert GeoGebra"), primary: true },
+    ],
+    onSubmit(dialog) {
+      const html = buildGeoGebraEmbed(dialog.getData().url)
+      if (!html) {
+        editor.windowManager.alert(t("Enter a valid GeoGebra material URL."))
+        return
+      }
+
+      dialog.close()
+      editor.focus()
+      editor.selection.moveToBookmark(bookmark)
+      editor.undoManager.transact(() => editor.insertContent(html))
+      editor.fire("change")
+      modelValue.value = editor.getContent()
+    },
+  })
+}
 
 const translateHtmlEnabled = computed(() => {
   return props.enableTranslateHtml && toBool(platformConfigStore.getSetting("editor.translate_html"))
@@ -789,6 +889,33 @@ function positiveContextId(value) {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 0
 }
 
+// Compact layout: the first groups stay visible, the rest (EXTRA) only shows once the editor is fullscreen.
+const COMPACT_TOOLBAR = "bold italic underline | bullist numlist | link | fullscreen"
+const COMPACT_TOOLBAR_GROUPS = COMPACT_TOOLBAR.split("|").length
+const COMPACT_EXTRA_TOOLBAR =
+  "undo redo | styles | strikethrough | alignleft aligncenter alignright alignjustify | outdent indent | " +
+  "fontselect fontsizeselect forecolor backcolor removeformat | table | charmap emoticons | code | ltr rtl"
+
+/**
+ * Marks the toolbar groups that only belong to fullscreen. The CSS below hides them while the editor is not
+ * fullscreen. Only done when the theme honoured the requested layout (older theme copies ignore it).
+ */
+function setupCompactToolbar(editor) {
+  editor.on("init", () => {
+    if (!editor.getParam("chamiloToolbarApplied")) {
+      return
+    }
+
+    const container = editor.getContainer()
+    container.classList.add("chamilo-tiny-compact")
+    container.querySelectorAll(".tox-toolbar__group").forEach((group, index) => {
+      if (index >= COMPACT_TOOLBAR_GROUPS) {
+        group.classList.add("chamilo-tiny-extra-group")
+      }
+    })
+  })
+}
+
 const editorConfig = computed(() => {
   const builder = typeof window !== "undefined" ? window.buildTinyMceConfig : null
 
@@ -824,12 +951,17 @@ const editorConfig = computed(() => {
       : {}),
     ...safeCallerConfig,
     chamiloEditorFeatures: editorFeatureFlags.value,
+    chamiloGeogebra: showGeogebra.value,
     file_picker_types: safeCallerConfig.file_picker_types || "file image media",
     ...(callerHasPicker
       ? {}
       : {
           file_picker_callback: filePickerCallback,
         }),
+  }
+
+  if (toBool(platformConfigStore.getSetting("editor.enabled_imgmap"))) {
+    local.plugins = mergeTinyPlugins(local.plugins, ["mapping"])
   }
 
   // Declared before the builder runs, not after: buildTinyMceConfig is what adds
@@ -839,7 +971,24 @@ const editorConfig = computed(() => {
     local.plugins = mergeTinyPlugins(local.plugins, ["mathjax"])
   }
 
+  // TinyMCE 5 live previews omit sandbox. Keep the normal media placeholder
+  // and preserve the sandbox on the serialized iframe.
+  if (showGeogebra.value) {
+    local.media_live_embeds = false
+    local.extended_valid_elements = preserveGeoGebraIframeSandbox(local.extended_valid_elements)
+    const icon = encodeURIComponent(GEOGEBRA_ICON.replaceAll("currentColor", "#475569"))
+    local.content_style = `${local.content_style || ""} img[data-mce-object="iframe"][data-mce-p-src^="https://www.geogebra.org/material/iframe/id/"] { background-image: url("data:image/svg+xml,${icon}"); }`
+  }
+
+  if (props.compactToolbar) {
+    local.chamiloToolbar = `${COMPACT_TOOLBAR} | ${COMPACT_EXTRA_TOOLBAR}`
+  }
+
   const built = builder ? builder(local) : local
+
+  if (showGeogebra.value) {
+    built.toolbar = appendToolbarItem(built.toolbar, "chamiloGeogebra")
+  }
 
   if (translateHtmlEnabled.value) {
     built.plugins = mergeTinyPlugins(built.plugins, ["translatehtml"])
@@ -876,6 +1025,14 @@ const editorConfig = computed(() => {
   const prevSetup = built.setup
   built.setup = (editor) => {
     attachChamiloHooks(editor)
+
+    if (props.compactToolbar) {
+      setupCompactToolbar(editor)
+    }
+
+    if (showGeogebra.value) {
+      registerGeogebraButton(editor)
+    }
 
     if (typeof prevSetup === "function") {
       prevSetup(editor)
@@ -1116,6 +1273,11 @@ body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce.tox-fullscreen
 body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce-aux,
 body.chamilo-tiny-workspace-fullscreen .app-main .tox.tox-tinymce-aux * {
   visibility: visible;
+}
+
+/* Compact toolbar: the extra groups are for fullscreen only. */
+.tox.tox-tinymce.chamilo-tiny-compact:not(.tox-fullscreen) .tox-toolbar__group.chamilo-tiny-extra-group {
+  display: none;
 }
 </style>
 

@@ -72,9 +72,9 @@ final class ExerciseQti2BatchBManualImportTest extends KernelTestCase
         $zip->addFromString('bank.xml', $content);
         self::assertTrue($zip->close());
         $stored = [];
-        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager = $this->createStub(EntityManagerInterface::class);
         $manager->method('persist')->willReturnCallback(static function (object $entity) use (&$stored): void { $stored[] = $entity; });
-        $service = new ExerciseQti2ImportService($manager, new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class)));
+        $service = new ExerciseQti2ImportService($manager, new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class)));
         $result = $service->import(new UploadedFile($file, 'qti-b-manual.zip', 'application/zip', null, true), new Course(), null);
         self::assertSame(1, $result['importedCount']);
         self::assertSame(0, $result['skippedCount']);

@@ -191,9 +191,8 @@ final readonly class ExercisePendingAttemptsProvider implements ProviderInterfac
             throw new AccessDeniedHttpException('You are not allowed to view pending exercise attempts.');
         }
 
-        if (!$this->isSettingEnabled('exercise.my_courses_show_pending_exercise_attempts')) {
-            throw new AccessDeniedHttpException('Pending exercise attempts are disabled.');
-        }
+        // exercise.my_courses_show_pending_exercise_attempts only shows the shortcut button on the
+        // "My courses" page: the report itself is also reached from the main menu, which has its own switch.
     }
 
     private function isGlobalExerciseManager(): bool
@@ -324,7 +323,7 @@ final readonly class ExercisePendingAttemptsProvider implements ProviderInterfac
         $officialCodeSelect = $this->tableHasColumn('user', 'official_code') ? 'u.official_code' : "''";
 
         $sql = <<<SQL
-SELECT DISTINCT
+SELECT
     c.id AS course_id,
     c.code AS course_code,
     c.title AS course_title,
@@ -354,15 +353,18 @@ INNER JOIN c_quiz q
     ON q.iid = te.exe_exo_id
 INNER JOIN resource_node rn
     ON rn.id = q.resource_node_id
-INNER JOIN resource_link rl
-    ON rl.resource_node_id = rn.id
 INNER JOIN course c
     ON c.id = te.c_id
 INNER JOIN user u
     ON u.id = te.exe_user_id
 WHERE {$whereSql}
-    AND rl.c_id = te.c_id
-    AND rl.deleted_at IS NULL
+    AND EXISTS (
+        SELECT 1
+        FROM resource_link rl
+        WHERE rl.resource_node_id = rn.id
+            AND rl.c_id = te.c_id
+            AND rl.deleted_at IS NULL
+    )
 ORDER BY c.title ASC, q.title ASC, te.exe_date DESC
 LIMIT :limit
 SQL;
@@ -436,8 +438,9 @@ SQL;
 
     private function qualificationDateSelectSql(): string
     {
+        // No COALESCE(..., ''): PostgreSQL cannot mix a timestamp with '', and formatDateValue() already turns NULL into ''.
         return <<<'SQL'
-COALESCE((
+(
     SELECT taq.insert_date
     FROM track_e_attempt_qualify taq
     WHERE taq.exe_id = te.exe_id
@@ -445,7 +448,7 @@ COALESCE((
       AND taq.final = 1
     ORDER BY taq.insert_date DESC
     LIMIT 1
-), '')
+)
 SQL;
     }
 
@@ -696,12 +699,17 @@ SQL;
      */
     private function tableHasColumn(string $table, string $column): bool
     {
-        $rows = $this->connection
-            ->executeQuery(\sprintf('SHOW COLUMNS FROM %s LIKE :column', $table), ['column' => $column])
-            ->fetchAllAssociative()
-        ;
+        $schemaManager = $this->connection->createSchemaManager();
+        if (!$schemaManager->tablesExist([$table])) {
+            return false;
+        }
+        foreach ($schemaManager->listTableColumns($table) as $existing) {
+            if (0 === strcasecmp($existing->getName(), $column)) {
+                return true;
+            }
+        }
 
-        return [] !== $rows;
+        return false;
     }
 
     /**

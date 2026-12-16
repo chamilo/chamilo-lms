@@ -22,12 +22,15 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
+use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -244,7 +247,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             return $response;
         }
 
-        $rows = $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent));
+        $rows = $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent), $attempt);
         $feedback = $this->buildFeedback($quiz, $attempt, $question, $rows);
         $marks = [] !== $feedback ? (float) ($feedback['score'] ?? 0.0) : 0.0;
         $this->deletePreviousDraftRows($attempt, $questionId);
@@ -943,7 +946,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     /**
      * @return array<int, array{answer: string, position: int, secondsSpent: int}>
      */
-    private function buildDraftRows(CQuizQuestion $question, mixed $answer, int $secondsSpent): array
+    private function buildDraftRows(CQuizQuestion $question, mixed $answer, int $secondsSpent, ?TrackEExercise $attempt = null): array
     {
         $type = (int) $question->getType();
         $payload = $this->normalizePayload($answer);
@@ -969,7 +972,21 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::MATCHING_TYPES, true)) {
-            return $this->buildMatchingRows($payload, $secondsSpent);
+            $rows = $this->buildMatchingRows($payload, $secondsSpent);
+            if (SelectWordsQuestion::isMarked($question)) {
+                $answers = $this->getQuestionAnswerMap($question);
+                foreach ($rows as $row) {
+                    $prompt = $answers[$row['position']] ?? null;
+                    $option = $answers[(int) $row['answer']] ?? null;
+                    if (!$prompt instanceof CQuizAnswer || (int) $prompt->getCorrect() <= 0
+                        || !$option instanceof CQuizAnswer || 0 !== (int) $option->getCorrect()
+                    ) {
+                        throw new BadRequestHttpException('Invalid word selection answer.');
+                    }
+                }
+            }
+
+            return $rows;
         }
 
         if (\in_array($type, self::DRAGGABLE_TYPES, true)) {
@@ -981,7 +998,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::CALCULATED_TYPES, true)) {
-            return $this->buildCalculatedRows($question, $payload, $secondsSpent);
+            return $this->buildCalculatedRows($question, $payload, $secondsSpent, $attempt);
         }
 
         if (\in_array($type, self::FREE_ANSWER_TYPES, true)) {
@@ -1305,21 +1322,20 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
      *
      * @return array<int, array{answer: string, position: int, secondsSpent: int}>
      */
-    private function buildCalculatedRows(CQuizQuestion $question, array $payload, int $secondsSpent): array
+    private function buildCalculatedRows(CQuizQuestion $question, array $payload, int $secondsSpent, ?TrackEExercise $attempt): array
     {
         $studentAnswer = trim((string) ($payload['calculated'] ?? $payload['value'] ?? ''));
         if ('' === $studentAnswer) {
             return [];
         }
 
-        $answerId = $this->toPositiveInt($payload['answerId'] ?? 0);
-        if ($answerId <= 0) {
-            $firstAnswer = $this->getFirstAnswer($question);
-            $answerId = $firstAnswer instanceof CQuizAnswer ? (int) $firstAnswer->getIid() : 0;
-        }
-
-        if ($answerId <= 0) {
+        $ids = array_map(static fn (CQuizAnswer $answer): int => (int) $answer->getIid(), $this->getOrderedAnswers($question));
+        $answerId = ExerciseCalculatedAnswerHelper::selectVariationId($this->entityManager, $question, $ids, $attempt);
+        if (null === $answerId) {
             return [];
+        }
+        if (isset($payload['answerId']) && $this->toPositiveInt($payload['answerId']) !== $answerId) {
+            throw new BadRequestHttpException('The calculated answer variation does not match this attempt.');
         }
 
         return [[
@@ -1527,6 +1543,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             ->andWhere('IDENTITY(answer.question) = :questionId')
             ->setParameter('questionId', (int) $question->getIid(), Types::INTEGER)
             ->orderBy('answer.position', 'ASC')
+            ->addOrderBy('answer.iid', 'ASC')
             ->getQuery()
             ->getResult()
         ;
@@ -1927,6 +1944,14 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         if (\in_array($type, self::MATCHING_TYPES, true)) {
+            if (SelectWordsQuestion::isMarked($question)) {
+                $choices = [];
+                foreach ($rows as $row) {
+                    $choices[(int) $row['position']] = (int) $row['answer'];
+                }
+
+                return SelectWordsQuestion::scoreEntities($question, $answers, $choices);
+            }
             if (\in_array($type, [24, 25], true)) {
                 return $this->scoreMatchingCombinationRows($question, $answers, $rows);
             }
@@ -2243,11 +2268,12 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     private function scoreDraggableRowsForFeedback(array $answers, array $rows): float
     {
         $score = 0.0;
+        $targetPositions = ExerciseDraggableAnswerHelper::getTargetPositions($answers);
         foreach ($rows as $row) {
             $answerId = (int) $row['position'];
             $selectedPosition = (int) $row['answer'];
             $answer = $answers[$answerId] ?? null;
-            if ($answer instanceof CQuizAnswer && $selectedPosition === (int) $answer->getCorrect()) {
+            if ($answer instanceof CQuizAnswer && $selectedPosition === ($targetPositions[$answerId] ?? 0)) {
                 $score += (float) $answer->getPonderation();
             }
         }
@@ -2266,42 +2292,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             return 0.0;
         }
 
-        [$answerId, $studentAnswer] = $this->parseCalculatedStudentAnswer((string) $row['answer']);
-        $teacherAnswer = $answerId > 0 && isset($answers[$answerId]) ? $answers[$answerId] : reset($answers);
-        if (!$teacherAnswer instanceof CQuizAnswer) {
-            return 0.0;
-        }
-
-        $expectedAnswer = $this->extractCalculatedExpectedAnswer((string) $teacherAnswer->getAnswer());
-        if ('' === $expectedAnswer || '' === $studentAnswer) {
-            return 0.0;
-        }
-
-        return trim($studentAnswer) === trim($expectedAnswer) ? (float) $question->getPonderation() : 0.0;
-    }
-
-    /**
-     * @return array{0: int, 1: string}
-     */
-    private function parseCalculatedStudentAnswer(string $value): array
-    {
-        $parts = explode(':', $value, 2);
-        if (2 === \count($parts)) {
-            return [(int) $parts[0], trim((string) $parts[1])];
-        }
-
-        return [0, trim($value)];
-    }
-
-    private function extractCalculatedExpectedAnswer(string $answer): string
-    {
-        $parts = explode('@@', $answer, 2);
-        $text = (string) ($parts[0] ?? $answer);
-        if (1 === preg_match('/\[([^\[\]]*)\]\s*$/', $text, $matches)) {
-            return trim((string) ($matches[1] ?? ''));
-        }
-
-        return '';
+        return ExerciseCalculatedAnswerHelper::score($question, $answers, (string) $row['answer']);
     }
 
     /**

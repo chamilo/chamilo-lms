@@ -55,13 +55,13 @@ final class WeakPasswordCheckerScopeTest extends TestCase
 
     private function visibleUrls(User $admin, bool $unrestricted = false, array $descendants = []): ?array
     {
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('fetchOne')->willReturn($unrestricted ? 1 : false);
         $connection->method('fetchFirstColumn')->willReturn($descendants);
         $scope = new AccessUrlScopeHelper($connection);
         $checker = new WeakPasswordCheckerHelper(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(UserRepository::class),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(UserRepository::class),
             $scope,
         );
 

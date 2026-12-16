@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\HotPotatoes;
 
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesAttemptReviewValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -20,9 +21,7 @@ final class HotPotatoesAttemptReviewValidatorTest extends TestCase
         self::assertSame(100, $validator->validate(['scorePercent' => 100]));
     }
 
-    /**
-     * @dataProvider invalidScores
-     */
+    #[DataProvider('invalidScores')]
     public function testRejectsUntrustedOrMalformedScores(array $payload): void
     {
         $this->expectException(BadRequestHttpException::class);

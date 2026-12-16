@@ -19,17 +19,17 @@ use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeCorrection;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeFinish;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeResult;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeUploadAnswer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 final class ExerciseRuntimeIdentifierMetadataTest extends TestCase
 {
     /**
-     * @dataProvider multiIdentifierOperationProvider
-     *
      * @param class-string $resourceClass
      * @param list<string> $expectedVariables
      */
+    #[DataProvider('multiIdentifierOperationProvider')]
     public function testRuntimeOperationsUseSeparateUriIdentifiers(
         string $resourceClass,
         string $operationName,

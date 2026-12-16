@@ -6,6 +6,8 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
 
@@ -49,7 +51,6 @@ if (!in_array($sord, ['asc', 'desc'])) {
 
 $courseActions = [
     'get_exercise_results',
-    'get_exercise_pending_results',
     'get_work_student_list_overview',
     'get_work_teacher',
     'get_work_student',
@@ -61,7 +62,6 @@ $courseActions = [
     'get_learning_path_calendars',
     'get_calendar_users',
     'get_exercise_categories',
-    'get_usergroups_teacher',
     'get_group_reporting',
 ];
 
@@ -103,33 +103,11 @@ if ($isDiagnosisLoadSearch) {
     $canViewUsergroupFromCourse = false;
 
     if (!empty($courseInfoAjax) && api_is_allowed_to_edit()) {
-        if ($sessionIdAjax > 0) {
-            $table = Database::get_main_table(TABLE_USERGROUP_REL_SESSION);
-            $sql = "SELECT session_id
-                    FROM $table
-                    WHERE usergroup_id = $usergroupId AND session_id = $sessionIdAjax
-                    LIMIT 1";
-            $result = Database::query($sql);
-            $canViewUsergroupFromCourse = Database::num_rows($result) > 0;
-        } else {
-            $table = Database::get_main_table(TABLE_USERGROUP_REL_COURSE);
-            $sql = "SELECT course_id
-                    FROM $table
-                    WHERE usergroup_id = $usergroupId AND course_id = $courseIdAjax
-                    LIMIT 1";
-            $result = Database::query($sql);
-            $canViewUsergroupFromCourse = Database::num_rows($result) > 0;
-        }
+        $canViewUsergroupFromCourse = $usergroupAjax->isSubscribedToCourseContext($usergroupId, $courseIdAjax, $sessionIdAjax);
     }
 
     if (!$canViewUsergroupFromCourse) {
         $usergroupAjax->protectScript($userGroupInfoAjax, true, true);
-    }
-} elseif ('get_work_pending_list' === $action) {
-    api_block_anonymous_users();
-
-    if (!api_is_platform_admin(false, true) && false === api_is_teacher()) {
-        api_not_allowed(true);
     }
 } elseif (in_array($action, $courseActions, true)) {
     api_protect_course_script();
@@ -154,6 +132,11 @@ if ($isDiagnosisLoadSearch) {
     api_protect_admin_script(true);
 }
 
+// Scheduled announcements are private to the managed session, including for platform admins in multi-URL mode.
+if ('get_programmed_announcements' === $action && !SessionManager::canManageSessionId((int) ($_REQUEST['session_id'] ?? 0))) {
+    api_not_allowed(true);
+}
+
 // The session reports take the session id from the request, and api_protect_admin_script(true) lets every
 // session admin in: a session admin who may not manage every session only gets the ones he manages, and no
 // unscoped (empty id) report.
@@ -173,6 +156,12 @@ if (in_array($action, [
     }
 }
 
+// Whatever the role, the course of a session report must be one of the session, and the survey of the survey
+// overview a resource of that course: an admin may see every session, not the data of another course.
+if (!reportScopeIsConsistent($action, $_GET['session_id'] ?? 0, $_GET['course_id'] ?? 0, $_GET['survey_id'] ?? 0)) {
+    api_not_allowed(true);
+}
+
 // The work grids take the work id from the request: it must be a work of the current course (or its session).
 if (in_array($action, ['get_work_user_list_all', 'get_work_user_list_others', 'get_work_user_list'], true)
     && !workBelongsToCourse((int) ($_REQUEST['work_id'] ?? 0), api_get_course_int_id(), api_get_session_id())
@@ -183,6 +172,46 @@ if (in_array($action, ['get_work_user_list_all', 'get_work_user_list_others', 'g
 $toRemove = ['extra_access_start_date', 'extra_access_end_date'];
 
 // Search features
+
+/**
+ * Whether the session, course and survey ids of a session report request belong together: the course is one of the
+ * session ("T", all the sessions, has no session to check) and, for the survey overview, the survey is a resource of
+ * the course or of the session. An action that is not a session report is not concerned.
+ *
+ * @param mixed $sessionId
+ * @param mixed $courseId
+ * @param mixed $surveyId
+ */
+function reportScopeIsConsistent(string $action, $sessionId, $courseId, $surveyId): bool
+{
+    $reportActions = [
+        'get_session_lp_progress',
+        'get_session_progress',
+        'get_exercise_progress',
+        'get_session_access_overview',
+        'get_survey_overview',
+    ];
+    if (!in_array($action, $reportActions, true)) {
+        return true;
+    }
+
+    $isSurvey = 'get_survey_overview' === $action;
+    $allSessions = 'T' === $sessionId && !$isSurvey;
+    $sessionId = (int) $sessionId;
+    $courseId = (int) $courseId;
+    $surveyId = (int) $surveyId;
+
+    if ($allSessions || (empty($courseId) && !$isSurvey)) {
+        return true;
+    }
+    if ($sessionId > 0 || $isSurvey) {
+        if (!SessionManager::relation_session_course_exist($sessionId, $courseId)) {
+            return false;
+        }
+    }
+
+    return !$isSurvey || SessionManager::surveyBelongsToCourseSession($surveyId, $courseId, $sessionId);
+}
 
 //@todo move this in the display_class or somewhere else
 /**
@@ -229,6 +258,362 @@ function getWhereClause($col, $oper, $val)
     $val = Database::escape_string($val);
 
     return " $col {$ops[$oper]} '$val' ";
+}
+
+/**
+ * The search rules of the usergroup grid as structured filters (no SQL): the same rules getWhereClause() turned into
+ * SQL for the other grids. Returns [rules, group operator, single search rule]; the rules are joined by the group
+ * operator and the single search rule is AND-ed with them, as in the legacy " 1 = 1 AND ( (search) AND (rules) )".
+ *
+ * @return array{0: GridFilter[], 1: string, 2: GridFilter|null}
+ */
+function getUserGroupGridFilters(): array
+{
+    $search = $_REQUEST['_search'] ?? false;
+    $forceSearch = $_REQUEST['_force_search'] ?? false;
+    if (!empty($search)) {
+        $search = 'true';
+    }
+    if (!(($search || $forceSearch) && 'false' !== $search)) {
+        return [[], 'AND', null];
+    }
+
+    $clean = static fn ($field): string => preg_replace('/[^a-zA-Z0-9_.]/', '', (string) $field);
+    $searchFilter = null;
+    $searchField = $clean($_REQUEST['searchField'] ?? '');
+    if ('' !== $searchField) {
+        $searchFilter = new GridFilter(
+            $searchField,
+            (string) ($_REQUEST['searchOper'] ?? ''),
+            (string) ($_REQUEST['searchString'] ?? '')
+        );
+    }
+
+    $filters = isset($_REQUEST['filters']) && !is_array($_REQUEST['filters']) ? json_decode((string) $_REQUEST['filters']) : false;
+    if (isset($_REQUEST['filters2']) && !is_array($_REQUEST['filters2'])) {
+        $filters = json_decode((string) $_REQUEST['filters2']);
+    }
+    $rules = [];
+    $groupOperator = 'AND';
+    if (is_object($filters)) {
+        $groupOperator = isset($filters->groupOp) && 'OR' === strtoupper((string) $filters->groupOp) ? 'OR' : 'AND';
+        foreach (is_array($filters->rules ?? null) ? $filters->rules : [] as $rule) {
+            $field = is_object($rule) ? $clean($rule->field ?? '') : '';
+            if ('' === $field) {
+                continue;
+            }
+            $rules[] = new GridFilter($field, (string) ($rule->op ?? ''), (string) ($rule->data ?? ''));
+        }
+    }
+
+    return [$rules, $groupOperator, $searchFilter];
+}
+
+/**
+ * The options of a report list of SessionManager (session progress, access overview): the search rules of the grid
+ * (see getUserGroupGridFilters()), the sort as [column, direction] and the page as [start, count]. No SQL.
+ *
+ * @return array{filters: GridFilter[], group_operator: string, search_filter: GridFilter|null, order: array{0: mixed, 1: mixed}, limit: array{0: int, 1: int}}
+ */
+function getReportGridOptions($sidx, $sord, int $start, int $limit): array
+{
+    [$rules, $groupOperator, $searchFilter] = getUserGroupGridFilters();
+
+    return [
+        'filters' => $rules,
+        'group_operator' => $groupOperator,
+        'search_filter' => $searchFilter,
+        'order' => [(string) $sidx, (string) $sord],
+        'limit' => [$start, $limit],
+    ];
+}
+
+/**
+ * The conditions of the exam results grids (ExerciseLib::get_exam_results_data()) as structured values, no SQL: the
+ * search rules of the grid (see getUserGroupGridFilters()), the user of the toolbar (filter_by_user) and the group of
+ * the toolbar (group_id_in_toolbar, a group id: "group_all" is no filter).
+ *
+ * @return array<string, mixed>
+ */
+function getExamResultsGridConditions(): array
+{
+    [$rules, $groupOperator, $searchFilter] = getUserGroupGridFilters();
+    $conditions = [
+        'filters' => $rules,
+        'group_operator' => $groupOperator,
+        'search_filter' => $searchFilter,
+    ];
+    if (!empty($_GET['filter_by_user'])) {
+        $conditions['user_id'] = (int) $_GET['filter_by_user'];
+    }
+    if (!empty($_GET['group_id_in_toolbar'])) {
+        $conditions['group_id'] = (int) $_GET['group_id_in_toolbar'];
+    }
+
+    return $conditions;
+}
+
+/**
+ * The conditions of the exam results report (my_space/exercise_category_report.php): the search rules of the grid, the
+ * attempts that are finished and, when given, those after the start date.
+ *
+ * @return array<string, mixed>
+ */
+function getExamResultsReportConditions(string $startDate): array
+{
+    [$rules, $groupOperator, $searchFilter] = getUserGroupGridFilters();
+    $conditions = [
+        'filters' => $rules,
+        'group_operator' => $groupOperator,
+        'search_filter' => $searchFilter,
+        'finished_only' => true,
+    ];
+    if ('' !== $startDate) {
+        $conditions['exe_date_after'] = $startDate;
+    }
+
+    return $conditions;
+}
+
+/**
+ * The options of the sessions admin grid (SessionManager::getSessionsForAdmin()) as structured values, no SQL: the
+ * search rules of the request (single search rule, jqGrid filters, the extra field rules as ExtraFieldFilter,
+ * the custom access dates), the status filters, and for a list ($paged) the sort and the page.
+ *
+ * @return array<string, mixed>
+ */
+function getSessionGridOptions($sidx, $sord, int $start, int $limit, string $listType, bool $paged): array
+{
+    $options = [
+        'filters' => [],
+        'group_operator' => 'AND',
+        'search_filter' => null,
+        'extra_filters' => [],
+    ];
+
+    $search = $_REQUEST['_search'] ?? false;
+    $forceSearch = $_REQUEST['_force_search'] ?? false;
+    if (!empty($search)) {
+        $search = 'true';
+    }
+    $filters = false;
+    if (($search || $forceSearch) && 'false' !== $search) {
+        $clean = static fn ($field): string => preg_replace('/[^a-zA-Z0-9_.]/', '', (string) $field);
+        $searchField = $clean($_REQUEST['searchField'] ?? '');
+        if ('' !== $searchField) {
+            $options['search_filter'] = new GridFilter(
+                $searchField,
+                (string) ($_REQUEST['searchOper'] ?? ''),
+                (string) ($_REQUEST['searchString'] ?? '')
+            );
+        }
+
+        $filters = isset($_REQUEST['filters']) && !is_array($_REQUEST['filters']) ? json_decode((string) $_REQUEST['filters']) : false;
+        if (isset($_REQUEST['filters2']) && !is_array($_REQUEST['filters2'])) {
+            $filters = json_decode((string) $_REQUEST['filters2']);
+        }
+
+        if (is_object($filters)) {
+            $options['group_operator'] = isset($filters->groupOp) && 'OR' === strtoupper((string) $filters->groupOp) ? 'OR' : 'AND';
+            $extraField = new ExtraField('session');
+            foreach (is_array($filters->rules ?? null) ? $filters->rules : [] as $rule) {
+                if (!is_object($rule)) {
+                    continue;
+                }
+                $field = (string) ($rule->field ?? '');
+                $operator = (string) ($rule->op ?? '');
+                if (in_array($field, ['extra_access_start_date', 'extra_access_end_date'], true)) {
+                    continue;
+                }
+
+                if (false === strpos($field, 'extra_')) {
+                    // A column of the grid: a rule without a string value (or with -1) is no rule.
+                    if (isset($rule->data) && is_string($rule->data) && -1 != $rule->data && '' !== $clean($field)) {
+                        $options['filters'][] = new GridFilter($clean($field), $operator, $rule->data);
+                    }
+
+                    continue;
+                }
+
+                // An extra field of the session: "extra_<variable>", "extra_<variable>_second" for a double select.
+                $variable = str_replace(['_second', 'extra_'], '', $field);
+                $info = $extraField->get_handler_field_info_by_field_variable($variable);
+                if (empty($info)) {
+                    continue;
+                }
+                $fieldId = (int) $info['id'];
+                if (false !== strpos($field, '_second')) {
+                    $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::ANY);
+
+                    continue;
+                }
+                if (!isset($rule->data) || (is_int($rule->data) && -1 === $rule->data)) {
+                    continue;
+                }
+                $values = array_values(array_map('strval', array_filter((array) $rule->data, 'is_scalar')));
+                if ([] === $values) {
+                    continue;
+                }
+
+                switch ((int) $info['value_type']) {
+                    case ExtraField::FIELD_TYPE_DOUBLE_SELECT:
+                        // The first select of a double select has never produced a condition
+                        break;
+                    case ExtraField::FIELD_TYPE_TAG:
+                        $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, $operator, $values);
+                        break;
+                    case ExtraField::FIELD_TYPE_SELECT:
+                        $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, $operator, $values);
+                        break;
+                    default:
+                        $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::VALUE, $operator, $values);
+                        break;
+                }
+            }
+
+            $customDates = $filters->custom_dates ?? null;
+            if (!empty($customDates) && !empty($customDates->start_date)) {
+                $options['access_dates'] = [
+                    'start' => (string) $customDates->start_date,
+                    'end' => !empty($customDates->end_date) ? (string) $customDates->end_date : null,
+                ];
+            }
+        }
+    }
+
+    if (is_object($filters) && isset($filters->filter_status)) {
+        $options['statuses'] = [(int) $filters->filter_status];
+    } elseif ('custom' === $listType) {
+        $options['statuses'] = [SessionManager::STATUS_PLANNED, SessionManager::STATUS_PROGRESS];
+    }
+
+    if (!$paged) {
+        return $options;
+    }
+
+    $column = (string) $sidx;
+    $direction = (string) $sord;
+    if (isset(SessionManager::ADMIN_LIST_COLUMNS[$column])) {
+        $options['order'] = [$column, $direction];
+    } else {
+        // The sort of an extra field column: "extra_<variable>" or "<variable>"
+        $info = (new ExtraField('session'))->get_handler_field_info_by_field_variable(
+            0 === strpos($column, 'extra_') ? substr($column, 6) : $column
+        );
+        if (!empty($info)) {
+            $options['order_by_extra_field'] = ['field_id' => (int) $info['id'], 'direction' => $direction];
+        } else {
+            $options['order'] = ['title', $direction];
+        }
+    }
+    $options['limit'] = [$start, $limit];
+
+    return $options;
+}
+
+/**
+ * The options of the user report lists of CourseManager::getUserListFromCourseId() (get_user_course_report and
+ * get_user_course_report_resumed) as structured values, no SQL: the rules of the grid on the columns (GridFilter),
+ * on the user extra fields (ExtraFieldFilter), the group operator and the single search rule. As the legacy
+ * getExtraFieldRules(): a rule without a string value (or with -1) is no rule, the first select of a double select
+ * has no condition, its "_second" rule only asks for a value, and the custom dates of the session grid do not apply.
+ *
+ * @return array{filters: GridFilter[], extra_filters: ExtraFieldFilter[], group_operator: string, search_filter: GridFilter|null}
+ */
+function getUserReportGridOptions(): array
+{
+    $options = [
+        'filters' => [],
+        'extra_filters' => [],
+        'group_operator' => 'AND',
+        'search_filter' => null,
+    ];
+
+    $search = $_REQUEST['_search'] ?? false;
+    $forceSearch = $_REQUEST['_force_search'] ?? false;
+    if (!empty($search)) {
+        $search = 'true';
+    }
+    if (!(($search || $forceSearch) && 'false' !== $search)) {
+        return $options;
+    }
+
+    $clean = static fn ($field): string => preg_replace('/[^a-zA-Z0-9_.]/', '', (string) $field);
+    $searchField = $clean($_REQUEST['searchField'] ?? '');
+    if ('' !== $searchField) {
+        $options['search_filter'] = new GridFilter(
+            $searchField,
+            (string) ($_REQUEST['searchOper'] ?? ''),
+            (string) ($_REQUEST['searchString'] ?? '')
+        );
+    }
+
+    $filters = isset($_REQUEST['filters']) && !is_array($_REQUEST['filters']) ? json_decode((string) $_REQUEST['filters']) : false;
+    if (isset($_REQUEST['filters2']) && !is_array($_REQUEST['filters2'])) {
+        $filters = json_decode((string) $_REQUEST['filters2']);
+    }
+    if (!is_object($filters)) {
+        return $options;
+    }
+
+    $options['group_operator'] = isset($filters->groupOp) && 'OR' === strtoupper((string) $filters->groupOp) ? 'OR' : 'AND';
+    $extraField = new ExtraField('user');
+    foreach (is_array($filters->rules ?? null) ? $filters->rules : [] as $rule) {
+        if (!is_object($rule)) {
+            continue;
+        }
+        $field = (string) ($rule->field ?? '');
+        $operator = (string) ($rule->op ?? '');
+        if (in_array($field, ['extra_access_start_date', 'extra_access_end_date'], true)) {
+            continue;
+        }
+
+        if (false === strpos($field, 'extra_')) {
+            // A column of the grid: a rule without a string value (or with -1) is no rule.
+            if (isset($rule->data) && is_string($rule->data) && -1 != $rule->data && '' !== $clean($field)) {
+                $options['filters'][] = new GridFilter($clean($field), $operator, $rule->data);
+            }
+
+            continue;
+        }
+
+        // An extra field of the user: "extra_<variable>", "extra_<variable>_second" for a double select.
+        $variable = str_replace(['_second', 'extra_'], '', $field);
+        $info = $extraField->get_handler_field_info_by_field_variable($variable);
+        if (empty($info)) {
+            continue;
+        }
+        $fieldId = (int) $info['id'];
+        if (false !== strpos($field, '_second')) {
+            $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::ANY);
+
+            continue;
+        }
+        if (!isset($rule->data) || (is_int($rule->data) && -1 === $rule->data)) {
+            continue;
+        }
+        $values = array_values(array_map('strval', array_filter((array) $rule->data, 'is_scalar')));
+        if ([] === $values) {
+            continue;
+        }
+
+        switch ((int) $info['value_type']) {
+            case ExtraField::FIELD_TYPE_DOUBLE_SELECT:
+                // The first select of a double select has never produced a condition
+                break;
+            case ExtraField::FIELD_TYPE_TAG:
+                $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::TAG, $operator, $values);
+                break;
+            case ExtraField::FIELD_TYPE_SELECT:
+                $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::OPTION, $operator, $values);
+                break;
+            default:
+                $options['extra_filters'][] = new ExtraFieldFilter($fieldId, ExtraFieldFilter::VALUE, $operator, $values);
+                break;
+        }
+    }
+
+    return $options;
 }
 
 // If there is no search request sent by jqgrid, $where should be empty
@@ -468,7 +853,10 @@ switch ($action) {
         break;
     case 'get_programmed_announcements':
         $object = new ScheduledAnnouncement();
-        $count = $object->get_count();
+        $count = (int) Container::getEntityManager()->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM scheduled_announcements WHERE session_id = ? AND date IS NOT NULL',
+            [(int) ($_REQUEST['session_id'] ?? 0)]
+        );
         break;
     case 'get_group_reporting':
         $course_id = isset($_REQUEST['course_id']) ? $_REQUEST['course_id'] : null;
@@ -678,7 +1066,7 @@ switch ($action) {
                 $courseCodeList,
                 $userIdList,
                 $sessionIdList,
-                ['where' => $whereCondition, 'extra' => $extra_fields]
+                getUserReportGridOptions()
             );
         } else {
             $count = CourseManager::get_count_user_list_from_course_code(
@@ -687,7 +1075,7 @@ switch ($action) {
                 $courseCodeList,
                 $userIdList,
                 $sessionIdList,
-                ['where' => $whereCondition, 'extra' => $extra_fields]
+                getUserReportGridOptions()
             );
         }
         break;
@@ -705,21 +1093,6 @@ switch ($action) {
     case 'get_work_user_list_all':
         $work_id = $_REQUEST['work_id'];
         $count = get_count_work($work_id);
-        break;
-    case 'get_work_pending_list':
-        $courseId = !empty($_REQUEST['course']) ? (int) $_REQUEST['course'] : null;
-        $status = !empty($_REQUEST['status']) ? (int) $_REQUEST['status'] : 0;
-
-        $count = getPendingWorkList(
-            null,
-            null,
-            null,
-            null,
-            $whereCondition,
-            true,
-            $courseId,
-            $status
-        );
         break;
     case 'get_work_user_list_others':
         $work_id = $_REQUEST['work_id'];
@@ -776,89 +1149,16 @@ switch ($action) {
             true
         );
         break;
-    case 'get_exercise_pending_results':
-        if (false === api_is_teacher()) {
-            exit;
-        }
-
-        $courseId = (int) ($_REQUEST['course_id'] ?? 0);
-        // The access check above was made for the current course: the grid cannot count another one.
-        if (!empty($courseId) && $courseId !== (int) api_get_course_int_id()) {
-            api_not_allowed(true);
-        }
-        $exerciseId = (int) ($_REQUEST['exercise_id'] ?? 0);
-        $status = $_REQUEST['status'] ?? 0;
-        if (isset($_GET['filter_by_user']) && !empty($_GET['filter_by_user'])) {
-            $filter_user = (int) $_GET['filter_by_user'];
-            if (empty($whereCondition)) {
-                $whereCondition .= " te.exe_user_id  = '$filter_user'";
-            } else {
-                $whereCondition .= " AND te.exe_user_id  = '$filter_user'";
-            }
-        }
-
-        if (isset($_GET['group_id_in_toolbar']) && !empty($_GET['group_id_in_toolbar'])) {
-            $groupIdFromToolbar = (int) $_GET['group_id_in_toolbar'];
-            if (!empty($groupIdFromToolbar)) {
-                if (empty($whereCondition)) {
-                    $whereCondition .= " te.group_id  = '$groupIdFromToolbar'";
-                } else {
-                    $whereCondition .= " AND group_id  = '$groupIdFromToolbar'";
-                }
-            }
-        }
-
-        if (!empty($whereCondition)) {
-            $whereCondition = " AND $whereCondition";
-        }
-
-        if (!empty($courseId)) {
-            $whereCondition .= " AND te.c_id = $courseId";
-        }
-
-        $count = ExerciseLib::get_count_exam_results(
-            $exerciseId,
-            $whereCondition,
-            $courseId,
-            false,
-            true,
-            $status
-        );
-
-        break;
     case 'get_exercise_results':
         $exercise_id = $_REQUEST['exerciseId'];
 
         $courseId = (int) ($_REQUEST['course_id'] ?? 0);
         $exerciseId = $_REQUEST['exercise_id'] ?? 0;
         $status = $_REQUEST['status'] ?? 0;
-        if (isset($_GET['filter_by_user']) && !empty($_GET['filter_by_user'])) {
-            $filter_user = (int) $_GET['filter_by_user'];
-            if (empty($whereCondition)) {
-                $whereCondition .= " te.exe_user_id  = '$filter_user'";
-            } else {
-                $whereCondition .= " AND te.exe_user_id  = '$filter_user'";
-            }
-        }
-
-        if (isset($_GET['group_id_in_toolbar']) && !empty($_GET['group_id_in_toolbar'])) {
-            $groupIdFromToolbar = (int) $_GET['group_id_in_toolbar'];
-            if (!empty($groupIdFromToolbar)) {
-                if (empty($whereCondition)) {
-                    $whereCondition .= " te.group_id  = '$groupIdFromToolbar'";
-                } else {
-                    $whereCondition .= " AND group_id  = '$groupIdFromToolbar'";
-                }
-            }
-        }
-
-        if (!empty($whereCondition)) {
-            $whereCondition = " AND $whereCondition";
-        }
 
         $count = ExerciseLib::get_count_exam_results(
             $exercise_id,
-            $whereCondition,
+            getExamResultsGridConditions(),
             api_get_course_int_id()
         );
         break;
@@ -883,23 +1183,9 @@ switch ($action) {
             break;
         }
 
-        $startDate = isset($_REQUEST['start_date']) ? Database::escape_string($_REQUEST['start_date']) : '';
-
-        $reportWhereCondition = '';
-
-        if (!empty($whereCondition)) {
-            $reportWhereCondition .= " AND ($whereCondition) ";
-        }
-
-        if (!empty($startDate)) {
-            $reportWhereCondition .= " AND exe_date > '$startDate' ";
-        }
-
-        $reportWhereCondition .= " AND te.status = '' ";
-
         $count = ExerciseLib::get_count_exam_results(
             $exerciseId,
-            $reportWhereCondition,
+            getExamResultsReportConditions((string) ($_REQUEST['start_date'] ?? '')),
             $courseInfo['real_id'],
             true
         );
@@ -928,22 +1214,17 @@ switch ($action) {
             $whereCondition .= ' AND s.status = '.$sStatus;
         } else {
             if ($listType === 'custom') {
-                $whereCondition .= ' AND (s.status IN ("'.SessionManager::STATUS_PLANNED.'", "'.SessionManager::STATUS_PROGRESS.'") ) ';
+                $whereCondition .= ' AND (s.status IN ('.SessionManager::STATUS_PLANNED.', '.SessionManager::STATUS_PROGRESS.') ) ';
             }
         }
 
         switch ($listType) {
-            case 'complete':
-                $count = SessionManager::get_count_admin_complete(
-                    ['where' => $whereCondition, 'extra' => $extra_fields]
-                );
-                break;
             case 'replication':
             case 'custom':
             case 'simple':
                 $count = SessionManager::getSessionsForAdmin(
                     api_get_user_id(),
-                    ['where' => $whereCondition, 'extra' => $extra_fields],
+                    getSessionGridOptions('', '', 0, 0, $listType, false),
                     true,
                     [],
                     $listType,
@@ -957,7 +1238,7 @@ switch ($action) {
             case 'all':
             default:
                 $count = SessionManager::formatSessionsAdminForGrid(
-                    ['where' => $whereCondition, 'extra' => $extra_fields],
+                    getSessionGridOptions('', '', 0, 0, $listType, false),
                     true,
                     [],
                     [],
@@ -981,12 +1262,14 @@ switch ($action) {
         break;
     case 'get_exercise_progress':
         //@TODO replace this for a more efficient function (not retrieving the whole data)
+        // The count follows the search rules of the grid, but has neither sort nor page.
         $records = Tracking::get_exercise_progress(
             $_GET['session_id'],
             $_GET['course_id'],
             $_GET['exercise_id'],
             $_GET['date_from'],
-            $_GET['date_to']
+            $_GET['date_to'],
+            array_diff_key(getReportGridOptions('', '', 0, 0), ['order' => true, 'limit' => true])
         );
         $count = count($records);
         break;
@@ -1078,54 +1361,8 @@ switch ($action) {
         session_write_close();
         $obj = new UserGroupModel();
         $obj->protectScript();
-        $count = $obj->get_count($whereCondition);
-        break;
-    case 'get_usergroups_teacher':
-        // Close the session as we don't need it any further
-        session_write_close();
-        $obj = new UserGroupModel();
-        $obj->protectScript(null, false, true);
-        $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : 'registered';
-        $groupFilter = isset($_REQUEST['group_filter']) ? (int) $_REQUEST['group_filter'] : 0;
-        $keyword = isset($_REQUEST['keyword']) ? $_REQUEST['keyword'] : '';
-
-        $course_id = api_get_course_int_id();
-        $sessionId = api_get_session_id();
-        // Close the session as we don't need it any further
-        session_write_close();
-        $options = [];
-        $options['course_id'] = $course_id;
-        $options['session_id'] = $sessionId;
-
-        switch ($type) {
-            case 'not_registered':
-                if (empty($sessionId)) {
-                    $options['where'] = [' (course_id IS NULL OR course_id != ?) ' => $course_id];
-                } else {
-                    $options['where'] = [' (session_id IS NULL OR session_id != ?) ' => $sessionId];
-                }
-                if (!empty($keyword)) {
-                    $options['where']['AND title like %?% '] = $keyword;
-                }
-                $count = $obj->getUserGroupNotInCourse(
-                    $options,
-                    $groupFilter,
-                    true
-                );
-                break;
-            case 'registered':
-                if (empty($sessionId)) {
-                    $options['where'] = [' usergroup.course_id = ? ' => $course_id];
-                } else {
-                    $options['where'] = [' usergroup.session_id = ? ' => $sessionId];
-                }
-                $count = $obj->getUserGroupInCourse(
-                    $options,
-                    $groupFilter,
-                    true
-                );
-                break;
-        }
+        [$gridFilters, $gridGroupOperator, $gridSearchFilter] = getUserGroupGridFilters();
+        $count = $obj->get_count($gridFilters, $gridGroupOperator, $gridSearchFilter);
         break;
     default:
         exit;
@@ -1307,16 +1544,14 @@ switch ($action) {
         $columns = ['subject', 'date', 'sent', 'actions'];
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $sidx = in_array($sidx, $columns) ? $sidx : 'subject';
-        $result = Database::select(
-            '*',
-            $object->table,
-            [
-                'where' => ['session_id = ? ' => $sessionId],
-                'order' => "$sidx $sord",
-                'LIMIT' => "$start , $limit",
-            ]
-        );
+        $sidx = in_array($sidx, ['subject', 'date', 'sent'], true) ? $sidx : 'subject';
+        $result = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')->from('scheduled_announcements')
+            ->where('session_id = :sessionId AND date IS NOT NULL')
+            ->setParameter('sessionId', $sessionId)
+            ->orderBy($sidx, $sord)
+            ->setFirstResult(max(0, (int) $start))->setMaxResults(max(1, (int) $limit))
+            ->executeQuery()->fetchAllAssociative();
         if ($result) {
             foreach ($result as &$item) {
                 $item['sent'] = 1 == $item['sent'] ? get_lang('Yes') : get_lang('No');
@@ -1386,7 +1621,7 @@ switch ($action) {
         $result = CourseManager::get_user_list_from_course_code(
             null,
             null,
-            "LIMIT $start, $limit",
+            [$start, $limit],
             null,
             null,
             null,
@@ -1398,7 +1633,7 @@ switch ($action) {
             null,
             $sessionIdList,
             null,
-            ['where' => $whereCondition, 'extra' => $extra_fields]
+            getUserReportGridOptions()
         );
 
         $new_result = [];
@@ -1466,8 +1701,8 @@ switch ($action) {
             $sessions = CourseManager::get_user_list_from_course_code(
                 null,
                 null,
-                "LIMIT $start, $limit",
-                " $sidx $sord",
+                [$start, $limit],
+                [$sidx => $sord],
                 null,
                 null,
                 true,
@@ -1478,7 +1713,7 @@ switch ($action) {
                 null,
                 $sessionIdList,
                 null,
-                ['where' => $whereCondition, 'extra' => $extra_fields]
+                getUserReportGridOptions()
             );
         }
 
@@ -1486,8 +1721,8 @@ switch ($action) {
         $courses = CourseManager::get_user_list_from_course_code(
             null,
             null,
-            "LIMIT $start, $limit",
-            " $sidx $sord",
+            [$start, $limit],
+            [$sidx => $sord],
             null,
             null,
             true,
@@ -1498,7 +1733,7 @@ switch ($action) {
             null,
             null,
             null,
-            ['where' => $whereCondition, 'extra' => $extra_fields]
+            getUserReportGridOptions()
         );
 
         //merge courses and sessions
@@ -1613,41 +1848,6 @@ switch ($action) {
             $whereCondition
         );
         break;
-    case 'get_work_pending_list':
-        api_block_anonymous_users();
-
-        if (!api_is_platform_admin(false, true) && false === api_is_teacher()) {
-            exit;
-        }
-
-        $courseId = !empty($_REQUEST['course']) ? (int) $_REQUEST['course'] : null;
-        $status = !empty($_REQUEST['status']) ? (int) $_REQUEST['status'] : 0;
-
-        $columns = [
-            'course',
-            'work_name',
-            'fullname',
-            'title',
-            'qualification',
-            'sent_date',
-            'qualificator_id',
-            'correction',
-            'actions',
-        ];
-
-        $sidx = in_array($sidx, $columns, true) ? $sidx : 'sent_date';
-
-        $result = getPendingWorkList(
-            $start,
-            $limit,
-            $sidx,
-            $sord,
-            $whereCondition,
-            false,
-            $courseId,
-            $status
-        );
-        break;
     case 'get_work_user_list_others':
         $plagiarismColumns = [];
         if (('true' === api_get_setting('work.allow_compilatio_tool'))) {
@@ -1737,52 +1937,6 @@ switch ($action) {
             );
         }
         break;
-    case 'get_exercise_pending_results':
-        $columns = [
-            'course',
-            'exercise',
-            'firstname',
-            'lastname',
-            'username',
-            'exe_duration',
-            'start_date',
-            'exe_date',
-            'score',
-            'user_ip',
-            'status',
-            'actions',
-        ];
-        if ('true' === api_get_setting('tracking.hide_ip_address')
-            || 'true' === api_get_setting('exercise.exercise_hide_ip')) {
-            $columns = array_values(array_diff($columns, ['user_ip']));
-        }
-        $officialCodeInList = api_get_setting('show_official_code_exercise_result_list');
-        if ('true' === $officialCodeInList) {
-            $columns = array_merge(['official_code'], $columns);
-        }
-
-        $sidx = in_array($sidx, $columns) ? $sidx : 'course';
-
-        $result = ExerciseLib::get_exam_results_data(
-            $start,
-            $limit,
-            $sidx,
-            $sord,
-            $exerciseId,
-            $whereCondition,
-            false,
-            null,
-            false,
-            false,
-            [],
-            false,
-            false,
-            false,
-            true,
-            $status
-        );
-
-        break;
     case 'get_exercise_results':
         $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
             api_is_hrm() ||
@@ -1820,7 +1974,7 @@ switch ($action) {
             $sidx,
             $sord,
             $exercise_id,
-            $whereCondition,
+            getExamResultsGridConditions(),
             false,
             api_get_course_int_id()
         );
@@ -1921,20 +2075,6 @@ switch ($action) {
             $columns[] = 'actions';
         }
 
-        $startDate = isset($_REQUEST['start_date']) ? Database::escape_string($_REQUEST['start_date']) : '';
-
-        $reportWhereCondition = '';
-
-        if (!empty($whereCondition)) {
-            $reportWhereCondition .= " AND ($whereCondition) ";
-        }
-
-        if (!empty($startDate)) {
-            $reportWhereCondition .= " AND exe_date > '$startDate' ";
-        }
-
-        $reportWhereCondition .= " AND te.status = '' ";
-
         $sidx = in_array($sidx, $columns) ? $sidx : 'firstname';
         $result = ExerciseLib::get_exam_results_data(
             $start,
@@ -1942,7 +2082,7 @@ switch ($action) {
             $sidx,
             $sord,
             $exerciseId,
-            $reportWhereCondition,
+            getExamResultsReportConditions((string) ($_REQUEST['start_date'] ?? '')),
             false,
             $courseInfo['real_id'],
             true,
@@ -2012,27 +2152,12 @@ switch ($action) {
             $start = 0;
         }
         switch ($listType) {
-            case 'complete':
-                $result = SessionManager::get_sessions_admin_complete(
-                    [
-                        'where' => $whereCondition,
-                        'order' => $orderBy,
-                        'extra' => $extra_fields,
-                        'limit' => "$start , $limit",
-                    ]
-                );
-                break;
             case 'custom':
             case 'simple':
             case 'replication':
                 $result = SessionManager::getSessionsForAdmin(
                     api_get_user_id(),
-                    [
-                        'where' => $whereCondition,
-                        'order' => $orderBy,
-                        'extra' => $extra_fields,
-                        'limit' => "$start , $limit",
-                    ],
+                    getSessionGridOptions($sidx, $sord, $start, $limit, $listType, true),
                     false,
                     $sessionColumns,
                     $listType,
@@ -2045,12 +2170,7 @@ switch ($action) {
             case 'close':
             case 'all':
                 $result = SessionManager::formatSessionsAdminForGrid(
-                    [
-                        'where' => $whereCondition,
-                        'order' => $orderBy,
-                        'extra' => $extra_fields,
-                        'limit' => "$start , $limit",
-                    ],
+                    getSessionGridOptions($sidx, $sord, $start, $limit, $listType, true),
                     false,
                     $sessionColumns,
                     $extraFieldsToLoad,
@@ -2088,11 +2208,7 @@ switch ($action) {
             $exerciseId,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, $start, $limit)
         );
         break;
     case 'get_session_lp_progress':
@@ -2124,11 +2240,7 @@ switch ($action) {
             $courseId,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_survey_overview':
@@ -2165,11 +2277,7 @@ switch ($action) {
             $surveyId,
             $date_from,
             $date_to,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_session_progress':
@@ -2229,11 +2337,7 @@ switch ($action) {
             $courseId,
             null,
             null,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_session_access_overview':
@@ -2248,13 +2352,20 @@ switch ($action) {
             'session',
         ];
         $sessionId = 0;
+        $courseId = 0;
+        $studentId = 0;
+        $profile = 0;
+        $date_from = '';
+        $date_to = '';
         if (!empty($_GET['course_id']) && !empty($_GET['session_id'])) {
             $sessionId = intval($_GET['session_id']);
             $courseId = intval($_GET['course_id']);
-            $studentId = intval($_GET['student_id']);
-            $profile = intval($_GET['profile']);
-            $date_from = intval($_GET['date_from']);
-            $date_to = intval($_GET['date_to']);
+            $studentId = intval($_GET['student_id'] ?? 0);
+            $profile = intval($_GET['profile'] ?? 0);
+            // The overview filters on whole days given as YYYY-MM-DD strings; anything else means no date filter.
+            $dateFormat = '/^\d{4}-\d{2}-\d{2}$/';
+            $date_from = preg_match($dateFormat, (string) ($_GET['date_from'] ?? '')) ? $_GET['date_from'] : '';
+            $date_to = preg_match($dateFormat, (string) ($_GET['date_to'] ?? '')) ? $_GET['date_to'] : '';
         }
         $sidx = in_array($sidx, $columns) ? $sidx : 'logindate';
 
@@ -2263,13 +2374,9 @@ switch ($action) {
             $courseId,
             $studentId,
             $profile,
-            $date_to,
             $date_from,
-            [
-                'where' => $whereCondition,
-                'order' => "$sidx $sord",
-                'limit' => "$start , $limit",
-            ]
+            $date_to,
+            getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
     case 'get_gradebooks':
@@ -2417,7 +2524,8 @@ switch ($action) {
         $obj->protectScript();
         $columns = ['title', 'users', 'courses', 'sessions', 'group_type', 'actions'];
         $sidx = in_array($sidx, $columns) ? $sidx : 'title';
-        $result = $obj->getUsergroupsPagination($sidx, $sord, $start, $limit, $whereCondition);
+        [$gridFilters, $gridGroupOperator, $gridSearchFilter] = getUserGroupGridFilters();
+        $result = $obj->getUsergroupsPagination($sidx, $sord, $start, $limit, $gridFilters, $gridGroupOperator, $gridSearchFilter);
         break;
     case 'get_extra_fields':
         $obj = new ExtraField($type);
@@ -2580,117 +2688,6 @@ switch ($action) {
             'LIMIT' => "$start , $limit",
         ]);
         break;
-    case 'get_usergroups_teacher':
-        $columns = ['title', 'users', 'status', 'group_type', 'actions'];
-        $options['order'] = "title $sord";
-        $options['limit'] = "$start , $limit";
-        $options['session_id'] = $sessionId;
-        switch ($type) {
-            case 'not_registered':
-                if (empty($sessionId)) {
-                    $options['where'] = [' (course_id IS NULL OR course_id != ?) ' => $course_id];
-                } else {
-                    $options['where'] = [' (session_id IS NULL OR session_id != ?) ' => $sessionId];
-                }
-                if (!empty($keyword)) {
-                    $options['where']['AND title like %?% '] = $keyword;
-                }
-                $result = $obj->getUserGroupNotInCourse(
-                    $options,
-                    $groupFilter
-                );
-                break;
-            case 'registered':
-                $result = $obj->getUserGroupInCourse($options, $groupFilter);
-                break;
-        }
-
-        $new_result = [];
-        $currentUserId = api_get_user_id();
-        $isAllow = api_is_allowed_to_edit();
-        if (!empty($result)) {
-            $urlUserGroup = '/admin/usergroup-users/';
-            foreach ($result as $group) {
-                $countUsers = count($obj->get_users_by_usergroup($group['id']));
-                $group['users'] = $countUsers;
-
-                if (!empty($countUsers)) {
-                    $group['users'] = Display::url(
-                        $countUsers,
-                        $urlUserGroup.'&id='.$group['id']
-                    );
-                }
-
-                if ($obj->usergroup_was_added_in_course(
-                    $group['id'],
-                    $course_id,
-                    api_get_session_id()
-                )) {
-                    $actions = [
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::VIEW_LIST, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Overview students subscribed to the class')),
-                            'url' => api_get_path(WEB_PATH).'user/usergroup_overview?usergroup='.$group['id'].'&course='.$course_id,
-                        ],
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::RESET, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove the class without removing students')),
-                            'url' => 'class.php?action=remove_only_usergroup_from_course&id='.$group['id'].'&'.api_get_cidreq().'&id_session='.api_get_session_id(),
-                            'onclick' => "if (!confirm('".get_lang('Are you sure you want to remove the class without removing users?')."')) return false;"
-                        ],
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Remove')),
-                            'url' => 'class.php?action=remove_usergroup_from_course&id='.$group['id'].'&'.api_get_cidreq().'&id_session='.api_get_session_id(),
-                            'onclick' => "if (!confirm('".get_lang('Are you sure you want to remove the class?')."')) return false;"
-                        ],
-                    ];
-                } else {
-                    $actions = [
-                        [
-                            'icon' => Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add')),
-                            'url' => 'class.php?action=add_usergroup_to_course&id='.$group['id'].'&'.api_get_cidreq().'&type=not_registered',
-                        ]
-                    ];
-                }
-
-                switch ($group['group_type']) {
-                    case 0:
-                        $group['group_type'] = Display::label(get_lang('Class'), 'primary');
-                        break;
-                    case 1:
-                        $group['group_type'] = Display::label(get_lang('Social'), 'success');
-                        break;
-                }
-
-                $role = $obj->getUserRoleToString(api_get_user_id(), $group['id']);
-                $group['status'] = $role;
-                $group['actions'] = '';
-
-                if ($isAllow) {
-                    if ($obj->allowTeachers() && $group['author_id'] == $currentUserId) {
-                        $group['actions'] .= Display::url(
-                                Display::getMdiIcon(ToolIcon::TRACKING, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Statistics')),
-                                $urlUserGroup.'&id='.$group['id']
-                            ).'&nbsp;';
-                    }
-
-                    for ($i = 0; $i < count($actions); $i++) {
-                        $group['actions'] .= Display::url(
-                            $actions[$i]['icon'],
-                            $actions[$i]['url'] ?? null,
-                            ['onclick' => $actions[$i]['onclick'] ?? '']
-                        );
-                    }
-                }
-                $new_result[] = $group;
-            }
-            $result = $new_result;
-        }
-
-        if (!in_array($sidx, $columns)) {
-            $sidx = 'title';
-        }
-        // Multidimensional sort
-        $result = msort($result, $sidx, $sord);
-        break;
     default:
         exit;
 }
@@ -2700,7 +2697,6 @@ $allowed_actions = [
     'get_promotions',
     'get_mail_template',
     'get_usergroups',
-    'get_usergroups_teacher',
     'get_gradebooks',
     'get_sessions',
     'get_session_access_overview',
@@ -2709,7 +2705,6 @@ $allowed_actions = [
     'get_session_progress',
     'get_exercise_progress',
     'get_exercise_results',
-    'get_exercise_pending_results',
     'get_exercise_results_report',
     'get_work_student_list_overview',
     'get_work_teacher',
@@ -2718,7 +2713,6 @@ $allowed_actions = [
     'get_work_user_list',
     'get_work_user_list_others',
     'get_work_user_list_all',
-    'get_work_pending_list',
     'get_timelines',
     'get_grade_models',
     'get_extra_fields',

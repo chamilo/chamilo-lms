@@ -20,26 +20,46 @@ Feature: Careers in my progress
     And I wait for the page to be loaded
     Then I should not see an error
 
+  Scenario: Admin enables the career diagram
+    Given I am a platform administrator
+    And I am on "/admin/settings/search_settings?keyword=allow_career_diagram"
+    And I wait for the page to be loaded
+    And I select "Yes" from "form_allow_career_diagram"
+    And I press "Save settings"
+    And I wait for the page to be loaded
+    Then I should not see an error
+
   Scenario: Admin creates the external career id field
     Given I am a platform administrator
     And I am on "/main/admin/extra_fields.php?type=career&action=add"
     And I wait for the page to be loaded
     When I fill in "career_field_display_text" with "PW external career id"
     And I fill in "career_field_variable" with "external_career_id"
-    # Without these, the career form hides the field or shows it frozen.
-    And I click the "input#visible_to_self_yes" element
-    And I click the "input#changeable_yes" element
+    # The form defaults to "Visible to self" and "Changeable" = No, and a field in that state is shown
+    # frozen (no input) on the career edit form.
+    And I click the "#visible_to_self_yes" element
+    And I click the "#changeable_yes" element
     And I press "career_field_submit"
     And I wait for the page to be loaded
     Then I should not see an error
     And I should see "external_career_id"
 
-  Scenario: Admin creates the career with its external id
+  # The careers form only shows the extra fields when a career is edited, not when it is added.
+  Scenario: Admin creates the career, then gives it its external id
     Given I am a platform administrator
     And I am on "/main/admin/careers.php?action=add"
     And I wait for the page to be loaded
     When I fill in "career_title" with "PW my progress career"
     And I fill in editor field "description" with "Career of the my progress test"
+    And I press "submit"
+    And I wait for the page to be loaded
+    Then I should not see an error
+    And I should see "PW my progress career"
+    When I am on "/main/admin/careers.php"
+    And I wait for the page to be loaded
+    And I click the "a[href*='action=edit']" icon in the row for "PW my progress career"
+    And I wait up to 30 seconds for the element "[name='extra_external_career_id']" to appear
+    And I fill in "extra_external_career_id" with "PWCAREER EXT"
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
@@ -51,6 +71,8 @@ Feature: Careers in my progress
     And I press "submit"
     And I wait for the page to be loaded
     Then I should not see an error
+    # The learner scenarios look the career up by its title: a second edit that lost it would only show up there.
+    And I should see "PW my progress career"
 
   Scenario: Admin creates the learner
     Given I am a platform administrator
@@ -86,7 +108,7 @@ Feature: Careers in my progress
     And I wait up to 30 seconds for the element "#global-reporting-careers" to appear
     Then I should see "Careers"
     And I should see "PW my progress career"
-    And I wait for the element "#global-reporting-careers a[href*='/main/user/career_diagram.php?career_id=']" to appear
+    And I wait for the element "#global-reporting-careers a[href*='/reporting/career-diagram?career_id=']" to appear
 
   Scenario: Admin identifies the diagrams by the external career id
     Given I am a platform administrator
@@ -103,7 +125,7 @@ Feature: Careers in my progress
     And I wait for the page to be loaded
     When I am on "/reporting/my-progress"
     And I wait up to 30 seconds for the element "#global-reporting-careers" to appear
-    Then I wait for the element "#global-reporting-careers a[href='/main/user/career_diagram.php?career_id=PWCAREER+EXT']" to appear
+    Then I wait for the element "#global-reporting-careers a[href='/reporting/career-diagram?career_id=PWCAREER+EXT']" to appear
 
   @long-scenario
   Scenario: Teardown — delete the session and the learner
@@ -155,6 +177,12 @@ Feature: Careers in my progress
     When I am on "/admin/settings/search_settings?keyword=allow_career_users"
     And I wait for the page to be loaded
     And I select "No" from "form_allow_career_users"
+    And I press "Save settings"
+    And I wait for the page to be loaded
+    Then I should not see an error
+    When I am on "/admin/settings/search_settings?keyword=allow_career_diagram"
+    And I wait for the page to be loaded
+    And I select "No" from "form_allow_career_diagram"
     And I press "Save settings"
     And I wait for the page to be loaded
     Then I should not see an error

@@ -22,7 +22,11 @@ $toolLaunch = $em->find(
     $request->query->getInt('id')
 );
 
-if (null === $toolLaunch || 'cmi5' !== $toolLaunch->getActivityType()) {
+if (null === $toolLaunch
+    || 'cmi5' !== $toolLaunch->getActivityType()
+    || $toolLaunch->getCourse()?->getId() !== api_get_course_entity()?->getId()
+    || (null !== $toolLaunch->getSession() && $toolLaunch->getSession()->getId() !== api_get_session_id())
+) {
     header('Location: '.api_get_course_url());
     exit;
 }

@@ -43,28 +43,6 @@ class Thematic
     }
 
     /**
-     * Get the total number of thematic inside current course and current session.
-     *
-     * @see SortableTable#get_total_number_of_items()
-     */
-    public function get_number_of_thematics()
-    {
-        $tbl_thematic = Database::get_course_table(TABLE_THEMATIC);
-        $condition_session = '';
-        if (!api_get_session_id()) {
-            $condition_session = api_get_session_condition(0);
-        }
-        $course_id = api_get_course_int_id();
-        $sql = "SELECT COUNT(id) AS total_number_of_items
-                FROM $tbl_thematic
-                WHERE c_id = $course_id AND active = 1 $condition_session ";
-        $res = Database::query($sql);
-        $obj = Database::fetch_object($res);
-
-        return $obj->total_number_of_items;
-    }
-
-    /**
      * Moves a thematic item up or down in the list by adjusting its display order in the associated resource node.
      */
     public function moveThematic(string $direction, int $thematicId, Course $course, ?Session $session = null): bool
@@ -273,70 +251,6 @@ class Thematic
         return $repo->count(['thematic' => $thematic_id]);
     }
 
-    /**
-     * Get the thematic advances to display on the current page (fill the sortable-table).
-     *
-     * @param   int     offset of first user to recover
-     * @param   int     Number of users to get
-     * @param   int     Column to sort on
-     * @param   string  Order (ASC,DESC)
-     *
-     * @return array
-     *
-     * @see SortableTable#get_table_data($from)
-     */
-    public static function get_thematic_advance_data($from, $number_of_items, $column, $direction, $params = [])
-    {
-        $table = Database::get_course_table(TABLE_THEMATIC_ADVANCE);
-        $column = (int) $column;
-        $from = (int) $from;
-        $number_of_items = (int) $number_of_items;
-        if (!in_array($direction, ['ASC', 'DESC'])) {
-            $direction = 'ASC';
-        }
-        $data = [];
-        $thematic_id = (int) $params['thematic_id'];
-        if (api_is_allowed_to_edit(null, true)) {
-            $sql = "SELECT iid AS col0, start_date AS col1, duration AS col2, content AS col3
-                    FROM $table
-                    WHERE thematic_id = $thematic_id
-                    ORDER BY col$column $direction
-                    LIMIT $from,$number_of_items ";
-
-            /*$list = api_get_item_property_by_tool(
-                'thematic_advance',
-                api_get_course_id(),
-                api_get_session_id()
-            );*/
-
-            /*$elements = [];
-            foreach ($list as $value) {
-                $elements[] = $value['ref'];
-            }*/
-
-            $res = Database::query($sql);
-            $i = 1;
-            while ($thematic_advance = Database::fetch_row($res)) {
-                //if (in_array($thematic_advance[0], $elements)) {
-                $thematic_advance[1] = api_get_local_time($thematic_advance[1]);
-                $thematic_advance[1] = api_format_date($thematic_advance[1], DATE_TIME_FORMAT_LONG);
-                $actions = '';
-                $actions .= '<a
-                        href="index.php?'.api_get_cidreq().'&action=thematic_advance_edit&thematic_id='.$thematic_id.'&thematic_advance_id='.$thematic_advance[0].'">'.
-                        Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
-                $actions .= '<a
-                    onclick="javascript:if(!confirm(\''.get_lang('Are you sure you want to delete').'\')) return false;"
-                    href="index.php?'.api_get_cidreq().'&action=thematic_advance_delete&thematic_id='.$thematic_id.'&thematic_advance_id='.$thematic_advance[0].'">'.
-                        Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a></center>';
-                $data[] = [$i, $thematic_advance[1], $thematic_advance[2], $thematic_advance[3], $actions];
-                $i++;
-                // }
-            }
-        }
-
-        return $data;
-    }
-
     public function getThematicAdvance($id): ?CThematicAdvance
     {
         $repo = Container::getThematicAdvanceRepository();
@@ -435,12 +349,6 @@ class Thematic
         $plan = $repo->findOneBy($criteria);
         $em = Database::getManager();
         // check thematic plan type already exists
-        /*$sql = "SELECT id FROM $tbl_thematic_plan
-                WHERE
-                    c_id = $course_id AND
-                    thematic_id = $thematic_id AND
-                    description_type = '$description_type'";
-        $rs = Database::query($sql);*/
         if ($plan) {
             $plan
                 ->setTitle($title)
@@ -522,76 +430,7 @@ class Thematic
 
         return false;
 
-        /*$_course = api_get_course_info();
-        // definition database table
-        $tbl_thematic_plan = Database::get_course_table(TABLE_THEMATIC_PLAN);
-
-        // protect data
-        $thematic_id = intval($thematic_id);
-        $description_type = intval($description_type);
-        $user_id = api_get_user_id();
-        $course_info = api_get_course_info();
-        $course_id = $course_info['real_id'];
-
-        // get thematic plan id
-        $thematic_plan_data = $this->get_thematic_plan_data($thematic_id, $description_type);
-        $thematic_plan_id = $thematic_plan_data[0]['id'];
-
-        // delete
-        $sql = "DELETE FROM $tbl_thematic_plan
-                WHERE
-                    c_id = $course_id AND
-                    thematic_id = $thematic_id AND
-                    description_type = $description_type ";
-        $result = Database::query($sql);
-        $affected_rows = Database::affected_rows($result);*/
-        /*
-        if ($affected_rows) {
-            /*api_item_property_update(
-                $_course,
-                'thematic_plan',
-                $thematic_plan_id,
-                'ThematicPlanDeleted',
-                $user_id
-            );
-        }*/
-
         return $affected_rows;
-    }
-
-    /**
-     * Get next description type for a new thematic plan description (option 'others').
-     *
-     * @param int $thematic_id Thematic id
-     *
-     * @return int New Description type
-     */
-    public function get_next_description_type($thematic_id)
-    {
-        // definition database table
-        $tbl_thematic_plan = Database::get_course_table(TABLE_THEMATIC_PLAN);
-
-        // protect data
-        $thematic_id = intval($thematic_id);
-        $course_id = api_get_course_int_id();
-
-        $sql = "SELECT MAX(description_type) as max
-                FROM $tbl_thematic_plan
-                WHERE
-                    c_id = $course_id AND
-                    thematic_id = $thematic_id AND
-                    description_type >= ".ADD_THEMATIC_PLAN;
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
-        $last_description_type = $row['max'];
-
-        if (isset($last_description_type)) {
-            $next_description_type = $last_description_type + 1;
-        } else {
-            $next_description_type = ADD_THEMATIC_PLAN;
-        }
-
-        return $next_description_type;
     }
 
     /**
@@ -632,111 +471,6 @@ class Thematic
         $em->flush();
 
         return true;
-
-        /*$_course = api_get_course_info();
-        $thematic_data = self::getThematicList(api_get_course_id());
-        $table = Database::get_course_table(TABLE_THEMATIC_ADVANCE);
-
-        $affected_rows = 0;
-        $user_id = api_get_user_id();*/
-
-        /*$all = [];
-        if (!empty($thematic_data)) {
-            foreach ($thematic_data as $thematic) {
-                $thematic_id = $thematic['id'];
-                if (!empty($thematic_advance_data[$thematic['id']])) {
-                    foreach ($thematic_advance_data[$thematic['id']] as $thematic_advance) {
-                        $all[] = $thematic_advance['id'];
-                    }
-                }
-            }
-        }*/
-        $error = null;
-        $a_thematic_advance_ids = [];
-        $course_id = api_get_course_int_id();
-        $sessionId = api_get_session_id();
-
-        /*if (!empty($thematic_data)) {
-            foreach ($thematic_data as $thematic) {
-                $my_affected_rows = 0;
-                $thematic_id = $thematic['id'];
-                if (!empty($thematic_advance_data[$thematic['id']])) {
-                    foreach ($thematic_advance_data[$thematic['id']] as $thematic_advance) {
-                        $item_info = api_get_item_property_info(
-                            api_get_course_int_id(),
-                            'thematic_advance',
-                            $thematic_advance['id'],
-                            $sessionId
-                        );
-
-                        if ($item_info['session_id'] == $sessionId) {
-                            $a_thematic_advance_ids[] = $thematic_advance['id'];
-                            // update done thematic for previous advances ((done_advance = 1))
-                            $upd = "UPDATE $table SET
-                                    done_advance = 1
-                                    WHERE c_id = $course_id AND id = ".$thematic_advance['id'].' ';
-                            $result = Database::query($upd);
-                            $my_affected_rows = Database::affected_rows($result);
-                            $affected_rows += $my_affected_rows;
-                            //if ($my_affected_rows) {
-                            api_item_property_update(
-                                $_course,
-                                'thematic_advance',
-                                $thematic_advance['id'],
-                                'ThematicAdvanceDone',
-                                $user_id
-                            );
-                            //}
-                            if ($thematic_advance['id'] == $thematic_advance_id) {
-                                break 2;
-                            }
-                        }
-                    }
-                }
-            }
-        }*/
-
-        // Update done thematic for others advances (done_advance = 0)
-        if (!empty($a_thematic_advance_ids) && count($a_thematic_advance_ids) > 0) {
-            $diff = array_diff($all, $a_thematic_advance_ids);
-            if (!empty($diff)) {
-                $upd = "UPDATE $table SET done_advance = 0
-                        WHERE iid IN(".implode(',', $diff).') ';
-                Database::query($upd);
-            }
-
-            // update item_property
-            /*$tbl_item_property = Database::get_course_table(TABLE_ITEM_PROPERTY);
-            $sql = "SELECT ref FROM $tbl_item_property
-                    WHERE
-                        c_id = $course_id AND
-                        tool='thematic_advance' AND
-                        lastedit_type='ThematicAdvanceDone' AND
-                        session_id = $sessionId ";
-            // get all thematic advance done
-            $rs_thematic_done = Database::query($sql);
-            if (Database::num_rows($rs_thematic_done) > 0) {
-                while ($row_thematic_done = Database::fetch_array($rs_thematic_done)) {
-                    $ref = $row_thematic_done['ref'];
-                    if (in_array($ref, $a_thematic_advance_ids)) {
-                        continue;
-                    }
-                    // update items
-                    $sql = "UPDATE $tbl_item_property SET
-                                lastedit_date='".api_get_utc_datetime()."',
-                                lastedit_type='ThematicAdvanceUpdated',
-                                lastedit_user_id = $user_id
-                            WHERE
-                                c_id = $course_id AND
-                                tool='thematic_advance' AND
-                                ref=$ref AND
-                                session_id = $sessionId  ";
-                    Database::query($sql);
-                }
-            }*/
-        }
-
-        return $affected_rows;
     }
 
     /**

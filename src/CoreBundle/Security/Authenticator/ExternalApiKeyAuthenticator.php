@@ -90,6 +90,7 @@ final class ExternalApiKeyAuthenticator extends AbstractAuthenticator
         $user = $this->userRepository->find($apiKey->getUserId());
         $this->assertUserCanAuthenticate($user, $accessUrl);
         $this->apiKeyRepository->touchLastUsed($apiKey, $now);
+        $request->attributes->set('_chamilo_external_api_key_authenticated', true);
 
         return new SelfValidatingPassport(
             new UserBadge((string) $user->getId(), static fn (): User => $user),

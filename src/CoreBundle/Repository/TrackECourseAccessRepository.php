@@ -13,11 +13,14 @@ use Chamilo\CoreBundle\Entity\User;
 use DateTime;
 use DateTimeZone;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\NoResultException;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ServiceEntityRepository<TrackECourseAccess>
+ *
  * @author Angel Fernando Quiroz Campos <angel.quiroz@beeznest.com>
  */
 class TrackECourseAccessRepository extends ServiceEntityRepository
@@ -166,10 +169,10 @@ class TrackECourseAccessRepository extends ServiceEntityRepository
         $access = $this->createQueryBuilder('a')
             ->where('a.user = :user AND a.cId = :courseId AND a.sessionId = :sessionId')
             ->andWhere('a.loginCourseDate > :limitTime')
-            ->setParameter('user', $userRef)
+            ->setParameter('user', (int) $userRef->getId())
             ->setParameter('courseId', $courseId)
             ->setParameter('sessionId', $sessionId)
-            ->setParameter('limitTime', $limitTime)
+            ->setParameter('limitTime', $limitTime, Types::DATETIME_MUTABLE)
             ->orderBy('a.loginCourseDate', 'DESC')
             ->setMaxResults(1)
             ->getQuery()
@@ -250,7 +253,7 @@ class TrackECourseAccessRepository extends ServiceEntityRepository
 
         return $this->createQueryBuilder('a')
             ->where('a.user = :user AND a.sessionId = :sessionId')
-            ->setParameter('user', $userRef)
+            ->setParameter('user', (int) $userRef->getId())
             ->setParameter('sessionId', $sessionId)
             ->orderBy('a.loginCourseDate', 'ASC')
             ->setMaxResults(1)

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Component\Badge;
 
 use Chamilo\CoreBundle\Component\Badge\OpenBadgePng;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use const JSON_THROW_ON_ERROR;
@@ -34,6 +35,7 @@ final class OpenBadgePngTest extends TestCase
             .self::chunk('tEXt', "openbadges\0https://example.org/old")
             .self::chunk('zTXt', "openbadges\0\0".gzcompress('old'))
             .self::chunk('iTXt', "openbadges\0\0\0\0\0{}")
+            .self::chunk('iTXt', "openbadgecredential\0\0\0\0\0old.signed.token")
             .self::chunk('tEXt', "Author\0Teacher")
             .self::chunk('IEND', '');
         $baked = OpenBadgePng::bake($png, ['id' => 'https://example.org/new']);
@@ -42,12 +44,15 @@ final class OpenBadgePngTest extends TestCase
         self::assertCount(1, $badges);
         self::assertSame('iTXt', $badges[0][0]);
         self::assertContains(['tEXt', "Author\0Teacher"], $chunks);
+        self::assertStringNotContainsString('openbadgecredential', $baked);
+        $clean = OpenBadgePng::stripBadgeMetadata($png);
+        self::assertStringNotContainsString('openbadges', $clean);
+        self::assertStringNotContainsString('openbadgecredential', $clean);
+        self::assertContains(['tEXt', "Author\0Teacher"], self::readChunks($clean));
         self::assertSame($baked, OpenBadgePng::bake($baked, ['id' => 'https://example.org/new']));
     }
 
-    /**
-     * @dataProvider invalidPngProvider
-     */
+    #[DataProvider('invalidPngProvider')]
     public function testDamagedImagesAreRejectedInsteadOfExported(string $png): void
     {
         $this->expectException(InvalidArgumentException::class);

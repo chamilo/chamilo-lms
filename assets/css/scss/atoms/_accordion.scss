@@ -1,0 +1,21 @@
+// BaseAccordion only: TermsEdit.vue styles its own accordion through pass-through classes.
+.base-accordion {
+  @apply grid gap-4;
+
+  .p-accordionpanel {
+    @apply overflow-hidden rounded-lg border border-gray-25 bg-white;
+  }
+
+  .p-accordionheader {
+    @apply flex w-full cursor-pointer items-center justify-between gap-4 border-none bg-transparent p-4 text-left text-body-1 font-semibold text-gray-90
+      hover:bg-gray-15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary;
+  }
+
+  .p-accordionheader-toggle-icon {
+    @apply text-gray-50;
+  }
+
+  .p-accordioncontent-content {
+    @apply px-4 pb-4;
+  }
+}

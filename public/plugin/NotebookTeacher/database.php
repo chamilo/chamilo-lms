@@ -38,8 +38,8 @@ $notebookTable->addColumn('status', 'integer', ['unsigned' => true]);
 $notebookTable->addIndex(['c_id']);
 $notebookTable->setPrimaryKey(['id']);
 
-$queries = $pluginSchema->toSql($platform);
+$queries = \Chamilo\CoreBundle\Helpers\PluginSchemaHelper::toSql($connection, $pluginSchema);
 
 foreach ($queries as $query) {
-    Database::query($query);
+    $connection->executeStatement($query);
 }

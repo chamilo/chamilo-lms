@@ -33,6 +33,10 @@ use Symfony\Component\Serializer\Attribute\Groups;
     columns: ['parent_id'],
     name: 'idx_resource_link_parent'
 )]
+#[ORM\Index(
+    columns: ['c_id', 'session_id', 'group_id', 'parent_id'],
+    name: 'idx_rl_doc_list'
+)]
 #[ORM\Entity(repositoryClass: ResourceLinkRepository::class)]
 #[ORM\EntityListeners([ResourceLinkListener::class])]
 #[Gedmo\SoftDeleteable(fieldName: 'deletedAt', timeAware: false, hardDelete: true)]

@@ -4,6 +4,7 @@
 
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  * Responses to AJAX calls.
@@ -94,6 +95,14 @@ switch ($action) {
         if (!($isCourseMember || api_is_platform_admin()) || api_is_invitee()) {
             api_not_allowed(true);
         }
+        // Batch-enabled assignments must use the modern single-submission upload endpoint.
+        if ($repo->find($workId)?->getAssignment()?->getAllowMultipleFiles()) {
+            http_response_code(422);
+            header('Content-Type: application/json');
+            echo json_encode(['error' => 'Use the assignment upload page for batch submissions.']);
+            exit;
+        }
+
         // Close the session as we don't need it any further
         session_write_close();
 
@@ -207,20 +216,13 @@ switch ($action) {
                 echo 'false';
                 break;
             }
-            $work_table = Database::get_course_table(
-                TABLE_STUDENT_PUBLICATION
-            );
-
-            if (isset($resultUpload['url']) && !empty($resultUpload['url'])) {
-                $title = isset($resultUpload['filename']) && !empty($resultUpload['filename']) ? $resultUpload['filename'] : get_lang('Untitled');
-                $url = Database::escape_string($resultUpload['url']);
-                $title = Database::escape_string($title);
-
-                $sql = "UPDATE $work_table SET
-                            url_correction = '".$url."',
-                            title_correction = '".$title."'
-                        WHERE iid = $itemId";
-                Database::query($sql);
+            $uploadedFile = Container::getRequest()->files->get('file');
+            if ($uploadedFile instanceof UploadedFile && !empty($resultUpload['filename'])) {
+                $title = $resultUpload['filename'];
+                if (!attachCorrectionToWork($itemId, $uploadedFile, $title)) {
+                    echo 'false';
+                    break;
+                }
 
                 $result['title'] = $resultUpload['filename'];
                 $result['url'] = 'view.php?'.api_get_cidreq().'&id='.$itemId;

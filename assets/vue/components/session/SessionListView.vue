@@ -63,7 +63,7 @@ import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import SessionCardSimple from "./SessionCardSimple.vue"
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 
@@ -94,7 +94,16 @@ const showRemainingDays = computed(
 
 function formatDate(iso) {
   const date = new Date(iso)
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+  const options = { year: "numeric", month: "long", day: "numeric" }
+  const code = String(locale.value || "en_US")
+
+  // A sub-language code such as "fr_69" is not a valid BCP-47 tag: the browser
+  // throws a RangeError, which stopped the whole session list from rendering.
+  try {
+    return date.toLocaleDateString(code.replace("_", "-"), options)
+  } catch {
+    return date.toLocaleDateString(code.split(/[_-]/)[0] || "en", options)
+  }
 }
 
 function extractIdFromIri(iri) {

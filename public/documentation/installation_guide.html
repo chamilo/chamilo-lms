@@ -352,7 +352,7 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     You should now be able to direct your browser to your URL (e.g. <em>[http://my.chamilo.local]</em>).<br>
     Chamilo will pick it up from there and offer the installation wizard to help guide you through the rest of the process.
 
-    <h3>3.7. Clean up</h3>h3>
+    <h3>3.7. Clean up</h3>
     <a id="cli-cleanup" class="anchor"></a>
     As recommended by the installer's last page, make sure you change permissions on the config/ dir and the .env file, and you delete the public/main/install/ folder.
     <pre>
@@ -388,31 +388,158 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       web panel (Administration &gt; Settings &gt; E-mail).<br>
       Those settings are *NOT* automatically migrated to the new format, so you will have to do it manually in the new, DSN, format. See settings page in your admin panel for more details.
 
-    <h3>4.5. Execution</h3>
-    <a id="cli-upgrade-exec" class="anchor"></a>
-      Configure the new Chamilo 3 tree first: create the .env file with your database credentials
-      (copy .env.dist and fill in DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER and
-      DATABASE_PASSWORD), and point them to the 1.11.* database you want to upgrade.<br>
-      Then run the migrations from the root of the Chamilo 3 tree, with UPDATE_PATH set to the root
-      directory of your 1.11.* installation. That variable tells the migrations where to read your
-      course files and uploads from.
+    <h3>4.5. Preparing the .env file</h3>
+    <a id="cli-upgrade-env" class="anchor"></a>
+      The web installer writes the .env file of the new tree for you. From the command line, you write
+      it yourself: copy .env.dist to .env, then replace every <em>{{...}}</em> placeholder. A missing
+      value does not stop the migration, it breaks the platform afterwards, so fill them all as the
+      installer does:
+      <ul>
+        <li>DATABASE_HOST, DATABASE_PORT, DATABASE_NAME, DATABASE_USER and DATABASE_PASSWORD: the
+          1.11.* database you want to upgrade.</li>
+        <li>APP_ENCRYPT_METHOD: the <em>password_encryption</em> value of the 1.11.*
+          app/config/configuration.php file (bcrypt, sha1, md5 or none; on old versions, 1 means sha1
+          and 0 means none). With any other value, nobody can log in after the upgrade.</li>
+        <li>APP_SECRET: a random string, for example the output of <em>openssl rand -hex 20</em>.</li>
+        <li>SOFTWARE_URL: the URL of your platform.</li>
+        <li>APP_INSTALLED: 1.</li>
+        <li>The other placeholders take the values the installer writes: DB_MANAGER_ENABLED '0',
+          SOFTWARE_NAME 'Chamilo', DENY_DELETE_USERS '0', HOSTING_TOTAL_SIZE_LIMIT '0',
+          THEME_FALLBACK 'chamilo', PACKAGER 'chamilo', DEFAULT_TEMPLATE 'default' and
+          ADMIN_CHAMILO_ANNOUNCEMENTS_DISABLE '0'.</li>
+      </ul>
+      Also replace the example value of JWT_PASSPHRASE with a long random passphrase, before section
+      4.8 generates the keys that use it.<br>
+      Then record the version of your database server. Without it, Doctrine assumes MySQL 8.0.32 even
+      on MariaDB, and generates SQL for the wrong server. The installer detects it; from the command
+      line, this command does the same and writes DATABASE_SERVER_VERSION into .env:
     <pre>
         cd [/var/www/chamilo3]
-        UPDATE_PATH=[/var/www/chamilo-1.11] php bin/console doctrine:migrations:migrate --no-interaction
-        php bin/console cache:clear --env=prod
-        php bin/console cache:warmup --env=prod
-        sudo chown -R www-data: var/
+        php bin/console chamilo:database:detect-server-version
     </pre>
+
+    <h3>4.6. Running the migrations</h3>
+    <a id="cli-upgrade-exec" class="anchor"></a>
+      Run the migrations from the root of the Chamilo 3 tree, with UPDATE_PATH set to the root
+      directory of your 1.11.* installation. That variable tells the migrations where to read your
+      course files and uploads from. Without it, they look for them in the Chamilo 3 tree, and skip
+      every document, image and upload they do not find there, without any error.<br>
+      Run the command as the user of your web server, not as root, so that the files it creates under
+      <em>var/</em> (cache, themes, course files) remain writable by the web server. sudo clears the
+      environment, so pass UPDATE_PATH through <em>env</em>. Use the PHP binary of the version Chamilo
+      runs with, and lift the memory limit, which the command line php.ini often keeps low.<br>
+      A large platform takes hours: start the command inside <em>screen</em> or <em>tmux</em>, so that
+      losing your SSH connection does not stop it, and keep a copy of its output.
+    <pre>
+        cd [/var/www/chamilo3]
+        screen -S migration
+        sudo -u www-data env UPDATE_PATH=[/var/www/chamilo-1.11] php8.x -d memory_limit=-1 \
+            bin/console doctrine:migrations:migrate --no-interaction -v 2>&amp;1 | tee ~/chamilo-migration.log
+    </pre>
+      Ctrl+A then D detaches the screen without stopping the migration; <em>screen -r migration</em>
+      brings it back.<br>
       The command prints each migration as it runs and ends with "Successfully migrated to version".
-      If it stops earlier, fix the reported cause and run it again: migrations already applied are
-      recorded and are not repeated.<br>
+      If it stops earlier, see section 4.7.<br>
       Duration follows the size of your database and of your course files. As a reference point, a
       1.11.28 platform with 238 tables, 11 courses, 63 users and 1489 course files took 6 minutes and
-      1.7 GB of memory, and ran 393 migrations. A large production platform takes hours.<br>
-      When the migration ends, set APP_INSTALLED=1 in your .env file, then follow section 3.7 to
-      restrict permissions and delete the public/main/install/ directory.
+      1.7 GB of memory, and ran 393 migrations. A large production platform takes hours: prefer this
+      command line upgrade to the web panel, whose browser request ends with a "504 Gateway Timeout"
+      long before such a migration finishes.<br>
+      When the migration ends, follow section 4.8.
 
-    <h3>4.6. Upgrading from Chamilo 2.x instead</h3>
+    <h3>4.7. Following, diagnosing and resuming a migration</h3>
+    <a id="cli-upgrade-follow" class="anchor"></a>
+      <em>Following it.</em> The output of the command, or its copy in ~/chamilo-migration.log, is the
+      progress of the migration; a web panel upgrade writes it to <em>var/log/migration-to-2.0.log</em>. Do not
+      follow var/log/dev.log or prod.log instead: they also record every other request your platform
+      receives, robots included. To know where the migration stands, and whether it still runs:
+    <pre>
+        sudo -u www-data php8.x bin/console doctrine:migrations:status
+    </pre>
+      "Current" is the last migration executed, "Next" the one that runs or will run next, and "New"
+      the number left. In the database, <em>SELECT version, executed_at FROM version ORDER BY
+      executed_at DESC LIMIT 3;</em> shows whether migrations keep being recorded, and
+      <em>SHOW FULL PROCESSLIST;</em> whether a query is still running.<br>
+      <em>After a web panel upgrade that ended with a 504.</em> The 504 only means that your proxy
+      stopped waiting for the answer. PHP may have finished the migration, or stopped in the middle of
+      it. If nothing runs any more and "New" is above 0, resume with the command of section 4.6.
+      Whatever the outcome, the post-migration steps of the web panel did not run: follow section 4.8.<br>
+      <em>Finding the failing query.</em> When the error does not show the SQL, run the command again
+      with <em>-vv</em> instead of <em>-v</em>: it prints each query before running it, so the last
+      one printed is the one that failed.<br>
+      <em>Resuming or starting over.</em> A migration that fails is not recorded, so once the cause is
+      fixed, the same command resumes from it; the migrations already applied are not repeated. That is
+      enough when the fix concerns the migration that failed, for example a newer Chamilo version that
+      corrects it, or data you corrected by hand. It is not enough when the fix concerns a migration
+      that already ran, for example an earlier migration that must now add a column or write a value
+      differently: that migration will not run again. Then restore your 1.11.* database and start the
+      upgrade over. Keep an untouched copy of that database until the upgrade is validated.<br>
+      <em>The data issues report.</em> Some inconsistencies of a 1.11.* database are recoverable: the
+      migration corrects them and records each one, with the course and the original value, under
+      <em>var/log/migration-data-issues/[hash]/pending/</em>, one .jsonl file per migration and phase.
+      For example, questions still attached to a test that no longer exists, courses attached to no
+      access URL (attached to the main one), or course quotas set to a huge number of bytes to mean
+      "unlimited" (set to the largest supported value). The migration output names the report at the
+      end. Review it before using the content concerned.
+    <pre>
+        ls var/log/migration-data-issues/*/pending/
+    </pre>
+      <em>Errors you may meet.</em> Update your Chamilo code first and try again: many errors met on
+      real 1.11.* platforms are corrected in later versions. If the error remains, report it with the
+      name of the failing migration, its -vv output and the version of your database server. Common
+      messages:
+      <ul>
+        <li>"Unknown column 't0.[column]'": an older migration loads an entity whose column a later
+          migration adds. A newer version adds that column earlier.</li>
+        <li>"CONSTRAINT `[table].[column]` failed": a value the column does not accept, typically
+          legacy data that is not valid JSON.</li>
+        <li>"Out of range value for column": a legacy value larger than its new column type.</li>
+      </ul>
+
+    <h3>4.8. Post-migration steps</h3>
+    <a id="cli-upgrade-post" class="anchor"></a>
+      Once doctrine:migrations:status reports "New" 0, run the steps the web panel runs after its
+      migration. Without the JWT keys in particular, every login to the API answers with an error 500,
+      which breaks the parts of Chamilo and the tools that use it.
+    <pre>
+        cd [/var/www/chamilo3]
+        sudo -u www-data php8.x bin/console chamilo:install-demo-courses-on-update --no-interaction
+        sudo -u www-data php8.x bin/console chamilo:remote-storage:upload-themes --no-interaction
+        sudo -u www-data php8.x bin/console lexik:jwt:generate-keypair --skip-if-exists
+        rm -f UPGRADE_ENABLED
+    </pre>
+      The first command installs the bundled demo courses. The second one copies the themes to a remote
+      storage, and does nothing when the themes stay in var/themes/. The third one creates the JWT keys
+      in config/jwt/, with the JWT_PASSPHRASE of section 4.5, and leaves existing keys untouched. The
+      UPGRADE_ENABLED file only exists if you created it for the web panel (section 5.2).<br>
+      Then switch the platform to production: set APP_ENV='prod' and APP_DEBUG='0' in .env. The web
+      installer leaves the development values of .env.dist in place, and a production platform in
+      development mode shows detailed error pages and the debug toolbar to anyone.
+    <pre>
+        sudo -u www-data php8.x bin/console cache:clear --env=prod
+        sudo -u www-data php8.x bin/console cache:warmup --env=prod
+        sudo chown -R www-data: var/
+    </pre>
+      Finally, check that the <em>Health check</em> block of the administration page reports no pending
+      migration, review the data issues report of section 4.7, and follow section 3.7 to restrict
+      permissions and delete the public/main/install/ directory.
+
+    <h3>4.9. What the upgrade does not carry over</h3>
+    <a id="cli-upgrade-not-migrated" class="anchor"></a>
+      Plan these by hand after the upgrade, whichever way you ran it:
+      <ul>
+        <li>The e-mail settings (section 4.4).</li>
+        <li>The extra pages of app/home/ (section 4.2).</li>
+        <li>The 1.11.* visual theme: create a color theme with your colors and logos from
+          <em>Administration &gt; System &gt; Colors</em> (/admin/configuration/colors), one per access URL if their logos
+          differ, since logos are stored per theme.</li>
+        <li>The favicon: neither that page nor the API uploads one. Place your favicon.ico in
+          <em>var/themes/[theme]/images/</em>; without it, the Chamilo favicon is used.</li>
+        <li>The plugins: enable and configure again, on each access URL, the ones you use.</li>
+        <li>The scheduled tasks: replace the 1.11.* cron entries with the Chamilo 3 commands.</li>
+      </ul>
+
+    <h3>4.10. Upgrading from Chamilo 2.x instead</h3>
     <a id="cli-upgrade-from-2x" class="anchor"></a>
       Before you start, and before you upload this new Chamilo version package on top of your existing Chamilo folder, it is *critical* to
       <ul>
@@ -441,10 +568,10 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       In the status output, "Executed" must equal "Available" and "New" must be 0. The first command
       creates the history table; the second one fails on its own if that table does not exist yet, so
       do not skip it.<br>
-      Now copy the Chamilo 3 code over your installation and run the migrations as in section 4.5,
-      without UPDATE_PATH.
+      Now copy the Chamilo 3 code over your installation and run the migrations as in section 4.6,
+      without UPDATE_PATH, then follow sections 4.7 and 4.8.
 
-    <h3>4.7. Recovering when you copied the new code first</h3>
+    <h3>4.11. Recovering when you copied the new code first</h3>
     <a id="cli-upgrade-history-recovery" class="anchor"></a>
       This section is for a platform that already carries the Chamilo 3 code over a 2.x database whose
       migration history was never seeded. Two symptoms identify it: the web installer answers
@@ -461,7 +588,7 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       your database proves it already carries, and leaves the newer ones pending. The notification
       reports both counts: with the Chamilo 3.0.0 code over a 2.0.x database, 347 recorded and 46 still
       pending. Then run the upgrade, either through the wizard of section 5.4 or with the command of
-      section 4.5.<br>
+      section 4.6.<br>
       <em>Way two, from a shell.</em> Seed everything, then remove from the history the namespaces
       your previous version did not carry. Every 2.0.x release, from 2.0.0 to 2.0.3, carries the same
       344 migrations, all of them in the V200 namespace; Chamilo 3.0.0 carries 393, adding the V210
@@ -478,10 +605,10 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
         DELETE FROM version WHERE version LIKE '%V210%' OR version LIKE '%V300%';
     </pre>
       Check the result with doctrine:migrations:status. For a 2.0.x source and Chamilo 3.0.0,
-      "Executed" must be 347, "Available" 393 and "New" 46. Then run the upgrade as in section 4.5,
+      "Executed" must be 347, "Available" 393 and "New" 46. Then run the upgrade as in section 4.6,
       without UPDATE_PATH.
 
-    <h3>4.8. Pending migrations on an up-to-date platform</h3>
+    <h3>4.12. Pending migrations on an up-to-date platform</h3>
     <a id="cli-upgrade-pending-migrations" class="anchor"></a>
       This section is for a platform whose migration history is recorded but misses some migrations
       the deployed code carries. The <em>Health check</em> block of the administration page then
@@ -512,7 +639,7 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
       Afterwards, doctrine:migrations:status must report "New" 0, and the <em>Health check</em> block
       reports the migration history as recorded.
 
-    <h3>4.9. Inconsistent migration history</h3>
+    <h3>4.13. Inconsistent migration history</h3>
     <a id="cli-upgrade-inconsistent-history" class="anchor"></a>
       This section is for a platform whose history misses migrations that are older than the last
       one it recorded, or holds records that match no migration of the deployed code. The
@@ -541,7 +668,7 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     </pre>
       Do not rely on doctrine:migrations:migrate --dry-run to check them: many migrations read and
       write the database directly while they run, so a dry run is not free of changes.<br>
-      Once no gap is left, run the remaining migrations as in section 4.8.
+      Once no gap is left, run the remaining migrations as in section 4.12.
 
   <h2>5. Web panel upgrade from 1.11.*</h2>
   <a id="web-upgrade" class="anchor"></a>
@@ -581,7 +708,11 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     <a id="web-upgrade-wizard" class="anchor"></a>
     On step 2 of the installation wizard, make sure you select "Upgrade from a previous version of Chamilo" and click "Continue".<br>
     Follow the wizard to complete the upgrade.<br>
-    Please be aware that upgrading your system might take hours or even days, depending on the size and complexity of your database. Refer to the Chamilo forum or to official providers for help.
+    Please be aware that upgrading your system might take hours or even days, depending on the size and complexity of your database. Refer to the Chamilo forum or to official providers for help.<br>
+    On a large platform, the browser request usually ends with a "504 Gateway Timeout" before the
+    migration finishes. That does not mean the migration failed: section 4.7 explains how to check
+    where it stands and how to resume it from the command line. In that case, the wizard did not run
+    its post-migration steps either: run them as described in section 4.8.
 
     <h3>5.4. Upgrading from Chamilo 2.x through the web panel</h3>
     <a id="web-upgrade-from-2x" class="anchor"></a>
@@ -590,10 +721,10 @@ sudo chown -R www-data:www-data var/ config/ .env</pre>
     "409 Conflict - Chamilo is already installed" once there are none.<br>
     This means an installation whose migration history was never seeded is refused, because nothing
     proves that an upgrade is pending. Seed it first, with your current version still deployed, as
-    described in section 4.6, then copy the Chamilo 3 code, create the UPGRADE_ENABLED file of section 5.2, and open your URL.<br>
+    described in section 4.10, then copy the Chamilo 3 code, create the UPGRADE_ENABLED file of section 5.2, and open your URL.<br>
     If the wizard refuses your request and you expected an upgrade, run
     <em>php bin/console doctrine:migrations:status</em>. If "Executed" is 0 on a platform that works,
-    the history is the cause. You are then in the case of section 4.7. The shortest way out needs no
+    the history is the cause. You are then in the case of section 4.11. The shortest way out needs no
     shell: the <em>Migration history is empty</em> item of the administration page records what your schema
     proves and leaves the rest pending, after which the wizard opens.
 

@@ -11,6 +11,8 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ServiceEntityRepository<ConferenceRecording>
+ *
  * Repository for the ConferenceRecording entity.
  */
 class ConferenceRecordingRepository extends ServiceEntityRepository

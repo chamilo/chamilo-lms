@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserMergeHelper;
 use Chamilo\Tests\ChamiloTestTrait;
 use Chamilo\Tests\CoreBundle\Service\RawReportingFixturesTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -130,9 +131,7 @@ final class UserMergeHelperTest extends KernelTestCase
         $this->fresh();
     }
 
-    /**
-     * @dataProvider privilegeProvider
-     */
+    #[DataProvider('privilegeProvider')]
     public function testMergeNeverDropsAdministrativePrivilege(array $sourceRoles, array $targetRoles, bool $allowed): void
     {
         // The helper has no caller check, so it refuses by itself to make an administrative account vanish into

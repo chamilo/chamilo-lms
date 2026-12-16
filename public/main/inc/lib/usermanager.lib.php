@@ -1,14 +1,27 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField as EntityExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues as EntityExtraFieldValues;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Tag;
+use Chamilo\CoreBundle\Entity\TrackEOnline;
+use Chamilo\CoreBundle\Entity\UserApiKey;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Entity\UserCareer;
+use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
@@ -18,9 +31,13 @@ use Chamilo\CoreBundle\Event\UserUpdatedEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Types\Type;
+use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -53,6 +70,225 @@ class UserManager
     }
 
     /**
+     * Every column of the user table, as [column name => DQL property]: the allowlist for the free-form
+     * column names legacy callers pass in (conditions, order by).
+     *
+     * @return array<string, string>
+     */
+    private static function userColumnProperties(): array
+    {
+        static $columns = null;
+        if (null !== $columns) {
+            return $columns;
+        }
+        $metadata = Container::getEntityManager()->getClassMetadata(User::class);
+        $columns = [];
+        foreach ($metadata->getFieldNames() as $field) {
+            $columns[$metadata->getColumnName($field)] = $field;
+        }
+
+        return $columns;
+    }
+
+    /**
+     * DQL property of a user column given as "column" or "user.column"; null when it is no user column.
+     */
+    private static function userColumnProperty(string $field): ?string
+    {
+        $field = trim($field);
+        if (str_starts_with($field, 'user.')) {
+            $field = substr($field, 5);
+        }
+
+        return self::userColumnProperties()[$field] ?? null;
+    }
+
+    /**
+     * Every column of an entity's table, aliased to the column names the legacy callers read (SELECT alias.*).
+     * Scalar fields are selected by property, owning to-one associations through IDENTITY().
+     */
+    private static function entityRowsQueryBuilder(string $class, string $alias): QueryBuilder
+    {
+        $metadata = Container::getEntityManager()->getClassMetadata($class);
+        $select = [];
+        foreach ($metadata->getFieldNames() as $field) {
+            $select[] = $alias.'.'.$field.' AS '.$metadata->getColumnName($field);
+        }
+        foreach ($metadata->getAssociationMappings() as $name => $association) {
+            if ($metadata->isAssociationInverseSide($name) || !$metadata->isSingleValuedAssociation($name)) {
+                continue;
+            }
+            $select[] = 'IDENTITY('.$alias.'.'.$name.') AS '.$association->joinColumns[0]->name;
+        }
+
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(...$select)
+            ->from($class, $alias)
+        ;
+    }
+
+    /**
+     * The raw table row used to come back with the database representation of every value: bring the hydrated
+     * values of an entityRowsQueryBuilder() row back to that shape.
+     */
+    private static function toLegacyEntityRow(string $class, array $row): array
+    {
+        $em = Container::getEntityManager();
+        $metadata = $em->getClassMetadata($class);
+        $platform = $em->getConnection()->getDatabasePlatform();
+        foreach ($metadata->getFieldNames() as $field) {
+            $column = $metadata->getColumnName($field);
+            if (isset($row[$column])) {
+                $row[$column] = Type::getType($metadata->getTypeOfField($field))
+                    ->convertToDatabaseValue($row[$column], $platform);
+            }
+        }
+        foreach ($metadata->getAssociationMappings() as $name => $association) {
+            if ($metadata->isAssociationInverseSide($name) || !$metadata->isSingleValuedAssociation($name)) {
+                continue;
+            }
+            $column = $association->joinColumns[0]->name;
+            if (isset($row[$column])) {
+                $row[$column] = (int) $row[$column];
+            }
+        }
+
+        return $row;
+    }
+
+    /**
+     * The user table row (all columns by default), aliased to the column names the legacy callers read
+     * (SELECT user.*, plus user_id when $withUserId).
+     *
+     * @param string[]|null $columns Column names to select; null selects every column
+     */
+    private static function userRowsQueryBuilder(?array $columns = null, bool $withUserId = false): QueryBuilder
+    {
+        $select = [];
+        foreach (self::userColumnProperties() as $column => $field) {
+            if (null === $columns) {
+                $select[] = 'user.'.$field.' AS '.$column;
+            }
+        }
+        foreach ($columns ?? [] as $column) {
+            $select[] = 'user.'.self::userColumnProperties()[$column].' AS '.$column;
+        }
+        if (null === $columns) {
+            $select[] = 'IDENTITY(user.resourceNode) AS resource_node_id';
+        }
+        if ($withUserId) {
+            $select[] = 'user.id AS user_id';
+        }
+
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select(...$select)
+            ->from(User::class, 'user')
+        ;
+    }
+
+    /**
+     * Sort entries ("[user.]column [ASC|DESC]", possibly several separated by commas) as DQL ORDER BY.
+     * Anything that is not a user column is rejected ($strict) or dropped.
+     */
+    private static function applyUserOrderBy(QueryBuilder $qb, array $items, bool $strict = true): void
+    {
+        foreach ($items as $item) {
+            foreach (explode(',', (string) $item) as $piece) {
+                if (1 !== preg_match('/^\s*(?:user\.)?([A-Za-z_][A-Za-z0-9_]*)(?:\s+(ASC|DESC))?\s*$/i', $piece, $matches)
+                    || null === ($property = self::userColumnProperty($matches[1]))
+                ) {
+                    if ($strict) {
+                        throw new InvalidArgumentException('Invalid sort entry: '.$piece);
+                    }
+
+                    continue;
+                }
+                $qb->addOrderBy('user.'.$property, strtoupper($matches[2] ?? 'ASC'));
+            }
+        }
+    }
+
+    /**
+     * Equality conditions [column => value] on the user table, the value compared as a string like the
+     * quoted SQL literal used to be.
+     */
+    private static function applyUserConditions(QueryBuilder $qb, array $conditions): void
+    {
+        $i = 0;
+        foreach ($conditions as $field => $value) {
+            if (null === ($property = self::userColumnProperty((string) $field))) {
+                throw new InvalidArgumentException('Unknown user column: '.$field);
+            }
+            $qb->andWhere('user.'.$property.' = :condition'.$i)->setParameter('condition'.$i, (string) $value);
+            ++$i;
+        }
+    }
+
+    /**
+     * The raw table row used to come back with the database representation of every value (integers as
+     * integers, dates and JSON as strings): bring the hydrated values back to that shape.
+     */
+    private static function toLegacyUserRow(array $row): array
+    {
+        $metadata = Container::getEntityManager()->getClassMetadata(User::class);
+        $platform = Container::getEntityManager()->getConnection()->getDatabasePlatform();
+        foreach (self::userColumnProperties() as $column => $field) {
+            if (!isset($row[$column])) {
+                continue;
+            }
+            $value = Type::getType($metadata->getTypeOfField($field))->convertToDatabaseValue($row[$column], $platform);
+            $row[$column] = $value;
+        }
+        if (isset($row['resource_node_id'])) {
+            $row['resource_node_id'] = (int) $row['resource_node_id'];
+        }
+
+        return $row;
+    }
+
+    /**
+     * Rows as Database::fetch_array() used to return them: every value under its column name and under its
+     * position.
+     */
+    private static function withNumericKeys(array $row): array
+    {
+        foreach ($row as $value) {
+            $row[] = $value;
+        }
+
+        return $row;
+    }
+
+    /**
+     * Insert one row (DBAL query builder, bound parameters) and return the id the database generated for it.
+     *
+     * @param array<string, mixed> $values column => value
+     */
+    private static function insertRow(string $table, array $values): int
+    {
+        $connection = Container::getEntityManager()->getConnection();
+        $qb = $connection->createQueryBuilder()->insert($table);
+        foreach ($values as $column => $value) {
+            $qb->setValue($column, ':'.$column)->setParameter($column, $value);
+        }
+        $qb->executeStatement();
+
+        return (int) $connection->lastInsertId();
+    }
+
+    /**
+     * Restrict a user query to the users of one access URL (INNER JOIN access_url_rel_user).
+     */
+    private static function restrictUserQueryToUrl(QueryBuilder $qb, int $urlId): void
+    {
+        $qb
+            ->innerJoin(AccessUrlRelUser::class, 'url_user', 'WITH', 'url_user.user = user')
+            ->andWhere('IDENTITY(url_user.url) = :urlId')
+            ->setParameter('urlId', $urlId)
+        ;
+    }
+
+    /**
      * Validates the password.
      */
     public static function isPasswordValid(User $user, string $plainPassword): bool
@@ -63,6 +299,36 @@ class UserManager
         $hasher = Container::$container->get('security.user_password_hasher');
 
         return $hasher->isPasswordValid($user, $plainPassword);
+    }
+
+    /**
+     * Columns of the user table that the profile page lets a user write on his own row.
+     */
+    public const SELF_EDITABLE_PROFILE_COLUMNS = [
+        'firstname', 'lastname', 'username', 'email', 'phone', 'address', 'official_code', 'picture_uri',
+        'locale', 'openid', 'competences', 'diplomas', 'openarea', 'teach', 'website', 'biography',
+        'timezone', 'theme', 'gender', 'date_of_birth',
+    ];
+
+    /**
+     * Writes the given columns on the row of the user (the profile page). Anything that is not a column a user may
+     * edit by himself (password, status, active, ...) is dropped, whatever the caller passed.
+     *
+     * @param array<string, mixed> $values column => value
+     */
+    public static function updateOwnProfileFields(int $userId, array $values): void
+    {
+        $data = [];
+        foreach ($values as $column => $value) {
+            if (in_array($column, self::SELF_EDITABLE_PROFILE_COLUMNS, true) && is_scalar($value)) {
+                $data[$column] = (string) $value;
+            }
+        }
+        if ([] === $data) {
+            return;
+        }
+
+        Database::getManager()->getConnection()->update('user', $data, ['id' => $userId]);
     }
 
     /**
@@ -141,7 +407,8 @@ class UserManager
         $form = null,
         $creatorId = 0,
         $emailTemplate = [],
-        $redirectToURLAfterLogin = ''
+        $redirectToURLAfterLogin = '',
+        bool $applyTemporaryPasswordPolicy = false
     ) {
         $authSources = !empty($authSources) ? $authSources : [UserAuthSource::PLATFORM];
         $creatorId = empty($creatorId) ? api_get_user_id() : $creatorId;
@@ -292,6 +559,10 @@ class UserManager
             if ($dob instanceof \DateTime) {
                 $user->setDateOfBirth($dob);
             }
+        }
+
+        if ($applyTemporaryPasswordPolicy && in_array(UserAuthSource::PLATFORM, $authSources, true)) {
+            Container::$container->get(TemporaryPasswordPolicy::class)->issue($user);
         }
 
         $repo->updateUser($user, true);
@@ -829,21 +1100,33 @@ class UserManager
             return false;
         }
 
-        $table_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
         $user_id = (int) $user_id;
 
         if (empty($user_id)) {
             return false;
         }
 
-        $sql = "SELECT * FROM $table_course_user
-                WHERE status = 1 AND user_id = ".$user_id;
-        $res = Database::query($sql);
-        while ($course = Database::fetch_object($res)) {
-            $sql = "SELECT id FROM $table_course_user
-                    WHERE status=1 AND c_id = ".intval($course->c_id);
-            $res2 = Database::query($sql);
-            if (1 == Database::num_rows($res2)) {
+        $em = Container::getEntityManager();
+        $courseIds = $em->createQueryBuilder()
+            ->select('IDENTITY(cru.course) AS c_id')
+            ->from(CourseRelUser::class, 'cru')
+            ->where('cru.status = 1')
+            ->andWhere('cru.user = :userId')
+            ->setParameter('userId', $user_id)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        foreach ($courseIds as $courseId) {
+            $teachers = $em->createQueryBuilder()
+                ->select('COUNT(cru.id)')
+                ->from(CourseRelUser::class, 'cru')
+                ->where('cru.status = 1')
+                ->andWhere('cru.course = :courseId')
+                ->setParameter('courseId', (int) $courseId)
+                ->getQuery()
+                ->getSingleScalarResult()
+            ;
+            if (1 === (int) $teachers) {
                 return false;
             }
         }
@@ -853,7 +1136,7 @@ class UserManager
 
     /**
      * Deletes a user from the system or marks the user as deleted based on the $destroy flag.
-     * If $destroy is false, the user is only marked as deleted (e.g., active = -1) but not actually removed from the database.
+     * If $destroy is false, the user is only marked as deleted (e.g., active = -2) but not actually removed from the database.
      * This allows for the possibility of restoring the user at a later time. If $destroy is true, the user and all their relations
      * are permanently removed from the database.
      *
@@ -1012,21 +1295,21 @@ class UserManager
             return false;
         }
 
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-
         $ids = is_array($ids) ? $ids : func_get_args();
         $ids = array_map('intval', $ids);
+
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.active', 0)
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->execute()
+        ;
         $ids = implode(',', $ids);
+        Event::addEvent(LOG_USER_DISABLE, LOG_USER_ID, $ids);
 
-        $sql = "UPDATE $table_user SET active = 0 WHERE id IN ($ids)";
-        $r = Database::query($sql);
-        if (false !== $r) {
-            Event::addEvent(LOG_USER_DISABLE, LOG_USER_ID, $ids);
-
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     /**
@@ -1048,21 +1331,21 @@ class UserManager
             return false;
         }
 
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-
         $ids = is_array($ids) ? $ids : func_get_args();
         $ids = array_map('intval', $ids);
+
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.active', 1)
+            ->where('u.id IN (:ids)')
+            ->setParameter('ids', $ids)
+            ->getQuery()
+            ->execute()
+        ;
         $ids = implode(',', $ids);
+        Event::addEvent(LOG_USER_ENABLE, LOG_USER_ID, $ids);
 
-        $sql = "UPDATE $table_user SET active = 1 WHERE id IN ($ids)";
-        $r = Database::query($sql);
-        if (false !== $r) {
-            Event::addEvent(LOG_USER_ENABLE, LOG_USER_ID, $ids);
-
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     /**
@@ -1116,7 +1399,8 @@ class UserManager
         $send_email = false,
         $reset_password = 0,
         $address = null,
-        $emailTemplate = []
+        $emailTemplate = [],
+        bool $applyTemporaryPasswordPolicy = false
     ) {
         $eventDispatcher = Container::getEventDispatcher();
 
@@ -1210,6 +1494,10 @@ class UserManager
 
         if (!is_null($password)) {
             $user->setPlainPassword($password);
+            if ($applyTemporaryPasswordPolicy && in_array((int) $reset_password, [1, 2], true)
+                && in_array(UserAuthSource::PLATFORM, $auth_sources, true)) {
+                Container::$container->get(TemporaryPasswordPolicy::class)->issue($user);
+            }
         }
 
         $user->setRoleFromStatus($status);
@@ -1359,26 +1647,22 @@ class UserManager
         $original_user_id_value,
         $original_user_id_name
     ) {
-        $t_uf = Database::get_main_table(TABLE_EXTRA_FIELD);
-        $t_ufv = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $extraFieldType = EntityExtraField::USER_FIELD_TYPE;
-
-        $original_user_id_name = Database::escape_string($original_user_id_name);
-        $original_user_id_value = Database::escape_string($original_user_id_value);
-
-        $sql = "SELECT item_id as user_id
-                FROM $t_uf uf
-                INNER JOIN $t_ufv ufv
-                ON ufv.field_id = uf.id
-                WHERE
-                    variable = '$original_user_id_name' AND
-                    field_value = '$original_user_id_value' AND
-                    item_type = $extraFieldType
-                ";
-        $res = Database::query($sql);
-        $row = Database::fetch_object($res);
-        if ($row) {
-            return $row->user_id;
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('ufv.itemId AS user_id')
+            ->from(EntityExtraFieldValues::class, 'ufv')
+            ->innerJoin('ufv.field', 'uf')
+            ->where('uf.variable = :variable')
+            ->andWhere('ufv.fieldValue = :value')
+            ->andWhere('uf.itemType = :itemType')
+            ->setParameter('variable', (string) $original_user_id_name)
+            ->setParameter('value', (string) $original_user_id_value)
+            ->setParameter('itemType', EntityExtraField::USER_FIELD_TYPE)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (!empty($rows)) {
+            return $rows[0]['user_id'];
         }
 
         return 0;
@@ -1587,28 +1871,30 @@ class UserManager
 
         $ids = is_array($ids) ? $ids : [$ids];
         $ids = array_map('intval', $ids);
-        $ids = implode(',', $ids);
 
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "SELECT * FROM $tbl_user WHERE id IN ($ids)";
+        $qb = self::userRowsQueryBuilder()
+            ->where('user.id IN (:ids)')
+            ->setParameter('ids', $ids)
+        ;
         if (!is_null($active)) {
-            $sql .= ' AND active='.($active ? '1' : '0');
+            $qb->andWhere('user.active = :active')->setParameter('active', $active ? 1 : 0);
         }
 
         if (!is_null($order)) {
-            $order = Database::escape_string($order);
-            $sql .= ' ORDER BY '.$order;
+            self::applyUserOrderBy($qb, [$order]);
         }
 
         if (!is_null($limit)) {
-            $limit = Database::escape_string($limit);
-            $sql .= ' LIMIT '.$limit;
+            // "count" or "offset, count", as MySQL's LIMIT took them.
+            if (1 !== preg_match('/^\s*(?:(\d+)\s*,\s*)?(\d+)\s*$/', (string) $limit, $matches)) {
+                throw new InvalidArgumentException('Invalid limit: '.$limit);
+            }
+            $qb->setFirstResult((int) $matches[1])->setMaxResults((int) $matches[2]);
         }
 
-        $rs = Database::query($sql);
         $result = [];
-        while ($row = Database::fetch_array($rs)) {
-            $result[] = $row;
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $result[] = self::withNumericKeys(self::toLegacyUserRow($row));
         }
 
         return $result;
@@ -1631,43 +1917,25 @@ class UserManager
         $limit_to = false,
         $idCampus = null
     ) {
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $userUrlTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $return_array = [];
-        $sql = "SELECT user.*, user.id as user_id FROM $user_table user ";
+        $qb = self::userRowsQueryBuilder(null, true);
 
         if (api_is_multiple_url_enabled()) {
-            if ($idCampus) {
-                $urlId = $idCampus;
-            } else {
-                $urlId = api_get_current_access_url_id();
-            }
-            $sql .= " INNER JOIN $userUrlTable url_user
-                      ON (user.id = url_user.user_id)
-                      WHERE url_user.access_url_id = $urlId";
-        } else {
-            $sql .= " WHERE 1=1 ";
+            self::restrictUserQueryToUrl($qb, (int) ($idCampus ?: api_get_current_access_url_id()));
         }
 
-        if (count($conditions) > 0) {
-            foreach ($conditions as $field => $value) {
-                $field = Database::escape_string($field);
-                $value = Database::escape_string($value);
-                $sql .= " AND $field = '$value'";
-            }
-        }
+        self::applyUserConditions($qb, $conditions);
 
         if (count($order_by) > 0) {
-            $sql .= ' ORDER BY '.Database::escape_string(implode(',', $order_by));
+            self::applyUserOrderBy($qb, $order_by);
         }
 
         if (is_numeric($limit_from) && is_numeric($limit_from)) {
-            $limit_from = (int) $limit_from;
-            $limit_to = (int) $limit_to;
-            $sql .= " LIMIT $limit_from, $limit_to";
+            $qb->setFirstResult((int) $limit_from)->setMaxResults((int) $limit_to);
         }
-        $sql_result = Database::query($sql);
-        while ($result = Database::fetch_array($sql_result)) {
+
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $result = self::withNumericKeys(self::toLegacyUserRow($row));
             $result['complete_name'] = api_get_person_name($result['firstname'], $result['lastname']);
             $return_array[] = $result;
         }
@@ -1699,37 +1967,18 @@ class UserManager
         $getCount = false,
         $createdBetween = null
     ) {
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $userUrlTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $return_array = [];
-        $sql = "SELECT user.*, user.id as user_id FROM $user_table user ";
-
-        if ($getCount) {
-            $sql = "SELECT count(user.id) count FROM $user_table user ";
-        }
+        $qb = $getCount
+            ? Container::getEntityManager()->createQueryBuilder()->select('COUNT(user.id)')->from(User::class, 'user')
+            : self::userRowsQueryBuilder(null, true);
 
         if (api_is_multiple_url_enabled()) {
-            if ($idCampus) {
-                $urlId = $idCampus;
-            } else {
-                $urlId = api_get_current_access_url_id();
-            }
-            $sql .= " INNER JOIN $userUrlTable url_user
-                      ON (user.id = url_user.user_id)
-                      WHERE url_user.access_url_id = $urlId";
-        } else {
-            $sql .= " WHERE 1=1 ";
+            self::restrictUserQueryToUrl($qb, (int) ($idCampus ?: api_get_current_access_url_id()));
         }
 
-        $sql .= " AND status <> ".ANONYMOUS." ";
+        $qb->andWhere('user.status <> :anonymous')->setParameter('anonymous', ANONYMOUS);
 
-        if (count($conditions) > 0) {
-            foreach ($conditions as $field => $value) {
-                $field = Database::escape_string($field);
-                $value = Database::escape_string($value);
-                $sql .= " AND $field = '$value'";
-            }
-        }
+        self::applyUserConditions($qb, $conditions);
 
         if (!empty($createdBetween)) {
             $createdBetween = array_values((array) $createdBetween);
@@ -1738,33 +1987,44 @@ class UserManager
             if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end)) {
                 throw new InvalidArgumentException('createdBetween expects two YYYY-MM-DD dates');
             }
-            $start = Database::escape_string($start);
-            $end = Database::escape_string($end);
-            $sql .= " AND user.created_at BETWEEN '$start' AND '$end' ";
+            $qb
+                ->andWhere('user.createdAt BETWEEN :createdStart AND :createdEnd')
+                ->setParameter('createdStart', $start)
+                ->setParameter('createdEnd', $end)
+            ;
         }
 
-        // Deprecated raw fragment: escaped as a whole, never un-escaped.
-        $sql .= Database::escape_string($extraConditions);
+        // Deprecated raw fragment: only "AND [user.]column = <integer>" terms are understood.
+        $extraConditions = (string) $extraConditions;
+        if ('' !== trim($extraConditions)) {
+            $terms = preg_split('/\bAND\b/i', $extraConditions);
+            if ('' !== trim((string) array_shift($terms))) {
+                throw new InvalidArgumentException('Unsupported extra conditions');
+            }
+            foreach ($terms as $i => $term) {
+                if (1 !== preg_match('/^\s*(?:user\.)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(\d+)\s*$/', $term, $matches)
+                    || null === ($property = self::userColumnProperty($matches[1]))
+                ) {
+                    throw new InvalidArgumentException('Unsupported extra conditions');
+                }
+                $qb->andWhere('user.'.$property.' = :extra'.$i)->setParameter('extra'.$i, $matches[2]);
+            }
+        }
+
+        if ($getCount) {
+            return (string) $qb->getQuery()->getSingleScalarResult();
+        }
 
         if (!empty($order_by) && count($order_by) > 0) {
-            $sql .= ' ORDER BY '.Database::escape_string(implode(',', $order_by));
+            self::applyUserOrderBy($qb, $order_by);
         }
 
         if (is_numeric($limit_from) && is_numeric($limit_from)) {
-            $limit_from = (int) $limit_from;
-            $limit_to = (int) $limit_to;
-            $sql .= " LIMIT $limit_from, $limit_to";
+            $qb->setFirstResult((int) $limit_from)->setMaxResults((int) $limit_to);
         }
 
-        $sql_result = Database::query($sql);
-
-        if ($getCount) {
-            $result = Database::fetch_array($sql_result);
-
-            return $result['count'];
-        }
-
-        while ($result = Database::fetch_array($sql_result)) {
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $result = self::withNumericKeys(self::toLegacyUserRow($row));
             $result['complete_name'] = api_get_person_name($result['firstname'], $result['lastname']);
             $return_array[] = $result;
         }
@@ -1795,78 +2055,56 @@ class UserManager
         int $limit = 0,
         int $offset = 0
     ) {
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $tblAccessUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $return_array = [];
-        $sql_query = "SELECT user.id, user.username, user.firstname, user.lastname, user.official_code, user.status
-                  FROM $user_table user ";
+        $qb = self::userRowsQueryBuilder(['id', 'username', 'firstname', 'lastname', 'official_code', 'status']);
 
         if (api_get_multiple_access_url()) {
-            $sql_query .= " INNER JOIN $tblAccessUrlRelUser auru ON auru.user_id = user.id ";
+            self::restrictUserQueryToUrl($qb, (int) api_get_current_access_url_id());
         }
 
-        $sql_query .= ' WHERE 1 = 1 ';
         // Only AND/OR can be glued between the filters.
         $condition = 'OR' === strtoupper(trim((string) $condition)) ? 'OR' : 'AND';
-        if (count($conditions) > 0) {
-            $temp_conditions = [];
-            foreach ($conditions as $field => $value) {
-                // Field names are identifiers (optionally alias-qualified): never a free-form expression.
-                if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$/', (string) $field)) {
-                    continue;
-                }
-                $field = Database::escape_string($field);
-                $value = Database::escape_string($value);
-                if ($simple_like) {
-                    $temp_conditions[] = "$field LIKE '$value%'";
-                } else {
-                    if (in_array($field, ['user.id', 'user.status'])) {
-                        $temp_conditions[] = "$field = '$value'";
-                    } else {
-                        $temp_conditions[] = "$field LIKE '%$value%'";
-                    }
-                }
+        $filters = [];
+        foreach ($conditions as $field => $value) {
+            // Field names are user columns, optionally "user."-qualified: never a free-form expression.
+            if (1 !== preg_match('/^(?:user\.)?([A-Za-z_][A-Za-z0-9_]*)$/', (string) $field, $matches)
+                || null === ($property = self::userColumnProperty($matches[1]))
+            ) {
+                continue;
             }
-            if (!empty($temp_conditions)) {
-                $sql_query .= ' AND '.implode(" $condition ", $temp_conditions);
+            $parameter = 'like'.count($filters);
+            if ($simple_like) {
+                $filters[] = 'user.'.$property.' LIKE :'.$parameter;
+                $qb->setParameter($parameter, $value.'%');
+            } elseif (in_array($matches[1], ['id', 'status'])) {
+                $filters[] = 'user.'.$property.' = :'.$parameter;
+                $qb->setParameter($parameter, (string) $value);
+            } else {
+                $filters[] = 'user.'.$property.' LIKE :'.$parameter;
+                $qb->setParameter($parameter, '%'.$value.'%');
             }
-
-            if (api_get_multiple_access_url()) {
-                $sql_query .= ' AND auru.access_url_id = '.api_get_current_access_url_id();
-            }
-        } else {
-            if (api_get_multiple_access_url()) {
-                $sql_query .= ' AND auru.access_url_id = '.api_get_current_access_url_id();
-            }
+        }
+        if (!empty($filters)) {
+            $qb->andWhere(implode(" $condition ", $filters));
         }
 
         if (!empty($onlyThisUserList)) {
-            $onlyThisUserListToString = implode("','", array_map('intval', $onlyThisUserList));
-            $sql_query .= " AND user.id IN ('$onlyThisUserListToString') ";
+            $qb->andWhere('user.id IN (:onlyThisUserList)')
+                ->setParameter('onlyThisUserList', array_map('intval', $onlyThisUserList));
         }
 
-        // Sort entries must look like "[alias.]column [ASC|DESC]"; anything else is dropped.
-        $order_by = array_filter(
-            (array) $order_by,
-            static fn ($item) => 1 === preg_match(
-                '/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?(\s+(ASC|DESC))?$/i',
-                trim((string) $item)
-            )
-        );
-        if (!empty($order_by)) {
-            $sql_query .= ' ORDER BY '.implode(',', array_map('trim', $order_by));
-        }
+        // Sort entries must look like "[user.]column [ASC|DESC]"; anything else is dropped.
+        self::applyUserOrderBy($qb, (array) $order_by, false);
 
         if ($limit > 0) {
-            $sql_query .= ' LIMIT '.intval($limit);
+            $qb->setMaxResults($limit);
             if ($offset > 0) {
-                $sql_query .= ' OFFSET '.intval($offset);
+                $qb->setFirstResult($offset);
             }
         }
 
-        $sql_result = Database::query($sql_query);
-        while ($result = Database::fetch_array($sql_result)) {
-            $return_array[] = $result;
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $return_array[] = self::withNumericKeys(self::toLegacyUserRow($row));
         }
 
         return $return_array;
@@ -2164,66 +2402,71 @@ class UserManager
         $field_filter = null
     ) {
         $fields = [];
-        $t_uf = Database::get_main_table(TABLE_EXTRA_FIELD);
-        $t_ufo = Database::get_main_table(TABLE_EXTRA_FIELD_OPTIONS);
-        $columns = [
-            'id',
-            'variable',
-            'value_type',
-            'display_text',
-            'default_value',
-            'field_order',
-            'filter',
-        ];
+        // Sort columns, by index (id, variable, value_type, display_text, default_value, field_order, filter).
+        $columns = ['id', 'variable', 'valueType', 'displayText', 'defaultValue', 'fieldOrder', 'filter'];
         $column = (int) $column;
-        $sort_direction = '';
+        $sort_direction = 'ASC';
         if ($direction && in_array(strtoupper($direction), ['ASC', 'DESC'])) {
             $sort_direction = strtoupper($direction);
         }
-        $extraFieldType = EntityExtraField::USER_FIELD_TYPE;
-        $sqlf = "SELECT * FROM $t_uf WHERE item_type = $extraFieldType ";
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select(
+                'f.id AS id',
+                'f.variable AS variable',
+                'f.valueType AS value_type',
+                'f.displayText AS display_text',
+                'f.defaultValue AS default_value',
+                'f.fieldOrder AS field_order',
+                'f.visibleToSelf AS visible_to_self',
+                'f.changeable AS changeable',
+                'f.filter AS filter'
+            )
+            ->from(EntityExtraField::class, 'f')
+            ->where('f.itemType = :itemType')
+            ->setParameter('itemType', EntityExtraField::USER_FIELD_TYPE)
+            ->orderBy('f.'.$columns[$column], $sort_direction)
+        ;
         if (!$all_visibility) {
-            $sqlf .= " AND visible_to_self = 1 ";
+            $qb->andWhere('f.visibleToSelf = 1');
         }
         if (!is_null($field_filter)) {
-            $field_filter = (int) $field_filter;
-            $sqlf .= " AND filter = $field_filter ";
+            $qb->andWhere('f.filter = :filter')->setParameter('filter', (int) $field_filter);
         }
-        $sqlf .= " ORDER BY `".$columns[$column]."` $sort_direction ";
         if (0 != $number_of_items) {
-            $sqlf .= " LIMIT ".intval($from).','.intval($number_of_items);
+            $qb->setFirstResult(max(0, (int) $from))->setMaxResults((int) $number_of_items);
         }
-        $resf = Database::query($sqlf);
-        if (Database::num_rows($resf) > 0) {
-            while ($rowf = Database::fetch_array($resf)) {
-                $fields[$rowf['id']] = [
-                    0 => $rowf['id'],
-                    1 => $rowf['variable'],
-                    2 => $rowf['value_type'],
-                    3 => empty($rowf['display_text']) ? '' : $rowf['display_text'],
-                    4 => $rowf['default_value'],
-                    5 => $rowf['field_order'],
-                    6 => $rowf['visible_to_self'],
-                    7 => $rowf['changeable'],
-                    8 => $rowf['filter'],
-                    9 => [],
-                    10 => '<a name="'.$rowf['id'].'"></a>',
-                ];
+        foreach ($qb->getQuery()->getArrayResult() as $rowf) {
+            $fields[$rowf['id']] = [
+                0 => $rowf['id'],
+                1 => $rowf['variable'],
+                2 => $rowf['value_type'],
+                3 => empty($rowf['display_text']) ? '' : $rowf['display_text'],
+                4 => $rowf['default_value'],
+                5 => $rowf['field_order'],
+                6 => null === $rowf['visible_to_self'] ? null : (int) $rowf['visible_to_self'],
+                7 => null === $rowf['changeable'] ? null : (int) $rowf['changeable'],
+                8 => null === $rowf['filter'] ? null : (int) $rowf['filter'],
+                9 => [],
+                10 => '<a name="'.$rowf['id'].'"></a>',
+            ];
 
-                $sqlo = "SELECT * FROM $t_ufo
-                         WHERE field_id = ".$rowf['id']."
-                         ORDER BY option_order ASC";
-                $reso = Database::query($sqlo);
-                if (Database::num_rows($reso) > 0) {
-                    while ($rowo = Database::fetch_array($reso)) {
-                        $fields[$rowf['id']][9][$rowo['id']] = [
-                            0 => $rowo['id'],
-                            1 => $rowo['option_value'],
-                            2 => empty($rowo['display_text']) ? '' : $rowo['display_text'],
-                            3 => $rowo['option_order'],
-                        ];
-                    }
-                }
+            $options = $em->createQueryBuilder()
+                ->select('o.id AS id', 'o.value AS option_value', 'o.displayText AS display_text', 'o.optionOrder AS option_order')
+                ->from(ExtraFieldOptions::class, 'o')
+                ->where('o.field = :fieldId')
+                ->setParameter('fieldId', (int) $rowf['id'])
+                ->orderBy('o.optionOrder', 'ASC')
+                ->getQuery()
+                ->getArrayResult()
+            ;
+            foreach ($options as $rowo) {
+                $fields[$rowf['id']][9][$rowo['id']] = [
+                    0 => $rowo['id'],
+                    1 => $rowo['option_value'],
+                    2 => empty($rowo['display_text']) ? '' : $rowo['display_text'],
+                    3 => $rowo['option_order'],
+                ];
             }
         }
 
@@ -2296,70 +2539,61 @@ class UserManager
         }
 
         $extra_data = [];
-        $t_uf = Database::get_main_table(TABLE_EXTRA_FIELD);
-        $t_ufv = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $sql = "SELECT f.id as id, f.variable as fvar, f.value_type as type
-                FROM $t_uf f
-                WHERE
-                    item_type = ".EntityExtraField::USER_FIELD_TYPE."
-                ";
-        $filter_cond = '';
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('f.id AS id', 'f.variable AS fvar', 'f.valueType AS type', 'f.defaultValue AS fval_df')
+            ->from(EntityExtraField::class, 'f')
+            ->where('f.itemType = :itemType')
+            ->setParameter('itemType', EntityExtraField::USER_FIELD_TYPE)
+            ->orderBy('f.fieldOrder', 'ASC')
+        ;
 
         if (!$allVisibility) {
-            if (isset($fieldFilter)) {
-                $fieldFilter = (int) $fieldFilter;
-                $filter_cond .= " AND filter = $fieldFilter ";
-            }
-            $sql .= " AND f.visible_to_self = 1 $filter_cond ";
-        } else {
-            if (isset($fieldFilter)) {
-                $fieldFilter = (int) $fieldFilter;
-                $sql .= " AND filter = $fieldFilter ";
-            }
+            $qb->andWhere('f.visibleToSelf = 1');
+        }
+        if (isset($fieldFilter)) {
+            $qb->andWhere('f.filter = :filter')->setParameter('filter', (int) $fieldFilter);
         }
 
-        $sql .= ' ORDER BY f.field_order';
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            if (self::USER_FIELD_TYPE_TAG == $row['type']) {
+                $tags = self::get_user_tags_to_string($user_id, $row['id'], false);
+                $extra_data['extra_'.$row['fvar']] = $tags;
+            } else {
+                $values = $em->createQueryBuilder()
+                    ->select('v.fieldValue AS fval')
+                    ->from(EntityExtraFieldValues::class, 'v')
+                    ->where('v.field = :fieldId')
+                    ->andWhere('v.itemId = :userId')
+                    ->setParameter('fieldId', (int) $row['id'])
+                    ->setParameter('userId', $user_id)
+                    ->setMaxResults(1)
+                    ->getQuery()
+                    ->getArrayResult()
+                ;
 
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            while ($row = Database::fetch_array($res)) {
-                if (self::USER_FIELD_TYPE_TAG == $row['type']) {
-                    $tags = self::get_user_tags_to_string($user_id, $row['id'], false);
-                    $extra_data['extra_'.$row['fvar']] = $tags;
-                } else {
-                    $sqlu = "SELECT field_value as fval
-                            FROM $t_ufv
-                            WHERE field_id=".$row['id']." AND item_id = ".$user_id;
-                    $resu = Database::query($sqlu);
-                    // get default value
-                    $sql_df = "SELECT default_value as fval_df FROM $t_uf
-                               WHERE id=".$row['id'];
-                    $res_df = Database::query($sql_df);
-
-                    if (Database::num_rows($resu) > 0) {
-                        $rowu = Database::fetch_array($resu);
-                        $fval = $rowu['fval'];
-                        if (self::USER_FIELD_TYPE_SELECT_MULTIPLE == $row['type']) {
-                            $fval = explode(';', $rowu['fval']);
-                        }
-                    } else {
-                        $row_df = Database::fetch_array($res_df);
-                        $fval = $row_df['fval_df'];
+                if (!empty($values)) {
+                    $fval = $values[0]['fval'];
+                    if (self::USER_FIELD_TYPE_SELECT_MULTIPLE == $row['type']) {
+                        $fval = explode(';', $values[0]['fval']);
                     }
-                    // We get here (and fill the $extra_data array) even if there
-                    // is no user with data (we fill it with default values)
-                    if ($prefix) {
-                        if (self::USER_FIELD_TYPE_RADIO == $row['type']) {
-                            $extra_data['extra_'.$row['fvar']]['extra_'.$row['fvar']] = $fval;
-                        } else {
-                            $extra_data['extra_'.$row['fvar']] = $fval;
-                        }
+                } else {
+                    // get default value
+                    $fval = $row['fval_df'];
+                }
+                // We get here (and fill the $extra_data array) even if there
+                // is no user with data (we fill it with default values)
+                if ($prefix) {
+                    if (self::USER_FIELD_TYPE_RADIO == $row['type']) {
+                        $extra_data['extra_'.$row['fvar']]['extra_'.$row['fvar']] = $fval;
                     } else {
-                        if (self::USER_FIELD_TYPE_RADIO == $row['type']) {
-                            $extra_data['extra_'.$row['fvar']]['extra_'.$row['fvar']] = $fval;
-                        } else {
-                            $extra_data[$row['fvar']] = $fval;
-                        }
+                        $extra_data['extra_'.$row['fvar']] = $fval;
+                    }
+                } else {
+                    if (self::USER_FIELD_TYPE_RADIO == $row['type']) {
+                        $extra_data['extra_'.$row['fvar']]['extra_'.$row['fvar']] = $fval;
+                    } else {
+                        $extra_data[$row['fvar']] = $fval;
                     }
                 }
             }
@@ -2388,44 +2622,47 @@ class UserManager
         }
 
         $extra_data = [];
-        $t_uf = Database::get_main_table(TABLE_EXTRA_FIELD);
-        $t_ufv = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-
-        $sql = "SELECT f.id as id, f.variable as fvar, f.value_type as type
-                FROM $t_uf f
-                WHERE f.variable = '$field_variable' ";
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('f.id AS id', 'f.variable AS fvar', 'f.valueType AS type')
+            ->from(EntityExtraField::class, 'f')
+            ->where('f.variable = :variable')
+            ->andWhere('f.itemType = :itemType')
+            ->setParameter('variable', (string) $field_variable)
+            ->setParameter('itemType', EntityExtraField::USER_FIELD_TYPE)
+            ->orderBy('f.fieldOrder', 'ASC')
+        ;
 
         if (!$all_visibility) {
-            $sql .= " AND f.visible_to_self = 1 ";
+            $qb->andWhere('f.visibleToSelf = 1');
         }
 
-        $sql .= " AND item_type = ".EntityExtraField::USER_FIELD_TYPE;
-        $sql .= " ORDER BY f.field_order ";
-
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            while ($row = Database::fetch_array($res)) {
-                $sqlu = "SELECT field_value as fval FROM $t_ufv v
-                         INNER JOIN $t_uf f
-                         ON (v.field_id = f.id)
-                         WHERE
-                            item_type = ".EntityExtraField::USER_FIELD_TYPE." AND
-                            field_id = ".$row['id']." AND
-                            item_id = ".$user_id;
-                $resu = Database::query($sqlu);
-                $fval = '';
-                if (Database::num_rows($resu) > 0) {
-                    $rowu = Database::fetch_array($resu);
-                    $fval = $rowu['fval'];
-                    if (self::USER_FIELD_TYPE_SELECT_MULTIPLE == $row['type']) {
-                        $fval = explode(';', $rowu['fval']);
-                    }
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $values = $em->createQueryBuilder()
+                ->select('v.fieldValue AS fval')
+                ->from(EntityExtraFieldValues::class, 'v')
+                ->innerJoin('v.field', 'f')
+                ->where('f.itemType = :itemType')
+                ->andWhere('f.id = :fieldId')
+                ->andWhere('v.itemId = :userId')
+                ->setParameter('itemType', EntityExtraField::USER_FIELD_TYPE)
+                ->setParameter('fieldId', (int) $row['id'])
+                ->setParameter('userId', $user_id)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult()
+            ;
+            $fval = '';
+            if (!empty($values)) {
+                $fval = $values[0]['fval'];
+                if (self::USER_FIELD_TYPE_SELECT_MULTIPLE == $row['type']) {
+                    $fval = explode(';', $values[0]['fval']);
                 }
-                if ($prefix) {
-                    $extra_data['extra_'.$row['fvar']] = $fval;
-                } else {
-                    $extra_data[$row['fvar']] = $fval;
-                }
+            }
+            if ($prefix) {
+                $extra_data['extra_'.$row['fvar']] = $fval;
+            } else {
+                $extra_data[$row['fvar']] = $fval;
             }
         }
 
@@ -2905,14 +3142,7 @@ class UserManager
      */
     public static function get_personal_session_course_list($user_id, $sessionLimit = null)
     {
-        // Database Table Definitions
-        $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tbl_session_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_url_course = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_COURSE);
+        $em = Container::getEntityManager();
 
         $user_id = (int) $user_id;
 
@@ -2927,114 +3157,126 @@ class UserManager
         $formattedUserName = Container::$container->get(NameConventionHelper::class)->getPersonName($user);
 
         // We filter the courses from the URL (MultiURL)
-        $join_access_url = $where_access_url = '';
         $access_url_id = -1;
+        $courseUrlFilter = false;
 
         if (api_get_multiple_access_url()) {
             $access_url_id = api_get_current_access_url_id();
             if (-1 != $access_url_id) {
                 $url = api_get_url_entity($access_url_id);
-                $join_access_url = " LEFT JOIN $tbl_url_course url_rel_course ON url_rel_course.c_id = course.id ";
-                $where_access_url = " AND url_rel_course.access_url_id = $access_url_id ";
+                $courseUrlFilter = true;
             }
         }
 
         // Courses in which we subscribed out of any session
-        $sql = "SELECT
-                course.code,
-                course_rel_user.status course_rel_status,
-                course_rel_user.sort sort,
-                course_rel_user.user_course_cat user_course_cat
-            FROM $tbl_course_user course_rel_user
-            LEFT JOIN $tbl_course course
-                ON course.id = course_rel_user.c_id
-            $join_access_url
-            WHERE
-                course_rel_user.user_id = '".$user_id."' AND
-                course_rel_user.relation_type <> ".COURSE_RELATION_TYPE_RRHH."
-                $where_access_url
-            ORDER BY course_rel_user.sort, course.title ASC";
-
-        $course_list_sql_result = Database::query($sql);
-        $personal_course_list = [];
-        if (Database::num_rows($course_list_sql_result) > 0) {
-            while ($result_row = Database::fetch_assoc($course_list_sql_result)) {
-                $course_info = api_get_course_info($result_row['code']);
-                $result_row['course_info'] = $course_info;
-                $personal_course_list[] = $result_row;
-            }
+        $qb = $em->createQueryBuilder()
+            ->select(
+                'course.code AS code',
+                'cru.status AS course_rel_status',
+                'cru.sort AS sort',
+                'cru.userCourseCat AS user_course_cat'
+            )
+            ->from(CourseRelUser::class, 'cru')
+            ->leftJoin('cru.course', 'course')
+            ->where('cru.user = :userId')
+            ->andWhere('cru.relationType <> :rrhh')
+            ->setParameter('userId', $user_id)
+            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
+            ->orderBy('cru.sort', 'ASC')
+            ->addOrderBy('course.title', 'ASC')
+        ;
+        if ($courseUrlFilter) {
+            $qb
+                ->leftJoin(AccessUrlRelCourse::class, 'url_rel_course', 'WITH', 'url_rel_course.course = course')
+                ->andWhere('IDENTITY(url_rel_course.url) = :accessUrlId')
+                ->setParameter('accessUrlId', (int) $access_url_id)
+            ;
         }
 
-        $coachCourseConditions = '';
+        $personal_course_list = [];
+        foreach ($qb->getQuery()->getArrayResult() as $result_row) {
+            $course_info = api_get_course_info($result_row['code']);
+            $result_row['course_info'] = $course_info;
+            $personal_course_list[] = $result_row;
+        }
+
+        $coachSessionIds = [];
         // Getting sessions that are related to a coach in the session_rel_course_rel_user table
         if (api_is_allowed_to_create_course()) {
-            $sessionListFromCourseCoach = [];
-            $sql = " SELECT DISTINCT session_id
-                FROM $tbl_session_course_user
-                WHERE user_id = $user_id AND status = ".SessionEntity::COURSE_COACH;
-
-            $result = Database::query($sql);
-            if (Database::num_rows($result)) {
-                $result = Database::store_result($result);
-                foreach ($result as $session) {
-                    $sessionListFromCourseCoach[] = $session['session_id'];
-                }
-            }
+            $sessionListFromCourseCoach = $em->createQueryBuilder()
+                ->select('DISTINCT IDENTITY(scru.session) AS session_id')
+                ->from(SessionRelCourseRelUser::class, 'scru')
+                ->where('scru.user = :userId')
+                ->andWhere('scru.status = :courseCoach')
+                ->setParameter('userId', $user_id)
+                ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
             if (!empty($sessionListFromCourseCoach)) {
-                $condition = implode("','", $sessionListFromCourseCoach);
-                $coachCourseConditions = " OR ( s.id IN ('$condition'))";
+                $coachSessionIds = array_map('intval', $sessionListFromCourseCoach);
             }
         }
 
         // Get the list of sessions where the user is subscribed
         // This is divided into two different queries
         $sessions = [];
-        $sessionLimitRestriction = '';
         if (!empty($sessionLimit)) {
             $sessionLimit = (int) $sessionLimit;
-            $sessionLimitRestriction = "LIMIT $sessionLimit";
         }
 
-        $sql = "SELECT DISTINCT
-                    s.id,
-                    s.title,
-                    su.access_start_date AS access_start_date,
-                    su.access_end_date AS access_end_date
-                FROM $tbl_session_user su
-                INNER JOIN $tbl_session s ON (s.id = su.session_id)
-                WHERE (
-                    su.user_id = $user_id AND
-                    su.relation_type = ".SessionEntity::STUDENT."
-                )
-                $coachCourseConditions
-                ORDER BY su.access_start_date, su.access_end_date, s.title
-                $sessionLimitRestriction
-        ";
-
-
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $sessions[$row['id']] = $row;
-            }
-        }
-
-        $sql = "SELECT DISTINCT
-            s.id, s.title, s.access_start_date, s.access_end_date
-            FROM $tbl_session s
-            INNER JOIN $tbl_session_user sru ON sru.session_id = s.id
-            WHERE (
-                sru.user_id = $user_id AND sru.relation_type = ".SessionEntity::GENERAL_COACH."
+        $qb = $em->createQueryBuilder()
+            ->select(
+                'DISTINCT s.id AS id',
+                's.title AS title',
+                'su.accessStartDate AS access_start_date',
+                'su.accessEndDate AS access_end_date'
             )
-            $coachCourseConditions
-            ORDER BY s.access_start_date, s.access_end_date, s.title";
+            ->from(SessionRelUser::class, 'su')
+            ->innerJoin('su.session', 's')
+            ->where('(su.user = :userId AND su.relationType = :student)'.(!empty($coachSessionIds) ? ' OR s.id IN (:coachSessionIds)' : ''))
+            ->setParameter('userId', $user_id)
+            ->setParameter('student', SessionEntity::STUDENT)
+            ->orderBy('su.accessStartDate', 'ASC')
+            ->addOrderBy('su.accessEndDate', 'ASC')
+            ->addOrderBy('s.title', 'ASC')
+        ;
+        if (!empty($coachSessionIds)) {
+            $qb->setParameter('coachSessionIds', $coachSessionIds);
+        }
+        if (!empty($sessionLimit)) {
+            $qb->setMaxResults($sessionLimit);
+        }
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $row['access_start_date'] = $row['access_start_date']?->format('Y-m-d H:i:s');
+            $row['access_end_date'] = $row['access_end_date']?->format('Y-m-d H:i:s');
+            $sessions[$row['id']] = $row;
+        }
 
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                if (empty($sessions[$row['id']])) {
-                    $sessions[$row['id']] = $row;
-                }
+        $qb = $em->createQueryBuilder()
+            ->select(
+                'DISTINCT s.id AS id',
+                's.title AS title',
+                's.accessStartDate AS access_start_date',
+                's.accessEndDate AS access_end_date'
+            )
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin('sru.session', 's')
+            ->where('(sru.user = :userId AND sru.relationType = :generalCoach)'.(!empty($coachSessionIds) ? ' OR s.id IN (:coachSessionIds)' : ''))
+            ->setParameter('userId', $user_id)
+            ->setParameter('generalCoach', SessionEntity::GENERAL_COACH)
+            ->orderBy('s.accessStartDate', 'ASC')
+            ->addOrderBy('s.accessEndDate', 'ASC')
+            ->addOrderBy('s.title', 'ASC')
+        ;
+        if (!empty($coachSessionIds)) {
+            $qb->setParameter('coachSessionIds', $coachSessionIds);
+        }
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $row['access_start_date'] = $row['access_start_date']?->format('Y-m-d H:i:s');
+            $row['access_end_date'] = $row['access_end_date']?->format('Y-m-d H:i:s');
+            if (empty($sessions[$row['id']])) {
+                $sessions[$row['id']] = $row;
             }
         }
 
@@ -3072,13 +3314,20 @@ class UserManager
                     $courseIds = array_values(array_unique($courseIds));
 
                     if (!empty($courseIds)) {
-                        $ids = implode(',', $courseIds);
-                        $sqlAllowed = "SELECT c_id FROM $tbl_url_course WHERE access_url_id = $access_url_id AND c_id IN ($ids)";
-                        $resAllowed = Database::query($sqlAllowed);
+                        $allowedCourseIds = $em->createQueryBuilder()
+                            ->select('IDENTITY(arc.course) AS c_id')
+                            ->from(AccessUrlRelCourse::class, 'arc')
+                            ->where('arc.url = :accessUrlId')
+                            ->andWhere('arc.course IN (:courseIds)')
+                            ->setParameter('accessUrlId', (int) $access_url_id)
+                            ->setParameter('courseIds', $courseIds)
+                            ->getQuery()
+                            ->getSingleColumnResult()
+                        ;
 
                         $allowed = [];
-                        while ($r = Database::fetch_assoc($resAllowed)) {
-                            $allowed[(int) $r['c_id']] = true;
+                        foreach ($allowedCourseIds as $allowedCourseId) {
+                            $allowed[(int) $allowedCourseId] = true;
                         }
 
                         $sessionRelCourses = array_values(array_filter(
@@ -3128,39 +3377,55 @@ class UserManager
             }
 
             // MultiURL filter for this legacy SQL too (otherwise it may return courses from other URLs)
-            $join_access_url_2 = '';
-            $where_access_url_2 = '';
+            $qb = $em->createQueryBuilder()
+                ->select(
+                    'DISTINCT course.code AS code',
+                    'course.title AS i',
+                    "CONCAT(user.lastname, ' ', user.firstname) AS t",
+                    'user.email AS email',
+                    'language.isocode AS l',
+                    'session.accessStartDate AS access_start_date',
+                    'session.accessEndDate AS access_end_date',
+                    'session.id AS session_id',
+                    'session.title AS session_name',
+                    "CASE WHEN (session_course_user.user = :userId AND session_course_user.status = :courseCoach) THEN '2' ELSE '5' END AS course_status"
+                )
+                ->from(SessionRelCourseRelUser::class, 'session_course_user')
+                ->innerJoin('session_course_user.course', 'course')
+                ->innerJoin('course.courseLanguageEntity', 'language')
+                ->innerJoin('session_course_user.session', 'session')
+                ->leftJoin('session_course_user.user', 'user')
+                ->where('session_course_user.session = :sessionId')
+                ->andWhere('session_course_user.user = :userId')
+                ->setParameter('userId', $user_id)
+                ->setParameter('sessionId', (int) $session_id)
+                ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+                ->orderBy('course.title', 'ASC')
+            ;
             if (api_get_multiple_access_url() && -1 != $access_url_id) {
-                $join_access_url_2 = " INNER JOIN $tbl_url_course url_rel_course ON url_rel_course.c_id = course.id ";
-                $where_access_url_2 = " AND url_rel_course.access_url_id = $access_url_id ";
+                $qb
+                    ->innerJoin(AccessUrlRelCourse::class, 'url_rel_course', 'WITH', 'url_rel_course.course = course')
+                    ->andWhere('IDENTITY(url_rel_course.url) = :accessUrlId')
+                    ->setParameter('accessUrlId', (int) $access_url_id)
+                ;
             }
 
-            $sql = "SELECT DISTINCT
-            course.code code,
-            course.title i, CONCAT(user.lastname,' ',user.firstname) t,
-            email,
-            language.isocode l,
-            1 sort,
-            access_start_date,
-            access_end_date,
-            session.id as session_id,
-            session.title as session_name,
-            IF((session_course_user.user_id = $user_id AND session_course_user.status = ".SessionEntity::COURSE_COACH."),'2', '5')
-        FROM $tbl_session_course_user as session_course_user
-        INNER JOIN $tbl_course AS course
-            ON course.id = session_course_user.c_id AND session_course_user.session_id = $session_id
-        INNER JOIN ".Database::get_main_table(TABLE_MAIN_LANGUAGE)." language
-            ON language.id = course.language_id
-        $join_access_url_2
-        INNER JOIN $tbl_session as session
-            ON session_course_user.session_id = session.id
-        LEFT JOIN $tbl_user as user ON user.id = session_course_user.user_id
-        WHERE session_course_user.user_id = $user_id
-            $where_access_url_2
-        ORDER BY i";
-
-            $course_list_sql_result = Database::query($sql);
-            while ($result_row = Database::fetch_assoc($course_list_sql_result)) {
+            foreach ($qb->getQuery()->getArrayResult() as $result_row) {
+                // The status column used to come back under the text of the IF() expression that computed it.
+                $statusKey = "IF((session_course_user.user_id = $user_id AND session_course_user.status = ".SessionEntity::COURSE_COACH."),'2', '5')";
+                $result_row = [
+                    'code' => $result_row['code'],
+                    'i' => $result_row['i'],
+                    't' => $result_row['t'],
+                    'email' => $result_row['email'],
+                    'l' => $result_row['l'],
+                    'sort' => 1,
+                    'access_start_date' => $result_row['access_start_date']?->format('Y-m-d H:i:s'),
+                    'access_end_date' => $result_row['access_end_date']?->format('Y-m-d H:i:s'),
+                    'session_id' => $result_row['session_id'],
+                    'session_name' => $result_row['session_name'],
+                    $statusKey => $result_row['course_status'],
+                ];
                 $result_row['course_info'] = api_get_course_info($result_row['code']);
                 $key = $result_row['session_id'].' - '.$result_row['code'];
                 if (!isset($personal_course_list[$key])) {
@@ -3182,11 +3447,6 @@ class UserManager
      */
     public static function get_courses_list_by_session($user_id, $session_id)
     {
-        // Database Table Definitions
-        $tableCourse = Database::get_main_table(TABLE_MAIN_COURSE);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_session_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-
         $user_id = (int) $user_id;
         $session_id = (int) $session_id;
 
@@ -3201,54 +3461,61 @@ class UserManager
         $url = null;
 
         // We filter the courses from the URL
-        $join_access_url = $where_access_url = '';
+        $urlId = -1;
         if (api_get_multiple_access_url()) {
             $urlId = api_get_current_access_url_id();
             if (-1 != $urlId) {
                 $url = api_get_url_entity($urlId);
-                $tbl_url_session = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-                $join_access_url = " ,  $tbl_url_session url_rel_session ";
-                $where_access_url = " AND access_url_id = $urlId AND url_rel_session.session_id = $session_id ";
             }
         }
 
         /* This query is very similar to the query below, but it will check the
         session_rel_course_user table if there are courses registered
         to our user or not */
-        $sql = "SELECT DISTINCT
-                    c.title,
-                    c.visibility,
-                    c.id as real_id,
-                    c.code as course_code,
-                    sc.position,
-                    c.unsubscribe
-                FROM $tbl_session_course_user as scu
-                INNER JOIN $tbl_session_course sc
-                ON (scu.session_id = sc.session_id AND scu.c_id = sc.c_id)
-                INNER JOIN $tableCourse as c
-                ON (scu.c_id = c.id)
-                $join_access_url
-                WHERE
-                    scu.user_id = $user_id AND
-                    scu.session_id = $session_id
-                    $where_access_url
-                ORDER BY sc.position ASC";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'DISTINCT c.title AS title',
+                'c.visibility AS visibility',
+                'c.id AS real_id',
+                'c.code AS course_code',
+                'sc.position AS position',
+                'c.unsubscribe AS unsubscribe'
+            )
+            ->from(SessionRelCourseRelUser::class, 'scu')
+            ->innerJoin(
+                SessionRelCourse::class,
+                'sc',
+                'WITH',
+                'scu.session = sc.session AND scu.course = sc.course'
+            )
+            ->innerJoin('scu.course', 'c')
+            ->where('scu.user = :userId')
+            ->andWhere('scu.session = :sessionId')
+            ->setParameter('userId', $user_id)
+            ->setParameter('sessionId', $session_id)
+            ->orderBy('sc.position', 'ASC')
+        ;
+        if (-1 != $urlId) {
+            $qb
+                ->innerJoin(AccessUrlRelSession::class, 'url_rel_session', 'WITH', 'url_rel_session.session = :sessionId')
+                ->andWhere('IDENTITY(url_rel_session.url) = :urlId')
+                ->setParameter('urlId', (int) $urlId)
+            ;
+        }
 
         $myCourseList = [];
         $courses = [];
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            while ($result_row = Database::fetch_assoc($result)) {
-                $result_row['status'] = 5;
-                if (!in_array($result_row['real_id'], $courses)) {
-                    $position = $result_row['position'];
-                    if (!isset($myCourseList[$position])) {
-                        $myCourseList[$position] = $result_row;
-                    } else {
-                        $myCourseList[] = $result_row;
-                    }
-                    $courses[] = $result_row['real_id'];
+        foreach ($qb->getQuery()->getArrayResult() as $result_row) {
+            $result_row['unsubscribe'] = (int) $result_row['unsubscribe'];
+            $result_row['status'] = 5;
+            if (!in_array($result_row['real_id'], $courses)) {
+                $position = $result_row['position'];
+                if (!isset($myCourseList[$position])) {
+                    $myCourseList[$position] = $result_row;
+                } else {
+                    $myCourseList[] = $result_row;
                 }
+                $courses[] = $result_row['real_id'];
             }
         }
 
@@ -3362,20 +3629,19 @@ class UserManager
             return false;
         }
         $username = trim($username);
-        $username = Database::escape_string($username);
-        $t_user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "SELECT id FROM $t_user WHERE username = '$username'";
-        $res = Database::query($sql);
-
-        if (false === $res) {
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS id')
+            ->from(User::class, 'u')
+            ->where('u.username = :username')
+            ->setParameter('username', $username)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        if (1 !== count($ids)) {
             return false;
         }
-        if (1 !== Database::num_rows($res)) {
-            return false;
-        }
-        $row = Database::fetch_array($res);
 
-        return $row['id'];
+        return $ids[0];
     }
 
     /**
@@ -3457,22 +3723,21 @@ class UserManager
         if (false === $user_id) {
             return false;
         }
-        $service_name = Database::escape_string($api_service);
-        if (false === is_string($service_name)) {
-            return false;
-        }
-        $t_api = Database::get_main_table(TABLE_MAIN_USER_API_KEY);
-        $sql = "SELECT * FROM $t_api WHERE user_id = $user_id AND api_service='$api_service';";
-        $res = Database::query($sql);
-        if (false === $res) {
-            return false;
-        } //error during query
-        $num = Database::num_rows($res);
-        if (0 == $num) {
+        $keys = Container::getEntityManager()->createQueryBuilder()
+            ->select('k.id AS id', 'k.apiKey AS api_key')
+            ->from(UserApiKey::class, 'k')
+            ->where('k.userId = :userId')
+            ->andWhere('k.apiService = :apiService')
+            ->setParameter('userId', (int) $user_id)
+            ->setParameter('apiService', (string) $api_service)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (empty($keys)) {
             return false;
         }
         $list = [];
-        while ($row = Database::fetch_array($res)) {
+        foreach ($keys as $row) {
             $list[$row['id']] = $row['api_key'];
         }
 
@@ -3498,18 +3763,11 @@ class UserManager
         if (false === $user_id) {
             return false;
         }
-        $service_name = Database::escape_string($api_service);
-        if (false === is_string($service_name)) {
-            return false;
-        }
-        $t_api = Database::get_main_table(TABLE_MAIN_USER_API_KEY);
         $md5 = bin2hex(random_bytes(32));
-        $sql = "INSERT INTO $t_api (user_id, api_key,api_service) VALUES ($user_id,'$md5','$service_name')";
-        $res = Database::query($sql);
-        if (false === $res) {
-            return false;
-        } //error during query
-        $num = Database::insert_id();
+        $num = self::insertRow(
+            Database::get_main_table(TABLE_MAIN_USER_API_KEY),
+            ['user_id' => (int) $user_id, 'api_key' => $md5, 'api_service' => (string) $api_service]
+        );
 
         return 0 == $num ? false : $num;
     }
@@ -3529,21 +3787,25 @@ class UserManager
         if (false === $key_id) {
             return false;
         }
-        $t_api = Database::get_main_table(TABLE_MAIN_USER_API_KEY);
-        $sql = "SELECT * FROM $t_api WHERE id = ".$key_id;
-        $res = Database::query($sql);
-        if (false === $res) {
-            return false;
-        } //error during query
-        $num = Database::num_rows($res);
+        $em = Container::getEntityManager();
+        $num = (int) $em->createQueryBuilder()
+            ->select('COUNT(k.id)')
+            ->from(UserApiKey::class, 'k')
+            ->where('k.id = :id')
+            ->setParameter('id', (int) $key_id)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
         if (1 !== $num) {
             return false;
         }
-        $sql = "DELETE FROM $t_api WHERE id = ".$key_id;
-        $res = Database::query($sql);
-        if (false === $res) {
-            return false;
-        } //error during query
+        $em->createQueryBuilder()
+            ->delete(UserApiKey::class, 'k')
+            ->where('k.id = :id')
+            ->setParameter('id', (int) $key_id)
+            ->getQuery()
+            ->execute()
+        ;
 
         return true;
     }
@@ -3564,18 +3826,19 @@ class UserManager
         if (false === $user_id) {
             return false;
         }
-        $service_name = Database::escape_string($api_service);
-        if (false === is_string($service_name)) {
-            return false;
-        }
-        $t_api = Database::get_main_table(TABLE_MAIN_USER_API_KEY);
-        $sql = "SELECT id FROM $t_api
-                WHERE user_id=".$user_id." AND api_service='".$api_service."'";
-        $res = Database::query($sql);
-        $num = Database::num_rows($res);
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('k.id AS id')
+            ->from(UserApiKey::class, 'k')
+            ->where('k.userId = :userId')
+            ->andWhere('k.apiService = :apiService')
+            ->setParameter('userId', (int) $user_id)
+            ->setParameter('apiService', (string) $api_service)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        $num = count($ids);
         if (1 == $num) {
-            $id_key = Database::fetch_assoc($res);
-            self::delete_api_key($id_key['id']);
+            self::delete_api_key($ids[0]);
             $num = self::add_api_key($user_id, $api_service);
         } elseif (0 == $num) {
             $num = self::add_api_key($user_id, $api_service);
@@ -3601,17 +3864,22 @@ class UserManager
         if (empty($api_service)) {
             return false;
         }
-        $t_api = Database::get_main_table(TABLE_MAIN_USER_API_KEY);
-        $api_service = Database::escape_string($api_service);
-        $sql = "SELECT id FROM $t_api
-                WHERE user_id=".$user_id." AND api_service='".$api_service."'";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) < 1) {
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('k.id AS id')
+            ->from(UserApiKey::class, 'k')
+            ->where('k.userId = :userId')
+            ->andWhere('k.apiService = :apiService')
+            ->setParameter('userId', (int) $user_id)
+            ->setParameter('apiService', (string) $api_service)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        if (empty($ids)) {
             return false;
         }
-        $row = Database::fetch_assoc($res);
 
-        return $row['id'];
+        return $ids[0];
     }
 
     /**
@@ -3652,47 +3920,34 @@ class UserManager
         ?string $dateFrom = null,
         ?string $dateUntil = null
     ): mixed {
-        $tableUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tableAccessUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(user.id)')
+            ->from(User::class, 'user')
+        ;
 
         if (api_is_multiple_url_enabled()) {
-            $sql = "SELECT count(u.id)
-                    FROM $tableUser u
-                    INNER JOIN $tableAccessUrlRelUser url_user
-                    ON (u.id = url_user.user_id)
-                    WHERE url_user.access_url_id = $access_url_id
-            ";
-        } else {
-            $sql = "SELECT count(u.id)
-                    FROM $tableUser u
-                    WHERE 1 = 1 ";
+            self::restrictUserQueryToUrl($qb, (int) $access_url_id);
         }
 
         $status = (int) $status;
         if (!empty($status) && $status > 0) {
-            $sql .= " AND u.status = $status ";
+            $qb->andWhere('user.status = :status')->setParameter('status', $status);
         }
 
         if (isset($active)) {
-            $active = (int) $active;
-            $sql .= " AND u.active = $active ";
+            $qb->andWhere('user.active = :active')->setParameter('active', (int) $active);
         }
 
         if (!empty($dateFrom)) {
-            $dateFrom = api_get_utc_datetime("$dateFrom 00:00:00");
-            $sql .= " AND u.created_at >= '$dateFrom' ";
+            $qb->andWhere('user.createdAt >= :dateFrom')
+                ->setParameter('dateFrom', api_get_utc_datetime("$dateFrom 00:00:00"));
         }
         if (!empty($dateUntil)) {
-            $dateUntil = api_get_utc_datetime("$dateUntil 23:59:59");
-            $sql .= " AND u.created_at <= '$dateUntil' ";
+            $qb->andWhere('user.createdAt <= :dateUntil')
+                ->setParameter('dateUntil', api_get_utc_datetime("$dateUntil 23:59:59"));
         }
 
-        $res = Database::query($sql);
-        if (1 === Database::num_rows($res)) {
-            return (int) Database::result($res, 0, 0);
-        }
-
-        return false;
+        return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
     /**
@@ -3717,21 +3972,26 @@ class UserManager
      */
     public static function get_tags($tag, $field_id, $return_format = 'json', $limit = 10)
     {
-        // database table definition
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
         $field_id = (int) $field_id;
         $limit = (int) $limit;
-        $tag = trim(Database::escape_string($tag));
+        $tag = trim((string) $tag);
 
         // all the information of the field
-        $sql = "SELECT DISTINCT id, tag from $table_user_tag
-                WHERE field_id = $field_id AND tag LIKE '$tag%' ORDER BY tag LIMIT $limit";
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT t.id AS id', 't.tag AS tag')
+            ->from(Tag::class, 't')
+            ->where('t.field = :fieldId')
+            ->andWhere('t.tag LIKE :tag')
+            ->setParameter('fieldId', $field_id)
+            ->setParameter('tag', $tag.'%')
+            ->orderBy('t.tag', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $return = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $return[] = ['id' => $row['tag'], 'text' => $row['tag']];
-            }
+        foreach ($rows as $row) {
+            $return[] = ['id' => $row['tag'], 'text' => $row['tag']];
         }
         if ('json' === $return_format) {
             $return = json_encode($return);
@@ -3748,25 +4008,24 @@ class UserManager
      */
     public static function get_top_tags($field_id, $limit = 100)
     {
-        // database table definition
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
         $field_id = (int) $field_id;
         $limit = (int) $limit;
         // all the information of the field
-        $sql = "SELECT count(*) count, tag FROM $table_user_tag_values  uv
-                INNER JOIN $table_user_tag ut
-                ON (ut.id = uv.tag_id)
-                WHERE field_id = $field_id
-                GROUP BY tag_id
-                ORDER BY count DESC
-                LIMIT $limit";
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(uv.id) AS count', 'ut.tag AS tag')
+            ->from(UserRelTag::class, 'uv')
+            ->innerJoin('uv.tag', 'ut')
+            ->where('ut.field = :fieldId')
+            ->setParameter('fieldId', $field_id)
+            ->groupBy('ut.id')
+            ->orderBy('COUNT(uv.id)', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $return = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $return[] = $row;
-            }
+        foreach ($rows as $row) {
+            $return[] = ['count' => (int) $row['count'], 'tag' => $row['tag']];
         }
 
         return $return;
@@ -3782,28 +4041,35 @@ class UserManager
      */
     public static function get_user_tags($user_id, $field_id)
     {
-        // database table definition
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
         $field_id = (int) $field_id;
         $user_id = (int) $user_id;
 
         // all the information of the field
-        $sql = "SELECT ut.id, tag, count
-                FROM $table_user_tag ut
-                INNER JOIN $table_user_tag_values uv
-                ON (uv.tag_id=ut.ID)
-                WHERE field_id = $field_id AND user_id = $user_id
-                ORDER BY tag";
-        $result = Database::query($sql);
         $return = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $return[$row['id']] = ['tag' => $row['tag'], 'count' => $row['count']];
-            }
+        foreach (self::userTagRows($user_id, $field_id) as $row) {
+            $return[$row['id']] = ['tag' => $row['tag'], 'count' => $row['count']];
         }
 
         return $return;
+    }
+
+    /**
+     * Tags (id, tag, count) a user has for a tag field, ordered by tag.
+     */
+    private static function userTagRows(int $user_id, int $field_id): array
+    {
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('ut.id AS id', 'ut.tag AS tag', 'ut.count AS count')
+            ->from(Tag::class, 'ut')
+            ->innerJoin(UserRelTag::class, 'uv', 'WITH', 'uv.tag = ut')
+            ->where('ut.field = :fieldId')
+            ->andWhere('uv.user = :userId')
+            ->setParameter('fieldId', $field_id)
+            ->setParameter('userId', $user_id)
+            ->orderBy('ut.tag', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -3817,25 +4083,13 @@ class UserManager
      */
     public static function get_user_tags_to_string($user_id, $field_id, $show_links = true)
     {
-        // database table definition
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
         $field_id = (int) $field_id;
         $user_id = (int) $user_id;
 
         // all the information of the field
-        $sql = "SELECT ut.id, tag,count FROM $table_user_tag ut
-                INNER JOIN $table_user_tag_values uv
-                ON (uv.tag_id = ut.id)
-                WHERE field_id = $field_id AND user_id = $user_id
-                ORDER BY tag";
-
-        $result = Database::query($sql);
         $return = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $return[$row['id']] = ['tag' => $row['tag'], 'count' => $row['count']];
-            }
+        foreach (self::userTagRows($user_id, $field_id) as $row) {
+            $return[$row['id']] = ['tag' => $row['tag'], 'count' => $row['count']];
         }
         $user_tags = $return;
         $tag_tmp = [];
@@ -3866,20 +4120,24 @@ class UserManager
      */
     public static function get_tag_id($tag, $field_id)
     {
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $tag = Database::escape_string($tag);
         $field_id = (int) $field_id;
         //with COLLATE latin1_bin to select query in a case sensitive mode
-        $sql = "SELECT id FROM $table_user_tag
-                WHERE tag LIKE '$tag' AND field_id = $field_id";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            $row = Database::fetch_assoc($result);
-
-            return $row['id'];
-        } else {
-            return 0;
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('t.id AS id')
+            ->from(Tag::class, 't')
+            ->where('t.tag LIKE :tag')
+            ->andWhere('t.field = :fieldId')
+            ->setParameter('tag', (string) $tag)
+            ->setParameter('fieldId', $field_id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        if (!empty($ids)) {
+            return $ids[0];
         }
+
+        return 0;
     }
 
     /**
@@ -3892,19 +4150,24 @@ class UserManager
      */
     public static function get_tag_id_from_id($tag_id, $field_id)
     {
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
         $tag_id = (int) $tag_id;
         $field_id = (int) $field_id;
-        $sql = "SELECT id FROM $table_user_tag
-                WHERE id = '$tag_id' AND field_id = $field_id";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            $row = Database::fetch_assoc($result);
-
-            return $row['id'];
-        } else {
-            return false;
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('t.id AS id')
+            ->from(Tag::class, 't')
+            ->where('t.id = :tagId')
+            ->andWhere('t.field = :fieldId')
+            ->setParameter('tagId', $tag_id)
+            ->setParameter('fieldId', $field_id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+        if (!empty($ids)) {
+            return $ids[0];
         }
+
+        return false;
     }
 
     /**
@@ -3920,10 +4183,8 @@ class UserManager
      */
     public static function add_tag($tag, $user_id, $field_id)
     {
-        // database table definition
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
-        $tag = trim(Database::escape_string($tag));
+        $em = Container::getEntityManager();
+        $tag = trim((string) $tag);
         $user_id = (int) $user_id;
         $field_id = (int) $field_id;
 
@@ -3937,24 +4198,40 @@ class UserManager
         //this is a new tag
         if (0 == $tag_id) {
             //the tag doesn't exist: the counter starts at 0 and follows the links created below
-            $sql = "INSERT INTO $table_user_tag (tag, field_id,count) VALUES ('$tag','$field_id', 0)";
-            Database::query($sql);
-            $last_insert_id = Database::insert_id();
+            $last_insert_id = self::insertRow(
+                Database::get_main_table(TABLE_MAIN_TAG),
+                ['tag' => $tag, 'field_id' => $field_id, 'count' => 0]
+            );
         } else {
             $last_insert_id = $tag_id;
         }
 
         if (!empty($last_insert_id) && (0 != $last_insert_id)) {
             //we insert the relationship user-tag
-            $sql = "SELECT tag_id FROM $table_user_tag_values
-                    WHERE user_id = $user_id AND tag_id = $last_insert_id ";
-            $result = Database::query($sql);
+            $linked = $em->createQueryBuilder()
+                ->select('COUNT(uv.id)')
+                ->from(UserRelTag::class, 'uv')
+                ->where('uv.user = :userId')
+                ->andWhere('uv.tag = :tagId')
+                ->setParameter('userId', $user_id)
+                ->setParameter('tagId', (int) $last_insert_id)
+                ->getQuery()
+                ->getSingleScalarResult()
+            ;
             //if the relationship does not exist we create it and count it
-            if (0 == Database::num_rows($result)) {
-                $sql = "INSERT INTO $table_user_tag_values SET user_id = $user_id, tag_id = $last_insert_id";
-                Database::query($sql);
-                $sql = "UPDATE $table_user_tag SET count = count + 1 WHERE id = $last_insert_id";
-                Database::query($sql);
+            if (0 == $linked) {
+                self::insertRow(
+                    Database::get_main_table(TABLE_MAIN_USER_REL_TAG),
+                    ['user_id' => $user_id, 'tag_id' => (int) $last_insert_id]
+                );
+                $em->createQueryBuilder()
+                    ->update(Tag::class, 't')
+                    ->set('t.count', 't.count + 1')
+                    ->where('t.id = :tagId')
+                    ->setParameter('tagId', (int) $last_insert_id)
+                    ->getQuery()
+                    ->execute()
+                ;
             }
 
             return true;
@@ -3971,21 +4248,31 @@ class UserManager
      */
     public static function delete_user_tags($user_id, $field_id)
     {
-        // database table definition
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
+        $em = Container::getEntityManager();
         $user_id = (int) $user_id;
 
         $tags = self::get_user_tags($user_id, $field_id);
         if (is_array($tags) && count($tags) > 0) {
             foreach ($tags as $key => $tag) {
                 if ($tag['count'] > '0') {
-                    $sql = "UPDATE $table_user_tag SET count = count - 1  WHERE id = $key ";
-                    Database::query($sql);
+                    $em->createQueryBuilder()
+                        ->update(Tag::class, 't')
+                        ->set('t.count', 't.count - 1')
+                        ->where('t.id = :tagId')
+                        ->setParameter('tagId', (int) $key)
+                        ->getQuery()
+                        ->execute()
+                    ;
                 }
-                $sql = "DELETE FROM $table_user_tag_values
-                        WHERE user_id = $user_id AND tag_id = $key";
-                Database::query($sql);
+                $em->createQueryBuilder()
+                    ->delete(UserRelTag::class, 'uv')
+                    ->where('uv.user = :userId')
+                    ->andWhere('uv.tag = :tagId')
+                    ->setParameter('userId', $user_id)
+                    ->setParameter('tagId', (int) $key)
+                    ->getQuery()
+                    ->execute()
+                ;
             }
         }
     }
@@ -4020,30 +4307,33 @@ class UserManager
      */
     public static function get_all_administrators()
     {
-        $tableUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tableAccessUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $accessUrlId = api_get_current_access_url_id();
-        $adminRoleCondition = "(u.roles LIKE '%ROLE_ADMIN%' OR u.roles LIKE '%ROLE_GLOBAL_ADMIN%')";
-
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'u.id AS user_id',
+                'u.username AS username',
+                'u.firstname AS firstname',
+                'u.lastname AS lastname',
+                'u.email AS email',
+                'u.active AS active',
+                'u.locale AS locale'
+            )
+            ->from(User::class, 'u')
+            ->where('(u.roles LIKE :roleAdmin OR u.roles LIKE :roleGlobalAdmin)')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('roleAdmin', '%ROLE_ADMIN%')
+            ->setParameter('roleGlobalAdmin', '%ROLE_GLOBAL_ADMIN%')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+        ;
         if (api_get_multiple_access_url()) {
-            $sql = "SELECT u.id AS user_id, username, firstname, lastname, email, active, locale
-                    FROM $tableAccessUrlRelUser url
-                    INNER JOIN $tableUser u
-                    ON (u.id = url.user_id)
-                    WHERE url.access_url_id = '$accessUrlId'
-                      AND $adminRoleCondition";
-        } else {
-            $sql = "SELECT u.id AS user_id, username, firstname, lastname, email, active, locale
-                    FROM $tableUser u
-                    WHERE $adminRoleCondition";
+            $qb
+                ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
+                ->andWhere('IDENTITY(url.url) = :accessUrlId')
+                ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+            ;
         }
-        $sql .= ' AND u.active <> '.USER_SOFT_DELETED;
-        $result = Database::query($sql);
         $return = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_assoc($result)) {
-                $return[$row['user_id']] = $row;
-            }
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $return[$row['user_id']] = $row;
         }
 
         return $return;
@@ -4067,69 +4357,61 @@ class UserManager
         $number_of_items = 10,
         $getCount = false
     ) {
-        $user_table = Database::get_main_table(TABLE_MAIN_USER);
-        $table_user_tag = Database::get_main_table(TABLE_MAIN_TAG);
-        $table_user_tag_values = Database::get_main_table(TABLE_MAIN_USER_REL_TAG);
-        $access_url_rel_user_table = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
+        $field_id = (int) $field_id;
+        $from = max(0, (int) $from);
+        $number_of_items = max(0, (int) $number_of_items);
 
-        $field_id = intval($field_id);
-        $from = intval($from);
-        $number_of_items = intval($number_of_items);
-
-        $where_field = "";
-        $where_extra_fields = self::get_search_form_where_extra_fields();
-        if (0 != $field_id) {
-            $where_field = " field_id = $field_id AND ";
-        }
-
-        // all the information of the field
+        $qb = Database::getManager()->getConnection()->createQueryBuilder();
         if ($getCount) {
-            $select = "SELECT count(DISTINCT u.id) count";
+            $qb->select('COUNT(DISTINCT u.id) AS count');
         } else {
-            $select = "SELECT DISTINCT u.id, u.username, firstname, lastname, email, tag, picture_uri";
+            $qb->select('DISTINCT u.id', 'u.username', 'u.firstname', 'u.lastname', 'u.email', 'ut.tag', 'u.picture_uri');
+        }
+        $qb
+            ->from('user', 'u')
+            ->innerJoin('u', 'access_url_rel_user', 'url_rel_user', 'u.id = url_rel_user.user_id')
+            ->leftJoin('u', 'user_rel_tag', 'uv', 'uv.user_id = u.id')
+            ->leftJoin('uv', 'tag', 'ut', 'uv.tag_id = ut.id')
+        ;
+
+        $tagCondition = 'ut.tag LIKE :tagPrefix';
+        if (0 !== $field_id) {
+            $tagCondition = 'ut.field_id = :tagFieldId AND '.$tagCondition;
+            $qb->setParameter('tagFieldId', $field_id);
+        }
+        $qb
+            ->where('(('.$tagCondition.') OR ('
+                .'u.firstname LIKE :nameLike OR u.lastname LIKE :nameLike OR u.username LIKE :nameLike'
+                .' OR concat(u.firstname, \' \', u.lastname) LIKE :nameLike'
+                .' OR concat(u.lastname, \' \', u.firstname) LIKE :nameLike))')
+            ->setParameter('tagPrefix', $tag.'%')
+            ->setParameter('nameLike', '%'.$tag.'%')
+        ;
+        foreach (self::getSearchFormExtraFieldFilters() as $index => $filter) {
+            $qb->andWhere(ExtraFieldFilterApplier::predicate($qb, $filter, 'u.id', 'tagExtra'.$index));
+        }
+        // only active users of the current access URL, without the anonymous
+        $qb
+            ->andWhere('url_rel_user.access_url_id = :accessUrlId')
+            ->andWhere('u.active = 1')
+            ->andWhere('u.status <> 6')
+            ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+            ->setFirstResult($from)
+            ->setMaxResults($number_of_items)
+        ;
+        if (!$getCount) {
+            // A count has no row to sort (and PostgreSQL refuses to sort an aggregate by a plain column).
+            $qb->orderBy('u.username', 'ASC');
         }
 
-        $sql = " $select
-                FROM $user_table u
-                INNER JOIN $access_url_rel_user_table url_rel_user
-                ON (u.id = url_rel_user.user_id)
-                LEFT JOIN $table_user_tag_values uv
-                ON (u.id AND uv.user_id AND uv.user_id = url_rel_user.user_id)
-                LEFT JOIN $table_user_tag ut ON (uv.tag_id = ut.id)
-                WHERE
-                    (
-                    ($where_field tag LIKE '".Database::escape_string($tag."%")."') OR
-                    (
-                        u.firstname LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        u.lastname LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        u.username LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        concat(u.firstname, ' ', u.lastname) LIKE '".Database::escape_string("%".$tag."%")."' OR
-                        concat(u.lastname, ' ', u.firstname) LIKE '".Database::escape_string("%".$tag."%")."'
-                     )
-                    )
-                     ".(!empty($where_extra_fields) ? $where_extra_fields : '')."
-                     AND url_rel_user.access_url_id=".(int) api_get_current_access_url_id();
-
-        $keyword_active = true;
-        // only active users
-        if ($keyword_active) {
-            $sql .= " AND u.active='1'";
-        }
-        // avoid anonymous
-        $sql .= " AND u.status <> 6 ";
-        $sql .= " ORDER BY username";
-        $sql .= " LIMIT $from , $number_of_items";
-
-        $result = Database::query($sql);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
         $return = [];
 
-        if (Database::num_rows($result) > 0) {
+        if ([] !== $rows) {
             if ($getCount) {
-                $row = Database::fetch_assoc($result);
-
-                return $row['count'];
+                return $rows[0]['count'];
             }
-            while ($row = Database::fetch_assoc($result)) {
+            foreach ($rows as $row) {
                 $return[$row['id']] = $row;
             }
         }
@@ -4152,6 +4434,7 @@ class UserManager
                 // If is enabled to filter and is a "<select>" field type
                 if (1 == $extraField[8] && 4 == $extraField[2]) {
                     $fields[] = [
+                        'id' => (int) $extraField[0],
                         'name' => $extraField[3],
                         'variable' => $extraField[1],
                         'data' => $extraField[9],
@@ -4164,54 +4447,153 @@ class UserManager
     }
 
     /**
-     * Get extra where clauses for finding users based on extra filterable user fields (type select).
+     * The extra field conditions of the search form: for each filterable user field (select type) that the request
+     * (GET "field_<variable>") sets to something other than "0" ("Select"), the user must hold exactly that value.
+     * Every field must match (AND).
      *
-     * @return string With AND clauses based on user's ID which have the values to search in extra user fields
-     *                (or empty if no extra field exists)
+     * @return list<ExtraFieldFilter>
      */
-    public static function get_search_form_where_extra_fields()
+    public static function getSearchFormExtraFieldFilters(): array
     {
-        $useExtraFields = false;
-        $extraFields = self::getExtraFilterableFields();
-        $extraFieldResult = [];
-        if (is_array($extraFields) && count($extraFields) > 0) {
-            foreach ($extraFields as $extraField) {
-                $varName = 'field_'.$extraField['variable'];
-                if (self::is_extra_field_available($extraField['variable'])) {
-                    if (isset($_GET[$varName]) && '0' != $_GET[$varName]) {
-                        $useExtraFields = true;
-                        $extraFieldResult[] = self::get_extra_user_data_by_value(
-                            $extraField['variable'],
-                            $_GET[$varName]
-                        );
-                    }
-                }
+        $filters = [];
+        foreach (self::getExtraFilterableFields() as $extraField) {
+            $varName = 'field_'.$extraField['variable'];
+            if (!isset($_GET[$varName]) || '0' === $_GET[$varName]) {
+                continue;
+            }
+            // An array is not a value of a select: it matches nobody, as the string "Array" always did
+            $value = is_string($_GET[$varName]) ? $_GET[$varName] : 'Array';
+            $filters[] = new ExtraFieldFilter($extraField['id'], ExtraFieldFilter::VALUE, 'eq', [$value]);
+        }
+
+        return $filters;
+    }
+
+    /**
+     * The extra field conditions of a user picker (admin "add users to a course", "add users to a session", "add
+     * users to a session course"): for each filterable select field (and tag field when $withTags) that the request
+     * ("field_<variable>") sets to something other than "0", the user must hold exactly that value (select) or have
+     * that tag. Every field must match (AND).
+     *
+     * @return list<ExtraFieldFilter>
+     */
+    public static function getPickerExtraFieldFilters(array $request, bool $withTags = true): array
+    {
+        $extraFieldList = self::get_extra_fields();
+        $filters = [];
+        if (!is_array($extraFieldList)) {
+            return $filters;
+        }
+        foreach ($extraFieldList as $extraField) {
+            $isSelect = ExtraField::FIELD_TYPE_SELECT == $extraField[2];
+            $isTag = $withTags && ExtraField::FIELD_TYPE_TAG == $extraField[2];
+            if (1 != $extraField[8] || (!$isSelect && !$isTag)) {
+                continue;
+            }
+            $varname = 'field_'.$extraField[1];
+            if (!isset($request[$varname]) || '0' == $request[$varname]) {
+                continue;
+            }
+            // An array is not a value of a select: it matches nobody, as the string "Array" always did
+            $value = is_string($request[$varname]) ? $request[$varname] : 'Array';
+            $filters[] = $isTag
+                ? new ExtraFieldFilter((int) $extraField[0], ExtraFieldFilter::TAG, 'cn', [$value])
+                : new ExtraFieldFilter((int) $extraField[0], ExtraFieldFilter::VALUE, 'eq', [$value]);
+        }
+
+        return $filters;
+    }
+
+    /**
+     * The ids of the users that the extra field filters of a user picker select (see getPickerExtraFieldFilters()).
+     * Each filter is an EXISTS condition with bound parameters on the user, so all of them are required.
+     *
+     * @param bool $withTags also filter by the tag fields
+     *
+     * @return int[]|null null when no filter is set (the picker lists everybody)
+     */
+    public static function getPickerExtraFieldUserIds(array $request, bool $withTags = true): ?array
+    {
+        $filters = self::getPickerExtraFieldFilters($request, $withTags);
+        if ([] === $filters) {
+            return null;
+        }
+
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('u.id')
+            ->from(Database::get_main_table(TABLE_MAIN_USER), 'u')
+            ->where('u.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+            ->orderBy('u.id');
+        foreach ($filters as $index => $filter) {
+            $qb->andWhere(ExtraFieldFilterApplier::predicate($qb, $filter, 'u.id', 'pickerfx'.$index));
+        }
+
+        return array_map('intval', $qb->executeQuery()->fetchFirstColumn());
+    }
+
+    /**
+     * The users offered by the admin "add users to courses" picker: the ones whose last name starts with the
+     * letter (an empty letter lists everybody), optionally limited to some ids and to the current access URL,
+     * with the already selected ones first.
+     *
+     * @param int[]|null $onlyIds     null when no extra field filter is set
+     * @param int[]      $selectedIds listed first, in the base order
+     * @param int        $accessUrlId -1 for no access URL scope
+     *
+     * @return array<int, array{user_id: int, lastname: string, firstname: string, username: string, official_code: string|null}>
+     */
+    public static function getSubscribePickerUsers(
+        string $firstLetter,
+        ?array $onlyIds,
+        array $selectedIds,
+        bool $orderByOfficialCode,
+        int $accessUrlId = -1
+    ): array {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.officialCode AS official_code')
+            ->from(User::class, 'u')
+            ->where('u.id <> 2')
+            ->andWhere('u.lastname LIKE :letter')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+            ->setParameter('letter', addcslashes($firstLetter, '%_\\').'%');
+
+        if (-1 !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'rel', 'WITH', 'rel.user = u')
+                ->andWhere('IDENTITY(rel.url) = :urlId')
+                ->setParameter('urlId', $accessUrlId);
+        }
+        if (null !== $onlyIds) {
+            if ([] === $onlyIds) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere('u.id IN (:onlyIds)')->setParameter('onlyIds', array_map('intval', $onlyIds));
+            }
+        }
+        if ($orderByOfficialCode) {
+            $qb->orderBy('u.officialCode')->addOrderBy('u.lastname')->addOrderBy('u.firstname');
+        } else {
+            $qb->orderBy('u.lastname');
+        }
+        $qb->addOrderBy('u.id');
+
+        $rows = $qb->getQuery()->getArrayResult();
+        if ([] === $selectedIds) {
+            return $rows;
+        }
+        $selected = array_flip(array_map('intval', $selectedIds));
+        $first = [];
+        $others = [];
+        foreach ($rows as $row) {
+            if (isset($selected[(int) $row['user_id']])) {
+                $first[] = $row;
+            } else {
+                $others[] = $row;
             }
         }
 
-        if ($useExtraFields) {
-            $finalResult = [];
-            if (count($extraFieldResult) > 1) {
-                for ($i = 0; $i < count($extraFieldResult) - 1; $i++) {
-                    if (is_array($extraFieldResult[$i]) && is_array($extraFieldResult[$i + 1])) {
-                        $finalResult = array_intersect($extraFieldResult[$i], $extraFieldResult[$i + 1]);
-                    }
-                }
-            } else {
-                $finalResult = $extraFieldResult[0];
-            }
-
-            if (is_array($finalResult) && count($finalResult) > 0) {
-                $whereFilter = " AND u.id IN  ('".implode("','", $finalResult)."') ";
-            } else {
-                //no results
-                $whereFilter = " AND u.id  = -1 ";
-            }
-
-            return $whereFilter;
-        }
-
-        return '';
+        return array_merge($first, $others);
     }
 
     /**
@@ -4313,31 +4695,27 @@ class UserManager
      */
     public static function getHrmListFromUser($userId)
     {
-        $tblUser = Database::get_main_table(TABLE_MAIN_USER);
-        $tblUserRelUser = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $tblUserRelAccessUrl = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
         $userId = (int) $userId;
 
-        $orderBy = null;
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS id', 'u.username AS username', 'u.firstname AS firstname', 'u.lastname AS lastname')
+            ->from(User::class, 'u')
+            ->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.friend = u')
+            ->innerJoin(AccessUrlRelUser::class, 'a', 'WITH', 'a.user = u')
+            ->where('IDENTITY(a.url) = :accessUrlId')
+            ->andWhere('uru.user = :userId')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+            ->setParameter('userId', $userId)
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_RRHH)
+        ;
         if (api_is_western_name_order()) {
-            $orderBy .= ' ORDER BY firstname, lastname ';
+            $qb->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC');
         } else {
-            $orderBy .= ' ORDER BY lastname, firstname ';
+            $qb->orderBy('u.lastname', 'ASC')->addOrderBy('u.firstname', 'ASC');
         }
 
-        $sql = "SELECT u.id, username, u.firstname, u.lastname
-                FROM $tblUser u
-                INNER JOIN $tblUserRelUser uru ON (uru.friend_user_id = u.id)
-                INNER JOIN $tblUserRelAccessUrl a ON (a.user_id = u.id)
-                WHERE
-                    access_url_id = ".api_get_current_access_url_id()." AND
-                    uru.user_id = '$userId' AND
-                    relation_type = '".UserRelUser::USER_RELATION_TYPE_RRHH."'
-                    $orderBy
-                ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result);
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**
@@ -4346,6 +4724,75 @@ class UserManager
     public static function getDrhListFromUser($userId)
     {
         return self::getHrmListFromUser($userId);
+    }
+
+    /**
+     * Users that can still be assigned to a HR manager or a student boss (list of
+     * admin/dashboard_add_users_to_user.php): not anonymous, not the current user, not the manager himself, not
+     * already assigned, and not HR manager, session admin or anonymous.
+     *
+     * @param int[]                 $assignedUserIds users already assigned, to leave out
+     * @param int|null              $accessUrlId     restrict to the users of this URL (multiple URLs), null on a single URL
+     * @param string                $letterField     'firstname' or 'lastname', field the first letters are searched in
+     * @param array<string, string> $conditions      advanced search: field (username, firstname, lastname,
+     *                                               official_code, email) => text contained in the field
+     *
+     * @return array<int, array{user_id: string, username: string, lastname: string, firstname: string}>
+     */
+    public static function getUsersToAssignToHrManager(
+        int $managerId,
+        int $anonymousId,
+        int $currentUserId,
+        array $assignedUserIds,
+        ?int $accessUrlId,
+        ?string $firstLetters,
+        string $letterField,
+        array $conditions
+    ): array {
+        $fields = [
+            'username' => 'u.username',
+            'firstname' => 'u.firstname',
+            'lastname' => 'u.lastname',
+            'official_code' => 'u.officialCode',
+            'email' => 'u.email',
+        ];
+
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.username AS username', 'u.lastname AS lastname', 'u.firstname AS firstname')
+            ->from(User::class, 'u')
+            // Soft-deleted users are never offered. On a single URL the automatically inactivated users (-1) are left
+            // out too, as the legacy SQL did.
+            ->where('u.active NOT IN (:excludedActive)')
+            ->setParameter('excludedActive', null !== $accessUrlId ? [USER_SOFT_DELETED] : [USER_SOFT_DELETED, -1])
+            ->andWhere('u.id NOT IN (:excludedUsers)')
+            ->setParameter('excludedUsers', array_merge([$anonymousId, $currentUserId, $managerId], array_map('intval', $assignedUserIds)))
+            ->andWhere('u.status NOT IN (:excludedStatuses)')
+            ->setParameter('excludedStatuses', [DRH, SESSIONADMIN, ANONYMOUS])
+            ->orderBy('u.firstname', 'ASC')
+        ;
+        if (!empty($firstLetters)) {
+            if (!in_array($letterField, ['firstname', 'lastname'], true)) {
+                throw new InvalidArgumentException('Invalid name field');
+            }
+            $qb->andWhere($fields[$letterField].' LIKE :firstLetters')
+                ->setParameter('firstLetters', $firstLetters.'%');
+        }
+        $i = 0;
+        foreach ($conditions as $field => $value) {
+            if (!isset($fields[$field])) {
+                throw new InvalidArgumentException('Invalid search field');
+            }
+            $qb->andWhere($fields[$field].' LIKE :condition'.$i)
+                ->setParameter('condition'.$i, '%'.$value.'%');
+            $i++;
+        }
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'au', 'WITH', 'au.user = u')
+                ->andWhere('IDENTITY(au.url) = :urlId')
+                ->setParameter('urlId', $accessUrlId);
+        }
+
+        return $qb->getQuery()->getArrayResult();
     }
 
     /**
@@ -4449,7 +4896,8 @@ class UserManager
      * @param string $keyword
      * @param bool   $checkSessionVisibility
      *
-     * @return mixed Users list (array) or the SQL query if $getSQL was set to true
+     * @return mixed Users list (array keyed by user id), the matching user ids (int[]) when $getSql is true
+     *               (it used to return an SQL string), or the count when $getCount is true
      */
     public static function getUsersFollowedByUser(
         $userId,
@@ -4468,241 +4916,203 @@ class UserManager
         $checkSessionVisibility = false,
         bool $applyDrhAllStudentsWorkflowSetting = false
     ) {
-        // Database Table Definitions
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $tbl_user_rel_user = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-        $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-
+        $em = Container::getEntityManager();
         $userId = (int) $userId;
-        $limitCondition = '';
+        $urlId = (int) api_get_current_access_url_id();
+        $userStatus = empty($userStatus) ? 0 : (int) $userStatus;
+        $active = is_null($active) ? null : (int) $active;
+        $keyword = empty($keyword) ? '' : trim((string) $keyword);
+        $lastConnectionDate = empty($lastConnectionDate) ? null : (string) $lastConnectionDate;
 
-        if (isset($from) && isset($numberItems)) {
-            $from = (int) $from;
-            $numberItems = (int) $numberItems;
-            $limitCondition = "LIMIT $from, $numberItems";
-        }
-
-        $column = Database::escape_string($column);
-        $direction = in_array(strtolower($direction), ['asc', 'desc']) ? $direction : null;
-
-        $userConditions = '';
-        if (!empty($userStatus)) {
-            $userConditions .= ' AND u.status = '.intval($userStatus);
-        }
-
-        $select = " SELECT DISTINCT u.id user_id, u.username, u.lastname, u.firstname, u.email ";
-        if ($getOnlyUserId) {
-            $select = " SELECT DISTINCT u.id user_id";
-        }
-
-        $masterSelect = "SELECT DISTINCT * FROM ";
-
-        if ($getCount) {
-            $masterSelect = "SELECT COUNT(DISTINCT(user_id)) as count FROM ";
-            $select = " SELECT DISTINCT(u.id) user_id";
-        }
-
-        if (!is_null($active)) {
-            $active = intval($active);
-            $userConditions .= " AND u.active = $active ";
-        }
-
-        if (!empty($keyword)) {
-            $keyword = trim(Database::escape_string($keyword));
-            $keywordParts = array_filter(explode(' ', $keyword));
-            $extraKeyword = '';
-            if (!empty($keywordParts)) {
-                $keywordPartsFixed = Database::escape_string(implode('%', $keywordParts));
-                if (!empty($keywordPartsFixed)) {
-                    $extraKeyword .= " OR
-                        CONCAT(u.firstname, ' ', u.lastname) LIKE '%$keywordPartsFixed%' OR
-                        CONCAT(u.lastname, ' ', u.firstname) LIKE '%$keywordPartsFixed%' ";
-                }
-            }
-            $userConditions .= " AND (
-                u.username LIKE '%$keyword%' OR
-                u.firstname LIKE '%$keyword%' OR
-                u.lastname LIKE '%$keyword%' OR
-                u.official_code LIKE '%$keyword%' OR
-                u.email LIKE '%$keyword%' OR
-                CONCAT(u.firstname, ' ', u.lastname) LIKE '%$keyword%' OR
-                CONCAT(u.lastname, ' ', u.firstname) LIKE '%$keyword%'
-                $extraKeyword
-            )";
-        }
-
-        if (!empty($lastConnectionDate)) {
-            $lastConnectionDate = Database::escape_string($lastConnectionDate);
-            $userConditions .= " AND (
-            u.last_login IS NULL OR
-            CAST(u.last_login AS CHAR(20)) = '0000-00-00 00:00:00' OR
-            CAST(u.last_login AS CHAR(20)) = '0000-00-00' OR
-            u.last_login <= '$lastConnectionDate'
-        ) ";
-        }
-
-        $sessionConditionsCoach = null;
-        $dateCondition = '';
-        $drhConditions = null;
-        $teacherSelect = null;
-        $urlId = api_get_current_access_url_id();
         $allowDrhAccessToAllStudents = self::shouldAllowDrhAccessToAllStudents(
             $status,
             $userStatus,
             $applyDrhAllStudentsWorkflowSetting
         );
 
+        // The relation (friend side and type) the followed users must hold with $userId.
+        $relationType = null;
+        $withRelationFilter = false;
         switch ($status) {
             case DRH:
                 if ($allowDrhAccessToAllStudents) {
-                    $drhConditions = '';
-
                     if (empty($userStatus)) {
-                        $userConditions .= ' AND u.status = '.STUDENT;
+                        $userStatus = STUDENT;
                     }
                 } else {
-                    $drhConditions .= " AND
-            friend_user_id = '$userId' AND
-            relation_type = '".UserRelUser::USER_RELATION_TYPE_RRHH."'
-        ";
+                    $withRelationFilter = true;
+                    $relationType = UserRelUser::USER_RELATION_TYPE_RRHH;
                 }
                 break;
             case COURSEMANAGER:
-                $drhConditions .= " AND
-                    friend_user_id = '$userId' AND
-                    relation_type = '".UserRelUser::USER_RELATION_TYPE_RRHH."'
-                ";
-
-                $sessionConditionsTeacher = " AND
-                    (scu.status = ".SessionEntity::COURSE_COACH." AND scu.user_id = '$userId')
-                ";
-
-                if ($checkSessionVisibility) {
-                    $today = api_strtotime('now', 'UTC');
-                    $today = date('Y-m-d', $today);
-                    $dateCondition = "
-                        AND
-                        (
-                            (s.access_start_date <= '$today' AND '$today' <= s.access_end_date) OR
-                            (s.access_start_date IS NULL AND s.access_end_date IS NULL) OR
-                            (s.access_start_date <= '$today' AND s.access_end_date IS NULL) OR
-                            ('$today' <= s.access_end_date AND s.access_start_date IS NULL)
-                        )
-					";
-                }
-
-                $teacherSelect =
-                "UNION ALL (
-                        $select
-                        FROM $tbl_user u
-                        INNER JOIN $tbl_session_rel_user sru ON (sru.user_id = u.id)
-                        WHERE
-                            (
-                                sru.session_id IN (
-                                    SELECT DISTINCT(s.id) FROM $tbl_session s INNER JOIN
-                                    $tbl_session_rel_access_url session_rel_access_rel_user
-                                    ON session_rel_access_rel_user.session_id = s.id
-                                    INNER JOIN $tbl_session_rel_user sru ON s.id = sru.session_id
-                                    WHERE access_url_id = ".$urlId."
-                                        AND (sru.relation_type = ".SessionEntity::GENERAL_COACH."
-                                        AND sru.user_id = $userId)
-                                ) OR sru.session_id IN (
-                                    SELECT DISTINCT(s.id) FROM $tbl_session s
-                                    INNER JOIN $tbl_session_rel_access_url url
-                                    ON (url.session_id = s.id)
-                                    INNER JOIN $tbl_session_rel_course_rel_user scu
-                                    ON (scu.session_id = s.id)
-                                    WHERE access_url_id = ".$urlId."
-                                    $sessionConditionsTeacher
-                                    $dateCondition
-                                )
-                            )
-                            $userConditions
-                    )
-                    UNION ALL(
-                        $select
-                        FROM $tbl_user u
-                        INNER JOIN $tbl_course_user cu ON (cu.user_id = u.id)
-                        WHERE cu.c_id IN (
-                            SELECT DISTINCT(c_id) FROM $tbl_course_user
-                            WHERE user_id = $userId AND status = ".COURSEMANAGER."
-                        )
-                        $userConditions
-                    )"
-                ;
+                $withRelationFilter = true;
+                $relationType = UserRelUser::USER_RELATION_TYPE_RRHH;
                 break;
             case STUDENT_BOSS:
-                $drhConditions = " AND friend_user_id = $userId AND relation_type = ".UserRelUser::USER_RELATION_TYPE_BOSS;
+                $withRelationFilter = true;
+                $relationType = UserRelUser::USER_RELATION_TYPE_BOSS;
                 break;
             case HRM_REQUEST:
-                $drhConditions .= " AND
-                    friend_user_id = '$userId' AND
-                    relation_type = '".UserRelUser::USER_RELATION_TYPE_HRM_REQUEST."'
-                ";
+                $withRelationFilter = true;
+                $relationType = UserRelUser::USER_RELATION_TYPE_HRM_REQUEST;
                 break;
         }
 
-        $join = null;
+        // The old single UNION ALL is replaced by one query per branch whose user ids are merged here.
+        $userIds = [];
 
-        $userRelationJoin = $allowDrhAccessToAllStudents
-            ? ''
-            : "INNER JOIN $tbl_user_rel_user uru ON (uru.user_id = u.id)";
+        // Branch 1: users of the current access URL linked to $userId (or, without a relation filter, any user
+        // holding a user-to-user relation unless the DRH may see every student).
+        $qb = $em->createQueryBuilder()
+            ->select('DISTINCT u.id')
+            ->from(User::class, 'u')
+            ->innerJoin(AccessUrlRelUser::class, 'a', 'WITH', 'a.user = u')
+            ->where('a.url = :urlId')
+            ->setParameter('urlId', $urlId)
+        ;
+        if (!$allowDrhAccessToAllStudents) {
+            $qb->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.user = u');
+            if ($withRelationFilter) {
+                $qb
+                    ->andWhere('uru.friend = :me')
+                    ->andWhere('uru.relationType = :relationType')
+                    ->setParameter('me', $userId)
+                    ->setParameter('relationType', $relationType)
+                ;
+            }
+        }
+        self::applyFollowedUsersFilters($qb, $userStatus, $active, $keyword, $lastConnectionDate);
+        $userIds = array_merge($userIds, $qb->getQuery()->getSingleColumnResult());
 
-        $sql = " $masterSelect
-        (
-            (
-                $select
-                FROM $tbl_user u
-                $userRelationJoin
-                LEFT JOIN $tbl_user_rel_access_url a ON (a.user_id = u.id)
-                $join
-                WHERE
-                    access_url_id = ".$urlId."
-                    $drhConditions
-                    $userConditions
-            )
-            $teacherSelect
+        if (COURSEMANAGER == $status) {
+            // Branch 2: users subscribed to the sessions where $userId is general coach or course coach.
+            $sessionIds = $em->createQueryBuilder()
+                ->select('DISTINCT s.id')
+                ->from(SessionEntity::class, 's')
+                ->innerJoin(AccessUrlRelSession::class, 'aus', 'WITH', 'aus.session = s')
+                ->innerJoin(SessionRelUser::class, 'sru', 'WITH', 'sru.session = s')
+                ->where('aus.url = :urlId')
+                ->andWhere('sru.relationType = :generalCoach')
+                ->andWhere('sru.user = :me')
+                ->setParameter('urlId', $urlId)
+                ->setParameter('generalCoach', SessionEntity::GENERAL_COACH)
+                ->setParameter('me', $userId)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
 
-        ) as t1";
+            $courseCoachQb = $em->createQueryBuilder()
+                ->select('DISTINCT s.id')
+                ->from(SessionEntity::class, 's')
+                ->innerJoin(AccessUrlRelSession::class, 'aus', 'WITH', 'aus.session = s')
+                ->innerJoin(SessionRelCourseRelUser::class, 'scu', 'WITH', 'scu.session = s')
+                ->where('aus.url = :urlId')
+                ->andWhere('scu.status = :courseCoach')
+                ->andWhere('scu.user = :me')
+                ->setParameter('urlId', $urlId)
+                ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+                ->setParameter('me', $userId)
+            ;
+            if ($checkSessionVisibility) {
+                $today = date('Y-m-d', api_strtotime('now', 'UTC'));
+                $courseCoachQb
+                    ->andWhere(
+                        '(s.accessStartDate <= :today AND :today <= s.accessEndDate) OR '
+                        .'(s.accessStartDate IS NULL AND s.accessEndDate IS NULL) OR '
+                        .'(s.accessStartDate <= :today AND s.accessEndDate IS NULL) OR '
+                        .'(:today <= s.accessEndDate AND s.accessStartDate IS NULL)'
+                    )
+                    ->setParameter('today', $today)
+                ;
+            }
+            $sessionIds = array_unique(array_merge($sessionIds, $courseCoachQb->getQuery()->getSingleColumnResult()));
+
+            if (!empty($sessionIds)) {
+                $qb = $em->createQueryBuilder()
+                    ->select('DISTINCT u.id')
+                    ->from(User::class, 'u')
+                    ->innerJoin(SessionRelUser::class, 'susr', 'WITH', 'susr.user = u')
+                    ->where('IDENTITY(susr.session) IN (:sessionIds)')
+                    ->setParameter('sessionIds', array_map('intval', $sessionIds))
+                ;
+                self::applyFollowedUsersFilters($qb, $userStatus, $active, $keyword, $lastConnectionDate);
+                $userIds = array_merge($userIds, $qb->getQuery()->getSingleColumnResult());
+            }
+
+            // Branch 3: users subscribed to the courses $userId teaches.
+            $courseIds = $em->createQueryBuilder()
+                ->select('DISTINCT IDENTITY(cru.course)')
+                ->from(CourseRelUser::class, 'cru')
+                ->where('cru.user = :me')
+                ->andWhere('cru.status = :teacher')
+                ->setParameter('me', $userId)
+                ->setParameter('teacher', COURSEMANAGER)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+            if (!empty($courseIds)) {
+                $qb = $em->createQueryBuilder()
+                    ->select('DISTINCT u.id')
+                    ->from(User::class, 'u')
+                    ->innerJoin(CourseRelUser::class, 'cu', 'WITH', 'cu.user = u')
+                    ->where('IDENTITY(cu.course) IN (:courseIds)')
+                    ->setParameter('courseIds', array_map('intval', $courseIds))
+                ;
+                self::applyFollowedUsersFilters($qb, $userStatus, $active, $keyword, $lastConnectionDate);
+                $userIds = array_merge($userIds, $qb->getQuery()->getSingleColumnResult());
+            }
+        }
+
+        $userIds = array_values(array_unique(array_map('intval', $userIds)));
+        sort($userIds);
 
         if ($getSql) {
-            return $sql;
+            // Formerly an SQL string to embed in other queries: callers now bind this id list themselves.
+            return $userIds;
         }
         if ($getCount) {
-            $result = Database::query($sql);
-            $row = Database::fetch_array($result);
-
-            return $row['count'];
+            return count($userIds);
+        }
+        if (empty($userIds)) {
+            return [];
         }
 
-        $orderBy = null;
-        if (false == $getOnlyUserId) {
-            if (api_is_western_name_order()) {
-                $orderBy .= " ORDER BY firstname, lastname ";
+        $qb = $em->createQueryBuilder()
+            ->select('u.id AS user_id')
+            ->from(User::class, 'u')
+            ->where('u.id IN (:userIds)')
+            ->setParameter('userIds', $userIds)
+        ;
+        if (!$getOnlyUserId) {
+            $qb->addSelect('u.username', 'u.lastname', 'u.firstname', 'u.email');
+
+            // Sort fields come from the callers' tables: only the selected columns are accepted.
+            $sortable = [
+                'user_id' => 'u.id',
+                'username' => 'u.username',
+                'lastname' => 'u.lastname',
+                'firstname' => 'u.firstname',
+                'email' => 'u.email',
+            ];
+            $column = str_replace('u.', '', (string) $column);
+            $direction = strtolower((string) $direction);
+            if (isset($sortable[$column]) && in_array($direction, ['asc', 'desc'], true)) {
+                $qb->orderBy($sortable[$column], strtoupper($direction));
+            } elseif (api_is_western_name_order()) {
+                $qb->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC');
             } else {
-                $orderBy .= " ORDER BY lastname, firstname ";
-            }
-
-            if (!empty($column) && !empty($direction)) {
-                $column = str_replace('u.', '', $column);
-                $orderBy = " ORDER BY `$column` $direction ";
+                $qb->orderBy('u.lastname', 'ASC')->addOrderBy('u.firstname', 'ASC');
             }
         }
+        $qb->addOrderBy('u.id', 'ASC');
 
-        $sql .= $orderBy;
-        $sql .= $limitCondition;
+        if (isset($from) && isset($numberItems)) {
+            $qb->setFirstResult((int) $from)->setMaxResults((int) $numberItems);
+        }
 
-        $result = Database::query($sql);
         $users = [];
-        if (Database::num_rows($result) > 0) {
-            while ($row = Database::fetch_array($result)) {
-                $users[$row['user_id']] = $row;
-            }
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $users[$row['user_id']] = $row;
         }
 
         return $users;
@@ -4784,72 +5194,77 @@ class UserManager
         $deleteUsersBeforeInsert = false,
         $deleteOtherAssignedUsers = true
     ): void {
-        $userRelUserTable = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $userRelAccessUrlTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
         $userId = (int) $userId;
         $relationType = (int) $relationType;
+        $em = Container::getEntityManager();
 
         if ($deleteOtherAssignedUsers) {
+            // Deleting assigned users to hrm_id
+            $qb = $em->createQueryBuilder()
+                ->select('IDENTITY(s.user) AS user_id')
+                ->from(UserRelUser::class, 's')
+                ->where('s.friend = :userId')
+                ->andWhere('s.relationType = :relationType')
+                ->setParameter('userId', $userId)
+                ->setParameter('relationType', $relationType)
+            ;
             if (api_get_multiple_access_url()) {
-                // Deleting assigned users to hrm_id
-                $sql = "SELECT s.user_id
-                        FROM $userRelUserTable s
-                        INNER JOIN $userRelAccessUrlTable a
-                        ON (a.user_id = s.user_id)
-                        WHERE
-                            friend_user_id = $userId AND
-                            relation_type = $relationType AND
-                            access_url_id = ".api_get_current_access_url_id();
-            } else {
-                $sql = "SELECT user_id
-                        FROM $userRelUserTable
-                        WHERE
-                            friend_user_id = $userId AND
-                            relation_type = $relationType";
+                $qb
+                    ->innerJoin(AccessUrlRelUser::class, 'a', 'WITH', 'a.user = s.user')
+                    ->andWhere('IDENTITY(a.url) = :accessUrlId')
+                    ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+                ;
             }
-            $result = Database::query($sql);
 
-            if (Database::num_rows($result) > 0) {
-                while ($row = Database::fetch_array($result)) {
-                    $sql = "DELETE FROM $userRelUserTable
-                            WHERE
-                                user_id = {$row['user_id']} AND
-                                friend_user_id = $userId AND
-                                relation_type = $relationType";
-                    Database::query($sql);
-                }
+            foreach ($qb->getQuery()->getSingleColumnResult() as $assignedUserId) {
+                $em->createQueryBuilder()
+                    ->delete(UserRelUser::class, 'uru')
+                    ->where('uru.user = :assignedUserId')
+                    ->andWhere('uru.friend = :userId')
+                    ->andWhere('uru.relationType = :relationType')
+                    ->setParameter('assignedUserId', (int) $assignedUserId)
+                    ->setParameter('userId', $userId)
+                    ->setParameter('relationType', $relationType)
+                    ->getQuery()
+                    ->execute()
+                ;
             }
         }
 
         if ($deleteUsersBeforeInsert) {
-            $sql = "DELETE FROM $userRelUserTable
-                    WHERE
-                        user_id = $userId AND
-                        relation_type = $relationType";
-            Database::query($sql);
+            $em->createQueryBuilder()
+                ->delete(UserRelUser::class, 'uru')
+                ->where('uru.user = :userId')
+                ->andWhere('uru.relationType = :relationType')
+                ->setParameter('userId', $userId)
+                ->setParameter('relationType', $relationType)
+                ->getQuery()
+                ->execute()
+            ;
         }
 
         // Inserting new user list.
         if (is_array($subscribedUsersId)) {
             foreach ($subscribedUsersId as $subscribedUserId) {
                 $subscribedUserId = (int) $subscribedUserId;
-                $sql = "SELECT id
-                        FROM $userRelUserTable
-                        WHERE
-                            user_id = $subscribedUserId AND
-                            friend_user_id = $userId AND
-                            relation_type = $relationType";
-
-                $result = Database::query($sql);
-                $num = Database::num_rows($result);
+                $num = (int) $em->createQueryBuilder()
+                    ->select('COUNT(uru.id)')
+                    ->from(UserRelUser::class, 'uru')
+                    ->where('uru.user = :subscribedUserId')
+                    ->andWhere('uru.friend = :userId')
+                    ->andWhere('uru.relationType = :relationType')
+                    ->setParameter('subscribedUserId', $subscribedUserId)
+                    ->setParameter('userId', $userId)
+                    ->setParameter('relationType', $relationType)
+                    ->getQuery()
+                    ->getSingleScalarResult()
+                ;
                 if (0 === $num) {
                     $userRelUser = (new UserRelUser())
                         ->setUser(api_get_user_entity($subscribedUserId))
                         ->setFriend(api_get_user_entity($userId))
                         ->setRelationType($relationType)
                     ;
-                    $em = Database::getManager();
                     $em->persist($userRelUser);
                     $em->flush();
                 }
@@ -4869,20 +5284,20 @@ class UserManager
      */
     public static function is_user_followed_by_hrm(int $user_id, int $hr_dept_id): bool
     {
-        $tbl_user_rel_user = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $result = false;
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(uru.id)')
+            ->from(UserRelUser::class, 'uru')
+            ->where('uru.user = :userId')
+            ->andWhere('uru.friend = :hrmId')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('userId', $user_id)
+            ->setParameter('hrmId', $hr_dept_id)
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_RRHH)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        $sql = "SELECT user_id FROM $tbl_user_rel_user
-                WHERE
-                    user_id = $user_id AND
-                    friend_user_id = $hr_dept_id AND
-                    relation_type = ".UserRelUser::USER_RELATION_TYPE_RRHH;
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0) {
-            $result = true;
-        }
-
-        return $result;
+        return (int) $count > 0;
     }
 
     /**
@@ -4905,45 +5320,46 @@ class UserManager
     public static function get_user_id_of_course_admin_or_session_admin(array $courseInfo): int
     {
         $session = api_get_session_id();
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $table_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $table_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
         if (empty($courseInfo)) {
             return 0;
         }
 
-        $courseId = $courseInfo['real_id'];
+        $courseId = (int) $courseInfo['real_id'];
 
         if (0 == $session) {
-            $sql = 'SELECT u.id uid FROM '.$table_user.' u
-                    INNER JOIN '.$table_course_user.' ru
-                    ON ru.user_id = u.id
-                    WHERE
-                        ru.status = 1 AND
-                        ru.c_id = '.(int) $courseId.'
-                    ORDER BY u.id ASC';
-            $rs = Database::query($sql);
-            $num_rows = Database::num_rows($rs);
-            if ($num_rows > 0) {
-                // Deterministic: the lowest user id among the course teachers.
-                $row = Database::fetch_array($rs);
-
-                return (int) $row['uid'];
+            // Deterministic: the lowest user id among the course teachers.
+            $ids = Container::getEntityManager()->createQueryBuilder()
+                ->select('u.id AS uid')
+                ->from(User::class, 'u')
+                ->innerJoin('u.courses', 'ru')
+                ->where('ru.status = 1')
+                ->andWhere('ru.course = :courseId')
+                ->setParameter('courseId', $courseId)
+                ->orderBy('u.id', 'ASC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+            if (!empty($ids)) {
+                return (int) $ids[0];
             }
         } elseif ($session > 0) {
-            $sql = 'SELECT u.id as uid FROM '.$table_user.' u
-                    INNER JOIN '.$table_session_course_user.' sru
-                    ON sru.user_id = u.id
-                    WHERE
-                        sru.c_id = '.(int) $courseId.' AND
-                        sru.status = '.SessionEntity::COURSE_COACH.'
-                    ORDER BY u.id ASC';
-            $rs = Database::query($sql);
-            if (Database::num_rows($rs) > 0) {
-                $row = Database::fetch_assoc($rs);
-
-                return (int) $row['uid'];
+            $ids = Container::getEntityManager()->createQueryBuilder()
+                ->select('u.id AS uid')
+                ->from(User::class, 'u')
+                ->innerJoin('u.sessionRelCourseRelUsers', 'sru')
+                ->where('sru.course = :courseId')
+                ->andWhere('sru.status = :courseCoach')
+                ->setParameter('courseId', $courseId)
+                ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+                ->orderBy('u.id', 'ASC')
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getSingleColumnResult()
+            ;
+            if (!empty($ids)) {
+                return (int) $ids[0];
             }
         }
 
@@ -4963,14 +5379,18 @@ class UserManager
         $cat_id = (int) $cat_id;
         $user_id = (int) $user_id;
 
-        $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE);
-        $sql = 'SELECT path_certificate
-                FROM '.$table.'
-                WHERE
-                    cat_id = "'.$cat_id.'" AND
-                    user_id = "'.$user_id.'"';
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
+        $paths = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.pathCertificate AS path_certificate')
+            ->from(GradebookCertificate::class, 'c')
+            ->where('c.category = :categoryId')
+            ->andWhere('c.user = :userId')
+            ->setParameter('categoryId', $cat_id)
+            ->setParameter('userId', $user_id)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        $row = $paths[0] ?? [];
 
         if (!isset($row['path_certificate']) || '' == $row['path_certificate'] || is_null($row['path_certificate'])) {
             return false;
@@ -4991,28 +5411,35 @@ class UserManager
     public static function get_info_gradebook_certificate($course_info, $session_id, $user_id)
     {
         $tbl_grade_certificate = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE);
-        $tbl_grade_category = Database::get_main_table(TABLE_MAIN_GRADEBOOK_CATEGORY);
         $session_id = (int) $session_id;
         $user_id = (int) $user_id;
-        $courseId = $course_info['real_id'];
+        $courseId = (int) $course_info['real_id'];
 
+        // Step 1: the first gradebook category of the course (and session), if any.
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('gc.id')
+            ->from(GradebookCategory::class, 'gc')
+            ->where('gc.course = :courseId')
+            ->setParameter('courseId', $courseId)
+            ->orderBy('gc.id', 'ASC')
+            ->setMaxResults(1)
+        ;
         if (empty($session_id)) {
-            $session_condition = ' AND (session_id = "" OR session_id = 0 OR session_id IS NULL )';
+            $qb->andWhere('gc.session IS NULL');
         } else {
-            $session_condition = " AND session_id = $session_id";
+            $qb->andWhere('gc.session = :sessionId')->setParameter('sessionId', $session_id);
+        }
+        $categoryIds = $qb->getQuery()->getSingleColumnResult();
+        if (empty($categoryIds)) {
+            return false;
         }
 
-        $sql = 'SELECT * FROM '.$tbl_grade_certificate.'
-                WHERE cat_id = (
-                    SELECT id FROM '.$tbl_grade_category.'
-                    WHERE
-                        c_id = "'.$courseId.'" '.$session_condition.'
-                    LIMIT 1
-                ) AND user_id='.$user_id;
-
-        $rs = Database::query($sql);
-        if (Database::num_rows($rs) > 0) {
-            $row = Database::fetch_assoc($rs);
+        // Step 2: the user's certificate for that category.
+        $row = Container::getEntityManager()->getConnection()->fetchAssociative(
+            'SELECT * FROM '.$tbl_grade_certificate.' WHERE cat_id = :catId AND user_id = :userId',
+            ['catId' => (int) $categoryIds[0], 'userId' => $user_id]
+        );
+        if (false !== $row) {
             $score = $row['score_certificate'];
             $category_id = $row['cat_id'];
             $cat = Category::load($category_id);
@@ -5046,26 +5473,27 @@ class UserManager
      */
     public static function is_session_course_coach($user_id, $courseId, $session_id)
     {
-        $table = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
         // Protect data
         $user_id = intval($user_id);
         $courseId = intval($courseId);
         $session_id = intval($session_id);
-        $result = false;
 
-        $sql = "SELECT session_id FROM $table
-                WHERE
-                  session_id = $session_id AND
-                  c_id = $courseId AND
-                  user_id = $user_id AND
-                  status = ".SessionEntity::COURSE_COACH;
-        $res = Database::query($sql);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(scru.id)')
+            ->from(SessionRelCourseRelUser::class, 'scru')
+            ->where('scru.session = :sessionId')
+            ->andWhere('scru.course = :courseId')
+            ->andWhere('scru.user = :userId')
+            ->andWhere('scru.status = :courseCoach')
+            ->setParameter('sessionId', $session_id)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('userId', $user_id)
+            ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        if (Database::num_rows($res) > 0) {
-            $result = true;
-        }
-
-        return $result;
+        return (int) $count > 0;
     }
 
     /**
@@ -5163,10 +5591,15 @@ class UserManager
             return false;
         }
 
-        $userRelUserTable = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-        $sql = "DELETE FROM $userRelUserTable
-                WHERE user_id = $userId AND relation_type = ".UserRelUser::USER_RELATION_TYPE_BOSS;
-        Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(UserRelUser::class, 'uru')
+            ->where('uru.user = :userId')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('userId', $userId)
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_BOSS)
+            ->getQuery()
+            ->execute()
+        ;
 
         return true;
     }
@@ -5216,26 +5649,34 @@ class UserManager
                 }
 
                 $bossLanguage = $bossInfo['locale'];
-                $sql = "INSERT IGNORE INTO $userRelUserTable (user_id, friend_user_id, relation_type)
-                        VALUES ($studentId, $bossId, ".UserRelUser::USER_RELATION_TYPE_BOSS.")";
-                $insertId = Database::query($sql);
+                $now = api_get_utc_datetime();
+                Database::insertIfAbsent(
+                    'user_rel_user',
+                    [
+                        'user_id' => (int) $studentId,
+                        'friend_user_id' => $bossId,
+                        'relation_type' => UserRelUser::USER_RELATION_TYPE_BOSS,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ],
+                    ['user_id', 'friend_user_id', 'relation_type']
+                );
 
-                if ($insertId) {
-                    if ($sendNotification) {
-                        $name = $studentInfo['complete_name'];
-                        // Absolute: the message is also sent by e-mail.
-                        $url = api_get_path(WEB_PATH).'reporting/learners/'.$studentId;
-                        $url = Display::url($url, $url);
-                        $subject = sprintf(get_lang('You have been assigned the learner %s', $bossLanguage), $name);
-                        $message = sprintf(get_lang('You have been assigned the learner %s with url %s', $bossLanguage), $name, $url);
-                        MessageManager::send_message_simple(
-                            $bossId,
-                            $subject,
-                            $message
-                        );
-                    }
-                    $inserted++;
+                // INSERT IGNORE returned a truthy result even when it ignored a repeated boss: count and notify it too.
+                if ($sendNotification) {
+                    $name = $studentInfo['complete_name'];
+                    // Absolute: the message is also sent by e-mail.
+                    $url = api_get_path(WEB_PATH).'reporting/learners/'.$studentId;
+                    $url = Display::url($url, $url);
+                    $subject = sprintf(get_lang('You have been assigned the learner %s', $bossLanguage), $name);
+                    $message = sprintf(get_lang('You have been assigned the learner %s with url %s', $bossLanguage), $name, $url);
+                    MessageManager::send_message_simple(
+                        $bossId,
+                        $subject,
+                        $message
+                    );
                 }
+                $inserted++;
             }
         } else {
             self::removeAllBossFromStudent($studentId);
@@ -5295,12 +5736,13 @@ class UserManager
      */
     public static function getOfficialCodeGrouped()
     {
-        $user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "SELECT DISTINCT official_code
-                FROM $user
-                GROUP BY official_code";
-        $result = Database::query($sql);
-        $values = Database::store_result($result, 'ASSOC');
+        $values = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT u.officialCode AS official_code')
+            ->from(User::class, 'u')
+            ->groupBy('u.officialCode')
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $result = [];
         foreach ($values as $value) {
             $result[$value['official_code']] = $value['official_code'];
@@ -5316,18 +5758,18 @@ class UserManager
      */
     public static function getUsersByOfficialCode($officialCode)
     {
-        $user = Database::get_main_table(TABLE_MAIN_USER);
-        $officialCode = Database::escape_string($officialCode);
-
-        $sql = "SELECT DISTINCT id
-                FROM $user
-                WHERE official_code = '$officialCode'
-                ";
-        $result = Database::query($sql);
+        $ids = Container::getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT u.id AS id')
+            ->from(User::class, 'u')
+            ->where('u.officialCode = :officialCode')
+            ->setParameter('officialCode', (string) $officialCode)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
 
         $users = [];
-        while ($row = Database::fetch_array($result)) {
-            $users[] = $row['id'];
+        foreach ($ids as $id) {
+            $users[] = $id;
         }
 
         return $users;
@@ -5363,7 +5805,12 @@ class UserManager
 
         if (!empty($from) && !empty($until)) {
             $whereConditions["AND (login_course_date >= '?' "] = $from;
-            $whereConditions["AND logout_course_date <= DATE_ADD('?', INTERVAL 1 DAY)) "] = $until;
+            $untilBound = Tracking::getInclusiveUntilBound((string) $until);
+            if (null === $untilBound) {
+                $whereConditions['AND 1 = 0) '] = true;
+            } else {
+                $whereConditions["AND logout_course_date <= '?') "] = $untilBound;
+            }
         }
 
         $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
@@ -5496,21 +5943,19 @@ class UserManager
      */
     public static function getUsersByName($firstname, $lastname)
     {
-        $firstname = Database::escape_string($firstname);
-        $lastname = Database::escape_string($lastname);
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-
-        $sql = <<<SQL
-            SELECT id, username, lastname, firstname
-            FROM $userTable
-            WHERE
-                firstname LIKE '$firstname%' AND
-                lastname LIKE '$lastname%'
-SQL;
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS id', 'u.username AS username', 'u.lastname AS lastname', 'u.firstname AS firstname')
+            ->from(User::class, 'u')
+            ->where('u.firstname LIKE :firstname')
+            ->andWhere('u.lastname LIKE :lastname')
+            ->setParameter('firstname', $firstname.'%')
+            ->setParameter('lastname', $lastname.'%')
+            ->getQuery()
+            ->getArrayResult()
+        ;
         $users = [];
-        while ($resultData = Database::fetch_object($result)) {
-            $users[] = $resultData;
+        foreach ($rows as $row) {
+            $users[] = (object) $row;
         }
 
         return $users;
@@ -5527,31 +5972,24 @@ SQL;
         if (('true' === $allowAdmin && api_is_allowed_to_edit()) ||
             api_is_platform_admin()
         ) {
-            $userPath = api_get_path(WEB_CODE_PATH).'user/';
+            $courseId = api_get_course_int_id();
+            $sessionId = api_get_session_id();
 
             $headers = [
                 [
-                    'url' => $userPath.'user.php?'.api_get_cidreq().'&type='.STUDENT,
+                    'url' => CourseManager::getCourseUsersUrl($courseId, $sessionId, '', ['type' => STUDENT]),
                     'content' => get_lang('Learners'),
                 ],
                 [
-                    'url' => $userPath.'user.php?'.api_get_cidreq().'&type='.COURSEMANAGER,
+                    'url' => CourseManager::getCourseUsersUrl($courseId, $sessionId, '', ['type' => COURSEMANAGER]),
                     'content' => get_lang('Trainers'),
                 ],
-                /*[
-                    'url' => $userPath.'subscribe_user.php?'.api_get_cidreq(),
-                    'content' => get_lang('Learners'),
-                ],
-                [
-                    'url' => $userPath.'subscribe_user.php?type=teacher&'.api_get_cidreq(),
-                    'content' => get_lang('Trainers'),
-                ],*/
                 [
                     'url' => api_get_path(WEB_CODE_PATH).'group/group.php?'.api_get_cidreq(),
                     'content' => get_lang('Groups'),
                 ],
                 'classes' => [
-                    'url' => $userPath.'class.php?'.api_get_cidreq(),
+                    'url' => CourseManager::getCourseUsersUrl($courseId, $sessionId, 'classes'),
                     'content' => get_lang('Classes'),
                 ],
             ];
@@ -5623,10 +6061,14 @@ SQL;
      */
     public static function loginDelete($userId)
     {
-        $online_table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ONLINE);
         $userId = (int) $userId;
-        $query = "DELETE FROM $online_table WHERE login_user_id = $userId";
-        Database::query($query);
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(TrackEOnline::class, 'o')
+            ->where('o.loginUserId = :userId')
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -5928,20 +6370,18 @@ SQL;
      */
     public static function getUserCareers($userId)
     {
-        $table = Database::get_main_table(TABLE_MAIN_USER_CAREER);
-        $tableCareer = Database::get_main_table(TABLE_CAREER);
         $userId = (int) $userId;
 
-        $sql = "SELECT c.id, c.title
-                FROM $table uc
-                INNER JOIN $tableCareer c
-                ON uc.career_id = c.id
-                WHERE user_id = $userId
-                ORDER BY uc.created_at
-                ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
+        return Container::getEntityManager()->createQueryBuilder()
+            ->select('c.id AS id', 'c.title AS title')
+            ->from(UserCareer::class, 'uc')
+            ->innerJoin('uc.career', 'c')
+            ->where('uc.user = :userId')
+            ->setParameter('userId', $userId)
+            ->orderBy('uc.createdAt', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
     }
 
     /**
@@ -5996,12 +6436,16 @@ SQL;
     {
         $userId = (int) $userId;
         $careerId = (int) $careerId;
-        $table = Database::get_main_table(TABLE_MAIN_USER_CAREER);
+        $row = self::entityRowsQueryBuilder(UserCareer::class, 'uc')
+            ->where('uc.user = :userId')
+            ->andWhere('uc.career = :careerId')
+            ->setParameter('userId', $userId)
+            ->setParameter('careerId', $careerId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()[0] ?? null;
 
-        $sql = "SELECT * FROM $table WHERE user_id = $userId AND career_id = $careerId";
-        $result = Database::query($sql);
-
-        return Database::fetch_assoc($result);
+        return null === $row ? false : self::toLegacyEntityRow(UserCareer::class, $row);
     }
 
     /**
@@ -6014,12 +6458,86 @@ SQL;
     {
         $userId = (int) $userId;
         $careerId = (int) $careerId;
-        $table = Database::get_main_table(TABLE_MAIN_USER_CAREER);
+        $count = Container::getEntityManager()->createQueryBuilder()
+            ->select('COUNT(uc.id)')
+            ->from(UserCareer::class, 'uc')
+            ->where('uc.user = :userId')
+            ->andWhere('uc.career = :careerId')
+            ->setParameter('userId', $userId)
+            ->setParameter('careerId', $careerId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
 
-        $sql = "SELECT id FROM $table WHERE user_id = $userId AND career_id = $careerId";
-        $result = Database::query($sql);
+        return (int) $count > 0;
+    }
 
-        return Database::num_rows($result) > 0;
+    /**
+     * Administrators (platform administrators and global administrators) for the list of my_space/admin.php.
+     *
+     * @return array<int, array{user_id: string, lastname: string, firstname: string, email: string}>
+     */
+    public static function getAdministratorRows(bool $firstNameFirst): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname AS lastname', 'u.firstname AS firstname', 'u.email AS email')
+            ->from(User::class, 'u')
+            ->where('u.roles LIKE :admin OR u.roles LIKE :globalAdmin')
+            ->setParameter('admin', '%ROLE_ADMIN%')
+            ->setParameter('globalAdmin', '%ROLE_GLOBAL_ADMIN%')
+        ;
+        if ($firstNameFirst) {
+            $qb->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC');
+        } else {
+            $qb->orderBy('u.lastname', 'ASC')->addOrderBy('u.firstname', 'ASC');
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * Active teachers (status 1) offered as tutors of a course in a session (session/session_course_edit.php).
+     *
+     * @param int|null $accessUrlId restrict to the users of this URL (multiple URLs), null on a single URL
+     *
+     * @return array<int, array{user_id: string, lastname: string, firstname: string, username: string}>
+     */
+    public static function getActiveTeacherRowsForTutorSelection(bool $firstNameFirst, ?int $accessUrlId): array
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('u.id AS user_id', 'u.lastname AS lastname', 'u.firstname AS firstname', 'u.username AS username')
+            ->from(User::class, 'u')
+            ->where('u.status = 1')
+            ->andWhere('u.active = 1')
+        ;
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'a', 'WITH', 'a.user = u')
+                ->andWhere('IDENTITY(a.url) = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId);
+        }
+        if ($firstNameFirst) {
+            $qb->orderBy('u.firstname', 'ASC')->addOrderBy('u.lastname', 'ASC');
+        } else {
+            $qb->orderBy('u.lastname', 'ASC')->addOrderBy('u.firstname', 'ASC');
+        }
+
+        return $qb->addOrderBy('u.username', 'ASC')->getQuery()->getArrayResult();
+    }
+
+    /**
+     * Sets the active column of a user, without logging or notifying anything (active_user of user_manager.ajax.php).
+     */
+    public static function setActiveColumn(int $userId, int $status): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.active', ':active')
+            ->where('u.id = :userId')
+            ->setParameter('active', $status)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -6041,18 +6559,22 @@ SQL;
             return false;
         }
 
-        $table_user = Database::get_main_table(TABLE_MAIN_USER);
-        $sql = "UPDATE $table_user SET active = '$active' WHERE id = $user_id";
-        $r = Database::query($sql);
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(User::class, 'u')
+            ->set('u.active', ':active')
+            ->where('u.id = :userId')
+            ->setParameter('active', $active)
+            ->setParameter('userId', $user_id)
+            ->getQuery()
+            ->execute()
+        ;
         $ev = LOG_USER_DISABLE;
         if (1 == $active) {
             $ev = LOG_USER_ENABLE;
         }
-        if (false !== $r) {
-            Event::addEvent($ev, LOG_USER_ID, $user_id);
-        }
+        Event::addEvent($ev, LOG_USER_ID, $user_id);
 
-        return $r;
+        return true;
     }
 
     /**
@@ -6105,17 +6627,20 @@ SQL;
     {
         $courses = [];
         $currentAccessUrlId = api_get_current_access_url_id();
-        $sql = "SELECT course.code, course.id as cid, cru.user_id
-                FROM course_rel_user cru
-                    JOIN course ON cru.c_id = course.id
-                    JOIN access_url_rel_user auru on cru.user_id = auru.user_id
-                    JOIN access_url_rel_course ON course.id = access_url_rel_course.c_id
-                WHERE access_url_rel_course.access_url_id = $currentAccessUrlId
-                ORDER BY course.code
-        ";
-        $res = Database::query($sql);
-        if (Database::num_rows($res) > 0) {
-            while ($row = Database::fetch_array($res)) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('course.code AS code', 'course.id AS cid', 'IDENTITY(cru.user) AS user_id')
+            ->from(CourseRelUser::class, 'cru')
+            ->innerJoin('cru.course', 'course')
+            ->innerJoin(AccessUrlRelUser::class, 'auru', 'WITH', 'cru.user = auru.user')
+            ->innerJoin(AccessUrlRelCourse::class, 'aurc', 'WITH', 'course.id = IDENTITY(aurc.course)')
+            ->where('IDENTITY(aurc.url) = :accessUrlId')
+            ->setParameter('accessUrlId', (int) $currentAccessUrlId)
+            ->orderBy('course.code', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (count($rows) > 0) {
+            foreach ($rows as $row) {
                 if (!isset($courses[$row['code']])) {
                     $courses[$row['code']] = [
                         'subscribed' => 0,
@@ -6155,21 +6680,26 @@ SQL;
         $coursesInSessions = [];
         $currentAccessUrlId = (int) api_get_current_access_url_id();
 
-        $sql = "SELECT
-                course.id AS cid,
-                course.code,
-                srcru.session_id,
-                srcru.user_id,
-                session.title
-            FROM session_rel_course_rel_user srcru
-                INNER JOIN course ON srcru.c_id = course.id
-                INNER JOIN access_url_rel_session aurs ON srcru.session_id = aurs.session_id
-                INNER JOIN session ON srcru.session_id = session.id
-            WHERE aurs.access_url_id = $currentAccessUrlId
-            ORDER BY course.code, session.title";
-
-        $res = Database::query($sql);
-        if (false === $res || 0 === Database::num_rows($res)) {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'course.id AS cid',
+                'course.code AS code',
+                'IDENTITY(srcru.session) AS session_id',
+                'IDENTITY(srcru.user) AS user_id',
+                'session.title AS title'
+            )
+            ->from(SessionRelCourseRelUser::class, 'srcru')
+            ->innerJoin('srcru.course', 'course')
+            ->innerJoin(AccessUrlRelSession::class, 'aurs', 'WITH', 'srcru.session = aurs.session')
+            ->innerJoin('srcru.session', 'session')
+            ->where('IDENTITY(aurs.url) = :accessUrlId')
+            ->setParameter('accessUrlId', $currentAccessUrlId)
+            ->orderBy('course.code', 'ASC')
+            ->addOrderBy('session.title', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (0 === count($rows)) {
             return $coursesInSessions;
         }
 
@@ -6179,7 +6709,7 @@ SQL;
         $certificateRepo = $entityManager->getRepository(GradebookCertificate::class);
         $gradebookCache = [];
 
-        while ($row = Database::fetch_array($res)) {
+        foreach ($rows as $row) {
             $courseId = (int) ($row['cid'] ?? 0);
             $sessionId = (int) ($row['session_id'] ?? 0);
             $userId = (int) ($row['user_id'] ?? 0);
@@ -6370,6 +6900,54 @@ SQL;
         }
 
         return true;
+    }
+
+    /**
+     * Adds the user-level filters of getUsersFollowedByUser() to a query selecting from User aliased "u".
+     */
+    private static function applyFollowedUsersFilters(
+        QueryBuilder $qb,
+        int $userStatus,
+        ?int $active,
+        string $keyword,
+        ?string $lastConnectionDate
+    ): void {
+        if (!empty($userStatus)) {
+            $qb->andWhere('u.status = :userStatus')->setParameter('userStatus', $userStatus);
+        }
+
+        if (null !== $active) {
+            $qb->andWhere('u.active = :active')->setParameter('active', $active);
+        }
+
+        if ('' !== $keyword) {
+            $conditions = [
+                'u.username LIKE :keyword',
+                'u.firstname LIKE :keyword',
+                'u.lastname LIKE :keyword',
+                'u.officialCode LIKE :keyword',
+                'u.email LIKE :keyword',
+                "CONCAT(u.firstname, ' ', u.lastname) LIKE :keyword",
+                "CONCAT(u.lastname, ' ', u.firstname) LIKE :keyword",
+            ];
+            $qb->setParameter('keyword', '%'.$keyword.'%');
+
+            $keywordParts = array_filter(explode(' ', $keyword));
+            if (!empty($keywordParts)) {
+                $conditions[] = "CONCAT(u.firstname, ' ', u.lastname) LIKE :keywordParts";
+                $conditions[] = "CONCAT(u.lastname, ' ', u.firstname) LIKE :keywordParts";
+                $qb->setParameter('keywordParts', '%'.implode('%', $keywordParts).'%');
+            }
+            $qb->andWhere('('.implode(' OR ', $conditions).')');
+        }
+
+        if (null !== $lastConnectionDate) {
+            // Never connected, or last connection on or before the date.
+            $qb
+                ->andWhere('(u.lastLogin IS NULL OR u.lastLogin <= :lastConnectionDate)')
+                ->setParameter('lastConnectionDate', $lastConnectionDate)
+            ;
+        }
     }
 
     private static function normalizeUserStatusSetting($value): array

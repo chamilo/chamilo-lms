@@ -159,6 +159,13 @@ class AiController extends AbstractController
             return new JsonResponse(['documents' => []], 404);
         }
 
+        // The list exposes the course documents, so only for a course the teacher can edit.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['documents' => []], 403);
+        }
+
         $documents = [];
         $seen = [];
         $qb = $this->em->createQueryBuilder();
@@ -271,11 +278,10 @@ class AiController extends AbstractController
             $rows = $qb->getQuery()->getArrayResult();
 
             foreach ($rows as $row) {
+                $this->addGlossaryDocumentSourceFromRow($documents, $seen, $row);
                 if (\count($documents) >= 200) {
                     break;
                 }
-
-                $this->addGlossaryDocumentSourceFromRow($documents, $seen, $row);
             }
         }
 
@@ -1837,7 +1843,8 @@ class AiController extends AbstractController
 
         /** @var TrackEExercise|null $trackExercise */
         $trackExercise = $this->em->getRepository(TrackEExercise::class)->find($exeId);
-        if (null === $trackExercise) {
+        // The edit right was checked on $course only, so the attempt must belong to it.
+        if (null === $trackExercise || $trackExercise->getCourse()->getId() !== $course->getId()) {
             return $this->json(['error' => 'Exercise attempt not found'], 404);
         }
 
@@ -1934,10 +1941,10 @@ class AiController extends AbstractController
 
         $score = (int) filter_var($scoreLine, FILTER_SANITIZE_NUMBER_INT);
 
-        // After you have $exeId (track exercise id) and you are sure it's > 0.
-        if ($this->aiDisclosureHelper->isDisclosureEnabled() && $exeId > 0) {
-            // Store disclosure metadata in extra fields instead of altering feedback text.
-            $this->aiDisclosureHelper->markAiAssistedExtraField('track_exercise', (int) $exeId, true);
+        // Vue records disclosure when the teacher saves an applied suggestion.
+        // Keep the existing behavior for legacy callers that do not defer disclosure.
+        if (!$request->request->getBoolean('defer_disclosure') && $this->aiDisclosureHelper->isDisclosureEnabled() && $exeId > 0) {
+            $this->aiDisclosureHelper->markAiAssistedExtraField('track_exercise', $exeId, true);
         }
 
         // Keep legacy TrackEDefault event for analytics/backward compatibility.
@@ -3258,6 +3265,13 @@ class AiController extends AbstractController
         $course = $this->em->getRepository(Course::class)->find($cid);
         if (null === $course) {
             return new JsonResponse(['success' => false, 'text' => 'Course not found.'], 404);
+        }
+
+        // Same object-level check as the analysis endpoint: the message carries the course title.
+        try {
+            $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
+        } catch (AccessDeniedException) {
+            return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
         }
 
         $user = $this->getUser();

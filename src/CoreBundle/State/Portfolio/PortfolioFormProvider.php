@@ -344,7 +344,7 @@ final readonly class PortfolioFormProvider implements ProviderInterface
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<int|string, null|string> keyed by field id
      */
     private function loadExtraValues(int $itemId): array
     {

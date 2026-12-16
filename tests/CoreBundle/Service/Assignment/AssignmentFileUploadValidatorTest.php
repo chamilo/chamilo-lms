@@ -97,6 +97,22 @@ final class AssignmentFileUploadValidatorTest extends TestCase
         self::assertSame(11, $upload->getSize());
     }
 
+    public function testRejectsExtensionNotAllowedByAssignment(): void
+    {
+        $this->expectException(UnprocessableEntityHttpException::class);
+        $this->expectExceptionMessage('File type not allowed.');
+
+        (new AssignmentFileUploadValidator())->validate($this->upload('Text content', 'answer.txt'), 'pdf docx');
+    }
+
+    public function testAcceptsCaseInsensitiveAllowedExtension(): void
+    {
+        $file = $this->upload('Text content', 'answer.TXT');
+        (new AssignmentFileUploadValidator())->validate($file, 'pdf TXT');
+
+        self::assertSame(12, $file->getSize());
+    }
+
     private function requireZip(): void
     {
         if (!class_exists(ZipArchive::class)) {

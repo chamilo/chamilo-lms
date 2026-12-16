@@ -7,10 +7,15 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\AiRequests;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<AiRequests>
+ */
 class AiRequestsRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -39,7 +44,7 @@ class AiRequestsRepository extends ServiceEntityRepository
             ->setParameter('userId', $userId)
             ->setParameter('toolName', $toolName)
             ->setParameter('aiProvider', $aiProvider)
-            ->setParameter('requestedAfter', $requestedAfter)
+            ->setParameter('requestedAfter', DateTimeImmutable::createFromInterface($requestedAfter), Types::DATETIME_IMMUTABLE)
             ->orderBy('r.requestedAt', 'DESC')
             ->setMaxResults(1)
             ->getQuery()

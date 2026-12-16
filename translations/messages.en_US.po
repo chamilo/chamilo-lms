@@ -1268,6 +1268,9 @@ msgstr "Exercise end button"
 msgid "Hide question title"
 msgstr "Hide question title"
 
+msgid "Hide question type"
+msgstr "Hide question type"
+
 msgid "Question selection type"
 msgstr "Question selection type"
 
@@ -1387,6 +1390,9 @@ msgstr "Month view"
 
 msgid "Weekly"
 msgstr "Weekly"
+
+msgid "At once"
+msgstr "At once"
 
 msgid "Daily"
 msgstr "Daily"
@@ -3679,6 +3685,9 @@ msgstr "Uncompress zip"
 
 msgid "Export as SCORM"
 msgstr "Export as SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Export as SCORM (offline)"
 
 msgid "All day"
 msgstr "All day"
@@ -6391,6 +6400,9 @@ msgstr "Special create full backup"
 
 msgid "Special let me select items"
 msgstr "Special let me select items"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Allow coaches to edit inside course sessions"
@@ -14380,6 +14392,9 @@ msgstr "Your server must provide the following libraries to enable all features 
 
 msgid "PHP version"
 msgstr "PHP version"
+
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (how PHP is run by the web server)"
 
 msgid "Support"
 msgstr "Support"
@@ -30125,6 +30140,12 @@ msgstr "Send access details to user by email"
 msgid "Course sent to"
 msgstr "Course sent to"
 
+msgid "Resend invitation"
+msgstr "Resend invitation"
+
+msgid "Invitation resent to"
+msgstr "Invitation resent to"
+
 msgid "An error occurred while sending the course."
 msgstr "An error occurred while sending the course."
 
@@ -32968,6 +32989,12 @@ msgstr "By accepting this invitation, you will become linked to the requesting u
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Showing %d of approximately %d result(s) for %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d items match your search."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Showing %d of %d result(s) for %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Showing %d accessible result(s) for %s."
@@ -38359,6 +38386,9 @@ msgstr "Select a question type to create a question."
 msgid "Click to preview"
 msgstr "Click to preview"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Thresholds need to be set for the question validation to work."
+
 msgid "Hide preview"
 msgstr "Hide preview"
 
@@ -43418,6 +43448,9 @@ msgstr "Post-apply actions are blocked because the release package readiness che
 msgid "The import finished, but some content could not be restored: %s"
 msgstr "The import finished, but some content could not be restored: %s"
 
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+
 msgid "Number of users by language"
 msgstr "Number of users by language"
 
@@ -43993,6 +44026,2099 @@ msgstr "SCORM package"
 
 msgid "SCORM entry"
 msgstr "SCORM entry"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+
+msgid "List by documents"
+msgstr "List by documents"
+
+msgid "List by users"
+msgstr "List by users"
+
+msgid "%s Completed"
+msgstr "%s Completed"
+
+msgid "Received invitations"
+msgstr "Received invitations"
+
+msgid "Quick test: %s"
+msgstr "Quick test: %s"
+
+msgid "Quick test: Document"
+msgstr "Quick test: Document"
+
+msgid "Invitation history"
+msgstr "Invitation history"
+
+msgid "No invitation history found"
+msgstr "No invitation history found"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+
+msgid "Additional email addresses"
+msgstr "Additional email addresses"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatically invite newly enrolled learners"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Subscription column in the learner sessions report"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sessions progress summary in the learner report"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+
+msgid "Show the theoretical time of courses"
+msgstr "Show the theoretical time of courses"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+
+msgid "Theoretical time"
+msgstr "Theoretical time"
+
+msgid "Synthesis"
+msgstr "Synthesis"
+
+msgid "Average progress in sessions"
+msgstr "Average progress in sessions"
+
+msgid "Time spent in courses last week"
+msgstr "Time spent in courses last week"
+
+msgid "Session progress"
+msgstr "Session progress"
+
+msgid "Weekly time spent summary"
+msgstr "Weekly time spent summary"
+
+msgid "Time report"
+msgstr "Time report"
+
+msgid "Starting access date"
+msgstr "Starting access date"
+
+msgid "Ending access date"
+msgstr "Ending access date"
+
+msgid "Email preview"
+msgstr "Email preview"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "This preview uses your own recipient details. Remote images and links are disabled."
+
+msgid "The email preview is unavailable."
+msgstr "The email preview is unavailable."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Complete all learning paths before notifying the teacher."
+
+msgid "No teacher is available to receive the notification."
+msgstr "No teacher is available to receive the notification."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Enroll the new user as a learner (optional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+
+msgid "Enrollment-relative announcement"
+msgstr "Enrollment-relative announcement"
+
+msgid "Enrollment-relative announcements"
+msgstr "Enrollment-relative announcements"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Add enrollment-relative announcement"
+
+msgid "Days after enrollment"
+msgstr "Days after enrollment"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Enter a valid subject, message and number of days within the session duration."
+
+msgid "Needs review"
+msgstr "Needs review"
+
+msgid "Delete announcement and delivery history"
+msgstr "Delete announcement and delivery history"
+
+msgid "Based on learner enrollment"
+msgstr "Based on learner enrollment"
+
+msgid "Browser local time"
+msgstr "Browser local time"
+
+msgid "Fixed-date announcements processed"
+msgstr "Fixed-date announcements processed"
+
+msgid "Invalid dispatch date."
+msgstr "Invalid dispatch date."
+
+msgid "Reference date"
+msgstr "Reference date"
+
+msgid "Remove attachment"
+msgstr "Remove attachment"
+
+msgid "Schedule type"
+msgstr "Schedule type"
+
+msgid "Send pending announcements"
+msgstr "Send pending announcements"
+
+msgid "Send pending announcements for this session?"
+msgstr "Send pending announcements for this session?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Some announcement deliveries need review."
+
+msgid "Allow multiple files per submission"
+msgstr "Allow multiple files per submission"
+
+msgid "Maximum number of submissions"
+msgstr "Maximum number of submissions"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 means unlimited. The platform single-submission setting takes precedence."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Submissions used: {0} of {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "You have reached the maximum number of submissions."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+
+msgid "The file upload failed."
+msgstr "The file upload failed."
+
+msgid "File type not allowed."
+msgstr "File type not allowed."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Multiple files are not enabled for this assignment."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Select between 2 and 10 files for one submission."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP uploads are not allowed by the campus upload policy."
+
+msgid "The submission archive could not be created."
+msgstr "The submission archive could not be created."
+
+msgid "Enable training follow-up emails"
+msgstr "Enable training follow-up emails"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+
+msgid "Training follow-up interval (days)"
+msgstr "Training follow-up interval (days)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Training follow-up recipients"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+
+msgid "Training follow-up email subject"
+msgstr "Training follow-up email subject"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Reusable plain-text email subject. Supports the same placeholders as the email body."
+
+msgid "Training follow-up email template"
+msgstr "Training follow-up email template"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificate not issued"
+
+msgid "Either condition"
+msgstr "Either condition"
+
+msgid "Question and answer forum"
+msgstr "Question and answer forum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Other replies unlock 30 minutes after your first answer."
+
+msgid "Available at"
+msgstr "Available at"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Answer the question first. Other replies unlock after 30 minutes."
+
+msgid "The question and answer editing window has ended."
+msgstr "The question and answer editing window has ended."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+
+msgid "Generate audio narration for each page"
+msgstr "Generate audio narration for each page"
+
+msgid "Audio provider"
+msgstr "Audio provider"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Select an audio provider and a maximum of five pages."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-generated narration"
+
+msgid "Select words"
+msgstr "Select words"
+
+msgid "Not marked"
+msgstr "Not marked"
+
+msgid "Word groups"
+msgstr "Word groups"
+
+msgid "Text to classify"
+msgstr "Text to classify"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Choose a group, then select words. Select a marked word again to clear it."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Enter one group per line and a plain text passage. Changing either clears the word selections."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+
+msgid "Identify and classify words in a text."
+msgstr "Identify and classify words in a text."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Edit this word selection question using the modern exercise editor."
+
+msgid "Insert GeoGebra"
+msgstr "Insert GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra material URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Enter a valid GeoGebra material URL."
+
+msgid "Scratch example project"
+msgstr "Scratch example project"
+
+msgid "Scratch project"
+msgstr "Scratch project"
+
+msgid "Preview Scratch project"
+msgstr "Preview Scratch project"
+
+msgid "Open in Scratch"
+msgstr "Open in Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Share your project on Scratch and paste its public project URL as your answer."
+
+msgid "Alternative formats"
+msgstr "Alternative formats"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Upload another version of this media file. The original file will be kept."
+
+msgid "Format label"
+msgstr "Format label"
+
+msgid "Upload format"
+msgstr "Upload format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Remove the alternative formats before replacing the original file."
+
+msgid "Require password change after administrator reset"
+msgstr "Require password change after administrator reset"
+
+msgid "Temporary password validity (hours)"
+msgstr "Temporary password validity (hours)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "This temporary password has expired. Contact an administrator or request a password reset."
+
+msgid "Password change required."
+msgstr "Password change required."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Choose a password different from your temporary password."
+
+msgid "Change your temporary password before continuing."
+msgstr "Change your temporary password before continuing."
+
+msgid "Require 2FA for these roles"
+msgstr "Require 2FA for these roles"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Invalid JSON for required 2FA roles."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Required 2FA configuration must contain roles and only supported keys."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Invalid required 2FA roles or option types."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Invalid or duplicate required 2FA role."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Invalid required 2FA exemption."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Enable 2FA must be turned on to require it for roles."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Your role requires two-factor authentication."
+
+msgid "Regenerate recovery codes"
+msgstr "Regenerate recovery codes"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Too many authentication attempts. Try again later."
+
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Save these recovery codes in a safe place. Each code can be used only once."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Your role requires two-factor authentication. Set it up to continue."
+
+msgid "QR code for your authenticator app"
+msgstr "QR code for your authenticator app"
+
+msgid "Manual setup key"
+msgstr "Manual setup key"
+
+msgid "Set up two-factor authentication before"
+msgstr "Set up two-factor authentication before"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Regenerating recovery codes invalidates all previous recovery codes."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Enter an authentication code or a recovery code."
+
+msgid "Authentication code"
+msgstr "Authentication code"
+
+msgid "Remind me later"
+msgstr "Remind me later"
+
+msgid "Reset 2FA"
+msgstr "Reset 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Two-factor authentication has been reset."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+
+msgid "Require re-enrolment"
+msgstr "Require re-enrolment"
+
+msgid "Authentication code or recovery code"
+msgstr "Authentication code or recovery code"
+
+msgid "Set up two-factor authentication"
+msgstr "Set up two-factor authentication"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Users matching the new role policy will be asked to set up two-factor authentication."
+
+msgid "Course tool access rules"
+msgstr "Course tool access rules"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+
+msgid "Invalid course tool access rules."
+msgstr "Invalid course tool access rules."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Use an existing course and a private administrator-managed tool access field of the correct type."
+
+msgid "You are not allowed to access this course tool."
+msgstr "You are not allowed to access this course tool."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Allow learners to request aggregate study advice when explicitly enabled in their course."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Allow learners to request their own Student Success analysis"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+
+msgid "Always"
+msgstr "Always"
+
+msgid "Analyse my progress"
+msgstr "Analyse my progress"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analysis content is retained for %s days when scheduled cleanup is enabled."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analysis content is retained until you delete it."
+
+msgid "Automatic"
+msgstr "Automatic"
+
+msgid "Calendar day, week or month."
+msgstr "Calendar day, week or month."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Completed analyses per learner and course context per quota period. Zero means unlimited."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Days to retain analysis content. Zero means keep until deleted."
+
+msgid "Delete all my analyses"
+msgstr "Delete all my analyses"
+
+msgid "Enable learner self-service analysis"
+msgstr "Enable learner self-service analysis"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Enable the course analyser before learner self-service analysis."
+
+msgid "Estimated requests"
+msgstr "Estimated requests"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+
+msgid "High priority"
+msgstr "High priority"
+
+msgid "I understand"
+msgstr "I understand"
+
+msgid "Learner analysis age threshold"
+msgstr "Learner analysis age threshold"
+
+msgid "Learner analysis audience"
+msgstr "Learner analysis audience"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Learner analysis cooldown minutes"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Learner analysis monthly token budget"
+
+msgid "Learner analysis quota period"
+msgstr "Learner analysis quota period"
+
+msgid "Learner analysis retention days"
+msgstr "Learner analysis retention days"
+
+msgid "Learner analysis usage"
+msgstr "Learner analysis usage"
+
+msgid "Learner-requested analyses"
+msgstr "Learner-requested analyses"
+
+msgid "Looking at your results…"
+msgstr "Looking at your results…"
+
+msgid "Low priority"
+msgstr "Low priority"
+
+msgid "Maximum learner analyses"
+msgstr "Maximum learner analyses"
+
+msgid "Medium priority"
+msgstr "Medium priority"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimum elapsed minutes between completed analyses."
+
+msgid "My learning coach"
+msgstr "My learning coach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Personal analyses are not enabled in this course."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Personal analyses are paused while you are taking a test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Please accept the current privacy notice first."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Prepare this course for learner analyses"
+
+msgid "Privacy notice"
+msgstr "Privacy notice"
+
+msgid "Quota period ends: %s"
+msgstr "Quota period ends: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Request personal study advice based on a sample of your learning activity."
+
+msgid "Share learner analyses with teachers"
+msgstr "Share learner analyses with teachers"
+
+msgid "Study tips"
+msgstr "Study tips"
+
+msgid "Summary"
+msgstr "Summary"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "The analysis could not be completed. Please try again later."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "The analysis is not available right now. Please try again later or ask your teacher."
+
+msgid "This course is prepared for learner analyses."
+msgstr "This course is prepared for learner analyses."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Too many results. Select a shorter date range."
+
+msgid "Topics to reinforce"
+msgstr "Topics to reinforce"
+
+msgid "Try again from %s"
+msgstr "Try again from %s"
+
+msgid "Unlimited analyses"
+msgstr "Unlimited analyses"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Use a young learner prompt automatically, always or never."
+
+msgid "What you're doing well"
+msgstr "What you're doing well"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+
+msgid "You have used all your analyses for this period."
+msgstr "You have used all your analyses for this period."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "You just received an analysis. Try the suggested next steps before requesting another."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Young learner age threshold, between 1 and 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Your analyses are not shared with teachers through course reporting."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Your analysis is already being prepared…"
+
+msgid "Your next steps"
+msgstr "Your next steps"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Your teacher has not prepared this course for personal analyses yet."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Your teachers may see analyses created after you accept this notice."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyses remaining out of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Deleting messages: %s of %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Messages deleted: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+
+msgid "Too many registration attempts from your network. Please try again later."
+msgstr "Too many registration attempts from your network. Please try again later."
+
+msgid "This value is too long. It should have %s characters or less."
+msgstr "This value is too long. It should have %s characters or less."
+
+msgid "This file type is not allowed."
+msgstr "This file type is not allowed."
+
+msgid "The file is too large."
+msgstr "The file is too large."
+msgid "A valid start and end date are required."
+msgstr "A valid start and end date are required."
+
+msgid "Are you sure you want to cancel \"%s\"?"
+msgstr "Are you sure you want to cancel \"%s\"?"
+
+msgid "Cancel meeting"
+msgstr "Cancel meeting"
+
+msgid "Copy meeting link"
+msgstr "Copy meeting link"
+
+msgid "Create a course announcement for this meeting"
+msgstr "Create a course announcement for this meeting"
+
+msgid "Edit Microsoft Teams meeting"
+msgstr "Edit Microsoft Teams meeting"
+
+msgid "Global conferences"
+msgstr "Global conferences"
+
+msgid "Join Microsoft Teams meeting"
+msgstr "Join Microsoft Teams meeting"
+
+msgid "Join meeting"
+msgstr "Join meeting"
+
+msgid "Meeting details"
+msgstr "Meeting details"
+
+msgid "Meeting link copied."
+msgstr "Meeting link copied."
+
+msgid "Microsoft Teams"
+msgstr "Microsoft Teams"
+
+msgid "Microsoft Teams integration is not configured."
+msgstr "Microsoft Teams integration is not configured."
+
+msgid "Microsoft Teams meeting"
+msgstr "Microsoft Teams meeting"
+
+msgid "Microsoft sign-in could not be completed. Please try joining the meeting again."
+msgstr "Microsoft sign-in could not be completed. Please try joining the meeting again."
+
+msgid "No past conferences."
+msgstr "No past conferences."
+
+msgid "No upcoming conferences."
+msgstr "No upcoming conferences."
+
+msgid "Organizer"
+msgstr "Organizer"
+
+msgid "Past conferences"
+msgstr "Past conferences"
+
+msgid "Personal conferences"
+msgstr "Personal conferences"
+
+msgid "Schedule Microsoft Teams meeting"
+msgstr "Schedule Microsoft Teams meeting"
+
+msgid "Schedule meeting"
+msgstr "Schedule meeting"
+
+msgid "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+msgstr "Sign in to Microsoft with the same account used by this meeting organizer, then try again."
+
+msgid "Start Microsoft Teams meeting"
+msgstr "Start Microsoft Teams meeting"
+
+msgid "Start meeting"
+msgstr "Start meeting"
+
+msgid "The meeting join link is not available."
+msgstr "The meeting join link is not available."
+
+msgid "The meeting starts immediately and is created with a one-hour duration."
+msgstr "The meeting starts immediately and is created with a one-hour duration."
+
+msgid "The meeting was cancelled."
+msgstr "The meeting was cancelled."
+
+msgid "The meeting was created, but its announcement could not be created because the join link is missing."
+msgstr "The meeting was created, but its announcement could not be created because the join link is missing."
+
+msgid "The meeting was created, but the course announcement could not be created."
+msgstr "The meeting was created, but the course announcement could not be created."
+
+msgid "The meeting was created."
+msgstr "The meeting was created."
+
+msgid "The meeting was scheduled."
+msgstr "The meeting was scheduled."
+
+msgid "The meeting was updated."
+msgstr "The meeting was updated."
+
+msgid "Upcoming"
+msgstr "Upcoming"
+
+msgid "Upcoming conferences"
+msgstr "Upcoming conferences"
+
+msgid "You are not allowed to manage Microsoft Teams meetings in this context."
+msgstr "You are not allowed to manage Microsoft Teams meetings in this context."
+
+msgid "%s conference"
+msgstr "%s conference"
+
+msgid "%s conferences"
+msgstr "%s conferences"
+
+msgid "Temporary password"
+msgstr "Temporary password"
+
+msgid "Temporary password valid until %s"
+msgstr "Temporary password valid until %s"
+
+msgid "The temporary password could not be generated."
+msgstr "The temporary password could not be generated."
+
+msgid "Logins with a temporary password"
+msgstr "Logins with a temporary password"
+
+msgid "Show the base course forum threads in sessions"
+msgstr "Show the base course forum threads in sessions"
+
+msgid "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+msgstr "Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course."
+
+msgid "Test report"
+msgstr "Test report"
+
+msgid "%s through %s"
+msgstr "%s through %s"
+
+msgid "through"
+msgstr "through"
+
+msgid "Open Badges 3.0"
+msgstr "Open Badges 3.0"
+
+msgid "Not revoked"
+msgstr "Not revoked"
+
+msgid "Status unavailable"
+msgstr "Status unavailable"
+
+msgid "Issuer status only. Independent verification is required."
+msgstr "Issuer status only. Independent verification is required."
+
+msgid "Administrator ID"
+msgstr "Administrator ID"
+
+msgid "Assignment ID"
+msgstr "Assignment ID"
+
+msgid "Eligible skill assignments"
+msgstr "Eligible skill assignments"
+
+msgid "I confirm recipient approval and reviewed the achievement information for public release."
+msgstr "I confirm recipient approval and reviewed the achievement information for public release."
+
+msgid "Invalid user ID"
+msgstr "Invalid user ID"
+
+msgid "Issued credentials"
+msgstr "Issued credentials"
+
+msgid "Issuer"
+msgstr "Issuer"
+
+msgid "Open Badges issuer is not configured for this portal. Contact the server operator."
+msgstr "Open Badges issuer is not configured for this portal. Contact the server operator."
+
+msgid "Operation history"
+msgstr "Operation history"
+
+msgid "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+msgstr "Private keys and signing remain on the server. Requests are processed by the configured operator command."
+
+msgid "Request issuance"
+msgstr "Request issuance"
+
+msgid "Request queued. It is not completed until the operator processes it."
+msgstr "Request queued. It is not completed until the operator processes it."
+
+msgid "Request revocation"
+msgstr "Request revocation"
+
+msgid "Review issuance"
+msgstr "Review issuance"
+
+msgid "Revocation is permanent. Do you want to queue this request?"
+msgstr "Revocation is permanent. Do you want to queue this request?"
+
+msgid "Signed status list"
+msgstr "Signed status list"
+
+msgid "Signing key"
+msgstr "Signing key"
+
+msgid "Status list is current"
+msgstr "Status list is current"
+
+msgid "Target"
+msgstr "Target"
+
+msgid "The assignment is not eligible or has already been issued."
+msgstr "The assignment is not eligible or has already been issued."
+
+msgid "The operation could not be queued. Refresh and review the request."
+msgstr "The operation could not be queued. Refresh and review the request."
+
+msgid "Cancel request"
+msgstr "Cancel request"
+
+msgid "Cancel this pending request?"
+msgstr "Cancel this pending request?"
+
+msgid "Request cancelled."
+msgstr "Request cancelled."
+
+msgid "The operation could not be cancelled. Refresh and try again."
+msgstr "The operation could not be cancelled. Refresh and try again."
+
+msgid "Allow learners to request Open Badges 3.0"
+msgstr "Allow learners to request Open Badges 3.0"
+
+msgid "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+msgstr "Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately."
+
+msgid "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+msgstr "I agree to publish the achievement metadata and issue a credential containing a salted hash of my email address."
+
+msgid "Issuance requested. Refresh this page when processing is complete."
+msgstr "Issuance requested. Refresh this page when processing is complete."
+
+msgid "Database system"
+msgstr "Database system"
+
+msgid "MySQL / MariaDB"
+msgstr "MySQL / MariaDB"
+
+msgid "SQLite (beta)"
+msgstr "SQLite (beta)"
+
+msgid "PostgreSQL (beta)"
+msgstr "PostgreSQL (beta)"
+
+msgid "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+msgstr "Support for SQLite and PostgreSQL is experimental: do not use it in production."
+
+msgid "Database file"
+msgstr "Database file"
+
+msgid "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+msgstr "The database is a file inside the var/ directory of Chamilo, created if it does not exist. ex. var/data/chamilo.sqlite"
+
+msgid "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+msgstr "The database is created if the user is allowed to create databases; otherwise, create it first and enter its name here."
+
+msgid "ex. 5432"
+msgstr "ex. 5432"
+
+msgid "A CSV record contains more values than its header."
+msgstr "A CSV record contains more values than its header."
+
+msgid "Access denied."
+msgstr "Access denied."
+
+msgid "CSV requires a comma-separated header containing LastName."
+msgstr "CSV requires a comma-separated header containing LastName."
+
+msgid "Cancel the pending import? Users already created will not be removed."
+msgstr "Cancel the pending import? Users already created will not be removed."
+
+msgid "Conflicting expiry date columns."
+msgstr "Conflicting expiry date columns."
+
+msgid "Duplicate or namespaced XML field."
+msgstr "Duplicate or namespaced XML field."
+
+msgid "Empty, invalid or duplicate import field."
+msgstr "Empty, invalid or duplicate import field."
+
+msgid "Fields in bold are mandatory."
+msgstr "Fields in bold are mandatory."
+
+msgid "Finish or cancel the previous import before starting a new one."
+msgstr "Finish or cancel the previous import before starting a new one."
+
+msgid "Import cancelled"
+msgstr "Import cancelled"
+
+msgid "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Import files must be CSV (comma-separated) or XML, up to 5 MiB and 5000 users."
+
+msgid "Invalid XML import file. DTDs are not allowed."
+msgstr "Invalid XML import file. DTDs are not allowed."
+
+msgid "Invalid account status"
+msgstr "Invalid account status"
+
+msgid "Invalid expiration date"
+msgstr "Invalid expiration date"
+
+msgid "Invalid import header."
+msgstr "Invalid import header."
+
+msgid "Invalid import state."
+msgstr "Invalid import state."
+
+msgid "Invalid redirection URL"
+msgstr "Invalid redirection URL"
+
+msgid "Invalid username"
+msgstr "Invalid username"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Please select a file"
+msgstr "Please select a file"
+
+msgid "The account could not be created. Check user limits and platform notifications."
+msgstr "The account could not be created. Check user limits and platform notifications."
+
+msgid "The import could not be completed for this user. Check the user list before retrying."
+msgstr "The import could not be completed for this user. Check the user list before retrying."
+
+msgid "The import data is too large. Split the file into smaller batches."
+msgstr "The import data is too large. Split the file into smaller batches."
+
+msgid "The import file contains invalid UTF-8 or binary data."
+msgstr "The import file contains invalid UTF-8 or binary data."
+
+msgid "The import file contains more than 5000 users. Split the file into smaller batches."
+msgstr "The import file contains more than 5000 users. Split the file into smaller batches."
+
+msgid "The import file contains no users."
+msgstr "The import file contains no users."
+
+msgid "The import file is empty or exceeds 5 MiB."
+msgstr "The import file is empty or exceeds 5 MiB."
+
+msgid "The import session has changed. Reload the page."
+msgstr "The import session has changed. Reload the page."
+
+msgid "The import session has expired. Please select the file again."
+msgstr "The import session has expired. Please select the file again."
+
+msgid "XML fields must contain plain text."
+msgstr "XML fields must contain plain text."
+
+msgid "XML requires Contact elements."
+msgstr "XML requires Contact elements."
+
+msgid "XML requires a Contacts root element."
+msgstr "XML requires a Contacts root element."
+
+msgid "Users updated"
+msgstr "Users updated"
+
+msgid "Cancel the pending import? Changes already saved will not be reverted."
+msgstr "Cancel the pending import? Changes already saved will not be reverted."
+
+msgid "Clear optional fields when cells are empty"
+msgstr "Clear optional fields when cells are empty"
+
+msgid "Generated passwords are sent by email."
+msgstr "Generated passwords are sent by email."
+
+msgid "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+msgstr "Only include fields you want to update. Blank cells are ignored unless clearing optional fields is enabled. Use 0000-00-00 to remove an expiration date."
+
+msgid "Require a password change at next login"
+msgstr "Require a password change at next login"
+
+msgid "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+msgstr "Update files must be CSV (comma or semicolon separated) or XML, up to 5 MiB and 5000 users."
+
+msgid "Required field: UserName"
+msgstr "Required field: UserName"
+
+msgid "User not found or access denied."
+msgstr "User not found or access denied."
+
+msgid "The user has changed since the import started."
+msgstr "The user has changed since the import started."
+
+msgid "No changes requested."
+msgstr "No changes requested."
+
+msgid "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+msgstr "Anonymization only replaces selected personal data. It does not revoke credentials or erase learning content."
+
+msgid "This operation is irreversible. Only the reviewed users will be anonymized."
+msgstr "This operation is irreversible. Only the reviewed users will be anonymized."
+
+msgid "Please confirm the irreversible operation."
+msgstr "Please confirm the irreversible operation."
+
+msgid "Please select a plain text (.txt) file."
+msgstr "Please select a plain text (.txt) file."
+
+msgid "Invalid username list. Use UTF-8 text with one username per line."
+msgstr "Invalid username list. Use UTF-8 text with one username per line."
+
+msgid "The import file contains too many lines. Split the file into smaller batches."
+msgstr "The import file contains too many lines. Split the file into smaller batches."
+
+msgid "Protected account."
+msgstr "Protected account."
+
+msgid "Anonymization failed or could not be fully verified. Check the account before continuing."
+msgstr "Anonymization failed or could not be fully verified. Check the account before continuing."
+
+msgid "Anonymization completed"
+msgstr "Anonymization completed"
+
+msgid "Users anonymized"
+msgstr "Users anonymized"
+
+msgid "Eligible"
+msgstr "Eligible"
+
+msgid "Excluded"
+msgstr "Excluded"
+
+msgid "Sessions eligible for renaming"
+msgstr "Sessions eligible for renaming"
+
+msgid "Sessions renamed"
+msgstr "Sessions renamed"
+
+msgid "Sessions skipped"
+msgstr "Sessions skipped"
+
+msgid "Course creation may have completed. Check the course list before retrying."
+msgstr "Course creation may have completed. Check the course list before retrying."
+
+msgid "Course information"
+msgstr "Course information"
+
+msgid "Invalid course template"
+msgstr "Invalid course template"
+
+msgid "Current file"
+msgstr "Current file"
+
+msgid "Legacy editor"
+msgstr "Legacy editor"
+
+msgid "Save extra fields"
+msgstr "Save extra fields"
+
+msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+msgstr "Some catalogue classes are outside this portal. Use the legacy editor to review them."
+
+msgid "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+msgstr "Some sessions belong to another portal. Automatic tutor updates are unavailable."
+
+msgid "The course was modified. Reload the page before saving."
+msgstr "The course was modified. Reload the page before saving."
+
+msgid "The selected teacher already has a different course relationship."
+msgstr "The selected teacher already has a different course relationship."
+
+msgid "The selected tutor already has a different course relationship in this session."
+msgstr "The selected tutor already has a different course relationship in this session."
+
+msgid "This course is shared by several portals. General changes affect the shared course."
+msgstr "This course is shared by several portals. General changes affect the shared course."
+
+msgid "This visual code is already used by another course."
+msgstr "This visual code is already used by another course."
+
+msgid "Use the legacy editor to modify this field."
+msgstr "Use the legacy editor to modify this field."
+
+msgid "Visible in the catalogue for all users"
+msgstr "Visible in the catalogue for all users"
+
+msgid "Invalid course category."
+msgstr "Invalid course category."
+
+msgid "Another course request operation is in progress. Please refresh and try again."
+msgstr "Another course request operation is in progress. Please refresh and try again."
+
+msgid "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+msgstr "The course export format includes only one visible category per course. Courses without a visible category have empty category fields."
+
+msgid "Could not subscribe teacher"
+msgstr "Could not subscribe teacher"
+
+msgid "The course code is invalid."
+msgstr "The course code is invalid."
+
+msgid "The CSV file contains no courses."
+msgstr "The CSV file contains no courses."
+
+msgid "Invalid course language."
+msgstr "Invalid course language."
+
+msgid "Course imports require comma-separated CSV files."
+msgstr "Course imports require comma-separated CSV files."
+
+msgid "The import file contains more than 5000 course records. Split the file into smaller batches."
+msgstr "The import file contains more than 5000 course records. Split the file into smaller batches."
+
+msgid "Leave the course session before importing courses."
+msgstr "Leave the course session before importing courses."
+
+msgid "Another course import is in progress. Please try again later."
+msgstr "Another course import is in progress. Please try again later."
+
+msgid "Course import failed. Check the course list before retrying."
+msgstr "Course import failed. Check the course list before retrying."
+
+msgid "Course creation did not complete. Check the course list before retrying."
+msgstr "Course creation did not complete. Check the course list before retrying."
+
+msgid "Not processed after an uncertain course creation."
+msgstr "Not processed after an uncertain course creation."
+
+msgid "The created course code differs from the requested code."
+msgstr "The created course code differs from the requested code."
+
+msgid "Creation uncertain"
+msgstr "Creation uncertain"
+
+msgid "Not processed"
+msgstr "Not processed"
+
+msgid "Do not close this page while importing courses."
+msgstr "Do not close this page while importing courses."
+
+msgid "The CSV contains errors. No courses were imported."
+msgstr "The CSV contains errors. No courses were imported."
+
+msgid "The CourseCategory column is required, but its value may be empty."
+msgstr "The CourseCategory column is required, but its value may be empty."
+
+msgid "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+msgstr "Course imports require comma-separated CSV files. The maximum file size is 5 MiB and 5000 course records."
+
+msgid "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+msgstr "Only course details, one category and teachers are imported. Users and OtherTeachers are ignored."
+
+msgid "Enrollment failed. Check the course list before retrying."
+msgstr "Enrollment failed. Check the course list before retrying."
+
+msgid "Not processed. Check the course list before retrying."
+msgstr "Not processed. Check the course list before retrying."
+
+msgid "Another course enrollment is in progress. Please try again later."
+msgstr "Another course enrollment is in progress. Please try again later."
+
+msgid "Leave the course session before enrolling users."
+msgstr "Leave the course session before enrolling users."
+
+msgid "Invalid user or course selection."
+msgstr "Invalid user or course selection."
+
+msgid "Confirm import"
+msgstr "Confirm import"
+
+msgid "UserName, CourseCode and a valid Status (1 or 5) are required."
+msgstr "UserName, CourseCode and a valid Status (1 or 5) are required."
+
+msgid "The import file contains no enrollment records."
+msgstr "The import file contains no enrollment records."
+
+msgid "Duplicate or conflicting enrollment record."
+msgstr "Duplicate or conflicting enrollment record."
+
+msgid "Too many course relations. Split the file into smaller batches."
+msgstr "Too many course relations. Split the file into smaller batches."
+
+msgid "Existing course role is preserved."
+msgstr "Existing course role is preserved."
+
+msgid "Enrollment is disabled."
+msgstr "Enrollment is disabled."
+
+msgid "Course enrollment limit reached."
+msgstr "Course enrollment limit reached."
+
+msgid "Removal skipped because a requested enrollment is blocked."
+msgstr "Removal skipped because a requested enrollment is blocked."
+
+msgid "Enrollment state changed. Preview the file again."
+msgstr "Enrollment state changed. Preview the file again."
+
+msgid "Special or duplicate course relations are protected."
+msgstr "Special or duplicate course relations are protected."
+
+msgid "Removal is disabled while course subscription in user sessions is enabled."
+msgstr "Removal is disabled while course subscription in user sessions is enabled."
+
+msgid "Courses shared with another portal are protected from removal."
+msgstr "Courses shared with another portal are protected from removal."
+
+msgid "Session or group memberships are protected from removal."
+msgstr "Session or group memberships are protected from removal."
+
+msgid "Select at least one import action."
+msgstr "Select at least one import action."
+
+msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+msgstr "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
+
+msgid "Only the users listed in the file are affected. Review every removal before confirming."
+msgstr "Only the users listed in the file are affected. Review every removal before confirming."
+
+msgid "Shared courses, special relations and session or group memberships are protected from removal."
+msgstr "Shared courses, special relations and session or group memberships are protected from removal."
+
+msgid "Enrollment preview"
+msgstr "Enrollment preview"
+
+msgid "The CSV contains errors. No enrollments were changed."
+msgstr "The CSV contains errors. No enrollments were changed."
+
+msgid "No changes have been made. Confirm the reviewed operations within 15 minutes."
+msgstr "No changes have been made. Confirm the reviewed operations within 15 minutes."
+
+msgid "Removed enrollments cannot be restored automatically."
+msgstr "Removed enrollments cannot be restored automatically."
+
+msgid "Do not close this page during the import."
+msgstr "Do not close this page during the import."
+
+msgid "Course user imports require comma-separated CSV files."
+msgstr "Course user imports require comma-separated CSV files."
+
+msgid "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+msgstr "The import file contains more than 5000 enrollment records. Split the file into smaller batches."
+
+msgid "Invalid CSV quoting or line ending."
+msgstr "Invalid CSV quoting or line ending."
+
+msgid "Missing required CSV column: UserName."
+msgstr "Missing required CSV column: UserName."
+
+msgid "Missing required CSV column: CourseCode."
+msgstr "Missing required CSV column: CourseCode."
+
+msgid "Missing required CSV column: Status."
+msgstr "Missing required CSV column: Status."
+
+msgid "Unable to read import file."
+msgstr "Unable to read import file."
+
+msgid "Leave the course session before creating a session."
+msgstr "Leave the course session before creating a session."
+
+msgid "Session created, but the image could not be saved."
+msgstr "Session created, but the image could not be saved."
+
+msgid "Session creation may have completed. Check the session list before retrying."
+msgstr "Session creation may have completed. Check the session list before retrying."
+
+msgid "Session information"
+msgstr "Session information"
+
+msgid "Session settings"
+msgstr "Session settings"
+
+msgid "Use the legacy form for this configuration."
+msgstr "Use the legacy form for this configuration."
+
+msgid "Available courses"
+msgstr "Available courses"
+
+msgid "Selected courses"
+msgstr "Selected courses"
+
+msgid "Selected users"
+msgstr "Selected users"
+
+msgid "Shared sessions cannot be modified from this form."
+msgstr "Shared sessions cannot be modified from this form."
+
+msgid "Invalid selection."
+msgstr "Invalid selection."
+
+msgid "Invalid search parameters."
+msgstr "Invalid search parameters."
+
+msgid "Invalid import options."
+msgstr "Invalid import options."
+
+msgid "Another session enrollment is in progress. Please try again later."
+msgstr "Another session enrollment is in progress. Please try again later."
+
+msgid "A related user or course is outside the current portal."
+msgstr "A related user or course is outside the current portal."
+
+msgid "One or more selected users cannot be subscribed to this session."
+msgstr "One or more selected users cannot be subscribed to this session."
+
+msgid "Session enrollment may have completed partially. Check the session overview before retrying."
+msgstr "Session enrollment may have completed partially. Check the session overview before retrying."
+
+msgid "Discard unsaved class selection?"
+msgstr "Discard unsaved class selection?"
+
+msgid "Discard unsaved selections?"
+msgstr "Discard unsaved selections?"
+
+msgid "Legacy session overview"
+msgstr "Legacy session overview"
+
+msgid "No classes selected"
+msgstr "No classes selected"
+
+msgid "No courses selected"
+msgstr "No courses selected"
+
+msgid "No users selected"
+msgstr "No users selected"
+
+msgid "Other enrollment methods"
+msgstr "Other enrollment methods"
+
+msgid "Selected classes"
+msgstr "Selected classes"
+
+msgid "Session category"
+msgstr "Session category"
+
+msgid "The session operation did not complete."
+msgstr "The session operation did not complete."
+
+msgid "Source sessions"
+msgstr "Source sessions"
+
+msgid "Destination courses"
+msgstr "Destination courses"
+
+msgid "Destination sessions"
+msgstr "Destination sessions"
+
+msgid "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+msgstr "Copy trainers as teachers of the selected base courses? Existing course roles may change."
+
+msgid "Copy learners to the selected destination sessions?"
+msgstr "Copy learners to the selected destination sessions?"
+
+msgid "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+msgstr "Copy course tutors from the source sessions as teachers of the selected base courses, not as session tutors."
+
+msgid "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+msgstr "Copy learners from source sessions to destination sessions. Existing enrollments are preserved."
+
+msgid "No users found in this source session."
+msgstr "No users found in this source session."
+
+msgid "Applied"
+msgstr "Applied"
+
+msgid "Already enrolled"
+msgstr "Already enrolled"
+
+msgid "The destination was skipped as its own source."
+msgstr "The destination was skipped as its own source."
+
+msgid "Selected sessions"
+msgstr "Selected sessions"
+
+msgid "No selection"
+msgstr "No selection"
+
+msgid "Copy trainers to base courses"
+msgstr "Copy trainers to base courses"
+
+msgid "Copy learners to sessions"
+msgstr "Copy learners to sessions"
+
+msgid "Copy may have completed partially. Check the destination courses or sessions before retrying."
+msgstr "Copy may have completed partially. Check the destination courses or sessions before retrying."
+
+msgid "The session copy operation did not complete."
+msgstr "The session copy operation did not complete."
+
+msgid "Available skills"
+msgstr "Available skills"
+
+msgid "Selected skills"
+msgstr "Selected skills"
+
+msgid "Only users already subscribed to this session can be added."
+msgstr "Only users already subscribed to this session can be added."
+
+msgid "Users without a session"
+msgstr "Users without a session"
+
+msgid "The selection has changed. Reload before saving."
+msgstr "The selection has changed. Reload before saving."
+
+msgid "Select at most 200 items per operation."
+msgstr "Select at most 200 items per operation."
+
+msgid "Legacy user information"
+msgstr "Legacy user information"
+
+msgid "User information"
+msgstr "User information"
+
+msgid "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+msgstr "This course has session subscriptions and shared group or forum relations that cannot be safely separated."
+
+msgid "Available sessions"
+msgstr "Available sessions"
+
+msgid "Assigned sessions"
+msgstr "Assigned sessions"
+
+msgid "Restored course access for existing learners"
+msgstr "Restored course access for existing learners"
+
+msgid "Maximum 200 records per import (5 MiB)."
+msgstr "Maximum 200 records per import (5 MiB)."
+
+msgid "Restore missing course subscriptions for existing session learners"
+msgstr "Restore missing course subscriptions for existing session learners"
+
+msgid "Only editable HRM relationships in the current portal can be removed."
+msgstr "Only editable HRM relationships in the current portal can be removed."
+
+msgid "Existing session learners keep their current course access unless this option is selected."
+msgstr "Existing session learners keep their current course access unless this option is selected."
+
+msgid "SessionId can be used instead of SessionName."
+msgstr "SessionId can be used instead of SessionName."
+
+msgid "Maximum 200 changes per save."
+msgstr "Maximum 200 changes per save."
+
+msgid "Session imports require comma-separated CSV files."
+msgstr "Session imports require comma-separated CSV files."
+
+msgid "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+msgstr "The import file contains more than 200 enrollment records. Split the file into smaller batches."
+
+msgid "The session was updated, but the image could not be saved."
+msgstr "The session was updated, but the image could not be saved."
+
+msgid "Crop image"
+msgstr "Crop image"
+
+msgid "This session has an unrestricted catalogue rule."
+msgstr "This session has an unrestricted catalogue rule."
+
+msgid "Replace the unrestricted catalogue rule"
+msgstr "Replace the unrestricted catalogue rule"
+
+msgid "A session outside the selection depends on a selected session."
+msgstr "A session outside the selection depends on a selected session."
+
+msgid "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+msgstr "Delete the selected categories and all their sessions? Session data will be permanently deleted."
+
+msgid "Delete the selected categories and their sessions"
+msgstr "Delete the selected categories and their sessions"
+
+msgid "Protected session relationships are not editable."
+msgstr "Protected session relationships are not editable."
+
+msgid "Select category"
+msgstr "Select category"
+
+msgid "The import file must contain between 1 and 200 sessions."
+msgstr "The import file must contain between 1 and 200 sessions."
+
+msgid "Duplicate session name in the import file."
+msgstr "Duplicate session name in the import file."
+
+msgid "Duplicate or invalid course code in the import file."
+msgstr "Duplicate or invalid course code in the import file."
+
+msgid "The import file exceeds 10000 relationship records."
+msgstr "The import file exceeds 10000 relationship records."
+
+msgid "The import file contains unsupported fields."
+msgstr "The import file contains unsupported fields."
+
+msgid "A CSV record does not match its header."
+msgstr "A CSV record does not match its header."
+
+msgid "Invalid course subscription format."
+msgstr "Invalid course subscription format."
+
+msgid "XML resource definitions require the legacy importer."
+msgstr "XML resource definitions require the legacy importer."
+
+msgid "Invalid session name."
+msgstr "Invalid session name."
+
+msgid "Class assignments require the legacy importer."
+msgstr "Class assignments require the legacy importer."
+
+msgid "Duration and fixed dates cannot be imported together."
+msgstr "Duration and fixed dates cannot be imported together."
+
+msgid "A username or course code cannot be represented in CSV. Use XML instead."
+msgstr "A username or course code cannot be represented in CSV. Use XML instead."
+
+msgid "A field cannot be represented safely in CSV. Use XML instead."
+msgstr "A field cannot be represented safely in CSV. Use XML instead."
+
+msgid "Excel cell limit exceeded. Use CSV instead."
+msgstr "Excel cell limit exceeded. Use CSV instead."
+
+msgid "The session could not be created. Check the name, dates and hosting limits."
+msgstr "The session could not be created. Check the name, dates and hosting limits."
+
+msgid "The session import did not complete. Check the session list before retrying."
+msgstr "The session import did not complete. Check the session list before retrying."
+
+msgid "A session name already exists or is outside the current scope."
+msgstr "A session name already exists or is outside the current scope."
+
+msgid "Sessions created"
+msgstr "Sessions created"
+
+msgid "Existing sessions updated"
+msgstr "Existing sessions updated"
+
+msgid "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+msgstr "Import sessions using existing users and courses. Existing memberships and session properties are preserved."
+
+msgid "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+msgstr "Maximum 200 sessions per import (5 MiB, 10000 relationships)."
+
+msgid "Add memberships to existing sessions"
+msgstr "Add memberships to existing sessions"
+
+msgid "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+msgstr "Matching sessions are not replaced. No users, tutors, courses or classes are removed."
+
+msgid "Session exports contain session properties and enrollments, not learning results or account passwords."
+msgstr "Session exports contain session properties and enrollments, not learning results or account passwords."
+
+msgid "Use existing usernames and course codes. Empty brackets keep a course without learners."
+msgstr "Use existing usernames and course codes. Empty brackets keep a course without learners."
+
+msgid "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+msgstr "Resource creation, class assignments and replacement of existing session data are not supported by this importer yet."
+
+msgid "Legacy session importer"
+msgstr "Legacy session importer"
+
+msgid "CSV imports use existing resources. XML imports can also create new users and courses."
+msgstr "CSV imports use existing resources. XML imports can also create new users and courses."
+
+msgid "Create users and courses defined in the XML file"
+msgstr "Create users and courses defined in the XML file"
+
+msgid "Email is sent only when creating accounts from XML."
+msgstr "Email is sent only when creating accounts from XML."
+
+msgid "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+msgstr "Existing courses, HRM relationships and class memberships are preserved. Course tutors are replaced only for listed courses."
+
+msgid "Existing accounts are not modified. New users and courses may remain if session import fails."
+msgstr "Existing accounts are not modified. New users and courses may remain if session import fails."
+
+msgid "New users and courses may be created before session import. Check the results before retrying a failed import."
+msgstr "New users and courses may be created before session import. Check the results before retrying a failed import."
+
+msgid "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+msgstr "Existing session properties or memberships may change. Confirm the imported lists before continuing."
+
+msgid "To use the XML resource definitions, enable resource creation. Use test data only."
+msgstr "To use the XML resource definitions, enable resource creation. Use test data only."
+
+msgid "XML resource creation must be explicitly enabled."
+msgstr "XML resource creation must be explicitly enabled."
+
+msgid "Invalid or duplicate XML resource definition."
+msgstr "Invalid or duplicate XML resource definition."
+
+msgid "The Users column is required when removing learners."
+msgstr "The Users column is required when removing learners."
+
+msgid "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+msgstr "Resource creation may have completed partially. Check the user, course and session lists before retrying."
+
+msgid "Users created"
+msgstr "Users created"
+
+msgid "Courses created"
+msgstr "Courses created"
+
+msgid "Copy type"
+msgstr "Copy type"
+
+msgid "Please wait"
+msgstr "Please wait"
+
+msgid "Review resources"
+msgstr "Review resources"
+
+msgid "No resources available."
+msgstr "No resources available."
+
+msgid "Gradebook (all)"
+msgstr "Gradebook (all)"
+
+msgid "Failed tools"
+msgstr "Failed tools"
+
+msgid "Resources to copy"
+msgstr "Resources to copy"
+
+msgid "When disabled, base course resources are included."
+msgstr "When disabled, base course resources are included."
+
+msgid "Copy course resources between two different sessions. Student results and enrollments are not copied."
+msgstr "Copy course resources between two different sessions. Student results and enrollments are not copied."
+
+msgid "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+msgstr "Copy resources to the selected destination? Copying is not reversible and duplicate resources may be renamed."
+
+msgid "Copy may be incomplete. Check the destination before retrying."
+msgstr "Copy may be incomplete. Check the destination before retrying."
+
+msgid "Copy operation finished. Check the destination."
+msgstr "Copy operation finished. Check the destination."
+
+msgid "Select linked resources together, including resources used by assessments and learning paths."
+msgstr "Select linked resources together, including resources used by assessments and learning paths."
+
+msgid "Source course has no resources."
+msgstr "Source course has no resources."
+
+msgid "Copying assessments replaces existing destination gradebook categories and may remove their results."
+msgstr "Copying assessments replaces existing destination gradebook categories and may remove their results."
+
+msgid "Allow replacing destination assessments and their existing results"
+msgstr "Allow replacing destination assessments and their existing results"
+
+msgid "Start a new copy"
+msgstr "Start a new copy"
+
+msgid "Unable to load source resources."
+msgstr "Unable to load source resources."
+
+msgid "Another session operation is in progress. Please try again later."
+msgstr "Another session operation is in progress. Please try again later."
+
+msgid "Confirm replacement of destination assessments before copying."
+msgstr "Confirm replacement of destination assessments before copying."
+
+msgid "The resource selection has changed. Please select resources again."
+msgstr "The resource selection has changed. Please select resources again."
+
+msgid "Please select at least one resource."
+msgstr "Please select at least one resource."
+
+msgid "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+msgstr "Back up the affected data and stop learner activity in both contexts before moving results. Existing enrollments in the source are retained."
+
+msgid "Forums, surveys and gradebook results are not relocated by this tool."
+msgstr "Forums, surveys and gradebook results are not relocated by this tool."
+
+msgid "Resolve all listed conflicts before moving results. No data has been moved."
+msgstr "Resolve all listed conflicts before moving results. No data has been moved."
+
+msgid "The comparison below shows the data before the move. Compare again to verify the new state."
+msgstr "The comparison below shows the data before the move. Compare again to verify the new state."
+
+msgid "I have a backup and learners are not using the affected contexts."
+msgstr "I have a backup and learners are not using the affected contexts."
+
+msgid "Move the selected learners' results permanently? The source results will no longer be in their original context."
+msgstr "Move the selected learners' results permanently? The source results will no longer be in their original context."
+
+msgid "Moved records"
+msgstr "Moved records"
+
+msgid "Exercise corrections"
+msgstr "Exercise corrections"
+
+msgid "Exercise confirmations"
+msgstr "Exercise confirmations"
+
+msgid "Dropbox recipients"
+msgstr "Dropbox recipients"
+
+msgid "This operation supports at most 200 learners."
+msgstr "This operation supports at most 200 learners."
+
+msgid "This operation supports at most 10000 tracking records."
+msgstr "This operation supports at most 10000 tracking records."
+
+msgid "A learner has another role in the destination session."
+msgstr "A learner has another role in the destination session."
+
+msgid "Enroll inactive learners manually before moving results."
+msgstr "Enroll inactive learners manually before moving results."
+
+msgid "Enroll learners first when destination subscription notifications are enabled."
+msgstr "Enroll learners first when destination subscription notifications are enabled."
+
+msgid "A learner is enrolled in the destination session but not in this course."
+msgstr "A learner is enrolled in the destination session but not in this course."
+
+msgid "The destination already contains results for the same exercise or learning path."
+msgstr "The destination already contains results for the same exercise or learning path."
+
+msgid "An exercise attempt is not completed."
+msgstr "An exercise attempt is not completed."
+
+msgid "An exercise or learning path is not linked to the destination."
+msgstr "An exercise or learning path is not linked to the destination."
+
+msgid "An exercise attempt has inconsistent learning path references."
+msgstr "An exercise attempt has inconsistent learning path references."
+
+msgid "The destination already contains last-access records for the same tool."
+msgstr "The destination already contains last-access records for the same tool."
+
+msgid "A related record belongs to another context."
+msgstr "A related record belongs to another context."
+
+msgid "An agenda event or assignment has shared or dependent resources."
+msgstr "An agenda event or assignment has shared or dependent resources."
+
+msgid "An assignment requires its original parent and files in the destination."
+msgstr "An assignment requires its original parent and files in the destination."
+
+msgid "A Dropbox file has posts in another context or category."
+msgstr "A Dropbox file has posts in another context or category."
+
+msgid "A Dropbox recipient is not enrolled in the destination course."
+msgstr "A Dropbox recipient is not enrolled in the destination course."
+
+msgid "Unable to compare session results."
+msgstr "Unable to compare session results."
+
+msgid "Compare the results and confirm the move first."
+msgstr "Compare the results and confirm the move first."
+
+msgid "Moving session results requires the supported MySQL or MariaDB database."
+msgstr "Moving session results requires the supported MySQL or MariaDB database."
+
+msgid "The results or enrollments have changed or contain conflicts. Compare again before moving."
+msgstr "The results or enrollments have changed or contain conflicts. Compare again before moving."
+
+msgid "The move failed. Compare the results before retrying."
+msgstr "The move failed. Compare the results before retrying."
+
+msgid "Duplicate LDAP user identifier."
+msgstr "Duplicate LDAP user identifier."
+
+msgid "Import the selected LDAP learners into this session?"
+msgstr "Import the selected LDAP learners into this session?"
+
+msgid "Invalid LDAP attribute mapping."
+msgstr "Invalid LDAP attribute mapping."
+
+msgid "Invalid LDAP learner selection."
+msgstr "Invalid LDAP learner selection."
+
+msgid "Invalid LDAP user identifier."
+msgstr "Invalid LDAP user identifier."
+
+msgid "LDAP accounts created"
+msgstr "LDAP accounts created"
+
+msgid "LDAP is not available on this portal."
+msgstr "LDAP is not available on this portal."
+
+msgid "Learners enrolled"
+msgstr "Learners enrolled"
+
+msgid "Select up to 200 LDAP learners per import."
+msgstr "Select up to 200 LDAP learners per import."
+
+msgid "Too many LDAP users. Select a smaller organizational unit."
+msgstr "Too many LDAP users. Select a smaller organizational unit."
+
+msgid "Unable to import LDAP learners."
+msgstr "Unable to import LDAP learners."
+
+msgid "Unable to query the LDAP directory."
+msgstr "Unable to query the LDAP directory."
+
+msgid "A field with existing data or dependencies cannot change its label or type."
+msgstr "A field with existing data or dependencies cannot change its label or type."
+
+msgid "A field with this label already exists."
+msgstr "A field with this label already exists."
+
+msgid "Delete child options first."
+msgstr "Delete child options first."
+
+msgid "Delete this field and all its stored values across all portals?"
+msgstr "Delete this field and all its stored values across all portals?"
+
+msgid "Duplicate or too many initial options."
+msgstr "Duplicate or too many initial options."
+
+msgid "Invalid field label."
+msgstr "Invalid field label."
+
+msgid "Invalid parent option."
+msgstr "Invalid parent option."
+
+msgid "Options cannot be deleted while the field has values, a default value or dependencies."
+msgstr "Options cannot be deleted while the field has values, a default value or dependencies."
+
+msgid "Parent option"
+msgstr "Parent option"
+
+msgid "Session field definitions are shared by all portals."
+msgstr "Session field definitions are shared by all portals."
+
+msgid "Stored values"
+msgstr "Stored values"
+
+msgid "The data has changed. Please refresh the page."
+msgstr "The data has changed. Please refresh the page."
+
+msgid "The field has dependencies or the deletion was not confirmed."
+msgstr "The field has dependencies or the deletion was not confirmed."
+
+msgid "This option already exists."
+msgstr "This option already exists."
+
+msgid "A sequence cannot contain circular requirements."
+msgstr "A sequence cannot contain circular requirements."
+
+msgid "Delete this sequence and its requirements?"
+msgstr "Delete this sequence and its requirements?"
+
+msgid "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+msgstr "Only sequences whose resources are available in the current portal are shown. Saving or deleting a sequence can change learner access."
+
+msgid "Select at least one resource for the sequence."
+msgstr "Select at least one resource for the sequence."
+
+msgid "Analyze user's learning"
+msgstr "Analyze user's learning"
+
+msgid "Too many attempts. Narrow the date range."
+msgstr "Too many attempts. Narrow the date range."
+
+msgid "Changes saved"
+msgstr "Changes saved"
+
+msgid "Some related sessions are shared with or belong to another portal."
+msgstr "Some related sessions are shared with or belong to another portal."
+
+msgid "Changing the status changes the visibility of related sessions."
+msgstr "Changing the status changes the visibility of related sessions."
+
+msgid "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+msgstr "Changing the status changes the visibility of related sessions. Adding a session may move it from another promotion. Continue?"
+
+msgid "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+msgstr "Copy this item and its academic structure? Learners, results and session-specific content are not copied."
+
+msgid "Delete this promotion? Its sessions will be detached, not deleted."
+msgstr "Delete this promotion? Its sessions will be detached, not deleted."
+
+msgid "Delete this career and its extra field values? Related promotions must be removed first."
+msgstr "Delete this career and its extra field values? Related promotions must be removed first."
+
+msgid "Check the list before retrying this operation."
+msgstr "Check the list before retrying this operation."
+
+msgid "Maximum 100 promotions and 100 sessions per copy."
+msgstr "Maximum 100 promotions and 100 sessions per copy."
+
+msgid "Some related courses are not available on this portal."
+msgstr "Some related courses are not available on this portal."
+
+msgid "Some related coaches are not available on this portal."
+msgstr "Some related coaches are not available on this portal."
+
+msgid "Remove related announcements before deleting this item."
+msgstr "Remove related announcements before deleting this item."
+
+msgid "Remove related promotions and user associations before deleting this career."
+msgstr "Remove related promotions and user associations before deleting this career."
+
+msgid "This career diagram cannot be displayed. The original data has not been changed."
+msgstr "This career diagram cannot be displayed. The original data has not been changed."
+
+msgid "No career diagram available."
+msgstr "No career diagram available."
+
+msgid "Existing account"
+msgstr "Existing account"
+
+msgid "Enrolled"
+msgstr "Enrolled"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "Select up to 200 LDAP users per import."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "Some LDAP accounts cannot be imported on this portal."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "Import the selected LDAP learners into this course?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "Import or update the selected LDAP users?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "Some LDAP users could not be imported."
+
+msgid "LDAP import completed."
+msgstr "LDAP import completed."
+
+msgid "Invalid LDAP user selection."
+msgstr "Invalid LDAP user selection."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "Too many LDAP users. Refine your search."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "LDAP import failed. Check the user or course list before retrying."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "Another language update is in progress. Please try again later."
+
+msgid "Enter at least 3 characters to search."
+msgstr "Enter at least 3 characters to search."
+
+msgid "Invalid language data."
+msgstr "Invalid language data."
+
+msgid "Invalid language selection."
+msgstr "Invalid language selection."
+
+msgid "Invalid parent language."
+msgstr "Invalid parent language."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "Language definitions are shared by all portals and can only be changed by a global administrator."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "Languages in use or configured as a portal default were not disabled."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "Leave the translation empty to restore the parent language."
+
+msgid "Please reload the page."
+msgstr "Please reload the page."
+
+msgid "The default language could not be changed."
+msgstr "The default language could not be changed."
+
+msgid "The default language must be available."
+msgstr "The default language must be available."
+
+msgid "The language does not exist."
+msgstr "The language does not exist."
+
+msgid "The language file could not be read."
+msgstr "The language file could not be read."
+
+msgid "The language file could not be updated safely."
+msgstr "The language file could not be updated safely."
+
+msgid "The language is still in use."
+msgstr "The language is still in use."
+
+msgid "The sub-language code is generated automatically."
+msgstr "The sub-language code is generated automatically."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "The sub-language could not be created. Check the translation directory."
+
+msgid "The sub-language could not be deleted."
+msgstr "The sub-language could not be deleted."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "The translation has changed. Search again before saving."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "This language is used by users. Move their language to the platform default and make it unavailable?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+
+msgid "The language name was saved."
+msgstr "The language name was saved."
 
 msgid "Content Security Policy mode"
 msgstr "Content Security Policy mode"

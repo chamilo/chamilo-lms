@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\Gradebook;
 
 use Chamilo\CoreBundle\Service\Gradebook\CertificateZipImporter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -30,9 +31,7 @@ final class CertificateZipImporterArchiveTest extends TestCase
         self::assertArrayHasKey('certificates/logo.png', $result);
     }
 
-    /**
-     * @dataProvider unsafeNames
-     */
+    #[DataProvider('unsafeNames')]
     public function testRejectsUnsafePaths(string $name): void
     {
         $this->expectException(BadRequestHttpException::class);

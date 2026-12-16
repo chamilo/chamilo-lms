@@ -63,11 +63,11 @@
               </h1>
             </div>
             <div
-              v-if="displayText(overview.description)"
-              class="max-w-4xl text-sm text-gray-700"
-            >
-              {{ displayText(overview.description) }}
-            </div>
+              v-if="hasHtmlContent(overview.description)"
+              class="exercise-overview-html max-w-4xl text-sm text-gray-700"
+              dir="auto"
+              v-html="displayTranslatedHtml(overview.description)"
+            />
             <div class="flex flex-wrap gap-3 text-xs font-medium text-gray-700">
               <span>{{ t("Questions") }}: {{ overview.questionCount || 0 }}</span>
               <span>{{ t("Total score") }}: {{ formatScore(overview.maxScore) }}</span>
@@ -308,7 +308,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue"
+import { computed, onMounted, onUpdated, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
@@ -316,6 +316,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
+import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -739,7 +740,15 @@ function displayText(value, fallback = "") {
   return plainValue || fallback
 }
 
+// A description holding only an image or a video has no text, but must still be shown
+function hasHtmlContent(value) {
+  return "" !== displayText(value) || /<(img|video|audio|iframe|object|embed)\b/i.test(displayTranslatedHtml(value))
+}
+
 onMounted(loadOverview)
+
+// After every render: the description appears once the overview is loaded, like the questions of the player
+onUpdated(() => markInlineTextImages(".exercise-overview-html img"))
 
 useStudentViewRefresh(loadOverview)
 
@@ -752,5 +761,17 @@ watch(
 <style scoped>
 :deep(.exercise-overview-toolbar .p-button-icon) {
   font-size: 1.25rem;
+}
+
+.exercise-overview-html :deep(img),
+.exercise-overview-html :deep(video) {
+  max-width: 100%;
+  height: auto;
+}
+
+.exercise-overview-html :deep(img[data-inline-text-image]) {
+  display: inline;
+  margin: 0;
+  vertical-align: middle;
 }
 </style>

@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Component\Gradebook\CourseCompletionRuleEvaluator;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Doctrine\DBAL\Connection;
 use RuntimeException;
+use stdClass;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -17,6 +18,10 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
+
+use const JSON_THROW_ON_ERROR;
+use const JSON_UNESCAPED_SLASHES;
+use const JSON_UNESCAPED_UNICODE;
 
 #[AsCommand(
     name: 'chamilo:migration:genericize-legacy-rule-sources',
@@ -199,6 +204,38 @@ final class GenericizeLegacyRuleSourcesCommand extends Command
     }
 
     /**
+     * The rows of the mapping that hold a JSON document: [value id, decoded document]. The documents are inspected
+     * here because JSON functions are not portable SQL.
+     *
+     * @param array{item_type: int, variable: string, generic_source: string, ...} $mapping
+     *
+     * @return list<array{0: int, 1: stdClass}>
+     */
+    private function loadDocuments(array $mapping): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            <<<'SQL'
+SELECT efv.id, efv.field_value
+FROM extra_field ef
+INNER JOIN extra_field_values efv ON efv.field_id = ef.id
+WHERE ef.item_type = :itemType
+  AND ef.variable = :variable
+SQL,
+            ['itemType' => $mapping['item_type'], 'variable' => $mapping['variable']]
+        );
+        $documents = [];
+        foreach ($rows as $row) {
+            // Decoded as objects: an empty JSON object must stay one when the document is written back.
+            $document = json_decode((string) $row['field_value'], false);
+            if ($document instanceof stdClass) {
+                $documents[] = [(int) $row['id'], $document];
+            }
+        }
+
+        return $documents;
+    }
+
+    /**
      * @param array{
      *     item_type: int,
      *     variable: string,
@@ -210,25 +247,15 @@ final class GenericizeLegacyRuleSourcesCommand extends Command
      */
     private function findNonGenericSources(array $mapping): array
     {
-        $sources = $this->connection->fetchFirstColumn(
-            <<<'SQL'
-SELECT DISTINCT JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source')) AS source
-FROM extra_field ef
-INNER JOIN extra_field_values efv ON efv.field_id = ef.id
-WHERE ef.item_type = :itemType
-  AND ef.variable = :variable
-  AND JSON_VALID(efv.field_value) = 1
-  AND JSON_TYPE(JSON_EXTRACT(efv.field_value, '$.source')) = 'STRING'
-  AND TRIM(JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source'))) <> ''
-  AND JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source')) <> :genericSource
-ORDER BY source
-SQL,
-            [
-                'itemType' => $mapping['item_type'],
-                'variable' => $mapping['variable'],
-                'genericSource' => $mapping['generic_source'],
-            ]
-        );
+        $sources = [];
+        foreach ($this->loadDocuments($mapping) as [, $document]) {
+            $source = $document->source ?? null;
+            if (\is_string($source) && '' !== trim($source) && $source !== $mapping['generic_source']) {
+                $sources[$source] = true;
+            }
+        }
+        $sources = array_keys($sources);
+        sort($sources);
 
         return array_values(array_map('strval', $sources));
     }
@@ -243,22 +270,10 @@ SQL,
      */
     private function countRows(array $mapping, string $source): int
     {
-        return (int) $this->connection->fetchOne(
-            <<<'SQL'
-SELECT COUNT(*)
-FROM extra_field ef
-INNER JOIN extra_field_values efv ON efv.field_id = ef.id
-WHERE ef.item_type = :itemType
-  AND ef.variable = :variable
-  AND JSON_VALID(efv.field_value) = 1
-  AND JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source')) = :source
-SQL,
-            [
-                'itemType' => $mapping['item_type'],
-                'variable' => $mapping['variable'],
-                'source' => $source,
-            ]
-        );
+        return \count(array_filter(
+            $this->loadDocuments($mapping),
+            static fn (array $entry): bool => isset($entry[1]->source) && \is_scalar($entry[1]->source) && (string) $entry[1]->source === $source
+        ));
     }
 
     /**
@@ -271,25 +286,19 @@ SQL,
      */
     private function updateRows(array $mapping, string $legacySource): int
     {
-        return $this->connection->executeStatement(
-            <<<'SQL'
-UPDATE extra_field_values efv
-INNER JOIN extra_field ef ON ef.id = efv.field_id
-SET
-    efv.field_value = JSON_SET(efv.field_value, '$.source', :genericSource),
-    efv.updated_at = :updatedAt
-WHERE ef.item_type = :itemType
-  AND ef.variable = :variable
-  AND JSON_VALID(efv.field_value) = 1
-  AND JSON_UNQUOTE(JSON_EXTRACT(efv.field_value, '$.source')) = :legacySource
-SQL,
-            [
-                'genericSource' => $mapping['generic_source'],
-                'updatedAt' => date('Y-m-d H:i:s'),
-                'itemType' => $mapping['item_type'],
-                'variable' => $mapping['variable'],
-                'legacySource' => $legacySource,
-            ]
-        );
+        $updated = 0;
+        foreach ($this->loadDocuments($mapping) as [$id, $document]) {
+            if (!isset($document->source) || !\is_scalar($document->source) || (string) $document->source !== $legacySource) {
+                continue;
+            }
+            $document->source = $mapping['generic_source'];
+            $updated += $this->connection->update(
+                'extra_field_values',
+                ['field_value' => json_encode($document, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), 'updated_at' => date('Y-m-d H:i:s')],
+                ['id' => $id]
+            );
+        }
+
+        return $updated;
     }
 }

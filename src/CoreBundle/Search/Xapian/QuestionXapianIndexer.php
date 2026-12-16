@@ -172,28 +172,24 @@ final class QuestionXapianIndexer
      */
     private function resolveCourseAndSession(ResourceNode $resourceNode): array
     {
-        $courseId = null;
-        $sessionId = null;
-
         foreach ($resourceNode->getResourceLinks() as $link) {
-            if (!$link instanceof ResourceLink) {
+            if (!$link instanceof ResourceLink || null !== $link->getDeletedAt()
+                || null === $link->getCourse()
+                || null !== $link->getGroup() || null !== $link->getUser() || null !== $link->getUserGroup()
+            ) {
                 continue;
             }
 
-            if (null === $courseId && $link->getCourse()) {
-                $courseId = $link->getCourse()->getId();
+            $course = $link->getCourse();
+            $session = $link->getSession();
+            if (null !== $session && !$session->hasCourse($course)) {
+                continue;
             }
 
-            if (null === $sessionId && $link->getSession()) {
-                $sessionId = $link->getSession()->getId();
-            }
-
-            if (null !== $courseId && null !== $sessionId) {
-                break;
-            }
+            return [$course->getId(), $session?->getId()];
         }
 
-        return [$courseId, $sessionId];
+        return [null, null];
     }
 
     /**
@@ -217,7 +213,7 @@ final class QuestionXapianIndexer
             }
 
             $quizId = $quiz->getIid();
-            if (null === $quizId) {
+            if (null === $quizId || $quizId <= 0) {
                 continue;
             }
 

@@ -47,11 +47,11 @@ final class FcmV1MobilePushProviderTest extends TestCase
         ], JSON_THROW_ON_ERROR));
         $_ENV['CHAMILO_MOBILE_FCM_SERVICE_ACCOUNT'] = $this->credentialsFile;
 
-        $installation = $this->createMock(MobilePushInstallation::class);
+        $installation = $this->createStub(MobilePushInstallation::class);
         $installation->method('getToken')->willReturn('device-token');
         $installation->method('getInstallationId')->willReturn('11111111-1111-4111-8111-111111111111');
 
-        $response = $this->createMock(ResponseInterface::class);
+        $response = $this->createStub(ResponseInterface::class);
         $response->method('getStatusCode')->willReturn(200);
 
         $httpClient = $this->createMock(HttpClientInterface::class);
@@ -76,13 +76,13 @@ final class FcmV1MobilePushProviderTest extends TestCase
             ->willReturn($response)
         ;
 
-        $cache = $this->createMock(CacheInterface::class);
+        $cache = $this->createStub(CacheInterface::class);
         $cache->method('get')->willReturn('oauth-token');
 
         $provider = new FcmV1MobilePushProvider(
             $httpClient,
             $cache,
-            $this->createMock(LoggerInterface::class),
+            $this->createStub(LoggerInterface::class),
         );
         $delivery = $provider->send(
             $installation,

@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -138,6 +139,10 @@ final class ForumThreadContextTest extends AbstractApiTest
 
     private function bootstrapScenario(string $suffix): array
     {
+        // The strict rule: with forum.share_forums_in_sessions, a session also shows the base course threads
+        // (ForumSessionSharingTest).
+        self::getContainer()->get(SettingsManager::class)->updateSetting('forum.share_forums_in_sessions', 'false');
+
         $sessionRepo = self::getContainer()->get(SessionRepository::class);
         $em = $this->getEntityManager();
 

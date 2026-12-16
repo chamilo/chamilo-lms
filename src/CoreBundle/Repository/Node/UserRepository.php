@@ -27,10 +27,11 @@ use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Datetime;
+use DateTime;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Query\Expr\Join;
+use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
@@ -137,7 +138,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         ]);
 
         $user->setPassword($newHashedPassword);
-        $user->setPasswordUpdatedAt(new Datetime());
+        $user->setPasswordUpdatedAt(new DateTime());
         $this->getEntityManager()->persist($user);
         $this->getEntityManager()->flush();
     }
@@ -188,16 +189,14 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
 
                 // Remove extra fields
                 $connection->executeStatement(
-                    'DELETE v FROM extra_field_values v
-                INNER JOIN extra_field f ON f.id = v.field_id
-                WHERE f.item_type = :userType AND v.item_id = :uid',
+                    'DELETE FROM extra_field_values
+                WHERE item_id = :uid AND field_id IN (SELECT id FROM extra_field WHERE item_type = :userType)',
                     ['userType' => ExtraField::USER_FIELD_TYPE, 'uid' => $user->getId()]
                 );
 
                 $connection->executeStatement(
-                    'DELETE r FROM extra_field_rel_tag r
-                INNER JOIN extra_field f ON f.id = r.field_id
-                WHERE f.item_type = :userType AND r.item_id = :uid',
+                    'DELETE FROM extra_field_rel_tag
+                WHERE item_id = :uid AND field_id IN (SELECT id FROM extra_field WHERE item_type = :userType)',
                     ['userType' => ExtraField::USER_FIELD_TYPE, 'uid' => $user->getId()]
                 );
 
@@ -416,12 +415,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->from(CStudentPublication::class, 'publication')
             ->innerJoin('publication.resourceNode', 'resourceNode')
             ->where('IDENTITY(publication.user) = :userId')
-            ->andWhere(
-                $qb->expr()->orX(
-                    'publication.publicationParent IS NOT NULL',
-                    'publication.filetype = :filetype'
-                )
-            )
+            ->andWhere('publication.filetype = :filetype')
             ->setParameter('userId', $userId, Types::INTEGER)
             ->setParameter('filetype', 'file')
             ->getQuery()
@@ -496,7 +490,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $em = $this->getEntityManager();
         $connection = $em->getConnection();
 
-        $currentDate = (new Datetime())->format('Y-m-d H:i:s');
+        $currentDate = (new DateTime())->format('Y-m-d H:i:s');
         $updatedContent = \sprintf(
             $this->translator->trans('This message was deleted when the user was removed from the platform on %s'),
             $currentDate
@@ -505,19 +499,17 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         // Attachments first: once the sender is NULLed the messages of this user can no longer be told apart
         // from the ones that never had a sender.
         $connection->executeStatement(
-            'DELETE ma
-         FROM message_attachment ma
-         INNER JOIN message m ON ma.message_id = m.id
-         WHERE m.user_sender_id = :userId',
+            'DELETE FROM message_attachment
+         WHERE message_id IN (SELECT id FROM message WHERE user_sender_id = :userId)',
             [
                 'userId' => $user->getId(),
             ]
         );
 
         $connection->executeStatement(
-            'UPDATE message m
-         SET m.content = :content, m.user_sender_id = NULL
-         WHERE m.user_sender_id = :userId',
+            'UPDATE message
+         SET content = :content, user_sender_id = NULL
+         WHERE user_sender_id = :userId',
             [
                 'content' => $updatedContent,
                 'userId' => $user->getId(),
@@ -812,7 +804,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->select('COUNT(u)')
             ->innerJoin('u.portals', 'p')
             ->where('p.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->getQuery()
             ->getSingleScalarResult()
         ;
@@ -831,12 +823,116 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ->select('COUNT(u)')
             ->innerJoin('u.portals', 'p')
             ->where('p.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
         ;
 
         $this->addRoleListQueryBuilder(['ROLE_TEACHER'], $qb);
 
         return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Condition matching the users that an unprivileged user may see: themselves, users related
+     * through UserRelUser, students of the courses they teach and of the session courses they coach.
+     * The parameters are set on the given QueryBuilder.
+     */
+    public function getRelatedUsersCondition(QueryBuilder $qb, string $alias, int $currentUserId): Orx
+    {
+        $qb
+            ->setParameter('currentUser', $currentUserId)
+            ->setParameter('deletedRel', [UserRelUser::USER_RELATION_TYPE_DELETED])
+            ->setParameter('teacherStatus', CourseRelUser::TEACHER)
+            ->setParameter('courseCoachStatus', Session::COURSE_COACH)
+        ;
+
+        return $qb->expr()->orX(
+            // The user themselves.
+            "$alias = :currentUser",
+            // Relationships the current user initiated.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru1
+                 WHERE uru1.user = :currentUser
+                   AND uru1.friend = $alias
+                   AND uru1.relationType NOT IN (:deletedRel)"
+            ),
+            // Relationships where the current user is the target.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.UserRelUser::class." uru2
+                 WHERE uru2.friend = :currentUser
+                   AND uru2.user = $alias
+                   AND uru2.relationType NOT IN (:deletedRel)"
+            ),
+            // Students of courses where the current user is a teacher.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_t
+                 WHERE cru_t.user = :currentUser
+                   AND cru_t.status = :teacherStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class." cru_s
+                       WHERE cru_s.user = $alias
+                         AND cru_s.course = cru_t.course
+                   )"
+            ),
+            // Students of session-courses where the current user is a course coach.
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_c
+                 WHERE srcru_c.user = :currentUser
+                   AND srcru_c.status = :courseCoachStatus
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class." srcru_s
+                       WHERE srcru_s.user = $alias
+                         AND srcru_s.session = srcru_c.session
+                         AND srcru_s.course = srcru_c.course
+                   )"
+            ),
+        );
+    }
+
+    /**
+     * Whether an unprivileged user may see the given user: the users of getRelatedUsersCondition(),
+     * plus the teachers of their courses and the course coaches of their session courses.
+     */
+    public function isRelatedUser(int $currentUserId, int $userId): bool
+    {
+        $qb = $this->createQueryBuilder('u');
+
+        $condition = $this->getRelatedUsersCondition($qb, 'u', $currentUserId);
+        // Teachers of the courses the current user is subscribed to.
+        $condition->add(
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.CourseRelUser::class.' cru_m
+                 WHERE cru_m.user = :currentUser
+                   AND EXISTS (
+                       SELECT 1 FROM '.CourseRelUser::class.' cru_tt
+                       WHERE cru_tt.user = u
+                         AND cru_tt.course = cru_m.course
+                         AND cru_tt.status = :teacherStatus
+                   )'
+            )
+        );
+        // Course coaches of the session courses the current user is subscribed to.
+        $condition->add(
+            $qb->expr()->exists(
+                'SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_m
+                 WHERE srcru_m.user = :currentUser
+                   AND EXISTS (
+                       SELECT 1 FROM '.SessionRelCourseRelUser::class.' srcru_cc
+                       WHERE srcru_cc.user = u
+                         AND srcru_cc.session = srcru_m.session
+                         AND srcru_cc.course = srcru_m.course
+                         AND srcru_cc.status = :courseCoachStatus
+                   )'
+            )
+        );
+
+        $qb
+            ->select('COUNT(u.id)')
+            ->andWhere('u.id = :userId')
+            ->andWhere($condition)
+            ->setParameter('userId', $userId)
+        ;
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
     }
 
     /**
@@ -993,7 +1089,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
         $qb
             ->andWhere('u.expirationDate IS NULL OR u.expirationDate > :now')
-            ->setParameter('now', new Datetime(), Types::DATETIME_MUTABLE)
+            ->setParameter('now', new DateTime(), Types::DATETIME_MUTABLE)
         ;
 
         return $qb;
@@ -1044,16 +1140,16 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     private function addOnlyMyFriendsQueryBuilder(int $userId, ?QueryBuilder $qb = null): QueryBuilder
     {
         $qb = $this->getOrCreateQueryBuilder($qb, 'u');
+        // u is the friend side of a confirmed relation owned by $userId (user_rel_user.user_id = $userId).
         $qb
-            ->leftJoin('u.friends', 'relations')
-            ->andWhere(
-                $qb->expr()->notIn(
-                    'relations.relationType',
-                    [UserRelUser::USER_RELATION_TYPE_DELETED, UserRelUser::USER_RELATION_TYPE_HRM]
-                )
-            )
-            ->andWhere('relations.user = :user AND relations.friend <> :user')
+            ->innerJoin('u.friendsWithMe', 'relations')
+            ->andWhere('relations.user = :user AND u.id <> :user')
+            ->andWhere('relations.relationType IN (:friendRelationTypes)')
             ->setParameter('user', $userId, Types::INTEGER)
+            ->setParameter(
+                'friendRelationTypes',
+                [UserRelUser::USER_RELATION_TYPE_FRIEND, UserRelUser::USER_RELATION_TYPE_GOODFRIEND]
+            )
         ;
 
         return $qb;
@@ -1200,7 +1296,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         int $from = 0,
         int $number_of_items = 10,
         bool $getCount = false
-    ): array {
+    ): array|int {
         $qb = $this->createQueryBuilder('u');
 
         if ($getCount) {
@@ -1254,7 +1350,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ;
         }
 
-        return $getCount ? $qb->getQuery()->getSingleScalarResult() : $qb->getQuery()->getResult();
+        return $getCount ? (int) $qb->getQuery()->getSingleScalarResult() : $qb->getQuery()->getResult();
     }
 
     public function getUserRelationWithType(int $userId, int $friendId): ?array
@@ -1448,7 +1544,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         if (null !== $accessUrl) {
             $qb->join('u.portals', 'p')
                 ->andWhere('p.url = :url')
-                ->setParameter('url', $accessUrl)
+                ->setParameter('url', (int) $accessUrl->getId())
             ;
         }
 

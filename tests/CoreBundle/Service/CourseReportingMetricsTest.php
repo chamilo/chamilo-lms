@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingContext;
 use Chamilo\CoreBundle\Service\CourseReporting\CourseReportingQueryService;
 use Chamilo\Tests\ChamiloTestTrait;
+use ReflectionMethod;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -127,10 +128,17 @@ final class CourseReportingMetricsTest extends KernelTestCase
         $q2 = $this->newQuiz('r3_quiz_two');
         $n = $this->quizCount();
         $this->exerciseAttempt($a, $q1, 5, 10);
-        $this->exerciseAttempt($a, $q1, 8, 10, null, 1, '2001-01-05 10:00:00');
+        $vueAttempt = $this->exerciseAttempt($a, $q1, 8, 10, null, 1, '2001-01-05 10:00:00');
         $this->exerciseAttempt($a, $q2, 3, 0);
         $this->exerciseAttempt($a, $q1, 10, 10, null, 2);
-        $this->conn()->executeStatement("UPDATE track_e_exercises SET status = 'incomplete' WHERE exe_user_id = ? AND score = 5", [$a]);
+        $unfinished = $this->exerciseAttempt($a, $q1, 10, 10, null, 1, '2001-01-06 10:00:00');
+        $session = $this->rawSession('r3e1s');
+        $this->sessionCourse($session, 1);
+        $this->sessionCourseUser($session, 1, $a);
+        $sessionAttempt = $this->exerciseAttempt($a, $q1, 10, 10, $session, 1, '2001-01-07 10:00:00');
+        $this->conn()->update('track_e_exercises', ['status' => 'completed'], ['exe_id' => $vueAttempt]);
+        $this->conn()->update('track_e_exercises', ['status' => 'completed'], ['exe_id' => $sessionAttempt]);
+        $this->conn()->update('track_e_exercises', ['status' => 'incomplete'], ['exe_id' => $unfinished]);
 
         $row = $this->row($a);
 
@@ -139,6 +147,54 @@ final class CourseReportingMetricsTest extends KernelTestCase
         $this->assertSame(80.0, $row['configuredExerciseResults'][(string) $q1] ?? null);
         $this->assertSame(0.0, $row['configuredExerciseResults'][(string) $q2] ?? null);
         $this->assertSame('2001-01-05 10:00:00', $row['quizFinalizationDate']);
+        $export = array_column($this->service->getLearnersForExport($this->ctx(), []), null, 'id');
+        $this->assertSame($row['exerciseAverage'], $export[$a]['exerciseAverage']);
+        $this->assertSame(100.0, $this->row($a, $this->ctx(1, $session))['configuredExerciseResults'][(string) $q1]);
+    }
+
+    public function testOverviewCountsVueCompletedExercisesAndLearningPathsInTheSameSession(): void
+    {
+        $learner = $this->learner('r3vue_top');
+        $session = $this->rawSession('r3vue_top');
+        $this->sessionCourse($session, 1);
+        $this->sessionCourseUser($session, 1, $learner);
+        $this->newQuiz('r3vue_top_quiz', 1, $session);
+        $this->newLp('r3vue_top_lp', 1, $session);
+
+        // The installer also provides base-course resources, which the session report includes.
+        $quizIds = $this->conn()->fetchFirstColumn(
+            'SELECT DISTINCT q.iid FROM c_quiz q JOIN resource_link rl ON rl.resource_node_id = q.resource_node_id
+              WHERE rl.c_id = 1 AND rl.deleted_at IS NULL AND COALESCE(rl.group_id, 0) = 0
+                AND (COALESCE(rl.session_id, 0) = 0 OR rl.session_id = ?)',
+            [$session]
+        );
+        $lpIds = $this->conn()->fetchFirstColumn(
+            'SELECT DISTINCT lp.iid FROM c_lp lp JOIN resource_link rl ON rl.resource_node_id = lp.resource_node_id
+              WHERE rl.c_id = 1 AND rl.deleted_at IS NULL AND COALESCE(rl.group_id, 0) = 0
+                AND (COALESCE(rl.session_id, 0) = 0 OR rl.session_id = ?)',
+            [$session]
+        );
+        $this->assertNotEmpty($quizIds);
+        $this->assertNotEmpty($lpIds);
+        foreach ($quizIds as $quizId) {
+            $attempt = $this->exerciseAttempt($learner, (int) $quizId, 10, 10, $session);
+            $this->conn()->update('track_e_exercises', ['status' => 'completed'], ['exe_id' => $attempt]);
+        }
+        foreach ($lpIds as $lpId) {
+            $this->lpView($learner, (int) $lpId, 100, $session);
+        }
+
+        $context = $this->ctx(1, $session);
+        $row = $this->row($learner, $context);
+        $overview = $this->service->getOverview($context);
+
+        $this->assertSame(100.0, $row['exerciseAverage']);
+        $this->assertSame(100.0, $row['exerciseProgress']);
+        $this->assertSame(100.0, $row['learningPathProgress']);
+        $this->assertSame(1, $overview['numberStudents']);
+        $this->assertSame(1, $overview['completedLearningPaths']);
+        $this->assertSame(100.0, $overview['exerciseAverage']);
+        $this->assertSame(100, array_column($overview['topStudents'], 'score', 'id')[$learner]);
     }
 
     public function testLearningPathProgressTakesTheLatestViewOfEachPathOverAllPathsOfTheCourse(): void
@@ -175,7 +231,9 @@ final class CourseReportingMetricsTest extends KernelTestCase
         $lp = $this->newLp('r3_lp_nosession');
         $n = $this->lpCount();
         $view = $this->lpView($a, $lp, 60);
-        $this->lpItemView($view, 21, 3, '4');
+        $this->lpItemView($view, $this->newLpItem($lp), 3, '4');
+        $this->lpItemView($view, $this->newLpItem($lp, 'document'), 0, '100');
+        $this->lpItemView($view, $this->newLpItem($lp, 'video'), 0, '100');
 
         $row = $this->row($a);
 
@@ -194,16 +252,19 @@ final class CourseReportingMetricsTest extends KernelTestCase
         $this->sessionCourseUser($session, 1, $a, 0);
         $old = $this->lpView($a, $lp, 50, $session, 1);
         $new = $this->lpView($a, $lp, 50, $session, 2);
-        $this->lpItemView($old, 11, 9, '10');
-        $this->lpItemView($old, 12, 2, '10');
-        $this->lpItemView($new, 11, 5, '10');
-        $this->lpItemView($new, 13, 4, '4');
-        $this->lpItemView($new, 14, 0, '0');
-        $this->lpItemView($new, 15, 1, '10', 0, 0, 'not attempted');
+        $quiz = $this->newLpItem($lp);
+        $sco = $this->newLpItem($lp, 'sco');
+        $this->lpItemView($old, $quiz, 9, '10');
+        $this->lpItemView($old, $sco, 2, '10');
+        $this->lpItemView($new, $quiz, 5, '10');
+        $this->lpItemView($new, $this->newLpItem($lp, 'toolbox'), 4, '4');
+        $this->lpItemView($new, $this->newLpItem($lp), 0, '0');
+        $this->lpItemView($new, $this->newLpItem($lp), 1, '10', 0, 0, 'not attempted');
+        $this->lpItemView($new, $this->newLpItem($lp, 'survey'), 0, '100');
 
         $row = $this->row($a, $this->ctx(1, $session));
 
-        $this->assertSame(round(100 * (0.5 + 1.0) / 2, 2), $row['score'], 'latest view: items 11 (50%) and 13 (100%); zero maximum and not attempted skipped');
+        $this->assertSame(round(100 * (0.5 + 1.0) / 2, 2), $row['score'], 'latest view: quiz (50%) and toolbox (100%); ungraded, zero maximum and not attempted skipped');
         $this->assertSame(round(100 * (0.9 + 0.2 + 1.0) / 3, 2), $row['bestScore'], 'best ratio of every item over all the views');
     }
 
@@ -395,6 +456,44 @@ final class CourseReportingMetricsTest extends KernelTestCase
         $this->courseVisit($stranger, '2001-01-01 10:00:00', null);
         $this->expectException(NotFoundHttpException::class);
         $this->service->getLearnerDetail($this->ctx(), $stranger);
+    }
+
+    /**
+     * The survey column of the learners table counts the surveys a learner answered. c_survey_answer.user is a string
+     * column named "user" (a reserved word of PostgreSQL), holding the user id of a named survey.
+     */
+    public function testSurveyProgressCountsTheSurveysEachLearnerAnswered(): void
+    {
+        $answered = $this->learner('r3sv1');
+        $other = $this->learner('r3sv2');
+        $none = $this->learner('r3sv3');
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 0');
+        $surveys = [];
+        foreach (['one', 'two'] as $title) {
+            $node = $this->node('surveys', 'r3 survey '.$title);
+            $this->insert('c_survey', ['resource_node_id' => $node, 'code' => 'r3'.$title, 'title' => 'r3 survey '.$title]);
+            $surveys[] = (int) $this->conn()->lastInsertId();
+            $this->link($node, 1);
+        }
+        foreach ([[$answered, $surveys[0]], [$answered, $surveys[0]], [$answered, $surveys[1]], [$other, $surveys[0]]] as [$uid, $surveyId]) {
+            $this->insert('c_survey_answer', ['survey_id' => $surveyId, 'user' => (string) $uid, 'c_lp_item_id' => 0]);
+        }
+        $this->insert('c_survey_answer', ['survey_id' => $surveys[0], 'user' => 'anonymous-hash', 'c_lp_item_id' => 0]);
+        $unlinked = $this->node('surveys', 'r3 survey elsewhere');
+        $this->insert('c_survey', ['resource_node_id' => $unlinked, 'code' => 'r3off', 'title' => 'r3 survey elsewhere']);
+        $this->insert('c_survey_answer', ['survey_id' => (int) $this->conn()->lastInsertId(), 'user' => (string) $answered, 'c_lp_item_id' => 0]);
+        $this->conn()->executeStatement('SET FOREIGN_KEY_CHECKS = 1');
+
+        $method = new ReflectionMethod($this->service, 'getSurveyProgress');
+        $progress = $method->invoke($this->service, $this->ctx(), [$answered, $other, $none]);
+
+        $total = (int) $this->conn()->fetchOne(
+            'SELECT COUNT(DISTINCT survey.iid) FROM c_survey survey INNER JOIN resource_link ON resource_link.resource_node_id = survey.resource_node_id
+              WHERE resource_link.c_id = 1 AND resource_link.deleted_at IS NULL AND (resource_link.session_id IS NULL OR resource_link.session_id = 0)'
+        );
+        $this->assertSame('2 / '.$total, $progress[$answered], 'Two distinct surveys, the second answer of the first one counts once.');
+        $this->assertSame('1 / '.$total, $progress[$other]);
+        $this->assertSame('0 / '.$total, $progress[$none]);
     }
 
     // --------------------------------------------------------------- export

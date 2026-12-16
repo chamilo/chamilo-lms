@@ -1,15 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Chamilo\Tests;
 
+use Generator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class ApplicationAvailabilityFunctionalTest extends WebTestCase
 {
-    /**
-     * @dataProvider urlProvider
-     */
-    public function testPageIsSuccessful($url)
+    #[DataProvider('urlProvider')]
+    public function testPageIsSuccessful($url): void
     {
         $client = self::createClient();
         $client->request('GET', $url);
@@ -17,10 +19,12 @@ class ApplicationAvailabilityFunctionalTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
-    public function urlProvider(): \Generator
+    public static function urlProvider(): Generator
     {
         yield ['/'];
+
         yield ['/login'];
+
         yield ['/main/auth/lostPassword.php'];
     }
 }

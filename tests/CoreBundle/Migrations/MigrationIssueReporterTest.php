@@ -131,7 +131,7 @@ final class MigrationIssueReporterTest extends TestCase
 
     private function connectionFor(string $database): Connection
     {
-        $connection = $this->createMock(Connection::class);
+        $connection = $this->createStub(Connection::class);
         $connection->method('getParams')->willReturn([
             'driver' => 'pdo_mysql',
             'host' => 'localhost',

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\TrackEAttemptQualify;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -18,6 +19,7 @@ use Chamilo\CourseBundle\Repository\CQuizRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
+use DateTimeZone;
 
 /**
  * The pending attempts report shows the name, official code, score and IP of every learner
@@ -35,15 +37,6 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     private const string URI = '/api/exercise/pending-attempts';
     private const string EXPORT_URI = '/api/exercise/pending-attempts/export.csv';
     private const string VICTIM_IP = '203.0.113.45';
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        self::getContainer()->get(SettingsManager::class)
-            ->updateSetting('exercise.my_courses_show_pending_exercise_attempts', 'true')
-        ;
-    }
 
     public function testPlatformTeacherSubscribedAsStudentDoesNotSeeClassmatesAttempts(): void
     {
@@ -76,6 +69,20 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
 
         $this->assertContains($context['attemptId'], $this->attemptIds($data));
         $this->assertContains($context['course']->getId(), array_column($data['courseOptions'], 'value'));
+    }
+
+    /**
+     * The setting only shows the shortcut button on "My courses": the report is also opened from the main
+     * menu, whose entry has its own switch, so turning the button off must not lock the teacher out.
+     */
+    public function testTheMyCoursesButtonSettingDoesNotLockTheReport(): void
+    {
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('exercise.my_courses_show_pending_exercise_attempts', 'false')
+        ;
+        $context = $this->createCourseWithPendingAttempt('scope_off');
+
+        $this->assertContains($context['attemptId'], $this->attemptIds($this->fetchReport($context['teacher'], $context['course'])));
     }
 
     public function testPlatformAdminSeesPendingAttempts(): void
@@ -120,6 +127,38 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
 
         $this->assertContains($attemptId, $this->attemptIds($this->fetchReport($coach, $course)));
         $this->assertNotContains($attemptId, $this->attemptIds($this->fetchReport($sessionStudent, $course)));
+    }
+
+    /**
+     * The qualification date is a sub-select that is NULL for an attempt nobody corrected: the report shows an empty
+     * string then (PostgreSQL cannot COALESCE a timestamp with an empty string), and the date of the final correction
+     * otherwise.
+     */
+    public function testQualificationDateIsEmptyUntilATeacherCorrectsTheAttempt(): void
+    {
+        $context = $this->createCourseWithPendingAttempt('scope_qdt');
+
+        $item = $this->itemOf($this->fetchReport($context['teacher'], $context['course']), $context['attemptId']);
+        $this->assertSame('', $item['qualificationDate']);
+        $this->assertSame('', $item['qualificatorFullName']);
+
+        $attempt = $this->getEntityManager()->find(TrackEExercise::class, $context['attemptId']);
+        $qualify = (new TrackEAttemptQualify())
+            ->setTrackExercise($attempt)
+            ->setQuestionId(1)
+            ->setMarks(1.0)
+            ->setInsertDate(new DateTime('2026-03-04 05:06:07', new DateTimeZone('UTC')))
+            ->setAuthor((int) $context['teacher']->getId())
+            ->setTeacherComment('')
+            ->setSessionId(0)
+            ->setFinal(true)
+        ;
+        $this->getEntityManager()->persist($qualify);
+        $this->getEntityManager()->flush();
+
+        $item = $this->itemOf($this->fetchReport($context['teacher'], $context['course'], '&status=1'), $context['attemptId']);
+        $this->assertStringStartsWith('2026-03-04 05:06:07', $item['qualificationDate']);
+        $this->assertNotSame('', $item['qualificatorFullName']);
     }
 
     /**
@@ -194,11 +233,11 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     /**
      * @return array<string, mixed>
      */
-    private function fetchReport(User $user, Course $course): array
+    private function fetchReport(User $user, Course $course, string $query = ''): array
     {
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
             'GET',
-            self::URI.'?courseId='.$course->getId()
+            self::URI.'?courseId='.$course->getId().$query
         );
 
         $this->assertResponseIsSuccessful();
@@ -214,5 +253,21 @@ final class ExercisePendingAttemptsScopeApiSecurityTest extends AbstractApiTest
     private function attemptIds(array $data): array
     {
         return array_map('intval', array_column($data['items'], 'attemptId'));
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     *
+     * @return array<string, mixed>
+     */
+    private function itemOf(array $data, int $attemptId): array
+    {
+        foreach ($data['items'] as $item) {
+            if ($attemptId === (int) $item['attemptId']) {
+                return $item;
+            }
+        }
+
+        $this->fail('The attempt is not in the report.');
     }
 }

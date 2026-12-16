@@ -1,6 +1,10 @@
 <?php
 /* For license terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookCertificate;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 
 /**
@@ -84,11 +88,13 @@ class CustomCertificatePlugin extends Plugin
         // Deleting course settings.
         $this->uninstall_course_fields_in_all_courses();
 
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
         $tablesToBeDeleted = [self::TABLE_CUSTOMCERTIFICATE];
         foreach ($tablesToBeDeleted as $tableToBeDeleted) {
             $table = Database::get_main_table($tableToBeDeleted);
-            $sql = "DROP TABLE IF EXISTS $table";
-            Database::query($sql);
+            if ($schemaManager->tablesExist([$table])) {
+                $schemaManager->dropTable($table);
+            }
         }
         $this->manageTab(false);
     }
@@ -100,10 +106,15 @@ class CustomCertificatePlugin extends Plugin
     {
         $oldCertificateTable = 'gradebook_certificate_alternative';
         $legacyBase = self::getLegacyCertificateImageSystemBasePath();
-        if (1 == Database::num_rows(Database::query("SHOW TABLES LIKE '$oldCertificateTable'"))) {
-            $sql = "SELECT * FROM $oldCertificateTable";
-            $res = Database::query($sql);
-            while ($row = Database::fetch_assoc($res)) {
+        $connection = Database::getManager()->getConnection();
+        $schemaManager = $connection->createSchemaManager();
+        // The legacy table has no entity mapping: it is read with the DBAL query builder.
+        if ($schemaManager->tablesExist([$oldCertificateTable])) {
+            $res = $connection->createQueryBuilder()
+                ->select('*')
+                ->from($oldCertificateTable)
+                ->executeQuery();
+            while ($row = $res->fetchAssociative()) {
                 $pathOrigin = $legacyBase.$row['id'].'/';
                 $params = [
                     'access_url_id' => api_get_current_access_url_id(),
@@ -196,8 +207,7 @@ class CustomCertificatePlugin extends Plugin
                 }
             }
 
-            $sql = "DROP TABLE IF EXISTS $oldCertificateTable";
-            Database::query($sql);
+            $schemaManager->dropTable($oldCertificateTable);
 
             echo get_lang('MessageUpdate');
         }
@@ -407,6 +417,31 @@ class CustomCertificatePlugin extends Plugin
     }
 
     /**
+     * Forgets an image of a certificate: the file is deleted when no other certificate row uses it, then the
+     * column is emptied.
+     *
+     * @param string $field one of the image columns of the certificate form (quoted anyway)
+     */
+    public static function releaseCertificateImage(int $certificateId, string $imagePath, string $field): void
+    {
+        $connection = Database::getConnection();
+        $table = Database::get_main_table(self::TABLE_CUSTOMCERTIFICATE);
+
+        $instances = (int) $connection->createQueryBuilder()
+            ->select('COUNT(*)')
+            ->from($table)
+            ->where($connection->quoteIdentifier($field).' = :path')
+            ->setParameter('path', $imagePath)
+            ->executeQuery()
+            ->fetchOne();
+        if (1 === $instances) {
+            self::deleteUploadedCertificateFile($imagePath);
+        }
+
+        $connection->update($table, [$field => ''], ['id' => $certificateId]);
+    }
+
+    /**
      * Delete a stored certificate image from Chamilo 2 plugin storage or legacy storage.
      */
     public static function deleteUploadedCertificateFile($imagePath)
@@ -562,20 +597,26 @@ class CustomCertificatePlugin extends Plugin
             return false;
         }
 
-        $table = 'c_item_property';
-        $tool = Database::escape_string($tool);
+        // The legacy table has no entity mapping: it is read with the DBAL query builder.
+        try {
+            $hidden = Database::getManager()->getConnection()->createQueryBuilder()
+                ->select('1')
+                ->from('c_item_property')
+                ->where('tool = :tool')
+                ->andWhere('ref = :ref')
+                ->andWhere('visibility = 0')
+                ->andWhere('(session_id = :sessionId OR session_id IS NULL)')
+                ->setParameter('tool', $tool)
+                ->setParameter('ref', $ref)
+                ->setParameter('sessionId', $sessionId)
+                ->setMaxResults(1)
+                ->executeQuery()
+                ->fetchOne();
+        } catch (Exception $exception) {
+            return false;
+        }
 
-        $sql = "SELECT 1
-                FROM $table
-                WHERE tool = '$tool'
-                  AND ref = $ref
-                  AND visibility = 0
-                  AND (session_id = $sessionId OR session_id IS NULL)
-                LIMIT 1";
-
-        $result = Database::query($sql);
-
-        return false !== $result && Database::num_rows($result) > 0;
+        return false !== $hidden;
     }
 
 
@@ -857,19 +898,24 @@ class CustomCertificatePlugin extends Plugin
             return '';
         }
 
-        $table = Database::get_main_table('gradebook_certificate');
-        $sql = "SELECT score_certificate
-                FROM $table
-                WHERE user_id = $studentId AND cat_id = $categoryId
-                ORDER BY id DESC
-                LIMIT 1";
-        $result = Database::query($sql);
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('c.scoreCertificate AS score_certificate')
+            ->from(GradebookCertificate::class, 'c')
+            ->where('c.user = :userId')
+            ->andWhere('c.category = :categoryId')
+            ->setParameter('userId', $studentId)
+            ->setParameter('categoryId', $categoryId)
+            ->orderBy('c.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        if (false === $result || 0 === Database::num_rows($result)) {
+        if (0 === count($rows)) {
             return '';
         }
 
-        $row = Database::fetch_assoc($result);
+        $row = $rows[0];
 
         return isset($row['score_certificate']) ? (string) $row['score_certificate'] : '';
     }
@@ -1110,34 +1156,35 @@ class CustomCertificatePlugin extends Plugin
             return [];
         }
 
-        $certificateTable = Database::get_main_table('gradebook_certificate');
-        $categoryTable = Database::get_main_table('gradebook_category');
-
-        $sql = "SELECT
-                    cer.user_id AS user_id,
-                    cer.cat_id AS cat_id,
-                    cat.c_id AS course_id,
-                    cat.session_id AS session_id
-                FROM $certificateTable cer
-                INNER JOIN $categoryTable cat
-                    ON cer.cat_id = cat.id
-                WHERE cer.id = $id
-                  AND cer.user_id = $userId
-                LIMIT 1";
-
         try {
-            $rs = Database::query($sql);
+            $rows = Container::getEntityManager()->createQueryBuilder()
+                ->select(
+                    'IDENTITY(cer.user) AS user_id',
+                    'IDENTITY(cer.category) AS cat_id',
+                    'IDENTITY(cat.course) AS course_id',
+                    'IDENTITY(cat.session) AS session_id'
+                )
+                ->from(GradebookCertificate::class, 'cer')
+                ->innerJoin('cer.category', 'cat')
+                ->where('cer.id = :id')
+                ->andWhere('cer.user = :userId')
+                ->setParameter('id', $id)
+                ->setParameter('userId', $userId)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult()
+            ;
         } catch (Throwable $exception) {
             error_log('[CustomCertificatePlugin::getCertificateData] '.$exception->getMessage());
 
             return [];
         }
 
-        if (false === $rs || 0 === Database::num_rows($rs)) {
+        if (0 === count($rows)) {
             return [];
         }
 
-        $row = Database::fetch_assoc($rs);
+        $row = $rows[0];
         $courseId = isset($row['course_id']) ? (int) $row['course_id'] : 0;
         $sessionId = isset($row['session_id']) ? (int) $row['session_id'] : 0;
         $categoryId = isset($row['cat_id']) ? (int) $row['cat_id'] : 0;
@@ -1227,19 +1274,20 @@ class CustomCertificatePlugin extends Plugin
         $sessionId = (int) $sessionId;
         $accessUrlId = !empty($accessUrlId) ? (int) $accessUrlId : 1;
 
-        $table = Database::get_main_table(self::TABLE_CUSTOMCERTIFICATE);
-        $sql = "SELECT * FROM $table
-                WHERE 
-                    c_id = $courseId AND 
-                    session_id = $sessionId AND
-                    access_url_id = $accessUrlId";
-        $result = Database::query($sql);
-        $resultArray = [];
-        if (Database::num_rows($result) > 0) {
-            $resultArray = Database::fetch_array($result);
-        }
+        $row = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(self::TABLE_CUSTOMCERTIFICATE))
+            ->where('c_id = :courseId')
+            ->andWhere('session_id = :sessionId')
+            ->andWhere('access_url_id = :accessUrlId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('accessUrlId', $accessUrlId)
+            ->executeQuery()
+            ->fetchAssociative()
+        ;
 
-        return $resultArray;
+        return false === $row ? [] : self::withNumericKeys($row);
     }
 
     /**
@@ -1253,16 +1301,17 @@ class CustomCertificatePlugin extends Plugin
     {
         $accessUrlId = !empty($accessUrlId) ? (int) $accessUrlId : 1;
 
-        $table = Database::get_main_table(self::TABLE_CUSTOMCERTIFICATE);
-        $sql = "SELECT * FROM $table
-                WHERE certificate_default = 1 AND access_url_id = $accessUrlId";
-        $result = Database::query($sql);
-        $resultArray = [];
-        if (Database::num_rows($result) > 0) {
-            $resultArray = Database::fetch_array($result);
-        }
+        $row = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(self::TABLE_CUSTOMCERTIFICATE))
+            ->where('certificate_default = 1')
+            ->andWhere('access_url_id = :accessUrlId')
+            ->setParameter('accessUrlId', $accessUrlId)
+            ->executeQuery()
+            ->fetchAssociative()
+        ;
 
-        return $resultArray;
+        return false === $row ? [] : self::withNumericKeys($row);
     }
 
     /**
@@ -1280,18 +1329,23 @@ class CustomCertificatePlugin extends Plugin
             return false;
         }
 
-        $sql = 'SELECT 1
-                FROM '.Database::get_main_table('gradebook_certificate').' cer
-                INNER JOIN '.Database::get_main_table('gradebook_category').' cat ON cer.cat_id = cat.id
-                WHERE cer.user_id = '.$userId.'
-                  AND cat.c_id = '.$courseId.'
-                  AND (cat.session_id = '.$sessionId.($sessionId > 0 ? '' : ' OR cat.session_id IS NULL').')';
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select('cer.id')
+            ->from(GradebookCertificate::class, 'cer')
+            ->innerJoin('cer.category', 'cat')
+            ->where('cer.user = :userId')
+            ->andWhere('cat.course = :courseId')
+            ->andWhere($sessionId > 0 ? 'cat.session = :sessionId' : '(cat.session = :sessionId OR cat.session IS NULL)')
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setMaxResults(1)
+        ;
         if ($categoryId > 0) {
-            $sql .= ' AND cer.cat_id = '.$categoryId;
+            $qb->andWhere('cer.category = :categoryId')->setParameter('categoryId', $categoryId);
         }
-        $sql .= ' LIMIT 1';
 
-        return Database::num_rows(Database::query($sql)) > 0;
+        return count($qb->getQuery()->getArrayResult()) > 0;
     }
 
     /**
@@ -1316,31 +1370,82 @@ class CustomCertificatePlugin extends Plugin
             return false;
         }
 
-        $sql = 'SELECT 1 FROM '.Database::get_main_table('session_rel_course_rel_user').'
-                WHERE session_id = '.$sessionId.' AND c_id = '.$courseId.' AND user_id = '.$userId.' AND status = 2
-                UNION
-                SELECT 1 FROM '.Database::get_main_table('session_rel_user').'
-                WHERE session_id = '.$sessionId.' AND user_id = '.$userId.' AND relation_type = 3
-                LIMIT 1';
+        $em = Container::getEntityManager();
+        $isCourseCoach = $em->createQueryBuilder()
+            ->select('scru.id')
+            ->from(SessionRelCourseRelUser::class, 'scru')
+            ->where('scru.session = :sessionId')
+            ->andWhere('scru.course = :courseId')
+            ->andWhere('scru.user = :userId')
+            ->andWhere('scru.status = 2')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('userId', $userId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if (count($isCourseCoach) > 0) {
+            return true;
+        }
 
-        return Database::num_rows(Database::query($sql)) > 0;
+        $isGeneralCoach = $em->createQueryBuilder()
+            ->select('sru.id')
+            ->from(SessionRelUser::class, 'sru')
+            ->where('sru.session = :sessionId')
+            ->andWhere('sru.user = :userId')
+            ->andWhere('sru.relationType = 3')
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('userId', $userId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+
+        return count($isGeneralCoach) > 0;
     }
 
     /**
-     * Whether the gradebook category belongs to the course (guards a category id coming from the request).
+     * Whether the gradebook category belongs to the course and session, 0 for the base course (guards a
+     * category id coming from the request).
      */
-    public static function categoryBelongsToCourse($categoryId, $courseId)
+    public static function categoryBelongsToCourse($categoryId, $courseId, $sessionId)
     {
         $categoryId = (int) $categoryId;
         $courseId = (int) $courseId;
+        $sessionId = (int) $sessionId;
 
         if ($categoryId <= 0 || $courseId <= 0) {
             return false;
         }
 
-        $sql = 'SELECT 1 FROM '.Database::get_main_table('gradebook_category').'
-                WHERE id = '.$categoryId.' AND c_id = '.$courseId.' LIMIT 1';
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('cat.id')
+            ->from(GradebookCategory::class, 'cat')
+            ->where('cat.id = :categoryId')
+            ->andWhere('cat.course = :courseId')
+            ->andWhere('COALESCE(IDENTITY(cat.session), 0) = :sessionId')
+            ->setParameter('categoryId', $categoryId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult()
+        ;
 
-        return Database::num_rows(Database::query($sql)) > 0;
+        return count($rows) > 0;
+    }
+
+    /**
+     * Rows as Database::fetch_array() used to return them: every value under its column name and under its
+     * position.
+     */
+    private static function withNumericKeys(array $row): array
+    {
+        foreach ($row as $value) {
+            $row[] = $value;
+        }
+
+        return $row;
     }
 }

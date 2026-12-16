@@ -5,6 +5,7 @@
 use Chamilo\CoreBundle\Enums\ActionIcon;
 
 $cidReset = true;
+
 require_once __DIR__.'/../inc/global.inc.php';
 
 $this_section = SECTION_PLATFORM_ADMIN;
@@ -24,6 +25,20 @@ $interbreadcrumb[] = [
 
 $action = $_GET['action'] ?? null;
 
+// Keep legacy forms and session-manager reads during the transition, but never
+// perform copy or delete from a GET URL. The Vue list uses confirmed POST requests.
+if (in_array($action, ['copy', 'delete'], true)) {
+    api_protect_admin_script();
+    header('Location: /admin/careers');
+
+    exit;
+}
+if (empty($action)) {
+    header('Location: /admin/careers');
+
+    exit;
+}
+
 $check = Security::check_token('request');
 $token = Security::get_token();
 
@@ -38,10 +53,10 @@ if ('add' === $action) {
     $tool_name = get_lang('Careers');
 }
 
-//jqgrid will use this URL to do the selects
+// jqgrid will use this URL to do the selects
 $url = api_get_path(WEB_AJAX_PATH).'model.ajax.php?a=get_careers';
 
-//The order is important you need to check the the $column variable in the model.ajax.php file
+// The order is important you need to check the the $column variable in the model.ajax.php file
 $columns = [get_lang('Name'), get_lang('Description'), get_lang('Detail')];
 
 // Column config
@@ -73,7 +88,7 @@ $extra_params = [];
 $extra_params['autowidth'] = 'true';
 $extra_params['height'] = 'auto';
 
-/**
+/*
  * Keep jqGrid full width inside the wrapper (per-page only).
  */
 $extra_params['gridComplete'] = '
@@ -98,8 +113,8 @@ if (api_is_platform_admin()) {
     $actionLinks = 'function action_formatter(cellvalue, options, rowObject) {
         return \'<a href="?action=edit&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Edit')).'</a>'.
         $diagramLink.
-        '&nbsp;<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES))."\'".')) return false;" href="?sec_token='.$token.'&action=copy&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::COPY_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Copy')).'</a>'.
-        '&nbsp;<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES))."\'".')) return false;" href="?sec_token='.$token.'&action=delete&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>'.
+        '&nbsp;<a onclick="javascript:if(!confirm('."\\'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), \ENT_QUOTES))."\\'".')) return false;" href="?sec_token='.$token.'&action=copy&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::COPY_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Copy')).'</a>'.
+        '&nbsp;<a onclick="javascript:if(!confirm('."\\'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), \ENT_QUOTES))."\\'".')) return false;" href="?sec_token='.$token.'&action=delete&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>'.
         '\';
     }';
 } else {
@@ -131,6 +146,7 @@ switch ($action) {
                 Display::addFlash(Display::return_message(get_lang('Item added'), 'confirmation'));
             }
             header('Location: '.$listUrl);
+
             exit;
         }
 
@@ -140,6 +156,7 @@ switch ($action) {
         $content .= '</div>';
         $form->protect();
         $content .= $form->returnForm();
+
         break;
 
     case 'edit':
@@ -182,6 +199,7 @@ switch ($action) {
             }
 
             header('Location: '.$listUrl);
+
             exit;
         }
 
@@ -190,39 +208,12 @@ switch ($action) {
         $content .= '</div>';
         $form->protect();
         $content .= $form->returnForm();
+
         break;
-
-    case 'delete':
-        api_protect_admin_script();
-
-        if ($check) {
-            $res = $career->delete($_GET['id']);
-            if ($res) {
-                Display::addFlash(Display::return_message(get_lang('Item deleted'), 'confirmation'));
-            }
-        }
-        header('Location: '.$listUrl);
-        exit;
-
-    case 'copy':
-        api_protect_admin_script();
-
-        if (0 != api_get_session_id() && !api_is_allowed_to_session_edit(false, true)) {
-            api_not_allowed(true);
-        }
-
-        if ($check) {
-            $res = $career->copy($_GET['id'], true);
-            if ($res) {
-                Display::addFlash(Display::return_message(get_lang('Item copied'), 'confirmation'));
-            }
-        }
-
-        header('Location: '.$listUrl);
-        exit;
 
     default:
         $content = $career->display();
+
         break;
 }
 
@@ -279,7 +270,7 @@ Display::display_header($tool_name);
                 $actionLinks,
                 true
             );
-            ?>
+?>
 
             // Resize grid on window resize (per-page only)
             var resizeCareersGrid = function() {

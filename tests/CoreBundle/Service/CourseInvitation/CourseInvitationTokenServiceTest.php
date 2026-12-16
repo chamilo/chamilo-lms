@@ -42,7 +42,7 @@ final class CourseInvitationTokenServiceTest extends AbstractApiTest
 
         $created = $this->service->create($course, null, null, $email, $admin);
 
-        $this->assertStringEndsWith('auth/registration.php?invitation='.$created['token']->getHash(), $created['url']);
+        $this->assertStringEndsWith('register?invitation='.$created['token']->getHash(), $created['url']);
         $this->assertSame($email, $created['invitation']->getEmail());
         $this->assertFalse($created['invitation']->isSessionInvitation());
         $this->assertFalse($created['invitation']->isAccepted());

@@ -488,6 +488,26 @@ class Diagnoser
             get_lang('PHP version')
         );
 
+        $sapiNames = [
+            'fpm-fcgi' => 'PHP-FPM',
+            'apache2handler' => 'Apache module (mod_php)',
+            'frankenphp' => 'FrankenPHP',
+            'cgi-fcgi' => 'FastCGI',
+            'litespeed' => 'LiteSpeed (LSAPI)',
+            'cli-server' => 'PHP built-in web server',
+            'cli' => 'Command line',
+        ];
+        $array[] = $this->build_setting(
+            self::STATUS_INFORMATION,
+            '[PHP]',
+            'php_sapi_name()',
+            'https://php.net/manual/en/function.php-sapi-name.php',
+            isset($sapiNames[\PHP_SAPI]) ? \PHP_SAPI.' ('.$sapiNames[\PHP_SAPI].')' : \PHP_SAPI,
+            '',
+            null,
+            get_lang('PHP server API (how PHP is run by the web server)')
+        );
+
         $setting = ini_get('output_buffering');
         $req_setting = 1;
         $status = $setting >= $req_setting ? self::STATUS_OK : self::STATUS_ERROR;
@@ -1023,6 +1043,7 @@ class Diagnoser
             INNER JOIN resource_node rn ON rn.id = rl.resource_node_id
             INNER JOIN resource_file rf ON rf.resource_node_id = rn.id
         ) u ON u.course_id = c.id
+        WHERE c.deleted_at IS NULL
         GROUP BY c.id, c.code, c.disk_quota, c.last_visit
         ORDER BY c.last_visit DESC, c.code ASC
         LIMIT 1000
@@ -1033,7 +1054,7 @@ class Diagnoser
         // Icons (no dead links in v2)
         $homeIcon = Display::getMdiIcon(ObjectIcon::HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course homepage'));
         $editIcon = Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit'));
-        $editBase = api_get_path(WEB_CODE_PATH).'admin/course_edit.php?id=';
+        $editBase = api_get_path(WEB_PATH).'admin/course-edit/';
 
         // v2 has no per-course absolute folder; provide a neutral hint.
         $storageHint = 'resource storage (v2 via Vich/Flysystem)';
@@ -1210,7 +1231,7 @@ class Diagnoser
         $em = Database::getManager();
         $conn = $em->getConnection();
 
-        $sql = 'SELECT COUNT(*) AS cnt FROM course';
+        $sql = 'SELECT COUNT(*) AS cnt FROM course WHERE deleted_at IS NULL';
 
         return (int) $conn->executeQuery($sql)->fetchOne();
     }
@@ -1378,7 +1399,7 @@ class Diagnoser
     /**
      * Normalize boolean php.ini values before comparing them with numeric requirements.
      */
-    private function normalize_ini_boolean(string|false $value): int
+    private function normalize_ini_boolean(false|string $value): int
     {
         if (false === $value) {
             return 0;

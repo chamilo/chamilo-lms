@@ -18,6 +18,9 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use DateTime;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CCalendarEvent>
+ */
 final class CCalendarEventRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

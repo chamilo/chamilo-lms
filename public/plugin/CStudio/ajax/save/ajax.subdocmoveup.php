@@ -15,6 +15,8 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
 
     require_once '../inc/functions.php';
 
+    cstudio_require_post();
+
     require_once '../../0_dal/dal.save.php';
 
     $idPage = get_int_from('id');
@@ -22,7 +24,6 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
 
     $user = $VDB->w_api_get_user_info();
     $userId = $user['id'];
-    $idUrl = api_get_current_access_url_id();
 
     $topPage = get_top_page_id($idPage);
 
@@ -32,5 +33,5 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
         exit;
     }
 
-    range_all_pages($topPage, $idPage, $action, $idUrl);
+    range_all_pages($topPage, $idPage, $action);
 }

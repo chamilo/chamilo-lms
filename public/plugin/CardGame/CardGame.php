@@ -2,12 +2,17 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+use Doctrine\DBAL\Schema\Table;
+use Doctrine\DBAL\Types\Types;
+
 /**
  * CardGame plugin service class.
  */
 class CardGame extends Plugin
 {
     public const TOTAL_PARTS = 15;
+    public const TABLE = 'plugin_card_game';
 
     /**
      * CardGame constructor.
@@ -29,56 +34,66 @@ class CardGame extends Plugin
 
     public function install()
     {
-        $queries = [
-            "CREATE TABLE IF NOT EXISTS plugin_card_game (
-                id INT NOT NULL AUTO_INCREMENT,
-                user_id INT NOT NULL,
-                pan INT NOT NULL DEFAULT 1,
-                access_date DATE DEFAULT NULL,
-                parts TEXT NOT NULL,
-                PRIMARY KEY (id),
-                INDEX idx_card_game_user_id (user_id),
-                INDEX idx_card_game_access_date (access_date)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
-            "ALTER TABLE plugin_card_game MODIFY user_id INT NOT NULL",
-            "ALTER TABLE plugin_card_game MODIFY pan INT NOT NULL DEFAULT 1",
-            "ALTER TABLE plugin_card_game MODIFY access_date DATE DEFAULT NULL",
-            "ALTER TABLE plugin_card_game MODIFY parts TEXT NOT NULL",
-        ];
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
 
-        foreach ($queries as $sql) {
-            try {
-                Database::query($sql);
-            } catch (Exception $exception) {
-                // Ignore migration errors to keep install idempotent.
-            }
+        $table = new Table(self::TABLE);
+        $table->addColumn('id', Types::INTEGER, ['autoincrement' => true]);
+        $table->addColumn('user_id', Types::INTEGER);
+        $table->addColumn('pan', Types::INTEGER, ['default' => 1]);
+        $table->addColumn('access_date', Types::DATE_MUTABLE, ['notnull' => false, 'default' => null]);
+        $table->addColumn('parts', Types::TEXT, ['length' => 65535]);
+        $table->setPrimaryKey(['id']);
+        $table->addIndex(['user_id'], 'idx_card_game_user_id');
+        $table->addIndex(['access_date'], 'idx_card_game_access_date');
+        $table->addOption('engine', 'InnoDB');
+        $table->addOption('charset', 'utf8mb4');
+
+        if (!$schemaManager->tablesExist([self::TABLE])) {
+            PluginSchemaHelper::createTable(Database::getManager()->getConnection(), $table);
+
+            return;
+        }
+
+        // A table of an older install: bring its columns to the current definitions.
+        try {
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $schemaManager->createComparator()->compareTables(
+                $schemaManager->introspectTable(self::TABLE),
+                $table
+            ));
+        } catch (Exception $exception) {
+            // Ignore migration errors to keep install idempotent.
         }
     }
 
     public function uninstall()
     {
-        $sql = 'DROP TABLE IF EXISTS plugin_card_game';
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        if ($schemaManager->tablesExist([self::TABLE])) {
+            $schemaManager->dropTable(self::TABLE);
+        }
     }
 
     public function getOrCreateProgress(int $userId): array
     {
         $userId = (int) $userId;
-        $sql = "SELECT id, user_id, pan, access_date, parts
-                FROM plugin_card_game
-                WHERE user_id = $userId
-                ORDER BY id DESC
-                LIMIT 1";
-        $result = Database::query($sql);
-        $row = Database::fetch_array($result);
+        $connection = Database::getManager()->getConnection();
+        $row = $this->fetchProgressRow($userId);
 
         if (!$row) {
             $yesterday = date('Y-m-d', strtotime('-1 day'));
-            $insertSql = "INSERT INTO plugin_card_game (user_id, pan, access_date, parts)
-                          VALUES ($userId, 1, '$yesterday', '')";
-            Database::query($insertSql);
-            $result = Database::query($sql);
-            $row = Database::fetch_array($result);
+            $connection->createQueryBuilder()
+                ->insert('plugin_card_game')
+                ->values([
+                    'user_id' => ':userId',
+                    'pan' => '1',
+                    'access_date' => ':accessDate',
+                    'parts' => ':parts',
+                ])
+                ->setParameter('userId', $userId)
+                ->setParameter('accessDate', $yesterday)
+                ->setParameter('parts', '')
+                ->executeStatement();
+            $row = $this->fetchProgressRow($userId);
         }
 
         $pan = max(1, (int) ($row['pan'] ?? 1));
@@ -235,17 +250,36 @@ class CardGame extends Plugin
     {
         $userId = (int) $userId;
         $pan = max(1, (int) $pan);
-        $parts = Database::escape_string($parts);
-        $accessDateSql = null === $accessDate
-            ? 'NULL'
-            : "'".Database::escape_string($accessDate)."'";
 
-        $sql = "UPDATE plugin_card_game
-                SET pan = $pan,
-                    access_date = $accessDateSql,
-                    parts = '$parts'
-                WHERE user_id = $userId";
-        Database::query($sql);
+        Database::getManager()->getConnection()->createQueryBuilder()
+            ->update('plugin_card_game')
+            ->set('pan', ':pan')
+            ->set('access_date', ':accessDate')
+            ->set('parts', ':parts')
+            ->where('user_id = :userId')
+            ->setParameter('pan', $pan)
+            ->setParameter('accessDate', $accessDate)
+            ->setParameter('parts', $parts)
+            ->setParameter('userId', $userId)
+            ->executeStatement();
+    }
+
+    /**
+     * @return array<string, mixed>|false
+     */
+    private function fetchProgressRow(int $userId): array|false
+    {
+        $qb = Database::getManager()->getConnection()->createQueryBuilder();
+
+        return $qb
+            ->select('id', 'user_id', 'pan', 'access_date', 'parts')
+            ->from('plugin_card_game')
+            ->where('user_id = :userId')
+            ->orderBy('id', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->executeQuery()
+            ->fetchAssociative();
     }
 
     private function getTodayDate(): string

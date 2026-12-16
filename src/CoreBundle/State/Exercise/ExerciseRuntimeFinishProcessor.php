@@ -278,6 +278,9 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             ->setStatus($status)
             ->setScore((float) $attempt->getScore())
             ->setTotalTime((int) $attempt->getExeDuration())
+            // The duration replaces time already accumulated by the LP heartbeat.
+            // Start a new interval so the next heartbeat cannot count it twice.
+            ->setStartTime(time())
         ;
 
         $attempt

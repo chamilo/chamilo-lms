@@ -109,6 +109,16 @@
           type="hidden"
         />
         <input
+          :value="installerData.dbDriverForm"
+          name="dbDriverForm"
+          type="hidden"
+        />
+        <input
+          :value="installerData.dbSqlitePathForm"
+          name="dbSqlitePathForm"
+          type="hidden"
+        />
+        <input
           :value="installerData.allowSelfReg"
           name="allowSelfReg"
           type="hidden"
@@ -156,6 +166,11 @@
         <input
           :value="installerData.campusForm"
           name="campusForm"
+          type="hidden"
+        />
+        <input
+          :value="installerData.timezoneForm"
+          name="timezoneForm"
           type="hidden"
         />
         <input

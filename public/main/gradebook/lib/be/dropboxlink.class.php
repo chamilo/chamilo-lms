@@ -25,21 +25,8 @@ class DropboxLink extends EvalLink
      */
     public function get_view_url($stud_id)
     {
-        // find a file uploaded by the given student,
-        // with the same title as the evaluation name
-
-        $eval = $this->get_evaluation();
-        $sql = 'SELECT filename FROM '.$this->get_dropbox_table().'
-                WHERE
-                    uploader_id = '.intval($stud_id)." AND
-                    title = '".Database::escape_string($eval->get_name())."'";
-
-        $result = Database::query($sql);
-        if ($fileurl = Database::fetch_row($result)) {
-            return null;
-        } else {
-            return null;
-        }
+        // Not implemented: the dropbox has no document to open from the gradebook.
+        return null;
     }
 
     public function get_type_name()

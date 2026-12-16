@@ -16,12 +16,12 @@ Feature: Confirmations of the Surveys tool
   Scenario: Create the survey notifications course
     Given I am a platform administrator
     And I wait for the page to be loaded
-    And I am on "/main/admin/course_add.php"
+    And I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "SURVTOAST"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     And I am on "/admin/course-list?keyword=SURVTOAST"
     And I wait for the page to be loaded
@@ -65,6 +65,29 @@ Feature: Confirmations of the Surveys tool
     And I wait for the page content to settle
     And I click the "[title='Publish']" icon in the row for "Toast survey"
     And I wait up to 60 seconds for the element "text=Publish survey" to appear
+    When I press "Publish survey"
+    Then I wait up to 60 seconds for the element ".p-toast-message-success" to appear
+
+  Scenario: Enable and disable automatic survey invitations
+    Given I am a platform administrator
+    And I wait for the page to be loaded
+    And I am on course "SURVTOAST" homepage
+    And I wait for the page to be loaded
+    And I follow the course tool "Surveys"
+    And I wait for the page content to settle
+    And I click the "[title='Publish']" icon in the row for "Toast survey"
+    And I wait up to 60 seconds for the element "input[name='auto_invite_new_learners']" to appear
+    And I check "auto_invite_new_learners"
+    When I press "Publish survey"
+    Then I wait up to 60 seconds for the element ".p-toast-message-success" to appear
+    And I am on course "SURVTOAST" homepage
+    And I wait for the page to be loaded
+    And I follow the course tool "Surveys"
+    And I wait for the page content to settle
+    And I click the "[title='Publish']" icon in the row for "Toast survey"
+    And I wait up to 60 seconds for the element "input[name='auto_invite_new_learners']:checked" to appear
+    And I uncheck "auto_invite_new_learners"
+    And I uncheck "send_mail"
     When I press "Publish survey"
     Then I wait up to 60 seconds for the element ".p-toast-message-success" to appear
 

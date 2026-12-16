@@ -1370,6 +1370,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => "Add fields in the password update page to enable 2FA using a TOTP authenticator app. When disabled globally, users won't see 2FA fields and won't be prompted for 2FA at login, even if they had enabled it previously.",
                 ],
                 [
+                    'name' => '2fa_force_roles',
+                    'title' => 'Require 2FA for these roles',
+                    'comment' => 'JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly.',
+                ],
+                [
                     'name' => 'filter_terms',
                     'title' => 'Filter terms',
                     'comment' => 'Give a list of terms, one by line, to be filtered out of web pages and e-mails. These terms will be replaced by ***.',
@@ -1588,6 +1593,33 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
     public static function getNewConfigurationSettings(): array
     {
         return [
+            'crons' => [
+                [
+                    'name' => 'cron_training_follow_up_enabled',
+                    'title' => 'Enable training follow-up emails',
+                    'comment' => 'Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default.',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_interval_days',
+                    'title' => 'Training follow-up interval (days)',
+                    'comment' => 'Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365).',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_criterion',
+                    'title' => 'Training follow-up recipients',
+                    'comment' => 'Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition.',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_subject',
+                    'title' => 'Training follow-up email subject',
+                    'comment' => 'Reusable plain-text email subject. Supports the same placeholders as the email body.',
+                ],
+                [
+                    'name' => 'cron_training_follow_up_body',
+                    'title' => 'Training follow-up email template',
+                    'comment' => 'Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url)).',
+                ],
+            ],
             'group' => [
                 [
                     'name' => 'allow_invite_non_friends_to_social_groups',
@@ -1663,6 +1695,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                 ],
             ],
             'course' => [
+                [
+                    'name' => 'tool_access_rules',
+                    'title' => 'Course tool access rules',
+                    'comment' => 'Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable.',
+                ],
                 [
                     'name' => 'course_settings_policies',
                     'title' => 'Course settings policies',
@@ -2956,6 +2993,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Posts required to complete a forum thread',
                     'comment' => 'Show learners a progress bar in each forum thread, which reaches 100% once they have posted this number of messages in it. Posts waiting for moderation are counted. Set to 0 to hide the progress bar.',
                 ],
+                [
+                    'name' => 'share_forums_in_sessions',
+                    'title' => 'Show the base course forum threads in sessions',
+                    'comment' => 'Inside a session, also show the threads of the base course forums and the messages posted in them from the base course. Learners can reply to them: a reply posted from a session is only seen in that session. Those threads can only be edited, deleted, locked, moved or graded from the base course.',
+                ],
             ],
             'gradebook' => [
                 [
@@ -3331,6 +3373,16 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Some features of Chamilo will connect to the exterior from the server. For example to make sure an external content exists when creating a link or showing an embedded page in the learning path. If your Chamilo server uses a proxy to get out of its network, this would be the place to configure it.',
                 ],
                 [
+                    'name' => 'force_password_change_after_admin_reset',
+                    'title' => 'Require password change after administrator reset',
+                    'comment' => 'Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import.',
+                ],
+                [
+                    'name' => 'temporary_password_ttl_hours',
+                    'title' => 'Temporary password validity (hours)',
+                    'comment' => 'A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change.',
+                ],
+                [
                     'name' => 'password_rotation_days',
                     'title' => 'Password rotation interval (days)',
                     'comment' => 'Number of days before users must rotate their password (0 = disabled).',
@@ -3435,6 +3487,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'dynamic_client_registration',
                     'title' => 'Enable OAuth Dynamic Client Registration beyond MCP',
                     'comment' => 'Allows Dynamic Client Registration to request any scope registered by a Chamilo OAuth resource server. When disabled, self-registration remains limited to MCP. Resource access is always restricted separately by each client\'s allowed resource list.',
+                ],
+                [
+                    'name' => 'open_badges3_self_service',
+                    'title' => 'Allow learners to request Open Badges 3.0',
+                    'comment' => 'Allows users to request signed Open Badges 3.0 credentials for their own eligible skills on this portal. Disabled by default. Requires an initialized issuer and a configured signing worker. Each portal must opt in separately.',
                 ],
                 [
                     'name' => 'mcp_enabled',
@@ -3725,6 +3782,26 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Allow registration via course invitation links',
                     'comment' => 'When enabled, a teacher/admin can send a one-time invitation link from a course\'s Users tool that lets an unregistered person reach the registration form and register even while general self-registration (allow_registration) is disabled.',
                 ],
+                [
+                    'name' => 'firstname_required',
+                    'title' => 'First name required',
+                    'comment' => 'When disabled, users can register, edit their profile and be created by administrators without a first name, for people who only have one name. The last name stays required.',
+                ],
+                [
+                    'name' => 'on_user_creation_automatically_add_access_to_login_only_url',
+                    'title' => 'Give new users access to the login-only URL',
+                    'comment' => 'When enabled, a user created from the user creation page or from the session admin registration page also gets access to the login-only URL, in addition to the current URL, so they can log in there.',
+                ],
+                [
+                    'name' => 'user_temp_password',
+                    'title' => 'Temporary passwords',
+                    'comment' => 'When enabled, the session admin registration page shows a Temporary password column with a Generate button that creates a temporary password for a learner: an 8-character code made of capital letters and digits that are easy to tell apart. The learner logs in with their username and this code instead of their usual password, which does not change. The code works once and expires after the lifetime set in user_temp_password_limit. Logins made with a code are listed in Administration > Security > Login attempts.',
+                ],
+                [
+                    'name' => 'user_temp_password_limit',
+                    'title' => 'Temporary password lifetime (seconds)',
+                    'comment' => 'The number of seconds a temporary password (see user_temp_password) can be used after it is generated. Leave empty or set to 0 to use the default of 1800 seconds (30 minutes).',
+                ],
             ],
             'work' => [
                 [
@@ -3973,6 +4050,51 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Analyses all resources in one or many courses and pre-trains the AI model to answer any question on this or these courses (make sure content can be shared with the configured AI services).',
                 ],
                 [
+                    'name' => 'student_success_self_service',
+                    'title' => 'Enable learner self-service analysis',
+                    'comment' => 'Allow learners to request aggregate study advice when explicitly enabled in their course.',
+                ],
+                [
+                    'name' => 'student_success_self_service_max_requests',
+                    'title' => 'Maximum learner analyses',
+                    'comment' => 'Completed analyses per learner and course context per quota period. Zero means unlimited.',
+                ],
+                [
+                    'name' => 'student_success_self_service_period',
+                    'title' => 'Learner analysis quota period',
+                    'comment' => 'Calendar day, week or month.',
+                ],
+                [
+                    'name' => 'student_success_self_service_cooldown_minutes',
+                    'title' => 'Learner analysis cooldown minutes',
+                    'comment' => 'Minimum elapsed minutes between completed analyses.',
+                ],
+                [
+                    'name' => 'student_success_self_service_monthly_token_budget',
+                    'title' => 'Learner analysis monthly token budget',
+                    'comment' => 'Optional per-portal token budget. Usage may be estimated. Zero means unlimited.',
+                ],
+                [
+                    'name' => 'student_success_self_service_young_learner_mode',
+                    'title' => 'Learner analysis audience',
+                    'comment' => 'Use a young learner prompt automatically, always or never.',
+                ],
+                [
+                    'name' => 'student_success_self_service_young_learner_age',
+                    'title' => 'Learner analysis age threshold',
+                    'comment' => 'Young learner age threshold, between 1 and 18.',
+                ],
+                [
+                    'name' => 'student_success_self_service_share_with_teachers',
+                    'title' => 'Share learner analyses with teachers',
+                    'comment' => 'Allow teachers to read learner-requested analyses. Disabled by default for privacy.',
+                ],
+                [
+                    'name' => 'student_success_self_service_retention_days',
+                    'title' => 'Learner analysis retention days',
+                    'comment' => 'Days to retain analysis content. Zero means keep until deleted.',
+                ],
+                [
                     'name' => 'toolbox',
                     'title' => 'AI Toolbox',
                     'comment' => 'Allows teachers to create and version AI-assisted educational applications inside courses.',
@@ -4016,6 +4138,18 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'title' => 'Disable making tool users visible in public courses',
                     'comment' => "Avoid anyone making the 'users' tool visible in a public course.",
                 ],
+                [
+                    'name' => 'allow_personal_data_export_to_url',
+                    'title' => 'Allow users to send their personal data export to a URL',
+                    'comment' => 'When enabled, a user can ask Chamilo to POST their personal data (JSON) to an HTTPS address they provide. The request is signed and private or internal addresses are blocked. Disabled by default.',
+                    'selected_value' => 'false',
+                ],
+                [
+                    'name' => 'personal_data_export_hmac_secret',
+                    'title' => 'HMAC secret for personal data export to a URL',
+                    'comment' => 'Shared secret used to sign POST requests when a user sends their personal data to another service. Share it only with receiving services so they can verify the signature. Leave empty to generate one automatically on first use. Rotate it if it may have been disclosed.',
+                    'selected_value' => '',
+                ],
             ],
             'tracking' => [
                 [
@@ -4032,6 +4166,21 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'name' => 'maximum_inactive_time_to_consider',
                     'title' => 'Maximum inactive time to consider (minutes)',
                     'comment' => 'A course page left open keeps sending automatic requests. After this number of minutes without a real action from the user (opening a page or an item, answering, etc.), the time spent in the course stops being counted.',
+                ],
+                [
+                    'name' => 'display_session_subscription_column',
+                    'title' => 'Subscription column in the learner sessions report',
+                    'comment' => 'In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once.',
+                ],
+                [
+                    'name' => 'improve_tracking_in_mystudent_php',
+                    'title' => 'Sessions progress summary in the learner report',
+                    'comment' => 'In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks.',
+                ],
+                [
+                    'name' => 'display_theoretical_time',
+                    'title' => 'Show the theoretical time of courses',
+                    'comment' => "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first.",
                 ],
             ],
             'workflows' => [

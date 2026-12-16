@@ -7,12 +7,17 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Settings;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Form\DataTransformer\ResourceToIdentifierTransformer;
 use Chamilo\CoreBundle\Form\Type\YesNoType;
+use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessFieldTrust;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessRules;
 use Chamilo\CoreBundle\Tool\AbstractTool;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CoreBundle\Transformer\ArrayToIdentifierTransformer;
+use InvalidArgumentException;
 use Sylius\Bundle\SettingsBundle\Schema\AbstractSettingsBuilder;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -20,6 +25,8 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 use const SORT_FLAG_CASE;
 use const SORT_NATURAL;
@@ -30,6 +37,8 @@ class CourseSettingsSchema extends AbstractSettingsSchema
 
     public function __construct(
         private readonly CourseRepository $courseRepository,
+        private readonly ExtraFieldRepository $extraFields,
+        private readonly CourseToolAccessFieldTrust $fieldTrust,
     ) {}
 
     public function setToolChain(ToolChain $tools): void
@@ -94,6 +103,7 @@ class CourseSettingsSchema extends AbstractSettingsSchema
                     'course_validation' => 'false',
                     'course_validation_terms_and_conditions_url' => '',
                     'course_hide_tools' => [],
+                    CourseToolAccessRules::SETTING => '[]',
                     'scorm_cumulative_session_time' => 'true',
                     'courses_default_creation_visibility' => '2',
                     'course_creation_use_template' => null,
@@ -208,6 +218,27 @@ class CourseSettingsSchema extends AbstractSettingsSchema
                 'choices' => $toolChoices,
                 'multiple' => true,
                 'expanded' => true,
+            ])
+            ->add(CourseToolAccessRules::SETTING, TextareaType::class, [
+                'required' => false,
+                'constraints' => [new Callback(function (mixed $value, ExecutionContextInterface $context): void {
+                    try {
+                        $rules = CourseToolAccessRules::parse($value);
+                    } catch (InvalidArgumentException) {
+                        $context->buildViolation('Invalid course tool access rules.')->addViolation();
+
+                        return;
+                    }
+                    foreach ($rules as $rule) {
+                        $field = $this->extraFields->findByVariable(ExtraField::USER_FIELD_TYPE, $rule['field']);
+                        if (!($this->courseRepository->find($rule['course_id']) instanceof Course)
+                            || !$this->fieldTrust->isTrusted($field, $rule)) {
+                            $context->buildViolation('Use an existing course and a private administrator-managed tool access field of the correct type.')->addViolation();
+
+                            return;
+                        }
+                    }
+                })],
             ])
             ->add('scorm_cumulative_session_time', YesNoType::class)
             ->add('courses_default_creation_visibility', ChoiceType::class, [

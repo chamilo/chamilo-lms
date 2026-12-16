@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use DateTime;
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\Query;
@@ -24,6 +25,9 @@ use Doctrine\Persistence\ManagerRegistry;
 use InvalidArgumentException;
 use RuntimeException;
 
+/**
+ * @extends ResourceRepository<GradebookCertificate>
+ */
 class GradebookCertificateRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -391,7 +395,7 @@ class GradebookCertificateRepository extends ResourceRepository
             ->join('cat.course', 'course')
             ->andWhere('gc.expiryDate IS NOT NULL')
             ->andWhere('gc.expiryDate <= :horizon')
-            ->setParameter('horizon', $horizon)
+            ->setParameter('horizon', $horizon, Types::DATETIME_MUTABLE)
             ->orderBy('gc.id', 'ASC')
         ;
 
@@ -441,7 +445,7 @@ class GradebookCertificateRepository extends ResourceRepository
                 )
             )
             ->setParameter('urlId', $urlId)
-            ->setParameter('today', $today)
+            ->setParameter('today', $today, Types::DATETIME_IMMUTABLE)
             ->orderBy('s.accessStartDate', 'DESC')
         ;
 
@@ -488,7 +492,7 @@ class GradebookCertificateRepository extends ResourceRepository
             ->setFirstResult($offset)
             ->setMaxResults($limit)
             ->setParameter('urlId', $urlId)
-            ->setParameter('today', $today)
+            ->setParameter('today', $today, Types::DATETIME_IMMUTABLE)
         ;
 
         return $qb->getQuery()->getResult();

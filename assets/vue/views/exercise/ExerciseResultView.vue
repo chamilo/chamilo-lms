@@ -148,14 +148,31 @@
             <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {{ t("Score") }}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {{ t("Score") }}
+                    </div>
+                    <span
+                      v-if="attempt.aiAssisted"
+                      :aria-label="t('AI-assisted')"
+                      :title="t('AI-assisted')"
+                      class="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-10 px-2 py-[2px] text-xs text-gray-700"
+                    >
+                      <span aria-hidden="true">🤖</span>
+                      <span class="font-semibold">{{ t("AI-assisted") }}</span>
+                    </span>
                   </div>
                   <div
                     v-if="visibility.showTotalScore"
                     class="mt-1 text-xl font-semibold text-gray-90"
                   >
-                    {{ formatNumber(attempt.score) }} / {{ formatNumber(attempt.maxScore) }}
+                    {{ formatNumber(attempt.score) }} / {{ formatNumber(attempt.maxScore)
+                    }}<sup
+                      v-if="attempt.scoreIsPartial"
+                      class="ms-0.5 text-xs font-semibold"
+                      :title="t('Partial score: some answers have not been reviewed yet.')"
+                      >*</sup
+                    >
                   </div>
                   <div
                     v-else
@@ -178,7 +195,12 @@
                     v-if="visibility.showTotalScore"
                     class="mt-1 text-xl font-semibold text-gray-90"
                   >
-                    {{ formatNumber(attempt.percentage) }}%
+                    {{ formatNumber(attempt.percentage) }}%<sup
+                      v-if="attempt.scoreIsPartial"
+                      class="ms-0.5 text-xs font-semibold"
+                      :title="t('Partial score: some answers have not been reviewed yet.')"
+                      >*</sup
+                    >
                   </div>
                   <div
                     v-else
@@ -211,6 +233,14 @@
               </div>
             </div>
           </div>
+
+          <p
+            v-if="visibility.showTotalScore && attempt.scoreIsPartial"
+            id="exercise-partial-score-footnote"
+            class="mt-3 text-xs text-gray-600"
+          >
+            * {{ t("Partial score: some answers have not been reviewed yet.") }}
+          </p>
 
           <div
             v-if="!visibility.showCorrections"
@@ -427,13 +457,16 @@
                 />
                 <div class="space-y-1">
                   <div
-                    class="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
+                    class="exercise-question-label flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wide text-gray-500"
                   >
                     <span>{{ questionLabel(question.position) }}</span>
-                    <span>·</span>
-                    <span>{{ t(question.typeLabel) }}</span>
+                    <template v-if="visibility.showQuestionType !== false">
+                      <span>·</span>
+                      <span>{{ t(question.typeLabel) }}</span>
+                    </template>
                   </div>
                   <h2
+                    v-if="visibility.showQuestionTitle !== false"
                     class="exercise-result-html text-lg font-semibold text-gray-90"
                     dir="auto"
                     v-html="displayTranslatedHtml(question.title)"
@@ -443,6 +476,11 @@
                     class="exercise-result-html text-sm text-gray-700"
                     dir="auto"
                     v-html="displayTranslatedHtml(question.description)"
+                  />
+                  <ScratchProjectPreview
+                    v-if="question.answer.kind === 'free_answer' && !shouldAutoPrint()"
+                    :url="scratchExampleUrls[question.id]"
+                    example
                   />
                 </div>
               </div>
@@ -543,7 +581,7 @@
                     v-if="visibility.showStudentAnswers !== false"
                     class="rounded-full bg-info/10 px-2 py-1 text-info"
                   >
-                    {{ t("Your answer") }}: {{ choice.selectedOptionLabel || t("No answer") }}
+                    {{ t("Your answer") }}: {{ translateOptionTitle(choice.selectedOptionLabel) || t("No answer") }}
                   </span>
                   <span
                     v-if="choice.selectedDegreeLabel"
@@ -556,7 +594,7 @@
                     v-if="choice.correctOptionLabel"
                     class="rounded-full bg-success/10 px-2 py-1 text-success"
                   >
-                    {{ t("Correct answer") }}: {{ choice.correctOptionLabel }}
+                    {{ t("Correct answer") }}: {{ translateOptionTitle(choice.correctOptionLabel) }}
                   </span>
                 </div>
                 <div
@@ -1218,6 +1256,21 @@
                 </div>
 
                 <div
+                  v-if="visibility.showStudentAnswers !== false && question.answer.text"
+                  class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+                >
+                  <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    {{ t("Text") }}
+                  </div>
+                  <!-- Filtered by the server (Security::remove_XSS), as the legacy page did -->
+                  <div
+                    class="exercise-result-html text-sm text-gray-800"
+                    dir="auto"
+                    v-html="question.answer.text"
+                  />
+                </div>
+
+                <div
                   v-if="question.pendingCorrection"
                   class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
                 >
@@ -1728,6 +1781,11 @@
                   <div class="whitespace-pre-wrap text-sm text-gray-800">
                     {{ question.answer.studentAnswer || t("No answer") }}
                   </div>
+                  <ScratchProjectPreview
+                    v-if="!shouldAutoPrint()"
+                    :url="question.answer.studentAnswer"
+                    class="mt-2"
+                  />
                 </div>
 
                 <div
@@ -1963,6 +2021,26 @@
         </article>
       </div>
 
+      <div
+        v-if="showLearnpathRetry"
+        class="flex flex-col items-start gap-2"
+      >
+        <BaseButton
+          :disabled="isStartingAttempt"
+          :is-loading="isStartingAttempt"
+          :label="t('Try again')"
+          icon="replay"
+          type="success"
+          @click="startAnotherAttempt"
+        />
+      </div>
+      <p
+        v-if="retryError"
+        class="text-sm text-danger"
+        role="alert"
+      >
+        {{ retryError }}
+      </p>
       <section
         v-if="showStandaloneFinalActions"
         class="exercise-result-final-actions rounded-xl border border-gray-20 bg-white p-5 shadow-sm"
@@ -2025,11 +2103,14 @@ import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
+import { markInlineTextImages } from "../../utils/inlineTextImages"
 import {
   isPendingCorrectionsOrigin,
   pendingCorrectionsReturnQuery,
 } from "../../utils/exercisePendingCorrectionNavigation"
 import ExerciseTeacherAudioRecorder from "./components/ExerciseTeacherAudioRecorder.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
@@ -2045,6 +2126,13 @@ const attempt = ref({})
 const visibility = ref({})
 const certificate = ref({})
 const questions = ref([])
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    questions.value
+      .filter((question) => question.answer?.kind === "free_answer")
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const categoryScores = ref([])
 const ranking = ref([])
 const finalActions = ref({})
@@ -2057,6 +2145,7 @@ const notificationEditorConfig = {
   menubar: false,
 }
 const isStartingAttempt = ref(false)
+const retryError = ref("")
 const correctionForms = ref({})
 const aiCorrectionForms = ref({})
 const correctionSavingQuestionId = ref(null)
@@ -2179,6 +2268,15 @@ function getCourseHomeQuery() {
   return query
 }
 
+const showLearnpathRetry = computed(
+  () =>
+    isLearnpathContext.value &&
+    finalActions.value?.isLearningPathAttempt === true &&
+    finalActions.value?.canTryAgain === true &&
+    visibility.value?.isReviewMode !== true &&
+    !shouldAutoPrint(),
+)
+
 const showStandaloneFinalActions = computed(() => {
   return (
     finalActions.value?.showFinalActions === true &&
@@ -2240,12 +2338,12 @@ function openLegacyRuntime(startResponse = null) {
 
 async function startAnotherAttempt() {
   const exerciseId = getExerciseId()
-  if (exerciseId <= 0 || !finalActions.value?.canTryAgain) {
+  if (exerciseId <= 0 || isStartingAttempt.value || !finalActions.value?.canTryAgain) {
     return
   }
 
   isStartingAttempt.value = true
-  errorMessage.value = ""
+  retryError.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -2260,14 +2358,14 @@ async function startAnotherAttempt() {
       return
     }
 
-    if (true === response?.usesLegacyRuntime && openLegacyRuntime(response)) {
+    if (!isLearnpathContext.value && true === response?.usesLegacyRuntime && openLegacyRuntime(response)) {
       return
     }
 
-    errorMessage.value = response?.message ? t(response.message) : t("Could not start the attempt")
+    retryError.value = response?.message ? t(response.message) : t("Could not start the attempt")
   } catch (error) {
     console.error("Error starting another exercise attempt from result", error)
-    errorMessage.value = t("Could not start the attempt")
+    retryError.value = t("Could not start the attempt")
   } finally {
     isStartingAttempt.value = false
   }
@@ -2283,6 +2381,7 @@ async function loadResult() {
 
   isLoading.value = true
   errorMessage.value = ""
+  retryError.value = ""
 
   try {
     const response = await exerciseService.getExerciseRuntimeResult(getContextParams(), exerciseId, attemptId)
@@ -2307,6 +2406,7 @@ async function loadResult() {
     errorMessage.value = t("Could not load exercise result")
   } finally {
     isLoading.value = false
+    nextTick(() => markInlineTextImages(".exercise-result-html img"))
   }
 }
 
@@ -2555,7 +2655,8 @@ function trueFalseClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "border-danger/40 bg-danger/10"
+    // Without the expected answer, a selection is not necessarily wrong.
+    return choice.correctOptionLabel ? "border-danger/40 bg-danger/10" : "border-info/40 bg-support-1"
   }
 
   return "border-gray-20 bg-white"
@@ -2571,10 +2672,25 @@ function trueFalseIconClass(choice) {
   }
 
   if (choice.selectedOptionLabel) {
-    return "mdi-alert-circle text-danger"
+    return choice.correctOptionLabel ? "mdi-alert-circle text-danger" : "mdi-radiobox-marked text-info"
   }
 
   return "mdi-help-circle-outline text-gray-50"
+}
+
+// The default options are stored with their English title, which the legacy page translated
+function translateOptionTitle(title) {
+  switch (title) {
+    case "True":
+      return t("True")
+    case "False":
+      return t("False")
+    case "Don't know":
+    case "DoubtScore":
+      return t("Don't know")
+    default:
+      return title
+  }
 }
 
 function isTrueFalseChoiceCorrect(choice) {
@@ -2638,7 +2754,7 @@ function matchingIconClass(prompt) {
 }
 
 function isMatchingCorrect(prompt) {
-  return Boolean(prompt.correctOptionAnswer && prompt.selectedOptionAnswer === prompt.correctOptionAnswer)
+  return true === prompt.isCorrect
 }
 
 function initializeCorrectionForms() {
@@ -2651,6 +2767,7 @@ function initializeCorrectionForms() {
     forms[question.id] = {
       marks: Number(question.score ?? question.answer?.marks ?? 0),
       teacherComment: question.answer?.teacherComment || "",
+      aiAssisted: false,
       audioFile: null,
       sendNotification: false,
       notificationContent: "",
@@ -2780,6 +2897,7 @@ async function generateAiCorrection(question) {
     exeId: String(attemptId),
     questionId: String(questionId),
     courseId: String(courseId),
+    defer_disclosure: "1",
   })
 
   if (state.provider) {
@@ -2848,6 +2966,10 @@ function applyAiCorrectionSuggestion(question) {
   if (aiForm.feedback) {
     correctionForm.teacherComment = aiForm.feedback
   }
+
+  if (aiForm.score !== null || aiForm.feedback) {
+    correctionForm.aiAssisted = true
+  }
 }
 
 function correctionScoreInputId(question) {
@@ -2900,6 +3022,7 @@ async function saveManualCorrection(question, final = true) {
         questionId,
         marks: Number(form.marks || 0),
         teacherComment: form.teacherComment || "",
+        aiAssisted: form.aiAssisted === true,
         final,
         sendNotification: final && Boolean(form.sendNotification),
         notificationContent: form.notificationContent || form.teacherComment || "",
@@ -3098,6 +3221,12 @@ watch(
 .exercise-result-html :deep(img) {
   max-width: 100%;
   height: auto;
+}
+
+.exercise-result-html :deep(img[data-inline-text-image]) {
+  display: inline;
+  margin: 0;
+  vertical-align: middle;
 }
 
 .exercise-result-html :deep(.tiny-content) {

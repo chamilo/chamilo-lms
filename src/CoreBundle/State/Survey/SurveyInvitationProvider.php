@@ -16,10 +16,12 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\SurveyHelper;
+use Chamilo\CoreBundle\Service\Survey\SurveyInvitationDelivery;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyInvitation;
+use Chamilo\CourseBundle\Entity\CSurveyInvitationHistory;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Chamilo\CourseBundle\Repository\CSurveyRepository;
 use DateTimeInterface;
@@ -38,6 +40,8 @@ final readonly class SurveyInvitationProvider implements ProviderInterface
 {
     use SurveyPersonalitySupportTrait;
 
+    private const int HISTORY_PAGE_SIZE = 20;
+
     public function __construct(
         private CidReqHelper $cidReqHelper,
         private RequestStack $requestStack,
@@ -46,6 +50,7 @@ final readonly class SurveyInvitationProvider implements ProviderInterface
         private CGroupRepository $groupRepository,
         private SettingsManager $settingsManager,
         private SurveyHelper $surveyHelper,
+        private SurveyInvitationDelivery $delivery,
     ) {}
 
     /**
@@ -69,7 +74,13 @@ final readonly class SurveyInvitationProvider implements ProviderInterface
         $survey = $this->getSurveyFromCurrentContext($surveyId, $course, $session);
         $this->assertPersonalitySurveySupported($survey);
 
-        return $this->buildResponse($survey, $course, $session);
+        return $this->buildResponse(
+            $survey,
+            $course,
+            $session,
+            historyPage: max(1, min(100000, $request->query->getInt('historyPage', 1))),
+            selectDefaultRecipients: true,
+        );
     }
 
     /**
@@ -81,13 +92,21 @@ final readonly class SurveyInvitationProvider implements ProviderInterface
         ?Session $session,
         string $message = '',
         array $messageParameters = [],
+        int $historyPage = 1,
+        bool $selectDefaultRecipients = false,
     ): SurveyInvitation {
         if (!$this->surveyHelper->canManage()) {
             throw new AccessDeniedHttpException('You are not allowed to manage survey invitations in this context.');
         }
 
         $invitations = $this->getInvitations($survey, $course, $session);
-        $counts = $this->buildCounts($survey, $invitations);
+        $portal = $this->delivery->getPortal();
+        $externalRecipients = null !== $portal && $this->isAnonymous($survey) ? $this->delivery->externalRecipients($survey, $course, $session, $portal) : [];
+        $allInvitations = $invitations;
+        foreach ($externalRecipients as $external) {
+            $allInvitations[] = $external->getInvitation();
+        }
+        $counts = $this->buildCounts($survey, $allInvitations);
 
         $response = new SurveyInvitation();
         $response->surveyId = (int) $survey->getIid();
@@ -96,17 +115,80 @@ final readonly class SurveyInvitationProvider implements ProviderInterface
         $response->messageParameters = $messageParameters;
         $response->survey = $this->normalizeSurvey($survey);
         $response->settings = $this->getSettings($survey);
+        $response->settings['externalEmailsSupported'] = $this->delivery->supportsExternal($survey, $course, $session, $portal);
+        $response->settings['automaticInvitationsSupported'] = $this->delivery->supportsAutomatic($survey, $course, $session, $portal);
+        $response->autoInviteNewLearners = null !== $this->delivery->getPolicy($survey, $course, $session, $portal);
         $response->counts = $counts;
         $response->users = $this->getAvailableUsers($course, $session, $invitations);
         $response->groups = $this->getAvailableGroups($course, $session, $invitations);
         $response->invitations = $this->normalizeInvitations($survey, $course, $session, $invitations);
+        foreach ($externalRecipients as $external) {
+            $invitation = $external->getInvitation();
+            $response->invitations[] = [
+                'id' => $invitation->getIid(),
+                'external' => true,
+                'userId' => null,
+                'userName' => $external->getEmail(),
+                'email' => $external->getEmail(),
+                'answered' => $response->settings['canShowAnsweredDetails'] && 1 === (int) $invitation->getAnswered(),
+                'answeredHidden' => false,
+                'invitationDate' => $this->formatDate($invitation->getInvitationDate()),
+                'reminderDate' => $response->settings['canShowAnsweredDetails'] ? $this->formatDate($invitation->getReminderDate()) : null,
+                'answeredAt' => null,
+            ];
+        }
         $response->mailSubject = $survey->getMailSubject();
         $response->mailText = '' !== trim($survey->getReminderMail()) ? $survey->getReminderMail() : $survey->getInviteMail();
         $response->anonymousLink = $this->buildAutoAnswerLink($survey, $course, $session);
         $response->selectedUserIds = $this->getSelectedUserIds($invitations);
         $response->selectedGroupIds = $this->getSelectedGroupIds($invitations);
+        if ($selectDefaultRecipients && [] === $allInvitations) {
+            $response->selectedUserIds = array_column($response->users, 'id');
+        }
+
+        $this->loadHistory($response, $survey, $course, $session, $historyPage);
 
         return $response;
+    }
+
+    private function loadHistory(SurveyInvitation $response, CSurvey $survey, Course $course, ?Session $session, int $page): void
+    {
+        $queryBuilder = $this->entityManager->createQueryBuilder()
+            ->select('history')
+            ->from(CSurveyInvitationHistory::class, 'history')
+            ->andWhere('history.survey = :survey')
+            ->andWhere('history.course = :course')
+            ->setParameter('survey', (int) $survey->getIid())
+            ->setParameter('course', (int) $course->getId())
+            ->orderBy('history.iid', 'DESC')
+            ->setFirstResult(($page - 1) * self::HISTORY_PAGE_SIZE)
+            ->setMaxResults(self::HISTORY_PAGE_SIZE + 1)
+        ;
+
+        if (null === $session) {
+            $queryBuilder->andWhere('history.session IS NULL');
+        } else {
+            $queryBuilder->andWhere('history.session = :session')->setParameter('session', (int) $session->getId());
+        }
+
+        // Do not reveal earlier unanswered-only dispatches after anonymity is tightened.
+        if (!$response->settings['canShowAnsweredDetails']) {
+            $queryBuilder->andWhere('history.unansweredOnly = false');
+        }
+
+        $rows = $queryBuilder->getQuery()->getResult();
+        $response->historyPage = $page;
+        $response->historyHasMore = \count($rows) > self::HISTORY_PAGE_SIZE;
+        foreach (\array_slice($rows, 0, self::HISTORY_PAGE_SIZE) as $history) {
+            $response->history[] = [
+                'id' => $history->getIid(),
+                'sentAt' => $history->getSentAt()->format('Y-m-d\TH:i:s').'Z',
+                'subject' => $history->getEmailTitle(),
+                'body' => $history->getEmailBody(),
+                'recipientCount' => $history->getRecipientCount(),
+                'hideLink' => $history->isHideLink(),
+            ];
+        }
     }
 
     public function getSurveyFromCurrentContext(int $surveyId, Course $course, ?Session $session): CSurvey

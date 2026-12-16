@@ -18,7 +18,7 @@ final class ExerciseAttemptLogServiceTest extends TestCase
     public function testRecordsAnswerChangeWithoutModifyingExerciseAttempt(): void
     {
         $attempt = new TrackEExercise();
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('findOneBy')->willReturn(null);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -51,7 +51,7 @@ final class ExerciseAttemptLogServiceTest extends TestCase
             ->setAnswer('{"answer":{"choice":3}}')
         ;
 
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('findOneBy')->willReturn($previous);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -73,7 +73,7 @@ final class ExerciseAttemptLogServiceTest extends TestCase
             ->setAnswer('{"answer":{"choice":3}}')
         ;
 
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('findOneBy')->willReturn($previous);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);

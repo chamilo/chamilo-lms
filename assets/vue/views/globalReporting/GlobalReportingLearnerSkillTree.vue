@@ -27,7 +27,7 @@
       v-for="category in nodes"
       :key="category.id"
     >
-      <h3 class="mb-2 text-base font-semibold text-gray-90">{{ category.title }}</h3>
+      <h3 class="mb-2 text-body-1 font-semibold text-gray-90">{{ category.title }}</h3>
       <div
         v-if="category.children.length"
         class="flex flex-wrap items-start gap-4"

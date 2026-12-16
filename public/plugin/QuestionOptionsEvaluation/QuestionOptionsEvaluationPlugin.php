@@ -1,10 +1,13 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\AbstractQuery;
 
 /**
  * Class QuestionOptionsEvaluationPlugin.
@@ -352,27 +355,54 @@ class QuestionOptionsEvaluationPlugin extends Plugin
             return;
         }
 
-        $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $formula = Database::escape_string($formula);
-        $now = Database::escape_string(api_get_utc_datetime());
+        $em = Database::getManager();
+        $now = api_get_utc_datetime();
 
-        $sql = "SELECT id FROM $table WHERE field_id = $fieldId AND item_id = $exerciseId ORDER BY id DESC LIMIT 1";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $id = $em->createQueryBuilder()
+            ->select('v.id')
+            ->from(ExtraFieldValues::class, 'v')
+            ->where('IDENTITY(v.field) = :fieldId')
+            ->andWhere('v.itemId = :itemId')
+            ->orderBy('v.id', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('fieldId', $fieldId)
+            ->setParameter('itemId', $exerciseId)
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_SINGLE_SCALAR)
+        ;
 
-        if (!empty($row['id'])) {
-            $id = (int) $row['id'];
-            Database::query(
-                "UPDATE $table SET field_value = '$formula', updated_at = '$now' WHERE id = $id"
-            );
+        if (!empty($id)) {
+            $em->createQueryBuilder()
+                ->update(ExtraFieldValues::class, 'v')
+                ->set('v.fieldValue', ':formula')
+                ->set('v.updatedAt', ':now')
+                ->where('v.id = :id')
+                ->setParameter('formula', $formula)
+                ->setParameter('now', new DateTime($now), Types::DATETIME_MUTABLE)
+                ->setParameter('id', (int) $id)
+                ->getQuery()
+                ->execute()
+            ;
 
             return;
         }
 
-        Database::query(
-            "INSERT INTO $table (field_id, item_id, field_value, created_at, updated_at)
-             VALUES ($fieldId, $exerciseId, '$formula', '$now', '$now')"
-        );
+        // DQL has no INSERT: plain DBAL query builder on the table.
+        $em->getConnection()->createQueryBuilder()
+            ->insert(Database::get_main_table(TABLE_EXTRA_FIELD_VALUES))
+            ->values([
+                'field_id' => ':fieldId',
+                'item_id' => ':itemId',
+                'field_value' => ':formula',
+                'created_at' => ':now',
+                'updated_at' => ':now',
+            ])
+            ->setParameter('fieldId', $fieldId)
+            ->setParameter('itemId', $exerciseId)
+            ->setParameter('formula', $formula)
+            ->setParameter('now', $now)
+            ->executeStatement()
+        ;
     }
 
     private function getStoredFormulaValueDirectly(int $exerciseId): ?string
@@ -382,10 +412,18 @@ class QuestionOptionsEvaluationPlugin extends Plugin
             return null;
         }
 
-        $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $sql = "SELECT field_value FROM $table WHERE field_id = $fieldId AND item_id = $exerciseId ORDER BY id DESC LIMIT 1";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $row = Database::getManager()->createQueryBuilder()
+            ->select('v.fieldValue AS field_value')
+            ->from(ExtraFieldValues::class, 'v')
+            ->where('IDENTITY(v.field) = :fieldId')
+            ->andWhere('v.itemId = :itemId')
+            ->orderBy('v.id', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('fieldId', $fieldId)
+            ->setParameter('itemId', $exerciseId)
+            ->getQuery()
+            ->getOneOrNullResult(AbstractQuery::HYDRATE_ARRAY)
+        ;
 
         if (empty($row) || !array_key_exists('field_value', $row)) {
             return null;
@@ -421,72 +459,6 @@ class QuestionOptionsEvaluationPlugin extends Plugin
         }
 
         return 0;
-    }
-
-    /**
-     * Legacy helper kept only for backward compatibility.
-     *
-     * It is intentionally not called from saveFormulaForExercise(), because changing
-     * c_quiz_question/c_quiz_answer ponderations would alter the original Chamilo
-     * behavior even after disabling the plugin.
-     *
-     * @param int      $formula
-     * @param Exercise $exercise
-     */
-    private function recalculateQuestionScore($formula, Exercise $exercise)
-    {
-        $formula = $this->normalizeFormula($formula);
-        if (self::FORMULA_NONE === $formula) {
-            return;
-        }
-
-        $tblQuestion = Database::get_course_table(TABLE_QUIZ_QUESTION);
-        $tblAnswer = Database::get_course_table(TABLE_QUIZ_ANSWER);
-
-        foreach ($exercise->questionList as $questionId) {
-            $question = Question::read($questionId, $exercise->course, false);
-            if (!$question || !\in_array($question->selectType(), [UNIQUE_ANSWER, MULTIPLE_ANSWER], true)) {
-                continue;
-            }
-
-            $questionAnswers = new Answer($questionId, $exercise->course_id, $exercise);
-            $counts          = array_count_values($questionAnswers->correct);
-
-            // Ensure keys exist to avoid "Undefined index" and division by zero
-            $totalCorrect   = (int) ($counts[1] ?? 0);
-            $totalIncorrect = (int) ($counts[0] ?? 0);
-
-            $questionPonderation = 0.0;
-
-            foreach ($questionAnswers->correct as $i => $isCorrect) {
-                if (!isset($questionAnswers->iid[$i])) {
-                    continue;
-                }
-
-                $iid = (int) $questionAnswers->iid[$i];
-
-                if ($question->selectType() === MULTIPLE_ANSWER || self::FORMULA_RECALCULATE === $formula) {
-                    // Multiple-answer or formula 0 distributes weights across options.
-                    // Use max(1, totalX) to avoid division by zero.
-                    $ponderation = (1 == $isCorrect)
-                        ? 1 / max(1, $totalCorrect)
-                        : -1 / max(1, $totalIncorrect);
-                } else {
-                    // Single-answer: correct=1; wrong=-1/formula
-                    $ponderation = (1 == $isCorrect) ? 1.0 : -1.0 / (int) $formula;
-                }
-
-                if ($ponderation > 0) {
-                    $questionPonderation += $ponderation;
-                }
-
-                Database::query("UPDATE $tblAnswer SET ponderation = ".(float)$ponderation." WHERE iid = $iid");
-            }
-
-            Database::query(
-                "UPDATE $tblQuestion SET ponderation = ".(float)$questionPonderation." WHERE iid = ".(int)$question->iid
-            );
-        }
     }
 
     private function registerTeacherModifyAction()

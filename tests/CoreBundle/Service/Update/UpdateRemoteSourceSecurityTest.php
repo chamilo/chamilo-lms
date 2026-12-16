@@ -21,7 +21,7 @@ final class UpdateRemoteSourceSecurityTest extends TestCase
 {
     public function testProductionManifestRejectsExternalOriginBeforeRequest(): void
     {
-        $httpClient = new MockHttpClient(static function (): MockResponse {
+        $httpClient = new MockHttpClient(static function (): never {
             self::fail('HTTP request should not be executed for an external manifest origin.');
         });
         $client = new UpdateManifestClient($httpClient, new UpdateConfiguration('prod'), new IdentityTranslator());
@@ -34,7 +34,7 @@ final class UpdateRemoteSourceSecurityTest extends TestCase
 
     public function testProductionPackageRejectsExternalOriginBeforeRequest(): void
     {
-        $httpClient = new MockHttpClient(static function (): MockResponse {
+        $httpClient = new MockHttpClient(static function (): never {
             self::fail('HTTP request should not be executed for an external package origin.');
         });
         $downloader = new UpdatePackageDownloader($httpClient, sys_get_temp_dir(), new UpdateConfiguration('prod'), new IdentityTranslator());
@@ -47,7 +47,7 @@ final class UpdateRemoteSourceSecurityTest extends TestCase
 
     public function testProductionExistingDownloadLookupRejectsExternalOrigin(): void
     {
-        $httpClient = new MockHttpClient(static function (): MockResponse {
+        $httpClient = new MockHttpClient(static function (): never {
             self::fail('HTTP request should not be executed while checking an external download origin.');
         });
         $downloader = new UpdatePackageDownloader($httpClient, sys_get_temp_dir(), new UpdateConfiguration('prod'), new IdentityTranslator());
@@ -67,7 +67,7 @@ final class UpdateRemoteSourceSecurityTest extends TestCase
         file_put_contents($expectedPath, 'already-downloaded-package');
 
         try {
-            $httpClient = new MockHttpClient(static function (): MockResponse {
+            $httpClient = new MockHttpClient(static function (): never {
                 self::fail('HTTP request should not be executed when reusing a managed download.');
             });
             $downloader = new UpdatePackageDownloader($httpClient, $projectDir, new UpdateConfiguration('prod'), new IdentityTranslator());
@@ -90,7 +90,7 @@ final class UpdateRemoteSourceSecurityTest extends TestCase
         $projectDir = sys_get_temp_dir().'/chamilo-update-missing-'.bin2hex(random_bytes(6));
 
         try {
-            $httpClient = new MockHttpClient(static function (): MockResponse {
+            $httpClient = new MockHttpClient(static function (): never {
                 self::fail('HTTP request should not be executed while checking for an existing managed download.');
             });
             $downloader = new UpdatePackageDownloader($httpClient, $projectDir, new UpdateConfiguration('prod'), new IdentityTranslator());

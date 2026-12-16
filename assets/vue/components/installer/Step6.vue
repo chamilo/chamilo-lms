@@ -330,6 +330,7 @@ const portalRows = computed(() => {
   return [
     { label: t("Your portal name"), value: data.campusForm },
     { label: t("Main language"), value: data.languageForm },
+    ...("new" === installerData.value.installType ? [{ label: t("Default timezone"), value: data.timezoneForm }] : []),
     { label: t("Allow self-registration"), value: data.allowSelfRegistrationLiteral },
     { label: t("Your company short name"), value: data.institutionForm },
     { label: t("URL of this company"), value: data.institutionUrlForm },
@@ -340,7 +341,20 @@ const portalRows = computed(() => {
 const databaseRows = computed(() => {
   const data = installerData.value.stepData
 
+  if ("sqlite" === data.dbDriverForm) {
+    return [
+      { label: t("Database system"), value: t("SQLite (beta)") },
+      { label: t("Database file"), value: data.dbSqlitePathForm },
+    ]
+  }
+
+  const system =
+    "postgresql" === data.dbDriverForm
+      ? [{ label: t("Database system"), value: t("PostgreSQL (beta)") }]
+      : []
+
   return [
+    ...system,
     { label: t("Database Host"), value: data.dbHostForm },
     { label: t("Port"), value: data.dbPortForm },
     { label: t("Database user"), value: data.dbUsernameForm },

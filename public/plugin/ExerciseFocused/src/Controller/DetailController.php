@@ -5,20 +5,37 @@
 namespace Chamilo\PluginBundle\ExerciseFocused\Controller;
 
 use Chamilo\CoreBundle\Entity\TrackEExercise;
+use Chamilo\CoreBundle\Security\Authorization\Voter\TrackEExerciseVoter;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\PluginBundle\ExerciseFocused\Entity\Log;
+use Chamilo\PluginBundle\ExerciseFocused\Repository\LogRepository;
 use Chamilo\PluginBundle\ExerciseFocused\Traits\DetailControllerTrait;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\TransactionRequiredException;
 use Exception;
 use Exercise;
+use ExerciseFocusedPlugin;
 use HTML_Table;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class DetailController extends BaseController
 {
     use DetailControllerTrait;
+
+    public function __construct(
+        ExerciseFocusedPlugin $plugin,
+        Request $request,
+        EntityManager $em,
+        LogRepository $logRepository,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
+    ) {
+        parent::__construct($plugin, $request, $em, $logRepository);
+    }
 
     /**
      * @throws OptimisticLockException
@@ -35,6 +52,12 @@ class DetailController extends BaseController
         if (!$exe) {
             throw new NotFoundHttpException(
                 Response::$statusTexts[Response::HTTP_NOT_FOUND]
+            );
+        }
+
+        if (!$this->authorizationChecker->isGranted(TrackEExerciseVoter::MANAGE, $exe)) {
+            throw new AccessDeniedHttpException(
+                Response::$statusTexts[Response::HTTP_FORBIDDEN]
             );
         }
 

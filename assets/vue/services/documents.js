@@ -282,7 +282,8 @@ export default {
    * Retrieves all document templates for a given course.
    */
   getTemplates: async (courseId) => {
-    return baseService.get(`/template/all-templates/${courseId}`)
+    const response = await baseService.get("/api/document-templates", { cid: courseId })
+    return Array.isArray(response?.templates) ? response.templates : []
   },
 
   /**
@@ -415,7 +416,7 @@ export default {
    * @returns {Promise<Object>}
    */
   async isDocumentTemplate(documentId) {
-    return baseService.get(`/template/document-templates/${documentId}/is-template`)
+    return baseService.get(`/api/document-templates/${documentId}/is-template`)
   },
 
   /**
@@ -424,7 +425,7 @@ export default {
    * @returns {Promise<any>}
    */
   async deleteDocumentTemplate(documentId) {
-    return baseService.post(`/template/document-templates/${documentId}/delete`)
+    return baseService.delete(`/api/document-templates/${documentId}`)
   },
 
   /**
@@ -433,7 +434,7 @@ export default {
    * @returns {Promise<Object>}
    */
   async createDocumentTemplate(formData) {
-    return baseService.post("/template/document-templates/create", formData)
+    return baseService.post("/api/document-templates", formData)
   },
 
   // ----------------------------

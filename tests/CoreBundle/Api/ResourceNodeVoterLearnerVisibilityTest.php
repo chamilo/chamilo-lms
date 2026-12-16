@@ -8,16 +8,23 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTime;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * A learner reads a resource only while its link is published, whatever the context the request
@@ -122,6 +129,72 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
 
         $this->assertReadStatus($ctx['sessionLearner'], $document, $query, 403);
         $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$itemId['lp'].'&lp_item_id='.$itemId['item'], 200);
+    }
+
+    /**
+     * The item only opens the document while the learner may open its learning path: a hidden or
+     * expired path must not turn its items into a way around the document's own visibility.
+     */
+    public function testDraftDocumentOfClosedLearningPathStaysHidden(): void
+    {
+        $ctx = $this->bootstrapScenario('lp_closed');
+        $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId();
+
+        $document = $this->document($ctx['course'], ResourceLink::VISIBILITY_DRAFT, $ctx['session']);
+        $hidden = $this->createLearningPathItem($ctx['course'], $ctx['session'], $document, ResourceLink::VISIBILITY_DRAFT);
+        $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$hidden['lp'].'&lp_item_id='.$hidden['item'], 403);
+
+        $expired = $this->createLearningPathItem($ctx['course'], $ctx['session'], $document, ResourceLink::VISIBILITY_PUBLISHED, new DateTime('-1 day'));
+        $this->assertReadStatus($ctx['sessionLearner'], $document, $query.'&lp_id='.$expired['lp'].'&lp_item_id='.$expired['item'], 403);
+    }
+
+    /**
+     * A link to a class only records a subscription: asked directly, the voter must not let a learner of the
+     * course view a resource whose only link in the course context is a published class link.
+     */
+    public function testPublishedClassLinkAloneDoesNotGrantViewToALearner(): void
+    {
+        $ctx = $this->bootstrapScenario('class_link');
+        $documentId = $this->document($ctx['course'], ResourceLink::VISIBILITY_PUBLISHED);
+        $em = $this->getEntityManager();
+        $nodeId = (int) $em->getRepository(CDocument::class)->find($documentId)->getResourceNode()->getId();
+        $em->clear();
+
+        $this->assertTrue($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId), 'sanity: the published course link lets the learner view');
+
+        $em->getConnection()->executeStatement('DELETE FROM resource_link WHERE resource_node_id = ?', [$nodeId]);
+        $em->clear();
+        $this->assertFalse($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId), 'sanity: without any link the learner cannot view');
+
+        $node = $em->find(ResourceNode::class, $nodeId);
+        $node->addResourceLink(
+            (new ResourceLink())
+                ->setCourse($em->getRepository(Course::class)->find($ctx['course']->getId()))
+                ->setUserGroup($this->createUserGroup('rnv_class_link'))
+                ->setVisibility(ResourceLink::VISIBILITY_PUBLISHED)
+        );
+        $em->flush();
+        $em->clear();
+
+        $this->assertFalse($this->learnerMayView($ctx['course'], $ctx['courseLearner'], $nodeId));
+    }
+
+    private function learnerMayView(Course $course, User $learner, int $nodeId): bool
+    {
+        $em = $this->getEntityManager();
+        $user = $em->find(User::class, $learner->getId());
+        $user->addTemporaryRole('ROLE_CURRENT_COURSE_STUDENT');
+        $container = self::getContainer();
+        $container->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        $request = Request::create('/?cid='.$course->getId());
+        $request->setSession(new HttpSession(new MockArraySessionStorage()));
+        $container->get('request_stack')->push($request);
+
+        try {
+            return $container->get('security.authorization_checker')->isGranted('VIEW', $em->find(ResourceNode::class, $nodeId));
+        } finally {
+            $container->get('request_stack')->pop();
+        }
     }
 
     /**
@@ -236,8 +309,13 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
     /**
      * @return array{lp: int, item: int}
      */
-    private function createLearningPathItem(Course $course, Session $session, int $documentId): array
-    {
+    private function createLearningPathItem(
+        Course $course,
+        Session $session,
+        int $documentId,
+        int $visibility = ResourceLink::VISIBILITY_PUBLISHED,
+        ?DateTime $expiredOn = null
+    ): array {
         // The HTTP requests of the scenario detach the entities created before them.
         $em = $this->getEntityManager();
         $course = $em->getRepository(Course::class)->find($course->getId());
@@ -248,7 +326,8 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
             ->setLpType(CLp::LP_TYPE)
             ->setParent($course)
             ->setCreator($this->getAdmin())
-            ->addCourseLink($course, $session)
+            ->setExpiredOn($expiredOn)
+            ->addCourseLink($course, $session, null, $visibility)
         ;
         $em->persist($lp);
         $em->flush();
@@ -265,6 +344,14 @@ final class ResourceNodeVoterLearnerVisibilityTest extends AbstractApiTest
         $em->flush();
 
         return ['lp' => (int) $lp->getIid(), 'item' => (int) $item->getIid()];
+    }
+
+    private function readStatus(User $user, int $documentId, string $query): int
+    {
+        return $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
+            'GET',
+            '/api/documents/'.$documentId.$query
+        )->getStatusCode();
     }
 
     private function assertReadStatus(User $user, int $documentId, string $query, int $expected): void

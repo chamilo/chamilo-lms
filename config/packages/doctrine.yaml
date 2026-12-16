@@ -16,6 +16,10 @@ parameters:
 
 doctrine:
     dbal:
+        # SQLite and PostgreSQL (beta) installations are configured by DATABASE_URL, which then wins over
+        # the DATABASE_* variables below. Unset or empty: MySQL/MariaDB from those variables, as always.
+        # PlatformAwareConnectionFactory drops the MySQL-only settings below when the URL is another system.
+        url: '%env(default::DATABASE_URL)%'
         dbname: '%env(DATABASE_NAME)%'
         user: '%env(DATABASE_USER)%'
         password: '%env(DATABASE_PASSWORD)%'
@@ -26,6 +30,8 @@ doctrine:
         charset: utf8mb4
         options:
             1002: "SET sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))"
+            # PDO::MYSQL_ATTR_MULTI_STATEMENTS: one statement per query, so an SQL injection cannot stack writes.
+            1013: false
         default_table_options:
             charset: utf8mb4
             collate: utf8mb4_unicode_ci
@@ -45,7 +51,15 @@ doctrine:
         report_fields_where_declared: true
         validate_xml_mapping: true
         naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+        # Oracle (beta): a quoted name is written in upper case there. Identical to the default one on every other platform.
+        quote_strategy: Chamilo\CoreBundle\Doctrine\Orm\PlatformAwareQuoteStrategy
         auto_mapping: true
+        # PostgreSQL (beta): AUTO ids are IDENTITY columns, not sequences, so that the many raw INSERTs that leave
+        # the id out (Database::insert(), DBAL insert()) get one as they do on MySQL. No effect on MySQL/MariaDB.
+        identity_generation_preferences:
+            Doctrine\DBAL\Platforms\PostgreSQLPlatform: identity
+            # Oracle (beta): the same, through the trigger DBAL creates for the column (OracleIdentityGenerator reads the id).
+            Doctrine\DBAL\Platforms\OraclePlatform: identity
         query_cache_driver:
             type: pool
             pool: doctrine.system_cache_pool
@@ -96,13 +110,13 @@ doctrine:
                 alias: GedmoTree # (optional) it will default to the name set for the mapping
                 is_bundle: false
 
-        dql:
-            string_functions:
-                MONTH: DoctrineExtensions\Query\Mysql\Month
-                YEAR: DoctrineExtensions\Query\Mysql\Year
         filters:
             softdeleteable:
                 class: Gedmo\SoftDeleteable\Filter\SoftDeleteableFilter
+                enabled: true
+            # Hides deleted courses (course.deleted_at set) from ORM queries; see DeletedCourseFilter.
+            deleted_course:
+                class: Chamilo\CoreBundle\Doctrine\Filter\DeletedCourseFilter
                 enabled: true
 
 when@test:

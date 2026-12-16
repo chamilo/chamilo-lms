@@ -160,25 +160,18 @@ class CheckExtraFieldAuthorsCompanyPlugin extends Plugin
         ];
 
         foreach ($companies as $index => $extraFieldOptionValue) {
-            $order = $index + 1;
-            $safeValue = Database::escape_string($extraFieldOptionValue);
-
-            $query = "SELECT id
-                      FROM {$this->tblExtraFieldOption}
-                      WHERE option_value = '$safeValue'
-                      AND field_id = $companyId
-                      LIMIT 1";
-            $extraFieldOption = Database::fetch_assoc(Database::query($query));
-
-            if (!empty($extraFieldOption['id'])) {
-                continue;
-            }
-
-            $query = "INSERT INTO {$this->tblExtraFieldOption}
-                      (field_id, option_value, display_text, priority, priority_message, option_order)
-                      VALUES
-                      ($companyId, '$safeValue', '$safeValue', NULL, NULL, $order)";
-            Database::query($query);
+            Database::insertIfAbsent(
+                $this->tblExtraFieldOption,
+                [
+                    'field_id' => $companyId,
+                    'option_value' => $extraFieldOptionValue,
+                    'display_text' => $extraFieldOptionValue,
+                    'priority' => null,
+                    'priority_message' => null,
+                    'option_order' => $index + 1,
+                ],
+                ['field_id', 'option_value']
+            );
         }
     }
 

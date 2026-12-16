@@ -668,7 +668,7 @@ final readonly class CourseUserManager
      * @param int[]                            $userIds
      * @param array<int, array<string, mixed>> $extraFields
      *
-     * @return array<int, array<string, string>> Extra field display value keyed by user id, then by field id
+     * @return array<int, array<int, string>> Extra field display value keyed by user id, then by field id
      */
     private function getExtraFieldValuesForUsers(array $userIds, array $extraFields): array
     {
@@ -714,7 +714,7 @@ final readonly class CourseUserManager
      * @param array<string, mixed>             $userData
      * @param array<int, array<string, mixed>> $extraFields
      * @param array<int, array<string, mixed>> $groups
-     * @param array<string, string>            $extraValuesForUser
+     * @param array<int, string>               $extraValuesForUser
      *
      * @return array<string, mixed>
      */
@@ -744,7 +744,7 @@ final readonly class CourseUserManager
                 continue;
             }
 
-            $extraValues[(string) $fieldId] = $extraValuesForUser[(string) $fieldId] ?? '';
+            $extraValues[(string) $fieldId] = $extraValuesForUser[$fieldId] ?? '';
         }
 
         $currentUser = $this->security->getUser();

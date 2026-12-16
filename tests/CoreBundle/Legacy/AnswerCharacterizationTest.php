@@ -199,6 +199,31 @@ final class AnswerCharacterizationTest extends KernelTestCase
         $this->assertSame(['an_b', 'an_c', 'an_a'], [$ans->selectAnswer(1), $ans->selectAnswer(2), $ans->selectAnswer(3)]);
     }
 
+    public function testReadOrderedByMapsEachColumnNameToItsOwnColumn(): void
+    {
+        $q = $this->question();
+        $this->answer($q, 'an_p', 1, 2, ['comment' => 'cm_c', 'ponderation' => 1.5, 'hotspot_type' => 'b']);
+        $this->answer($q, 'an_q', 2, 3, ['comment' => 'cm_a', 'ponderation' => 9, 'hotspot_type' => 'c']);
+        $this->answer($q, 'an_r', 3, 1, ['comment' => 'cm_b', 'ponderation' => 4, 'hotspot_type' => 'a']);
+        $ans = new Answer($q, 1, $this->exercise(), false);
+        $order = static function (Answer $a): array {
+            return [$a->selectAnswer(1), $a->selectAnswer(2), $a->selectAnswer(3)];
+        };
+
+        $ans->readOrderedBy('position', 'ASC');
+        $this->assertSame(['an_p', 'an_q', 'an_r'], $order($ans));
+        $ans->readOrderedBy('answer', 'DESC');
+        $this->assertSame(['an_r', 'an_q', 'an_p'], $order($ans));
+        $ans->readOrderedBy('comment', 'ASC');
+        $this->assertSame(['an_q', 'an_r', 'an_p'], $order($ans));
+        $ans->readOrderedBy('ponderation', 'ASC');
+        $this->assertSame(['an_p', 'an_r', 'an_q'], $order($ans));
+        $ans->readOrderedBy('correct', 'ASC');
+        $this->assertSame(['an_r', 'an_p', 'an_q'], $order($ans));
+        $ans->readOrderedBy('hotspot_type', 'ASC');
+        $this->assertSame(['an_r', 'an_p', 'an_q'], $order($ans));
+    }
+
     public function testReadOrderedByKeepsTheDoubtOptionOfAUniqueAnswerNoOptionQuestionLast(): void
     {
         $q = $this->question(UNIQUE_ANSWER_NO_OPTION);
@@ -254,6 +279,34 @@ final class AnswerCharacterizationTest extends KernelTestCase
             $natural[] = $calcAnswer->selectAnswer($i);
         }
         $this->assertSame(['an_c1', 'an_c2', 'an_c3', 'an_c4', 'an_c5', 'an_c6', 'an_c7', 'an_c8'], $natural, 'calculated answers are never shuffled');
+    }
+
+    public function testRandomAnswersKeepEveryFieldOfARowTogetherAndReallyShuffle(): void
+    {
+        $q = $this->question();
+        $iids = [];
+        for ($i = 1; $i <= 8; ++$i) {
+            $iids['an_k'.$i] = $this->answer($q, 'an_k'.$i, $i, $i % 2);
+        }
+
+        $orders = [];
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $ans = $this->load($q, 1);
+            $order = [];
+            for ($i = 1; $i <= $ans->selectNbrAnswers(); ++$i) {
+                $text = $ans->selectAnswer($i);
+                $order[] = $text;
+                $this->assertSame($iids[$text], (int) $ans->selectAutoId($i), 'the id travels with its text');
+                $this->assertSame('comment of '.$text, $ans->selectComment($i));
+                $this->assertSame((int) substr($text, 4) % 2, (int) $ans->isCorrect($i));
+                $this->assertSame(2, (int) $ans->selectWeighting($i));
+            }
+            $this->assertCount(8, $order);
+            $orders[] = implode(',', $order);
+        }
+
+        // five identical natural orders in a row would have a probability of (1/40320)^4
+        $this->assertGreaterThan(1, \count(array_unique($orders)), 'the answers are shuffled');
     }
 
     public function testSelectAnswerByAutoIdReturnsIdAndTextOrFalse(): void

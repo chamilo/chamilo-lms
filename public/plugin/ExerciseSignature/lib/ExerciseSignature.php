@@ -2,6 +2,11 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
+use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Types\Type;
+use Doctrine\DBAL\Types\Types;
+
 class ExerciseSignaturePlugin extends Plugin
 {
     private const FIELD_SIGNATURE_ACTIVATED = 'signature_activated';
@@ -362,22 +367,35 @@ class ExerciseSignaturePlugin extends Plugin
 
         $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
         $exeId = (int) $exeId;
-        $file = Database::escape_string($file);
-        $now = Database::escape_string(api_get_utc_datetime());
+        $file = (string) $file;
+        $now = api_get_utc_datetime();
+        $connection = Database::getManager()->getConnection();
 
-        $sql = "SELECT id FROM $table WHERE field_id = $fieldId AND item_id = $exeId ORDER BY id DESC LIMIT 1";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $id = $connection->createQueryBuilder()
+            ->select('id')
+            ->from($table)
+            ->where('field_id = :fieldId')
+            ->andWhere('item_id = :exeId')
+            ->orderBy('id', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('fieldId', $fieldId)
+            ->setParameter('exeId', $exeId)
+            ->executeQuery()
+            ->fetchOne();
 
-        if (!empty($row['id'])) {
-            $assignments = ["field_value = '$file'"];
+        if (!empty($id)) {
+            $update = $connection->createQueryBuilder()
+                ->update($table)
+                ->set('field_value', ':file')
+                ->where('id = :id')
+                ->setParameter('file', $file)
+                ->setParameter('id', (int) $id);
 
             if (!empty($columns['updated_at'])) {
-                $assignments[] = "updated_at = '$now'";
+                $update->set('updated_at', ':now')->setParameter('now', $now);
             }
 
-            $id = (int) $row['id'];
-            Database::query("UPDATE $table SET ".implode(', ', $assignments)." WHERE id = $id");
+            $update->executeStatement();
 
             return self::isSignatureDataUrl(self::getSignatureValueDirectly($exeId));
         }
@@ -412,18 +430,13 @@ class ExerciseSignaturePlugin extends Plugin
             $insertValues[$columnName] = self::getDefaultValueForRequiredColumn($columnInfo);
         }
 
-        $insertColumns = [];
-        $insertSqlValues = [];
-
+        $insert = $connection->createQueryBuilder()->insert($table);
+        $position = 0;
         foreach ($insertValues as $columnName => $value) {
-            $insertColumns[] = $columnName;
-            $insertSqlValues[] = self::formatSqlValue($value, $columns[$columnName] ?? []);
+            $insert->setValue($columnName, ':v'.$position)->setParameter('v'.$position, $value);
+            $position++;
         }
-
-        Database::query(
-            "INSERT INTO $table (".implode(', ', $insertColumns).")
-             VALUES (".implode(', ', $insertSqlValues).")"
-        );
+        $insert->executeStatement();
 
         return self::isSignatureDataUrl(self::getSignatureValueDirectly($exeId));
     }
@@ -458,9 +471,17 @@ class ExerciseSignaturePlugin extends Plugin
 
         $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
         $itemId = (int) $itemId;
-        $sql = "SELECT ".implode(', ', $selectParts)." FROM $table WHERE field_id = $fieldId AND item_id = $itemId ORDER BY id DESC LIMIT 1";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $row = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select(...$selectParts)
+            ->from($table)
+            ->where('field_id = :fieldId')
+            ->andWhere('item_id = :itemId')
+            ->orderBy('id', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('fieldId', $fieldId)
+            ->setParameter('itemId', $itemId)
+            ->executeQuery()
+            ->fetchAssociative();
 
         if (empty($row)) {
             return null;
@@ -477,6 +498,9 @@ class ExerciseSignaturePlugin extends Plugin
         return null;
     }
 
+    /**
+     * @return array<string, Column> the columns of extra_field_values, by name
+     */
     private static function getExtraFieldValueColumns()
     {
         static $columns = null;
@@ -485,69 +509,44 @@ class ExerciseSignaturePlugin extends Plugin
             return $columns;
         }
 
-        $columns = [];
         $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $result = Database::query("SHOW COLUMNS FROM $table");
-
-        while ($row = Database::fetch_assoc($result)) {
-            if (!empty($row['Field'])) {
-                $columns[$row['Field']] = $row;
-            }
-        }
+        $columns = Database::getManager()->getConnection()->createSchemaManager()->introspectTable($table)->getColumns();
 
         return $columns;
     }
 
-    private static function isAutoIncrementColumn($columnInfo)
+    private static function isAutoIncrementColumn(Column $column)
     {
-        return isset($columnInfo['Extra']) && false !== stripos((string) $columnInfo['Extra'], 'auto_increment');
+        return $column->getAutoincrement();
     }
 
-    private static function columnAllowsMissingValue($columnInfo)
+    private static function columnAllowsMissingValue(Column $column)
     {
-        if (!isset($columnInfo['Null']) || 'YES' === strtoupper((string) $columnInfo['Null'])) {
-            return true;
-        }
-
-        if (array_key_exists('Default', $columnInfo) && null !== $columnInfo['Default']) {
-            return true;
-        }
-
-        return false;
+        return !$column->getNotnull() || null !== $column->getDefault();
     }
 
-    private static function getDefaultValueForRequiredColumn($columnInfo)
+    private static function getDefaultValueForRequiredColumn(Column $column)
     {
-        $type = isset($columnInfo['Type']) ? strtolower((string) $columnInfo['Type']) : '';
+        $type = Type::lookupName($column->getType());
 
-        if (false !== strpos($type, 'int') || false !== strpos($type, 'decimal') || false !== strpos($type, 'float') || false !== strpos($type, 'double')) {
+        if (in_array($type, [Types::INTEGER, Types::SMALLINT, Types::BIGINT, Types::DECIMAL, Types::FLOAT, Types::BOOLEAN], true)) {
             return 0;
         }
 
-        if (false !== strpos($type, 'date') || false !== strpos($type, 'time')) {
+        if (in_array($type, [
+            Types::DATE_MUTABLE,
+            Types::DATE_IMMUTABLE,
+            Types::DATETIME_MUTABLE,
+            Types::DATETIME_IMMUTABLE,
+            Types::DATETIMETZ_MUTABLE,
+            Types::DATETIMETZ_IMMUTABLE,
+            Types::TIME_MUTABLE,
+            Types::TIME_IMMUTABLE,
+        ], true)) {
             return api_get_utc_datetime();
         }
 
         return '';
-    }
-
-    private static function formatSqlValue($value, $columnInfo)
-    {
-        if (null === $value) {
-            return 'NULL';
-        }
-
-        $type = isset($columnInfo['Type']) ? strtolower((string) $columnInfo['Type']) : '';
-
-        if (is_int($value) || is_float($value)) {
-            return (string) $value;
-        }
-
-        if (is_numeric($value) && (false !== strpos($type, 'int') || false !== strpos($type, 'decimal') || false !== strpos($type, 'float') || false !== strpos($type, 'double'))) {
-            return (string) $value;
-        }
-
-        return "'".Database::escape_string((string) $value)."'";
     }
 
     private static function getExtraFieldId($handler, $variable)
@@ -565,8 +564,15 @@ class ExerciseSignaturePlugin extends Plugin
     private function ensureSignatureStorageCanHoldDataUrl()
     {
         $table = Database::get_main_table(TABLE_EXTRA_FIELD_VALUES);
-        $sql = "ALTER TABLE $table MODIFY COLUMN field_value LONGTEXT NULL";
-        Database::query($sql);
+        $schemaManager = Database::getManager()->getConnection()->createSchemaManager();
+        $currentTable = $schemaManager->introspectTable($table);
+        // A data URL does not fit in a short text column (a length above 16 MB is a LONGTEXT on MySQL).
+        $newTable = clone $currentTable;
+        $newTable->modifyColumn('field_value', ['type' => Type::getType(Types::TEXT), 'length' => 4294967295, 'notnull' => false, 'default' => null]);
+        $diff = $schemaManager->createComparator()->compareTables($currentTable, $newTable);
+        if (!$diff->isEmpty()) {
+            PluginSchemaHelper::alterTable(Database::getManager()->getConnection(), $diff);
+        }
     }
 
     private function createExtraField($handler, $variable, $displayText, $valueType, $defaultValue, $visibleToSelf)

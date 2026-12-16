@@ -121,14 +121,11 @@ use Symfony\Component\Validator\Constraints as Assert;
                                 'type' => 'object',
                                 'properties' => [
                                     'title' => ['type' => 'string'],
-                                    'cid' => ['type' => 'integer', 'description' => 'Course identifier'],
                                     'lpType' => ['type' => 'integer', 'description' => 'Type: 1=Chamilo LP, 2=SCORM, 3=AICC. Defaults to 1.', 'default' => 1],
                                     'description' => ['type' => 'string', 'description' => 'Optional description'],
-                                    'sid' => ['type' => 'integer', 'description' => 'Session identifier (optional)'],
-                                    'gid' => ['type' => 'integer', 'description' => 'Group identifier (optional)'],
                                     'visibility' => ['type' => 'integer', 'description' => '0=invisible, 1=visible. Defaults to 0.', 'default' => 0],
                                 ],
-                                'required' => ['title', 'cid'],
+                                'required' => ['title'],
                             ],
                         ],
                     ]),
@@ -137,6 +134,21 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
             validationContext: ['groups' => ['lp:write']],
             deserialize: false,
+            parameters: [
+                'cid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Course identifier',
+                    required: true,
+                ),
+                'sid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Session identifier',
+                ),
+                'gid' => new QueryParameter(
+                    schema: ['type' => 'integer'],
+                    description: 'Group identifier',
+                ),
+            ],
         ),
         new Post(
             uriTemplate: '/learning_paths/reorder',

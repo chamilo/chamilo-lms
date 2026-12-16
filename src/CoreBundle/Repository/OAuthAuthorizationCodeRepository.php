@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\OAuthAuthorizationCode;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -44,7 +45,7 @@ final class OAuthAuthorizationCodeRepository extends ServiceEntityRepository
             ->set('code.usedAt', ':now')
             ->andWhere('code.id = :id')
             ->andWhere('code.usedAt IS NULL')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('id', $id)
             ->getQuery()
             ->execute()
@@ -58,7 +59,7 @@ final class OAuthAuthorizationCodeRepository extends ServiceEntityRepository
         return (int) $this->createQueryBuilder('code')
             ->delete()
             ->andWhere('code.expiresAt < :before')
-            ->setParameter('before', $before)
+            ->setParameter('before', $before, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->execute()
         ;

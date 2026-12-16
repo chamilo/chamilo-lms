@@ -15,6 +15,9 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<CWikiCategory>
+ */
 final class CWikiCategoryRepository extends ServiceEntityRepository
 {
     use NestedTreeRepositoryTrait;
@@ -34,7 +37,7 @@ final class CWikiCategoryRepository extends ServiceEntityRepository
     {
         $queryBuilder = $this->createQueryBuilder('category')
             ->andWhere('category.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->addOrderBy('category.lft', 'ASC')
             ->addOrderBy('category.id', 'ASC')
         ;
@@ -42,7 +45,7 @@ final class CWikiCategoryRepository extends ServiceEntityRepository
         if ($session instanceof Session) {
             $queryBuilder
                 ->andWhere('category.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $queryBuilder->andWhere('category.session IS NULL');
@@ -58,14 +61,14 @@ final class CWikiCategoryRepository extends ServiceEntityRepository
             ->andWhere('category.id = :categoryId')
             ->andWhere('category.course = :course')
             ->setParameter('categoryId', $categoryId)
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->setMaxResults(1)
         ;
 
         if ($session instanceof Session) {
             $queryBuilder
                 ->andWhere('category.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $queryBuilder->andWhere('category.session IS NULL');
@@ -96,7 +99,7 @@ final class CWikiCategoryRepository extends ServiceEntityRepository
             ->andWhere('category.id IN (:categoryIds)')
             ->andWhere('category.course = :course')
             ->setParameter('categoryIds', $categoryIds, ArrayParameterType::INTEGER)
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->addOrderBy('category.lft', 'ASC')
             ->addOrderBy('category.id', 'ASC')
         ;
@@ -104,7 +107,7 @@ final class CWikiCategoryRepository extends ServiceEntityRepository
         if ($session instanceof Session) {
             $queryBuilder
                 ->andWhere('category.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $queryBuilder->andWhere('category.session IS NULL');

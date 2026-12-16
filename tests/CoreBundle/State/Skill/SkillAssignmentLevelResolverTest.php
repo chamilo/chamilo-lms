@@ -22,11 +22,11 @@ final class SkillAssignmentLevelResolverTest extends TestCase
         $skill = new Skill();
         $skill->setLevelProfile($profile);
 
-        $gold = $this->createMock(Level::class);
+        $gold = $this->createStub(Level::class);
         $gold->method('getId')->willReturn(10);
         $gold->method('getTitle')->willReturn('Or');
 
-        $silver = $this->createMock(Level::class);
+        $silver = $this->createStub(Level::class);
         $silver->method('getId')->willReturn(11);
         $silver->method('getTitle')->willReturn('Argent');
 

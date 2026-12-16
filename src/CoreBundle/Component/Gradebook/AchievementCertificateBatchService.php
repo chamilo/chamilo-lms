@@ -11,6 +11,8 @@ use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Framework\Container as LegacyContainer;
+use Chamilo\CoreBundle\Helpers\LearnerPortalUrlHelper;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -51,6 +53,7 @@ final class AchievementCertificateBatchService
         private readonly CourseCompletionRuleEvaluator $evaluator,
         private readonly TokenStorageInterface $tokenStorage,
         private readonly Environment $twig,
+        private readonly LearnerPortalUrlHelper $learnerPortalUrlHelper,
     ) {}
 
     public function bootstrapLegacy(KernelInterface $kernel): void
@@ -586,26 +589,26 @@ final class AchievementCertificateBatchService
             $params['studentStatus'] = Session::STUDENT;
             $userFilter = '';
             if (null !== $requestedUserId) {
-                $userFilter = ' AND session_user.user_id = :requestedUserId';
+                $userFilter = ' AND session_learner.user_id = :requestedUserId';
                 $params['requestedUserId'] = $requestedUserId;
             }
 
-            $sql = 'SELECT DISTINCT session_user.user_id
-                    FROM session_rel_course_rel_user session_user
+            $sql = 'SELECT DISTINCT session_learner.user_id
+                    FROM session_rel_course_rel_user session_learner
                     INNER JOIN user selected_user
-                       ON selected_user.id = session_user.user_id
+                       ON selected_user.id = session_learner.user_id
                       AND selected_user.active = 1
                     LEFT JOIN gradebook_certificate certificate
                        ON certificate.cat_id = :categoryId
-                      AND certificate.user_id = session_user.user_id'
+                      AND certificate.user_id = session_learner.user_id'
                 .$completeOnly.'
-                    WHERE session_user.c_id = :courseId
-                      AND session_user.session_id = :sessionId
-                      AND session_user.status = :studentStatus
-                      AND session_user.user_id > :afterUserId
+                    WHERE session_learner.c_id = :courseId
+                      AND session_learner.session_id = :sessionId
+                      AND session_learner.status = :studentStatus
+                      AND session_learner.user_id > :afterUserId
                       AND certificate.id IS NULL'
                 .$userFilter.'
-                    ORDER BY session_user.user_id ASC
+                    ORDER BY session_learner.user_id ASC
                     LIMIT '.$batchSize;
         }
 
@@ -627,6 +630,18 @@ final class AchievementCertificateBatchService
         array $notification,
         bool $regenerateEmpty = false
     ): bool {
+        // The certificate link of the notification is built from the request: in a multi-URL
+        // platform, it must be the portal where the learner followed the course, not Symfony's
+        // http://localhost default
+        $portalUrl = $this->learnerPortalUrlHelper->resolve(
+            (int) $category->getCourse()->getId(),
+            (int) $category->getSession()?->getId(),
+            $userId
+        );
+        if (null !== $portalUrl) {
+            LegacyCliBootstrapper::useUrl(LegacyContainer::$container, $portalUrl);
+        }
+
         Category::generateUserCertificate(
             $category,
             $userId,

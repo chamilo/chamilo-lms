@@ -54,13 +54,41 @@ const onSubmit = async (messageToSend) => {
 
   await router.push({
     name: "MessageList",
-    query: route.query,
+    query: Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== "send_to_users")),
   })
 }
 
 const isLoadingUser = ref(false)
 
 onMounted(async () => {
+  if (route.query.send_to_users !== undefined) {
+    const selection = route.query.send_to_users
+    if (typeof selection !== "string" || !/^[1-9][0-9]{0,9}(,[1-9][0-9]{0,9}){0,99}$/.test(selection)) {
+      notification.showErrorNotification(t("Not validated"))
+      return
+    }
+
+    isLoadingUser.value = true
+    try {
+      const ids = [...new Set(selection.split(","))]
+      const users = []
+      // Limit concurrent requests and leave the form empty if any recipient cannot be loaded.
+      for (let i = 0; i < ids.length; i += 10) {
+        const batch = await Promise.all(ids.slice(i, i + 10).map((id) => userService.findById(id)))
+        users.push(...batch)
+      }
+      if (users.some((user) => !user?.["@id"] || (!user.fullName && !user.username))) {
+        throw new Error("Invalid recipient")
+      }
+      message.value.receiversTo = users.map((user) => ({ ...user, fullName: user.fullName || user.username }))
+    } catch {
+      notification.showErrorNotification(t("Not validated"))
+    } finally {
+      isLoadingUser.value = false
+    }
+    return
+  }
+
   if (route.query.send_to_user) {
     isLoadingUser.value = true
 

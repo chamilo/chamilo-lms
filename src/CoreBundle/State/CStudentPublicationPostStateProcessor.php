@@ -13,6 +13,8 @@ use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
+use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -30,6 +32,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
@@ -50,6 +53,7 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
         private readonly AssignmentGroupCategoryResolver $assignmentGroupCategoryResolver,
         private readonly RequestStack $requestStack,
         private readonly CStudentPublicationFollowRepository $followRepository,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(
@@ -130,6 +134,22 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
                 }
             }
 
+            if ('folder' === $publication->getFiletype()) {
+                if (\array_key_exists('allowMultipleFiles', $payload)) {
+                    if (!\is_bool($payload['allowMultipleFiles'])) {
+                        throw new BadRequestHttpException('Invalid multiple file setting.');
+                    }
+                    $assignment->setAllowMultipleFiles($payload['allowMultipleFiles']);
+                }
+                if (\array_key_exists('maxSubmissions', $payload)) {
+                    $limit = $payload['maxSubmissions'];
+                    if (!\is_int($limit) || $limit < 0 || $limit > 1000) {
+                        throw new BadRequestHttpException('The submission limit must be between 0 and 1000.');
+                    }
+                    $assignment->setMaxSubmissions($limit);
+                }
+            }
+
             $this->applyGroupAssignmentConfig($publication, $course, $session, $requestGroup, $payload);
             $this->applyResourceLanguage($publication, $payload);
 
@@ -192,6 +212,18 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
 
         if (!$isUpdate) {
             $this->sendEmailAlertStudentsOnNewHomework($publication, $course, $session);
+
+            if ('folder' === $publication->getFiletype() && null === $publication->getPublicationParent()) {
+                $this->eventDispatcher->dispatch(
+                    new AssignmentCreatedEvent([
+                        'assignment' => $publication,
+                        'course' => $course,
+                        'session' => $session,
+                        'group' => $group,
+                    ]),
+                    Events::ASSIGNMENT_CREATED
+                );
+            }
         }
 
         return $result;
@@ -323,12 +355,12 @@ final class CStudentPublicationPostStateProcessor implements ProcessorInterface
             $publication->getTitle()
         );
 
-        $publicationUrl = '/main/work/work_list.php?'.http_build_query([
-            'cid' => $course->getId(),
-            'sid' => $session?->getId(),
-            'gid' => $group?->getIid(),
-            'id' => $publication->getIid(),
-        ]);
+        $publicationUrl = '/resources/assignment/'.(int) $publication->getResourceNode()?->getId()
+            .'/submission/'.$publication->getIid().'?'.http_build_query([
+                'cid' => $course->getId(),
+                'sid' => $session?->getId(),
+                'gid' => $group?->getIid(),
+            ]);
 
         $content = \sprintf(
             '<div><a href="%s">%s</a></div> %s',

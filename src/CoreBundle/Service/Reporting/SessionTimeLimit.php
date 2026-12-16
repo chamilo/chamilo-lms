@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Reporting;
 
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Doctrine\DBAL\Connection;
 use InvalidArgumentException;
 
 /**
@@ -18,7 +19,8 @@ final readonly class SessionTimeLimit
     public const int DEFAULT_MINUTES = 360;
 
     public function __construct(
-        private SettingsManager $settingsManager
+        private SettingsManager $settingsManager,
+        private ?Connection $connection = null,
     ) {}
 
     public function getMaximumSeconds(): int
@@ -44,6 +46,10 @@ final readonly class SessionTimeLimit
      */
     public function sql(string $start, string $end): string
     {
+        if ($this->connection instanceof Connection) {
+            return self::sqlForSecondsWithDialect(ReportSqlDialect::fromConnection($this->connection), $start, $end, $this->getMaximumSeconds());
+        }
+
         return self::sqlForSeconds($start, $end, $this->getMaximumSeconds());
     }
 
@@ -62,5 +68,14 @@ final readonly class SessionTimeLimit
             $end,
             max(0, $seconds),
         );
+    }
+
+    /**
+     * Same capped duration as sqlForSeconds(), built from the expressions of the platform-aware dialect.
+     * The columns are validated by ReportSqlDialect; $seconds is cast to a non-negative integer.
+     */
+    public static function sqlForSecondsWithDialect(ReportSqlDialect $dialect, string $start, string $end, int $seconds): string
+    {
+        return $dialect->clamp($dialect->secondsBetween($start, $end), 0, max(0, $seconds));
     }
 }

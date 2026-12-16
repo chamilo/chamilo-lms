@@ -53,13 +53,11 @@ $learnPath = Session::read('oLP');
 $lpRepo = Container::getLpRepository();
 
 $request = Container::getRequest();
-$lpId = $request->query->getInt('lp_id');
-if (empty($lpId)) {
+// The learning path that lp_controller.php loaded and checked against the current course.
+if (!isset($lp) || !$lp instanceof CLp) {
     api_not_allowed(true);
 }
-
-/** @var CLp $lp */
-$lp = $lpRepo->find($lpId);
+$lpId = (int) $lp->getIid();
 
 $languageOptions = [
     '' => get_lang('No specific language'),
@@ -256,31 +254,7 @@ if (Tracking::minimumTimeAvailable(api_get_session_id(), api_get_course_int_id()
 }
 
 if ('true' === api_get_setting('lp.lp_enable_flow')) {
-    $lpTable = Database::get_course_table(TABLE_LP_MAIN);
-    $resourceNodeTable = 'resource_node';
-
-    $currentLpId = (int) $lp->getIid();
-
-    $sql = "
-        SELECT DISTINCT candidate_lp.iid, candidate_lp.title
-        FROM $lpTable current_lp
-        INNER JOIN $resourceNodeTable current_rn
-            ON current_rn.id = current_lp.resource_node_id
-        INNER JOIN $resourceNodeTable candidate_rn
-            ON candidate_rn.parent_id = current_rn.parent_id
-        INNER JOIN $lpTable candidate_lp
-            ON candidate_lp.resource_node_id = candidate_rn.id
-        WHERE current_lp.iid = $currentLpId
-            AND candidate_lp.iid <> $currentLpId
-        ORDER BY candidate_lp.title ASC
-    ";
-
-    $result = Database::query($sql);
-    $nextLpOptions = [0 => get_lang('None')];
-
-    while ($row = Database::fetch_assoc($result)) {
-        $nextLpOptions[(int) $row['iid']] = $row['title'];
-    }
+    $nextLpOptions = [0 => get_lang('None')] + learnpath::getFlowNextLpOptions((int) $lp->getIid());
 
     if (count($nextLpOptions) > 1) {
         $selectedNextLpId = (int) $lp->getNextLpId();
@@ -478,7 +452,8 @@ if ($form->validate()) {
     $lpCategoryRepo = Container::getLpCategoryRepository();
     $category = null;
     $categoryId = $request->request->getInt('category_id');
-    if ($categoryId) {
+    // Only a category the form offered: those of the current course.
+    if ($categoryId > 0 && isset($items[$categoryId])) {
         $category = $lpCategoryRepo->find($categoryId);
     }
 

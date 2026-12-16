@@ -34,6 +34,8 @@ use const LIBXML_NONET;
 /**
  * #9285: QTI 2.1 preserves the fixed zero-score unknown answer of type 10.
  * An unmarked QTI choiceInteraction must remain an ordinary unique-answer question.
+ *
+ * @psalm-suppress UndefinedMethod, UndefinedPropertyFetch the XPath results are DOMElement nodes, which Psalm types as DOMNode
  */
 final class ExerciseQti2UniqueUnknownTest extends KernelTestCase
 {
@@ -247,13 +249,13 @@ final class ExerciseQti2UniqueUnknownTest extends KernelTestCase
      */
     private function import(string $xml): array
     {
-        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager = $this->createStub(EntityManagerInterface::class);
         $manager->method('persist')->willReturnCallback(function (object $entity): void {
             $this->persisted[] = $entity;
         });
         $service = new ExerciseQti2ImportService(
             $manager,
-            new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class))
+            new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class))
         );
 
         return $service->import($this->zip($xml), new Course(), null);

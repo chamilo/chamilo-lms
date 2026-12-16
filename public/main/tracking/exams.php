@@ -10,7 +10,6 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-$toolTable = Database::get_course_table(TABLE_TOOL_LIST);
 $quizTable = Database::get_course_table(TABLE_QUIZ_TEST);
 
 $this_section = SECTION_TRACKING;
@@ -178,45 +177,10 @@ if (!empty($courseList)) {
 
         // Check quiz tool visibility for this course.
         $toolVisible = 0;
-        $sessionIdInt = (int) $sessionId;
-        $whereSession = '';
-        $orderSession = '';
+        $linkVisibility = Tracking::getQuizToolVisibility($courseId, (int) $sessionId, (bool) $global);
 
-        if ($global) {
-            $whereSession = ' AND (ct.session_id IS NULL OR ct.session_id = 0)';
-        } else {
-            if ($sessionIdInt > 0) {
-                $orderSession = "(ct.session_id = $sessionIdInt) DESC,";
-            }
-        }
-
-        $sql = "SELECT
-                    COALESCE(rl.visibility, ".ResourceLink::VISIBILITY_PUBLISHED.") AS visibility
-                FROM $toolTable ct
-                LEFT JOIN resource_link rl
-                    ON rl.resource_node_id = ct.resource_node_id
-                    AND rl.c_id = ct.c_id
-                    AND (
-                        ((rl.session_id IS NULL OR rl.session_id = 0) AND (ct.session_id IS NULL OR ct.session_id = 0))
-                        OR rl.session_id = ct.session_id
-                    )
-                    AND rl.user_id IS NULL
-                    AND rl.usergroup_id IS NULL
-                    AND rl.group_id IS NULL
-                    AND rl.deleted_at IS NULL
-                WHERE ct.c_id = $courseId
-                  AND ct.title = 'quiz'
-                  $whereSession
-                ORDER BY
-                  $orderSession
-                  ct.iid ASC
-                LIMIT 1";
-
-        $result = Database::query($sql);
-
-        if (Database::num_rows($result) > 0) {
-            $linkVisibility = (int) Database::result($result, 0, 'visibility');
-            $toolVisible = ($linkVisibility === ResourceLink::VISIBILITY_PUBLISHED) ? 1 : 0;
+        if (null !== $linkVisibility) {
+            $toolVisible = (ResourceLink::VISIBILITY_PUBLISHED === $linkVisibility) ? 1 : 0;
         }
 
         if (1 === $toolVisible) {
@@ -560,7 +524,6 @@ function processStudentList(
     $sessionId,
     $newSessionList
 ) {
-    $exerciseStatsTable = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
     $courseId = $courseInfo['real_id'];
 
     if (empty($sessionId)) {
@@ -628,39 +591,14 @@ function processStudentList(
     $export_array = [];
 
     $exerciseId = $exercise->getIid();
-    $sessionCondition = api_get_session_condition($sessionId);
-
     foreach ($students as $student) {
         $studentId = isset($student['user_id']) ? (int) $student['user_id'] : (int) $student['id_user'];
 
-        $sql = "SELECT COUNT(exe_id) AS count
-                FROM $exerciseStatsTable
-                WHERE
-                    c_id = $courseId AND
-                    exe_exo_id = $exerciseId AND
-                    exe_user_id = $studentId
-                    $sessionCondition";
-        $result = Database::query($sql);
-        $attempts = Database::fetch_array($result);
+        $attemptCount = Tracking::countExerciseAttempts((int) $courseId, (int) $exerciseId, $studentId, (int) $sessionId);
+        $bestAttempt = Tracking::getBestExerciseAttempt((int) $courseId, (int) $exerciseId, $studentId, (int) $sessionId);
 
-        $sql = "SELECT exe_id, score, max_score
-                FROM $exerciseStatsTable
-                WHERE
-                    exe_user_id = $studentId AND
-                    c_id = $courseId AND
-                    exe_exo_id = $exerciseId AND
-                    session_id = $sessionId
-                ORDER BY score DESC
-                LIMIT 1";
-        $result = Database::query($sql);
-
-        $score = 0;
-        $weighting = 0;
-
-        while ($scoreInfo = Database::fetch_array($result)) {
-            $score += $scoreInfo['score'];
-            $weighting += $scoreInfo['max_score'];
-        }
+        $score = $bestAttempt['score'] ?? 0;
+        $weighting = $bestAttempt['max_score'] ?? 0;
 
         $percentageScore = 0;
 
@@ -669,7 +607,7 @@ function processStudentList(
             $percentageScore = round(($score * 100) / (float) $weighting);
         }
 
-        if ($attempts['count'] > 0) {
+        if ($attemptCount > 0) {
             $taken++;
         }
 
@@ -685,7 +623,7 @@ function processStudentList(
             $userRow = '<td>'.$userInfo['complete_name'].'</td>';
             $userRow .= '<td>'.$userInfo['username'].'</td>';
 
-            if (!empty($attempts['count'])) {
+            if (!empty($attemptCount)) {
                 $userRow .= '<td>'.$percentageScore.'</td>';
                 $tempArray[] = $percentageScore;
 
@@ -699,8 +637,8 @@ function processStudentList(
                     $tempArray[] = get_lang('Fail');
                 }
 
-                $userRow .= '<td>'.$attempts['count'].'</td>';
-                $tempArray[] = $attempts['count'];
+                $userRow .= '<td>'.$attemptCount.'</td>';
+                $tempArray[] = $attemptCount;
             } else {
                 $userRow .= '<td>-</td>';
                 $tempArray[] = '-';

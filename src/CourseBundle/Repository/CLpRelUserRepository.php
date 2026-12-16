@@ -14,6 +14,9 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CLpRelUser>
+ */
 final class CLpRelUserRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

@@ -16,8 +16,6 @@ $courseCode = isset($_GET['course_code']) ? Security::remove_XSS($_GET['course_c
 $selectCat = isset($_GET['selectcat']) ? (int) $_GET['selectcat'] : 0;
 
 $course_info = api_get_course_info($courseCode);
-$tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
-$tbl_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
 
 $session_id = api_get_session_id();
 $courseRealId = (int) $course_info['real_id'];
@@ -150,21 +148,13 @@ if (isset($typeSelected) && '0' != $typeSelected) {
             }
 
             $course_id = api_get_course_int_id();
-            $sql_l = 'SELECT count(*) FROM '.$tbl_link.'
-                      WHERE
-                            ref_id='.$resourceNodeId.' AND
-                            c_id='.$course_id.' AND
-                            type = 5;';
-            $res_l = Database::query($sql_l);
-            $row = Database::fetch_row($res_l);
-            if (0 == $row[0]) {
+            if (0 == GradebookUtils::countForumThreadLinks($resourceNodeId, $course_id)) {
                 $link->add();
-                $sql = 'UPDATE '.$tbl_forum_thread.' SET
-                            thread_qualify_max= "'.api_float_val($addvalues['weight_mask']).'",
-                            thread_weight= "'.api_float_val($addvalues['weight_mask']).'",
-                            thread_title_qualify = "'.Database::escape_string($thread->getTitle()).'"
-						WHERE iid ='.$selectLinkId;
-                Database::query($sql);
+                GradebookUtils::setForumThreadQualification(
+                    $selectLinkId,
+                    api_float_val($addvalues['weight_mask']),
+                    $thread->getTitle()
+                );
             }
         }
 

@@ -11,6 +11,23 @@ $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : null;
 
 api_protect_admin_script();
 
+if ('session' === $type) {
+    $request = \Chamilo\CoreBundle\Framework\Container::getRequest();
+    if (!in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $fieldId = $request->query->getInt('field_id');
+    $roleId = $request->query->getInt('roleId');
+    $destination = '/admin/session-extra-field-options/'.$fieldId.'?workflow=1';
+    if (in_array($roleId, [STUDENT, COURSEMANAGER], true)) {
+        $destination .= '&role='.$roleId;
+    }
+    header('Location: '.$destination);
+    exit;
+}
+
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
 

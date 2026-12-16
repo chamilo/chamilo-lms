@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Characterization of the coupon and subscription (time-limited course/session access) code of BuyCoursesPlugin
@@ -442,9 +443,7 @@ final class BuyCoursesCouponsSubscriptionsCharacterizationTest extends BuyCourse
         $this->assertSame('0.00', $sale['discount_amount']);
     }
 
-    /**
-     * @dataProvider serverTimezones
-     */
+    #[DataProvider('serverTimezones')]
     public function testSubscriptionEndIsStoredInUtcWhateverTheServerTimezone(string $timezone): void
     {
         // The sale date is UTC (api_get_utc_datetime); the end of the subscription must be on the same clock, i.e.

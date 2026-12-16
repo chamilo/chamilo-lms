@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\DataFixtures;
 
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ObjectManager;
 use RuntimeException;
 
@@ -177,9 +178,14 @@ HTML,
     {
         $repository = $manager->getRepository(SystemTemplate::class);
         $created = 0;
+        // The V300 installer also runs before the V310 portal association migration.
+        $hasPortalTable = $manager instanceof EntityManagerInterface
+            && $manager->getConnection()->createSchemaManager()->tablesExist(['system_template_portal']);
 
         foreach (self::getDefaultTemplates() as $definition) {
-            $existing = $repository->findOneBy(['title' => $definition['title']]);
+            $existing = $hasPortalTable
+                ? $repository->findSharedByTitle($definition['title'])
+                : $repository->findOneBy(['title' => $definition['title']]);
             if ($existing instanceof SystemTemplate) {
                 continue;
             }

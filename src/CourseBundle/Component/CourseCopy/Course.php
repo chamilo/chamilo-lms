@@ -24,6 +24,7 @@ class Course
     public string $encoding;
     public string $type;
     public string $backup_path = '';
+    public string $backup_zip_path = '';
 
     /** @var array<string,mixed> Legacy-friendly metadata bag (alias of $meta) */
     public array $info;
@@ -85,7 +86,7 @@ class Course
     /**
      * Does this course have resources?
      *
-     * @param int|null $type If provided, only check that type.
+     * @param int|string|null $type If provided, only check that type.
      */
     public function has_resources($type = null): bool
     {

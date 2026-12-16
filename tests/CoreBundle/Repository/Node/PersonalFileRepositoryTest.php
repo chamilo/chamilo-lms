@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Repository\Node;
 
+use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -317,5 +318,76 @@ class PersonalFileRepositoryTest extends AbstractApiTest
             '@type' => 'hydra:Collection',
             'hydra:totalItems' => 0,
         ]);
+    }
+
+    /**
+     * A user who cannot read a file must not be able to move it into a node they
+     * own over the API: the file would then be served through their node.
+     */
+    public function testCannotMoveAnotherUsersFileIntoOwnNode(): void
+    {
+        $owner = $this->createUser('fileowner', 'fileowner');
+        $ownerToken = $this->getUserToken(['username' => 'fileowner', 'password' => 'fileowner'], true);
+        [$ownerNodeIri, $ownerFileIri] = $this->uploadPersonalFile($ownerToken, $owner->getResourceNode()->getId());
+
+        $attacker = $this->createUser('fileattacker', 'fileattacker');
+        $attackerToken = $this->getUserToken(['username' => 'fileattacker', 'password' => 'fileattacker'], true);
+        [$attackerNodeIri] = $this->uploadPersonalFile($attackerToken, $attacker->getResourceNode()->getId());
+
+        $attackerClient = $this->createClientWithCredentials($attackerToken);
+
+        $attackerClient->request('GET', $ownerFileIri);
+        $this->assertResponseStatusCodeSame(403);
+
+        $attackerClient->request(
+            'PATCH',
+            $attackerNodeIri,
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['resourceFiles' => [$ownerFileIri]],
+            ]
+        );
+
+        $ownerFile = $this->getEntityManager()
+            ->getRepository(ResourceFile::class)
+            ->find((int) basename($ownerFileIri))
+        ;
+        $this->getEntityManager()->refresh($ownerFile);
+
+        $this->assertSame($ownerNodeIri, '/api/resource_nodes/'.$ownerFile->getResourceNode()->getId());
+    }
+
+    /**
+     * @return array{0: string, 1: string} The IRIs of the new node and of its file
+     */
+    private function uploadPersonalFile(string $token, int $parentNodeId): array
+    {
+        $file = $this->getUploadedFile();
+
+        $response = $this->createClientWithCredentials($token)->request(
+            'POST',
+            '/api/personal_files',
+            [
+                'headers' => [
+                    'Accept' => 'application/ld+json',
+                    'Content-Type' => 'multipart/form-data',
+                ],
+                'extra' => [
+                    'files' => [
+                        'uploadFile' => $file,
+                    ],
+                ],
+                'json' => [
+                    'filetype' => 'file',
+                    'size' => $file->getSize(),
+                    'parentResourceNodeId' => $parentNodeId,
+                ],
+            ]
+        );
+        $this->assertResponseStatusCodeSame(201);
+
+        $node = $response->toArray()['resourceNode'];
+
+        return [$node['@id'], $node['resourceFiles'][0]['@id']];
     }
 }

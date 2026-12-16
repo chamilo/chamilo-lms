@@ -80,6 +80,30 @@
             </div>
         {% endif %}
 
+        <h2 style="margin:16px 0">{{ 'Logins with a temporary password'|trans }}</h2>
+        {% if temporaryPasswordLogins is empty %}
+            <p>{{ 'No results found.'|trans }}</p>
+        {% else %}
+            <table class="data_table">
+                <thead>
+                <tr>
+                    <th>{{ 'Date'|trans }}</th>
+                    <th>IP</th>
+                    <th>{{ 'Username'|trans }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for row in temporaryPasswordLogins %}
+                    <tr>
+                        <td>{{ row.login_date|date('Y-m-d H:i') }}</td>
+                        <td>{{ row.user_ip }}</td>
+                        <td>{{ row.username }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+
     </div>
 
     <script src="{{ asset('build/libs/chartjs/chart.umd.min.js') }}"></script>

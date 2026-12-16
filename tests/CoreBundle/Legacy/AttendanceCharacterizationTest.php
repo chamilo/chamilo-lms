@@ -110,7 +110,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         );
     }
 
-    private function result(int $userId, int $attId, int $score): void
+    private function insertResult(int $userId, int $attId, int $score): void
     {
         $this->conn->executeStatement(
             'INSERT INTO c_attendance_result (user_id, attendance_id, score) VALUES (?, ?, ?)',
@@ -440,7 +440,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
     public function testGetUserScoreWithoutGroupReadsTheResultTable(): void
     {
         $att = $this->att();
-        $this->result(self::ANON, $att, 4);
+        $this->insertResult(self::ANON, $att, 4);
         $lib = new Attendance();
 
         $this->assertSame(4, (int) $lib->get_user_score(self::ANON, $att));
@@ -459,7 +459,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $this->sheet(self::ANON, $inGroup1, 1);
         $this->sheet(self::ANON, $inGroup2, 0);
         $this->sheet(self::ANON, $outside, 1);
-        $this->result(self::ANON, $att, 99);
+        $this->insertResult(self::ANON, $att, 99);
 
         $this->assertSame(1, (int) (new Attendance())->get_user_score(self::ANON, $att, $g), 'live count, result table ignored');
         $this->assertSame(0, (int) (new Attendance())->get_user_score(self::FALLBACK, $att, $g));
@@ -476,7 +476,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $this->cal($att, '2031-11-20 08:00:00', 0);
         $this->cal($att, '2031-11-21 08:00:00', 0);
         // 10 dates, 8 done. Score 8 => no fault.
-        $this->result(self::ANON, $att, 8);
+        $this->insertResult(self::ANON, $att, 8);
         $this->assertSame(
             ['faults' => 0, 'total' => 10, 'faults_porcent' => 0.0, 'color_bar' => ''],
             $this->normalize($lib->get_faults_of_user(self::ANON, $att))
@@ -509,7 +509,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
     public function testGetFaultsOfUserWithoutAnyDateIsAllZero(): void
     {
         $att = $this->att();
-        $this->result(self::ANON, $att, 3);
+        $this->insertResult(self::ANON, $att, 3);
 
         $r = $this->normalize((new Attendance())->get_faults_of_user(self::ANON, $att));
 
@@ -527,7 +527,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $forTheirs = $this->cal($att, '2031-11-03 08:00:00', 1);
         $this->calGroup($forMine, $mine);
         $this->calGroup($forTheirs, $theirs);
-        $this->result(self::ANON, $att, 1);
+        $this->insertResult(self::ANON, $att, 1);
 
         $r = $this->normalize((new Attendance())->get_faults_of_user(self::ANON, $att));
 
@@ -542,7 +542,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $this->subscribe(self::ADMIN, COURSEMANAGER);
         $this->subscribe(self::ANON);
         $this->cal($att, '2031-12-01 08:00:00', 1);
-        $this->result(self::ANON, $att, 0);
+        $this->insertResult(self::ANON, $att, 0);
         $lib = new Attendance();
 
         $users = $lib->get_users_rel_course();
@@ -657,7 +657,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $this->sheet(self::ANON, $c3, 1);
         $this->sheet(self::FALLBACK, $c1, 1);
         $this->sheet(self::FALLBACK, $c2, 1);
-        $this->result(self::FALLBACK, $att, 50);
+        $this->insertResult(self::FALLBACK, $att, 50);
 
         (new Attendance())->updateUsersResults([self::ANON, self::FALLBACK], $this->entity($att));
 
@@ -861,7 +861,7 @@ final class AttendanceCharacterizationTest extends KernelTestCase
         $this->subscribe(self::ANON);
         $this->sheet(self::ANON, $c1, 1);
         $this->sheet(self::ANON, $c2, 1);
-        $this->result(self::ANON, $att, 2);
+        $this->insertResult(self::ANON, $att, 2);
 
         $affected = (new Attendance())->attendance_calendar_delete($c1, $this->entity($att));
 

@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use SessionManager;
 
@@ -62,10 +63,9 @@ final class SessionGeneralCoachTrackingAccessTest extends TestCase
     }
 
     /**
-     * @dataProvider trackingPages
-     *
      * @param list<string> $needles
      */
+    #[DataProvider('trackingPages')]
     public function testTheTrackingPagesKeepTheGeneralCoachGrant(string $file, array $needles): void
     {
         $source = (string) file_get_contents(__DIR__.'/../../../'.$file);
@@ -91,7 +91,7 @@ final class SessionGeneralCoachTrackingAccessTest extends TestCase
             'access_details_session.php allows a coach of that student' => [
                 'public/main/my_space/access_details_session.php',
                 [
-                    'Tracking::is_allowed_to_coach_student(api_get_user_id(), $userId)',
+                    'Tracking::is_allowed_to_coach_student($currentUserId, $userId)',
                 ],
             ],
             'myspace.ajax.php prefers the requested session id' => [

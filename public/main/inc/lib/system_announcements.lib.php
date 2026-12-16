@@ -2,8 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\AnnouncementRelGroup;
 use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Framework\Container;
 
 class SystemAnnouncementManager
@@ -270,21 +272,22 @@ class SystemAnnouncementManager
             TABLE_MAIN_SYSTEM_ANNOUNCEMENTS_GROUPS
         );
         //first delete all group associations for this announcement
-        $res = Database::query(
-            "DELETE FROM $tbl_announcement_group
-             WHERE announcement_id=".intval($announcement_id)
-        );
-
-        if (false === $res) {
-            return false;
-        }
+        Container::getEntityManager()->createQueryBuilder()
+            ->delete(AnnouncementRelGroup::class, 'ag')
+            ->where('ag.announcementId = :announcementId')
+            ->setParameter('announcementId', (int) $announcement_id)
+            ->getQuery()
+            ->execute();
 
         foreach ($group_array as $group_id) {
             if (0 != intval($group_id)) {
-                $sql = "INSERT INTO $tbl_announcement_group SET
-                        announcement_id=".intval($announcement_id).",
-                        group_id=".intval($group_id);
-                $res = Database::query($sql);
+                $res = Database::insert(
+                    $tbl_announcement_group,
+                    [
+                        'announcement_id' => (int) $announcement_id,
+                        'group_id' => (int) $group_id,
+                    ]
+                );
                 if (false === $res) {
                     return false;
                 }
@@ -307,24 +310,19 @@ class SystemAnnouncementManager
         if (empty($announcement_id)) {
             return [];
         }
-        $tbl_announcement_group = Database::get_main_table(TABLE_MAIN_SYSTEM_ANNOUNCEMENTS_GROUPS);
-        $tbl_group = Database::get_main_table(TABLE_USERGROUP);
-        //first delete all group associations for this announcement
-        $sql = "SELECT
-                    g.id as group_id,
-                    g.title as group_name
-                FROM $tbl_group g , $tbl_announcement_group ag
-                WHERE
-                    announcement_id = $announcement_id AND
-                    ag.group_id = g.id";
-        $res = Database::query($sql);
+        // The first group of the announcement (the form offers a single one).
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('g.id AS group_id', 'g.title AS group_name')
+            ->from(Usergroup::class, 'g')
+            ->innerJoin(AnnouncementRelGroup::class, 'ag', 'WITH', 'ag.groupId = g.id')
+            ->where('ag.announcementId = :announcementId')
+            ->orderBy('g.id', 'ASC')
+            ->setMaxResults(1)
+            ->setParameter('announcementId', $announcement_id)
+            ->getQuery()
+            ->getArrayResult();
 
-        $array = Database::fetch_array($res);
-        if (!empty($array)) {
-            return $array;
-        }
-
-        return [];
+        return $rows[0] ?? [];
     }
 
     /**
@@ -442,11 +440,6 @@ class SystemAnnouncementManager
             );
         }
 
-        /*foreach ($list as $key => $title) {
-            $value = isset($visibility[$key]) && $visibility[$key] ? 1 : 0;
-            $sql = "UPDATE $table SET $key = '$value' WHERE id = $id";
-            Database::query($sql);
-        }*/
 
         if ($sendEmailTest) {
             self::send_system_announcement_by_email($announcement, true);

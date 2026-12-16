@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\CourseReporting;
 
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
@@ -50,6 +52,7 @@ final class CourseReportingSectionQueryService
         private readonly Connection $connection,
         private readonly ReportIpVisibility $reportIpVisibility,
         private readonly SessionTimeLimit $sessionTimeLimit,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -423,7 +426,7 @@ final class CourseReportingSectionQueryService
             ? '(SELECT login.user_ip
                   FROM track_e_login login
                  WHERE login.login_user_id = resource_node.creator_id
-                   AND login.login_date < rl.created_at
+                   AND login.login_date < rl.created_at'.$this->loginAccessUrlCondition().'
               ORDER BY login.login_date DESC
                  LIMIT 1)'
             : 'NULL';
@@ -435,7 +438,7 @@ final class CourseReportingSectionQueryService
                     resource_node.parent_id AS parentResourceNodeId,
                     creator.id AS userId,
                     creator.username,
-                    CONCAT_WS(\' \', creator.firstname, creator.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('creator.firstname', 'creator.lastname').' AS fullName,
                     session.id AS sessionId,
                     session.title AS session,
                     '.$ipExpression.' AS userIp,
@@ -993,7 +996,7 @@ final class CourseReportingSectionQueryService
             ? '(SELECT login.user_ip
                   FROM track_e_login login
                  WHERE login.login_user_id = audit.default_user_id
-                   AND login.login_date < audit.default_date
+                   AND login.login_date < audit.default_date'.$this->loginAccessUrlCondition().'
               ORDER BY login.login_date DESC
                  LIMIT 1)'
             : 'NULL';
@@ -1012,7 +1015,7 @@ final class CourseReportingSectionQueryService
                     audit.c_id AS courseId,
                     audit.session_id AS sessionId,
                     user.username,
-                    CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                     '.$ipExpression.' AS userIp,
                     '.$sessionExpression.' AS session
                FROM track_e_default audit
@@ -1239,15 +1242,18 @@ final class CourseReportingSectionQueryService
         $scoreExpression = $hasItemViews
             && $this->columnExists('c_lp_item_view', 'score')
             && $this->columnExists('c_lp_item_view', 'max_score')
+            && $this->tableExists('c_lp_item')
             ? '(SELECT COALESCE(
-                    100 * SUM(item_view.score) / NULLIF(SUM(item_view.max_score), 0),
+                    100 * SUM(item_view.score) / NULLIF(SUM(CAST(NULLIF(item_view.max_score, \'\') AS DECIMAL(20, 4))), 0),
                     0
                 )
                   FROM c_lp_item_view item_view
-                 WHERE item_view.lp_view_id = view.iid)'
+                  INNER JOIN c_lp_item item ON item.iid = item_view.lp_item_id AND item.lp_id = view.lp_id
+                 WHERE item_view.lp_view_id = view.iid
+                   AND item.item_type IN (\'quiz\', \'sco\', \'toolbox\'))'
             : '0';
         $firstAccessExpression = $hasItemViews && $this->columnExists('c_lp_item_view', 'start_time')
-            ? '(SELECT MIN(FROM_UNIXTIME(item_view.start_time))
+            ? '(SELECT MIN('.$this->dialect()->fromUnixTime('item_view.start_time').')
                   FROM c_lp_item_view item_view
                  WHERE item_view.lp_view_id = view.iid
                    AND item_view.start_time > 0)'
@@ -1260,7 +1266,7 @@ final class CourseReportingSectionQueryService
             'SELECT view.iid AS id,
                     view.user_id AS userId,
                     view.lp_id AS learningPathId,
-                    CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                     user.username,
                     lp.title,
                     view.progress,
@@ -1373,7 +1379,7 @@ final class CourseReportingSectionQueryService
             'SELECT attempt.question_id AS id,
                     question.question AS title,
                     question.ponderation AS weighting,
-                    ROUND(AVG(attempt.marks), 2) AS averageMarks,
+                    ROUND(CAST(AVG(attempt.marks) AS DECIMAL(20, 4)), 2) AS averageMarks,
                     COUNT(*) AS quantity
                FROM track_e_attempt attempt
                INNER JOIN track_e_exercises exercise ON exercise.exe_id = attempt.exe_id
@@ -1658,7 +1664,7 @@ final class CourseReportingSectionQueryService
                            user.lastname AS lastName,
                            user.username,
                            user.email,
-                           CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                           '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                            '.$firstAccessExpression.' AS firstAccess,
                            '.$lastAccessExpression.' AS lastAccess';
 
@@ -1755,17 +1761,14 @@ final class CourseReportingSectionQueryService
         $rows = $this->connection->fetchAllAssociative(
             'SELECT user.id,
                     user.username,
-                    CONCAT_WS(\' \', user.firstname, user.lastname) AS fullName,
+                    '.$this->dialect()->concatWords('user.firstname', 'user.lastname').' AS fullName,
                     MIN(access_log.login_course_date) AS firstAccess,
                     MAX(access_log.login_course_date) AS lastAccess,
                     COUNT(*) AS accesses,
                     COALESCE(SUM(
                         CASE
                             WHEN access_log.logout_course_date IS NOT NULL
-                            THEN GREATEST(
-                                '.$this->sessionTimeLimit->sql('access_log.login_course_date', 'access_log.logout_course_date').',
-                                0
-                            )
+                            THEN '.$this->sessionTimeLimit->sql('access_log.login_course_date', 'access_log.logout_course_date').'
                             ELSE 0
                         END
                     ), 0) AS totalTime
@@ -1837,8 +1840,8 @@ final class CourseReportingSectionQueryService
         $row = $this->connection->fetchAssociative(
             'SELECT COUNT(*) AS attempts,
                     COUNT(DISTINCT exe_user_id) AS learners,
-                    ROUND(AVG(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END), 2) AS averageScore,
-                    ROUND(MAX(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END), 2) AS bestScore
+                    ROUND(CAST(AVG(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END) AS DECIMAL(20, 4)), 2) AS averageScore,
+                    ROUND(CAST(MAX(CASE WHEN max_score > 0 THEN score * 100 / max_score ELSE 0 END) AS DECIMAL(20, 4)), 2) AS bestScore
                FROM track_e_exercises
               WHERE c_id = :courseId
                 AND COALESCE(session_id, 0) = :sessionId
@@ -1880,7 +1883,7 @@ final class CourseReportingSectionQueryService
             : 'NULL';
         $row = $this->connection->fetchAssociative(
             'SELECT COUNT(DISTINCT user_id) AS learners,
-                    ROUND(AVG(progress), 2) AS averageProgress,
+                    ROUND(CAST(AVG(progress) AS DECIMAL(20, 4)), 2) AS averageProgress,
                     '.$completionExpression.' AS lastAccess
                FROM c_lp_view
               WHERE c_id = :courseId
@@ -1899,11 +1902,14 @@ final class CourseReportingSectionQueryService
         $firstAccess = null;
         if ($this->tableExists('c_lp_item_view')) {
             $select = [];
+            $itemJoin = '';
             if (
                 $this->columnExists('c_lp_item_view', 'score')
                 && $this->columnExists('c_lp_item_view', 'max_score')
+                && $this->tableExists('c_lp_item')
             ) {
-                $select[] = 'COALESCE(100 * SUM(item_view.score) / NULLIF(SUM(item_view.max_score), 0), 0) AS averageScore';
+                $select[] = "COALESCE(100 * SUM(CASE WHEN item.item_type IN ('quiz', 'sco', 'toolbox') THEN item_view.score END) / NULLIF(SUM(CASE WHEN item.item_type IN ('quiz', 'sco', 'toolbox') THEN CAST(NULLIF(item_view.max_score, '') AS DECIMAL(20, 4)) END), 0), 0) AS averageScore";
+                $itemJoin = 'LEFT JOIN c_lp_item item ON item.iid = item_view.lp_item_id AND item.lp_id = view.lp_id';
             } else {
                 $select[] = '0 AS averageScore';
             }
@@ -1911,13 +1917,14 @@ final class CourseReportingSectionQueryService
                 ? 'COALESCE(SUM(item_view.total_time), 0) AS totalTime'
                 : '0 AS totalTime';
             $select[] = $this->columnExists('c_lp_item_view', 'start_time')
-                ? 'MIN(CASE WHEN item_view.start_time > 0 THEN FROM_UNIXTIME(item_view.start_time) END) AS firstAccess'
+                ? 'MIN(CASE WHEN item_view.start_time > 0 THEN '.$this->dialect()->fromUnixTime('item_view.start_time').' END) AS firstAccess'
                 : 'NULL AS firstAccess';
 
             $itemRow = $this->connection->fetchAssociative(
                 'SELECT '.implode(', ', $select).'
                    FROM c_lp_item_view item_view
                    INNER JOIN c_lp_view view ON view.iid = item_view.lp_view_id
+                   '.$itemJoin.'
                   WHERE view.c_id = :courseId
                     AND COALESCE(view.session_id, 0) = :sessionId
                     AND view.lp_id = :learningPathId
@@ -2008,6 +2015,7 @@ final class CourseReportingSectionQueryService
             || [] === $learningPathIds
             || !$this->tableExists('c_lp_view')
             || !$this->tableExists('c_lp_item_view')
+            || !$this->tableExists('c_lp_item')
         ) {
             return 0.0;
         }
@@ -2025,7 +2033,9 @@ final class CourseReportingSectionQueryService
                     item_view.status
                FROM c_lp_view view
                INNER JOIN c_lp_item_view item_view ON item_view.lp_view_id = view.iid
-              WHERE view.c_id = :courseId
+               INNER JOIN c_lp_item item ON item.iid = item_view.lp_item_id AND item.lp_id = view.lp_id
+              WHERE item.item_type IN (\'quiz\', \'sco\', \'toolbox\')
+                AND view.c_id = :courseId
                 AND COALESCE(view.session_id, 0) = :sessionId
                 AND view.user_id IN (:userIds)
                 AND view.lp_id IN (:learningPathIds)
@@ -2154,7 +2164,7 @@ final class CourseReportingSectionQueryService
             'SELECT COALESCE(SUM(
                     CASE
                         WHEN access_log.logout_course_date IS NOT NULL
-                        THEN GREATEST('.$this->sessionTimeLimit->sql('access_log.login_course_date', 'access_log.logout_course_date').', 0)
+                        THEN '.$this->sessionTimeLimit->sql('access_log.login_course_date', 'access_log.logout_course_date').'
                         ELSE 0
                     END
                 ), 0)
@@ -2274,10 +2284,7 @@ final class CourseReportingSectionQueryService
             'SELECT COALESCE(SUM(
                     CASE
                         WHEN logout_course_date IS NOT NULL
-                        THEN GREATEST(
-                            '.$this->sessionTimeLimit->sql('login_course_date', 'logout_course_date').',
-                            0
-                        )
+                        THEN '.$this->sessionTimeLimit->sql('login_course_date', 'logout_course_date').'
                         ELSE 0
                     END
                 ), 0)
@@ -2304,7 +2311,7 @@ final class CourseReportingSectionQueryService
             'SELECT COALESCE(SUM(
                     CASE
                         WHEN logout_course_date IS NOT NULL
-                        THEN GREATEST('.$this->sessionTimeLimit->sql('login_course_date', 'logout_course_date').', 0)
+                        THEN '.$this->sessionTimeLimit->sql('login_course_date', 'logout_course_date').'
                         ELSE 0
                     END
                 ), 0)
@@ -2472,6 +2479,21 @@ final class CourseReportingSectionQueryService
         return $this->tableCache[$table];
     }
 
+    /**
+     * Keeps the logins of the current access URL on a multi-URL platform. Logins recorded before
+     * access_url_id existed are NULL and still count.
+     */
+    private function loginAccessUrlCondition(): string
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return '';
+        }
+
+        $urlId = (int) $this->accessUrlHelper->getCurrent()?->getId();
+
+        return " AND (login.access_url_id = $urlId OR login.access_url_id IS NULL)";
+    }
+
     private function columnExists(string $table, string $column): bool
     {
         if (!isset($this->columnCache[$table])) {
@@ -2548,5 +2570,10 @@ final class CourseReportingSectionQueryService
             'sections' => $sections,
             'meta' => $meta,
         ];
+    }
+
+    private function dialect(): ReportSqlDialect
+    {
+        return ReportSqlDialect::fromConnection($this->connection);
     }
 }

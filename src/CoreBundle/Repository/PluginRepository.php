@@ -57,14 +57,4 @@ class PluginRepository extends ServiceEntityRepository
     {
         return null !== $this->getInstalledByName($pluginName);
     }
-
-    /**
-     * Check if a plugin is active.
-     */
-    public function isActiveByName(string $pluginName): bool
-    {
-        $plugin = $this->findOneBy(['title' => $pluginName, 'installed' => true]);
-
-        return $plugin ? $plugin->isActive() : false;
-    }
 }

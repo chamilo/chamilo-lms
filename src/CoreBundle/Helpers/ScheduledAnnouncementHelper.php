@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\ScheduledAnnouncementRepository;
@@ -18,8 +19,12 @@ use Doctrine\ORM\EntityManager;
 use Exception;
 use ExtraField;
 use ExtraFieldValue;
+use Security;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tracking;
+
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 
 class ScheduledAnnouncementHelper
 {
@@ -36,7 +41,7 @@ class ScheduledAnnouncementHelper
     /**
      * Sends pending announcements to users and coaches.
      */
-    public function sendPendingMessages(int $urlId, bool $debug = false): int
+    public function sendPendingMessages(int $urlId, bool $debug = false, ?int $onlySessionId = null): int
     {
         if (!$this->allowed()) {
             if ($debug) {
@@ -53,7 +58,11 @@ class ScheduledAnnouncementHelper
             error_log('Current time: '.$now->format('Y-m-d H:i:s'));
         }
 
-        $announcements = $this->announcementRepository->findBy(['sent' => false]);
+        $criteria = ['sent' => false];
+        if (null !== $onlySessionId) {
+            $criteria['sessionId'] = $onlySessionId;
+        }
+        $announcements = $this->announcementRepository->findBy($criteria);
 
         if ($debug) {
             error_log(\count($announcements).' pending announcements found.');
@@ -63,7 +72,7 @@ class ScheduledAnnouncementHelper
         $extraFields = $extraField->get_all(['filter = ? AND visible_to_self = ?' => [1, 1]]);
 
         foreach ($announcements as $announcement) {
-            if (!$announcement->isSent() && $announcement->getDate() < $now) {
+            if (!$announcement->isSent() && null !== $announcement->getDate() && $announcement->getDate() < $now) {
                 if ($debug) {
                     error_log('Processing announcement ID: '.$announcement->getId());
                 }
@@ -71,7 +80,7 @@ class ScheduledAnnouncementHelper
                 $sessionId = $announcement->getSessionId();
                 $session = $this->sessionRepository->find($sessionId);
 
-                if (!$session) {
+                if (!$session || false === $this->em->getConnection()->fetchOne('SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?', [$sessionId, $urlId])) {
                     if ($debug) {
                         error_log("Session not found for session ID: $sessionId");
                     }
@@ -80,7 +89,10 @@ class ScheduledAnnouncementHelper
                 }
 
                 $accessUrl = $this->accessUrlRepository->find($urlId);
-                $sessionRelUsers = $this->sessionRepository->getUsersByAccessUrl($session, $accessUrl);
+                if (null === $accessUrl || 1 !== $accessUrl->getActive()) {
+                    continue;
+                }
+                $sessionRelUsers = $this->sessionRepository->getUsersByAccessUrl($session, $accessUrl, [Session::STUDENT]);
                 $generalCoaches = $session->getGeneralCoaches();
 
                 if (empty($sessionRelUsers) || 0 === $generalCoaches->count()) {
@@ -111,18 +123,32 @@ class ScheduledAnnouncementHelper
                 }
 
                 if ($sendToCoaches) {
-                    foreach ($courseList as $course) {
-                        $coaches = $session->getGeneralCoaches();
-                        $coachList = array_merge($coachList, $coaches->toArray());
+                    foreach ($courseList as $sessionCourse) {
+                        foreach ($this->em->getRepository(SessionRelCourseRelUser::class)->findBy(['session' => $session, 'course' => $sessionCourse->getCourse(), 'status' => Session::COURSE_COACH]) as $coachRelation) {
+                            $coach = $coachRelation->getUser();
+                            if ($coach instanceof User && $this->accessUrlRepository->isUrlActiveForUser($accessUrl, $coach)) {
+                                $coachList[$coach->getId()] = $coach;
+                            }
+                        }
                     }
-                    $coachList = array_unique($coachList);
                 }
 
-                $announcement->setSent(true);
-                $this->em->persist($announcement);
-                $this->em->flush();
+                // Both cron entry points and the manual run must compete for the same claim.
+                if (1 !== $this->em->getConnection()->executeStatement(
+                    'UPDATE scheduled_announcements SET sent = 1 WHERE id = ? AND sent = 0 AND date = ?',
+                    [$announcement->getId(), $announcement->getDate()->format('Y-m-d H:i:s')]
+                )) {
+                    continue;
+                }
+                $this->em->refresh($announcement);
 
                 $attachments = '';
+                $attachment = (new ExtraFieldValue('scheduled_announcement'))->get_values_by_handler_and_field_variable($announcement->getId(), 'attachment', true);
+                if (!empty($attachment['url']) && str_starts_with($attachment['url'], '/') && !str_starts_with($attachment['url'], '//')) {
+                    $url = rtrim($accessUrl->getUrl(), '/').$attachment['url'];
+                    $attachments = '<p><a href="'.htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'">'.htmlspecialchars(basename($attachment['url']), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</a></p>';
+                }
+                $message = '';
                 $subject = $announcement->getSubject();
 
                 foreach ($sessionRelUsers as $sessionRelUser) {
@@ -146,10 +172,11 @@ class ScheduledAnnouncementHelper
                         );
 
                         if (!empty($extraFields)) {
+                            $tags = [];
                             $extraFieldValue = new ExtraFieldValue('user');
                             foreach ($extraFields as $extraField) {
                                 $valueExtra = $extraFieldValue->get_values_by_handler_and_field_variable($user->getId(), $extraField['variable'], true);
-                                $tags['(('.strtolower($extraField['variable']).'))'] = $valueExtra['value'] ?? '';
+                                $tags['(('.strtolower($extraField['variable']).'))'] = htmlspecialchars((string) ($valueExtra['value'] ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
                             }
                             $message = str_replace(array_keys($tags), $tags, $message);
                         }
@@ -236,12 +263,15 @@ class ScheduledAnnouncementHelper
             '((general_coach_email))' => implode(' - ', $generalCoachEmail),
             '((session_end_date))' => $endTime,
             '((user_complete_name))' => $user->getFirstname().' '.$user->getLastname(),
+            '((user_first_name))' => $user->getFirstname(),
             '((user_firstname))' => $user->getFirstname(),
+            '((user_last_name))' => $user->getLastname(),
             '((user_lastname))' => $user->getLastname(),
             '((lp_progress))' => $progress,
         ];
 
-        $message = str_replace(array_keys($tags), $tags, $announcement->getMessage());
+        $message = strtr($announcement->getMessage(), array_map(static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), $tags));
+        $message = (string) Security::remove_XSS($message, COURSEMANAGER);
 
         return $message.$attachments;
     }
@@ -285,7 +315,8 @@ class ScheduledAnnouncementHelper
             $userId,
             $subject,
             $message,
-            $coachId
+            $coachId,
+            uploadFiles: false
         );
     }
 
@@ -296,8 +327,8 @@ class ScheduledAnnouncementHelper
      */
     private function getCourseInfo($courseList)
     {
-        if (!empty($courseList) && current($courseList) instanceof Course) {
-            $courseId = current($courseList)->getId();
+        if (!$courseList->isEmpty()) {
+            $courseId = $courseList->first()->getCourse()->getId();
 
             return $this->getCourseInfoById($courseId);
         }

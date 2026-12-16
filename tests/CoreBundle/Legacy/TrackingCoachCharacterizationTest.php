@@ -1112,6 +1112,21 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $this->assertSame('-', Tracking::get_avg_student_score($s1, $course, [$lp]));
     }
 
+    public function testAvgStudentScoreReadsTheItemsOfTheLatestViewOfTheLearningPath(): void
+    {
+        $s1 = $this->user('tc_s1');
+        $course = $this->courseEntity();
+        [$lp] = $this->lp(self::COURSE, null, 1);
+        $item = $this->lpItem($lp, 'sco', 10, 1);
+        // Two attempts, stored oldest first: only the attempt with the highest view_count is scored.
+        $oldView = $this->lpView($s1, $lp, self::COURSE, 100, null, 1);
+        $this->lpItemView($item, $oldView, 60, 0);
+        $newView = $this->lpView($s1, $lp, self::COURSE, 100, null, 2);
+        $this->lpItemView($item, $newView, 60, 5);
+
+        $this->assertSame(50.0, Tracking::get_avg_student_score($s1, $course, [$lp]));
+    }
+
     public function testAvgStudentScoreOfAScormItemUsesItsMaxScoreOrFallsBack(): void
     {
         $s1 = $this->user('tc_s1');
@@ -1150,7 +1165,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         // Two attempts in the LP: the best one counts (owner decision: attempts are no longer averaged nor is
         // the latest taken): 9 of 20 first, the later 8 does not replace it.
         $this->exercise($s1, self::COURSE, null, $quiz, '2001-02-01 10:00:00', 9, 20, '', $lp, $item, $itemView);
-        $last = $this->exercise($s1, self::COURSE, null, $quiz, '2001-02-02 10:00:00', 8, 20, '', $lp, $item, $itemView);
+        $last = $this->exercise($s1, self::COURSE, null, $quiz, '2001-02-02 10:00:00', 8, 20, 'completed', $lp, $item, $itemView);
         // An attempt flagged "incomplete" and one outside the LP are ignored.
         $this->exercise($s1, self::COURSE, null, $quiz, '2001-02-03 10:00:00', 20, 20, 'incomplete', $lp, $item, $itemView);
         $this->exercise($s1, self::COURSE, null, $quiz, '2001-02-04 10:00:00', 20, 20, '', 0, 0, 0);

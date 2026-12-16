@@ -33,7 +33,7 @@ class QuizzesLoader implements LoaderInterface
         $exercise->updateRandomAnswers($incomingData['randomAnswers']);
         $exercise->updateResultsDisabled(0);
         $exercise->updateExpiredTime($incomingData['enabletimercontroltotalminutes']);
-        $exercise->updateTextWhenFinished('');
+        $exercise->setTextWhenFinished('');
         $exercise->updateDisplayCategoryName(1);
         $exercise->updatePassPercentage($incomingData['pass_percentage']);
         $exercise->setQuestionSelectionType(1);
@@ -59,7 +59,11 @@ class QuizzesLoader implements LoaderInterface
             }
         }
 
-        \Database::query("UPDATE c_lp_item SET path = '$quizId' WHERE iid = {$incomingData['item_id']}");
+        \Database::getConnection()->update(
+            \Database::get_course_table(TABLE_LP_ITEM),
+            ['path' => (string) $quizId],
+            ['iid' => (int) $incomingData['item_id']]
+        );
 
         return $quizId;
     }

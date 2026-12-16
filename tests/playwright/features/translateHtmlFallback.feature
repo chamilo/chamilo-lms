@@ -51,11 +51,11 @@ Feature: translate_html language fallback
     And I wait for the page to be loaded
 
   Scenario: Falls back to the course language when the viewer's locale has no matching block
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "TrHtmlDe"
-    And I select "Deutsch" from "course_language"
-    And I press "submit"
+    And I select administrative course language "Deutsch"
+    And I submit the administrative course creation form
     And wait very long for the page to be loaded
 
     Given I am on course "TrHtmlDe" homepage
@@ -84,11 +84,11 @@ Feature: translate_html language fallback
     And I press "Save settings"
     And I wait for the page to be loaded
 
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "TrHtmlEs"
-    And I select "Deutsch" from "course_language"
-    And I press "submit"
+    And I select administrative course language "Deutsch"
+    And I submit the administrative course creation form
     And wait very long for the page to be loaded
 
     Given I am on course "TrHtmlEs" homepage
@@ -117,11 +117,11 @@ Feature: translate_html language fallback
     And I press "Save settings"
     And I wait for the page to be loaded
 
-    Given I am on "/main/admin/course_add.php"
+    Given I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "TrHtmlOff"
-    And I select "Deutsch" from "course_language"
-    And I press "submit"
+    And I select administrative course language "Deutsch"
+    And I submit the administrative course creation form
     And wait very long for the page to be loaded
 
     Given I am on course "TrHtmlOff" homepage

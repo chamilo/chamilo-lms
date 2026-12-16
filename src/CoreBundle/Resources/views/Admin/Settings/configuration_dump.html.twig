@@ -1,12 +1,15 @@
-<div class="mt-8 border-t border-gray-25 pt-5" data-configuration-dump>
-    <a id="configuration-dump-download"
-       href="{{ path('admin_configuration_dump') }}"
-       title="{{ 'Download configuration for debugging'|trans }}"
-       class="btn btn--primary inline-flex items-center gap-2">
-        <i class="mdi mdi-download" aria-hidden="true"></i>
-        {{ 'Download configuration for debugging'|trans }}
-    </a>
-    <p class="mt-2 text-body-2 text-gray-50">
-        {{ 'The download excludes confidential values. Review the file before sharing it.'|trans }}
-    </p>
-</div>
+{% if (platform.server_type ?? null) in ['test', 'dev'] %}
+    <div class="mt-8 border-t border-gray-25 pt-5 flex items-start gap-3" data-configuration-dump>
+        <a id="configuration-dump-download"
+           href="{{ path('admin_configuration_dump') }}"
+           title="{{ 'Download configuration for debugging'|trans }}"
+           aria-label="{{ 'Download configuration for debugging'|trans }}"
+           class="btn btn--plain-outline btn--sm shrink-0">
+            <i class="mdi mdi-download" aria-hidden="true"></i>
+        </a>
+        <div class="text-body-2 text-gray-50">
+            <p>{{ 'Download configuration for debugging'|trans }}</p>
+            <p>{{ 'The download excludes confidential values. Review the file before sharing it.'|trans }}</p>
+        </div>
+    </div>
+{% endif %}

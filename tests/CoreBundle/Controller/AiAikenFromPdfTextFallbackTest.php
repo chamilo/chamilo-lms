@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
-use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -46,10 +45,6 @@ final class AiAikenFromPdfTextFallbackTest extends AbstractApiTest
     protected function setUp(): void
     {
         parent::setUp();
-
-        if (!(new PdfTextExtractor())->isAvailable()) {
-            self::markTestSkipped('The pdftotext binary (poppler-utils) is not installed.');
-        }
 
         $this->startTextProviderStub();
 
@@ -162,7 +157,7 @@ final class AiAikenFromPdfTextFallbackTest extends AbstractApiTest
         $this->assertResponseIsSuccessful($response->getContent(false));
         $config = $response->toArray();
         self::assertSame([['value' => 'grok', 'label' => 'grok (stub-model)']], $config['documentProviders']);
-        self::assertTrue($config['documentTextExtraction']);
+        self::assertSame(['grok' => 'local_parser'], $config['documentProviderMethods']);
         self::assertSame(['tab.pdf'], array_column($config['documents'], 'filename'));
     }
 

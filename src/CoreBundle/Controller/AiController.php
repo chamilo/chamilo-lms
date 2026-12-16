@@ -31,8 +31,9 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEAttemptRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Ai\AiPdfProcessingException;
+use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
-use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGlossary;
@@ -104,7 +105,7 @@ class AiController extends AbstractController
         private readonly AiDisclosureHelper $aiDisclosureHelper,
         private readonly AiFeatureAccessHelper $aiFeatureAccessHelper,
         private readonly CCourseDescriptionRepository $courseDescriptionRepository,
-        private readonly PdfTextExtractor $pdfTextExtractor,
+        private readonly AiPdfProcessor $aiPdfProcessor,
     ) {}
 
     #[Route('/text_providers', name: 'chamilo_core_ai_text_providers', methods: ['GET'])]
@@ -1666,27 +1667,14 @@ class AiController extends AbstractController
             $questionType
         );
 
-        // A PDF goes to a document_process provider when one is configured; otherwise its text is extracted
-        // here and sent to the text provider, like a TXT file.
-        $pdfAsText = $isPdf && !$this->hasDocumentProcessProvider($aiProvider);
-
         try {
-            if ($isTxt || $pdfAsText) {
+            if ($isTxt) {
                 $maxChars = 20000;
+                $text = $this->normalizePlainText($binary);
                 $truncated = false;
-
-                if ($pdfAsText) {
-                    try {
-                        ['text' => $text, 'truncated' => $truncated] = $this->pdfTextExtractor->extract($binary, $maxChars);
-                    } catch (PdfTextExtractionException $e) {
-                        return $this->buildPdfTextExtractionErrorResponse($e);
-                    }
-                } else {
-                    $text = $this->normalizePlainText($binary);
-                    if (mb_strlen($text) > $maxChars) {
-                        $text = mb_substr($text, 0, $maxChars);
-                        $truncated = true;
-                    }
+                if (mb_strlen($text) > $maxChars) {
+                    $text = mb_substr($text, 0, $maxChars);
+                    $truncated = true;
                 }
 
                 $fullPrompt = $basePrompt
@@ -1706,7 +1694,7 @@ class AiController extends AbstractController
                 try {
                     $raw = (string) $provider->generateText($fullPrompt, [
                         'language' => $language,
-                        'tool' => $pdfAsText ? 'exercise_aiken_from_document_pdf_text' : 'exercise_aiken_from_document_txt',
+                        'tool' => 'exercise_aiken_from_document_txt',
                         'cid' => $cid,
                         'sid' => $sid,
                         'gid' => $gid,
@@ -1719,32 +1707,28 @@ class AiController extends AbstractController
 
                 $result = trim($raw);
             } else {
-                $provider = $this->aiProviderFactory->getProvider($aiProvider, 'document_process');
-
-                if (!$provider instanceof AiDocumentProcessProviderInterface) {
-                    return new JsonResponse([
-                        'success' => false,
-                        'text' => 'Selected AI provider does not support document processing.',
-                    ], 400);
+                // The order of the methods (provider document API, provider text API, local parser) is an admin setting.
+                try {
+                    $processed = $this->aiPdfProcessor->process(
+                        $basePrompt,
+                        'exercise_aiken_from_document_pdf',
+                        $filename,
+                        $binary,
+                        $aiProvider,
+                        [
+                            'language' => $language,
+                            'cid' => $cid,
+                            'sid' => $sid,
+                            'gid' => $gid,
+                            'n' => $nQ,
+                            'question_type' => $questionType,
+                        ]
+                    );
+                } catch (AiPdfProcessingException $e) {
+                    return $this->buildPdfProcessingErrorResponse($e);
                 }
 
-                $result = $provider->processDocument(
-                    $basePrompt,
-                    'exercise_aiken_from_document_pdf',
-                    $filename,
-                    'application/pdf',
-                    $binary,
-                    [
-                        'language' => $language,
-                        'cid' => $cid,
-                        'sid' => $sid,
-                        'gid' => $gid,
-                        'n' => $nQ,
-                        'question_type' => $questionType,
-                    ]
-                );
-
-                $result = \is_string($result) ? trim($result) : '';
+                $result = $processed['text'];
             }
 
             if ('' === $result) {
@@ -4011,14 +3995,20 @@ class AiController extends AbstractController
         return '';
     }
 
-    /**
-     * Normalize plain text content (best-effort) into UTF-8.
-     */
-    private function hasDocumentProcessProvider(?string $providerName): bool
+    private function buildPdfProcessingErrorResponse(AiPdfProcessingException $e): JsonResponse
     {
-        $providers = $this->aiProviderFactory->getProvidersForType('document_process');
+        // A provider error (quota, bad key, size) is more useful than the local parser's reason.
+        if ('' !== $e->providerError) {
+            $msg = trim((string) preg_replace('/^Error:\s*/', '', $e->providerError));
 
-        return null === $providerName ? [] !== $providers : \in_array($providerName, $providers, true);
+            return new JsonResponse(['success' => false, 'text' => $msg], $this->mapDocumentErrorToHttpStatus($msg));
+        }
+
+        if ($e->extraction instanceof PdfTextExtractionException) {
+            return $this->buildPdfTextExtractionErrorResponse($e->extraction);
+        }
+
+        return new JsonResponse(['success' => false, 'text' => 'Selected AI provider does not support document processing.'], 400);
     }
 
     private function buildPdfTextExtractionErrorResponse(PdfTextExtractionException $e): JsonResponse
@@ -4027,7 +4017,6 @@ class AiController extends AbstractController
             PdfTextExtractionException::REASON_ENCRYPTED => [422, 'This PDF is encrypted or protected, so its text cannot be read. Use an unprotected copy.'],
             PdfTextExtractionException::REASON_NO_TEXT => [422, 'No text could be found in this PDF. It may be a scan made of images; use a PDF that contains text.'],
             PdfTextExtractionException::REASON_INVALID => [415, 'The file is not a valid PDF.'],
-            PdfTextExtractionException::REASON_UNAVAILABLE => [501, 'Reading the text of a PDF is not available on this server.'],
             default => [422, 'The text of this PDF could not be read.'],
         };
 
@@ -4038,6 +4027,9 @@ class AiController extends AbstractController
         return new JsonResponse(['success' => false, 'text' => $message], $status);
     }
 
+    /**
+     * Normalize plain text content (best-effort) into UTF-8.
+     */
     private function normalizePlainText(string $binary): string
     {
         // If mbstring is missing, just return as-is.

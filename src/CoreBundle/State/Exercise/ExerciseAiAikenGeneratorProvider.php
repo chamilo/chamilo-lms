@@ -14,7 +14,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
-use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
+use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Doctrine\DBAL\Types\Types;
@@ -37,7 +37,7 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private AiProviderFactory $aiProviderFactory,
-        private PdfTextExtractor $pdfTextExtractor,
+        private AiPdfProcessor $aiPdfProcessor,
     ) {}
 
     /**
@@ -69,7 +69,10 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
         $response->language = $this->getCourseLanguage($course);
         $response->textProviders = $this->toOptionList($textProviders);
         $response->documentProviders = $this->toOptionList($documentProviders);
-        $response->documentTextExtraction = [] === $this->getDocumentProviderOptions() && [] !== $documentProviders;
+        $response->documentProviderMethods = [];
+        foreach (array_keys($documentProviders) as $providerKey) {
+            $response->documentProviderMethods[(string) $providerKey] = $this->aiPdfProcessor->getAvailableMethods((string) $providerKey)[0] ?? '';
+        }
         $response->questionTypes = [
             ['value' => 'multiple_choice', 'label' => 'Unique answer'],
         ];
@@ -175,8 +178,8 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
     }
 
     /**
-     * Providers offered by the "Test from document" tab: the ones that read a PDF themselves (document_process) or,
-     * when there are none, the text providers, because the server then extracts the PDF text and sends it as text.
+     * Providers offered by the "Test from document" tab: the ones with a document service plus the text providers,
+     * because a PDF can also go through the text service or be read locally (see AiPdfProcessor).
      *
      * @param array<string, string> $textProviders
      *
@@ -184,12 +187,7 @@ final readonly class ExerciseAiAikenGeneratorProvider implements ProviderInterfa
      */
     private function getDocumentTabProviderOptions(array $textProviders): array
     {
-        $documentProviders = $this->getDocumentProviderOptions();
-        if ([] !== $documentProviders) {
-            return $documentProviders;
-        }
-
-        return $this->pdfTextExtractor->isAvailable() ? $textProviders : [];
+        return $this->getDocumentProviderOptions() + $textProviders;
     }
 
     /**

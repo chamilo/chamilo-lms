@@ -16,7 +16,6 @@ use Symfony\Component\DependencyInjection\Attribute\Exclude;
 #[Exclude]
 final class PdfTextExtractionException extends RuntimeException
 {
-    public const string REASON_UNAVAILABLE = 'unavailable';
     public const string REASON_INVALID = 'invalid';
     public const string REASON_ENCRYPTED = 'encrypted';
     public const string REASON_NO_TEXT = 'no_text';

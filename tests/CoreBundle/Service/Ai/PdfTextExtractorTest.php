@@ -9,7 +9,6 @@ namespace Chamilo\Tests\CoreBundle\Service\Ai;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use PHPUnit\Framework\TestCase;
-use ReflectionProperty;
 
 /**
  * The AI test generator reads a PDF as text when the provider cannot take a PDF upload. A teacher can pick
@@ -22,10 +21,6 @@ final class PdfTextExtractorTest extends TestCase
     protected function setUp(): void
     {
         $this->extractor = new PdfTextExtractor();
-
-        if (!$this->extractor->isAvailable()) {
-            self::markTestSkipped('The pdftotext binary (poppler-utils) is not installed.');
-        }
     }
 
     public function testTextOfAPdfIsExtracted(): void
@@ -72,12 +67,12 @@ final class PdfTextExtractorTest extends TestCase
         $this->assertReason(PdfTextExtractionException::REASON_FAILED, "%PDF-1.4\n1 0 obj\n<< /Broken");
     }
 
-    public function testMissingBinaryIsReportedAsUnavailable(): void
+    public function testAllPagesCanBeRequestedForIndexing(): void
     {
-        (new ReflectionProperty(PdfTextExtractor::class, 'available'))->setValue($this->extractor, false);
+        $result = $this->extractor->extract($this->fixture('long.pdf'), 1_000_000, 0);
 
-        self::assertFalse($this->extractor->isAvailable());
-        $this->assertReason(PdfTextExtractionException::REASON_UNAVAILABLE, $this->fixture('text.pdf'));
+        self::assertStringContainsString(\sprintf('PAGE-%03d', PdfTextExtractor::MAX_PAGES + 1), $result['text']);
+        self::assertFalse($result['truncated']);
     }
 
     private function assertReason(string $reason, string $binary): void

@@ -6,64 +6,85 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Ai;
 
-use Symfony\Component\Process\ExecutableFinder;
-use Symfony\Component\Process\Process;
+use Smalot\PdfParser\Config;
+use Smalot\PdfParser\Parser;
 use Throwable;
 
 /**
- * Extracts the plain text of a PDF with the poppler "pdftotext" binary (already used by the Xapian indexer and
- * the task grader), so that providers without a PDF upload service can still work from the content of a PDF.
+ * Extracts the plain text of a PDF with the pure-PHP smalot/pdfparser library, so that neither the AI helpers
+ * nor the Xapian indexer depend on a system binary such as pdftotext.
  *
- * The PDF is written to a private temporary file whose name never comes from user input, the binary is run
- * without a shell, and page count, output size, run time and returned characters are all bounded.
+ * The PDF is parsed from memory (no temporary file, no external process). Pages and returned characters are
+ * bounded; callers are expected to cap the size of the PDF they hand over.
  */
 final class PdfTextExtractor
 {
     public const int MAX_PAGES = 50;
-    public const int MAX_OUTPUT_BYTES = 2_000_000;
-    public const int TIMEOUT_SECONDS = 20;
 
     // Fewer letters and digits than this means a scanned (image-only) PDF, not a short document.
     private const int MIN_TEXT_CHARS = 20;
 
-    private ?bool $available = null;
-
-    public function isAvailable(): bool
-    {
-        return $this->available ??= null !== (new ExecutableFinder())->find('pdftotext');
-    }
+    // Memory the parser may spend decoding one stream (bytes); protects against crafted compressed streams.
+    private const int DECODE_MEMORY_LIMIT = 64_000_000;
 
     /**
-     * @return array{text: string, truncated: bool} text is at most $maxChars characters long
+     * @param int $maxPages 0 means every page
+     *
+     * @return array{text: string, truncated: bool} text is at most $maxChars characters long; truncated is true
+     *                                              when pages or characters were left out
      *
      * @throws PdfTextExtractionException
      */
-    public function extract(string $pdfBinary, int $maxChars): array
+    public function extract(string $pdfBinary, int $maxChars, int $maxPages = self::MAX_PAGES): array
     {
-        if (!$this->isAvailable()) {
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_UNAVAILABLE);
-        }
-
         if (!str_contains(substr($pdfBinary, 0, 1024), '%PDF-')) {
             throw new PdfTextExtractionException(PdfTextExtractionException::REASON_INVALID);
         }
 
-        $tmp = tempnam(sys_get_temp_dir(), 'chamilo_pdf_');
-        if (false === $tmp) {
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'No temporary file.');
-        }
+        $config = new Config();
+        $config->setRetainImageContent(false);
+        $config->setDecodeMemoryLimit(self::DECODE_MEMORY_LIMIT);
 
         try {
-            if (false === file_put_contents($tmp, $pdfBinary)) {
-                throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'Temporary file not writable.');
+            $pages = (new Parser([], $config))->parseContent($pdfBinary)->getPages();
+        } catch (Throwable $e) {
+            $message = strtolower($e->getMessage());
+            if (str_contains($message, 'secured') || str_contains($message, 'encrypt') || str_contains($message, 'password')) {
+                throw new PdfTextExtractionException(PdfTextExtractionException::REASON_ENCRYPTED, $e->getMessage());
+            }
+            if (str_contains($message, 'invalid') || str_contains($message, 'missing')) {
+                throw new PdfTextExtractionException(PdfTextExtractionException::REASON_INVALID, $e->getMessage());
             }
 
-            $text = $this->runPdfToText($tmp);
-        } finally {
-            @unlink($tmp);
+            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, $e->getMessage());
         }
 
-        $text = mb_scrub($text);
+        $truncated = false;
+        $chunks = [];
+        $length = 0;
+
+        foreach ($pages as $index => $page) {
+            if ($maxPages > 0 && $index >= $maxPages) {
+                $truncated = true;
+
+                break;
+            }
+
+            try {
+                $chunk = $page->getText();
+            } catch (Throwable) {
+                // One unreadable page must not lose the text of the others.
+                continue;
+            }
+
+            $chunks[] = $chunk;
+            $length += mb_strlen($chunk);
+            if ($length > $maxChars) {
+                break;
+            }
+        }
+
+        $text = mb_scrub(implode("\n", $chunks));
         $text = trim((string) preg_replace(["/\f/", "/[ \t]+\n/", "/\n{3,}/"], ["\n", "\n", "\n\n"], $text));
 
         $letters = (string) preg_replace('/[^\p{L}\p{N}]+/u', '', $text);
@@ -71,52 +92,14 @@ final class PdfTextExtractor
             throw new PdfTextExtractionException(PdfTextExtractionException::REASON_NO_TEXT);
         }
 
-        $truncated = mb_strlen($text) > $maxChars;
+        if (mb_strlen($text) > $maxChars) {
+            $text = mb_substr($text, 0, $maxChars);
+            $truncated = true;
+        }
 
         return [
-            'text' => $truncated ? mb_substr($text, 0, $maxChars) : $text,
+            'text' => $text,
             'truncated' => $truncated,
         ];
-    }
-
-    private function runPdfToText(string $file): string
-    {
-        $process = new Process(
-            ['pdftotext', '-enc', 'UTF-8', '-nopgbrk', '-f', '1', '-l', (string) self::MAX_PAGES, $file, '-'],
-            null,
-            null,
-            null,
-            self::TIMEOUT_SECONDS
-        );
-
-        $size = 0;
-        $overflow = false;
-
-        try {
-            $process->run(static function (string $type, string $buffer) use (&$size, &$overflow, $process): void {
-                if (Process::OUT !== $type) {
-                    return;
-                }
-
-                $size += \strlen($buffer);
-                if ($size > self::MAX_OUTPUT_BYTES) {
-                    $overflow = true;
-                    $process->stop(0);
-                }
-            });
-        } catch (Throwable $e) {
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, $e->getMessage());
-        }
-
-        if (!$overflow && !$process->isSuccessful()) {
-            $error = strtolower($process->getErrorOutput());
-            if (str_contains($error, 'password') || str_contains($error, 'not allowed') || str_contains($error, 'encrypt')) {
-                throw new PdfTextExtractionException(PdfTextExtractionException::REASON_ENCRYPTED);
-            }
-
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'pdftotext exit code '.$process->getExitCode());
-        }
-
-        return $process->getOutput();
     }
 }

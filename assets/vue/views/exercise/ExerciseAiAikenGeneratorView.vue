@@ -191,7 +191,7 @@
             {{ t("Select one course document and generate questions based only on its contents.") }}
           </p>
           <p
-            v-if="config.documentTextExtraction"
+            v-if="config.documentProviderMethods?.[selectedDocumentProvider()] === 'local_parser'"
             class="mt-1 text-sm text-gray-600"
           >
             {{

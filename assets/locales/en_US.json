@@ -5878,5 +5878,11 @@
     "Language variable": "Language variable",
     "Parent language: %s": "Parent language: %s",
     "The language name was saved.": "The language name was saved.",
-    "This language is used by users or courses. Move them to the platform default language and make it unavailable?": "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+    "This language is used by users or courses. Move them to the platform default language and make it unavailable?": "This language is used by users or courses. Move them to the platform default language and make it unavailable?",
+    "Profiling": "Profiling",
+    "Manage extra fields for courses": "Manage extra fields for courses",
+    "Auto remove": "Auto remove",
+    "Remove on anonymization": "Remove on anonymization",
+    "Remove this value when anonymizing a user, because it could otherwise help identify the user despite the anonymization.": "Remove this value when anonymizing a user, because it could otherwise help identify the user despite the anonymization.",
+    "Field definitions are shared by all portals.": "Field definitions are shared by all portals."
 }

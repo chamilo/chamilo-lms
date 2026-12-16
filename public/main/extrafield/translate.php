@@ -31,15 +31,21 @@ if (null === $extraField) {
     exit;
 }
 
-// Session field labels are now managed in the Vue administration form.
-if (ExtraField::SESSION_FIELD_TYPE === $extraField->getItemType()) {
+// User, course and session labels are managed in the Vue administration form.
+$handler = match ($extraField->getItemType()) {
+    ExtraField::USER_FIELD_TYPE => 'user',
+    ExtraField::COURSE_FIELD_TYPE => 'course',
+    ExtraField::SESSION_FIELD_TYPE => 'session',
+    default => null,
+};
+if (null !== $handler) {
     if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
         header('Allow: GET, HEAD');
         http_response_code(405);
 
         exit;
     }
-    header('Location: /admin/session-extra-field-edit/'.(int) $extraField->getId().'?translate=1');
+    header('Location: /admin/'.$handler.'-extra-field-edit/'.(int) $extraField->getId().'?translate=1');
 
     exit;
 }

@@ -46581,3 +46581,6 @@ msgstr "Cette langue est utilisée par des utilisateurs ou des cours. Les bascul
 
 msgid "The language name was saved."
 msgstr "Le nom de la langue a été enregistré."
+
+msgid "Field definitions are shared by all portals."
+msgstr "Les définitions des champs supplémentaires sont communes à tous les portails."

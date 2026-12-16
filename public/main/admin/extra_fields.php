@@ -15,7 +15,7 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 api_protect_admin_script();
 
-if ('session' === $extraFieldType) {
+if (in_array($extraFieldType, ['session', 'user', 'course'], true)) {
     $request = Container::getRequest();
     $action = $request->query->getString('action');
     if (!in_array($request->getMethod(), ['GET', 'HEAD'], true) || !in_array($action, ['', 'add', 'edit'], true)) {
@@ -24,9 +24,9 @@ if ('session' === $extraFieldType) {
         exit;
     }
     $destination = match ($action) {
-        'add' => '/admin/session-extra-field-add',
-        'edit' => '/admin/session-extra-field-edit/'.$request->query->getInt('id'),
-        default => '/admin/session-extra-fields',
+        'add' => '/admin/'.$extraFieldType.'-extra-field-add',
+        'edit' => '/admin/'.$extraFieldType.'-extra-field-edit/'.$request->query->getInt('id'),
+        default => '/admin/'.$extraFieldType.'-extra-fields',
     };
     header('Location: '.$destination);
     exit;
@@ -38,8 +38,18 @@ $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')
 $tool_name = null;
 
 $action = $_GET['action'] ?? null;
-if (!in_array($extraFieldType, ExtraField::getValidExtraFieldTypes())) {
+if (!in_array($extraFieldType, ExtraField::getValidExtraFieldTypes(), true)) {
     api_not_allowed(true);
+}
+if (in_array($action, ['edit', 'delete'], true)) {
+    $fieldId = (int) ($_GET['id'] ?? 0);
+    $field = Container::getExtraFieldRepository()->find($fieldId);
+    if (!$field || $field->getItemType() !== (int) ExtraField::getExtraFieldTypeFromString($extraFieldType)
+        || (isset($_POST['id']) && (int) $_POST['id'] !== $fieldId)
+        || (isset($_POST['type']) && $_POST['type'] !== $extraFieldType)
+    ) {
+        api_not_allowed(true);
+    }
 }
 
 // Preserve the section that owns this extra-field type.

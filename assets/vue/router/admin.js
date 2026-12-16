@@ -838,6 +838,127 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminExtraFieldDirectory",
+      path: "extra-fields",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresGlobalAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Extra fields",
+      },
+      component: () => import("../views/admin/ExtraFieldDirectory.vue"),
+    },
+    {
+      name: "AdminUserExtraFields",
+      path: "user-extra-fields",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Profiling",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "user", mode: "list" },
+    },
+    {
+      name: "AdminUserExtraFieldAdd",
+      path: "user-extra-field-add",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users"), { label: "Profiling", route: { name: "AdminUserExtraFields" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "user", mode: "form" },
+    },
+    {
+      name: "AdminUserExtraFieldEdit",
+      path: "user-extra-field-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users"), { label: "Profiling", route: { name: "AdminUserExtraFields" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "user", mode: "form" },
+    },
+    {
+      name: "AdminUserExtraFieldOptions",
+      path: "user-extra-field-options/:id(\\d+)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...sectionCrumbs("users"),
+          { label: "Profiling", route: { name: "AdminUserExtraFields" } },
+          { label: "Edit", route: { name: "AdminUserExtraFieldEdit", params: { id: route.params.id } } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit extra field options",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "user", mode: "options" },
+    },
+    {
+      name: "AdminCourseExtraFields",
+      path: "course-extra-fields",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("courses")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Manage extra fields for courses",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "course", mode: "list" },
+    },
+    {
+      name: "AdminCourseExtraFieldAdd",
+      path: "course-extra-field-add",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("courses"),
+          { label: "Manage extra fields for courses", route: { name: "AdminCourseExtraFields" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "course", mode: "form" },
+    },
+    {
+      name: "AdminCourseExtraFieldEdit",
+      path: "course-extra-field-edit/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("courses"),
+          { label: "Manage extra fields for courses", route: { name: "AdminCourseExtraFields" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "course", mode: "form" },
+    },
+    {
+      name: "AdminCourseExtraFieldOptions",
+      path: "course-extra-field-options/:id(\\d+)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...sectionCrumbs("courses"),
+          { label: "Manage extra fields for courses", route: { name: "AdminCourseExtraFields" } },
+          { label: "Edit", route: { name: "AdminCourseExtraFieldEdit", params: { id: route.params.id } } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit extra field options",
+      },
+      component: () => import("../views/admin/SessionExtraFields.vue"),
+      props: { handler: "course", mode: "options" },
+    },
+    {
       name: "AdminPlatformLdapImport",
       path: "ldap-users-import",
       meta: {

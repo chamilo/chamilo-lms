@@ -517,12 +517,12 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-plugin-list',
-            'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Plugins']),
+            'route' => ['name' => 'AdminManagePlugins'],
             'label' => $this->translator->trans('Plugins'),
         ];
         $items[] = [
             'class' => 'item-region-list',
-            'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Regions']),
+            'route' => ['name' => 'AdminPluginRegions'],
             'label' => $this->translator->trans('Regions'),
         ];
         $items[] = [

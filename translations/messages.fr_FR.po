@@ -46602,3 +46602,36 @@ msgstr "Aucun code de champ de recherche disponible."
 
 msgid "Field code"
 msgstr "Code du champ"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "Seul un administrateur global sans restriction peut installer ou désinstaller des plugins sur une plateforme multiportail."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "La désinstallation de ce plugin peut supprimer ses données et sa configuration sur tous les portails. Veuillez confirmer votre choix."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "La configuration a changé. Veuillez recharger la page."
+
+msgid "Assigned regions"
+msgstr "Régions assignées"
+
+msgid "Back to plugin"
+msgstr "Retour au plugin"
+
+msgid "Invalid data"
+msgstr "Données non valides"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Missing plugin parameter"
+msgstr "Paramètre du plugin manquant"
+
+msgid "Invalid plugin parameter"
+msgstr "Paramètre du plugin non valide"
+
+msgid "Plugin not found"
+msgstr "Plugin introuvable"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "Impossible d’activer ou de désactiver un plugin non installé"

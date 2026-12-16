@@ -838,6 +838,28 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminManagePlugins",
+      path: "manage-plugins",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Manage plugins",
+      },
+      component: () => import("../views/admin/ManagePlugins.vue"),
+    },
+    {
+      name: "AdminPluginRegions",
+      path: "plugin-regions",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Plugin regions",
+      },
+      component: () => import("../views/admin/PluginRegions.vue"),
+    },
+    {
       name: "AdminSpecificSearchFields",
       path: "specific-search-fields",
       meta: {

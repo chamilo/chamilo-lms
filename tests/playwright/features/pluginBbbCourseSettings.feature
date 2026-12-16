@@ -13,7 +13,7 @@
 #   is installed unless every plugin is shown, hence plugin_tab=all and
 #   show_all_plugins=1. Its buttons
 #   carrying data-plugin="Bbb" and a data-action (install, enable, disable,
-#   uninstall), each an AJAX POST followed by a page reload. A fresh install
+#   uninstall), each an AJAX POST followed by a catalog refresh (with uninstall confirmation). A fresh install
 #   has the plugin not installed; a dev instance may have it installed and
 #   enabled, hence the "if it is present" clicks.
 #
@@ -29,6 +29,8 @@ Feature: Videoconference settings of a course
     Given I am a platform administrator
     And I am on "/main/admin/settings.php?category=Plugins&plugin_tab=all&show_all_plugins=1"
     And I wait for the page to be loaded
+    And I wait for the element "[data-testid='plugin-admin-list']" to appear
+    And I fill in "plugin-admin-search" with "Bbb"
     When I click the "button[data-plugin='Bbb'][data-action='install']" element if it is present
     And I wait up to 60 seconds for the element "button[data-plugin='Bbb'][data-action='enable'], button[data-plugin='Bbb'][data-action='disable']" to appear
     And I click the "button[data-plugin='Bbb'][data-action='enable']" element if it is present
@@ -67,9 +69,12 @@ Feature: Videoconference settings of a course
     Given I am a platform administrator
     And I am on "/main/admin/settings.php?category=Plugins&plugin_tab=all&show_all_plugins=1"
     And I wait for the page to be loaded
+    And I wait for the element "[data-testid='plugin-admin-list']" to appear
+    And I fill in "plugin-admin-search" with "Bbb"
     When I click the "button[data-plugin='Bbb'][data-action='disable']" element
     And I wait up to 60 seconds for the element "button[data-plugin='Bbb'][data-action='enable']" to appear
     And I click the "button[data-plugin='Bbb'][data-action='uninstall']" element
+    And I click the ".p-confirmdialog-accept-button" element
     Then I wait up to 60 seconds for the element "button[data-plugin='Bbb'][data-action='install']" to appear
     And I am on the settings form of course "TEMP"
     And I wait for the page to be loaded when ready

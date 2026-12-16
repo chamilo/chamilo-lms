@@ -33,6 +33,7 @@ use Chamilo\CoreBundle\Repository\TrackEAttemptRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Service\Ai\AiPdfProcessingException;
 use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
+use Chamilo\CoreBundle\Service\Ai\AiProviderErrorClassifier;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
 use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -47,6 +48,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use InvalidArgumentException;
+use Psr\Log\LoggerInterface;
 use Question;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -106,6 +108,8 @@ class AiController extends AbstractController
         private readonly AiFeatureAccessHelper $aiFeatureAccessHelper,
         private readonly CCourseDescriptionRepository $courseDescriptionRepository,
         private readonly AiPdfProcessor $aiPdfProcessor,
+        private readonly AiProviderErrorClassifier $aiProviderErrorClassifier,
+        private readonly LoggerInterface $logger,
     ) {}
 
     #[Route('/text_providers', name: 'chamilo_core_ai_text_providers', methods: ['GET'])]
@@ -1739,13 +1743,7 @@ class AiController extends AbstractController
             }
 
             if (str_starts_with($result, 'Error:')) {
-                $msg = trim((string) preg_replace('/^Error:\s*/', '', $result));
-                $status = $this->mapDocumentErrorToHttpStatus($msg);
-
-                return new JsonResponse([
-                    'success' => false,
-                    'text' => '' !== $msg ? $msg : $result,
-                ], $status);
+                return $this->buildAiProviderErrorResponse($result, 'aiken_document');
             }
 
             $questionsText = $this->sanitizeGeneratedAikenText($result);
@@ -1781,18 +1779,16 @@ class AiController extends AbstractController
                 'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled(),
             ]);
         } catch (Throwable $e) {
-            $msg = trim($e->getMessage());
+            $classified = $this->logAndClassifyAiError($e->getMessage(), 'aiken_document', $e);
 
-            if ($debug) {
-                error_log('[AI][aiken_document] Exception: '.$msg);
-            }
-
-            $status = $this->mapDocumentErrorToHttpStatus($msg);
-
+            // Anything that is not a recognised provider problem keeps this feature's own generic message.
             return new JsonResponse([
                 'success' => false,
-                'text' => $debug && '' !== $msg ? $msg : 'An error occurred while generating questions from the document.',
-            ], $status);
+                'text' => AiProviderErrorClassifier::CATEGORY_UNKNOWN === $classified['category']
+                    ? 'An error occurred while generating questions from the document.'
+                    : $classified['message'],
+                'category' => $classified['category'],
+            ], $classified['status']);
         }
     }
 
@@ -3995,13 +3991,43 @@ class AiController extends AbstractController
         return '';
     }
 
+    /**
+     * Log the raw provider error and answer with its category only: the raw text can name endpoints, models or
+     * account details that the user must not see.
+     */
+    private function buildAiProviderErrorResponse(string $rawMessage, string $context): JsonResponse
+    {
+        $classified = $this->logAndClassifyAiError($rawMessage, $context);
+
+        return new JsonResponse([
+            'success' => false,
+            'text' => $classified['message'],
+            'category' => $classified['category'],
+        ], $classified['status']);
+    }
+
+    /**
+     * @return array{category: string, status: int, message: string}
+     */
+    private function logAndClassifyAiError(string $rawMessage, string $context, ?Throwable $exception = null): array
+    {
+        $raw = trim((string) preg_replace('/^Error:\s*/', '', trim($rawMessage)));
+        $classified = $this->aiProviderErrorClassifier->classify($raw);
+
+        $this->logger->error('[AI] Provider error in '.$context, [
+            'category' => $classified['category'],
+            'detail' => mb_substr($raw, 0, 1000),
+            'exception' => $exception,
+        ]);
+
+        return $classified;
+    }
+
     private function buildPdfProcessingErrorResponse(AiPdfProcessingException $e): JsonResponse
     {
         // A provider error (quota, bad key, size) is more useful than the local parser's reason.
         if ('' !== $e->providerError) {
-            $msg = trim((string) preg_replace('/^Error:\s*/', '', $e->providerError));
-
-            return new JsonResponse(['success' => false, 'text' => $msg], $this->mapDocumentErrorToHttpStatus($msg));
+            return $this->buildAiProviderErrorResponse($e->providerError, 'aiken_document_pdf');
         }
 
         if ($e->extraction instanceof PdfTextExtractionException) {

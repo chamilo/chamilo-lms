@@ -46596,3 +46596,9 @@ msgstr "Forcer la génération de l'enregistrement à la fin de la session"
 
 msgid "Allow students to start conference in their groups."
 msgstr "Permettre aux apprenants de démarrer les vidéoconférences de leurs groupes"
+
+msgid "No available search field codes."
+msgstr "Aucun code de champ de recherche disponible."
+
+msgid "Field code"
+msgstr "Code du champ"

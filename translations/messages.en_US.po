@@ -46152,3 +46152,9 @@ msgstr "Force record generation at the end of the meeting"
 
 msgid "Allow students to start conference in their groups."
 msgstr "Allow students to start conference in their groups."
+
+msgid "No available search field codes."
+msgstr "No available search field codes."
+
+msgid "Field code"
+msgstr "Field code"

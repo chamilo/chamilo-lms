@@ -5888,5 +5888,17 @@
     "Record and store sessions": "Record and store sessions",
     "Allow conference in groups": "Allow conference in groups",
     "Force record generation at the end of the meeting": "Force record generation at the end of the meeting",
-    "Allow students to start conference in their groups.": "Allow students to start conference in their groups."
+    "Allow students to start conference in their groups.": "Allow students to start conference in their groups.",
+    "Specific search fields": "Specific search fields",
+    "Add a specific search field": "Add a specific search field",
+    "Edit specific search field": "Edit specific search field",
+    "Field name": "Field name",
+    "Only letters and numbers allowed": "Only letters and numbers allowed",
+    "Field removed": "Field removed",
+    "Field successfully added": "Field successfully added",
+    "Here you can define the fields you want to use for indexing content. When you are indexing one element you should add one or many terms on each field comma-separated.": "Here you can define the fields you want to use for indexing content. When you are indexing one element you should add one or many terms on each field comma-separated.",
+    "Configuration settings": "Configuration settings",
+    "No results available": "No results available",
+    "No available search field codes.": "No available search field codes.",
+    "Field code": "Field code"
 }

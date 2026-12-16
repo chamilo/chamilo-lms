@@ -4,6 +4,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\SearchEngineField;
 use Chamilo\CoreBundle\Entity\SearchEngineFieldValue;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Search\SpecificSearchFieldCode;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 
 /**
@@ -147,21 +148,9 @@ function get_specific_field_list($conditions = [], $order_by = [])
  */
 function get_specific_field_code_from_name($name)
 {
-    // Preserve the legacy reserved letters and compare case-insensitively.
-    $allowed = str_split('ABDEFGHIJKLMNPQRSTUVWXY');
-    $used = array_map('strtoupper', Database::getConnection()->fetchFirstColumn('SELECT code FROM search_engine_field'));
-    $preferred = strtoupper(substr(trim($name), 0, 1));
-    if (in_array($preferred, $allowed, true) && !in_array($preferred, $used, true)) {
-        return $preferred;
-    }
+    $used = Database::getConnection()->fetchFirstColumn('SELECT code FROM search_engine_field');
 
-    foreach ($allowed as $code) {
-        if (!in_array($code, $used, true)) {
-            return $code;
-        }
-    }
-
-    return false;
+    return SpecificSearchFieldCode::allocate($name, array_map('strval', $used)) ?? false;
 }
 
 /**

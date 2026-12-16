@@ -5618,5 +5618,17 @@
     "Record and store sessions": "Enregistrer les sessions de vidéoconférence",
     "Allow conference in groups": "Permettre la création de vidéoconférence pour les groupes",
     "Force record generation at the end of the meeting": "Forcer la génération de l'enregistrement à la fin de la session",
-    "Allow students to start conference in their groups.": "Permettre aux apprenants de démarrer les vidéoconférences de leurs groupes"
+    "Allow students to start conference in their groups.": "Permettre aux apprenants de démarrer les vidéoconférences de leurs groupes",
+    "Specific search fields": "Champs de recherche spécifiques",
+    "Add a specific search field": "Ajouter un champ de recherche",
+    "Edit specific search field": "Éditer le champ spécifique de recherche",
+    "Field name": "Nom du champ",
+    "Only letters and numbers allowed": "Seuls les lettres et les chiffres sont autorisés",
+    "Field removed": "Champ supprimé",
+    "Field successfully added": "Champ ajouté avec succès",
+    "Here you can define the fields you want to use for indexing content. When you are indexing one element you should add one or many terms on each field comma-separated.": "Vous êtes invité à définir ici les champs que vous désirez utiliser pour indexer le contenu de vos documents. Lorsque vous indexez un élément, vous devriez ajouter un ou plusieurs termes dans chacun des champs, séparés par des virgules.",
+    "Configuration settings": "Paramètres de configuration",
+    "No results available": "Aucun résultat disponible",
+    "No available search field codes.": "Aucun code de champ de recherche disponible.",
+    "Field code": "Code du champ"
 }

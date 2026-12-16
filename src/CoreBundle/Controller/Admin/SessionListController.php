@@ -200,6 +200,16 @@ class SessionListController extends AbstractController
         $rows = $dataQb->getQuery()->getArrayResult();
 
         $sessionIds = array_column($rows, 'id');
+        $overviewIds = [];
+        if ($sessionIds) {
+            $overviewIds = array_fill_keys($this->em->createQueryBuilder()
+                ->select('DISTINCT s.id')->from(Session::class, 's')
+                ->innerJoin('s.urls', 'portal')
+                ->where('s.id IN (:ids) AND portal.url = :portal')
+                ->setParameter('ids', $sessionIds, ArrayParameterType::INTEGER)
+                ->setParameter('portal', (int) api_get_current_access_url_id())
+                ->getQuery()->getSingleColumnResult(), true);
+        }
         $showCountUsers = 'true' === $this->settingsManager->getSetting('session.session_list_show_count_users', true);
 
         $studentCountMap = [];
@@ -217,6 +227,7 @@ class SessionListController extends AbstractController
         foreach ($rows as $row) {
             $item = [
                 'id' => $row['id'],
+                'modernOverview' => isset($overviewIds[$row['id']]),
                 'title' => $row['title'],
                 'categoryName' => $row['categoryName'] ?? '',
                 'displayStartDate' => $this->formatSessionDate($row['displayStartDate'], $tz),

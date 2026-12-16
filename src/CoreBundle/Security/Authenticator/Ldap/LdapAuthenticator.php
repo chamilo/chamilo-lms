@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use InvalidArgumentException;
 use stdClass;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -233,12 +234,15 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         return $credentials;
     }
 
-    public function createUser(LdapUser $ldapUser): User
+    public function createUser(LdapUser $ldapUser, bool $newLearnerOnly = false): User
     {
         $currentAccessUrl = $this->accessUrlHelper->getCurrent();
 
         $user = $this->userRepo->findOneBy(['username' => $ldapUser->getUserIdentifier()]);
         $isNew = null === $user;
+        if ($newLearnerOnly && (!$isNew || $this->userRepo->findOneBy(['usernameCanonical' => $this->userRepo->canonicalize($ldapUser->getUserIdentifier())]))) {
+            throw new InvalidArgumentException('Invalid LDAP learner selection.');
+        }
 
         if (!$user) {
             $user = (new User())
@@ -273,9 +277,12 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
             }
         }
 
+        if ($newLearnerOnly && (!$user->isActive() || !$user->isStudent() || [] !== array_diff($user->getRoles(), ['ROLE_STUDENT', 'ROLE_USER']))) {
+            throw new InvalidArgumentException('Invalid LDAP learner selection.');
+        }
         $user
             ->setUsername($ldapUser->getUserIdentifier())
-            ->setPlainPassword($ldapUser->getPassword())
+            ->setPlainPassword($newLearnerOnly ? bin2hex(random_bytes(32)) : $ldapUser->getPassword())
         ;
 
         $this->userRepo->updateUser($user);

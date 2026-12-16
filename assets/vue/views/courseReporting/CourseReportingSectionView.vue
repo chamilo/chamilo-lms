@@ -464,6 +464,7 @@ async function syncRoute() {
     name: route.name,
     query: {
       ...contextParams(),
+      returnTo: route.query.returnTo === "admin-session-overview" ? "admin-session-overview" : undefined,
       keyword: supportsKeyword.value ? filters.keyword || undefined : undefined,
       page: filters.page > 1 ? filters.page : undefined,
       itemsPerPage: filters.itemsPerPage,

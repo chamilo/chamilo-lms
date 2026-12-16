@@ -937,7 +937,7 @@ class ReportRegistry
                 'title' => get_lang('Export exercise results'),
                 'description' => get_lang('Export exercise results from the platform.'),
                 'category' => self::CATEGORY_EXPORT,
-                'url' => '/main/admin/export_exercise_results.php',
+                'url' => '/admin/exercise-results-export',
                 'roles' => $admin,
                 'permission' => 'reports.export',
             ],

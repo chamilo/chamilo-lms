@@ -552,6 +552,7 @@ import ProgressSpinner from "primevue/progressspinner"
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import { sessionReportingQuery } from "../../utils/sessionReportingNavigation"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -711,7 +712,19 @@ const courseTrackingDetailsRoute = computed(() => ({
   name: "CourseReportingLearnerDetail",
   params: { userId: userId.value },
   // In the course context, keep the list query so that page's back button returns to the same list.
-  query: isCourseContext.value ? route.query : { cid: courseId.value, sid: sessionId.value, gid: 0 },
+  query: isCourseContext.value
+    ? route.query
+    : {
+        cid: courseId.value,
+        sid: sessionId.value,
+        gid: 0,
+        ...(sessionReportingQuery(route.query).returnOverviewSessionId
+          ? {
+              returnTo: "global-reporting-learner-course-detail",
+              returnOverviewSessionId: sessionReportingQuery(route.query).returnOverviewSessionId,
+            }
+          : {}),
+      },
 }))
 const backRoute = computed(() => {
   if (isCourseContext.value) {
@@ -724,6 +737,7 @@ const globalBackRoute = computed(() => ({
   name: "GlobalReportingLearnerDetail",
   params: { userId: userId.value },
   query: {
+    ...sessionReportingQuery(route.query),
     returnPage: route.query.returnPage || undefined,
     returnItemsPerPage: route.query.returnItemsPerPage || undefined,
     returnKeyword: route.query.returnKeyword || undefined,
@@ -787,6 +801,7 @@ function learningPathReportingRoute(learningPath) {
       returnActive: route.query.returnActive || undefined,
       returnSleepingDays: route.query.returnSleepingDays || undefined,
       returnParentTo: route.query.returnTo || undefined,
+      returnOverviewSessionId: sessionReportingQuery(route.query).returnOverviewSessionId,
       returnList: route.query.returnList || undefined,
       returnStatus: route.query.returnStatus || undefined,
     },

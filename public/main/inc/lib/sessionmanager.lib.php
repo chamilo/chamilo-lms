@@ -310,7 +310,15 @@ class SessionManager
                 }
 
                 if (!empty($duration)) {
-                    $session->setDuration((int) $duration);
+                    $session
+                        ->setDuration((int) $duration)
+                        ->setAccessStartDate(null)
+                        ->setAccessEndDate(null)
+                        ->setDisplayStartDate(null)
+                        ->setDisplayEndDate(null)
+                        ->setCoachAccessStartDate(null)
+                        ->setCoachAccessEndDate(null)
+                    ;
                 } else {
                     [$coachStartDate, $coachEndDate] = self::applyDefaultCoachAccessDates(
                         $startDate,

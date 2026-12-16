@@ -17,6 +17,11 @@ $session_id = isset($_GET['id_session']) ? intval($_GET['id_session']) : null;
 $session = api_get_session_entity($session_id);
 SessionManager::protectSession($session);
 
+if (api_is_platform_admin() || api_is_session_admin()) {
+    header('Location: /admin/session-user-import?id_session='.(int) $session_id, true, 303);
+    exit;
+}
+
 $form_sent = 0;
 $tool_name = get_lang('Import users');
 $csvCustomError = '';

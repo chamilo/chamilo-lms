@@ -604,7 +604,9 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
     public function testManageAnswerOpenQuestionsReadTheAnswerAndTheMarksOfTheAttemptRow(): void
     {
         $this->newQuiz();
-        foreach ([FREE_ANSWER, ORAL_EXPRESSION, ANNOTATION, UPLOAD_ANSWER, CALCULATED_ANSWER] as $type) {
+        // CALCULATED_ANSWER is not read from the marks: its score is recomputed from the stored formulas
+        // (ExerciseWave3CharacterizationTest::testManageAnswerCalculatedAnswerRescoresTheFirstStoredAttemptAgainstTheCurrentFormulas).
+        foreach ([FREE_ANSWER, ORAL_EXPRESSION, ANNOTATION, UPLOAD_ANSWER] as $type) {
             $q = $this->makeQuestion('x3_free'.$type, $type, 5.0);
             $this->makeAnswer($q, '', 0, 0.0, 1);
             $with = $this->newAttemptRow();
@@ -614,11 +616,8 @@ final class ExerciseTier3CharacterizationTest extends KernelTestCase
 
             $r = $this->fromDatabase($with, $q);
             $this->assertEquals(3.5, $r['score'], 'type '.$type.': marks of the first attempt row');
-            if (CALCULATED_ANSWER === $type) {
-                continue; // without a row it reads an offset of false (warning): not a behaviour to pin
-            }
             $this->assertEquals(0, $this->fromDatabase($without, $q)['score'], 'type '.$type.': no row');
-            if (ANNOTATION !== $type && CALCULATED_ANSWER !== $type && ORAL_EXPRESSION !== $type) {
+            if (ANNOTATION !== $type && ORAL_EXPRESSION !== $type) {
                 $this->assertSame('my text', $r['open_answer'], 'type '.$type);
                 $this->assertSame('', $this->fromDatabase($without, $q)['open_answer'], 'type '.$type);
             }

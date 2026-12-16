@@ -382,18 +382,24 @@ final class ExerciseWave3CharacterizationTest extends KernelTestCase
         $this->assertSame(1, $attempts($sid), 'in a session: only that session');
     }
 
-    // ---------------------------------------------------------------- manage_answer: calculated answer of the running session
+    // ---------------------------------------------------------------- manage_answer: calculated answer rescored from the stored attempt
 
-    public function testManageAnswerCalculatedAnswerReadsTheStoredAttemptWhenTheSessionHoldsTheChosenVariant(): void
+    /**
+     * A calculated answer attempt stores the drawn variables and the student's value per formula
+     * ("wording@@@#a:2;#b:3;=res:answer:expected:min:max:correct;"). Rereading it scores each formula again
+     * against the question as it is now, so a teacher's later fix of a formula reaches the existing attempts,
+     * and neither the expected value nor the correct flag stored in the row is trusted.
+     */
+    public function testManageAnswerCalculatedAnswerRescoresTheFirstStoredAttemptAgainstTheCurrentFormulas(): void
     {
         $quiz = (int) $this->savedExercise('w3_calc')->getId();
         $this->conn->insert('c_quiz_question', ['question' => 'w3_calc_q', 'ponderation' => 5.0, 'position' => 0, 'type' => CALCULATED_ANSWER, 'level' => 0, 'mandatory' => 0, 'extra' => '']);
         $q = (int) $this->conn->lastInsertId();
         $this->conn->insert('c_quiz_rel_question', ['quiz_id' => $quiz, 'question_id' => $q, 'question_order' => 1]);
-        $this->conn->insert('c_quiz_answer', ['question_id' => $q, 'answer' => 'Sum is [5]@@5', 'correct' => 0, 'comment' => '', 'ponderation' => 5.0, 'position' => 1]);
-        $answerPosition = 1;
+        $definition = static fn (string $formula): string => 'Sum of [#a] and [#b] is [=res]@@@#a:1-10::0;#b:1-10::0;=res:'.$formula.':0:digit:0:5;';
+        $this->conn->insert('c_quiz_answer', ['question_id' => $q, 'answer' => $definition('a+b'), 'correct' => 0, 'comment' => '', 'ponderation' => 5.0, 'position' => 1]);
 
-        $newAttempt = function (string $stored) use ($quiz, $q): int {
+        $newAttempt = function (string $formulaPart) use ($quiz, $q): int {
             $this->conn->insert('track_e_exercises', [
                 'exe_user_id' => 1, 'c_id' => 1, 'session_id' => null, 'exe_exo_id' => $quiz,
                 'exe_date' => '2020-01-01 10:00:00', 'score' => 0, 'max_score' => 10, 'user_ip' => '10.0.0.1',
@@ -402,15 +408,13 @@ final class ExerciseWave3CharacterizationTest extends KernelTestCase
                 'questions_to_check' => '',
             ]);
             $exe = (int) $this->conn->lastInsertId();
-            $this->conn->insert('track_e_attempt', [
-                'exe_id' => $exe, 'user_id' => 1, 'question_id' => $q, 'answer' => $stored,
-                'teacher_comment' => '', 'marks' => 0, 'position' => 0, 'tms' => '2020-01-01 10:00:00', 'seconds_spent' => 0,
-            ]);
-            // A later row of the same question must not be the one read.
-            $this->conn->insert('track_e_attempt', [
-                'exe_id' => $exe, 'user_id' => 1, 'question_id' => $q, 'answer' => '[999]',
-                'teacher_comment' => '', 'marks' => 0, 'position' => 0, 'tms' => '2020-01-01 10:00:00', 'seconds_spent' => 0,
-            ]);
+            foreach (['#a:2;#b:3;'.$formulaPart, '#a:2;#b:3;=res:5:5:5:5:1;'] as $stored) {
+                // The second row (a right answer) comes later and must not be the one read.
+                $this->conn->insert('track_e_attempt', [
+                    'exe_id' => $exe, 'user_id' => 1, 'question_id' => $q, 'answer' => 'w3 wording@@@'.$stored,
+                    'teacher_comment' => '', 'marks' => 0, 'position' => 0, 'tms' => '2020-01-01 10:00:00', 'seconds_spent' => 0,
+                ]);
+            }
 
             return $exe;
         };
@@ -421,13 +425,17 @@ final class ExerciseWave3CharacterizationTest extends KernelTestCase
             return (float) $result['score'];
         };
 
-        ChamiloSession::write('calculatedAnswerId', [$q => $answerPosition]);
+        $right = $newAttempt('=res:5:999:999:999:0;');
+        $wrong = $newAttempt('=res:6:6:6:6:1;');
+        $blank = $newAttempt('=res:?:5:5:5:0;');
 
-        try {
-            $this->assertSame(5.0, $score($newAttempt('[5]')), 'the stored value is the right one');
-            $this->assertSame(0.0, $score($newAttempt('[7 / 5]')), 'the stored value is wrong; " / expected" is cut off');
-        } finally {
-            ChamiloSession::erase('calculatedAnswerId');
-        }
+        $this->assertSame(5.0, $score($right), 'a + b = 5: scored, although the row stored another expected value and correct = 0');
+        $this->assertSame(0.0, $score($wrong), 'a wrong value scores nothing, although the row stored correct = 1');
+        $this->assertSame(0.0, $score($blank), 'an unanswered formula scores nothing');
+
+        $this->conn->update('c_quiz_answer', ['answer' => $definition('a*b')], ['question_id' => $q]);
+
+        $this->assertSame(0.0, $score($right), 'after the teacher changed the formula to a * b, 5 is wrong');
+        $this->assertSame(5.0, $score($wrong), 'and 6 is right');
     }
 }

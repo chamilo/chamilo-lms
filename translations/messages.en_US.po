@@ -46053,3 +46053,69 @@ msgstr "Too many LDAP users. Refine your search."
 
 msgid "LDAP import failed. Check the user or course list before retrying."
 msgstr "LDAP import failed. Check the user or course list before retrying."
+
+msgid "Another language update is in progress. Please try again later."
+msgstr "Another language update is in progress. Please try again later."
+
+msgid "Enter at least 3 characters to search."
+msgstr "Enter at least 3 characters to search."
+
+msgid "Invalid language data."
+msgstr "Invalid language data."
+
+msgid "Invalid language selection."
+msgstr "Invalid language selection."
+
+msgid "Invalid parent language."
+msgstr "Invalid parent language."
+
+msgid "Language definitions are shared by all portals and can only be changed by a global administrator."
+msgstr "Language definitions are shared by all portals and can only be changed by a global administrator."
+
+msgid "Languages in use or configured as a portal default were not disabled."
+msgstr "Languages in use or configured as a portal default were not disabled."
+
+msgid "Leave the translation empty to restore the parent language."
+msgstr "Leave the translation empty to restore the parent language."
+
+msgid "Please reload the page."
+msgstr "Please reload the page."
+
+msgid "The default language could not be changed."
+msgstr "The default language could not be changed."
+
+msgid "The default language must be available."
+msgstr "The default language must be available."
+
+msgid "The language does not exist."
+msgstr "The language does not exist."
+
+msgid "The language file could not be read."
+msgstr "The language file could not be read."
+
+msgid "The language file could not be updated safely."
+msgstr "The language file could not be updated safely."
+
+msgid "The language is still in use."
+msgstr "The language is still in use."
+
+msgid "The sub-language code is generated automatically."
+msgstr "The sub-language code is generated automatically."
+
+msgid "The sub-language could not be created. Check the translation directory."
+msgstr "The sub-language could not be created. Check the translation directory."
+
+msgid "The sub-language could not be deleted."
+msgstr "The sub-language could not be deleted."
+
+msgid "The translation has changed. Search again before saving."
+msgstr "The translation has changed. Search again before saving."
+
+msgid "This language is used by users. Move their language to the platform default and make it unavailable?"
+msgstr "This language is used by users. Move their language to the platform default and make it unavailable?"
+
+msgid "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+msgstr "This language is used by users or courses. Move them to the platform default language and make it unavailable?"
+
+msgid "The language name was saved."
+msgstr "The language name was saved."

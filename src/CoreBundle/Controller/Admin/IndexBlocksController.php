@@ -512,7 +512,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-language-list',
-            'url' => '/main/admin/languages.php',
+            'route' => ['name' => 'AdminLanguages'],
             'label' => $this->translator->trans('Languages'),
         ];
         $items[] = [

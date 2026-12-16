@@ -66,7 +66,7 @@ final class CareerManagementControllerTest extends WebTestCase
             $client->loginUser($admin);
             $careerFields = ['title' => 'QA05 career '.$suffix, 'description' => '<p>QA description</p>', 'status' => 1];
             $careerId = $post('/careers/form/0', $careerFields, 201)['id'];
-            $otherId = $post('/careers/form/0', [...$careerFields, 'title' => 'QA05 other '.$suffix], 201)['id'];
+            $otherId = $post('/careers/form/0', array_replace($careerFields, ['title' => 'QA05 other '.$suffix]), 201)['id'];
             self::assertGreaterThan(0, $careerId);
             $list = $get('/careers?q='.$suffix);
             self::assertSame(2, $list['total']);
@@ -79,7 +79,7 @@ final class CareerManagementControllerTest extends WebTestCase
             $post('/careers/form/'.$careerId, [...$career['fields'], 'revision' => $career['revision']], 409);
             $post('/careers/form/'.$careerId, [...$updated['fields'], 'status' => 0, 'revision' => $updated['revision']], 409);
             $promotionFields = ['title' => 'QA05 promotion '.$suffix, 'description' => '', 'careerId' => $careerId, 'status' => 1];
-            $post('/promotions/form/0', [...$promotionFields, 'careerId' => 2147483647], 422);
+            $post('/promotions/form/0', array_replace($promotionFields, ['careerId' => 2147483647]), 422);
             $promotionId = $post('/promotions/form/0', $promotionFields, 201)['id'];
             $promotion = $get('/promotions/form/'.$promotionId);
             self::assertSame($careerId, $promotion['fields']['careerId']);

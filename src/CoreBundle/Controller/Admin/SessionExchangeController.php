@@ -678,7 +678,7 @@ final class SessionExchangeController extends AbstractController
                     $user = $this->resolveUser($name, $actor, $url, $userCache, false);
                     $courseStudents[$user->getId()] = $user;
                     $students[$user->getId()] = $user;
-                    $courseUsers[$courseId][$user->getId()] = true;
+                    $courseUsers[$courseId][(int) $user->getId()] = true;
                 }
                 $courses[$courseId] = ['course' => $course, 'coaches' => $courseCoaches, 'students' => $courseStudents];
             }

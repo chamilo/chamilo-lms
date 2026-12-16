@@ -2800,11 +2800,11 @@ class SessionManager
     /**
      * Remove a list of users from a course-session.
      *
-     * @param array $userList
-     * @param int   $sessionId
-     * @param array $courseInfo
-     * @param int   $status
-     * @param bool  $updateTotal
+     * @param array     $userList
+     * @param int       $sessionId
+     * @param array|int $courseInfo Course information or course ID
+     * @param int       $status
+     * @param bool      $updateTotal
      *
      * @return bool
      */
@@ -8672,8 +8672,8 @@ class SessionManager
     }
 
     /**
-     * @param int    $sessionId
-     * @param string $courseCode
+     * @param int $sessionId
+     * @param int $courseCode Course ID
      *
      * @return bool
      */

@@ -22,6 +22,7 @@ use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -172,10 +173,10 @@ final class ExerciseResultsExportController extends AbstractController
             $qb->andWhere('a.session = :session')->setParameter('session', (int) $session->getId());
         }
         if (null !== $start) {
-            $qb->andWhere('a.exeDate >= :start')->setParameter('start', $start);
+            $qb->andWhere('a.exeDate >= :start')->setParameter('start', $start, Types::DATETIME_IMMUTABLE);
         }
         if (null !== $end) {
-            $qb->andWhere('a.exeDate <= :end')->setParameter('end', $end);
+            $qb->andWhere('a.exeDate <= :end')->setParameter('end', $end, Types::DATETIME_IMMUTABLE);
         }
         $attempts = $qb->orderBy('a.exeDate', 'DESC')->addOrderBy('a.exeId', 'DESC')
             ->setMaxResults(self::MAX_ATTEMPTS + 1)->getQuery()->getResult()

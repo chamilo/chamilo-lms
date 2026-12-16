@@ -523,7 +523,7 @@ final class SessionExtraFieldController extends AbstractController
         // Workflow references can also originate in a different field.
         $workflow = (int) $this->em->createQueryBuilder()->select('COUNT(DISTINCT w.id)')->from(ExtraFieldOptionRelFieldOption::class, 'w')
             ->join('w.extraFieldOption', 'o')->join('w.relatedFieldOption', 'r')
-            ->where('w.field = :field OR o.field = :field OR r.field = :field')->setParameter('field', $field)->getQuery()->getSingleScalarResult()
+            ->where('w.field = :field OR o.field = :field OR r.field = :field')->setParameter('field', (int) $field->getId())->getQuery()->getSingleScalarResult()
         ;
         $state = [
             'field' => $this->definition($field), 'options' => $options,

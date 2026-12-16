@@ -324,7 +324,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         if ($onlySession && $builder->course->has_resources(RESOURCE_TOOL_INTRO)) {
             $count = $this->em->createQueryBuilder()->select('COUNT(ti.iid)')->from(CToolIntro::class, 'ti')
                 ->innerJoin('ti.courseTool', 'ct')->where('ct.course = :course')->andWhere('ct.session = :session')->andWhere('ct.title = :title')
-                ->setParameter('course', $course)->setParameter('session', $session)->setParameter('title', 'course_homepage')->getQuery()->getSingleScalarResult()
+                ->setParameter('course', (int) $course->getId())->setParameter('session', (int) $session->getId())->setParameter('title', 'course_homepage')->getQuery()->getSingleScalarResult()
             ;
             if (!(int) $count) {
                 unset($builder->course->resources[RESOURCE_TOOL_INTRO]);

@@ -622,7 +622,7 @@ final class CareerManagementController extends AbstractController
         $promotions = [];
         if ($entity instanceof Career) {
             $query = $this->em->createQueryBuilder()->select('p')->from(Promotion::class, 'p')
-                ->where('p.career = :career')->setParameter('career', $entity)->orderBy('p.id', 'ASC')->getQuery()
+                ->where('p.career = :career')->setParameter('career', (int) $entity->getId())->orderBy('p.id', 'ASC')->getQuery()
             ;
             if ($lock) {
                 $query->setLockMode(LockMode::PESSIMISTIC_WRITE)->setHint(Query::HINT_REFRESH, true);

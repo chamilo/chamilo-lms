@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\AiProvider\DeepSeekProvider;
 use Chamilo\CoreBundle\AiProvider\GeminiProvider;
 use Chamilo\CoreBundle\AiProvider\GrokProvider;
 use Chamilo\CoreBundle\AiProvider\MistralProvider;
+use Chamilo\CoreBundle\AiProvider\OpenAiProvider;
 use Chamilo\CoreBundle\Entity\AiRequests;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\AiRequestsRepository;
@@ -216,6 +217,51 @@ final class AiDocumentInputProvidersTest extends TestCase
         self::assertSame(12, $this->saved[0]->getTotalTokens());
     }
 
+    public function testOpenAiUploadsWithAnExpiryThenDeletesTheFile(): void
+    {
+        $provider = $this->makeOpenAi([
+            ['id' => 'file_oa'],
+            ['output_text' => 'OpenAI answer', 'usage' => ['input_tokens' => 5, 'output_tokens' => 2, 'total_tokens' => 7]],
+            ['id' => 'file_oa', 'deleted' => true],
+        ]);
+
+        self::assertSame('OpenAI answer', $provider->processDocument(self::PROMPT, 't', 'a.pdf', 'application/pdf', self::PDF));
+        self::assertCount(3, $this->requests);
+
+        [$upload, , $delete] = $this->requests;
+        self::assertSame('https://api.openai.com/v1/files', $upload['url']);
+        self::assertStringContainsString('name="expires_after[anchor]"', $upload['body']);
+        self::assertStringContainsString("created_at\r\n", $upload['body']);
+        self::assertStringContainsString('name="expires_after[seconds]"', $upload['body']);
+        self::assertStringContainsString("3600\r\n", $upload['body']);
+
+        self::assertSame('DELETE', $delete['method']);
+        self::assertSame('https://api.openai.com/v1/files/file_oa', $delete['url']);
+        self::assertSame('Bearer ok-test', $this->header($delete, 'authorization'));
+    }
+
+    public function testOpenAiDeletesTheFileEvenWhenTheAnswerFails(): void
+    {
+        $provider = $this->makeOpenAi([
+            ['id' => 'file_oe'],
+            ['error' => ['message' => 'model not found']],
+            [],
+        ]);
+
+        self::assertSame('Error: model not found', $provider->processDocument(self::PROMPT, 't', 'a.pdf', 'application/pdf', self::PDF));
+        self::assertSame('DELETE', $this->requests[2]['method']);
+        self::assertSame('https://api.openai.com/v1/files/file_oe', $this->requests[2]['url']);
+    }
+
+    public function testOpenAiDeletesTheFileWhenItsOwnConfigurationIsMissing(): void
+    {
+        $provider = new OpenAiProvider(...$this->deps('openai', ['api_key' => 'ok-test'], [['id' => 'file_oc'], []]));
+
+        self::assertStringStartsWith('Error:', (string) $provider->processDocument(self::PROMPT, 't', 'a.pdf', 'application/pdf', self::PDF));
+        self::assertSame('DELETE', $this->requests[1]['method']);
+        self::assertSame('https://api.openai.com/v1/files/file_oc', $this->requests[1]['url']);
+    }
+
     public function testGrokUsesDocumentProcessConfigAndDeletesFileOnApiError(): void
     {
         $provider = $this->makeGrok([
@@ -333,6 +379,14 @@ final class AiDocumentInputProvidersTest extends TestCase
     private function makeGrok(array $responses, array $extra = []): GrokProvider
     {
         return new GrokProvider(...$this->deps('grok', ['api_key' => 'xk-test', 'text' => ['model' => 'grok-test']] + $extra, $responses));
+    }
+
+    /**
+     * @param list<array<string, mixed>> $responses
+     */
+    private function makeOpenAi(array $responses): OpenAiProvider
+    {
+        return new OpenAiProvider(...$this->deps('openai', ['api_key' => 'ok-test', 'document_process' => ['model' => 'gpt-test']], $responses));
     }
 
     /**

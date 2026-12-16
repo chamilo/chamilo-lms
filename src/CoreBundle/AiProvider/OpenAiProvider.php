@@ -276,6 +276,8 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         if (empty($cfg)) {
             error_log('[AI][OpenAI][document_process] Missing config for type: document_process/text');
 
+            $this->deleteUploadedFile($fileId);
+
             return 'Error: OpenAI document processing configuration is missing.';
         }
 
@@ -351,6 +353,9 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             error_log('[AI][OpenAI][document_process] Exception: '.$e->getMessage());
 
             return 'Error: '.$e->getMessage();
+        } finally {
+            // The copy of the course document must not stay in the OpenAI project once the answer is known.
+            $this->deleteUploadedFile($fileId);
         }
     }
 
@@ -584,6 +589,8 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
 
             $formData = new FormDataPart([
                 'purpose' => 'user_data',
+                // Safety net when the delete call after processing fails (1 hour is the minimum OpenAI accepts).
+                'expires_after' => ['anchor' => 'created_at', 'seconds' => '3600'],
                 'file' => $filePart,
             ]);
 
@@ -627,6 +634,25 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             error_log('[AI][OpenAI][files] Upload exception: '.$e->getMessage());
 
             return null;
+        }
+    }
+
+    /**
+     * Delete a file uploaded with uploadFileForResponses(). Failures are only logged: the upload already carries
+     * an expiry, so the file does not stay forever.
+     */
+    private function deleteUploadedFile(string $fileId): void
+    {
+        $cfg = $this->getTypeConfig('files');
+        $url = rtrim((string) ($cfg['url'] ?? 'https://api.openai.com/v1/files'), '/').'/'.rawurlencode($fileId);
+
+        try {
+            $response = $this->httpClient->request('DELETE', $url, [
+                'headers' => $this->buildAuthHeaders(false),
+            ]);
+            $response->getStatusCode();
+        } catch (Throwable $e) {
+            error_log('[AI][OpenAI][files] Delete exception: '.$e->getMessage());
         }
     }
 

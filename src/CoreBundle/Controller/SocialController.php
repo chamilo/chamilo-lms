@@ -1062,7 +1062,7 @@ class SocialController extends AbstractController
         EntityManagerInterface $em,
         MessageRepository $messageRepository
     ): JsonResponse {
-        if (str_starts_with($request->headers->get('Content-Type'), 'multipart/form-data')) {
+        if (str_starts_with((string) $request->headers->get('Content-Type'), 'multipart/form-data')) {
             $groupId = $request->request->get('groupId');
             $action = $request->request->get('action');
             $title = $request->request->get('title', '');

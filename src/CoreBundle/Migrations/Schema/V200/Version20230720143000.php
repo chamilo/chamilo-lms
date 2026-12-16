@@ -38,9 +38,7 @@ final class Version20230720143000 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
-        $kernel = $this->container->get('kernel');
-        $projectDir = rtrim((string) $kernel->getProjectDir(), '/');
-        $usersDirectory = $projectDir.'/app/upload/users';
+        $usersDirectory = rtrim($this->getUpdateRootPath(), '/').'/app/upload/users';
 
         if (!is_dir($usersDirectory)) {
             $this->getLogger()->warning('Personal-file source directory does not exist.', [

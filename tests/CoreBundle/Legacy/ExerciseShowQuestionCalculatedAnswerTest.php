@@ -18,14 +18,19 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
- * ExerciseLib::showQuestion() for a CALCULATED_ANSWER question: when an attempt (global $exe_id) already stored an
- * answer for the question, that stored text is rendered (the student coming back to the question); otherwise one of
- * the question's variants is drawn at random and remembered in $_SESSION['calculatedAnswerId'][$questionId].
- * Fixtures start with "ca_".
+ * ExerciseLib::showQuestion() for a CALCULATED_ANSWER question. The question is stored as
+ * "wording with [#variable] and [=formula]@@@#variable:intervals::decimals;=formula:expression:tolerance:type:decimals:score;".
+ *
+ * The first time the student sees it, a value is drawn for each variable and saved as the attempt of the current
+ * exercise result (global $exe_id), so the student keeps the same numbers on every page and the scoring knows them.
+ * When the caller passes that attempt back ($user_choice, the student returning to the question), the stored numbers
+ * and the student's previous values are shown again and nothing is drawn or saved. Fixtures start with "ca_".
  */
 final class ExerciseShowQuestionCalculatedAnswerTest extends KernelTestCase
 {
     use ChamiloTestTrait;
+
+    private const DEFINITION = 'ca_sum of [#a] and [#b] is [=res]@@@#a:4-4::0;#b:6-6::0;=res:a+b:0:digit:0:1;';
 
     private Connection $conn;
 
@@ -42,120 +47,74 @@ final class ExerciseShowQuestionCalculatedAnswerTest extends KernelTestCase
         Container::setRequest($request);
 
         $this->conn = $container->get('doctrine')->getConnection();
-        unset($_SESSION['calculatedAnswerId']);
     }
 
     protected function tearDown(): void
     {
-        unset($GLOBALS['exe_id'], $_SESSION['calculatedAnswerId']);
+        unset($GLOBALS['exe_id']);
         parent::tearDown();
     }
 
-    public function testAStoredAttemptAnswerIsRenderedInsteadOfTheQuestionVariant(): void
+    public function testTheFirstDisplayDrawsTheVariablesAndSavesThemAsTheAttempt(): void
     {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20', 'Variant two [ca_two]@@10:20']);
-        $user = $this->createUser('ca_user');
-        $exeId = $this->exe((int) $user->getId());
-        $this->attempt($exeId, (int) $user->getId(), $questionId, 'Stored text [ca_stored]@@10:20');
-
-        $html = $this->render($questionId, $exeId);
-
-        $this->assertStringContainsString('Stored text', $html);
-        $this->assertStringNotContainsString('Variant one', $html);
-        $this->assertStringNotContainsString('Variant two', $html);
-        $this->assertArrayNotHasKey('calculatedAnswerId', $_SESSION, 'no variant was drawn');
-    }
-
-    public function testWithoutAStoredAttemptAVariantIsDrawnAndRememberedInTheSession(): void
-    {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20', 'Variant two [ca_two]@@10:20']);
+        $questionId = $this->question(self::DEFINITION);
         $user = $this->createUser('ca_user');
         $exeId = $this->exe((int) $user->getId());
 
         $html = $this->render($questionId, $exeId);
 
-        $drawn = $_SESSION['calculatedAnswerId'][$questionId] ?? null;
-        $this->assertContains($drawn, [1, 2]);
-        $this->assertStringContainsString([1 => 'Variant one', 2 => 'Variant two'][$drawn], $html);
-        $this->assertStringNotContainsString('Stored text', $html);
+        $this->assertStringContainsString('ca_sum of 4 and 6 is', $html, 'each variable is drawn in its interval');
+        $this->assertSame(1, substr_count($html, 'name="choice['.$questionId.'][]"'), 'one input per formula');
+        $this->assertStringNotContainsString('@@@', $html, 'the encoded definition is never shown');
+
+        $stored = $this->storedAnswers($exeId, $questionId);
+        $this->assertCount(1, $stored, 'the drawn values are saved for this exercise result');
+        $this->assertStringEndsWith('@@@#a:4;#b:6;=res:?:10:10:10:0;', $stored[0], 'variables, then the formula: unanswered, expected 10');
     }
 
-    public function testAnEmptyStoredAnswerFallsBackToADrawnVariant(): void
+    public function testReturningToTheQuestionShowsTheStoredValuesAndTheStudentAnswerWithoutSavingAgain(): void
     {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20']);
+        $questionId = $this->question(self::DEFINITION);
         $user = $this->createUser('ca_user');
         $exeId = $this->exe((int) $user->getId());
-        $this->attempt($exeId, (int) $user->getId(), $questionId, '');
+        // Values outside the current intervals: they can only come from the attempt, not from a new draw.
+        $attempt = 'wording@@@#a:7;#b:5;=res:11:12:12:12:0;';
 
-        $html = $this->render($questionId, $exeId);
+        $html = $this->render($questionId, $exeId, [['answer' => $attempt]]);
 
-        $this->assertSame(1, $_SESSION['calculatedAnswerId'][$questionId]);
-        $this->assertStringContainsString('Variant one', $html);
+        $this->assertStringContainsString('ca_sum of 7 and 5 is', $html);
+        $this->assertMatchesRegularExpression('/name="choice\['.$questionId.'\]\[\]"[^>]*value="11"|value="11"[^>]*name="choice\['.$questionId.'\]\[\]"/', $html, 'the previous value is in the input');
+        $this->assertSame([], $this->storedAnswers($exeId, $questionId), 'nothing is drawn or saved again');
     }
 
-    public function testTheAttemptOfAnotherExerciseResultDoesNotLeak(): void
+    public function testAnUnansweredFormulaIsShownAsAnEmptyInput(): void
     {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20']);
-        $user = $this->createUser('ca_user');
-        $mine = $this->exe((int) $user->getId());
-        $other = $this->exe((int) $user->getId());
-        $this->attempt($other, (int) $user->getId(), $questionId, 'Other attempt text [ca_other]@@10:20');
-
-        $html = $this->render($questionId, $mine);
-
-        $this->assertStringNotContainsString('Other attempt text', $html);
-        $this->assertStringContainsString('Variant one', $html);
-    }
-
-    public function testTheAttemptOfAnotherQuestionDoesNotLeak(): void
-    {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20']);
-        $otherQuestion = $this->question(['Variant of the other [ca_x]@@10:20']);
+        $questionId = $this->question(self::DEFINITION);
         $user = $this->createUser('ca_user');
         $exeId = $this->exe((int) $user->getId());
-        $this->attempt($exeId, (int) $user->getId(), $otherQuestion, 'Other question text [ca_other]@@10:20');
 
-        $html = $this->render($questionId, $exeId);
+        $html = $this->render($questionId, $exeId, [['answer' => 'wording@@@#a:7;#b:5;=res:?:12:12:12:0;']]);
 
-        $this->assertStringNotContainsString('Other question text', $html);
-        $this->assertStringContainsString('Variant one', $html);
+        $this->assertStringNotContainsString('value="?"', $html, 'the "?" placeholder of the attempt is not shown to the student');
+        $this->assertStringContainsString('ca_sum of 7 and 5 is', $html);
     }
 
-    public function testTheStoredAnswerIsOnlyReadFromTheAttemptWithTheSameQuestionAndExeId(): void
+    public function testTheTeacherPreviewShowsTheDefinitionWithoutInputsAndSavesNothing(): void
     {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20']);
-        $otherQuestion = $this->question(['Variant of the other [ca_x]@@10:20']);
+        $questionId = $this->question(self::DEFINITION);
         $user = $this->createUser('ca_user');
         $exeId = $this->exe((int) $user->getId());
-        $other = $this->exe((int) $user->getId());
-        $this->attempt($other, (int) $user->getId(), $questionId, 'Wrong exe text [ca_w]@@10:20');
-        $this->attempt($exeId, (int) $user->getId(), $otherQuestion, 'Wrong question text [ca_q]@@10:20');
-        $this->attempt($exeId, (int) $user->getId(), $questionId, 'Right text [ca_r]@@10:20');
 
-        $html = $this->render($questionId, $exeId);
+        $html = $this->render($questionId, $exeId, [], true);
 
-        $this->assertStringContainsString('Right text', $html);
-        $this->assertStringNotContainsString('Wrong exe text', $html);
-        $this->assertStringNotContainsString('Wrong question text', $html);
-    }
-
-    public function testTheStoredAnswerIsRenderedWithEmptyInputsForTheBracketedParts(): void
-    {
-        $questionId = $this->question(['Variant one [ca_one]@@10:20']);
-        $user = $this->createUser('ca_user');
-        $exeId = $this->exe((int) $user->getId());
-        $this->attempt($exeId, (int) $user->getId(), $questionId, 'Stored [ca_stored] text@@10:20');
-
-        $html = $this->render($questionId, $exeId);
-
-        $this->assertStringContainsString('name="choice['.$questionId.'][]"', $html);
-        $this->assertStringNotContainsString('ca_stored', $html, 'the bracketed part is replaced by an input');
-        $this->assertStringNotContainsString('@@', $html, 'the variables part is cut off');
+        $this->assertStringNotContainsString('name="choice['.$questionId.'][]"', $html);
+        $this->assertStringNotContainsString('@@@', $html);
+        $this->assertSame([], $this->storedAnswers($exeId, $questionId));
     }
 
     // ---------------------------------------------------------------- helpers
 
-    private function render(int $questionId, int $exeId): string
+    private function render(int $questionId, int $exeId, array $userChoice = [], bool $teacherPreview = false): string
     {
         $GLOBALS['exe_id'] = $exeId;
         $exercise = new Exercise(1);
@@ -167,7 +126,7 @@ final class ExerciseShowQuestionCalculatedAnswerTest extends KernelTestCase
         ob_start();
 
         try {
-            $result = ExerciseLib::showQuestion($exercise, $questionId, false, 'learnpath', 1);
+            $result = ExerciseLib::showQuestion($exercise, $questionId, false, 'learnpath', 1, true, false, $userChoice, false, $teacherPreview);
             $html = ob_get_contents();
         } finally {
             ob_end_clean();
@@ -176,10 +135,7 @@ final class ExerciseShowQuestionCalculatedAnswerTest extends KernelTestCase
         return $html.(string) $result;
     }
 
-    /**
-     * @param string[] $variants one c_quiz_answer row each
-     */
-    private function question(array $variants): int
+    private function question(string $definition): int
     {
         $this->conn->insert('c_quiz_question', [
             'question' => 'ca_question',
@@ -190,16 +146,14 @@ final class ExerciseShowQuestionCalculatedAnswerTest extends KernelTestCase
             'mandatory' => 0,
         ]);
         $questionId = (int) $this->conn->lastInsertId();
-        foreach ($variants as $position => $text) {
-            $this->conn->insert('c_quiz_answer', [
-                'question_id' => $questionId,
-                'answer' => $text,
-                'correct' => 0,
-                'comment' => '',
-                'ponderation' => 1,
-                'position' => $position + 1,
-            ]);
-        }
+        $this->conn->insert('c_quiz_answer', [
+            'question_id' => $questionId,
+            'answer' => $definition,
+            'correct' => 0,
+            'comment' => '',
+            'ponderation' => 1,
+            'position' => 1,
+        ]);
 
         return $questionId;
     }
@@ -229,18 +183,14 @@ final class ExerciseShowQuestionCalculatedAnswerTest extends KernelTestCase
         return (int) $this->conn->lastInsertId();
     }
 
-    private function attempt(int $exeId, int $userId, int $questionId, string $answer): void
+    /**
+     * @return string[]
+     */
+    private function storedAnswers(int $exeId, int $questionId): array
     {
-        $this->conn->insert('track_e_attempt', [
-            'exe_id' => $exeId,
-            'user_id' => $userId,
-            'question_id' => $questionId,
-            'answer' => $answer,
-            'teacher_comment' => '',
-            'marks' => 0,
-            'position' => 1,
-            'tms' => '2020-01-01 10:00:00',
-            'seconds_spent' => 0,
-        ]);
+        return array_map('strval', $this->conn->fetchFirstColumn(
+            'SELECT answer FROM track_e_attempt WHERE exe_id = ? AND question_id = ? ORDER BY id',
+            [$exeId, $questionId]
+        ));
     }
 }

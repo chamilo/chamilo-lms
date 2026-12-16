@@ -17,7 +17,6 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
-use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -260,7 +259,6 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
     private function createQuestion(CQuiz $quiz, ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
-        $calculatedAnswers = self::CALCULATED_ANSWER === (int) $data->type ? ExerciseCalculatedAnswerHelper::generate($data) : null;
         $question = new CQuizQuestion();
         $this->normalizeSimpleTrueFalse($data, $course);
         $this->applyQuestionFields($quiz, $question, $data, $this->getNextQuestionOrder($quiz));
@@ -273,7 +271,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->addAnnotationImageOnCreate($question, $data);
         $this->addHotspotImageOnCreate($question, $data);
         $this->addOnlyofficeTemplateOnSave($quiz, $question, $data, $course);
-        $this->replaceAnswers($question, $data, $calculatedAnswers);
+        $this->replaceAnswers($question, $data);
         $this->updateQuestionCategory($question, $data, $course, $session);
 
         $relation = new CQuizRelQuestion();
@@ -290,7 +288,6 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
 
     private function createGlobalQuestion(ExerciseQuestionEditor $data, Course $course, ?Session $session): CQuizQuestion
     {
-        $calculatedAnswers = self::CALCULATED_ANSWER === (int) $data->type ? ExerciseCalculatedAnswerHelper::generate($data) : null;
         $question = new CQuizQuestion();
         $this->normalizeSimpleTrueFalse($data, $course);
         $this->applyQuestionFields(null, $question, $data, 0);
@@ -302,7 +299,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $this->questionRepository->create($question);
         $this->addAnnotationImageOnCreate($question, $data);
         $this->addHotspotImageOnCreate($question, $data);
-        $this->replaceAnswers($question, $data, $calculatedAnswers);
+        $this->replaceAnswers($question, $data);
         $this->updateQuestionCategory($question, $data, $course, $session);
 
         return $question;
@@ -394,7 +391,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         ;
     }
 
-    private function replaceAnswers(CQuizQuestion $question, ExerciseQuestionEditor $data, ?array $calculatedAnswers = null): void
+    private function replaceAnswers(CQuizQuestion $question, ExerciseQuestionEditor $data): void
     {
         $existing = $this->getExistingAnswers($question);
         if ($data->simpleTrueFalse && 2 === \count($existing) && 1 === $existing[0]->getPosition() && 2 === $existing[1]->getPosition()) {
@@ -408,19 +405,6 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             }
 
             return;
-        }
-        if (self::CALCULATED_ANSWER === (int) $data->type) {
-            if (ExerciseCalculatedAnswerHelper::matchesDefinition($data, $existing)) {
-                foreach ($existing as $answer) {
-                    $answer->setComment($data->calculatedComment)->setPonderation((float) $data->score);
-                }
-
-                return;
-            }
-            if ([] !== $existing && $this->hasCalculatedAttempts($question)) {
-                throw new BadRequestHttpException('Duplicate this calculated question to change its variables, formula or variations after learners have started an attempt.');
-            }
-            $calculatedAnswers ??= ExerciseCalculatedAnswerHelper::generate($data);
         }
         foreach ($existing as $answer) {
             $this->entityManager->remove($answer);
@@ -444,7 +428,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         }
 
         if (self::CALCULATED_ANSWER === $type) {
-            $this->persistCalculatedAnswers($question, $data, $calculatedAnswers ?? []);
+            $this->persistCalculatedAnswers($question, $data);
 
             return;
         }
@@ -1281,8 +1265,12 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             return $score;
         }
 
-        if (\in_array($type, [self::FREE_ANSWER, self::ORAL_EXPRESSION, self::ANNOTATION, self::UPLOAD_ANSWER, self::ANSWER_IN_OFFICE_DOC, self::CALCULATED_ANSWER], true)) {
+        if (\in_array($type, [self::FREE_ANSWER, self::ORAL_EXPRESSION, self::ANNOTATION, self::UPLOAD_ANSWER, self::ANSWER_IN_OFFICE_DOC], true)) {
             return max(0.0, (float) $data->score);
+        }
+
+        if (self::CALCULATED_ANSWER === $type) {
+            return array_sum(array_column($this->getCleanCalculatedFormulas($data), 'score'));
         }
 
         if (self::FILL_IN_BLANKS === $type) {
@@ -2039,12 +2027,23 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             throw new BadRequestHttpException('Please type the text.');
         }
 
-        if ((float) $data->score <= 0) {
-            throw new BadRequestHttpException('Required field.');
+        if ([] === $this->getCleanCalculatedVariables($data)) {
+            throw new BadRequestHttpException('Please define at least one blank with the selected marker.');
         }
 
-        if ((int) $data->calculatedVariations < 1) {
-            throw new BadRequestHttpException('Question variations.');
+        $formulas = $this->getCleanCalculatedFormulas($data);
+        if ([] === $formulas) {
+            throw new BadRequestHttpException('Please, write the formula.');
+        }
+
+        foreach ($formulas as $formula) {
+            if ('' === trim((string) $formula['formula'])) {
+                throw new BadRequestHttpException('Please, write the formula.');
+            }
+
+            if ((float) $formula['score'] <= 0) {
+                throw new BadRequestHttpException('Required field.');
+            }
         }
     }
 
@@ -2075,21 +2074,124 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     }
 
     /**
-     * @param list<string> $encodedAnswers
+     * Persists the single answer row encoding "wording@@@#name:intervals::decimals;=name:formula:tolerance:type:decimals:score;...",
+     * the same format read/written by the legacy exercise tool (public/main/exercise/calculated_answer.class.php).
+     * Unlike the single-formula legacy format this replaces, no values are resolved here: the wording keeps its
+     * [#name]/[=name] tokens, and random values are generated deterministically per student attempt at runtime.
      */
-    private function persistCalculatedAnswers(CQuizQuestion $question, ExerciseQuestionEditor $data, array $encodedAnswers): void
+    private function persistCalculatedAnswers(CQuizQuestion $question, ExerciseQuestionEditor $data): void
     {
-        foreach ($encodedAnswers as $index => $encodedAnswer) {
-            $answer = (new CQuizAnswer())
-                ->setQuestion($question)
-                ->setAnswer($encodedAnswer)
-                ->setCorrect(1)
-                ->setComment($data->calculatedComment)
-                ->setPonderation((float) $data->score)
-                ->setPosition($index + 1)
-            ;
-            $this->entityManager->persist($answer);
+        $variables = $this->getCleanCalculatedVariables($data);
+        $formulas = $this->getCleanCalculatedFormulas($data);
+
+        $encodedData = '';
+        foreach ($variables as $variable) {
+            $intervals = str_replace([',', ';'], ['.', '*'], (string) $variable['intervals']);
+            $encodedData .= '#'.$variable['name'].':'.$intervals.'::'.$variable['decimals'].';';
         }
+        foreach ($formulas as $formula) {
+            $encodedData .= '='.$formula['name'].':'.$formula['formula'].':'.$formula['tolerance'].':'.$formula['toleranceType'].':'.$formula['decimals'].':'.$formula['score'].';';
+        }
+
+        $encodedAnswer = ((string) $data->calculatedText).'@@@'.$encodedData;
+
+        $answer = new CQuizAnswer();
+        $answer
+            ->setQuestion($question)
+            ->setAnswer($encodedAnswer)
+            ->setCorrect(1)
+            ->setComment((string) $data->calculatedComment)
+            ->setPonderation(array_sum(array_column($formulas, 'score')))
+            ->setPosition(1)
+        ;
+        $this->entityManager->persist($answer);
+    }
+
+    /**
+     * @return array<int, array{name: string, intervals: string, decimals: int}>
+     */
+    private function getCleanCalculatedVariables(ExerciseQuestionEditor $data): array
+    {
+        $submitted = [];
+        foreach ($data->calculatedVariables as $variable) {
+            if (!\is_array($variable)) {
+                continue;
+            }
+
+            $name = trim((string) ($variable['name'] ?? ''));
+            if ('' === $name) {
+                continue;
+            }
+
+            $submitted[$name] = [
+                'intervals' => (string) ($variable['intervals'] ?? '1-20'),
+                'decimals' => max(0, (int) ($variable['decimals'] ?? 0)),
+            ];
+        }
+
+        $variables = [];
+        foreach ($this->extractCalculatedTokens((string) $data->calculatedText, '#') as $name) {
+            $variables[] = [
+                'name' => $name,
+                'intervals' => (string) ($submitted[$name]['intervals'] ?? '1-20'),
+                'decimals' => (int) ($submitted[$name]['decimals'] ?? 0),
+            ];
+        }
+
+        return $variables;
+    }
+
+    /**
+     * @return array<int, array{name: string, formula: string, tolerance: float, toleranceType: string, decimals: int, score: float}>
+     */
+    private function getCleanCalculatedFormulas(ExerciseQuestionEditor $data): array
+    {
+        $submitted = [];
+        foreach ($data->calculatedFormulas as $formula) {
+            if (!\is_array($formula)) {
+                continue;
+            }
+
+            $name = trim((string) ($formula['name'] ?? ''));
+            if ('' === $name) {
+                continue;
+            }
+
+            $submitted[$name] = $formula;
+        }
+
+        $formulas = [];
+        foreach ($this->extractCalculatedTokens((string) $data->calculatedText, '=') as $name) {
+            $formula = $submitted[$name] ?? [];
+            $toleranceType = (string) ($formula['toleranceType'] ?? 'digit');
+            $formulas[] = [
+                'name' => $name,
+                'formula' => trim((string) ($formula['formula'] ?? '')),
+                'tolerance' => max(0.0, (float) ($formula['tolerance'] ?? 0)),
+                'toleranceType' => \in_array($toleranceType, ['digit', 'percent'], true) ? $toleranceType : 'digit',
+                'decimals' => max(0, (int) ($formula['decimals'] ?? 2)),
+                'score' => max(0.0, (float) ($formula['score'] ?? 0)),
+            ];
+        }
+
+        return $formulas;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function extractCalculatedTokens(string $text, string $marker): array
+    {
+        preg_match_all('/\['.preg_quote($marker, '/').'([a-zA-Z0-9_]+)\]/', $text, $matches);
+        $tokens = [];
+        foreach ($matches[1] ?? [] as $token) {
+            $token = trim((string) $token);
+            if ('' !== $token && !\in_array($token, $tokens, true)) {
+                $tokens[] = $token;
+            }
+        }
+
+        return $tokens;
     }
 
     private function addHotspotData(Operation $operation, ExerciseQuestionEditor $response, CQuiz $quiz, CQuizQuestion $question, Course $course, ?Session $session): void
@@ -2546,31 +2648,74 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
         $firstAnswer = $answers[0] ?? null;
         if (!$firstAnswer instanceof CQuizAnswer) {
             $response->calculatedText = $this->getDefaultCalculatedText();
-            $response->calculatedFormula = '';
-            $response->calculatedRanges = [];
-            $response->calculatedVariations = 1;
+            $response->calculatedVariables = [];
+            $response->calculatedFormulas = [];
             $response->calculatedComment = '';
             $response->answers = [];
 
             return;
         }
 
-        $parsed = ExerciseCalculatedAnswerHelper::definition($firstAnswer->getAnswer());
+        $parsed = $this->parseCalculatedAnswer((string) $firstAnswer->getAnswer());
         $response->calculatedText = $parsed['text'];
-        $response->calculatedFormula = $parsed['formula'];
-        $response->calculatedRanges = [];
-        foreach ($parsed['ranges'] as $token => $range) {
-            $response->calculatedRanges[] = ['token' => $token, 'low' => $range['low'], 'high' => $range['high'], 'position' => \count($response->calculatedRanges) + 1];
-        }
-        $response->calculatedVariations = max(1, \count($answers));
+        $response->calculatedVariables = array_values($parsed['variables']);
+        $response->calculatedFormulas = array_values($parsed['formulas']);
         $response->calculatedComment = (string) $firstAnswer->getComment();
         $response->score = (float) $question->getPonderation();
         $response->answers = [];
     }
 
+    /**
+     * @return array{
+     *     text: string,
+     *     variables: array<string, array{name: string, intervals: string, decimals: int}>,
+     *     formulas: array<string, array{name: string, formula: string, tolerance: float, toleranceType: string, decimals: int, score: float}>
+     * }
+     */
+    private function parseCalculatedAnswer(string $encodedAnswer): array
+    {
+        $parts = explode('@@@', $encodedAnswer, 2);
+        $text = (string) ($parts[0] ?? '');
+        $encodedData = (string) ($parts[1] ?? '');
+
+        $variables = [];
+        $formulas = [];
+
+        foreach (explode(';', trim($encodedData, ';')) as $item) {
+            if ('' === $item) {
+                continue;
+            }
+
+            $bits = explode(':', $item);
+            if (str_starts_with($item, '#') && \count($bits) >= 4) {
+                $name = ltrim($bits[0], '#');
+                // Backward compatibility with the old "name:min:max:decimals" encoding (bits[2] holds max);
+                // the current format leaves bits[2] empty and encodes the whole range in bits[1].
+                $intervals = '' !== $bits[2] ? $bits[1].'-'.$bits[2] : $bits[1];
+                $variables[$name] = [
+                    'name' => $name,
+                    'intervals' => str_replace('*', '; ', $intervals),
+                    'decimals' => (int) $bits[3],
+                ];
+            } elseif (str_starts_with($item, '=') && \count($bits) >= 6) {
+                $name = ltrim($bits[0], '=');
+                $formulas[$name] = [
+                    'name' => $name,
+                    'formula' => $bits[1],
+                    'tolerance' => (float) $bits[2],
+                    'toleranceType' => $bits[3],
+                    'decimals' => (int) $bits[4],
+                    'score' => (float) $bits[5],
+                ];
+            }
+        }
+
+        return ['text' => $text, 'variables' => $variables, 'formulas' => $formulas];
+    }
+
     private function getDefaultCalculatedText(): string
     {
-        return '<p>Calculate the Body Mass Index for a person with weight [95] Kg and height [1.81] m.</p><p>Body Mass Index: []</p>';
+        return '<p>[#a] + [#b] = [=result]</p>';
     }
 
     private function validateFillBlanksPayload(ExerciseQuestionEditor $data): void

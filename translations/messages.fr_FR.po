@@ -46581,3 +46581,6 @@ msgstr "Cette langue est utilisée par des utilisateurs ou des cours. Les bascul
 
 msgid "The language name was saved."
 msgstr "Le nom de la langue a été enregistré."
+
+msgid "accepted result"
+msgstr "résultat accepté"

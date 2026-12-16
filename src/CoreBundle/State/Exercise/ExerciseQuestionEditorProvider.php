@@ -17,7 +17,6 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
-use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -183,8 +182,8 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $response->fillBlankItems = [];
         $response->fillBlanksComment = '';
         $response->calculatedText = '';
-        $response->calculatedFormula = '';
-        $response->calculatedRanges = [];
+        $response->calculatedVariables = [];
+        $response->calculatedFormulas = [];
         $response->calculatedComment = '';
         $response->matchingOptions = [];
         $response->matchingPairs = [];
@@ -206,9 +205,8 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
             $response->score = 10.0;
             $response->globalScore = 0.0;
             $response->calculatedText = $this->getDefaultCalculatedText();
-            $response->calculatedFormula = '';
-            $response->calculatedRanges = $this->buildCalculatedRanges($response->calculatedText, []);
-            $response->calculatedVariations = 1;
+            $response->calculatedVariables = [];
+            $response->calculatedFormulas = [];
             $response->calculatedComment = '';
             $response->answers = [];
         }
@@ -1613,106 +1611,77 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
         $firstAnswer = $answers[0] ?? null;
         if (!$firstAnswer instanceof CQuizAnswer) {
             $response->calculatedText = $this->getDefaultCalculatedText();
-            $response->calculatedFormula = '';
-            $response->calculatedRanges = $this->buildCalculatedRanges($response->calculatedText, []);
-            $response->calculatedVariations = 1;
+            $response->calculatedVariables = [];
+            $response->calculatedFormulas = [];
             $response->calculatedComment = '';
             $response->answers = [];
 
             return;
         }
 
-        $parsed = ExerciseCalculatedAnswerHelper::definition($firstAnswer->getAnswer());
+        $parsed = $this->parseCalculatedAnswer((string) $firstAnswer->getAnswer());
         $response->calculatedText = $parsed['text'];
-        $response->calculatedFormula = $parsed['formula'];
-        $ranges = [];
-        foreach ($parsed['ranges'] as $token => $range) {
-            $ranges[] = ['token' => $token, 'low' => $range['low'], 'high' => $range['high']];
-        }
-        $response->calculatedRanges = $this->buildCalculatedRanges($parsed['text'], $ranges);
-        $response->calculatedVariations = max(1, \count($answers));
+        $response->calculatedVariables = array_values($parsed['variables']);
+        $response->calculatedFormulas = array_values($parsed['formulas']);
         $response->calculatedComment = (string) $firstAnswer->getComment();
         $response->score = (float) $question->getPonderation();
         $response->answers = [];
     }
 
     /**
-     * @param array<int, array<string, mixed>> $submittedRanges
+     * Parses the stored "wording@@@#name:intervals::decimals;=name:formula:tolerance:type:decimals:score;..."
+     * encoding shared with the legacy exercise tool (public/main/exercise/calculated_answer.class.php).
      *
-     * @return array<int, array{token: string, low: string, high: string, random: string, position: int}>
+     * @return array{
+     *     text: string,
+     *     variables: array<string, array{name: string, intervals: string, decimals: int}>,
+     *     formulas: array<string, array{name: string, formula: string, tolerance: float, toleranceType: string, decimals: int, score: float}>
+     * }
      */
-    private function buildCalculatedRanges(string $text, array $submittedRanges): array
+    private function parseCalculatedAnswer(string $encodedAnswer): array
     {
-        $previousByToken = [];
-        foreach ($submittedRanges as $range) {
-            if (!\is_array($range)) {
+        $parts = explode('@@@', $encodedAnswer, 2);
+        $text = (string) ($parts[0] ?? '');
+        $encodedData = (string) ($parts[1] ?? '');
+
+        $variables = [];
+        $formulas = [];
+
+        foreach (explode(';', trim($encodedData, ';')) as $item) {
+            if ('' === $item) {
                 continue;
             }
 
-            $token = (string) ($range['token'] ?? '');
-            if ('' === $token) {
-                continue;
-            }
-
-            $previousByToken[$token] = $range;
-        }
-
-        $ranges = [];
-        foreach ($this->extractCalculatedTokens($text) as $index => $token) {
-            $previous = $previousByToken[$token] ?? [];
-            $low = (string) ($previous['low'] ?? '1');
-            $high = (string) ($previous['high'] ?? '20');
-
-            $ranges[] = [
-                'token' => $token,
-                'low' => $low,
-                'high' => $high,
-                'random' => $this->buildCalculatedRandomPreview($low, $high),
-                'position' => $index + 1,
-            ];
-        }
-
-        return $ranges;
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function extractCalculatedTokens(string $text): array
-    {
-        preg_match_all('/\[[^\]]+\]/', $text, $matches);
-        $tokens = [];
-        foreach ($matches[0] ?? [] as $token) {
-            $token = trim((string) $token);
-            if ('' !== $token && !\in_array($token, $tokens, true)) {
-                $tokens[] = $token;
+            $bits = explode(':', $item);
+            if (str_starts_with($item, '#') && \count($bits) >= 4) {
+                $name = ltrim($bits[0], '#');
+                // Backward compatibility with the old "name:min:max:decimals" encoding (bits[2] holds max);
+                // the current format leaves bits[2] empty and encodes the whole range in bits[1].
+                $intervals = '' !== $bits[2] ? $bits[1].'-'.$bits[2] : $bits[1];
+                $variables[$name] = [
+                    'name' => $name,
+                    'intervals' => str_replace('*', '; ', $intervals),
+                    'decimals' => (int) $bits[3],
+                ];
+            } elseif (str_starts_with($item, '=') && \count($bits) >= 6) {
+                $name = ltrim($bits[0], '=');
+                $formulas[$name] = [
+                    'name' => $name,
+                    'formula' => $bits[1],
+                    'tolerance' => (float) $bits[2],
+                    'toleranceType' => $bits[3],
+                    'decimals' => (int) $bits[4],
+                    'score' => (float) $bits[5],
+                ];
             }
         }
 
-        return $tokens;
-    }
-
-    private function buildCalculatedRandomPreview(string $low, string $high): string
-    {
-        $minimum = (float) $low;
-        $maximum = (float) $high;
-        if ($maximum < $minimum) {
-            [$minimum, $maximum] = [$maximum, $minimum];
-        }
-
-        $hasDecimal = str_contains($low, '.') || str_contains($high, '.');
-        $value = random_int((int) round($minimum * 100), (int) round($maximum * 100)) / 100;
-
-        if (!$hasDecimal) {
-            return (string) random_int((int) $minimum, (int) $maximum);
-        }
-
-        return number_format($value, 2, '.', '');
+        return ['text' => $text, 'variables' => $variables, 'formulas' => $formulas];
     }
 
     private function getDefaultCalculatedText(): string
     {
-        return '<p>Calculate the Body Mass Index for a person with weight [95] Kg and height [1.81] m.</p><p>Body Mass Index: []</p>';
+        return '<p>[#a] + [#b] = [=result]</p>';
     }
 
     private function addFillBlanksData(ExerciseQuestionEditor $response, CQuizQuestion $question): void

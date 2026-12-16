@@ -46112,3 +46112,6 @@ msgstr ""
 
 msgid "The language name was saved."
 msgstr ""
+
+msgid "accepted result"
+msgstr ""

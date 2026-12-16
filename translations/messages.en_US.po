@@ -46119,3 +46119,6 @@ msgstr "This language is used by users or courses. Move them to the platform def
 
 msgid "The language name was saved."
 msgstr "The language name was saved."
+
+msgid "accepted result"
+msgstr "accepted result"

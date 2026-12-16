@@ -5608,5 +5608,6 @@
     "Language variable": "Variable de langue",
     "Parent language: %s": "Langue parente : %s",
     "The language name was saved.": "Le nom de la langue a été enregistré.",
-    "This language is used by users or courses. Move them to the platform default language and make it unavailable?": "Cette langue est utilisée par des utilisateurs ou des cours. Les basculer vers la langue par défaut du portail et rendre cette langue indisponible ?"
+    "This language is used by users or courses. Move them to the platform default language and make it unavailable?": "Cette langue est utilisée par des utilisateurs ou des cours. Les basculer vers la langue par défaut du portail et rendre cette langue indisponible ?",
+    "accepted result": "résultat accepté"
 }

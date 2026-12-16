@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
@@ -2242,9 +2243,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             }
 
             $result[(int) $position] = [
-                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? 1, 1),
-                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? 100, 100),
-                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? 100, 100),
+                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP, DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS, DelineationThresholds::DEFAULT_MAX_EXCESS),
+                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING, DelineationThresholds::DEFAULT_MAX_MISSING),
             ];
         }
 
@@ -2289,9 +2290,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
                 }
 
                 $thresholds[(string) (int) ($item['position'] ?? 1)] = [
-                    'minOverlap' => (int) ($item['minOverlap'] ?? 1),
-                    'maxExcess' => (int) ($item['maxExcess'] ?? 100),
-                    'maxMissing' => (int) ($item['maxMissing'] ?? 100),
+                    'minOverlap' => (int) ($item['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                    'maxExcess' => (int) ($item['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS),
+                    'maxMissing' => (int) ($item['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING),
                 ];
             }
             $destinationData['thresholds'] = $thresholds;
@@ -2358,9 +2359,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
                 'position' => $index + 1,
                 'hotspotType' => $hotspotType,
                 'coordinates' => $coordinates,
-                'minOverlap' => $this->normalizePercentage($item['minOverlap'] ?? 1, 1),
-                'maxExcess' => $this->normalizePercentage($item['maxExcess'] ?? 100, 100),
-                'maxMissing' => $this->normalizePercentage($item['maxMissing'] ?? 100, 100),
+                'minOverlap' => $this->normalizePercentage($item['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP, DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                'maxExcess' => $this->normalizePercentage($item['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS, DelineationThresholds::DEFAULT_MAX_EXCESS),
+                'maxMissing' => $this->normalizePercentage($item['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING, DelineationThresholds::DEFAULT_MAX_MISSING),
             ];
         }
 

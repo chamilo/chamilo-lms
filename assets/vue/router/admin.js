@@ -117,6 +117,63 @@ export default {
       component: () => import("../views/admin/AdminIndex.vue"),
     },
     ...sectionRoutes,
+    {
+      name: "AdminLanguages",
+      path: "languages",
+      meta: {
+        breadcrumbParents: sectionCrumbs("platform"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Chamilo Portal Languages",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminLanguageEdit",
+      path: "languages/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Chamilo Portal Languages", route: { name: "AdminLanguages" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
+      name: "AdminSubLanguageCreate",
+      path: "languages/:id(\\d+)/create-sub-language",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Chamilo Portal Languages", route: { name: "AdminLanguages" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create sub-language",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "create" },
+    },
+    {
+      name: "AdminSubLanguageTerms",
+      path: "languages/:id(\\d+)/terms",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Chamilo Portal Languages", route: { name: "AdminLanguages" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add terms to the sub-language",
+      },
+      component: () => import("../views/admin/LanguageAdministration.vue"),
+      props: { mode: "terms" },
+    },
     ...courseCategoryRoutes,
     {
       name: "AdminLearnerCoachUsage",

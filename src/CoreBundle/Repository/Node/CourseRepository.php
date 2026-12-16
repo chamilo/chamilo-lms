@@ -20,6 +20,8 @@ use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
@@ -79,7 +81,7 @@ class CourseRepository extends ResourceRepository
         try {
             $em->remove($course);
             $em->flush();
-            $connection->insert('course', $row);
+            $this->insertWithItsId($connection, 'course', $row);
             $connection->commit();
         } catch (Throwable $exception) {
             if ($connection->isTransactionActive()) {
@@ -663,5 +665,28 @@ class CourseRepository extends ResourceRepository
         }
 
         return $courses;
+    }
+
+    /**
+     * Writes a row with the value of its identity column: SQL Server refuses it unless IDENTITY_INSERT is on for the
+     * table, and allows it for one table at a time.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function insertWithItsId(Connection $connection, string $table, array $row): void
+    {
+        if (!$connection->getDatabasePlatform() instanceof SQLServerPlatform) {
+            $connection->insert($table, $row);
+
+            return;
+        }
+
+        $connection->executeStatement('SET IDENTITY_INSERT '.$table.' ON');
+
+        try {
+            $connection->insert($table, $row);
+        } finally {
+            $connection->executeStatement('SET IDENTITY_INSERT '.$table.' OFF');
+        }
     }
 }

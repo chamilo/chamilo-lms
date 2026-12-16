@@ -234,8 +234,8 @@ class SessionRepository extends ServiceEntityRepository
             )
             ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('coachRelationType', 3)
-            // IMPORTANT: stable ordering for scan pagination in the provider
-            ->addOrderBy('s.position', 'ASC')
+            // IMPORTANT: stable ordering for scan pagination in the provider. The position is already in the order
+            // of getSessionsByUser(): a column twice in ORDER BY is refused by SQL Server.
             ->addOrderBy('s.id', 'ASC')
         ;
     }
@@ -271,7 +271,10 @@ class SessionRepository extends ServiceEntityRepository
             $qb->addOrderBy('s.position', 'ASC');
         }
 
+        // The query is DISTINCT and orders by a column of sru: that column has to be selected too (SQL Server, and
+        // MySQL with ONLY_FULL_GROUP_BY, refuse it otherwise). HIDDEN keeps it out of the result.
         return $qb
+            ->addSelect('sru.accessStartDate AS HIDDEN upcomingStart')
             ->addOrderBy('sru.accessStartDate', 'ASC')
             ->addOrderBy('s.id', 'ASC')
         ;

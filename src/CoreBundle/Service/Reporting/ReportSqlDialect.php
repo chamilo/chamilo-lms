@@ -114,7 +114,9 @@ final readonly class ReportSqlDialect
             return "MIN(MAX($expression, $min), $max)";
         }
         if ($this->platform instanceof SQLServerPlatform) {
-            return "(SELECT MIN(v) FROM (VALUES (CASE WHEN $expression > $min THEN $expression ELSE $min END), ($max)) AS c(v))";
+            // Not a (SELECT MIN(v) FROM (VALUES ...)): the callers sum this expression and SQL Server refuses an
+            // aggregate over a subquery. A NULL stays NULL, like LEAST(GREATEST(NULL, ...), ...).
+            return "CASE WHEN $expression < $min THEN $min WHEN $expression > $max THEN $max ELSE $expression END";
         }
 
         throw $this->unsupported();

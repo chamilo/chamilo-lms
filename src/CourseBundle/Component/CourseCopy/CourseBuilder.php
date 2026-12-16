@@ -1361,8 +1361,9 @@ class CourseBuilder
             ->andWhere('w.filetype = :ft')
             ->setParameter('ft', 'folder')
             ->andWhere('w.active IN (0,1)')
+            // DISTINCT alone drops the duplicates of the links join: a GROUP BY on the key of an entity query only
+            // works where the database knows that the other columns depend on it (MySQL), not on SQL Server.
             ->distinct()
-            ->groupBy('w.iid')
             ->orderBy('w.iid', 'ASC')
         ;
 
@@ -2985,8 +2986,10 @@ class CourseBuilder
             $qb->andWhere('(ct.session = :session OR ct.session IS NULL)')
                 ->setParameter('session', $sessionEntity);
 
-            // prefer session-specific tool intros first
-            $qb->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
+            // prefer session-specific tool intros first. The query is DISTINCT: SQL Server wants the expression it
+            // orders by in the select list too (HIDDEN keeps it out of the result).
+            $qb->addSelect('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END AS HIDDEN sessionRank')
+                ->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
         } else {
             $qb->andWhere('ct.session IS NULL');
         }

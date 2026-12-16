@@ -121,8 +121,9 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame("LTRIM(RTRIM(COALESCE(a, '') + ' ' + COALESCE(b, '')))", $d->concatWords('a', 'b'));
         $this->assertSame("DATEADD(SECOND, t, CAST('1970-01-01' AS DATETIME2(0)))", $d->fromUnixTime('t'));
         $this->assertSame(
-            '(SELECT MIN(v) FROM (VALUES (CASE WHEN x > 0 THEN x ELSE 0 END), (60)) AS c(v))',
-            $d->clamp('x', 0, 60)
+            'CASE WHEN x < 0 THEN 0 WHEN x > 60 THEN 60 ELSE x END',
+            $d->clamp('x', 0, 60),
+            'No subquery: the reports SUM() this expression, and SQL Server refuses an aggregate over a subquery.'
         );
         $this->assertSame(
             'CASE WHEN a IS NULL OR b IS NULL THEN NULL WHEN a >= b THEN a ELSE b END',

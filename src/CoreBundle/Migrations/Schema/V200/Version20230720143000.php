@@ -11,7 +11,12 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Migrations\AbstractMigrationChamilo;
 use DirectoryIterator;
 use Doctrine\DBAL\Schema\Schema;
+use FilesystemIterator;
+use RecursiveCallbackFilterIterator;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use RuntimeException;
+use SplFileInfo;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Throwable;
 
@@ -126,13 +131,14 @@ final class Version20230720143000 extends AbstractMigrationChamilo
         $pendingInEntityManager = 0;
         $userReference = $this->entityManager->getReference(User::class, $userId);
 
-        foreach (new DirectoryIterator($myFilesDirectory) as $fileInfo) {
-            if ($fileInfo->isDot() || !$fileInfo->isFile() || !$fileInfo->isReadable()) {
+        // The files of the subfolders too ("my_files/lms/devoirs.png"): contents link to them as well
+        foreach ($this->iterateMyFiles($myFilesDirectory) as $fileInfo) {
+            if (!$fileInfo->isFile() || !$fileInfo->isReadable()) {
                 continue;
             }
 
             ++$this->seenFiles;
-            $title = (string) $fileInfo->getFilename();
+            $title = $this->getLegacyPersonalFileTitle(substr($fileInfo->getPathname(), \strlen($myFilesDirectory) + 1));
 
             if (isset($existingTitles[$title])) {
                 ++$this->alreadyExistingFiles;
@@ -144,7 +150,7 @@ final class Version20230720143000 extends AbstractMigrationChamilo
             try {
                 $path = $fileInfo->getPathname();
                 $mimeType = (string) (mime_content_type($path) ?: 'application/octet-stream');
-                $uploadedFile = new UploadedFile($path, $title, $mimeType, null, true);
+                $uploadedFile = new UploadedFile($path, (string) $fileInfo->getFilename(), $mimeType, null, true);
 
                 $personalFile = (new PersonalFile())
                     ->setTitle($title)
@@ -181,6 +187,24 @@ final class Version20230720143000 extends AbstractMigrationChamilo
             $this->entityManager->flush();
             $this->entityManager->clear();
         }
+    }
+
+    /**
+     * Every file of the folder and of its subfolders, except the folders that 1.11 hid in the file manager:
+     * thumbnails (.tmb, .thumbs) and deleted items (_DELETED_).
+     *
+     * @return iterable<SplFileInfo>
+     */
+    private function iterateMyFiles(string $myFilesDirectory): iterable
+    {
+        $directory = new RecursiveDirectoryIterator($myFilesDirectory, FilesystemIterator::SKIP_DOTS);
+        $visible = new RecursiveCallbackFilterIterator(
+            $directory,
+            static fn (SplFileInfo $item): bool => !$item->isDir()
+                || (!str_starts_with($item->getFilename(), '.') && !str_contains($item->getFilename(), '_DELETED_'))
+        );
+
+        return new RecursiveIteratorIterator($visible);
     }
 
     /**

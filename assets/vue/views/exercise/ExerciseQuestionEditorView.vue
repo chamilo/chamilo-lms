@@ -3330,9 +3330,9 @@ function normalizeHotspotItems(items = []) {
       position: index + 1,
       hotspotType,
       coordinates: item.coordinates || "0;0|0|0",
-      minOverlap: normalizePercentage(item.minOverlap ?? 1, 1),
-      maxExcess: normalizePercentage(item.maxExcess ?? 100, 100),
-      maxMissing: normalizePercentage(item.maxMissing ?? 100, 100),
+      minOverlap: normalizePercentage(item.minOverlap ?? DEFAULT_MIN_OVERLAP, DEFAULT_MIN_OVERLAP),
+      maxExcess: normalizePercentage(item.maxExcess ?? DEFAULT_MAX_EXCESS, DEFAULT_MAX_EXCESS),
+      maxMissing: normalizePercentage(item.maxMissing ?? DEFAULT_MAX_MISSING, DEFAULT_MAX_MISSING),
     }
   })
 }
@@ -3342,6 +3342,11 @@ function normalizeScenarioOptions(options = []) {
     .filter((option) => option && option.value !== undefined)
     .map((option) => ({ label: t(option.label || String(option.value)), value: String(option.value) }))
 }
+
+// What a delineation answer starts with: keep in sync with DelineationThresholds::DEFAULT_* (PHP)
+const DEFAULT_MIN_OVERLAP = 80
+const DEFAULT_MAX_EXCESS = 20
+const DEFAULT_MAX_MISSING = 20
 
 function normalizePercentage(value, fallback) {
   const numericValue = Number(value)
@@ -3406,9 +3411,9 @@ function createEmptyHotspotItem(index = 0, forcedType = "") {
     position: index + 1,
     hotspotType,
     coordinates: "0;0|0|0",
-    minOverlap: 1,
-    maxExcess: 100,
-    maxMissing: 100,
+    minOverlap: DEFAULT_MIN_OVERLAP,
+    maxExcess: DEFAULT_MAX_EXCESS,
+    maxMissing: DEFAULT_MAX_MISSING,
   }
 }
 
@@ -3860,9 +3865,9 @@ function buildPayload() {
           position: index + 1,
           hotspotType: normalizeHotspotTypeValue(item.hotspotType),
           coordinates: item.coordinates || "",
-          minOverlap: normalizePercentage(item.minOverlap ?? 1, 1),
-          maxExcess: normalizePercentage(item.maxExcess ?? 100, 100),
-          maxMissing: normalizePercentage(item.maxMissing ?? 100, 100),
+          minOverlap: normalizePercentage(item.minOverlap ?? DEFAULT_MIN_OVERLAP, DEFAULT_MIN_OVERLAP),
+          maxExcess: normalizePercentage(item.maxExcess ?? DEFAULT_MAX_EXCESS, DEFAULT_MAX_EXCESS),
+          maxMissing: normalizePercentage(item.maxMissing ?? DEFAULT_MAX_MISSING, DEFAULT_MAX_MISSING),
         }))
       : [],
     hotspotScenarioSuccessType: showAdaptiveQuestionScenario.value ? form.hotspotScenarioSuccessType : "",

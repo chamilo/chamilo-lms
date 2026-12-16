@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Doctrine\Schema;
 
 use Chamilo\CoreBundle\Doctrine\Dbal\OracleMiddleware;
+use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerMiddleware;
 use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
@@ -185,49 +186,29 @@ final class PortableSchemaListenerTest extends KernelTestCase
     }
 
     /**
-     * SQL Server refuses a foreign key that "may cause cycles or multiple cascade paths". The oracle below is not
-     * the listener's: it counts, for every pair of tables, the distinct cascade paths of the generated DDL itself.
+     * SQL Server refuses a foreign key that "may cause cycles or multiple cascade paths", and a trigger on a table that
+     * has a cascading key: no key cascades, and each table that a cascading key of MySQL references gets one trigger
+     * that does the cascade. The oracle is the MySQL DDL of the same entities, not the generator.
      */
-    public function testSqlServerCascadesFormNoCycleAndNoSecondPath(): void
+    public function testSqlServerHasNoCascadingKeyAndOneTriggerForEveryCascadeOfTheOtherSystems(): void
     {
         $statements = $this->createSchemaSql($this->portableEntityManager('pdo_sqlsrv'));
-        $edges = $this->cascadeEdges($statements);
+        $expected = array_unique(array_column($this->cascadeEdges($this->createSchemaSql($this->mysqlEntityManager())), 0));
+        sort($expected);
 
-        self::assertGreaterThan(100, \count($edges), 'Most cascades stay: only the ones SQL Server refuses become NO ACTION.');
-
-        $children = [];
-        foreach ($edges as [$parent, $child]) {
-            self::assertNotSame($parent, $child, $parent.' cascades to itself.');
-            $children[$parent][] = $child;
-        }
-
-        $paths = static function (string $from, string $to) use (&$paths, $children): int {
-            if ($from === $to) {
-                return 1;
-            }
-            $count = 0;
-            foreach ($children[$from] ?? [] as $next) {
-                $count += $paths($next, $to);
-            }
-
-            return $count;
-        };
-
-        // A cycle would never end: guard the walk with a depth bound well above any real chain.
-        $tables = array_keys($children);
-        foreach ($tables as $from) {
-            $seen = [];
-            $stack = [[$from, [$from => true]]];
-            while ([] !== $stack) {
-                [$node, $ancestors] = array_pop($stack);
-                foreach ($children[$node] ?? [] as $next) {
-                    self::assertArrayNotHasKey($next, $ancestors, 'Cascade cycle through '.$next.' from '.$from.'.');
-                    $seen[$next] = ($seen[$next] ?? 0) + 1;
-                    self::assertSame(1, $seen[$next], 'Two cascade paths from '.$from.' to '.$next.'.');
-                    $stack[] = [$next, $ancestors + [$next => true]];
-                }
+        $triggers = [];
+        foreach ($statements as $statement) {
+            if (1 === preg_match('/^CREATE TRIGGER \[chamilo_cascade_(\w+)\] ON \[?(\w+)\]? INSTEAD OF DELETE AS /', $statement, $match)) {
+                self::assertSame($match[1], $match[2], 'The trigger of a table is named after it.');
+                self::assertStringNotContainsString("\n", $statement, 'A trigger is one line, like the other statements of a dump.');
+                $triggers[] = strtolower($match[2]);
             }
         }
+        sort($triggers);
+
+        self::assertGreaterThan(50, \count($triggers));
+        self::assertSame($expected, $triggers, 'One trigger for each table that a cascading key references.');
+        self::assertSame(0, $this->cascadeClauseCount($statements), 'No key of SQL Server cascades: the triggers do.');
     }
 
     public function testSqlServerDoesNotIndexMaxColumns(): void
@@ -366,7 +347,11 @@ final class PortableSchemaListenerTest extends KernelTestCase
 
         $configuration = clone $source->getConnection()->getConfiguration();
         // No test-transaction or logging middleware: this connection is never opened.
-        $configuration->setMiddlewares('oci8' === $driver ? [new OracleMiddleware()] : []);
+        $configuration->setMiddlewares(match ($driver) {
+            'oci8' => [new OracleMiddleware()],
+            'pdo_sqlsrv' => [new SqlServerMiddleware()],
+            default => [],
+        });
         $configuration->setSchemaManagerFactory(match ($driver) {
             'pdo_pgsql' => new class implements SchemaManagerFactory {
                 public function createSchemaManager(Connection $connection): AbstractSchemaManager

@@ -15,11 +15,13 @@ use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\Platforms\AbstractPlatform;
 use SensitiveParameter;
 
 /**
  * SQL Server (beta) only: rewrites the raw SQL of the legacy code, written for MySQL/MariaDB, so that SQL Server
- * accepts it (see SqlServerSqlRewriter). Every other driver is returned as it is, so MySQL/MariaDB, PostgreSQL and
+ * accepts it (see SqlServerSqlRewriter), and gives DBAL the platform that creates the cascade triggers
+ * (SqlServerCascadePlatform). Every other driver is returned as it is, so MySQL/MariaDB, PostgreSQL and
  * SQLite run exactly the SQL they were given.
  */
 #[AsMiddleware(priority: 100)]
@@ -32,6 +34,21 @@ final class SqlServerMiddleware implements Middleware
         }
 
         return new class($driver) extends AbstractDriverMiddleware {
+            public function getDatabasePlatform(): AbstractPlatform
+            {
+                return new SqlServerCascadePlatform();
+            }
+
+            /**
+             * DBAL asks for the platform of the server version it found when it connects.
+             *
+             * @param mixed $version
+             */
+            public function createDatabasePlatformForVersion($version): AbstractPlatform
+            {
+                return new SqlServerCascadePlatform();
+            }
+
             public function connect(#[SensitiveParameter] array $params): Connection
             {
                 return new class(parent::connect($params)) extends AbstractConnectionMiddleware {

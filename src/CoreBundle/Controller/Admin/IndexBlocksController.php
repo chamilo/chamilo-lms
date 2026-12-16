@@ -306,7 +306,7 @@ class IndexBlocksController extends BaseController
             if ($this->isLdapActive) {
                 $items[] = [
                     'class' => 'item-user-ldap-list',
-                    'url' => '/main/admin/ldap_users_list.php',
+                    'route' => ['name' => 'AdminPlatformLdapImport'],
                     'label' => $this->translator->trans('Import LDAP users into the platform'),
                 ];
             }
@@ -476,7 +476,7 @@ class IndexBlocksController extends BaseController
         if ($this->isLdapActive) {
             $items[] = [
                 'class' => 'item-course-subscription-ldap',
-                'url' => '/main/admin/ldap_import_students.php',
+                'route' => ['name' => 'AdminCourseLdapImport'],
                 'label' => $this->translator->trans('Import LDAP users into a course'),
             ];
         }

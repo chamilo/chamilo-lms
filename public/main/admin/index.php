@@ -97,7 +97,7 @@ if (api_is_platform_admin()) {
     ];
 
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {
-        $items[] = ['url' => 'ldap_users_list.php', 'label' => get_lang('Import LDAP users into the platform')];
+        $items[] = ['url' => '/admin/ldap-users-import', 'label' => get_lang('Import LDAP users into the platform')];
     }
     $items[] = ['url' => 'extra_fields.php?type=user', 'label' => get_lang('Profiling')];
     $items[] = ['url' => 'usergroups.php', 'label' => get_lang('Classes')];
@@ -186,7 +186,7 @@ if (api_is_platform_admin()) {
     }
 
     if (isset($extAuthSource) && isset($extAuthSource['ldap']) && count($extAuthSource['ldap']) > 0) {
-        $items[] = ['url' => 'ldap_import_students.php', 'label' => get_lang('Import LDAP users into a course')];
+        $items[] = ['url' => '/admin/ldap-course-import', 'label' => get_lang('Import LDAP users into a course')];
     }
 
     $items[] = ['url' => 'extra_fields.php?type=course', 'label' => get_lang('Manage extra fields for courses')];

@@ -781,6 +781,30 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminPlatformLdapImport",
+      path: "ldap-users-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("users"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import LDAP users into the platform",
+      },
+      component: () => import("../views/admin/LdapImport.vue"),
+      props: { mode: "platform" },
+    },
+    {
+      name: "AdminCourseLdapImport",
+      path: "ldap-course-import",
+      meta: {
+        breadcrumbParents: sectionCrumbs("courses"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Import LDAP users into a course",
+      },
+      component: () => import("../views/admin/LdapImport.vue"),
+      props: { mode: "course" },
+    },
+    {
       name: "AdminSessionLdapImport",
       path: "session-ldap-import",
       meta: {

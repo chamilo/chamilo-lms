@@ -5822,5 +5822,20 @@
     "Remove related announcements before deleting this item.": "Remove related announcements before deleting this item.",
     "Remove related promotions and user associations before deleting this career.": "Remove related promotions and user associations before deleting this career.",
     "This career diagram cannot be displayed. The original data has not been changed.": "This career diagram cannot be displayed. The original data has not been changed.",
-    "No career diagram available.": "No career diagram available."
+    "No career diagram available.": "No career diagram available.",
+    "Import LDAP users into the platform": "Import LDAP users into the platform",
+    "Import LDAP users into a course": "Import LDAP users into a course",
+    "Search for LDAP users": "Search for LDAP users",
+    "Existing account": "Existing account",
+    "Unchanged": "Unchanged",
+    "Enrolled": "Enrolled",
+    "Select up to 200 LDAP users per import.": "Select up to 200 LDAP users per import.",
+    "Some LDAP accounts cannot be imported on this portal.": "Some LDAP accounts cannot be imported on this portal.",
+    "Import the selected LDAP learners into this course?": "Import the selected LDAP learners into this course?",
+    "Import or update the selected LDAP users?": "Import or update the selected LDAP users?",
+    "Some LDAP users could not be imported.": "Some LDAP users could not be imported.",
+    "LDAP import completed.": "LDAP import completed.",
+    "Invalid LDAP user selection.": "Invalid LDAP user selection.",
+    "Too many LDAP users. Refine your search.": "Too many LDAP users. Refine your search.",
+    "LDAP import failed. Check the user or course list before retrying.": "LDAP import failed. Check the user or course list before retrying."
 }

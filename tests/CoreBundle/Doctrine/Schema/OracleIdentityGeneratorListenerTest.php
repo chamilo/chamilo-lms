@@ -18,6 +18,7 @@ use Doctrine\ORM\Id\AssignedGenerator;
 use Doctrine\ORM\Id\IdentityGenerator;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * The ORM reads the id of an IDENTITY entity back without naming a sequence, and OCI8 then answers nothing: the entity
@@ -61,7 +62,7 @@ final class OracleIdentityGeneratorListenerTest extends TestCase
 
     private function metadata(int $generatorType): ClassMetadata
     {
-        $metadata = new ClassMetadata('Some\Entity');
+        $metadata = new ClassMetadata(stdClass::class);
         $metadata->setPrimaryTable(['name' => 'course_type']);
         $metadata->mapField(['fieldName' => 'id', 'columnName' => 'id', 'type' => 'integer', 'id' => true]);
         $metadata->setIdGeneratorType($generatorType);

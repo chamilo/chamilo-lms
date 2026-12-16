@@ -176,13 +176,17 @@ final class SqlServerSqlRewriterTest extends TestCase
 
     public function testTheSwappedStatementExchangesTheBoundValues(): void
     {
-        $recorder = new class implements Statement {
+        $recorder = new class($this->createStub(Result::class)) implements Statement {
             /**
              * @var array<int|string, mixed>
              */
             public array $bound = [];
 
             public array $executed = [];
+
+            public function __construct(
+                private readonly Result $result
+            ) {}
 
             public function bindValue($param, $value, $type = ParameterType::STRING)
             {
@@ -202,7 +206,7 @@ final class SqlServerSqlRewriterTest extends TestCase
             {
                 $this->executed = $params ?? [];
 
-                return $this->createStub(Result::class);
+                return $this->result;
             }
         };
 

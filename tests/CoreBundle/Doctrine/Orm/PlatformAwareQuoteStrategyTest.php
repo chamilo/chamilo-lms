@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\DefaultQuoteStrategy;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 /**
  * On Oracle an unquoted identifier is folded to upper case, so a name the mapping quotes has to be quoted in upper
@@ -58,7 +59,7 @@ final class PlatformAwareQuoteStrategyTest extends TestCase
 
     private function metadata(): ClassMetadata
     {
-        $metadata = new ClassMetadata('Some\Entity');
+        $metadata = new ClassMetadata(stdClass::class);
         $metadata->setPrimaryTable(['name' => 'user', 'quoted' => true]);
         $metadata->mapField(['fieldName' => 'id', 'columnName' => 'id', 'type' => 'integer', 'id' => true]);
         $metadata->mapField(['fieldName' => 'level', 'columnName' => 'level', 'type' => 'integer', 'quoted' => true]);

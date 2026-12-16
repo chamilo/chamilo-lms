@@ -46130,3 +46130,6 @@ msgstr ""
 
 msgid "Enforce"
 msgstr ""
+
+msgid "Field definitions are shared by all portals."
+msgstr ""

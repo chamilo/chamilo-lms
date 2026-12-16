@@ -99,7 +99,7 @@ if (api_is_platform_admin()) {
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {
         $items[] = ['url' => '/admin/ldap-users-import', 'label' => get_lang('Import LDAP users into the platform')];
     }
-    $items[] = ['url' => 'extra_fields.php?type=user', 'label' => get_lang('Profiling')];
+    $items[] = ['url' => '/admin/user-extra-fields', 'label' => get_lang('Profiling')];
     $items[] = ['url' => 'usergroups.php', 'label' => get_lang('Classes')];
     if ('true' !== api_get_setting('privacy.disable_gdpr')) {
         $items[] = ['url' => 'user_list_consent.php', 'label' => get_lang('Users in consent list')];
@@ -189,7 +189,7 @@ if (api_is_platform_admin()) {
         $items[] = ['url' => '/admin/ldap-course-import', 'label' => get_lang('Import LDAP users into a course')];
     }
 
-    $items[] = ['url' => 'extra_fields.php?type=course', 'label' => get_lang('Manage extra fields for courses')];
+    $items[] = ['url' => '/admin/course-extra-fields', 'label' => get_lang('Manage extra fields for courses')];
     $items[] = [
         'url' => api_get_path(WEB_CODE_PATH).'admin/teacher_time_report.php',
         'label' => get_lang('Teachers time report'),
@@ -384,9 +384,8 @@ if (api_is_platform_admin()) {
         ];
     }
 
-    $items[] = ['url' => 'extra_field_list.php', 'label' => get_lang('Extra fields')];
-
     if (api_is_global_platform_admin()) {
+        $items[] = ['url' => '/admin/extra-fields', 'label' => get_lang('Extra fields')];
         $items[] = ['url' => '/admin/urls/manage', 'label' => get_lang('Configure multiple access URL')];
     }
 

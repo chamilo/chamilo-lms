@@ -46137,3 +46137,6 @@ msgstr "Report only"
 
 msgid "Enforce"
 msgstr "Enforce"
+
+msgid "Field definitions are shared by all portals."
+msgstr "Field definitions are shared by all portals."

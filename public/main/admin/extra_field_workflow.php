@@ -11,7 +11,7 @@ $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : null;
 
 api_protect_admin_script();
 
-if ('session' === $type) {
+if (in_array($type, ['session', 'user', 'course'], true)) {
     $request = \Chamilo\CoreBundle\Framework\Container::getRequest();
     if (!in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
         http_response_code(405);
@@ -20,7 +20,7 @@ if ('session' === $type) {
     }
     $fieldId = $request->query->getInt('field_id');
     $roleId = $request->query->getInt('roleId');
-    $destination = '/admin/session-extra-field-options/'.$fieldId.'?workflow=1';
+    $destination = '/admin/'.$type.'-extra-field-options/'.$fieldId.'?workflow=1';
     if (in_array($roleId, [STUDENT, COURSEMANAGER], true)) {
         $destination .= '&role='.$roleId;
     }
@@ -46,6 +46,9 @@ if (!in_array($type, ExtraField::getValidExtraFieldTypes())) {
 $em = Database::getManager();
 $repoExtraField = $em->getRepository(\Chamilo\CoreBundle\Entity\ExtraField::class);
 $extraFieldEntity = $repoExtraField->find($fieldId);
+if (!$extraFieldEntity || $extraFieldEntity->getItemType() !== (int) ExtraField::getExtraFieldTypeFromString($type)) {
+    api_not_allowed(true);
+}
 
 $extraField = new ExtraField($type);
 

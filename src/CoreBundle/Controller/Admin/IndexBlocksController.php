@@ -313,7 +313,7 @@ class IndexBlocksController extends BaseController
 
             $items[] = [
                 'class' => 'item-user-field',
-                'url' => '/main/admin/extra_fields.php?'.http_build_query(['type' => 'user']),
+                'route' => ['name' => 'AdminUserExtraFields'],
                 'label' => $this->translator->trans('Profiling'),
             ];
             $items[] = [
@@ -483,7 +483,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-course-field',
-            'url' => '/main/admin/extra_fields.php?'.http_build_query(['type' => 'course']),
+            'route' => ['name' => 'AdminCourseExtraFields'],
             'label' => $this->translator->trans('Manage extra fields for courses'),
         ];
         $items[] = [
@@ -571,11 +571,13 @@ class IndexBlocksController extends BaseController
 
         /* Event settings */
 
-        $items[] = [
-            'class' => 'item-field',
-            'url' => '/main/admin/extra_field_list.php',
-            'label' => $this->translator->trans('Extra fields'),
-        ];
+        if ($this->isGlobalAdmin) {
+            $items[] = [
+                'class' => 'item-field',
+                'route' => ['name' => 'AdminExtraFieldDirectory'],
+                'label' => $this->translator->trans('Extra fields'),
+            ];
+        }
 
         if ($this->isGlobalAdmin) {
             // The legacy "Configure multiple access URL" entry is intentionally not

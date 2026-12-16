@@ -515,18 +515,22 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         $second = $this->enableMultiUrl();
         $mine = $this->rawUser('lsm1', 1);
         $theirs = $this->rawUser('lsm2', $second);
-        $this->rawLogin($mine, '2002-03-05 09:05:00', null, 1);
-        $this->rawLogin($mine, '2002-03-05 09:06:00', null, null);
-        $this->rawLogin($mine, '2002-03-05 09:07:00', null, $second); // my user, recorded under another URL
-        $this->rawLogin($theirs, '2002-03-05 09:08:00', null);
-        $this->rawLogin($mine, gmdate('Y-m-d H:i:s', strtotime('-1 hour')), null);
-        $this->rawLogin($theirs, gmdate('Y-m-d H:i:s', strtotime('-1 hour')), null);
+        // The logins of 2002 are counted by hour of the day, and so is the one of an hour ago: they must not share
+        // the hour, or the test fails for the hour of the day in which "an hour ago" is the hour of the old logins.
+        $recent = gmdate('Y-m-d H:i:s', strtotime('-1 hour'));
+        $hour = '09' === substr($recent, 11, 2) ? '14' : '09';
+        $this->rawLogin($mine, '2002-03-05 '.$hour.':05:00', null, 1);
+        $this->rawLogin($mine, '2002-03-05 '.$hour.':06:00', null, null);
+        $this->rawLogin($mine, '2002-03-05 '.$hour.':07:00', null, $second); // my user, recorded under another URL
+        $this->rawLogin($theirs, '2002-03-05 '.$hour.':08:00', null);
+        $this->rawLogin($mine, $recent, null);
+        $this->rawLogin($theirs, $recent, null);
 
         $months = api_get_months_long();
         [, $all] = $this->loginStatTables('month');
         $this->assertSame(2, (int) $all['2002 '.$months[2]]);
         [$last, $all] = $this->loginStatTables('hour');
-        $this->assertSame(2, (int) $all['09']);
+        $this->assertSame(2, (int) $all[$hour]);
         $this->assertSame(1, array_sum(array_map('intval', $last)));
         [$last, $all] = $this->loginStatTables('day');
         $this->assertSame(3, array_sum(array_map('intval', $all)));

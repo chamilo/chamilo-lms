@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Service\Ai;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
 /**
  * The AI test generator reads a PDF as text when the provider cannot take a PDF upload. A teacher can pick
@@ -75,14 +76,49 @@ final class PdfTextExtractorTest extends TestCase
         self::assertFalse($result['truncated']);
     }
 
-    public function testParsingThatTakesTooLongIsKilledAndReportedAsFailure(): void
+    public function testMemoryAndTimeLimitsAreRestoredAfterwards(): void
     {
-        // A budget no child process can meet stands for a crafted PDF that keeps the parser busy.
-        $started = microtime(true);
-        $this->extractor = new PdfTextExtractor(0.01);
+        $memory = \ini_get('memory_limit');
+        $time = \ini_get('max_execution_time');
 
-        $this->assertReason(PdfTextExtractionException::REASON_FAILED, $this->fixture('text.pdf'));
-        self::assertLessThan(5.0, microtime(true) - $started, 'The request must not wait for the parser.');
+        $this->extractor->extract($this->fixture('text.pdf'), 20000);
+        self::assertSame($memory, \ini_get('memory_limit'));
+        self::assertSame($time, \ini_get('max_execution_time'));
+
+        // They are restored when the PDF is refused, too.
+        try {
+            $this->extractor->extract($this->fixture('encrypted.pdf'), 20000);
+        } catch (PdfTextExtractionException) {
+        }
+        self::assertSame($memory, \ini_get('memory_limit'));
+        self::assertSame($time, \ini_get('max_execution_time'));
+    }
+
+    public function testMemoryCapLowersAnUnlimitedLimitButNeverRaisesALowerOne(): void
+    {
+        $before = \ini_get('memory_limit');
+        $cap = new ReflectionMethod(PdfTextExtractor::class, 'capMemory');
+
+        try {
+            ini_set('memory_limit', '-1');
+            $cap->invoke($this->extractor, '-1');
+            self::assertNotSame('-1', \ini_get('memory_limit'), 'An unlimited process must get a bound.');
+
+            ini_set('memory_limit', '1G');
+            $cap->invoke($this->extractor, '1G');
+            self::assertLessThan(1024 ** 3, (int) \ini_get('memory_limit'), 'A higher limit is lowered to used + budget.');
+
+            $lowered = (int) \ini_get('memory_limit');
+            $cap->invoke($this->extractor, (string) $lowered);
+            self::assertSame($lowered, (int) \ini_get('memory_limit'));
+
+            $tight = memory_get_usage(true) + 1024 * 1024;
+            ini_set('memory_limit', (string) $tight);
+            $cap->invoke($this->extractor, (string) $tight);
+            self::assertSame($tight, (int) \ini_get('memory_limit'), 'A limit below the budget is never raised.');
+        } finally {
+            ini_set('memory_limit', $before);
+        }
     }
 
     private function assertReason(string $reason, string $binary): void

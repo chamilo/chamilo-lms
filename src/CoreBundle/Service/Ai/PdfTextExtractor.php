@@ -8,41 +8,34 @@ namespace Chamilo\CoreBundle\Service\Ai;
 
 use Smalot\PdfParser\Config;
 use Smalot\PdfParser\Parser;
-use Symfony\Component\Process\PhpExecutableFinder;
-use Symfony\Component\Process\Process;
 use Throwable;
 
 /**
  * Extracts the plain text of a PDF with the pure-PHP smalot/pdfparser library, so that neither the AI helpers
  * nor the Xapian indexer depend on a system binary such as pdftotext.
  *
- * pdfparser has no time limit of its own, so extract() never parses in the web request: it starts a child PHP
- * process (bin/pdf-text-worker.php) that receives the PDF on stdin, with a run-time and a memory limit, and
- * kills it when it takes too long. Pages and returned characters are bounded too; callers are expected to cap
+ * The PDF is parsed in the current process (no temporary file, no external program). pdfparser has no limits of
+ * its own, so while it runs the memory and the execution time are capped with memory_limit and
+ * set_time_limit(), then restored. Pages and returned characters are bounded too; callers are expected to cap
  * the size of the PDF they hand over.
+ *
+ * Going over either cap is a fatal PHP error that ends the request or command; it cannot be caught.
  */
 final class PdfTextExtractor
 {
     public const int MAX_PAGES = 50;
+    public const int TIMEOUT_SECONDS = 20;
 
     // Fewer letters and digits than this means a scanned (image-only) PDF, not a short document.
     private const int MIN_TEXT_CHARS = 20;
 
-    public const int TIMEOUT_SECONDS = 20;
-
-    // Memory the child process may use.
-    private const string WORKER_MEMORY_LIMIT = '256M';
+    // Memory the parse may add on top of what the process already uses (bytes).
+    private const int MEMORY_BUDGET = 128 * 1024 * 1024;
 
     // Memory the parser may spend decoding one stream (bytes); protects against crafted compressed streams.
     private const int DECODE_MEMORY_LIMIT = 64_000_000;
 
-    public function __construct(
-        private readonly float $timeoutSeconds = self::TIMEOUT_SECONDS,
-    ) {}
-
     /**
-     * Extract in a child process, bounded in time and memory.
-     *
      * @param int $maxPages 0 means every page
      *
      * @return array{text: string, truncated: bool} text is at most $maxChars characters long; truncated is true
@@ -56,55 +49,64 @@ final class PdfTextExtractor
             throw new PdfTextExtractionException(PdfTextExtractionException::REASON_INVALID);
         }
 
-        $php = (new PhpExecutableFinder())->find();
-        if (false === $php) {
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'PHP CLI binary not found.');
-        }
+        $previousMemoryLimit = (string) \ini_get('memory_limit');
+        $previousTimeLimit = (int) \ini_get('max_execution_time');
 
-        $process = new Process(
-            [$php, '-d', 'memory_limit='.self::WORKER_MEMORY_LIMIT, '-d', 'display_errors=0', \dirname(__DIR__, 4).'/bin/pdf-text-worker.php', (string) $maxChars, (string) $maxPages],
-            null,
-            null,
-            $pdfBinary,
-            $this->timeoutSeconds
-        );
+        $this->capMemory($previousMemoryLimit);
+        set_time_limit(self::TIMEOUT_SECONDS);
 
         try {
-            $process->run();
-        } catch (Throwable $e) {
-            // Includes ProcessTimedOutException: the child has been killed.
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, $e->getMessage());
+            return $this->parse($pdfBinary, $maxChars, $maxPages);
+        } finally {
+            ini_set('memory_limit', $previousMemoryLimit);
+            set_time_limit($previousTimeLimit);
         }
-
-        $data = json_decode($process->getOutput(), true);
-        if (!\is_array($data)) {
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_FAILED, 'PDF worker exit code '.$process->getExitCode());
-        }
-
-        if (isset($data['error'])) {
-            throw new PdfTextExtractionException((string) $data['error'], (string) ($data['message'] ?? ''));
-        }
-
-        return ['text' => (string) ($data['text'] ?? ''), 'truncated' => (bool) ($data['truncated'] ?? false)];
     }
 
     /**
-     * The actual parsing. Only the worker script should call this: it runs unbounded.
-     *
-     * @param int $maxPages 0 means every page
-     *
-     * @return array{text: string, truncated: bool}
-     *
-     * @throws PdfTextExtractionException
-     *
-     * @internal
+     * Never raises the limit: only lowers it to "memory used now + budget" when that is smaller (or when it is
+     * unlimited).
      */
-    public function extractInProcess(string $pdfBinary, int $maxChars, int $maxPages): array
+    private function capMemory(string $currentLimit): void
     {
-        if (!str_contains(substr($pdfBinary, 0, 1024), '%PDF-')) {
-            throw new PdfTextExtractionException(PdfTextExtractionException::REASON_INVALID);
+        $cap = memory_get_usage(true) + self::MEMORY_BUDGET;
+        $current = $this->toBytes($currentLimit);
+
+        if ($current < 0 || $cap < $current) {
+            ini_set('memory_limit', (string) $cap);
+        }
+    }
+
+    private function toBytes(string $value): int
+    {
+        $value = trim($value);
+        if ('' === $value || '-1' === $value) {
+            return -1;
         }
 
+        $number = (int) $value;
+
+        switch (strtolower($value[-1])) {
+            case 'g':
+                $number *= 1024;
+
+                // no break
+            case 'm':
+                $number *= 1024;
+
+                // no break
+            case 'k':
+                $number *= 1024;
+        }
+
+        return $number;
+    }
+
+    /**
+     * @return array{text: string, truncated: bool}
+     */
+    private function parse(string $pdfBinary, int $maxChars, int $maxPages): array
+    {
         $config = new Config();
         $config->setRetainImageContent(false);
         $config->setDecodeMemoryLimit(self::DECODE_MEMORY_LIMIT);

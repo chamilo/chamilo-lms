@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
+
+namespace Chamilo\CoreBundle\Doctrine\Dbal;
+
+use Doctrine\Bundle\DoctrineBundle\Attribute\AsMiddleware;
+use Doctrine\DBAL\Driver;
+use Doctrine\DBAL\Driver\AbstractSQLServerDriver;
+use Doctrine\DBAL\Driver\Connection;
+use Doctrine\DBAL\Driver\Middleware;
+use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
+use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
+use Doctrine\DBAL\Driver\Result;
+use Doctrine\DBAL\Driver\Statement;
+use SensitiveParameter;
+
+/**
+ * SQL Server (beta) only: rewrites the raw SQL of the legacy code, written for MySQL/MariaDB, so that SQL Server
+ * accepts it (see SqlServerSqlRewriter). Every other driver is returned as it is, so MySQL/MariaDB, PostgreSQL and
+ * SQLite run exactly the SQL they were given.
+ */
+#[AsMiddleware(priority: 100)]
+final class SqlServerMiddleware implements Middleware
+{
+    public function wrap(Driver $driver): Driver
+    {
+        if (!$driver instanceof AbstractSQLServerDriver) {
+            return $driver;
+        }
+
+        return new class($driver) extends AbstractDriverMiddleware {
+            public function connect(#[SensitiveParameter] array $params): Connection
+            {
+                return new class(parent::connect($params)) extends AbstractConnectionMiddleware {
+                    public function prepare(string $sql): Statement
+                    {
+                        [$rewritten, $swaps] = SqlServerSqlRewriter::rewriteWithSwaps($sql);
+                        $statement = parent::prepare($rewritten);
+
+                        return [] === $swaps ? $statement : new SqlServerSwappedStatement($statement, $swaps);
+                    }
+
+                    public function query(string $sql): Result
+                    {
+                        return parent::query(SqlServerSqlRewriter::rewrite($sql));
+                    }
+
+                    public function exec(string $sql): int
+                    {
+                        return parent::exec(SqlServerSqlRewriter::rewrite($sql));
+                    }
+                };
+            }
+        };
+    }
+}

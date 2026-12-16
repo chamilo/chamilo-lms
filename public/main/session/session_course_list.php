@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -13,17 +14,36 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
-SessionManager::protectSession($session);
-
-if (empty($sessionId)) {
-    api_not_allowed();
+if (!$session instanceof Session) {
+    api_not_allowed(true);
 }
+SessionManager::protectSession($session);
 
 $page = max(0, isset($_GET['page']) ? (int) $_GET['page'] : 0);
 $action = $_POST['action'] ?? '';
 $sort = isset($_GET['sort']) && in_array($_GET['sort'], ['title', 'nbr_users'], true)
     ? $_GET['sort']
     : 'title';
+
+// Administrative users on the current portal use the migrated list. Other legacy roles keep their entrypoint.
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+)) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $query = ['id_session' => $sessionId];
+    if ('nbr_users' === $sort) {
+        $query['sort'] = 'nbrUsers';
+    }
+    if ($page > 0 && $page <= intdiv(PHP_INT_MAX, 20)) {
+        $query['offset'] = $page * 20;
+    }
+    header('Location: /admin/session-course-list?'.http_build_query($query));
+    exit;
+}
 
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.

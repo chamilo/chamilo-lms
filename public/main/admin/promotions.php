@@ -5,6 +5,7 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
 $cidReset = true;
+
 require_once __DIR__.'/../inc/global.inc.php';
 
 $this_section = SECTION_PLATFORM_ADMIN;
@@ -16,6 +17,25 @@ $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')
 $interbreadcrumb[] = ['url' => 'career_dashboard.php', 'name' => get_lang('Careers and promotions')];
 
 $action = $_GET['action'] ?? null;
+
+if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? '')) {
+    if ('add' === $action) {
+        header('Location: /admin/promotions/add');
+
+        exit;
+    }
+    if ('edit' === $action) {
+        $promotionId = filter_var($_GET['id'] ?? null, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        if (false === $promotionId) {
+            api_not_allowed(true);
+
+            exit;
+        }
+        header('Location: /admin/promotions/'.$promotionId.'/edit');
+
+        exit;
+    }
+}
 
 $check = Security::check_token('request');
 $token = Security::get_token();
@@ -30,55 +50,11 @@ if ('add' === $action) {
     $toolName = get_lang('Edit').' '.get_lang('Promotion');
 }
 
-/**
- * Handle destructive actions early (before rendering) to avoid "headers already sent".
- */
-if ('delete' === $action) {
-    $id = (int) ($_GET['id'] ?? 0);
+// Legacy forms remain available until the remaining field and diagram migration.
+// Copy and delete must now be confirmed and submitted from the Vue list.
+if (empty($action) || in_array($action, ['copy', 'delete'], true)) {
+    header('Location: /admin/promotions');
 
-    if ($check && $id > 0) {
-        $promotion = new Promotion();
-        $res = $promotion->delete($id);
-        if ($res) {
-            Display::addFlash(Display::return_message(get_lang('Item deleted'), 'confirmation'));
-        }
-    }
-
-    header('Location: '.$listUrl);
-    exit;
-}
-
-if ('copy' === $action) {
-    if (0 != api_get_session_id() && !api_is_allowed_to_session_edit(false, true)) {
-        api_not_allowed(true);
-    }
-
-    $id = (int) ($_GET['id'] ?? 0);
-
-    if ($check && $id > 0) {
-        $promotion = new Promotion();
-
-        try {
-            // Use 0 instead of null to be compatible with stricter signatures.
-            $res = $promotion->copy($id, 0, true);
-
-            if ($res) {
-                Display::addFlash(
-                    Display::return_message(
-                        get_lang('Item copied').' - '.get_lang('Exercises and learning paths are invisible in the new course'),
-                        'confirmation'
-                    )
-                );
-            } else {
-                Display::addFlash(Display::return_message(get_lang('An error occurred.'), 'error'));
-            }
-        } catch (Throwable $e) {
-            // Do not expose stack traces in UI.
-            Display::addFlash(Display::return_message(get_lang('An error occurred.'), 'error'));
-        }
-    }
-
-    header('Location: '.$listUrl);
     exit;
 }
 
@@ -132,7 +108,7 @@ $extra_params['height'] = 'auto';
 $extra_params['shrinkToFit'] = 'false';
 $extra_params['forceFit'] = 'false';
 
-/**
+/*
  * Keep jqGrid full width inside the wrapper (per-page only).
  */
 $extra_params['gridComplete'] = '
@@ -151,8 +127,8 @@ $extra_params['gridComplete'] = '
 $action_links = 'function action_formatter (cellvalue, options, rowObject) {
     return \'<a href="add_sessions_to_promotion.php?id=\'+options.rowId+\'">'.Display::getMdiIcon(ObjectIcon::SESSION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Subscribe sessions to promotions')).'</a>'.
     '&nbsp;<a href="?action=edit&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>'.
-    '&nbsp;<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang("Please confirm your choice"), ENT_QUOTES))."\'".')) return false;"  href="?sec_token='.$token.'&action=copy&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::COPY_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Copy')).'</a>'.
-    '&nbsp;<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang("Please confirm your choice"), ENT_QUOTES))."\'".')) return false;"  href="?sec_token='.$token.'&action=delete&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a> \';
+    '&nbsp;<a onclick="javascript:if(!confirm('."\\'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), \ENT_QUOTES))."\\'".')) return false;"  href="?sec_token='.$token.'&action=copy&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::COPY_CONTENT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Copy')).'</a>'.
+    '&nbsp;<a onclick="javascript:if(!confirm('."\\'".addslashes(api_htmlentities(get_lang('Please confirm your choice'), \ENT_QUOTES))."\\'".')) return false;"  href="?sec_token='.$token.'&action=delete&id=\'+options.rowId+\'">'.Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a> \';
 }';
 
 $promotion = new Promotion();
@@ -174,6 +150,7 @@ switch ($action) {
                 'careers.php?action=add'
             );
             echo Display::return_message($msg, 'normal', false);
+
             break;
         }
 
@@ -189,6 +166,7 @@ switch ($action) {
                 }
             }
             header('Location: '.$listUrl);
+
             exit;
         }
 
@@ -200,6 +178,7 @@ switch ($action) {
         $form->addElement('hidden', 'sec_token');
         $form->setConstants(['sec_token' => $token]);
         $form->display();
+
         break;
 
     case 'edit':
@@ -218,6 +197,7 @@ switch ($action) {
                 }
             }
             header('Location: '.$listUrl);
+
             exit;
         }
 
@@ -229,10 +209,12 @@ switch ($action) {
         $form->addElement('hidden', 'sec_token');
         $form->setConstants(['sec_token' => $token]);
         $form->display();
+
         break;
 
     default:
         $promotion->display();
+
         break;
 }
 
@@ -280,13 +262,13 @@ Display::display_header($toolName);
                     <span><?php echo api_htmlentities(get_lang('Back')); ?></span>
                 </a>
 
-                <?php if (empty($action)) : ?>
+                <?php if (empty($action)) { ?>
                     <a class="inline-flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-body-2 font-semibold text-white hover:bg-primary/90"
                        href="<?php echo api_get_self(); ?>?action=add">
                         <?php echo Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon text-white', null, ICON_SIZE_SMALL, get_lang('Add')); ?>
                         <span><?php echo api_htmlentities(get_lang('Add')); ?></span>
                     </a>
-                <?php endif; ?>
+                <?php } ?>
             </div>
         </div>
 
@@ -311,7 +293,7 @@ Display::display_header($toolName);
                     $action_links,
                     true
                 );
-                ?>
+?>
 
                 // Resize grid on window resize (per-page only)
                 var resizePromotionsGrid = function () {

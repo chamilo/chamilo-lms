@@ -1094,6 +1094,7 @@ final readonly class GlobalReportingSectionQueryService
             ['userId' => $userId],
         );
 
+        $diagramEnabled = $this->getBooleanSetting($context, 'allow_career_diagram');
         $useExternalId = $this->getBooleanSetting($context, 'use_career_external_id_as_identifier_in_diagrams');
         $externalIds = [];
         // DESC so that the oldest value wins, like ExtraFieldValue::get_values_by_handler_and_field_variable().
@@ -1123,9 +1124,9 @@ final readonly class GlobalReportingSectionQueryService
             $careers[] = [
                 'id' => $careerId,
                 'title' => (string) $row['title'],
-                'diagramUrl' => '' === $identifier
+                'diagramUrl' => !$diagramEnabled || '' === $identifier
                     ? null
-                    : '/main/user/career_diagram.php?'.http_build_query(['career_id' => $identifier]),
+                    : '/reporting/career-diagram?'.http_build_query(['career_id' => $identifier]),
             ];
         }
 

@@ -177,8 +177,8 @@ final readonly class CourseSessionManager
             'active' => $activeFilter,
             'canCreate' => $this->security->isGranted('ROLE_ADMIN'),
             'createSessionUrl' => '/main/session/session_add.php',
-            'addToCategoryUrl' => '/main/session/add_many_session_to_category.php',
-            'categoriesUrl' => '/main/session/session_category_list.php',
+            'addToCategoryUrl' => '/admin/session-category-assign',
+            'categoriesUrl' => '/admin/session-categories',
         ];
     }
 

@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeResultProvider;
+use Chamilo\CourseBundle\Entity\CQuiz;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
@@ -71,6 +72,25 @@ final readonly class ExerciseRuntimeAttemptPdfService
         }
 
         $attempt = $this->getAttempt($exerciseId, $attemptId, $request);
+
+        return $this->renderPdfFile($result, $attempt);
+    }
+
+    /**
+     * @return array{fileName: string, content: string}
+     */
+    public function buildAdministrativeAttemptPdfFile(CQuiz $quiz, TrackEExercise $attempt): array
+    {
+        $result = $this->resultProvider->provideForAdministrativeExport(new Get(), $quiz, $attempt);
+
+        return $this->renderPdfFile($result, $attempt);
+    }
+
+    /**
+     * @return array{fileName: string, content: string}
+     */
+    private function renderPdfFile(ExerciseRuntimeResult $result, TrackEExercise $attempt): array
+    {
         $html = $this->renderHtml($result, $attempt);
 
         $pdf = new Mpdf([
@@ -145,7 +165,7 @@ final readonly class ExerciseRuntimeAttemptPdfService
         $html .= $this->summaryRow('Learner', trim($user->getFirstname().' '.$user->getLastname()));
         $html .= $this->summaryRow('Username', $user->getUsername());
         $html .= $this->summaryRow('Course', $course->getTitle());
-        if (null !== $session) {
+        if (null !== $session && $session->getId() > 0) {
             $html .= $this->summaryRow('Session', '#'.(int) $session->getId());
         }
         $html .= $this->summaryRow('Attempt', '#'.(int) $attempt->getExeId());
@@ -154,6 +174,9 @@ final readonly class ExerciseRuntimeAttemptPdfService
         $html .= $this->summaryRow('Completed at', $this->formatDateValue($attemptData['completedAt'] ?? null));
         $html .= $this->summaryRow('Duration', $this->formatDuration((int) ($attemptData['duration'] ?? $attempt->getExeDuration())));
         $html .= $this->summaryRow('Score', $score);
+        if (true === ($attemptData['scoreIsPartial'] ?? false) && 'completed' !== ($attemptData['status'] ?? '')) {
+            $html .= $this->summaryRow('Result', 'Partial result — attempt not completed');
+        }
         $html .= $this->summaryRow('Percentage', $percentage);
         $html .= '</tbody></table>';
 

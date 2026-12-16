@@ -41,6 +41,29 @@ if (!api_is_student_boss()) {
     }
 }
 
+// Keep non-admin student bosses and cross-portal legacy reads on their existing view.
+// All old unsubscribe URLs are now navigation only; mutations require the scoped POST action.
+$actor = api_get_current_user();
+$url = api_get_url_entity();
+$canUseModernProfile = api_is_platform_admin() && null !== $actor && $actor->isActive() && null !== $url
+    && Container::getAccessUrlRepository()->isUrlActiveForUser($url, $actor)
+    && Container::getAccessUrlRepository()->isUrlActiveForUser($url, $user);
+$action = $_GET['action'] ?? null;
+if ($canUseModernProfile && 'GET' === ($_SERVER['REQUEST_METHOD'] ?? '') && (null === $action || 'export' === $action)) {
+    header('Location: '.('export' === $action ? '/admin/user-information-export/' : '/admin/user-information/').$userId);
+
+    exit;
+}
+if (in_array($action, ['unsubscribe', 'unsubscribe_session_course'], true)) {
+    if (!$canUseModernProfile) {
+        api_not_allowed(true);
+
+        exit;
+    }
+    header('Location: /admin/user-information/'.$userId, true, 303);
+
+    exit;
+}
 $currentUrl = api_get_self().'?user_id='.$userId;
 $completeName = UserManager::formatUserFullName($user);
 $tool_name = htmlspecialchars($completeName, \ENT_QUOTES, 'UTF-8');
@@ -459,11 +482,6 @@ if (count($courseRelUserList) > 0) {
             Display::getMdiIcon(ToolIcon::COURSE_HOME, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Course home')).'</a>'.
             '<a href="'.api_get_path(WEB_PATH).'admin/course-edit/'.(int) $courseId.'">'.
             Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit')).'</a>';
-        if (STUDENT == $courseRelUser->getStatus()) {
-            $tools .= '<a href="user_information.php?action=unsubscribe&course_id='.$courseId.'&user_id='.$userId.'">'.
-                Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>';
-        }
-
         $timeSpent = api_time_to_hms(
             Tracking::get_time_spent_on_the_course(
                 $userId,
@@ -533,42 +551,6 @@ if (api_is_multiple_url_enabled()) {
 
 if (isset($_GET['action'])) {
     switch ($_GET['action']) {
-        case 'unsubscribe':
-            $courseId = !empty($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
-            $sessionId = !empty($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
-            $courseInfo = api_get_course_info_by_id($courseId);
-            if (empty($courseInfo)) {
-                break;
-            }
-
-            if (STUDENT == CourseManager::getUserInCourseStatus($userId, $courseInfo['real_id'])) {
-                CourseManager::unsubscribe_user($userId, $courseInfo['code'], $sessionId);
-                Display::addFlash(Display::return_message(get_lang('User is now unsubscribed')));
-            } else {
-                Display::addFlash(Display::return_message(
-                    get_lang('User can not be unsubscribed because he is one of the teachers.'),
-                    'error',
-                    false
-                ));
-            }
-            header('Location: '.$currentUrl);
-
-            exit;
-
-        case 'unsubscribe_session_course':
-            $courseId = !empty($_GET['course_id']) ? (int) $_GET['course_id'] : 0;
-            $sessionId = !empty($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
-
-            SessionManager::removeUsersFromCourseSession(
-                [$userId],
-                $sessionId,
-                api_get_course_info_by_id($courseId)
-            );
-            Display::addFlash(Display::return_message(get_lang('User is now unsubscribed')));
-            header('Location: '.$currentUrl);
-
-            exit;
-
         case 'export':
             Export::arrayToCsv(
                 $csvContent,

@@ -323,7 +323,7 @@ final readonly class ExercisePendingAttemptsProvider implements ProviderInterfac
         $officialCodeSelect = $this->tableHasColumn('user', 'official_code') ? 'u.official_code' : "''";
 
         $sql = <<<SQL
-SELECT DISTINCT
+SELECT
     c.id AS course_id,
     c.code AS course_code,
     c.title AS course_title,
@@ -353,15 +353,18 @@ INNER JOIN c_quiz q
     ON q.iid = te.exe_exo_id
 INNER JOIN resource_node rn
     ON rn.id = q.resource_node_id
-INNER JOIN resource_link rl
-    ON rl.resource_node_id = rn.id
 INNER JOIN course c
     ON c.id = te.c_id
 INNER JOIN user u
     ON u.id = te.exe_user_id
 WHERE {$whereSql}
-    AND rl.c_id = te.c_id
-    AND rl.deleted_at IS NULL
+    AND EXISTS (
+        SELECT 1
+        FROM resource_link rl
+        WHERE rl.resource_node_id = rn.id
+            AND rl.c_id = te.c_id
+            AND rl.deleted_at IS NULL
+    )
 ORDER BY c.title ASC, q.title ASC, te.exe_date DESC
 LIMIT :limit
 SQL;

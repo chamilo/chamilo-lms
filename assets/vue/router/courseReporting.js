@@ -1,3 +1,5 @@
+import { sessionLearnerCourseRoute, sessionReportingCrumbs } from "../utils/sessionReportingNavigation"
+
 const sectionView = (section, title) => ({
   component: () => import("../views/courseReporting/CourseReportingSectionView.vue"),
   props: { section, title },
@@ -11,6 +13,42 @@ export default {
     showBreadcrumb: true,
     tool: "tracking",
     breadcrumb: "Reporting",
+    breadcrumbParents: (route) => {
+      if (
+        route.name === "CourseReportingLearnerDetail" &&
+        route.query.returnTo === "global-reporting-learner-course-detail"
+      ) {
+        const target = sessionLearnerCourseRoute(route.query, route.params.userId, route.query.cid, route.query.sid)
+        if (target) {
+          return [...sessionReportingCrumbs(target, true), { label: "Learner details in course", route: target }]
+        }
+      }
+      return route.query.returnTo === "admin-session-overview" &&
+        /^\d+$/.test(String(route.query.sid)) &&
+        Number(route.query.sid) > 0
+        ? [
+            { label: "Administration", route: { name: "AdminIndex" } },
+            { label: "Sessions management", route: { name: "AdminSessionsSection" } },
+            { label: "Session list", route: { name: "AdminSessionList" } },
+            {
+              label: "Session overview",
+              route: { name: "AdminSessionOverview", query: { id_session: String(route.query.sid) } },
+            },
+            {
+              label: "Reporting",
+              route: {
+                name: "CourseReportingLearners",
+                query: {
+                  cid: route.query.cid,
+                  sid: route.query.sid,
+                  gid: route.query.gid,
+                  returnTo: "admin-session-overview",
+                },
+              },
+            },
+          ]
+        : []
+    },
   },
   name: "courseReporting",
   component: () => import("../components/layout/SimpleRouterViewLayout.vue"),

@@ -50,6 +50,14 @@ if (null === $titles) {
 }
 [$sessionTitle, $courseTitle] = $titles;
 
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    header('Location: /admin/session-course-users?'.http_build_query(['id_session' => $sessionId, 'course_id' => $courseId]));
+    exit;
+}
+
+
 // Keep the token of the session: regenerating it on every request would invalidate the one of the page that
 // sent the request. Legacy pages are not covered by CsrfProtectionListener.
 $token = Security::get_existing_token();

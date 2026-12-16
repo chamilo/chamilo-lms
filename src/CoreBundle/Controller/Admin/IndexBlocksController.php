@@ -10,7 +10,6 @@ use AppPlugin;
 use Chamilo\CoreBundle\Controller\BaseController;
 use Chamilo\CoreBundle\Entity\Page;
 use Chamilo\CoreBundle\Entity\PageCategory;
-use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
@@ -492,11 +491,13 @@ class IndexBlocksController extends BaseController
             'route' => ['name' => 'AdminQuestionBank'],
             'label' => $this->translator->trans('Questions'),
         ];
-        $items[] = [
-            'class' => 'item-resource-sequence',
-            'url' => '/main/admin/resource_sequence.php?'.http_build_query(['type' => SequenceResource::COURSE_TYPE]),
-            'label' => $this->translator->trans('Resources sequencing'),
-        ];
+        if ($this->isGlobalAdmin) {
+            $items[] = [
+                'class' => 'item-resource-sequence',
+                'route' => ['name' => 'AdminCourseResourceSequence'],
+                'label' => $this->translator->trans('Resources sequencing'),
+            ];
+        }
 
         return $items;
     }
@@ -932,72 +933,79 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-session-add',
-            'url' => '/main/session/session_add.php',
+            'url' => '/admin/session-add',
             'label' => $this->translator->trans('Add a training session'),
         ];
         $items[] = [
             'class' => 'item-session-category',
-            'url' => '/main/session/session_category_list.php',
+            'url' => '/admin/session-categories',
             'label' => $this->translator->trans('Sessions categories list'),
         ];
         $items[] = [
             'class' => 'item-session-import',
-            'url' => '/main/session/session_import.php',
+            'url' => '/admin/session-import',
             'label' => $this->translator->trans('Import sessions list'),
         ];
         $items[] = [
             'class' => 'item-session-import-hr',
-            'url' => '/main/session/session_import_drh.php',
+            'url' => '/admin/session-hrm-import',
             'label' => $this->translator->trans('Import list of HR directors into sessions'),
         ];
 
         if ($this->isLdapActive) {
             $items[] = [
                 'class' => 'item-session-subscription-ldap-import',
-                'url' => '/main/admin/ldap_import_students_to_session.php',
+                'url' => '/admin/session-ldap-import',
                 'label' => $this->translator->trans('Import LDAP users into a session'),
             ];
         }
 
         $items[] = [
             'class' => 'item-session-export',
-            'url' => '/main/session/session_export.php',
+            'url' => '/admin/session-export',
             'label' => $this->translator->trans('Export sessions list'),
         ];
 
-        $items[] = [
-            'class' => 'item-session-course-copy',
-            'url' => '/main/course_copy/copy_course_session.php',
-            'label' => $this->translator->trans('Copy from course in session to another session'),
-        ];
+        if ($this->isAdmin) {
+            $items[] = [
+                'class' => 'item-session-course-copy',
+                'url' => '/admin/session-course-copy',
+                'label' => $this->translator->trans('Copy from course in session to another session'),
+            ];
+            $items[] = [
+                'class' => 'item-session-user-move',
+                'url' => '/admin/session-results-move',
+                'label' => $this->translator->trans('Move users results from base course to a session'),
+            ];
+        }
+
+        if ($this->isAdmin) {
+            $items[] = [
+                'class' => 'item-session-field',
+                'url' => '/admin/session-extra-fields',
+                'label' => $this->translator->trans('Manage session fields'),
+            ];
+        }
+
+        if ($this->isGlobalAdmin) {
+            $items[] = [
+                'class' => 'item-resource-sequence',
+                'route' => ['name' => 'AdminSessionResourceSequence'],
+                'label' => $this->translator->trans('Resources sequencing'),
+            ];
+        }
 
         $allowCareer = $this->settingsManager->getSetting('session.allow_session_admin_read_careers');
 
         if ($this->isAdmin || ('true' === $allowCareer && $this->isSessionAdmin)) {
             $items[] = [
-                'class' => 'item-session-user-move',
-                'url' => '/main/session/move_users_from_course_to_session.php',
-                'label' => $this->translator->trans('Move users results from base course to a session'),
-            ];
-
-            $items[] = [
                 'class' => 'item-career-dashboard',
-                'url' => '/main/admin/career_dashboard.php',
+                'route' => ['name' => 'AdminCareerDashboard'],
                 'label' => $this->translator->trans('Careers and promotions'),
             ];
             $items[] = [
-                'class' => 'item-session-field',
-                'url' => '/main/admin/extra_fields.php?'.http_build_query(['type' => 'session']),
-                'label' => $this->translator->trans('Manage session fields'),
-            ];
-            $items[] = [
-                'class' => 'item-resource-sequence',
-                'url' => '/main/admin/resource_sequence.php?'.http_build_query(['type' => SequenceResource::SESSION_TYPE]),
-                'label' => $this->translator->trans('Resources sequencing'),
-            ];
-            $items[] = [
                 'class' => 'item-export-exercise-results',
-                'url' => '/main/admin/export_exercise_results.php',
+                'url' => '/admin/exercise-results-export',
                 'label' => $this->translator->trans('Export all results from an exercise'),
             ];
         }

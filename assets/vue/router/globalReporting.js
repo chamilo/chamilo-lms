@@ -1,3 +1,5 @@
+import { sessionReportingCrumbs } from "../utils/sessionReportingNavigation"
+
 const sectionView = (section, title, extraProps = {}) => ({
   component: () => import("../views/globalReporting/GlobalReportingSectionView.vue"),
   props: { section, title, ...extraProps },
@@ -31,6 +33,23 @@ export default {
       ...sectionView("my-progress", "View my progress"),
     },
     {
+      path: "career-diagram",
+      name: "GlobalReportingCareerDiagram",
+      meta: {
+        breadcrumb: "Diagram",
+        breadcrumbParents: [{ label: "View my progress", route: { name: "GlobalReportingMyProgress" } }],
+      },
+      component: () => import("../views/admin/CareerDiagram.vue"),
+      props: { student: true },
+    },
+    {
+      path: "career-diagram/compact",
+      name: "GlobalReportingCareerDiagramCompact",
+      meta: { breadcrumb: "Diagram", showBreadcrumb: false, hideGlobalUi: true, emptyLayout: true },
+      component: () => import("../views/admin/CareerDiagram.vue"),
+      props: { student: true, compact: true },
+    },
+    {
       path: "learners",
       name: "GlobalReportingLearners",
       meta: { breadcrumb: "Learners" },
@@ -39,13 +58,16 @@ export default {
     {
       path: "learners/:userId(\\d+)",
       name: "GlobalReportingLearnerDetail",
-      meta: { breadcrumb: "Learner details" },
+      meta: { breadcrumb: "Learner details", breadcrumbParents: (route) => sessionReportingCrumbs(route) },
       component: () => import("../views/globalReporting/GlobalReportingLearnerDetailView.vue"),
     },
     {
       path: "learners/:userId(\\d+)/courses/:courseId(\\d+)",
       name: "GlobalReportingLearnerCourseDetail",
-      meta: { breadcrumb: "Learner details in course" },
+      meta: {
+        breadcrumb: "Learner details in course",
+        breadcrumbParents: (route) => sessionReportingCrumbs(route, true),
+      },
       component: () => import("../views/globalReporting/GlobalReportingLearnerCourseDetailView.vue"),
     },
     {

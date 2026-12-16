@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Exception\NotAllowedException;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Ldap\Entry;
 use Symfony\Component\Ldap\Exception\InvalidCredentialsException;
@@ -104,14 +105,15 @@ readonly class LdapAuthenticatorHelper
     /**
      * @return array<int, Entry>
      */
-    private function queryByOu(string $ou): array
+    private function queryByOu(string $ou, array $options = []): array
     {
         $this->bindOrFail();
 
         return $this->ldap
             ->query(
                 'ou='.ldap_escape($ou, '', LDAP_ESCAPE_DN).','.$this->ldapConfig['base_dn'],
-                $this->buildBaseFilter()
+                $this->buildBaseFilter(),
+                $options
             )
             ->execute()
             ->toArray()
@@ -214,6 +216,76 @@ readonly class LdapAuthenticatorHelper
         }
 
         return $users;
+    }
+
+    /**
+     * Directory entries for the session import only. Never request password attributes.
+     * The Entry objects are server-side only and must not be serialized to the client.
+     */
+    public function getSessionLearnersByOu(string $ou): array
+    {
+        $config = $this->ldapConfig;
+        $attributes = [$config['uid_key']];
+        foreach ($config['data_correspondence'] as $value) {
+            if (\is_string($value) && '' !== $value && !str_starts_with($value, '=')) {
+                $attributes[] = $value;
+            }
+        }
+        $forbidden = array_map('strtolower', array_filter(['userPassword', 'unicodePwd', 'authPassword', 'sambaNTPassword', 'sambaLMPassword', $config['password_attribute']]));
+        foreach ($attributes as $attribute) {
+            if (\in_array(strtolower($attribute), $forbidden, true) || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9.\-]*$/D', $attribute)) {
+                throw new InvalidArgumentException('Invalid LDAP attribute mapping.');
+            }
+        }
+        $entries = $this->queryByOu($ou, ['filter' => array_values(array_unique($attributes))]);
+
+        return self::sessionLearnersFromEntries($entries, $config);
+    }
+
+    /**
+     * @internal used by the session import; kept separate from authentication
+     */
+    public static function sessionLearnersFromEntries(array $entries, array $config): array
+    {
+        if (\count($entries) > 1000) {
+            throw new InvalidArgumentException('Too many LDAP users. Select a smaller organizational unit.');
+        }
+        $mapping = $config['data_correspondence'];
+        $learners = [];
+        $seen = [];
+        foreach ($entries as $entry) {
+            $identifiers = $entry->getAttribute($config['uid_key']) ?? [];
+            if (1 !== \count($identifiers) || !\is_string($identifiers[0]) || !preg_match('/^[^\x00-\x1F\x7F]{1,255}$/uD', $identifiers[0]) || trim($identifiers[0]) !== $identifiers[0]) {
+                throw new InvalidArgumentException('Invalid LDAP user identifier.');
+            }
+            $username = $identifiers[0];
+            $key = mb_strtolower($username);
+            if (isset($seen[$key])) {
+                throw new InvalidArgumentException('Duplicate LDAP user identifier.');
+            }
+            $seen[$key] = true;
+            $field = static function (string $name, string $default = '') use ($entry, $mapping): string {
+                $attribute = $mapping[$name] ?? null;
+                if (!$attribute) {
+                    return $default;
+                }
+
+                return str_starts_with($attribute, '=') ? substr($attribute, 1) : ($entry->getAttribute($attribute) ?? [''])[0];
+            };
+            if ('ROLE_STUDENT' !== strtoupper($field('role', 'ROLE_STUDENT')) || 1 !== (int) $field('active', '1')) {
+                continue;
+            }
+            $learners[] = [
+                'username' => $username,
+                'firstname' => $field('firstname'),
+                'lastname' => $field('lastname'),
+                'email' => $field('email'),
+                'entry' => $entry,
+            ];
+        }
+        usort($learners, static fn (array $a, array $b): int => strcasecmp($a['lastname'], $b['lastname']) ?: strcasecmp($a['firstname'], $b['firstname']) ?: strcmp($a['username'], $b['username']));
+
+        return $learners;
     }
 
     /**

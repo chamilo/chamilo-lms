@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\ExtraField;
@@ -25,6 +27,21 @@ $extraField = $extraFieldRepo->find($fieldId);
 
 if (null === $extraField) {
     api_not_allowed(true);
+
+    exit;
+}
+
+// Session field labels are now managed in the Vue administration form.
+if (ExtraField::SESSION_FIELD_TYPE === $extraField->getItemType()) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+
+        exit;
+    }
+    header('Location: /admin/session-extra-field-edit/'.(int) $extraField->getId().'?translate=1');
+
+    exit;
 }
 
 $currentUrl = api_get_self().'?extra_field='.$fieldId;

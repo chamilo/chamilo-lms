@@ -12,6 +12,25 @@ $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : null;
 
 api_protect_admin_script();
 
+if ('session' === $type) {
+    $request = \Chamilo\CoreBundle\Framework\Container::getRequest();
+    $action = $request->query->getString('action');
+    if (!in_array($request->getMethod(), ['GET', 'HEAD'], true) || !in_array($action, ['', 'add', 'edit'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $fieldId = $request->query->getInt('field_id');
+    $destination = '/admin/session-extra-field-options/'.$fieldId;
+    if ('add' === $action) {
+        $destination .= '?add=1';
+    } elseif ('edit' === $action) {
+        $destination .= '?option_id='.$request->query->getInt('id');
+    }
+    header('Location: '.$destination);
+    exit;
+}
+
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
 

@@ -46151,3 +46151,36 @@ msgstr ""
 
 msgid "Field code"
 msgstr ""
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr ""
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr ""
+
+msgid "The configuration has changed. Please reload the page."
+msgstr ""
+
+msgid "Assigned regions"
+msgstr ""
+
+msgid "Back to plugin"
+msgstr ""
+
+msgid "Invalid data"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Missing plugin parameter"
+msgstr ""
+
+msgid "Invalid plugin parameter"
+msgstr ""
+
+msgid "Plugin not found"
+msgstr ""
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr ""

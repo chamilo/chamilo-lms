@@ -318,7 +318,7 @@ class IndexBlocksController extends BaseController
             ];
             $items[] = [
                 'class' => 'item-user-groups',
-                'url' => '/admin/usergroups',
+                'route' => ['name' => 'AdminUsergroupList'],
                 'label' => $this->translator->trans('Classes'),
             ];
 
@@ -334,11 +334,6 @@ class IndexBlocksController extends BaseController
                 'class' => 'item-user-import',
                 'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
-            ];
-            $items[] = [
-                'class' => 'item-user-groups',
-                'url' => '/admin/usergroups',
-                'label' => $this->translator->trans('Classes'),
             ];
 
             if ('true' === $this->settingsManager->getSetting('session.limit_session_admin_role')) {
@@ -954,10 +949,10 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('Import list of HR directors into sessions'),
         ];
 
-        if ($this->isLdapActive) {
+        if ($this->isAdmin && $this->isLdapActive) {
             $items[] = [
                 'class' => 'item-session-subscription-ldap-import',
-                'url' => '/admin/session-ldap-import',
+                'route' => ['name' => 'AdminSessionLdapImport'],
                 'label' => $this->translator->trans('Import LDAP users into a session'),
             ];
         }
@@ -1093,19 +1088,21 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        // Check if the admin user has access to all URLs
-        if (api_is_admin_in_all_active_urls()) {
-            $items[] = [
-                'class' => 'item-health-check-admin-urls text-success',
-                'url' => '/admin/urls/manage',
-                'label' => $this->translator->trans('All URLs have at least one admin assigned'),
-            ];
-        } else {
-            $items[] = [
-                'class' => 'item-health-check-admin-urls text-error',
-                'url' => '/admin/urls/assign-users',
-                'label' => $this->translator->trans('At least one URL has no admin assigned'),
-            ];
+        // Multi-URL diagnostics link to global-administrator-only pages.
+        if ($this->isGlobalAdmin) {
+            if (api_is_admin_in_all_active_urls()) {
+                $items[] = [
+                    'class' => 'item-health-check-admin-urls text-success',
+                    'route' => ['name' => 'AccessUrlManage'],
+                    'label' => $this->translator->trans('All URLs have at least one admin assigned'),
+                ];
+            } else {
+                $items[] = [
+                    'class' => 'item-health-check-admin-urls text-error',
+                    'route' => ['name' => 'AccessUrlUsers'],
+                    'label' => $this->translator->trans('At least one URL has no admin assigned'),
+                ];
+            }
         }
 
         // ---------------------------------------------------------------------

@@ -46020,3 +46020,36 @@ msgstr "This career diagram cannot be displayed. The original data has not been 
 
 msgid "No career diagram available."
 msgstr "No career diagram available."
+
+msgid "Existing account"
+msgstr "Existing account"
+
+msgid "Enrolled"
+msgstr "Enrolled"
+
+msgid "Select up to 200 LDAP users per import."
+msgstr "Select up to 200 LDAP users per import."
+
+msgid "Some LDAP accounts cannot be imported on this portal."
+msgstr "Some LDAP accounts cannot be imported on this portal."
+
+msgid "Import the selected LDAP learners into this course?"
+msgstr "Import the selected LDAP learners into this course?"
+
+msgid "Import or update the selected LDAP users?"
+msgstr "Import or update the selected LDAP users?"
+
+msgid "Some LDAP users could not be imported."
+msgstr "Some LDAP users could not be imported."
+
+msgid "LDAP import completed."
+msgstr "LDAP import completed."
+
+msgid "Invalid LDAP user selection."
+msgstr "Invalid LDAP user selection."
+
+msgid "Too many LDAP users. Refine your search."
+msgstr "Too many LDAP users. Refine your search."
+
+msgid "LDAP import failed. Check the user or course list before retrying."
+msgstr "LDAP import failed. Check the user or course list before retrying."

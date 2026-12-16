@@ -120,6 +120,117 @@ readonly class LdapAuthenticatorHelper
         ;
     }
 
+    /**
+     * @param array{username: string, firstname: string, lastname: string, type: string} $filters
+     *
+     * @return list<array{username: string, firstname: string, lastname: string, email: string, entry: Entry}>
+     */
+    public function searchAdministrativeUsers(array $filters): array
+    {
+        $config = $this->ldapConfig;
+        $attributes = self::administrativeAttributes($config);
+        $query = [$this->buildBaseFilter()];
+        if ('' !== $filters['username']) {
+            $query[] = '('.$config['uid_key'].'='.ldap_escape($filters['username'], '', LDAP_ESCAPE_FILTER).')';
+        }
+        foreach (['firstname', 'lastname'] as $key) {
+            if ('' === $filters[$key]) {
+                continue;
+            }
+            $attribute = $config['data_correspondence'][$key] ?? null;
+            if (!$attribute) {
+                return [];
+            }
+            if (str_starts_with($attribute, '=')) {
+                if (!str_starts_with(mb_strtolower(substr($attribute, 1)), mb_strtolower($filters[$key]))) {
+                    return [];
+                }
+
+                continue;
+            }
+            $query[] = '('.$attribute.'='.ldap_escape($filters[$key], '', LDAP_ESCAPE_FILTER).'*)';
+        }
+        if ('all' !== $filters['type']) {
+            $query[] = '(employeeType='.ldap_escape($filters['type'], '', LDAP_ESCAPE_FILTER).')';
+        }
+        $filter = \count($query) > 1 ? '(&'.implode('', $query).')' : $query[0];
+        $this->bindOrFail();
+        $entries = $this->ldap->query($config['base_dn'], $filter, ['filter' => $attributes])->execute()->toArray();
+
+        return self::administrativeUsersFromEntries($entries, $config);
+    }
+
+    /**
+     * Only request mapped profile attributes, never directory credentials.
+     *
+     * @return list<string>
+     */
+    public static function administrativeAttributes(array $config): array
+    {
+        $attributes = [$config['uid_key']];
+        foreach ($config['data_correspondence'] as $attribute) {
+            if (\is_string($attribute) && '' !== $attribute && !str_starts_with($attribute, '=')) {
+                $attributes[] = $attribute;
+            }
+        }
+        $forbidden = array_map('strtolower', array_filter([
+            'userPassword', 'unicodePwd', 'authPassword', 'sambaNTPassword', 'sambaLMPassword',
+            'supplementalCredentials', 'krbPrincipalKey', 'msDS-ManagedPassword', $config['password_attribute'] ?? null,
+        ]));
+        foreach ($attributes as $attribute) {
+            if (!\is_string($attribute) || \in_array(strtolower($attribute), $forbidden, true) || !preg_match('/^[a-zA-Z0-9][a-zA-Z0-9.\-]*$/D', $attribute)) {
+                throw new InvalidArgumentException('Invalid LDAP attribute mapping.');
+            }
+        }
+
+        return array_values(array_unique($attributes));
+    }
+
+    /**
+     * @param Entry[] $entries
+     *
+     * @return list<array{username: string, firstname: string, lastname: string, email: string, entry: Entry}>
+     */
+    public static function administrativeUsersFromEntries(array $entries, array $config): array
+    {
+        if (\count($entries) > 1000) {
+            throw new InvalidArgumentException('Too many LDAP users. Refine your search.');
+        }
+        $mapping = $config['data_correspondence'];
+        $rows = [];
+        $seen = [];
+        foreach ($entries as $entry) {
+            $identifiers = $entry->getAttribute($config['uid_key']) ?? [];
+            if (1 !== \count($identifiers) || !\is_string($identifiers[0]) || !preg_match('/^[^\x00-\x1F\x7F]{1,255}$/uD', $identifiers[0]) || trim($identifiers[0]) !== $identifiers[0]) {
+                throw new InvalidArgumentException('Invalid LDAP user identifier.');
+            }
+            $username = $identifiers[0];
+            $key = mb_strtolower($username);
+            if (isset($seen[$key])) {
+                throw new InvalidArgumentException('Duplicate LDAP user identifier.');
+            }
+            $seen[$key] = true;
+            $field = static function (string $name) use ($entry, $mapping): string {
+                $attribute = $mapping[$name] ?? null;
+                if (!$attribute) {
+                    return '';
+                }
+
+                return str_starts_with($attribute, '=') ? substr($attribute, 1) : ($entry->getAttribute($attribute)[0] ?? '');
+            };
+            $rows[] = [
+                'username' => $username,
+                'firstname' => $field('firstname'),
+                'lastname' => $field('lastname'),
+                'email' => $field('email'),
+                'entry' => $entry,
+            ];
+        }
+        usort($rows, static fn (array $a, array $b): int => strcasecmp($a['lastname'], $b['lastname']) ?: strcasecmp($a['firstname'], $b['firstname']) ?: strcmp($a['username'], $b['username']));
+
+        return $rows;
+    }
+
     public function countUsers(array $params): int
     {
         return \count($this->queryAllUsers());
@@ -219,6 +330,19 @@ readonly class LdapAuthenticatorHelper
     }
 
     /**
+     * Active learner entries for administrative course import. Never request password attributes.
+     *
+     * @return list<array{username: string, firstname: string, lastname: string, email: string, entry: Entry}>
+     */
+    public function getAdministrativeLearnersByOu(string $ou): array
+    {
+        $config = $this->ldapConfig;
+        $entries = $this->queryByOu($ou, ['filter' => self::administrativeAttributes($config)]);
+
+        return self::sessionLearnersFromEntries($entries, $config);
+    }
+
+    /**
      * Directory entries for the session import only. Never request password attributes.
      * The Entry objects are server-side only and must not be serialized to the client.
      */
@@ -243,7 +367,11 @@ readonly class LdapAuthenticatorHelper
     }
 
     /**
-     * @internal used by the session import; kept separate from authentication
+     * @internal used by administrative LDAP imports; kept separate from authentication
+     *
+     * @param Entry[] $entries
+     *
+     * @return list<array{username: string, firstname: string, lastname: string, email: string, entry: Entry}>
      */
     public static function sessionLearnersFromEntries(array $entries, array $config): array
     {

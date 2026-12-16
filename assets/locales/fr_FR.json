@@ -5553,5 +5553,20 @@
     "Remove related announcements before deleting this item.": "Retirez les annonces associées avant de supprimer cet élément.",
     "Remove related promotions and user associations before deleting this career.": "Retirez les promotions et les associations d’utilisateurs avant de supprimer cette filière.",
     "This career diagram cannot be displayed. The original data has not been changed.": "Ce diagramme de filière ne peut pas être affiché. Les données originales n’ont pas été modifiées.",
-    "No career diagram available.": "Aucun diagramme de filière disponible."
+    "No career diagram available.": "Aucun diagramme de filière disponible.",
+    "Import LDAP users into the platform": "Importer des utilisateurs LDAP dans la plateforme",
+    "Import LDAP users into a course": "Importer des utilisateurs LDAP dans un cours",
+    "Search for LDAP users": "Rechercher des utilisateurs LDAP",
+    "Existing account": "Compte existant",
+    "Unchanged": "Inchangé",
+    "Enrolled": "Inscrit",
+    "Select up to 200 LDAP users per import.": "Sélectionnez jusqu’à 200 utilisateurs LDAP par importation.",
+    "Some LDAP accounts cannot be imported on this portal.": "Certains comptes LDAP ne peuvent pas être importés sur ce portail.",
+    "Import the selected LDAP learners into this course?": "Importer les apprenants LDAP sélectionnés dans ce cours ?",
+    "Import or update the selected LDAP users?": "Importer ou mettre à jour les utilisateurs LDAP sélectionnés ?",
+    "Some LDAP users could not be imported.": "Certains utilisateurs LDAP n’ont pas pu être importés.",
+    "LDAP import completed.": "Importation LDAP terminée.",
+    "Invalid LDAP user selection.": "Sélection d’utilisateurs LDAP non valide.",
+    "Too many LDAP users. Refine your search.": "Trop d’utilisateurs LDAP. Affinez votre recherche.",
+    "LDAP import failed. Check the user or course list before retrying.": "Échec de l’importation LDAP. Vérifiez la liste des utilisateurs ou des cours avant de réessayer."
 }

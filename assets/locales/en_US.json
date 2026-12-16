@@ -5956,5 +5956,19 @@
     "Missing plugin parameter": "Missing plugin parameter",
     "Invalid plugin parameter": "Invalid plugin parameter",
     "Plugin not found": "Plugin not found",
-    "Cannot enable/disable an uninstalled plugin": "Cannot enable/disable an uninstalled plugin"
+    "Cannot enable/disable an uninstalled plugin": "Cannot enable/disable an uninstalled plugin",
+    "Add a template": "Add a template",
+    "Allowed template syntax": "Allowed template syntax",
+    "Available variables depend on the template type, for example {username} or {email}.": "Available variables depend on the template type, for example {username} or {email}.",
+    "Default": "Default",
+    "For security reasons, any other Twig function, filter (such as filter, map, reduce or sort) or PHP call is blocked.": "For security reasons, any other Twig function, filter (such as filter, map, reduce or sort) or PHP call is blocked.",
+    "Functions": "Functions",
+    "Mail templates": "Mail templates",
+    "System templates": "System templates",
+    "Template added": "Template added",
+    "Template deleted": "Template deleted",
+    "Template edited": "Template edited",
+    "Template edition": "Template edition",
+    "Template preview": "Template preview",
+    "This image will represent the template in the templates list. It should be no larger than 100x70 pixels": "This image will represent the template in the templates list. It should be no larger than 100x70 pixels"
 }

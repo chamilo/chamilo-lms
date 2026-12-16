@@ -609,7 +609,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-mail-template',
-            'url' => '/main/mail_template/list.php',
+            'route' => ['name' => 'AdminMailTemplates'],
             'label' => $this->translator->trans('Mail templates'),
         ];
 
@@ -645,7 +645,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-system-template-admin',
-            'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Templates']),
+            'route' => ['name' => 'AdminSystemTemplates'],
             'label' => $this->translator->trans('System templates'),
         ];
 

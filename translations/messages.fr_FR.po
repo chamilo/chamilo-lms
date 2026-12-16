@@ -46635,3 +46635,6 @@ msgstr "Plugin introuvable"
 
 msgid "Cannot enable/disable an uninstalled plugin"
 msgstr "Impossible d’activer ou de désactiver un plugin non installé"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Les variables disponibles dépendent du type de modèle, par exemple {username} ou {email}."

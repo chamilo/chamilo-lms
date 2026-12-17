@@ -46220,3 +46220,110 @@ msgstr ""
 
 msgid "This level is in use."
 msgstr ""
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr ""
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr ""
+
+msgid "No skills found"
+msgstr ""
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr ""
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr ""
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr ""
+
+msgid "Validate file"
+msgstr ""
+
+msgid "Import preview"
+msgstr ""
+
+msgid "Top-level skills"
+msgstr ""
+
+msgid "No skills have been imported yet."
+msgstr ""
+
+msgid "CSV ID"
+msgstr ""
+
+msgid "Top level"
+msgstr ""
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr ""
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr ""
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr ""
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr ""
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr ""
+
+msgid "Invalid skill CSV header."
+msgstr ""
+
+msgid "The import file contains too many CSV records."
+msgstr ""
+
+msgid "Duplicate skill ID in CSV file."
+msgstr ""
+
+msgid "Invalid skill title or description."
+msgstr ""
+
+msgid "The import file contains more than 5000 skill records."
+msgstr ""
+
+msgid "The import file contains no skills."
+msgstr ""
+
+msgid "Invalid CSV quoting."
+msgstr ""
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr ""
+
+msgid "Unknown parent ID in CSV file."
+msgstr ""
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr ""
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr ""
+
+msgid "Skill import failed. Check the skill list before retrying."
+
+msgid "Turn into a manual validation item"
+msgstr ""
+
+msgid "Turn into a standard document"
+msgstr ""
+
+msgid "I have completed this step"
+msgstr ""
+
+msgid "You have indicated that you have completed this step."
+msgstr ""
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr ""
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr ""
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr ""

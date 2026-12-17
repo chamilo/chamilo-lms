@@ -4,6 +4,8 @@
 set_time_limit(0);
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CLpItemView;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
 use CpChart\Image as pImage;
@@ -23,6 +25,8 @@ class FlatViewTable extends SortableTable
     private $limit_enabled;
     private $offset;
     private $mainCourseCategory;
+    /** @var int[] Indexes of the table rows of learners who completed a manual validation item */
+    private array $manualValidationRows = [];
 
     public function __construct(
         Category $selectcat,
@@ -469,9 +473,12 @@ class FlatViewTable extends SortableTable
         }
 
         $columnOffset = empty($this->datagen->params['show_official_code']) ? 0 : 1;
+        $manualValidationUserIds = $this->getManualValidationUserIds(array_column($data_array, 0));
+        $this->manualValidationRows = [];
 
         foreach ($data_array as $user_row) {
             $user_id = $user_row[0];
+            $manualValidation = isset($manualValidationUserIds[(int) $user_id]);
             unset($user_row[0]);
             $userInfo = api_get_user_info($user_id);
             if ($is_western_name_order) {
@@ -496,9 +503,75 @@ class FlatViewTable extends SortableTable
             $user_row = array_values($user_row);
 
             $table_data[] = $user_row;
+            if ($manualValidation) {
+                // The header is outside the body, so $table_data[$n] is row $n of the table.
+                $this->manualValidationRows[] = count($table_data) - 1;
+            }
         }
 
         return $table_data;
+    }
+
+    /**
+     * Adds the highlight class last: the odd/even classes of SortableTable replace the class of every row.
+     */
+    public function toHtml()
+    {
+        foreach ($this->manualValidationRows as $row) {
+            $attributes = $this->getRowAttributes($row);
+            $class = is_array($attributes) ? (string) ($attributes['class'] ?? '') : '';
+            $this->updateRowAttributes($row, ['class' => trim($class.' gradebook-manual-validation')], true);
+        }
+
+        return parent::toHtml();
+    }
+
+    /**
+     * Learners among $userIds who completed at least one manual validation item of a learning path of the course
+     * (and session) of the gradebook category, in any attempt. Empty when gradebook_highlight_manual_validation is off.
+     *
+     * @return array<int, true> keyed by user id
+     */
+    private function getManualValidationUserIds(array $userIds): array
+    {
+        $userIds = array_values(array_filter(array_map('intval', $userIds)));
+        if (empty($userIds) || 'true' !== api_get_setting('gradebook.gradebook_highlight_manual_validation')) {
+            return [];
+        }
+
+        $courseInfo = api_get_course_info((string) $this->selectcat->get_course_code());
+        $courseId = (int) ($courseInfo['real_id'] ?? 0);
+        if ($courseId <= 0) {
+            return [];
+        }
+
+        $sessionId = (int) $this->selectcat->get_session_id();
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(view.user) AS userId')
+            ->from(CLpItemView::class, 'itemView')
+            ->innerJoin('itemView.item', 'item')
+            ->innerJoin('itemView.view', 'view')
+            ->where('item.itemType = :itemType')
+            ->andWhere('itemView.status IN (:statuses)')
+            ->andWhere('view.course = :course')
+            ->andWhere('view.user IN (:users)')
+            ->setParameter('itemType', CLpItem::TYPE_MANUAL_VALIDATION)
+            ->setParameter('statuses', ['completed', 'passed', 'succeeded'])
+            ->setParameter('course', $courseId)
+            ->setParameter('users', $userIds)
+        ;
+        if ($sessionId > 0) {
+            $qb->andWhere('view.session = :session')->setParameter('session', $sessionId);
+        } else {
+            $qb->andWhere('view.session IS NULL');
+        }
+
+        $result = [];
+        foreach ($qb->getQuery()->getSingleColumnResult() as $userId) {
+            $result[(int) $userId] = true;
+        }
+
+        return $result;
     }
 
     /**

@@ -46671,3 +46671,111 @@ msgstr "Ce profil est utilisé."
 
 msgid "This level is in use."
 msgstr "Ce niveau est utilisé."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "La désactivation d’une compétence désactive également ses compétences enfants directes."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "Les relations existantes hors de votre périmètre de gestion sont conservées."
+
+msgid "No skills found"
+msgstr "Aucune compétence trouvée"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "Ce formulaire de compétence contient des types de champs supplémentaires qui utilisent encore l’ancien éditeur."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "Cette compétence a plusieurs parents. L’ancien formulaire ne peut pas les modifier en toute sécurité."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "Les imports de compétences nécessitent un fichier CSV UTF-8 séparé par des virgules. Maximum : 5 Mio et 5000 compétences."
+
+msgid "Validate file"
+msgstr "Valider le fichier"
+
+msgid "Import preview"
+msgstr "Aperçu de l’importation"
+
+msgid "Top-level skills"
+msgstr "Compétences de premier niveau"
+
+msgid "No skills have been imported yet."
+msgstr "Aucune compétence n’a encore été importée."
+
+msgid "CSV ID"
+msgstr "ID CSV"
+
+msgid "Top level"
+msgstr "Premier niveau"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "Les identifiants CSV sont propres à ce fichier. Un parent vide, 0 ou 1 implicite désigne le premier niveau."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "Seuls id, parent_id, title (ou name) et description (facultatif) sont acceptés."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "Importer à nouveau le même fichier crée de nouvelles compétences. Les compétences existantes ne sont pas modifiées."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "Importer ces compétences ? Importer à nouveau le même fichier crée de nouvelles compétences."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "Les imports de compétences nécessitent un fichier CSV séparé par des virgules."
+
+msgid "Invalid skill CSV header."
+msgstr "En-tête CSV de compétences invalide."
+
+msgid "The import file contains too many CSV records."
+msgstr "Le fichier contient trop d’enregistrements CSV."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "Identifiant de compétence en double dans le fichier CSV."
+
+msgid "Invalid skill title or description."
+msgstr "Nom ou description de compétence invalide."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "Le fichier contient plus de 5000 compétences."
+
+msgid "The import file contains no skills."
+msgstr "Le fichier ne contient aucune compétence."
+
+msgid "Invalid CSV quoting."
+msgstr "Guillemets CSV invalides."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "Identifiant de compétence ou de parent invalide dans le fichier CSV."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "Identifiant de parent inconnu dans le fichier CSV."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "Le fichier CSV contient un cycle dans la hiérarchie des compétences."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "Le fichier ou le portail a changé. Validez à nouveau le fichier."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "L’importation des compétences a échoué. Vérifiez la liste des compétences avant de réessayer."
+
+msgid "Turn into a manual validation item"
+msgstr "Transformer en item de validation manuelle"
+
+msgid "Turn into a standard document"
+msgstr "Transformer en document standard"
+
+msgid "I have completed this step"
+msgstr "J'ai terminé cette étape"
+
+msgid "You have indicated that you have completed this step."
+msgstr "Vous avez indiqué avoir terminé cette étape."
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
+msgstr "Les apprenants qui ont validé au moins un item de validation manuelle sont surlignés en jaune."
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr "Surligner les apprenants ayant validé un item de validation manuelle"
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr "Dans la vue en liste du cahier de notes, surligner en jaune les apprenants qui ont cliqué sur le bouton d'au moins un item de validation manuelle d'un parcours du cours."

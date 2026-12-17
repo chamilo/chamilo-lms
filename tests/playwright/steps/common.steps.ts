@@ -2107,6 +2107,11 @@ registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
 
+// lpManualValidation.feature switches the highlight of the gradebook list view on and off.
+registerSettingsGuard("@settings-lpManualValidation", [
+  { path: "/admin/settings/gradebook", field: "form_gradebook_highlight_manual_validation" },
+])
+
 // toolLp.feature's two "Check the PDF export..." scenarios toggle this
 // between No and Yes to exercise the LP list's PDF-export icon under both
 // states. The prerequisite scenarios below do the same for

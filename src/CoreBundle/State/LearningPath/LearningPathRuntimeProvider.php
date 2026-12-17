@@ -885,7 +885,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             );
         }
 
-        if (\in_array($type, ['document', 'video', 'readout_text'], true)) {
+        if (\in_array($type, ['document', 'video', 'readout_text', CLpItem::TYPE_MANUAL_VALIDATION], true)) {
             $document = $this->findContextResource(CDocument::class, $resourceId, $course, $session, $group);
             if (!$document instanceof CDocument) {
                 return '';

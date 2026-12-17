@@ -125,6 +125,18 @@
       }}
     </p>
 
+    <p
+      v-if="report?.settings?.highlightManualValidation"
+      id="gradebook-flat-manual-validation-legend"
+      class="flex items-center gap-2 text-sm text-gray-90"
+    >
+      <span
+        aria-hidden="true"
+        class="gradebook-flat-manual-validation-swatch"
+      />
+      {{ t("Learners who validated at least one manual validation item are highlighted in yellow.") }}
+    </p>
+
     <BaseTable
       v-model:rows="itemsPerPage"
       class="gradebook-flat-table"
@@ -310,6 +322,11 @@ const tableRows = computed(() =>
 const certificateMinScore = computed(() => Number(report.value?.category?.certificateMinScore || 0))
 
 function getRowClass(row) {
+  // manualValidation is only true when the gradebook_highlight_manual_validation setting is on
+  if (true === row?.manualValidation) {
+    return "gradebook-flat-row--manual-validation"
+  }
+
   return true === row?.reachedCertificateMinScore ? "gradebook-flat-row--certified" : ""
 }
 
@@ -560,6 +577,23 @@ watch(
   /* Opaque, so that the scrolled cells do not show through the frozen ones */
   background-image: linear-gradient(rgb(var(--color-success-base) / 0.2), rgb(var(--color-success-base) / 0.2));
   background-color: var(--p-datatable-row-background, #fff);
+}
+
+/* Learners who completed a manual validation item of a learning path (gradebook_highlight_manual_validation). */
+:deep(.gradebook-flat-table .p-datatable-tbody > tr.gradebook-flat-row--manual-validation > td),
+:deep(
+  .gradebook-flat-table .p-datatable-tbody > tr.gradebook-flat-row--manual-validation > .p-datatable-frozen-column
+) {
+  background-color: #fef08a;
+}
+
+.gradebook-flat-manual-validation-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.25rem;
+  background-color: #fef08a;
+  border: 1px solid #ca8a04;
 }
 
 .gradebook-flat-certified-swatch {

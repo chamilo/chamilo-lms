@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Plugin;
@@ -785,14 +786,16 @@ class IndexBlocksController extends BaseController
             'route' => ['name' => 'SkillWheel'],
             'label' => $this->translator->trans('Skills wheel'),
         ];
-        $items[] = [
-            'class' => 'item-skill-import',
-            'url' => '/main/skills/skills_import.php',
-            'label' => $this->translator->trans('Skills import'),
-        ];
+        if ($this->isGranted(SkillAdministrationVoter::WRITE)) {
+            $items[] = [
+                'class' => 'item-skill-import',
+                'route' => ['name' => 'AdminSkillImport'],
+                'label' => $this->translator->trans('Skills import'),
+            ];
+        }
         $items[] = [
             'class' => 'item-skill-list',
-            'url' => '/main/skills/skill_list.php',
+            'route' => ['name' => 'AdminSkillDefinitions'],
             'label' => $this->translator->trans('Manage skills'),
         ];
         if ($this->isGranted(SkillLevelAdministrationVoter::MANAGE)) {
@@ -810,7 +813,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-skill-gradebook',
-            'url' => '/main/skills/skills_gradebook.php',
+            'route' => ['name' => 'AdminSkillGradebooks'],
             'label' => $this->translator->trans('Skills and assessments'),
         ];
 

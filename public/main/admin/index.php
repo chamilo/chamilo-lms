@@ -304,7 +304,7 @@ if (api_is_platform_admin()) {
             'label' => get_lang('Skills ranking'),
         ];
         $items[] = [
-            'url' => api_get_path(WEB_CODE_PATH).'skills/skills_gradebook.php',
+            'url' => '/admin/skill-gradebooks',
             'label' => get_lang('Skills and assessments'),
         ];
         /*$items[] = array(

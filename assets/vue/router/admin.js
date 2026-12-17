@@ -838,6 +838,133 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminSkillDefinitions",
+      path: "skill-definitions",
+      meta: {
+        breadcrumbParents: () =>
+          useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Manage skills",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSkillGradebooks",
+      path: "skill-gradebooks",
+      meta: {
+        breadcrumbParents: () =>
+          useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills and assessments",
+      },
+      component: () => import("../views/admin/SkillGradebookAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSkillGradebookEdit",
+      path: "skill-gradebooks/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }]),
+          { label: "Skills and assessments", route: { name: "AdminSkillGradebooks" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Link a skill to this gradebook",
+      },
+      component: () => import("../views/admin/SkillGradebookAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
+      name: "AdminSkillImport",
+      path: "skill-import",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills import",
+      },
+      component: () => import("../views/admin/SkillImport.vue"),
+    },
+    {
+      name: "AdminSkillDefinitionCreate",
+      path: "skill-definitions/create",
+      meta: {
+        breadcrumbParents: (route) =>
+          route.query.origin === "skill-wheel"
+            ? [
+                {
+                  label: "Skills wheel",
+                  route: { name: "SkillWheel", query: { skillId: route.query.return_skill || route.query.parent } },
+                },
+              ]
+            : [
+                ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+                { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+              ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create skill",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSkillDefinitionEdit",
+      path: "skill-definitions/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: (route) =>
+          route.query.origin === "skill-wheel"
+            ? [{ label: "Skills wheel", route: { name: "SkillWheel", query: { skillId: route.params.id } } }]
+            : [
+                ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+                { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+              ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit skill",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSkillDefinitionTranslate",
+      path: "skill-definitions/:id(\\d+)/translations/:field(name|code)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...sectionCrumbs("skills"),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+          {
+            label: "Edit skill",
+            route: { name: "AdminSkillDefinitionEdit", params: { id: route.params.id }, query: route.query },
+          },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Translate this term",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "translation" },
+    },
+    {
       name: "AdminSkillLevelAssignments",
       path: "skill-levels",
       meta: {

@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\NotificationEventAdministrationAccess;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\MigrationHistoryRecorder;
@@ -22,6 +23,9 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Plugin;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -313,12 +317,12 @@ class IndexBlocksController extends BaseController
 
             $items[] = [
                 'class' => 'item-user-field',
-                'url' => '/main/admin/extra_fields.php?'.http_build_query(['type' => 'user']),
+                'route' => ['name' => 'AdminUserExtraFields'],
                 'label' => $this->translator->trans('Profiling'),
             ];
             $items[] = [
                 'class' => 'item-user-groups',
-                'url' => '/admin/usergroups',
+                'route' => ['name' => 'AdminUsergroupList'],
                 'label' => $this->translator->trans('Classes'),
             ];
 
@@ -334,11 +338,6 @@ class IndexBlocksController extends BaseController
                 'class' => 'item-user-import',
                 'route' => ['name' => 'AdminUserImport'],
                 'label' => $this->translator->trans('Import users list'),
-            ];
-            $items[] = [
-                'class' => 'item-user-groups',
-                'url' => '/admin/usergroups',
-                'label' => $this->translator->trans('Classes'),
             ];
 
             if ('true' === $this->settingsManager->getSetting('session.limit_session_admin_role')) {
@@ -483,7 +482,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-course-field',
-            'url' => '/main/admin/extra_fields.php?'.http_build_query(['type' => 'course']),
+            'route' => ['name' => 'AdminCourseExtraFields'],
             'label' => $this->translator->trans('Manage extra fields for courses'),
         ];
         $items[] = [
@@ -517,17 +516,17 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-plugin-list',
-            'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Plugins']),
+            'route' => ['name' => 'AdminManagePlugins'],
             'label' => $this->translator->trans('Plugins'),
         ];
         $items[] = [
             'class' => 'item-region-list',
-            'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Regions']),
+            'route' => ['name' => 'AdminPluginRegions'],
             'label' => $this->translator->trans('Regions'),
         ];
         $items[] = [
             'class' => 'item-global-announcement',
-            'url' => '/main/admin/system_announcements.php',
+            'route' => ['name' => 'AdminSystemAnnouncements'],
             'label' => $this->translator->trans('Portal news'),
         ];
         $items[] = [
@@ -571,11 +570,13 @@ class IndexBlocksController extends BaseController
 
         /* Event settings */
 
-        $items[] = [
-            'class' => 'item-field',
-            'url' => '/main/admin/extra_field_list.php',
-            'label' => $this->translator->trans('Extra fields'),
-        ];
+        if ($this->isGlobalAdmin) {
+            $items[] = [
+                'class' => 'item-field',
+                'route' => ['name' => 'AdminExtraFieldDirectory'],
+                'label' => $this->translator->trans('Extra fields'),
+            ];
+        }
 
         if ($this->isGlobalAdmin) {
             // The legacy "Configure multiple access URL" entry is intentionally not
@@ -607,14 +608,14 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-mail-template',
-            'url' => '/main/mail_template/list.php',
+            'route' => ['name' => 'AdminMailTemplates'],
             'label' => $this->translator->trans('Mail templates'),
         ];
 
-        if ('true' === api_get_setting('platform.notification_event')) {
+        if ('true' === api_get_setting('platform.notification_event') && NotificationEventAdministrationAccess::canManage()) {
             $items[] = [
                 'class' => 'item-notification-list',
-                'url' => '/main/notification_event/list.php',
+                'route' => ['name' => 'AdminNotificationEvents'],
                 'label' => $this->translator->trans('Notifications'),
             ];
         }
@@ -629,11 +630,13 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        $items[] = [
-            'class' => 'item-contact-category-admin',
-            'url' => $this->generateUrl('chamilo_contact_category_index'),
-            'label' => $this->translator->trans('Contact form categories'),
-        ];
+        if ($this->isGranted(ContactCategoryVoter::MANAGE)) {
+            $items[] = [
+                'class' => 'item-contact-category-admin',
+                'route' => ['name' => 'AdminContactCategories'],
+                'label' => $this->translator->trans('Contact form categories'),
+            ];
+        }
 
         $items[] = [
             'class' => 'item-survey-template-admin',
@@ -643,7 +646,7 @@ class IndexBlocksController extends BaseController
 
         $items[] = [
             'class' => 'item-system-template-admin',
-            'url' => '/main/admin/settings.php?'.http_build_query(['category' => 'Templates']),
+            'route' => ['name' => 'AdminSystemTemplates'],
             'label' => $this->translator->trans('System templates'),
         ];
 
@@ -783,21 +786,25 @@ class IndexBlocksController extends BaseController
             'route' => ['name' => 'SkillWheel'],
             'label' => $this->translator->trans('Skills wheel'),
         ];
-        $items[] = [
-            'class' => 'item-skill-import',
-            'url' => '/main/skills/skills_import.php',
-            'label' => $this->translator->trans('Skills import'),
-        ];
+        if ($this->isGranted(SkillAdministrationVoter::WRITE)) {
+            $items[] = [
+                'class' => 'item-skill-import',
+                'route' => ['name' => 'AdminSkillImport'],
+                'label' => $this->translator->trans('Skills import'),
+            ];
+        }
         $items[] = [
             'class' => 'item-skill-list',
-            'url' => '/main/skills/skill_list.php',
+            'route' => ['name' => 'AdminSkillDefinitions'],
             'label' => $this->translator->trans('Manage skills'),
         ];
-        $items[] = [
-            'class' => 'item-skill-level',
-            'url' => '/main/skills/skill.php',
-            'label' => $this->translator->trans('Manage skills levels'),
-        ];
+        if ($this->isGranted(SkillLevelAdministrationVoter::MANAGE)) {
+            $items[] = [
+                'class' => 'item-skill-level',
+                'route' => ['name' => 'AdminSkillLevelAssignments'],
+                'label' => $this->translator->trans('Manage skills levels'),
+            ];
+        }
 
         $items[] = [
             'class' => 'item-skill-ranking',
@@ -806,7 +813,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-skill-gradebook',
-            'url' => '/main/skills/skills_gradebook.php',
+            'route' => ['name' => 'AdminSkillGradebooks'],
             'label' => $this->translator->trans('Skills and assessments'),
         ];
 
@@ -952,10 +959,10 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('Import list of HR directors into sessions'),
         ];
 
-        if ($this->isLdapActive) {
+        if ($this->isAdmin && $this->isLdapActive) {
             $items[] = [
                 'class' => 'item-session-subscription-ldap-import',
-                'url' => '/admin/session-ldap-import',
+                'route' => ['name' => 'AdminSessionLdapImport'],
                 'label' => $this->translator->trans('Import LDAP users into a session'),
             ];
         }
@@ -1091,19 +1098,21 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        // Check if the admin user has access to all URLs
-        if (api_is_admin_in_all_active_urls()) {
-            $items[] = [
-                'class' => 'item-health-check-admin-urls text-success',
-                'url' => '/admin/urls/manage',
-                'label' => $this->translator->trans('All URLs have at least one admin assigned'),
-            ];
-        } else {
-            $items[] = [
-                'class' => 'item-health-check-admin-urls text-error',
-                'url' => '/admin/urls/assign-users',
-                'label' => $this->translator->trans('At least one URL has no admin assigned'),
-            ];
+        // Multi-URL diagnostics link to global-administrator-only pages.
+        if ($this->isGlobalAdmin) {
+            if (api_is_admin_in_all_active_urls()) {
+                $items[] = [
+                    'class' => 'item-health-check-admin-urls text-success',
+                    'route' => ['name' => 'AccessUrlManage'],
+                    'label' => $this->translator->trans('All URLs have at least one admin assigned'),
+                ];
+            } else {
+                $items[] = [
+                    'class' => 'item-health-check-admin-urls text-error',
+                    'route' => ['name' => 'AccessUrlUsers'],
+                    'label' => $this->translator->trans('At least one URL has no admin assigned'),
+                ];
+            }
         }
 
         // ---------------------------------------------------------------------

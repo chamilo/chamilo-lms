@@ -33,7 +33,7 @@ use const JSON_THROW_ON_ERROR;
 use const SORT_STRING;
 
 #[IsGranted('ROLE_ADMIN')]
-#[Route('/admin/session-extra-field-data', name: 'admin_session_extra_field_')]
+#[Route('/admin')]
 final class SessionExtraFieldController extends AbstractController
 {
     private const array OPTION_TYPES = [3, 4, 5, 8, 10, 13, 26, 27];
@@ -45,13 +45,32 @@ final class SessionExtraFieldController extends AbstractController
         private readonly AccessUrlRepository $urls,
     ) {}
 
-    #[Route('', name: 'list', methods: ['GET'], priority: 10)]
+    // Field definitions are shared across access URLs, as in the legacy administration.
+    #[IsGranted('ROLE_GLOBAL_ADMIN')]
+    #[Route('/extra-field-directory-data', name: 'admin_extra_field_directory', methods: ['GET'], priority: 10)]
+    public function directory(Request $request): JsonResponse
+    {
+        $this->scope($request);
+        if (!api_is_global_platform_admin()) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $types = \ExtraField::getValidExtraFieldTypes();
+        sort($types, SORT_STRING);
+
+        return $this->reply(['types' => $types]);
+    }
+
+    #[Route('/session-extra-field-data', name: 'admin_session_extra_field_list', methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data', name: 'admin_extra_field_list', requirements: ['handler' => 'user|course'], methods: ['GET'], priority: 10)]
     public function list(Request $request): JsonResponse
     {
         $this->scope($request);
-        $types = \ExtraField::get_extra_fields_by_handler('session');
+        $handler = $this->handler($request);
+        $itemType = $this->itemType($request);
+        $types = \ExtraField::get_extra_fields_by_handler($handler);
         $items = [];
-        foreach ($this->em->getRepository(ExtraField::class)->findBy(['itemType' => ExtraField::SESSION_FIELD_TYPE], ['fieldOrder' => 'ASC', 'id' => 'ASC']) as $field) {
+        foreach ($this->em->getRepository(ExtraField::class)->findBy(['itemType' => $itemType], ['fieldOrder' => 'ASC', 'id' => 'ASC']) as $field) {
             $items[] = $this->definition($field) + ['typeLabel' => $types[$field->getValueType()] ?? (string) $field->getValueType()];
         }
         $typeOptions = [];
@@ -62,22 +81,25 @@ final class SessionExtraFieldController extends AbstractController
         return $this->reply(['items' => $items, 'types' => $typeOptions, 'optionTypes' => self::OPTION_TYPES]);
     }
 
-    #[Route('/{id}', name: 'detail', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}', name: 'admin_session_extra_field_detail', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}', name: 'admin_extra_field_detail', requirements: ['handler' => 'user|course', 'id' => '\d+'], methods: ['GET'], priority: 10)]
     public function detail(int $id, Request $request): JsonResponse
     {
         $this->scope($request);
 
-        return $this->reply($this->state($this->field($id)));
+        return $this->reply($this->state($this->field($id, $request)));
     }
 
-    #[Route('/{id}', name: 'save', requirements: ['id' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}', name: 'admin_session_extra_field_save', requirements: ['id' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}', name: 'admin_extra_field_save', requirements: ['handler' => 'user|course', 'id' => '\d+'], methods: ['POST'], priority: 10)]
     public function save(int $id, Request $request): JsonResponse
     {
         $this->scope($request);
 
         try {
             $data = $request->toArray();
-            $field = $id ? $this->field($id) : (new ExtraField())->setTranslatableLocale((string) $this->getParameter('locale'));
+            $itemType = $this->itemType($request);
+            $field = $id ? $this->field($id, $request) : (new ExtraField())->setTranslatableLocale((string) $this->getParameter('locale'));
             $state = $id ? $this->state($field) : null;
             if ($id && !$this->current($data, $state)) {
                 return $this->reply(['error' => 'The data has changed. Please refresh the page.'], 409);
@@ -91,14 +113,14 @@ final class SessionExtraFieldController extends AbstractController
                 }
             }
             $type = $this->integer($data, 'valueType', 1, 28);
-            if (!isset(\ExtraField::get_extra_fields_by_handler('session')[$type])) {
+            if (!isset(\ExtraField::get_extra_fields_by_handler($this->handler($request))[$type])) {
                 throw new InvalidArgumentException('Invalid selection.');
             }
             if ($id && ($variable !== $field->getVariable() || $type !== $field->getValueType())
                 && ($state['valueCount'] || $state['tagCount'] || $state['searchCount'] || $state['workflowCount'] || $state['options'])) {
                 throw new InvalidArgumentException('A field with existing data or dependencies cannot change its label or type.');
             }
-            $duplicate = $this->em->getRepository(ExtraField::class)->findOneBy(['itemType' => ExtraField::SESSION_FIELD_TYPE, 'variable' => $variable]);
+            $duplicate = $this->em->getRepository(ExtraField::class)->findOneBy(['itemType' => $itemType, 'variable' => $variable]);
             if ($duplicate && $duplicate->getId() !== $field->getId()) {
                 throw new InvalidArgumentException('A field with this label already exists.');
             }
@@ -117,7 +139,13 @@ final class SessionExtraFieldController extends AbstractController
                 $flags[$flag] = $data[$flag];
             }
             $initial = $id ? [] : $this->initialOptions($type, $data['possibleValues'] ?? '');
-            $field->setItemType(ExtraField::SESSION_FIELD_TYPE)->setVariable($variable)->setValueType($type)
+            if (ExtraField::USER_FIELD_TYPE === $itemType) {
+                if (!\is_bool($data['autoRemove'] ?? null)) {
+                    throw new InvalidArgumentException('Invalid selection.');
+                }
+                $field->setAutoRemove($data['autoRemove']);
+            }
+            $field->setItemType($itemType)->setVariable($variable)->setValueType($type)
                 ->setDisplayText($name)->setDescription($description)->setHelperText($helper)->setDefaultValue($default)
                 ->setFieldOrder($order)->setVisibleToSelf($flags['visibleToSelf'])->setVisibleToOthers($flags['visibleToOthers'])
                 ->setChangeable($flags['changeable'])->setFilter($flags['filter'])
@@ -134,11 +162,12 @@ final class SessionExtraFieldController extends AbstractController
         }
     }
 
-    #[Route('/{id}/delete', name: 'delete', requirements: ['id' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/delete', name: 'admin_session_extra_field_delete', requirements: ['id' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/delete', name: 'admin_extra_field_delete', requirements: ['handler' => 'user|course', 'id' => '\d+'], methods: ['POST'], priority: 10)]
     public function delete(int $id, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->field($id);
+        $field = $this->field($id, $request);
         $state = $this->state($field);
         $data = $request->toArray();
         if (!$this->current($data, $state)) {
@@ -160,11 +189,12 @@ final class SessionExtraFieldController extends AbstractController
         return $this->reply(['deleted' => true]);
     }
 
-    #[Route('/{id}/options/{optionId}', name: 'save_option', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/options/{optionId}', name: 'admin_session_extra_field_save_option', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/options/{optionId}', name: 'admin_extra_field_save_option', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
     public function saveOption(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->field($id);
+        $field = $this->field($id, $request);
         $state = $this->state($field);
         $data = $request->toArray();
         if (!$this->current($data, $state)) {
@@ -192,7 +222,7 @@ final class SessionExtraFieldController extends AbstractController
             if (!\in_array($priority, ['', '1', '2', '3', '4'], true)) {
                 throw new InvalidArgumentException('Invalid selection.');
             }
-            $message = $optionId && ($data['priorityMessage'] ?? null) === $option->getPriorityMessage() ? $option->getPriorityMessage() : $this->text($data, 'priorityMessage', 10000);
+            $message = $optionId && ($data['priorityMessage'] ?? null) === $option->getPriorityMessage() ? $option->getPriorityMessage() : $this->text($data, 'priorityMessage', 255);
             $order = $this->integer($data, 'optionOrder', 0, 2147483647);
             $option->setField($field)->setValue($value)->setDisplayText($name)->setOptionOrder($order)->setPriority($priority)->setPriorityMessage($message);
             $this->em->persist($option);
@@ -204,11 +234,12 @@ final class SessionExtraFieldController extends AbstractController
         }
     }
 
-    #[Route('/{id}/options/{optionId}/delete', name: 'delete_option', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/options/{optionId}/delete', name: 'admin_session_extra_field_delete_option', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/options/{optionId}/delete', name: 'admin_extra_field_delete_option', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
     public function deleteOption(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->field($id);
+        $field = $this->field($id, $request);
         $option = $this->option($field, $optionId);
         $state = $this->state($field);
         $data = $request->toArray();
@@ -227,20 +258,22 @@ final class SessionExtraFieldController extends AbstractController
         return $this->reply(['deleted' => true]);
     }
 
-    #[Route('/{id}/workflow/{role}', name: 'workflow', requirements: ['id' => '\d+', 'role' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/workflow/{role}', name: 'admin_session_extra_field_workflow', requirements: ['id' => '\d+', 'role' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/workflow/{role}', name: 'admin_extra_field_workflow', requirements: ['handler' => 'user|course', 'id' => '\d+', 'role' => '\d+'], methods: ['GET'], priority: 10)]
     public function workflow(int $id, int $role, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->workflowField($id, $role);
+        $field = $this->workflowField($id, $role, $request);
 
         return $this->reply($this->workflowState($field, $role));
     }
 
-    #[Route('/{id}/workflow/{role}', name: 'save_workflow', requirements: ['id' => '\d+', 'role' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/workflow/{role}', name: 'admin_session_extra_field_save_workflow', requirements: ['id' => '\d+', 'role' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/workflow/{role}', name: 'admin_extra_field_save_workflow', requirements: ['handler' => 'user|course', 'id' => '\d+', 'role' => '\d+'], methods: ['POST'], priority: 10)]
     public function saveWorkflow(int $id, int $role, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->workflowField($id, $role);
+        $field = $this->workflowField($id, $role, $request);
         $data = $request->toArray();
         $state = $this->workflowState($field, $role);
         if (!$this->current($data, $state)) {
@@ -289,21 +322,23 @@ final class SessionExtraFieldController extends AbstractController
         return $this->reply($this->workflowState($field, $role));
     }
 
-    #[Route('/{id}/translations/{optionId}', name: 'translations', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/translations/{optionId}', name: 'admin_session_extra_field_translations', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['GET'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/translations/{optionId}', name: 'admin_extra_field_translations', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['GET'], priority: 10)]
     public function translations(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->field($id);
+        $field = $this->field($id, $request);
         $target = $optionId ? $this->option($field, $optionId) : $field;
 
         return $this->reply($this->translationState($target));
     }
 
-    #[Route('/{id}/translations/{optionId}', name: 'save_translations', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/session-extra-field-data/{id}/translations/{optionId}', name: 'admin_session_extra_field_save_translations', requirements: ['id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
+    #[Route('/{handler}-extra-field-data/{id}/translations/{optionId}', name: 'admin_extra_field_save_translations', requirements: ['handler' => 'user|course', 'id' => '\d+', 'optionId' => '\d+'], methods: ['POST'], priority: 10)]
     public function saveTranslations(int $id, int $optionId, Request $request): JsonResponse
     {
         $this->scope($request);
-        $field = $this->field($id);
+        $field = $this->field($id, $request);
         $target = $optionId ? $this->option($field, $optionId) : $field;
         $state = $this->translationState($target);
         $data = $request->toArray();
@@ -365,9 +400,9 @@ final class SessionExtraFieldController extends AbstractController
         return $state;
     }
 
-    private function workflowField(int $id, int $role): ExtraField
+    private function workflowField(int $id, int $role, Request $request): ExtraField
     {
-        $field = $this->field($id);
+        $field = $this->field($id, $request);
         if (4 !== $field->getValueType() || !\in_array($role, [STUDENT, COURSEMANAGER], true)) {
             throw $this->createNotFoundException();
         }
@@ -475,9 +510,9 @@ final class SessionExtraFieldController extends AbstractController
         }
     }
 
-    private function field(int $id): ExtraField
+    private function field(int $id, Request $request): ExtraField
     {
-        $field = $this->em->getRepository(ExtraField::class)->findOneBy(['id' => $id, 'itemType' => ExtraField::SESSION_FIELD_TYPE]);
+        $field = $this->em->getRepository(ExtraField::class)->findOneBy(['id' => $id, 'itemType' => $this->itemType($request)]);
         if (!$field) {
             throw $this->createNotFoundException();
         }
@@ -503,13 +538,18 @@ final class SessionExtraFieldController extends AbstractController
 
     private function definition(ExtraField $field): array
     {
-        return [
+        $definition = [
             'id' => $field->getId(), 'displayText' => $field->getDisplayText() ?? '', 'variable' => $field->getVariable(),
             'valueType' => $field->getValueType(), 'description' => $field->getDescription() ?? '', 'helperText' => $field->getHelperText() ?? '',
             'defaultValue' => $field->getDefaultValue() ?? '', 'fieldOrder' => $field->getFieldOrder() ?? 0,
             'visibleToSelf' => $field->isVisibleToSelf(), 'visibleToOthers' => $field->isVisibleToOthers(),
             'changeable' => (bool) $field->isChangeable(), 'filter' => $field->isFilter(),
         ];
+        if (ExtraField::USER_FIELD_TYPE === $field->getItemType()) {
+            $definition['autoRemove'] = $field->getAutoRemove();
+        }
+
+        return $definition;
     }
 
     private function state(ExtraField $field): array
@@ -589,6 +629,26 @@ final class SessionExtraFieldController extends AbstractController
         }
 
         return $value;
+    }
+
+    private function handler(Request $request): string
+    {
+        $handler = $request->attributes->get('handler', 'session');
+        if (!\is_string($handler) || !\in_array($handler, ['user', 'course', 'session'], true)) {
+            throw $this->createNotFoundException();
+        }
+
+        return $handler;
+    }
+
+    private function itemType(Request $request): int
+    {
+        return match ($this->handler($request)) {
+            'user' => ExtraField::USER_FIELD_TYPE,
+            'course' => ExtraField::COURSE_FIELD_TYPE,
+            'session' => ExtraField::SESSION_FIELD_TYPE,
+            default => throw $this->createNotFoundException(),
+        };
     }
 
     private function scope(Request $request): void

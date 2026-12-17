@@ -65,6 +65,12 @@ Feature: Administration block navigation and breadcrumbs
       | /admin/course-export | /admin/courses |
       | /main/admin/languages.php | /admin/platform |
       | /main/mail_template/list.php | /admin/platform |
+      | /main/admin/settings.php?category=Plugins | /admin/platform |
+      | /main/admin/settings.php?category=Regions | /admin/platform |
+      | /main/admin/settings.php?category=Templates | /admin/platform |
+      | /main/admin/specific_fields.php | /admin/platform |
+      | /admin/system-templates/create | /admin/platform |
+      | /admin/mail-templates/create | /admin/platform |
       | /main/admin/reports_catalog.php | /admin/analytics |
       | /main/admin/activities_audit.php | /admin/security |
 
@@ -117,3 +123,20 @@ Feature: Administration block navigation and breadcrumbs
     When I am on "/resources/ccalendarevent?type=global&admin_origin=platform"
     And I wait for the element ".app-breadcrumb" to appear
     Then I should see the ".app-breadcrumb a[href='/admin/platform']" element
+
+  @lot07f
+  Scenario Outline: Migrated platform tools open from their owning administration block
+    Given I am a platform administrator
+    When I am on "/admin/platform"
+    And I wait for the element ".block-admin-platform <link> a[href='<path>']" to appear
+    And I click the ".block-admin-platform <link> a[href='<path>']" element
+    And I wait for the element "<target>" to appear
+    And I click the ".app-breadcrumb a[href='/admin/platform']" element
+    Then I wait for the element ".block-admin-platform <link> a[href='<path>']" to appear
+
+    Examples:
+      | link | path | target |
+      | .item-plugin-list | /admin/manage-plugins | [data-testid='plugin-administration'] |
+      | .item-region-list | /admin/plugin-regions | [data-testid='plugin-regions-administration'] |
+      | .item-system-template-admin | /admin/system-templates | [data-testid='system-template-administration'] |
+      | .item-mail-template | /admin/mail-templates | [data-testid='mail-template-administration'] |

@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle;
 use Chamilo\CoreBundle\Controller\Admin\BranchController;
 use Chamilo\CoreBundle\Controller\Admin\RoomController;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Service\Admin\SkillCsvImportService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -48,18 +49,16 @@ final class PostgreSqlPortabilityPinsTest extends TestCase
     }
 
     /**
-     * MariaDB turns a NULL id into the next AUTO_INCREMENT value; PostgreSQL refuses it ("null value in column id
-     * violates not-null constraint"). The importer found out on a real pg site: the first skill of the CSV failed.
-     * The id is left out of the insert so that the database generates it.
+     * CSV identifiers are never inserted as database IDs, including on PostgreSQL.
      */
     public function testSkillsImportLeavesTheIdToTheDatabase(): void
     {
-        $source = (string) file_get_contents(__DIR__.'/../../public/main/skills/skills_import.php');
-
-        self::assertStringContainsString("unset(\$skill['id']);", $source);
-        self::assertDoesNotMatchRegularExpression('/\[\'id\'\]\s*=\s*null\s*;/', $source, 'An explicit NULL id fails on PostgreSQL.');
-        // The id of the file still maps a skill to its parent, so it is read before it is dropped.
-        self::assertLessThan(strpos($source, "unset(\$skill['id']);"), strpos($source, "\$saved_id = \$skill['id'];"));
+        $source = $this->source(SkillCsvImportService::class);
+        self::assertStringContainsString('(new Skill())', $source);
+        self::assertStringContainsString('$created[$row[\'id\']] = $skill;', $source);
+        self::assertStringContainsString('$this->em->persist($skill);', $source);
+        self::assertStringNotContainsString('->setId(', $source);
+        self::assertStringContainsString('$created[$row[\'parentId\']]', $source);
     }
 
     private function source(string $class): string

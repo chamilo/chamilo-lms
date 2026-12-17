@@ -246,6 +246,54 @@ final class SqlServerSqlRewriterTest extends TestCase
         yield 'user table' => ['SELECT * FROM user u WHERE u.id = 1', 'SELECT * FROM "USER" u WHERE u.id = 1'];
 
         yield 'date function' => ['SELECT DATE(a.created_at) FROM a', 'SELECT TRUNC(a.created_at) FROM a'];
+
+        yield 'a reserved column after its alias' => [
+            'SELECT rf.id AS file_id, MAX(rf.size) AS file_size FROM resource_file rf WHERE rf.size IS NOT NULL',
+            'SELECT rf.id AS file_id, MAX(rf."SIZE") AS file_size FROM resource_file rf WHERE rf."SIZE" IS NOT NULL',
+        ];
+
+        yield 'a package function is not a column' => ['SELECT DBMS_LOB.SUBSTR(a.b, 10, 1) FROM a', 'SELECT DBMS_LOB.SUBSTR(a.b, 10, 1) FROM a'];
+
+        yield 'no AS before the alias of a table' => [
+            'SELECT c.id FROM course AS c, session AS s INNER JOIN course_rel_user AS cru ON cru.c_id = c.id',
+            'SELECT c.id FROM course c, "SESSION" s INNER JOIN course_rel_user cru ON cru.c_id = c.id',
+        ];
+
+        yield 'no AS before the alias of a derived table' => [
+            'SELECT t.n FROM (SELECT COUNT(*) AS n FROM a) AS t INNER JOIN (SELECT id FROM b) AS u ON u.id = t.n',
+            'SELECT t.n FROM (SELECT COUNT(*) AS n FROM a) t INNER JOIN (SELECT id FROM b) u ON u.id = t.n',
+        ];
+
+        yield 'the AS of a column alias, a cast and a CTE stay' => [
+            'WITH w AS (SELECT CAST(a.x AS INT) AS y FROM a) SELECT w.y AS z FROM w',
+            'WITH w AS (SELECT CAST(a.x AS INT) AS y FROM a) SELECT w.y AS z FROM w',
+        ];
+
+        yield 'a name quoted by hand in lower case is the upper case name of the schema' => [
+            'SELECT p.user_id AS "recipient" FROM c_dropbox_person p LEFT JOIN "user" u ON u.id = p.user_id',
+            'SELECT p.user_id AS "RECIPIENT" FROM c_dropbox_person p LEFT JOIN "USER" u ON u.id = p.user_id',
+        ];
+
+        yield 'a mixed case name quoted by hand is left as it is' => ['SELECT a.id AS "userName" FROM a', 'SELECT a.id AS "userName" FROM a'];
+
+        yield 'compared with the empty string, a value is empty when it is NULL' => [
+            "SELECT a.id FROM a WHERE a.title <> '' AND a.note = '' AND a.x != '' AND a.n <= 3 AND a.m >= 2",
+            'SELECT a.id FROM a WHERE a.title IS NOT NULL AND a.note IS NULL AND a.x IS NOT NULL AND a.n <= 3 AND a.m >= 2',
+        ];
+
+        yield 'an assignment of the empty string is left as it is' => [
+            "UPDATE a SET a.note = '', a.other = 1 WHERE a.title = ''",
+            "UPDATE a SET a.note = '', a.other = 1 WHERE a.title IS NULL",
+        ];
+
+        yield 'a comparison in a subquery of a SET is a comparison' => [
+            "UPDATE a SET a.n = (SELECT COUNT(*) FROM b WHERE b.t <> '') WHERE a.id = 1",
+            'UPDATE a SET a.n = (SELECT COUNT(*) FROM b WHERE b.t IS NOT NULL) WHERE a.id = 1',
+        ];
+
+        yield 'another string is not the empty string' => ["SELECT a FROM t WHERE t.a = 'x' AND t.b <> ' '", "SELECT a FROM t WHERE t.a = 'x' AND t.b <> ' '"];
+
+        yield 'insert into keeps its table' => ['INSERT INTO course (id) VALUES (1)', 'INSERT INTO course (id) VALUES (1)'];
     }
 
     public function testStatementsWithoutKeywordsAreReturnedUnchanged(): void

@@ -5774,5 +5774,11 @@
     "Unknown parent ID in CSV file.": "Identifiant de parent inconnu dans le fichier CSV.",
     "The CSV contains a cycle in the skill hierarchy.": "Le fichier CSV contient un cycle dans la hiérarchie des compétences.",
     "The file or portal has changed. Validate the file again.": "Le fichier ou le portail a changé. Validez à nouveau le fichier.",
-    "Skill import failed. Check the skill list before retrying.": "L’importation des compétences a échoué. Vérifiez la liste des compétences avant de réessayer."
+    "Skill import failed. Check the skill list before retrying.": "L’importation des compétences a échoué. Vérifiez la liste des compétences avant de réessayer.",
+    "Skills and assessments": "Compétences et évaluations",
+    "Manage the link between certificates and skills for each gradebook": "Gérer le lien entre les certificats et les compétences pour chaque carnet de notes",
+    "Link a skill to this gradebook": "Lier une compétence à ce carnet de notes",
+    "With Certificate": "Avec certificat",
+    "No certificate": "Sans certificat",
+    "Your gradebook first needs a certificate in order to be linked to a skill": "Votre carnet de notes doit d'abord être lié à un certificat pour pouvoir être attaché à une compétence"
 }

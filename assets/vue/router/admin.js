@@ -854,6 +854,40 @@ export default {
       props: { mode: "list" },
     },
     {
+      name: "AdminSkillGradebooks",
+      path: "skill-gradebooks",
+      meta: {
+        breadcrumbParents: () =>
+          useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills and assessments",
+      },
+      component: () => import("../views/admin/SkillGradebookAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSkillGradebookEdit",
+      path: "skill-gradebooks/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }]),
+          { label: "Skills and assessments", route: { name: "AdminSkillGradebooks" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Link a skill to this gradebook",
+      },
+      component: () => import("../views/admin/SkillGradebookAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
       name: "AdminSkillImport",
       path: "skill-import",
       meta: {

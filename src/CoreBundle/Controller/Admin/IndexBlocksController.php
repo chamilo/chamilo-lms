@@ -813,7 +813,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-skill-gradebook',
-            'url' => '/main/skills/skills_gradebook.php',
+            'route' => ['name' => 'AdminSkillGradebooks'],
             'label' => $this->translator->trans('Skills and assessments'),
         ];
 

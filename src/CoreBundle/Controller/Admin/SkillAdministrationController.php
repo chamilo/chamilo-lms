@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
-use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
@@ -398,14 +397,7 @@ final class SkillAdministrationController extends AbstractController
         $qb = $this->em->createQueryBuilder()->select('g.id AS id', 'g.title AS title', 'c.title AS course')
             ->from(GradebookCategory::class, 'g')->leftJoin('g.course', 'c')->orderBy('g.title', 'ASC')->addOrderBy('g.id', 'ASC')
         ;
-        if (null !== $scope) {
-            if ([] === $scope) {
-                return [];
-            }
-            $qb->innerJoin(AccessUrlRelCourse::class, 'r', 'WITH', 'r.course = g.course')
-                ->andWhere('IDENTITY(r.url) IN (:portals)')->setParameter('portals', $scope)->distinct()
-            ;
-        }
+        SkillAdministrationScope::restrictGradebooks($qb, $scope);
         $options = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
             $id = (int) $row['id'];

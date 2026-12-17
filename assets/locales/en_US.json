@@ -6005,5 +6005,19 @@
     "Create profiles, add levels to them, then assign a profile to each skill.": "Create profiles, add levels to them, then assign a profile to each skill.",
     "Profile is in use.": "Profile is in use.",
     "This level is in use.": "This level is in use.",
-    "Delete error": "Delete error"
+    "Delete error": "Delete error",
+    "Acquirable": "Acquirable",
+    "Create badge": "Create badge",
+    "Create skill": "Create skill",
+    "Criteria to earn the badge": "Criteria to earn the badge",
+    "Disabling a skill also disables its direct child skills.": "Disabling a skill also disables its direct child skills.",
+    "Edit skill": "Edit skill",
+    "Existing relationships outside your management scope are preserved.": "Existing relationships outside your management scope are preserved.",
+    "Filter by tags": "Filter by tags",
+    "Import skills from a CSV file": "Import skills from a CSV file",
+    "No skills found": "No skills found",
+    "Skill not found": "Skill not found",
+    "This skill form contains additional field types that still use the legacy editor.": "This skill form contains additional field types that still use the legacy editor.",
+    "This skill has multiple parents. The legacy form cannot safely change them.": "This skill has multiple parents. The legacy form cannot safely change them.",
+    "Translation saved.": "Translation saved."
 }

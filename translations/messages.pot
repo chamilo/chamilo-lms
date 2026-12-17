@@ -46220,3 +46220,18 @@ msgstr ""
 
 msgid "This level is in use."
 msgstr ""
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr ""
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr ""
+
+msgid "No skills found"
+msgstr ""
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr ""
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr ""

@@ -46208,3 +46208,15 @@ msgstr ""
 
 msgid "The test email could not be sent. Check the e-mail settings and server logs."
 msgstr ""
+
+msgid "Skill level profiles"
+msgstr ""
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr ""
+
+msgid "Profile is in use."
+msgstr ""
+
+msgid "This level is in use."
+msgstr ""

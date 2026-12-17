@@ -838,6 +838,111 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminSkillLevelAssignments",
+      path: "skill-levels",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("skills")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Manage skills levels",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "assignments", mode: "list" },
+    },
+    {
+      name: "AdminSkillLevelAssignmentEdit",
+      path: "skill-levels/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("skills"),
+          { label: "Manage skills levels", route: { name: "AdminSkillLevelAssignments" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "assignments", mode: "form" },
+    },
+    {
+      name: "AdminSkillLevelProfiles",
+      path: "skill-levels/profiles",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("skills")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skill level profiles",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "profiles", mode: "list" },
+    },
+    {
+      name: "AdminSkillLevelProfileAdd",
+      path: "skill-levels/profiles/create",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("skills"),
+          { label: "Skill level profiles", route: { name: "AdminSkillLevelProfiles" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add profile",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "profiles", mode: "form" },
+    },
+    {
+      name: "AdminSkillLevelProfileEdit",
+      path: "skill-levels/profiles/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("skills"),
+          { label: "Skill level profiles", route: { name: "AdminSkillLevelProfiles" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "profiles", mode: "form" },
+    },
+    {
+      name: "AdminSkillLevels",
+      path: "skill-levels/levels",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("skills")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skill levels",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "levels", mode: "list" },
+    },
+    {
+      name: "AdminSkillLevelAdd",
+      path: "skill-levels/levels/create",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("skills"), { label: "Skill levels", route: { name: "AdminSkillLevels" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add level",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "levels", mode: "form" },
+    },
+    {
+      name: "AdminSkillLevelEdit",
+      path: "skill-levels/levels/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("skills"), { label: "Skill levels", route: { name: "AdminSkillLevels" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit",
+      },
+      component: () => import("../views/admin/SkillLevelAdministration.vue"),
+      props: { kind: "levels", mode: "form" },
+    },
+    {
       name: "AdminContactCategories",
       path: "contact-categories",
       meta: {

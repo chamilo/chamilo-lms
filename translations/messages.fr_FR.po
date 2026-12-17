@@ -46659,3 +46659,15 @@ msgstr "Le service de messagerie a accepté le courriel de test. Vérifiez la bo
 
 msgid "The test email could not be sent. Check the e-mail settings and server logs."
 msgstr "Le courriel de test n’a pas pu être envoyé. Vérifiez les paramètres de messagerie et les journaux du serveur."
+
+msgid "Skill level profiles"
+msgstr "Profils de niveaux de compétences"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Créez des profils, ajoutez-y des niveaux, puis attribuez un profil à chaque compétence."
+
+msgid "Profile is in use."
+msgstr "Ce profil est utilisé."
+
+msgid "This level is in use."
+msgstr "Ce niveau est utilisé."

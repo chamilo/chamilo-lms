@@ -136,6 +136,25 @@ final class AccessUrlScopeHelper
         );
     }
 
+    public function isSessionManaged(User $user, int $sessionId): bool
+    {
+        $managedUrlIds = $this->getManagedUrlIds($user);
+        if (null === $managedUrlIds) {
+            return true;
+        }
+
+        // fetchOne() returns false (not null) when no row matches.
+        return false !== $this->connection->fetchOne(
+            'SELECT 1
+               FROM access_url_rel_session
+              WHERE session_id = :sessionId
+                AND access_url_id IN (:managedUrlIds)
+              LIMIT 1',
+            ['sessionId' => $sessionId, 'managedUrlIds' => $managedUrlIds],
+            ['sessionId' => Types::INTEGER, 'managedUrlIds' => ArrayParameterType::INTEGER],
+        );
+    }
+
     /**
      * Keeps only the ids that are registered on at least one managed URL. An unrestricted actor
      * keeps every id. Used by the assign/bulk endpoints so that an entity of another branch of

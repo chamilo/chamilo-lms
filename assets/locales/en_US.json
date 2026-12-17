@@ -6050,5 +6050,10 @@
     "Link a skill to this gradebook": "Link a skill to this gradebook",
     "With Certificate": "With Certificate",
     "No certificate": "No certificate",
-    "Your gradebook first needs a certificate in order to be linked to a skill": "Your gradebook first needs a certificate in order to be linked to a skill"
+    "Your gradebook first needs a certificate in order to be linked to a skill": "Your gradebook first needs a certificate in order to be linked to a skill",
+    "Turn into a manual validation item": "Turn into a manual validation item",
+    "Turn into a standard document": "Turn into a standard document",
+    "I have completed this step": "I have completed this step",
+    "You have indicated that you have completed this step.": "You have indicated that you have completed this step.",
+    "Learners who validated at least one manual validation item are highlighted in yellow.": "Learners who validated at least one manual validation item are highlighted in yellow."
 }

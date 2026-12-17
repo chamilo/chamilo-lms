@@ -253,6 +253,7 @@ final class LearningPathChamiloBackupExportService
                 case 'readout_text':
                 case 'final_item':
                 case 'video':
+                case CLpItem::TYPE_MANUAL_VALIDATION:
                     $documents[$resourceId] = $resourceId;
 
                     break;

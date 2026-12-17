@@ -87,7 +87,7 @@ function can_access_export_context(int $sessionId, int $courseId): bool
 
     if ($sessionId > 0) {
         $session = $sessionRepo->find($sessionId);
-        if (null === $session || !SessionManager::cantEditSession($session)) {
+        if (null === $session || !SessionManager::canManageSessionId($sessionId)) {
             return false;
         }
 
@@ -109,7 +109,7 @@ function can_access_export_context(int $sessionId, int $courseId): bool
     }
 
     foreach (CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id()) as $c) {
-        if ((int) $c['real_id'] === $courseId) {
+        if ((int) $c['id'] === $courseId) {
             return true;
         }
     }
@@ -169,7 +169,7 @@ if (isset($_GET['ajax'])) {
                         $mine = CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id());
                         foreach ($mine as $c) {
                             $options[] = [
-                                'id'   => (int) $c['real_id'],
+                                'id'   => (int) $c['id'],
                                 'text' => clean_label((string) $c['title']),
                             ];
                         }
@@ -232,6 +232,11 @@ $sessionId  = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0
 $courseId   = isset($_REQUEST['selected_course']) ? (int) $_REQUEST['selected_course'] : 0;
 $exerciseId = isset($_REQUEST['exerciseId']) ? (int) $_REQUEST['exerciseId'] : 0;
 
+// The first paint lists the courses and tests of these ids, so they need the same check as the AJAX lists.
+if (!can_access_export_context($sessionId, $courseId)) {
+    $sessionId = $courseId = $exerciseId = 0;
+}
+
 // -----------------------------------------------------------------------------
 // Initial lists (first paint) – apply same normalization to avoid mismatches
 // -----------------------------------------------------------------------------
@@ -275,7 +280,7 @@ try {
             if (class_exists('CourseManager') && method_exists('CourseManager', 'get_course_list_of_user_as_course_admin')) {
                 $mine = CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id());
                 foreach ($mine as $c) {
-                    $courseSelectList[(int) $c['real_id']] = clean_label((string) $c['title']); // decode
+                    $courseSelectList[(int) $c['id']] = clean_label((string) $c['title']); // decode
                 }
             }
         }

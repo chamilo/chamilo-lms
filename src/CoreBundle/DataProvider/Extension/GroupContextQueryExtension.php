@@ -11,6 +11,7 @@ use ApiPlatform\Doctrine\Orm\Extension\QueryItemExtensionInterface;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGeneratorInterface;
 use ApiPlatform\Metadata\Operation;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceRestrictToGroupContextInterface;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
@@ -85,38 +86,35 @@ final readonly class GroupContextQueryExtension implements QueryCollectionExtens
 
         $rnAlias = $queryNameGenerator->generateJoinAlias('resourceNode');
         $queryBuilder->join(\sprintf('%s.resourceNode', $rootAlias), $rnAlias);
-        $queryBuilder->distinct();
 
         if ($gid > 0) {
-            $rlAlias = $queryNameGenerator->generateJoinAlias('resourceLinks');
-            $queryBuilder->join(\sprintf('%s.resourceLinks', $rnAlias), $rlAlias);
+            // A resource belongs to the group when one of its links does (or, for an assignment, when its own
+            // group category says so). It is asked as EXISTS, not as a join on the links: the join repeats a node
+            // linked more than once, and the DISTINCT it needs cannot compare the text columns of the resources
+            // (a CLOB on Oracle).
+            $linkAlias = $queryNameGenerator->generateJoinAlias('groupLink');
+            $linkConditions = $queryBuilder->expr()->orX(\sprintf('IDENTITY(%s.group) = :gid', $linkAlias));
+            $queryBuilder->setParameter('gid', $gid);
 
             if ($isAssignment) {
-                $groupCategoryId = $this->getCurrentGroupCategoryId($request, $gid);
-                $groupConditions = $queryBuilder->expr()->orX(
-                    \sprintf('IDENTITY(%s.group) = :gid', $rlAlias),
-                    \sprintf('%s.groupCategoryWorkId = :allGroupsWorkId', $rootAlias),
-                );
+                $linkConditions->add(\sprintf('%s.groupCategoryWorkId = :allGroupsWorkId', $rootAlias));
+                $queryBuilder->setParameter('allGroupsWorkId', AssignmentGroupCategoryResolver::ALL_GROUPS);
 
+                $groupCategoryId = $this->getCurrentGroupCategoryId($request, $gid);
                 if ($groupCategoryId > 0) {
-                    $groupConditions->add(\sprintf('%s.groupCategoryWorkId = :groupCategoryWorkId', $rootAlias));
+                    $linkConditions->add(\sprintf('%s.groupCategoryWorkId = :groupCategoryWorkId', $rootAlias));
                     $queryBuilder->setParameter('groupCategoryWorkId', $groupCategoryId);
                 }
-
-                $queryBuilder
-                    ->andWhere($groupConditions)
-                    ->setParameter('gid', $gid)
-                    ->setParameter('allGroupsWorkId', AssignmentGroupCategoryResolver::ALL_GROUPS)
-                ;
-
-                return;
             }
 
-            // Regular resource restricted to one concrete group.
-            $queryBuilder
-                ->andWhere(\sprintf('IDENTITY(%s.group) = :gid', $rlAlias))
-                ->setParameter('gid', $gid)
-            ;
+            $queryBuilder->andWhere(\sprintf(
+                'EXISTS (SELECT 1 FROM %s %s WHERE %s.resourceNode = %s AND (%s))',
+                ResourceLink::class,
+                $linkAlias,
+                $linkAlias,
+                $rnAlias,
+                $linkConditions
+            ));
 
             return;
         }
@@ -127,7 +125,8 @@ final readonly class GroupContextQueryExtension implements QueryCollectionExtens
             return;
         }
 
-        // gid = 0 -> exclude any resource that has at least one group link.
+        // gid = 0 -> exclude any resource that has at least one group link. The join below only keeps the rows without
+        // a match, so it cannot repeat a resource and the query needs no DISTINCT.
         $rlGroupAlias = $queryNameGenerator->generateJoinAlias('groupLinks');
         $queryBuilder->leftJoin(
             \sprintf('%s.resourceLinks', $rnAlias),

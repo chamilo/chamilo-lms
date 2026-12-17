@@ -46671,3 +46671,18 @@ msgstr "Ce profil est utilisé."
 
 msgid "This level is in use."
 msgstr "Ce niveau est utilisé."
+
+msgid "Disabling a skill also disables its direct child skills."
+msgstr "La désactivation d’une compétence désactive également ses compétences enfants directes."
+
+msgid "Existing relationships outside your management scope are preserved."
+msgstr "Les relations existantes hors de votre périmètre de gestion sont conservées."
+
+msgid "No skills found"
+msgstr "Aucune compétence trouvée"
+
+msgid "This skill form contains additional field types that still use the legacy editor."
+msgstr "Ce formulaire de compétence contient des types de champs supplémentaires qui utilisent encore l’ancien éditeur."
+
+msgid "This skill has multiple parents. The legacy form cannot safely change them."
+msgstr "Cette compétence a plusieurs parents. L’ancien formulaire ne peut pas les modifier en toute sécurité."

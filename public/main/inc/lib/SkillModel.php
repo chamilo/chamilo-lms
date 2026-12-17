@@ -758,7 +758,7 @@ class SkillModel extends Model
 
             // Cannot change parent of root
             if (1 == $skillId) {
-                $params['parent_id'] = 0;
+                $params['parent_id'] = [];
             }
 
             foreach ($params['parent_id'] as $parent_id) {

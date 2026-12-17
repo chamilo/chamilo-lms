@@ -792,7 +792,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-skill-list',
-            'url' => '/main/skills/skill_list.php',
+            'route' => ['name' => 'AdminSkillDefinitions'],
             'label' => $this->translator->trans('Manage skills'),
         ];
         if ($this->isGranted(SkillLevelAdministrationVoter::MANAGE)) {

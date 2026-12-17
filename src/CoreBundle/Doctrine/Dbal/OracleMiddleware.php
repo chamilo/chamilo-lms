@@ -10,6 +10,7 @@ use Doctrine\Bundle\DoctrineBundle\Attribute\AsMiddleware;
 use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\AbstractOracleDriver;
 use Doctrine\DBAL\Driver\Connection;
+use Doctrine\DBAL\Driver\Exception as DriverException;
 use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
@@ -33,6 +34,14 @@ final class OracleMiddleware implements Middleware
         ." NLS_TIMESTAMP_TZ_FORMAT = 'YYYY-MM-DD HH24:MI:SS TZH:TZM'"
         ." NLS_NUMERIC_CHARACTERS = '.,'"
         .' NLS_COMP = LINGUISTIC NLS_SORT = BINARY_AI';
+
+    /**
+     * The name of the sequence of the identity column of a table (the one the ORM generator asks for as well).
+     */
+    public static function sequenceOf(string $table): string
+    {
+        return (new Oracle12cPlatform())->getIdentitySequenceName($table, 'id');
+    }
 
     public function wrap(Driver $driver): Driver
     {
@@ -62,22 +71,55 @@ final class OracleMiddleware implements Middleware
                 $connection->exec(OracleMiddleware::SESSION_SQL);
 
                 return new class($connection) extends AbstractConnectionMiddleware {
+                    private ?string $lastInsertTable = null;
+
                     public function prepare(string $sql): Statement
                     {
                         [$rewritten, $swaps] = SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql);
+                        $this->rememberInsert($rewritten);
                         $statement = parent::prepare($rewritten);
 
-                        return [] === $swaps ? $statement : new SqlServerSwappedStatement($statement, $swaps);
+                        return new OracleStatement([] === $swaps ? $statement : new SqlServerSwappedStatement($statement, $swaps));
                     }
 
                     public function query(string $sql): Result
                     {
-                        return parent::query(SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0]);
+                        return new OracleResult(parent::query(SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0]));
                     }
 
                     public function exec(string $sql): int
                     {
-                        return parent::exec(SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0]);
+                        $rewritten = SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+                        $this->rememberInsert($rewritten);
+
+                        return parent::exec($rewritten);
+                    }
+
+                    /**
+                     * The OCI8 driver cannot tell the last id without the name of a sequence, and the legacy code (and
+                     * Database::insert_id()) asks for it right after an INSERT: the sequence is the one of the table of
+                     * that INSERT. A table without one, or an INSERT that gave its own id, answers 0 as MySQL does.
+                     *
+                     * @param null|mixed $name
+                     */
+                    public function lastInsertId($name = null)
+                    {
+                        if (null !== $name || null === $this->lastInsertTable) {
+                            return parent::lastInsertId($name);
+                        }
+
+                        try {
+                            return parent::lastInsertId(OracleMiddleware::sequenceOf($this->lastInsertTable));
+                        } catch (DriverException) {
+                            return '0';
+                        }
+                    }
+
+                    private function rememberInsert(string $sql): void
+                    {
+                        if (1 === preg_match('/\A\s*INSERT\s+INTO\s+"?([A-Za-z_][A-Za-z0-9_$]*)"?/i', $sql, $m)) {
+                            $this->lastInsertTable = strtoupper($m[1]);
+                        }
                     }
                 };
             }

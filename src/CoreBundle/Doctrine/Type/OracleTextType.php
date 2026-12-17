@@ -15,7 +15,7 @@ use Doctrine\DBAL\Types\TextType;
  */
 final class OracleTextType extends TextType
 {
-    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): ?string
+    public function convertToPHPValue(mixed $value, AbstractPlatform $platform): mixed
     {
         return null === $value ? '' : parent::convertToPHPValue($value, $platform);
     }

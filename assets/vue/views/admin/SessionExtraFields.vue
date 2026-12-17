@@ -17,15 +17,27 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import baseService from "../../services/baseService"
 
-const props = defineProps({ mode: { type: String, required: true } })
+const props = defineProps({
+  mode: { type: String, required: true },
+  handler: { type: String, default: "session", validator: (value) => ["session", "user", "course"].includes(value) },
+})
 const { t } = useI18n()
 const { requireConfirmation } = useConfirmation()
 const route = useRoute()
 const router = useRouter()
-const endpoint = "/admin/session-extra-field-data"
+const endpoint = computed(() => `/admin/${props.handler}-extra-field-data`)
+const routes = computed(() => {
+  const prefix = { session: "AdminSession", user: "AdminUser", course: "AdminCourse" }[props.handler]
+  return {
+    list: `${prefix}ExtraFields`,
+    add: `${prefix}ExtraFieldAdd`,
+    edit: `${prefix}ExtraFieldEdit`,
+    options: `${prefix}ExtraFieldOptions`,
+  }
+})
 const context = { cid: 0, sid: 0, gid: 0 }
 const config = { skipCourseContext: true }
-const listRoute = { name: "AdminSessionExtraFields" }
+const listRoute = computed(() => ({ name: routes.value.list }))
 const id = computed(() => Number(route.params.id || 0))
 const listing = computed(() => props.mode === "list")
 const managingOptions = computed(() => props.mode === "options")
@@ -70,7 +82,9 @@ const title = computed(() =>
       : managingOptions.value
         ? "Edit extra field options"
         : listing.value
-          ? "Manage session fields"
+          ? { session: "Manage session fields", user: "Profiling", course: "Manage extra fields for courses" }[
+              props.handler
+            ]
           : id.value
             ? "Edit"
             : "Add",
@@ -125,12 +139,15 @@ const optionExample = computed(() => {
       return "Option 1;Option 2;Option 3"
   }
 })
-const flags = [
+const flags = computed(() => [
   { key: "visibleToSelf", label: "Visible to self" },
   { key: "visibleToOthers", label: "Visible to others" },
   { key: "changeable", label: "Can change" },
   { key: "filter", label: "Filter" },
-]
+  ...(props.handler === "user"
+    ? [{ key: "autoRemove", label: "Auto remove", formLabel: "Remove on anonymization" }]
+    : []),
+])
 
 function snapshot() {
   return JSON.stringify({
@@ -148,7 +165,7 @@ function report(exception) {
   error.value = t(exception?.response?.data?.error || "An error occurred. Please try again.")
 }
 async function readState(fieldId) {
-  return baseService.get(`${endpoint}/${fieldId}`, context, config)
+  return baseService.get(`${endpoint.value}/${fieldId}`, context, config)
 }
 async function load() {
   const token = ++generation
@@ -167,7 +184,7 @@ async function load() {
   possibleValues.value = ""
   items.value = []
   try {
-    const data = await baseService.get(endpoint, context, config)
+    const data = await baseService.get(endpoint.value, context, config)
     if (token !== generation) return
     items.value = data.items
     types.value = data.types
@@ -185,7 +202,7 @@ async function load() {
             return
           }
           const translationData = await baseService.get(
-            `${endpoint}/${id.value}/translations/${optionId}`,
+            `${endpoint.value}/${id.value}/translations/${optionId}`,
             context,
             config,
           )
@@ -194,7 +211,7 @@ async function load() {
           translationRows.value = translationData.translations.map((row) => ({ ...row }))
         } else if (managingWorkflow.value && form.value.valueType === 4 && workflowRole.value) {
           const matrix = await baseService.get(
-            `${endpoint}/${id.value}/workflow/${workflowRole.value}`,
+            `${endpoint.value}/${id.value}/workflow/${workflowRole.value}`,
             context,
             config,
           )
@@ -234,6 +251,7 @@ async function load() {
           visibleToOthers: false,
           changeable: false,
           filter: false,
+          ...(props.handler === "user" ? { autoRemove: false } : {}),
         }
       }
     }
@@ -269,11 +287,13 @@ async function saveField() {
       revision: state.value?.revision,
       possibleValues: hasOptions.value ? possibleValues.value : "",
     }
-    const saved = await post(`${endpoint}/${id.value}`, payload)
+    const saved = await post(`${endpoint.value}/${id.value}`, payload)
     markClean()
     saving.value = false
     await router.push(
-      hasOptions.value && !id.value ? { name: "AdminSessionExtraFieldOptions", params: { id: saved.id } } : listRoute,
+      props.handler === "session" && hasOptions.value && !id.value
+        ? { name: routes.value.options, params: { id: saved.id } }
+        : listRoute.value,
     )
   })
 }
@@ -294,7 +314,7 @@ async function removeField(row) {
     message: `${t("Delete this field and all its stored values across all portals?")}\n${detail.field.displayText} — ${t("Stored values")}: ${detail.valueCount}`,
     accept: () =>
       perform(async () => {
-        await post(`${endpoint}/${row.id}/delete`, { revision: detail.revision, confirmed: true })
+        await post(`${endpoint.value}/${row.id}/delete`, { revision: detail.revision, confirmed: true })
         await load()
         success.value = t("Item deleted")
       }),
@@ -325,7 +345,10 @@ async function saveOption() {
   const fieldId = id.value
   const optionId = optionForm.value.id
   await perform(async () => {
-    await post(`${endpoint}/${fieldId}/options/${optionId}`, { ...optionForm.value, revision: state.value.revision })
+    await post(`${endpoint.value}/${fieldId}/options/${optionId}`, {
+      ...optionForm.value,
+      revision: state.value.revision,
+    })
     await load()
     optionForm.value = null
     markClean()
@@ -340,7 +363,7 @@ function removeOption(option) {
     message: t("Please confirm your choice"),
     accept: () =>
       perform(async () => {
-        await post(`${endpoint}/${fieldId}/options/${option.id}/delete`, { revision, confirmed: true })
+        await post(`${endpoint.value}/${fieldId}/options/${option.id}/delete`, { revision, confirmed: true })
         await load()
         success.value = t("Item deleted")
       }),
@@ -350,7 +373,7 @@ function selectWorkflowRole(event) {
   if (locked.value) return
   const query = { workflow: "1" }
   if (event.value) query.role = String(event.value)
-  router.push({ name: "AdminSessionExtraFieldOptions", params: { id: id.value }, query }).finally(() => {
+  router.push({ name: routes.value.options, params: { id: id.value }, query }).finally(() => {
     workflowRoleKey.value++
   })
 }
@@ -363,7 +386,7 @@ function selectAllTransitions() {
 async function saveWorkflow() {
   if (!workflow.value || !workflowRole.value) return
   await perform(async () => {
-    const matrix = await post(`${endpoint}/${id.value}/workflow/${workflowRole.value}`, {
+    const matrix = await post(`${endpoint.value}/${id.value}/workflow/${workflowRole.value}`, {
       revision: workflow.value.revision,
       transitions: transitions.value,
     })
@@ -376,7 +399,7 @@ async function saveWorkflow() {
 async function saveTranslation() {
   if (!translation.value || !managingTranslation.value) return
   await perform(async () => {
-    const data = await post(`${endpoint}/${id.value}/translations/${translationOptionId.value}`, {
+    const data = await post(`${endpoint.value}/${id.value}/translations/${translationOptionId.value}`, {
       revision: translation.value.revision,
       translations: translationRows.value.map(({ id, value }) => ({ id, value })),
     })
@@ -391,15 +414,15 @@ function goBack() {
     router.push(
       managingOptions.value
         ? {
-            name: "AdminSessionExtraFieldOptions",
+            name: routes.value.options,
             params: { id: id.value },
             query: { option_id: String(translationOptionId.value) },
           }
-        : { name: "AdminSessionExtraFieldEdit", params: { id: id.value } },
+        : { name: routes.value.edit, params: { id: id.value } },
     )
     return
   }
-  router.push(managingOptions.value ? { name: "AdminSessionExtraFieldEdit", params: { id: id.value } } : listRoute)
+  router.push(managingOptions.value ? { name: routes.value.edit, params: { id: id.value } } : listRoute.value)
 }
 function allowLeave(to) {
   if (saving.value) return false
@@ -418,7 +441,9 @@ onBeforeRouteUpdate(allowLeave)
 watch(
   () => [
     route.name,
+    props.handler,
     route.params.id,
+    route.query.add,
     route.query.workflow,
     route.query.role,
     route.query.translate,
@@ -450,7 +475,7 @@ watch(
         :label="t('Add')"
         icon="plus"
         type="success"
-        :route="{ name: 'AdminSessionExtraFieldAdd' }"
+        :route="{ name: routes.add }"
         only-icon
         size="small"
       />
@@ -458,7 +483,13 @@ watch(
     <Message
       severity="info"
       :closable="false"
-      >{{ t("Session field definitions are shared by all portals.") }}</Message
+      >{{
+        t(
+          handler === "session"
+            ? "Session field definitions are shared by all portals."
+            : "Field definitions are shared by all portals.",
+        )
+      }}</Message
     >
     <Message
       v-if="error"
@@ -489,7 +520,7 @@ watch(
     <template v-if="listing">
       <div class="max-w-md">
         <BaseInputText
-          id="session-field-search"
+          :id="`${handler}-field-search`"
           v-model="search"
           name="q"
           :label="t('Search')"
@@ -540,7 +571,7 @@ watch(
                 type="secondary-text"
                 only-icon
                 size="small"
-                :route="{ name: 'AdminSessionExtraFieldEdit', params: { id: data.id } }"
+                :route="{ name: routes.edit, params: { id: data.id } }"
               />
               <BaseButton
                 :label="t('Delete')"
@@ -561,12 +592,13 @@ watch(
       <form
         v-if="translation"
         class="flex max-w-4xl flex-col gap-5 rounded-lg border border-gray-20 p-6"
+        data-testid="extra-field-translation-form"
         @submit.prevent="saveTranslation"
       >
         <h2 class="text-lg font-semibold">{{ translation.displayText }}</h2>
         <BaseInputText
           v-for="row in translationRows"
-          :id="`session-field-translation-${row.id}`"
+          :id="`${handler}-field-translation-${row.id}`"
           :key="row.id"
           v-model="row.value"
           :name="`language[${row.id}]`"
@@ -602,10 +634,11 @@ watch(
     <template v-else-if="form && !managingOptions">
       <form
         class="flex max-w-4xl flex-col gap-5 rounded-lg border border-gray-20 p-6"
+        data-testid="extra-field-definition-form"
         @submit.prevent="saveField"
       >
         <BaseInputText
-          id="session-field-name"
+          :id="`${handler}-field-name`"
           v-model="form.displayText"
           name="displayText"
           :label="t('Name')"
@@ -614,14 +647,14 @@ watch(
           :disabled="locked"
         />
         <BaseTinyEditor
-          editor-id="session-field-description"
+          :editor-id="`${handler}-field-description`"
           v-model="form.description"
           :title="t('Description')"
           compact-toolbar
           :full-page="false"
         />
         <BaseTextArea
-          id="session-field-help"
+          :id="`${handler}-field-help`"
           v-model="form.helperText"
           name="helperText"
           :label="t('Helper text')"
@@ -629,7 +662,7 @@ watch(
           :disabled="locked"
         />
         <BaseSelect
-          id="session-field-type"
+          :id="`${handler}-field-type`"
           v-model="form.valueType"
           name="valueType"
           :label="t('Field type')"
@@ -637,7 +670,7 @@ watch(
           :disabled="locked || Boolean(immutable)"
         />
         <BaseInputText
-          id="session-field-variable"
+          :id="`${handler}-field-variable`"
           v-model="form.variable"
           name="variable"
           :label="t('Field label')"
@@ -652,7 +685,7 @@ watch(
         >
         <template v-if="!id && hasOptions">
           <BaseInputText
-            id="session-field-possible-values"
+            :id="`${handler}-field-possible-values`"
             v-model="possibleValues"
             name="possibleValues"
             :label="t('Possible values')"
@@ -661,7 +694,7 @@ watch(
           <p class="text-sm">{{ t("Example") }}: {{ optionExample }}</p>
         </template>
         <BaseInputText
-          id="session-field-default"
+          :id="`${handler}-field-default`"
           v-model="form.defaultValue"
           name="defaultValue"
           :label="t('Default value')"
@@ -670,17 +703,28 @@ watch(
         <div class="grid gap-3 sm:grid-cols-2">
           <BaseCheckbox
             v-for="flag in flags"
-            :id="`session-field-${flag.key}`"
+            :id="`${handler}-field-${flag.key}`"
             :key="flag.key"
             v-model="form[flag.key]"
             :name="flag.key"
-            :label="t(flag.label)"
+            :label="t(flag.formLabel || flag.label)"
             :disabled="locked"
           />
         </div>
+        <p
+          v-if="handler === 'user'"
+          class="text-sm text-gray-50"
+        >
+          {{
+            t(
+              "Remove this value when anonymizing a user, because it could otherwise help identify the user despite the anonymization.",
+            )
+          }}
+        </p>
         <BaseInputNumber
-          id="session-field-order"
+          :id="`${handler}-field-order`"
           v-model="form.fieldOrder"
+          name="fieldOrder"
           :label="t('Order')"
           :min="0"
           :max="2147483647"
@@ -692,18 +736,18 @@ watch(
         >
           <RouterLink
             v-if="hasOptions"
-            :to="{ name: 'AdminSessionExtraFieldOptions', params: { id } }"
+            :to="{ name: routes.options, params: { id } }"
             class="text-primary hover:underline"
             >{{ t("Edit extra field options") }}</RouterLink
           >
           <RouterLink
-            :to="{ name: 'AdminSessionExtraFieldEdit', params: { id }, query: { translate: '1' } }"
+            :to="{ name: routes.edit, params: { id }, query: { translate: '1' } }"
             class="text-primary hover:underline"
             >{{ t("Translate this term") }}</RouterLink
           >
           <RouterLink
             v-if="form.valueType === 4"
-            :to="{ name: 'AdminSessionExtraFieldOptions', params: { id }, query: { workflow: '1' } }"
+            :to="{ name: routes.options, params: { id }, query: { workflow: '1' } }"
             class="text-primary hover:underline"
             >{{ t("Edit this field's workflow") }}</RouterLink
           >
@@ -718,6 +762,7 @@ watch(
           />
           <BaseButton
             :label="t('Save')"
+            name="submit"
             icon="save"
             type="success"
             is-submit
@@ -739,7 +784,7 @@ watch(
       <template v-else>
         <div class="max-w-md">
           <BaseSelect
-            id="session-workflow-role"
+            :id="`${handler}-workflow-role`"
             :key="workflowRoleKey"
             name="role"
             :model-value="workflowRole"
@@ -752,6 +797,7 @@ watch(
         <form
           v-if="workflow"
           class="flex flex-col gap-4"
+          data-testid="extra-field-workflow-form"
           @submit.prevent="saveWorkflow"
         >
           <Message
@@ -920,10 +966,11 @@ watch(
         <form
           v-if="optionForm"
           class="flex max-w-3xl flex-col gap-4 rounded-lg border border-gray-20 p-6"
+          data-testid="extra-field-option-form"
           @submit.prevent="saveOption"
         >
           <BaseInputText
-            id="session-option-name"
+            :id="`${handler}-option-name`"
             v-model="optionForm.displayText"
             name="displayText"
             :label="t('Name')"
@@ -933,7 +980,7 @@ watch(
           />
           <BaseSelect
             v-if="tree && !optionForm.id"
-            id="session-option-parent"
+            :id="`${handler}-option-parent`"
             v-model="optionForm.value"
             name="value"
             :label="t('Parent option')"
@@ -942,7 +989,7 @@ watch(
           />
           <BaseInputText
             v-else
-            id="session-option-value"
+            :id="`${handler}-option-value`"
             v-model="optionForm.value"
             name="value"
             :label="t('Value')"
@@ -951,23 +998,27 @@ watch(
             :disabled="locked || Boolean(optionForm.id)"
           />
           <BaseInputNumber
-            id="session-option-order"
+            :id="`${handler}-option-order`"
             v-model="optionForm.optionOrder"
+            name="optionOrder"
             :label="t('Order')"
             :min="0"
             :max="2147483647"
             :disabled="locked"
           />
           <BaseSelect
-            id="session-option-priority"
+            :id="`${handler}-option-priority`"
             v-model="optionForm.priority"
+            name="priority"
             :label="t('Priority')"
             :options="priorityOptions"
             :disabled="locked"
           />
           <BaseTextArea
-            id="session-option-message"
+            :id="`${handler}-option-message`"
             v-model="optionForm.priorityMessage"
+            name="priorityMessage"
+            :maxlength="255"
             :label="t('Message type')"
             rows="3"
             :disabled="locked"
@@ -975,7 +1026,7 @@ watch(
           <RouterLink
             v-if="optionForm.id"
             :to="{
-              name: 'AdminSessionExtraFieldOptions',
+              name: routes.options,
               params: { id },
               query: { translate: '1', option_id: String(optionForm.id) },
             }"

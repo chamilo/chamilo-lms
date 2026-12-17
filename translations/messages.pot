@@ -46130,3 +46130,93 @@ msgstr ""
 
 msgid "Enforce"
 msgstr ""
+
+msgid "Field definitions are shared by all portals."
+msgstr ""
+
+msgid "Record and store sessions"
+msgstr ""
+
+msgid "Allow conference in groups"
+msgstr ""
+
+msgid "Force record generation at the end of the meeting"
+msgstr ""
+
+msgid "Allow students to start conference in their groups."
+msgstr ""
+
+msgid "No available search field codes."
+msgstr ""
+
+msgid "Field code"
+msgstr ""
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr ""
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr ""
+
+msgid "The configuration has changed. Please reload the page."
+msgstr ""
+
+msgid "Assigned regions"
+msgstr ""
+
+msgid "Back to plugin"
+msgstr ""
+
+msgid "Invalid data"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Missing plugin parameter"
+msgstr ""
+
+msgid "Invalid plugin parameter"
+msgstr ""
+
+msgid "Plugin not found"
+msgstr ""
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr ""
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr ""
+
+msgid "Invalid date range"
+msgstr ""
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr ""
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr ""
+
+msgid "Time difference (days)"
+msgstr ""
+
+msgid "Edit notification"
+msgstr ""
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr ""
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr ""
+
+msgid "Skill level profiles"
+msgstr ""
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr ""
+
+msgid "Profile is in use."
+msgstr ""
+
+msgid "This level is in use."
+msgstr ""

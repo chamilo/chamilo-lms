@@ -37,6 +37,53 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? '') && 'Search' === ($_GET['categor
     exit;
 }
 
+// Plugin-owned pages and bookmarked administration links continue to work.
+$pluginCategory = $_GET['category'] ?? '';
+if (in_array($pluginCategory, ['Plugins', 'Regions'], true)) {
+    if ('GET' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+        http_response_code(405);
+        header('Allow: GET');
+        exit;
+    }
+
+    $query = [];
+    if ('Plugins' === $pluginCategory) {
+        $tab = $_GET['plugin_tab'] ?? '';
+        if (in_array($tab, ['included', 'commercial', 'all'], true)) {
+            $query['plugin_tab'] = $tab;
+        }
+        if ('1' === ($_GET['show_all_plugins'] ?? '')) {
+            $query['show_all_plugins'] = '1';
+        }
+    }
+    $name = $_GET['name'] ?? '';
+    if (is_string($name) && AppPlugin::isValidPluginName($name)) {
+        $query['name'] = $name;
+    }
+    $url = 'Plugins' === $pluginCategory ? '/admin/manage-plugins' : '/admin/plugin-regions';
+    header('Location: '.$url.($query ? '?'.http_build_query($query) : ''));
+    exit;
+}
+
+// System template administration is now handled by Vue. Old write URLs must not mutate data.
+if ('Templates' === ($_GET['category'] ?? '')) {
+    if ('GET' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+        http_response_code(405);
+        header('Allow: GET');
+        exit;
+    }
+    $action = $_GET['action'] ?? '';
+    $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $url = '/admin/system-templates';
+    if ('add' === $action) {
+        $url .= '/create';
+    } elseif ('edit' === $action && $id) {
+        $url .= '/'.$id.'/edit';
+    }
+    header('Location: '.$url);
+    exit;
+}
+
 // Database table definitions.
 $settingsCurrentRepository = Container::$container->get(SettingsCurrentRepository::class);
 
@@ -307,23 +354,8 @@ ob_start();
 
 if (!empty($_GET['category'])) {
     switch ($_GET['category']) {
-        case 'Regions':
-            handleRegions();
-            break;
-        case 'Plugins':
-            echo '<div class="tab_wrapper">';
-            echo '<div class="tab-content" id="tabs-content">';
-            echo '<div class="tab-pane fade show active" id="tab1" role="tabpanel" aria-labelledby="plugin-tab-1">';
-            handlePlugins();
-            echo '</div>';
-            echo '</div>';
-            echo '</div>';
-            break;
         case 'Search':
             handleSearch();
-            break;
-        case 'Templates':
-            handleTemplates();
             break;
         default:
             api_not_allowed(true);

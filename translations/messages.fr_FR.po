@@ -46581,3 +46581,93 @@ msgstr "Cette langue est utilisée par des utilisateurs ou des cours. Les bascul
 
 msgid "The language name was saved."
 msgstr "Le nom de la langue a été enregistré."
+
+msgid "Field definitions are shared by all portals."
+msgstr "Les définitions des champs supplémentaires sont communes à tous les portails."
+
+msgid "Record and store sessions"
+msgstr "Enregistrer les sessions de vidéoconférence"
+
+msgid "Allow conference in groups"
+msgstr "Permettre la création de vidéoconférence pour les groupes"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Forcer la génération de l'enregistrement à la fin de la session"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Permettre aux apprenants de démarrer les vidéoconférences de leurs groupes"
+
+msgid "No available search field codes."
+msgstr "Aucun code de champ de recherche disponible."
+
+msgid "Field code"
+msgstr "Code du champ"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "Seul un administrateur global sans restriction peut installer ou désinstaller des plugins sur une plateforme multiportail."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "La désinstallation de ce plugin peut supprimer ses données et sa configuration sur tous les portails. Veuillez confirmer votre choix."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "La configuration a changé. Veuillez recharger la page."
+
+msgid "Assigned regions"
+msgstr "Régions assignées"
+
+msgid "Back to plugin"
+msgstr "Retour au plugin"
+
+msgid "Invalid data"
+msgstr "Données non valides"
+
+msgid "Retry"
+msgstr "Réessayer"
+
+msgid "Missing plugin parameter"
+msgstr "Paramètre du plugin manquant"
+
+msgid "Invalid plugin parameter"
+msgstr "Paramètre du plugin non valide"
+
+msgid "Plugin not found"
+msgstr "Plugin introuvable"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "Impossible d’activer ou de désactiver un plugin non installé"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Les variables disponibles dépendent du type de modèle, par exemple {username} ou {email}."
+
+msgid "Invalid date range"
+msgstr "Intervalle de dates non valide"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Annonce enregistrée, mais l’envoi des notifications n’a pas abouti."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Vérifiez la liste des annonces avant de réessayer l’envoi des notifications."
+
+msgid "Time difference (days)"
+msgstr "Différence de temps (jours)"
+
+msgid "Edit notification"
+msgstr "Modifier la notification"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "Le service de messagerie a accepté le courriel de test. Vérifiez la boîte de réception du destinataire pour confirmer sa livraison."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "Le courriel de test n’a pas pu être envoyé. Vérifiez les paramètres de messagerie et les journaux du serveur."
+
+msgid "Skill level profiles"
+msgstr "Profils de niveaux de compétences"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Créez des profils, ajoutez-y des niveaux, puis attribuez un profil à chaque compétence."
+
+msgid "Profile is in use."
+msgstr "Ce profil est utilisé."
+
+msgid "This level is in use."
+msgstr "Ce niveau est utilisé."

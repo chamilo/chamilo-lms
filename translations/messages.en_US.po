@@ -46137,3 +46137,93 @@ msgstr "Report only"
 
 msgid "Enforce"
 msgstr "Enforce"
+
+msgid "Field definitions are shared by all portals."
+msgstr "Field definitions are shared by all portals."
+
+msgid "Record and store sessions"
+msgstr "Record and store sessions"
+
+msgid "Allow conference in groups"
+msgstr "Allow conference in groups"
+
+msgid "Force record generation at the end of the meeting"
+msgstr "Force record generation at the end of the meeting"
+
+msgid "Allow students to start conference in their groups."
+msgstr "Allow students to start conference in their groups."
+
+msgid "No available search field codes."
+msgstr "No available search field codes."
+
+msgid "Field code"
+msgstr "Field code"
+
+msgid "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+msgstr "Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform."
+
+msgid "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+msgstr "Uninstalling this plugin may remove its data and configuration from all portals. Please confirm your choice."
+
+msgid "The configuration has changed. Please reload the page."
+msgstr "The configuration has changed. Please reload the page."
+
+msgid "Assigned regions"
+msgstr "Assigned regions"
+
+msgid "Back to plugin"
+msgstr "Back to plugin"
+
+msgid "Invalid data"
+msgstr "Invalid data"
+
+msgid "Retry"
+msgstr "Retry"
+
+msgid "Missing plugin parameter"
+msgstr "Missing plugin parameter"
+
+msgid "Invalid plugin parameter"
+msgstr "Invalid plugin parameter"
+
+msgid "Plugin not found"
+msgstr "Plugin not found"
+
+msgid "Cannot enable/disable an uninstalled plugin"
+msgstr "Cannot enable/disable an uninstalled plugin"
+
+msgid "Available variables depend on the template type, for example {username} or {email}."
+msgstr "Available variables depend on the template type, for example {username} or {email}."
+
+msgid "Invalid date range"
+msgstr "Invalid date range"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Announcement saved, but notification sending did not complete."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Check the announcement list before retrying notification sending."
+
+msgid "Time difference (days)"
+msgstr "Time difference (days)"
+
+msgid "Edit notification"
+msgstr "Edit notification"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "The test email could not be sent. Check the e-mail settings and server logs."
+
+msgid "Skill level profiles"
+msgstr "Skill level profiles"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Create profiles, add levels to them, then assign a profile to each skill."
+
+msgid "Profile is in use."
+msgstr "Profile is in use."
+
+msgid "This level is in use."
+msgstr "This level is in use."

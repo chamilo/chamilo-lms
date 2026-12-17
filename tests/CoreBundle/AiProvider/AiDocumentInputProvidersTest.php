@@ -471,7 +471,7 @@ final class AiDocumentInputProvidersTest extends TestCase
     }
 
     /**
-     * @param array{options:array<string,mixed>} $request
+     * @param array{method:string,url:string,options:array<string,mixed>,body:string} $request
      */
     private function header(array $request, string $name): ?string
     {

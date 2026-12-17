@@ -838,6 +838,63 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminContactCategories",
+      path: "contact-categories",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Contact form categories",
+      },
+      component: () => import("../views/admin/ContactCategoryAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminContactCategoryAdd",
+      path: "contact-categories/create",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Contact form categories", route: { name: "AdminContactCategories" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add a category",
+      },
+      component: () => import("../views/admin/ContactCategoryAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminContactCategoryEdit",
+      path: "contact-categories/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Contact form categories", route: { name: "AdminContactCategories" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit category",
+      },
+      component: () => import("../views/admin/ContactCategoryAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminContactCategoryShow",
+      path: "contact-categories/:id(\\d+)",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Contact form categories", route: { name: "AdminContactCategories" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "View",
+      },
+      component: () => import("../views/admin/ContactCategoryAdministration.vue"),
+      props: { mode: "show" },
+    },
+    {
       name: "AdminNotificationEvents",
       path: "notification-events",
       meta: {

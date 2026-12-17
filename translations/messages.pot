@@ -41667,3 +41667,9 @@ msgstr ""
 
 msgid "Too many results. Please refine your search."
 msgstr ""
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr ""
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr ""

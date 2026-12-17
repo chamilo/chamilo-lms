@@ -41738,3 +41738,9 @@ msgstr "Too many invitations or messages sent. Please try again later."
 
 msgid "Too many results. Please refine your search."
 msgstr "Too many results. Please refine your search."
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "The test email could not be sent. Check the e-mail settings and server logs."

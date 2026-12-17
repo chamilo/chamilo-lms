@@ -5722,5 +5722,18 @@
     "Time difference (days)": "Différence de temps (jours)",
     "Add notification": "Ajouter une notification",
     "Edit notification": "Modifier la notification",
-    "Contact form categories": "Catégories de formulaire de contact"
+    "Contact form categories": "Catégories de formulaire de contact",
+    "Manage skills levels": "Gérer les niveaux de compétences",
+    "Skill level profiles": "Profils de niveaux de compétences",
+    "Skill levels": "Niveaux de compétences",
+    "Add profile": "Ajouter un profil",
+    "Add level": "Ajouter un niveau",
+    "Short name": "Nom court",
+    "Short code": "Code court",
+    "Position": "Position",
+    "You need to create a skill profile": "Vous devez créer un profil de compétences",
+    "Create profiles, add levels to them, then assign a profile to each skill.": "Créez des profils, ajoutez-y des niveaux, puis attribuez un profil à chaque compétence.",
+    "Profile is in use.": "Ce profil est utilisé.",
+    "This level is in use.": "Ce niveau est utilisé.",
+    "Delete error": "Erreur de suppression"
 }

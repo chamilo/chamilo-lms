@@ -46215,3 +46215,15 @@ msgstr "The mailer accepted the test email. Check the destination mailbox to con
 
 msgid "The test email could not be sent. Check the e-mail settings and server logs."
 msgstr "The test email could not be sent. Check the e-mail settings and server logs."
+
+msgid "Skill level profiles"
+msgstr "Skill level profiles"
+
+msgid "Create profiles, add levels to them, then assign a profile to each skill."
+msgstr "Create profiles, add levels to them, then assign a profile to each skill."
+
+msgid "Profile is in use."
+msgstr "Profile is in use."
+
+msgid "This level is in use."
+msgstr "This level is in use."

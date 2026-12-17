@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Plugin;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -794,11 +795,13 @@ class IndexBlocksController extends BaseController
             'url' => '/main/skills/skill_list.php',
             'label' => $this->translator->trans('Manage skills'),
         ];
-        $items[] = [
-            'class' => 'item-skill-level',
-            'url' => '/main/skills/skill.php',
-            'label' => $this->translator->trans('Manage skills levels'),
-        ];
+        if ($this->isGranted(SkillLevelAdministrationVoter::MANAGE)) {
+            $items[] = [
+                'class' => 'item-skill-level',
+                'route' => ['name' => 'AdminSkillLevelAssignments'],
+                'label' => $this->translator->trans('Manage skills levels'),
+            ];
+        }
 
         $items[] = [
             'class' => 'item-skill-ranking',

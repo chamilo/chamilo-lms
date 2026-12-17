@@ -5992,5 +5992,18 @@
     "Time difference (days)": "Time difference (days)",
     "Add notification": "Add notification",
     "Edit notification": "Edit notification",
-    "Contact form categories": "Contact form categories"
+    "Contact form categories": "Contact form categories",
+    "Manage skills levels": "Manage skills levels",
+    "Skill level profiles": "Skill level profiles",
+    "Skill levels": "Skill levels",
+    "Add profile": "Add profile",
+    "Add level": "Add level",
+    "Short name": "Short name",
+    "Short code": "Short code",
+    "Position": "Position",
+    "You need to create a skill profile": "You need to create a skill profile",
+    "Create profiles, add levels to them, then assign a profile to each skill.": "Create profiles, add levels to them, then assign a profile to each skill.",
+    "Profile is in use.": "Profile is in use.",
+    "This level is in use.": "This level is in use.",
+    "Delete error": "Delete error"
 }

@@ -7362,7 +7362,8 @@ EOT;
         int $courseId,
         int $exerciseId,
         array $filterDates = [],
-        string $mainPath = ''
+        string $mainPath = '',
+        bool $onlyOutsideSession = false
     ) {
         $objExerciseTmp = new Exercise($courseId);
         $exeResults = $objExerciseTmp->getExerciseAndResult(
@@ -7370,7 +7371,8 @@ EOT;
             $sessionId,
             $exerciseId,
             true,
-            $filterDates
+            $filterDates,
+            $onlyOutsideSession
         );
 
         $exportOk = false;

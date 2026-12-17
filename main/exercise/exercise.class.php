@@ -8502,10 +8502,11 @@ class Exercise
      * @param array $quizId
      * @param bool  $checkOnlyActiveUsers
      * @param array $filterDates          Limit the results exported to those within this range ('start_date' to 'end_date')
+     * @param bool  $onlyOutsideSession   With session id 0, leave out the attempts made inside a session
      *
      * @return array exercises
      */
-    public function getExerciseAndResult($courseId, $sessionId, $quizId = [], $checkOnlyActiveUsers = false, $filterDates = [])
+    public function getExerciseAndResult($courseId, $sessionId, $quizId = [], $checkOnlyActiveUsers = false, $filterDates = [], $onlyOutsideSession = false)
     {
         if (empty($quizId)) {
             return [];
@@ -8550,6 +8551,9 @@ class Exercise
 
             $sql = sprintf($sql, $courseId, $sessionId, $ids);
         } else {
+            if ($onlyOutsideSession) {
+                $condition .= ' AND te.session_id = 0 ';
+            }
             $sql = "SELECT * FROM $trackExcercises te
                 INNER JOIN $tblQuiz cq ON cq.iid = te.exe_exo_id
                 $innerJoinUser

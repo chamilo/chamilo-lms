@@ -12,6 +12,42 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 api_protect_admin_script(true);
 
+/**
+ * Whether the current user may export the results of this course, in this session or outside any session (0).
+ */
+function canExportExerciseResults(int $sessionId, int $courseId): bool
+{
+    if (api_is_multiple_url_enabled() && !api_is_global_platform_admin()) {
+        $urlId = api_get_current_access_url_id();
+        if (($sessionId > 0 && !UrlManager::relation_url_session_exist($sessionId, $urlId))
+            || ($courseId > 0 && !UrlManager::relation_url_course_exist($courseId, $urlId))
+        ) {
+            return false;
+        }
+    }
+
+    if (api_is_platform_admin()) {
+        return true;
+    }
+
+    if ($sessionId > 0) {
+        return SessionManager::cantEditSession($sessionId)
+            && ($courseId <= 0 || SessionManager::relation_session_course_exist($sessionId, $courseId));
+    }
+
+    if ($courseId <= 0) {
+        return true;
+    }
+
+    foreach (CourseManager::get_course_list_of_user_as_course_admin(api_get_user_id()) as $course) {
+        if ((int) $course['real_id'] === $courseId) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : null;
 $courseId = isset($_GET['selected_course']) ? (int) $_GET['selected_course'] : null;
 $exerciseId = isset($_REQUEST['exerciseId']) ? (int) $_REQUEST['exerciseId'] : null;
@@ -20,6 +56,10 @@ $exerciseIdChanged = isset($_GET['exercise_id_changed']) ? (int) $_GET['exercise
 
 // Get the session list
 $sessionList = SessionManager::get_sessions_by_user(api_get_user_id(), api_is_platform_admin());
+// Offer only the sessions the export accepts.
+$sessionList = array_values(array_filter($sessionList, static function (array $session): bool {
+    return canExportExerciseResults((int) $session['session_id'], 0);
+}));
 
 // Course list, get course list of session, or for course where user is admin
 $courseList = [];
@@ -169,31 +209,16 @@ if ($form->validate()) {
         $courseId = (int) $values['selected_course'];
         $exerciseId = (int) $values['exerciseId'];
 
-        if (!api_is_platform_admin()) {
-            $userId = api_get_user_id();
-            $allowed = false;
-            if ($sessionId > 0) {
-                if (SessionManager::cantEditSession($sessionId)) {
-                    $allowed = SessionManager::relation_session_course_exist($sessionId, $courseId);
-                }
-            } else {
-                foreach (CourseManager::get_course_list_of_user_as_course_admin($userId) as $course) {
-                    if ((int) $course['real_id'] === $courseId) {
-                        $allowed = true;
-                    }
-                }
-            }
-
-            if (!$allowed) {
-                api_not_allowed(true);
-            }
+        if (!canExportExerciseResults($sessionId, $courseId)) {
+            api_not_allowed(true);
         }
 
         $filterDates = [
             'start_date' => (!empty($values['start_date']) ? $values['start_date'] : ''),
             'end_date' => (!empty($values['end_date']) ? $values['end_date'] : ''),
         ];
-        ExerciseLib::exportExerciseAllResultsZip($sessionId, $courseId, $exerciseId, $filterDates);
+        // Without a session, export only the attempts made outside any session.
+        ExerciseLib::exportExerciseAllResultsZip($sessionId, $courseId, $exerciseId, $filterDates, '', 0 === $sessionId);
     }
 }
 

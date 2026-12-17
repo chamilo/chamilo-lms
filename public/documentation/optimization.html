@@ -115,6 +115,13 @@ apc.shm_size=64M</pre>
   <em>Link</em> header for every script and stylesheet the page renders through Webpack Encore. Pages that Chamilo
   serves outside the Symfony kernel (some legacy pages under <em>public/main/</em>) do not get the header, and
   files loaded later by the scripts themselves (lazy chunks) are not included either.<br>
+  <strong>103 Early Hints.</strong> Chamilo does not send them, and on the usual setups there is no benefit in
+  trying. A 103 has to be sent by PHP before the page is ready, and PHP-FPM cannot do it: FastCGI allows one response
+  per request. It works with runtimes that support it, such as FrankenPHP (<em>headers_send(103)</em>, which
+  Symfony's <em>sendEarlyHints()</em> uses). Nginx only relays a 103 coming from a proxied backend since version
+  1.29.0, with <em>early_hints on;</em> (off by default), and does not create one. Apache's <em>mod_http2</em> can
+  send one only from <em>Link</em> headers known in advance, which the hashed file names rule out. In practice,
+  the <em>Link</em> header described above gives most of the benefit.<br>
   Whatever the web server, the following also matter: caching the hashed files for a long time (they never change
   under the same name), compressing text files, and serving <em>public/build/</em> directly from the web server
   instead of going through PHP.
@@ -151,9 +158,8 @@ server {
   If you also set <em>fastcgi_buffers</em> or <em>proxy_buffers</em>, keep them consistent with it.<br>
   Note that <em>add_header</em> in a <em>location</em> block replaces the <em>add_header</em> lines of the enclosing
   block, so repeat any security headers you rely on inside <em>location /build/</em>.<br>
-  103 Early Hints cannot be sent by PHP-FPM itself. It requires an nginx version that supports it, so check the
-  release notes of your version before counting on it. The <em>Link</em> header on the final response works
-  everywhere.
+  103 Early Hints are not something to count on with nginx and PHP-FPM: see the paragraph on 103 Early Hints above. The
+  <em>Link</em> header on the final response works everywhere.
 
   <h3>Apache</h3>
   Apache supports HTTP/2 through <em>mod_http2</em>. Use it with the <em>event</em> MPM and PHP-FPM (see
@@ -199,7 +205,7 @@ AddOutputFilterByType DEFLATE text/css application/javascript application/json i
     <li>Raise <em>proxy_buffer_size</em> if needed: the preload <em>Link</em> header comes from Apache and must fit in
     it (see the buffer note in the Nginx section).</li>
     <li>Do not expect 103 Early Hints sent by Apache to reach the browser: a 1xx response from the backend is not
-    relayed by the proxy in most nginx versions. Rely on the <em>Link</em> header of the final response.</li>
+    relayed by nginx before version 1.29.0, and only if <em>early_hints on;</em> is set after that. Rely on the <em>Link</em> header of the final response.</li>
     <li>Compress in one layer only. If nginx compresses, stop Apache from doing it for proxied requests (or send
     <em>proxy_set_header Accept-Encoding "";</em>), otherwise you either compress twice or lose track of which layer
     does it.</li>

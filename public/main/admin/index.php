@@ -355,7 +355,7 @@ if (api_is_platform_admin()) {
     $items[] = ['url' => '/admin/languages', 'label' => get_lang('Languages')];
     $items[] = ['url' => '/admin/manage-plugins', 'label' => get_lang('Plugins')];
     $items[] = ['url' => '/admin/plugin-regions', 'label' => get_lang('Regions')];
-    $items[] = ['url' => 'system_announcements.php', 'label' => get_lang('Portal news')];
+    $items[] = ['url' => '/admin/system-announcements', 'label' => get_lang('Portal news')];
     $items[] = ['url' => '/resources/pages', 'label' => get_lang('Pages')];
     $items[] = [
         'url' => api_get_path(WEB_CODE_PATH).'calendar/agenda_js.php?type=admin',

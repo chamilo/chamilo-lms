@@ -46187,3 +46187,12 @@ msgstr ""
 
 msgid "Available variables depend on the template type, for example {username} or {email}."
 msgstr ""
+
+msgid "Invalid date range"
+msgstr ""
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr ""
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr ""

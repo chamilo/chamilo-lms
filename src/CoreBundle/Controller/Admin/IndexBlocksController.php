@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Plugin;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -627,11 +628,13 @@ class IndexBlocksController extends BaseController
             ];
         }
 
-        $items[] = [
-            'class' => 'item-contact-category-admin',
-            'url' => $this->generateUrl('chamilo_contact_category_index'),
-            'label' => $this->translator->trans('Contact form categories'),
-        ];
+        if ($this->isGranted(ContactCategoryVoter::MANAGE)) {
+            $items[] = [
+                'class' => 'item-contact-category-admin',
+                'route' => ['name' => 'AdminContactCategories'],
+                'label' => $this->translator->trans('Contact form categories'),
+            ];
+        }
 
         $items[] = [
             'class' => 'item-survey-template-admin',

@@ -6,6 +6,12 @@ declare(strict_types=1);
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Service\Announcement\RelativeSessionAnnouncementService;
 
+// This entry point sends announcements across all portals. Never run it over HTTP.
+if ('cli' !== \PHP_SAPI) {
+    http_response_code(403);
+    exit;
+}
+
 require_once __DIR__.'/../inc/global.inc.php';
 
 $urlList = Container::getAccessUrlRepository()->findAll();

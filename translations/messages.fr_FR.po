@@ -46653,3 +46653,9 @@ msgstr "Différence de temps (jours)"
 
 msgid "Edit notification"
 msgstr "Modifier la notification"
+
+msgid "The mailer accepted the test email. Check the destination mailbox to confirm delivery."
+msgstr "Le service de messagerie a accepté le courriel de test. Vérifiez la boîte de réception du destinataire pour confirmer sa livraison."
+
+msgid "The test email could not be sent. Check the e-mail settings and server logs."
+msgstr "Le courriel de test n’a pas pu être envoyé. Vérifiez les paramètres de messagerie et les journaux du serveur."

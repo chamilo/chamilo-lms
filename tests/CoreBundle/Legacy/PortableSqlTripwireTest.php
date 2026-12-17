@@ -56,7 +56,6 @@ final class PortableSqlTripwireTest extends TestCase
      * @var array<string, array<string, string>> file => token => why the hit is legitimate
      */
     private const ALLOWED = [
-        'public/main/admin/export_exercise_results.php' => ['CURDATE/NOW' => self::JS_NOW],
         'public/main/exercise/export/aiken/aiken_import.inc.php' => ['CURDATE/NOW' => self::JS_NOW],
         'public/main/lp/scorm_api.php' => ['CURDATE/NOW' => self::JS_NOW],
         'src/CoreBundle/Component/Editor/Tiny/TinyEditor.php' => ['CURDATE/NOW' => self::JS_NOW],

@@ -6044,5 +6044,11 @@
     "Unknown parent ID in CSV file.": "Unknown parent ID in CSV file.",
     "The CSV contains a cycle in the skill hierarchy.": "The CSV contains a cycle in the skill hierarchy.",
     "The file or portal has changed. Validate the file again.": "The file or portal has changed. Validate the file again.",
-    "Skill import failed. Check the skill list before retrying.": "Skill import failed. Check the skill list before retrying."
+    "Skill import failed. Check the skill list before retrying.": "Skill import failed. Check the skill list before retrying.",
+    "Skills and assessments": "Skills and assessments",
+    "Manage the link between certificates and skills for each gradebook": "Manage the link between certificates and skills for each gradebook",
+    "Link a skill to this gradebook": "Link a skill to this gradebook",
+    "With Certificate": "With Certificate",
+    "No certificate": "No certificate",
+    "Your gradebook first needs a certificate in order to be linked to a skill": "Your gradebook first needs a certificate in order to be linked to a skill"
 }

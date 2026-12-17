@@ -38,6 +38,16 @@ final class SqlServerSqlRewriter
      */
     private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value'];
 
+    /**
+     * Words that Oracle reserves and that the legacy SQL uses as the alias of a table (FROM c_quiz resource): Oracle
+     * refuses them there (ORA-00936, ORA-03048). Words of the grammar (WHERE, ORDER, GROUP, ON ...) are not here.
+     */
+    private const ORACLE_RESERVED_ALIASES = [
+        'ACCESS', 'AUDIT', 'CLUSTER', 'COLUMN', 'COMMENT', 'CONNECT', 'CURRENT', 'DATE', 'DEFAULT', 'FILE', 'IMMEDIATE', 'INCREMENT',
+        'INDEX', 'INITIAL', 'LEVEL', 'LOCK', 'LONG', 'MODE', 'NUMBER', 'ONLINE', 'OPTION', 'PRIOR', 'PUBLIC', 'RAW', 'RESOURCE',
+        'ROW', 'ROWS', 'SHARE', 'SIZE', 'SYNONYM', 'TRIGGER', 'UID', 'VALIDATE', 'VIEW',
+    ];
+
     private const TABLE_KEYWORDS = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TRUNCATE', 'REFERENCES'];
 
     private const CLAUSE_KEYWORDS = ['SELECT', 'FROM', 'WHERE', 'GROUP', 'ORDER', 'HAVING', 'SET', 'ON', 'VALUES', 'LIMIT', 'USING', 'UNION'];
@@ -75,14 +85,14 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|field_value|option_value)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|field_value|option_value)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleNames($tokens)));
+            $tokens = self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))));
         }
         $tokens = self::rewriteDateFunction($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
@@ -244,6 +254,62 @@ final class SqlServerSqlRewriter
                 $tokens[$j] = ['space', ''];
             }
             $i = $last + 1;
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * A word that Oracle reserves cannot be the alias of a table ("FROM c_quiz resource"): it is given a "_" at the end
+     * (resource_) where the alias is declared and wherever it qualifies a column (resource.iid).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptOracleAliases(array $tokens): array
+    {
+        $renamed = [];
+        $declarations = [];
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('word' !== $type || !\in_array(strtoupper($text), ['FROM', 'JOIN', 'UPDATE'], true)) {
+                continue;
+            }
+
+            // FROM table [. table] alias
+            $table = self::significantAfter($tokens, $i);
+            if (null === $table || 'word' !== $tokens[$table][0]) {
+                continue;
+            }
+            $end = $table;
+            while ('.' === ($tokens[$end + 1][1] ?? '') && 'word' === ($tokens[$end + 2][0] ?? '')) {
+                $end += 2;
+            }
+            $alias = self::significantAfter($tokens, $end);
+            if (null === $alias || 'word' !== $tokens[$alias][0] || !\in_array(strtoupper($tokens[$alias][1]), self::ORACLE_RESERVED_ALIASES, true)) {
+                continue;
+            }
+            $after = self::nextSignificant($tokens, $alias);
+            if (null !== $after && '(' === $after[1]) {
+                continue;
+            }
+
+            $renamed[strtolower($tokens[$alias][1])] = true;
+            $declarations[$alias] = true;
+        }
+
+        if ([] === $renamed) {
+            return $tokens;
+        }
+
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('word' !== $type || !isset($renamed[strtolower($text)])) {
+                continue;
+            }
+            $qualifies = '.' === ($tokens[$i + 1][1] ?? '') && '.' !== ($tokens[$i - 1][1] ?? '');
+            if (isset($declarations[$i]) || $qualifies) {
+                $tokens[$i][1] = $text.'_';
+            }
         }
 
         return $tokens;

@@ -323,6 +323,26 @@ final class SqlServerSqlRewriterTest extends TestCase
             "UPDATE v SET v.field_value = ? WHERE v.id = 1 AND LOWER(v.field_value) = ? AND v.field_value >= 'a' AND v.value = ?",
         ];
 
+        yield 'a statement whose only mark is a name quoted by hand in lower case is still rewritten' => [
+            'INSERT INTO "c_quiz" ("iid", "title") VALUES (?, ?)',
+            'INSERT INTO "C_QUIZ" ("IID", "TITLE") VALUES (?, ?)',
+        ];
+
+        yield 'a reserved word as the alias of a table is renamed, where it is declared and where it qualifies' => [
+            'SELECT DISTINCT resource.iid FROM c_quiz resource INNER JOIN resource_link ON resource_link.resource_node_id = resource.resource_node_id',
+            'SELECT DISTINCT resource_.iid FROM c_quiz resource_ INNER JOIN resource_link ON resource_link.resource_node_id = resource_.resource_node_id',
+        ];
+
+        yield 'more than one reserved alias, in an update and a join' => [
+            'SELECT audit.id, file.id FROM track_e_default audit LEFT JOIN course_file file ON file.cid = audit.cid',
+            'SELECT audit_.id, file_.id FROM track_e_default audit_ LEFT JOIN course_file file_ ON file_.cid = audit_.cid',
+        ];
+
+        yield 'a table with a reserved name, a keyword after the table and a function are not aliases' => [
+            'SELECT 1 FROM resource WHERE resource.id = 1 AND x IN (SELECT 1 FROM t ORDER BY id) AND f(access.id) = 1',
+            'SELECT 1 FROM resource WHERE resource.id = 1 AND x IN (SELECT 1 FROM t ORDER BY id) AND f(access.id) = 1',
+        ];
+
         yield 'insert into keeps its table' => ['INSERT INTO course (id) VALUES (1)', 'INSERT INTO course (id) VALUES (1)'];
     }
 

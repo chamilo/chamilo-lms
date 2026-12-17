@@ -20,7 +20,17 @@ $origin = api_get_origin();
 $currentUserId = api_get_user_id();
 $printHeaders = 'learnpath' === $origin;
 $id = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0; //exe id
-$exportTypeAllResults = ('export' === $_GET['action'] && 'all_results' === $_GET['export_type']);
+// Skips the access checks below: only the server-side request of ExerciseLib::saveFileExerciseResultPdf(), which
+// carries a signature, may ask for it. The export_type parameter alone would expose any attempt without a login.
+$exportTypeAllResults = 'export' === ($_GET['action'] ?? '')
+    && 'all_results' === ($_GET['export_type'] ?? '')
+    && ExerciseLib::isValidAttemptExportSignature(
+        $id,
+        api_get_course_int_id(),
+        api_get_session_id(),
+        (int) ($_GET['export_expires'] ?? 0),
+        (string) ($_GET['export_signature'] ?? '')
+    );
 
 if (empty($id)) {
     api_not_allowed(true);

@@ -7261,6 +7261,36 @@ EOT;
         error_log("Exercise ping received: exe_id = $exeId. _user not found in session.");
     }
 
+    /**
+     * Signature that lets saveFileExerciseResultPdf() ask exercise_show.php for an attempt PDF without a session.
+     * It binds the attempt, course, session and expiry time, and never leaves the server.
+     */
+    public static function getAttemptExportSignature(int $exeId, int $courseId, int $sessionId, int $expires): string
+    {
+        $key = (string) api_get_security_key();
+        if ('' === $key) {
+            return '';
+        }
+
+        return hash_hmac('sha256', $exeId.'|'.$courseId.'|'.$sessionId.'|'.$expires, $key);
+    }
+
+    public static function isValidAttemptExportSignature(
+        int $exeId,
+        int $courseId,
+        int $sessionId,
+        int $expires,
+        string $signature
+    ): bool {
+        if ('' === $signature || $expires < time()) {
+            return false;
+        }
+
+        $expected = self::getAttemptExportSignature($exeId, $courseId, $sessionId, $expires);
+
+        return '' !== $expected && hash_equals($expected, $signature);
+    }
+
     public static function saveFileExerciseResultPdf(
         int $exeId,
         int $courseId,
@@ -7269,8 +7299,11 @@ EOT;
         $courseInfo = api_get_course_info_by_id($courseId);
         $courseCode = $courseInfo['code'];
         $cidReq = 'cidReq='.$courseCode.'&id_session='.$sessionId.'&gidReq=0&gradebook=0';
+        $expires = time() + 300;
+        $signature = self::getAttemptExportSignature($exeId, $courseId, $sessionId, $expires);
 
-        $url = api_get_path(WEB_PATH).'main/exercise/exercise_show.php?'.$cidReq.'&id='.$exeId.'&action=export&export_type=all_results';
+        $url = api_get_path(WEB_PATH).'main/exercise/exercise_show.php?'.$cidReq.'&id='.$exeId.'&action=export&export_type=all_results'
+            .'&export_expires='.$expires.'&export_signature='.$signature;
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_COOKIE, session_id());

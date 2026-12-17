@@ -19,3 +19,7 @@ services:
     # The same for SQL Server (beta): translates the MySQL-only statements of the raw SQL fixtures (does nothing elsewhere).
     Chamilo\Tests\Doctrine\SqlServerFixtureCompatMiddleware:
         autoconfigure: true
+
+    # The same for Oracle (beta).
+    Chamilo\Tests\Doctrine\OracleFixtureCompatMiddleware:
+        autoconfigure: true

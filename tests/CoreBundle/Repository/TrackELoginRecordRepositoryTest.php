@@ -219,9 +219,11 @@ final class TrackELoginRecordRepositoryTest extends KernelTestCase
     public function testFailedByMonthWindowStartsOnTheSameDayOfTheMonthClampedToTheShorterMonth(): void
     {
         // MariaDB, the engine of the former SQL: 31 March - 1 MONTH is 28 February, 31 May - 3 MONTH is 28 February.
-        $this->assertSame('2026-02-28', (string) $this->conn()->fetchOne("SELECT DATE('2026-03-31' - INTERVAL 1 MONTH)"));
-        $this->assertSame('2026-02-28', (string) $this->conn()->fetchOne("SELECT DATE('2026-05-31' - INTERVAL 3 MONTH)"));
-        $this->assertSame('2024-02-29', (string) $this->conn()->fetchOne("SELECT DATE('2024-03-31' - INTERVAL 1 MONTH)"));
+        // Only the day is compared: an Oracle DATE always prints with a time ("2026-02-28 00:00:00").
+        $day = fn (string $sql): string => substr((string) $this->conn()->fetchOne($sql), 0, 10);
+        $this->assertSame('2026-02-28', $day("SELECT DATE('2026-03-31' - INTERVAL 1 MONTH)"));
+        $this->assertSame('2026-02-28', $day("SELECT DATE('2026-05-31' - INTERVAL 3 MONTH)"));
+        $this->assertSame('2024-02-29', $day("SELECT DATE('2024-03-31' - INTERVAL 1 MONTH)"));
 
         $this->record($this->tag, '203.0.113.71', false, '2026-02-27 23:59:59');
         $this->record($this->tag, '203.0.113.71', false, '2026-02-28 00:00:00');

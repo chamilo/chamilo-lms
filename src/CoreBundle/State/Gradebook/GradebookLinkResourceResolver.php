@@ -574,15 +574,19 @@ final readonly class GradebookLinkResourceResolver
         string $defaultQuery,
     ): string {
         $exerciseId = (string) $quiz->getIid();
-        $items = $this->lpItemRepository->createQueryBuilder('item')
-            ->distinct()
-            ->join('item.lp', 'lp')
+        // The items are found by id, in a subquery: a DISTINCT on the item would compare its text, which Oracle refuses.
+        $matching = $this->lpItemRepository->createQueryBuilder('matching_item')
+            ->select('matching_item.iid')
+            ->join('matching_item.lp', 'lp')
             ->join('lp.resourceNode', 'resourceNode')
             ->join('resourceNode.resourceLinks', 'resourceLink')
-            ->andWhere('item.itemType = :itemType')
-            ->andWhere('item.path = :exerciseId')
+            ->andWhere('matching_item.itemType = :itemType')
+            ->andWhere('matching_item.path = :exerciseId')
             ->andWhere('IDENTITY(resourceLink.course) = :courseId')
             ->andWhere('resourceLink.deletedAt IS NULL')
+        ;
+        $items = $this->lpItemRepository->createQueryBuilder('item')
+            ->andWhere('item.iid IN ('.$matching->getDQL().')')
             ->setParameter('itemType', 'quiz', Types::STRING)
             ->setParameter('exerciseId', $exerciseId, Types::STRING)
             ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)

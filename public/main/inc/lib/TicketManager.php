@@ -1384,8 +1384,9 @@ class TicketManager
                     api_get_timezone()
                 );
                 $row['course_url'] = null;
-                if (0 != $row['course_id']) {
-                    $course = api_get_course_info_by_id($row['course_id']);
+                // An empty value is no course: NULL, 0, and the '' that Oracle gives for a NULL.
+                if (!empty($row['course_id'])) {
+                    $course = api_get_course_info_by_id((int) $row['course_id']);
                     $sessionId = 0;
                     if ($row['session_id']) {
                         $sessionId = $row['session_id'];

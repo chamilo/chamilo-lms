@@ -1842,17 +1842,22 @@ class CourseHelper
      */
     private function getExclusiveResourceFilesForCourse(Course $course): array
     {
-        $dql = 'SELECT DISTINCT rf
+        // The files are found by id: a DISTINCT on the file itself would compare its columns, which Oracle refuses for text.
+        $dql = 'SELECT rf
             FROM Chamilo\CoreBundle\Entity\ResourceFile rf
-            JOIN rf.resourceNode rn
-            JOIN rn.resourceLinks rl
-            WHERE rl.course = :course
-                AND NOT EXISTS (
-                    SELECT 1
-                    FROM Chamilo\CoreBundle\Entity\ResourceLink rl2
-                    WHERE rl2.resourceNode = rn
-                    AND rl2.course != :course
-                )
+            WHERE rf.id IN (
+                SELECT rf1.id
+                FROM Chamilo\CoreBundle\Entity\ResourceFile rf1
+                JOIN rf1.resourceNode rn
+                JOIN rn.resourceLinks rl
+                WHERE rl.course = :course
+                    AND NOT EXISTS (
+                        SELECT 1
+                        FROM Chamilo\CoreBundle\Entity\ResourceLink rl2
+                        WHERE rl2.resourceNode = rn
+                        AND rl2.course != :course
+                    )
+            )
             ';
 
         return $this->entityManager

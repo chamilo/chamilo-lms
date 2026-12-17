@@ -241,37 +241,7 @@ class CourseRepository extends ResourceRepository
      */
     public function getSubscribedUsers(Course $course)
     {
-        // Course builder
-        $queryBuilder = $this->createQueryBuilder('c');
-
-        // Selecting user info.
-        $queryBuilder->select('DISTINCT user');
-
-        // Selecting courses for users.
-        $queryBuilder->innerJoin('c.users', 'subscriptions');
-        $queryBuilder->innerJoin(
-            User::class,
-            'user',
-            Join::ON,
-            'subscriptions.user = user.id'
-        );
-
-        if (api_is_western_name_order()) {
-            $queryBuilder->orderBy('user.firstname', Criteria::ASC);
-        } else {
-            $queryBuilder->orderBy('user.lastname', Criteria::ASC);
-        }
-
-        $wherePart = $queryBuilder->expr()->andx();
-
-        // Get only users subscribed to this course
-        $wherePart->add($queryBuilder->expr()->eq('c.id', $course->getId()));
-
-        // $wherePart->add($queryBuilder->expr()->eq('c.status', $status));
-
-        $queryBuilder->where($wherePart);
-
-        return $queryBuilder;
+        return $this->subscribedUsersQuery($course, null);
     }
 
     /**
@@ -311,14 +281,7 @@ class CourseRepository extends ResourceRepository
      */
     public function getSubscribedUsersByStatus(Course $course, int $status)
     {
-        $queryBuilder = $this->getSubscribedUsers($course);
-        $queryBuilder
-            ->andWhere(
-                $queryBuilder->expr()->eq('subscriptions.status', $status)
-            )
-        ;
-
-        return $queryBuilder;
+        return $this->subscribedUsersQuery($course, $status);
     }
 
     public function courseCodeExists(string $code): bool
@@ -688,5 +651,36 @@ class CourseRepository extends ResourceRepository
         } finally {
             $connection->executeStatement('SET IDENTITY_INSERT '.$table.' OFF');
         }
+    }
+
+    /**
+     * The users subscribed to the course (with this status, when given), selected by "id in the subscriptions" and
+     * not by a DISTINCT join: a user subscribed twice shows once, and Oracle cannot take the DISTINCT of an entity
+     * that has CLOB columns.
+     */
+    private function subscribedUsersQuery(Course $course, ?int $status): QueryBuilder
+    {
+        $subscriptions = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(subscription.user)')
+            ->from(CourseRelUser::class, 'subscription')
+            ->where('subscription.course = :course')
+        ;
+        if (null !== $status) {
+            $subscriptions->andWhere('subscription.status = :status');
+        }
+
+        $queryBuilder = $this->getEntityManager()->createQueryBuilder()
+            ->select('user')
+            ->from(User::class, 'user')
+            ->where('user.id IN ('.$subscriptions->getDQL().')')
+            ->setParameter('course', (int) $course->getId())
+        ;
+        if (null !== $status) {
+            $queryBuilder->setParameter('status', $status);
+        }
+
+        $queryBuilder->orderBy(api_is_western_name_order() ? 'user.firstname' : 'user.lastname', Criteria::ASC);
+
+        return $queryBuilder;
     }
 }

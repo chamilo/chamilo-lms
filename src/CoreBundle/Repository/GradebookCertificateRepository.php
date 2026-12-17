@@ -559,7 +559,7 @@ class GradebookCertificateRepository extends ResourceRepository
             ->select('gc.id')
             ->from(GradebookCertificate::class, 'gc')
             ->join('gc.category', 'cat')
-            ->where('gc.user = u')
+            ->where('gc.user = holder')
             ->andWhere('cat.parent IS NULL')
             ->andWhere('cat.generateCertificates = true')
         ;
@@ -567,16 +567,23 @@ class GradebookCertificateRepository extends ResourceRepository
             $certificates->andWhere('gc.publish = true');
         }
 
-        $qb = $em->createQueryBuilder();
-
-        return $qb
-            ->select('DISTINCT u')
-            ->from(User::class, 'u')
-            ->join('u.portals', 'portal')
+        // The holders are found by id, in a subquery: a DISTINCT on the user would compare its text columns, which
+        // Oracle refuses.
+        $holders = $em->createQueryBuilder();
+        $holders
+            ->select('holder.id')
+            ->from(User::class, 'holder')
+            ->join('holder.portals', 'portal')
             ->join('portal.url', 'url')
             ->where('url.id = :urlId')
-            ->andWhere('u.active != :softDeleted')
-            ->andWhere($qb->expr()->exists($certificates->getDQL()))
+            ->andWhere('holder.active != :softDeleted')
+            ->andWhere($holders->expr()->exists($certificates->getDQL()))
+        ;
+
+        return $em->createQueryBuilder()
+            ->select('u')
+            ->from(User::class, 'u')
+            ->where('u.id IN ('.$holders->getDQL().')')
             ->setParameter('urlId', $urlId)
             ->setParameter('softDeleted', User::SOFT_DELETED)
         ;

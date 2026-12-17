@@ -539,7 +539,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
                 ->select('extraFieldValue.itemId AS itemId')
                 ->from(ExtraFieldValues::class, 'extraFieldValue')
                 ->andWhere('IDENTITY(extraFieldValue.field) = :fieldId')
-                ->andWhere('extraFieldValue.fieldValue = :enabledValue')
+                ->andWhere('extraFieldValue.fieldValue LIKE :enabledValue')
                 ->setParameter('fieldId', (int) $authorFlagField->getId(), Types::INTEGER)
                 ->setParameter('enabledValue', '1', Types::STRING)
                 ->getQuery()

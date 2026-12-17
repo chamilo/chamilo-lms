@@ -198,6 +198,30 @@ export default {
       component: () => import("../views/admin/OpenBadge3Admin.vue"),
     },
     {
+      name: "AdminLoginAttempts",
+      path: "security/login-attempts",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Login attempts",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/SecurityReports.vue"),
+      props: { mode: "login" },
+    },
+    {
+      name: "AdminSimpleIds",
+      path: "security/simple-ids",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Simple IDS",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/SecurityReports.vue"),
+      props: { mode: "ids" },
+    },
+    {
       name: "AdminActivitiesAudit",
       path: "activities-audit",
       meta: {

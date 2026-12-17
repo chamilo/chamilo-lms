@@ -2,8 +2,26 @@
   <div class="flex flex-col gap-8">
     <SectionHeader :title="t('Session list')">
       <BaseButton
+        v-if="viewer.isPlatformAdmin"
+        :label="t('Sessions categories list')"
+        :route="{ name: 'AdminSessionCategoryList' }"
+        icon="folder-generic"
+        type="primary-text"
+        only-icon
+        size="small"
+      />
+      <BaseButton
+        v-if="viewer.isPlatformAdmin"
+        :label="t('Subscription sessions in the category')"
+        :route="{ name: 'AdminSessionCategoryAssign' }"
+        icon="folder-move"
+        type="secondary-text"
+        only-icon
+        size="small"
+      />
+      <BaseButton
         :label="t('Add a training session')"
-        :to-url="'/main/session/session_add.php'"
+        :route="{ name: 'AdminSessionAdd' }"
         icon="plus"
         type="success"
       />
@@ -36,28 +54,24 @@
         @submit.prevent="onSearch"
       >
         <div class="flex flex-col gap-1 flex-1 max-w-md">
-          <input
+          <BaseInputText
+            id="session-list-search"
             v-model="keyword"
+            name="keyword"
+            :label="t('Search sessions')"
             :placeholder="t('Search sessions')"
-            class="form-control w-full"
-            type="text"
           />
         </div>
-        <div class="flex flex-col gap-1 max-w-xs">
-          <select
+        <div class="w-full max-w-xs">
+          <BaseSelect
+            id="session-list-category"
             v-model="categoryFilter"
-            class="form-control"
+            name="id_category"
+            :label="t('Category')"
+            :options="categoryOptions"
+            filter
             @change="onSearch"
-          >
-            <option value="">{{ t("All categories") }}</option>
-            <option
-              v-for="cat in categories"
-              :key="cat.id"
-              :value="cat.id"
-            >
-              {{ cat.title }}
-            </option>
-          </select>
+          />
         </div>
         <BaseButton
           :label="t('Search')"
@@ -105,7 +119,11 @@
           </span>
           <BaseAppLink
             v-else
-            :url="`/main/session/resume_session.php?id_session=${data.id}`"
+            :url="
+              data.modernOverview
+                ? `/admin/session-overview?id_session=${data.id}`
+                : `/main/session/resume_session.php?id_session=${data.id}`
+            "
             class="table-link"
           >
             {{ data.title }}
@@ -186,15 +204,15 @@
           <div class="flex gap-1 flex-nowrap">
             <BaseButton
               :label="t('Edit')"
-              :to-url="`/main/session/session_edit.php?page=resume_session.php&id=${data.id}`"
-              icon="edit"
+              :route="{ name: 'AdminSessionEdit', query: { id_session: String(data.id) } }"
+              icon="pencil"
               only-icon
               size="small"
-              type="primary-text"
+              type="secondary-text"
             />
             <BaseButton
               :label="t('Subscribe users to this session')"
-              :to-url="`/main/session/add_users_to_session.php?page=/admin/session-list&id_session=${data.id}`"
+              :to-url="`/admin/session-add-users?id_session=${data.id}`"
               icon="join-group"
               only-icon
               size="small"
@@ -202,7 +220,7 @@
             />
             <BaseButton
               :label="t('Add courses to this session')"
-              :to-url="`/main/session/add_courses_to_session.php?page=/admin/session-list&id_session=${data.id}`"
+              :to-url="`/admin/session-add-courses?id_session=${data.id}`"
               icon="courses"
               only-icon
               size="small"
@@ -285,7 +303,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from "vue"
+import { computed, onMounted, reactive, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -293,6 +311,8 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import baseService from "../../services/baseService"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 
 const { t } = useI18n()
 const { requireConfirmation } = useConfirmation()
@@ -311,6 +331,10 @@ const keyword = ref("")
 const categoryFilter = ref("")
 const selectedItems = ref([])
 const categories = ref([])
+const categoryOptions = computed(() => [
+  { value: "", label: t("All categories") },
+  ...categories.value.map(({ id, title }) => ({ value: String(id), label: title })),
+])
 const showCountUsers = ref(false)
 const hideSearch = ref(false)
 const allowCopyWithContent = ref(false)
@@ -662,8 +686,12 @@ onMounted(async () => {
 
   // Load session categories for the filter dropdown
   try {
-    const catData = await baseService.get("/api/session_categories")
-    categories.value = (catData["hydra:member"] || []).map((c) => ({ id: c.id, title: c.title }))
+    const catData = await baseService.get(
+      "/admin/session-category-data/assignment/0",
+      { cid: 0, sid: 0, gid: 0 },
+      { skipCourseContext: true },
+    )
+    categories.value = catData.categories || []
   } catch (e) {
     console.error("Error loading categories:", e)
   }

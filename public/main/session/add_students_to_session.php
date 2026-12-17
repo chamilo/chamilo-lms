@@ -31,6 +31,23 @@ $id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 $session = api_get_session_entity($id);
 SessionManager::protectSession($session);
 
+// Administrative copy operations now use the Symfony endpoint and its origin checks.
+// Keep the legacy page for the other roles supported by the original workflow.
+if (api_is_platform_admin() || api_is_session_admin()) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $url = '/admin/session-add-users?id_session='.$id.'&method=students';
+    if (in_array($_GET['add'] ?? '', ['1', 'true'], true)) {
+        $url .= '&add=1';
+    }
+    header('Location: '.$url);
+    exit;
+}
+
+
 // Extra breadcrumbs for consistency with session flow
 $interbreadcrumb[] = [
     'url' => 'resume_session.php?id_session='.$id,

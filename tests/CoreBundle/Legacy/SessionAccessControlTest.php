@@ -279,23 +279,17 @@ final class SessionAccessControlTest extends AbstractApiTest
     }
 
     /**
-     * Source-level pin: the category list used to delete categories (and, with delete_on_session, sessions) on a
-     * plain GET without any token, for any posted category id.
+     * The old endpoint is now a navigation-only entry point; the POST controller has integration tests.
      */
-    public function testCategoryListChecksTokenAndScopeBeforeDeleting(): void
+    public function testCategoryListCannotDeleteFromLegacyRequest(): void
     {
         $source = $this->page('session/session_category_list.php');
-
-        $this->assertStringContainsString("Security::check_token('request')", $source);
-        $this->assertStringContainsString('SessionManager::canDeleteSessionCategory(', $source);
-        $this->assertLessThan(
-            strpos($source, 'SessionManager::delete_session_category('),
-            strpos($source, "Security::check_token('request')"),
-            'The token is checked before anything is deleted.'
-        );
-        $this->assertStringContainsString('Security::get_existing_token()', $source);
-        $this->assertStringNotContainsString('Security::get_token()', $source, 'A new token on each request breaks the links of the previous page.');
-        $this->assertStringContainsString('sec_token=', $source, 'The delete links carry the token.');
+        $this->assertStringContainsString('api_protect_admin_script(true)', $source);
+        $this->assertStringContainsString('api_protect_limit_for_session_admin()', $source);
+        $this->assertStringContainsString('http_response_code(405)', $source);
+        $this->assertStringContainsString("isset(\$_GET['action'])", $source);
+        $this->assertStringNotContainsString('SessionManager::delete_session_category(', $source);
+        $this->assertStringContainsString('/admin/session-categories', $source);
     }
 
     /**
@@ -315,11 +309,10 @@ final class SessionAccessControlTest extends AbstractApiTest
         $this->assertStringContainsString('array_intersect(', $teachers, 'Teacher courses of a non-admin are limited to this session.');
 
         $category = $this->page('session/add_many_session_to_category.php');
-        $this->assertStringContainsString("Security::check_token('post')", $category);
-        $this->assertStringContainsString('SessionManager::filterManageableSessionIds(', $category);
-        $this->assertStringContainsString('SessionManager::get_all_session_category()', $category, 'The category must be one of the current URL.');
-        $this->assertStringNotContainsString("'>'.\$category['title'].'</option>'", $category, 'Category titles are escaped.');
-        $this->assertStringNotContainsString("<?php echo \$enreg['title']; ?>", $category, 'Session titles are escaped.');
+        $this->assertStringContainsString('api_protect_admin_script(true)', $category);
+        $this->assertStringContainsString('http_response_code(405)', $category);
+        $this->assertStringNotContainsString('SessionManager::setSessionsCategory(', $category);
+        $this->assertStringContainsString('/admin/session-category-assign', $category);
     }
 
     /**

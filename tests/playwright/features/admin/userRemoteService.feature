@@ -5,8 +5,7 @@
 # Verified live before writing these steps:
 # - the plugin list (/main/admin/settings.php?category=Plugins) has one row per plugin, titled
 #   "User Remote Services", whose buttons carry data-plugin="UserRemoteService" and a data-action
-#   (install, enable, disable, uninstall). Each action is an AJAX POST followed by a page reload, with
-#   no confirmation; a fresh install has the plugin not installed, a dev instance may have it installed;
+#   (install, enable, disable, uninstall). Each action is an AJAX POST followed by a catalog refresh; uninstall requires confirmation; a fresh install has the plugin not installed, a dev instance may have it installed;
 # - the plugin needs a salt (configure_plugin.php, field "salt", button "submit_button") before it shows
 #   any service;
 # - the administration page (/plugin/UserRemoteService/admin.php) has a creation form ("title", "url",
@@ -34,9 +33,11 @@ Feature: User Remote Services in the sidebar menu
     Given I am a platform administrator
     And I am on "/main/admin/settings.php?category=Plugins"
     And I wait for the page to be loaded
-    When I click the "button[data-action='install']" icon in the row for "User Remote Services" if it is visible
-    And I wait up to 60 seconds for the element "button[data-plugin='UserRemoteService'][data-action='enable']" to appear
-    And I click the "button[data-plugin='UserRemoteService'][data-action='enable']" element
+    And I wait for the element "[data-testid='plugin-admin-list']" to appear
+    And I fill in "plugin-admin-search" with "UserRemoteService"
+    When I click the "button[data-plugin='UserRemoteService'][data-action='install']" element if it is present
+    And I wait up to 60 seconds for the element "button[data-plugin='UserRemoteService'][data-action='enable'], button[data-plugin='UserRemoteService'][data-action='disable']" to appear
+    And I click the "button[data-plugin='UserRemoteService'][data-action='enable']" element if it is present
     Then I wait up to 60 seconds for the element "button[data-plugin='UserRemoteService'][data-action='disable']" to appear
 
   Scenario: Configure the salt
@@ -151,7 +152,10 @@ Feature: User Remote Services in the sidebar menu
     Given I am a platform administrator
     And I am on "/main/admin/settings.php?category=Plugins"
     And I wait for the page to be loaded
+    And I wait for the element "[data-testid='plugin-admin-list']" to appear
+    And I fill in "plugin-admin-search" with "UserRemoteService"
     When I click the "button[data-plugin='UserRemoteService'][data-action='disable']" element
     And I wait up to 60 seconds for the element "button[data-plugin='UserRemoteService'][data-action='enable']" to appear
     And I click the "button[data-plugin='UserRemoteService'][data-action='uninstall']" element
+    And I click the ".p-confirmdialog-accept-button" element
     Then I wait up to 60 seconds for the element "button[data-plugin='UserRemoteService'][data-action='install']" to appear

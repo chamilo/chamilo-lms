@@ -1,0 +1,569 @@
+<script setup>
+import { computed, ref, watch } from "vue"
+import { useRoute } from "vue-router"
+import { useI18n } from "vue-i18n"
+import Message from "primevue/message"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useConfirmation } from "../../composables/useConfirmation"
+import { sanitizeHtmlWithSafeLinks } from "../../utils/sanitizeHtml"
+import baseService from "../../services/baseService"
+
+const { t } = useI18n()
+const route = useRoute()
+const { requireConfirmation } = useConfirmation()
+const sessionId = computed(() => {
+  const id = route.query.id_session
+  return typeof id === "string" && /^\d+$/.test(id) && Number.isSafeInteger(Number(id)) ? Number(id) : 0
+})
+const endpoint = computed(() => `/admin/session-overview-data/${sessionId.value}`)
+const context = { cid: 0, sid: 0, gid: 0 }
+const config = { skipCourseContext: true }
+const data = ref(null)
+const loading = ref(false)
+const saving = ref(false)
+const error = ref("")
+const uncertain = ref(false)
+const courseRows = ref(20)
+const userRows = ref(20)
+let sequence = 0
+
+const properties = computed(() => {
+  if (!data.value) return []
+  const session = data.value
+  const result = []
+  if (session.category) result.push({ label: "Session category", value: session.category })
+  if (session.duration > 0) result.push({ label: "Duration", value: `${session.duration} ${t("Days")}` })
+  else {
+    result.push({ label: "Dates shown", value: session.dates.display })
+    result.push({ label: "Access dates for students", value: session.dates.access })
+    result.push({ label: "Access dates for tutors", value: session.dates.coach })
+  }
+  result.push({ label: "Visibility after end date", value: session.visibility })
+  return result
+})
+
+function link(path, params = {}) {
+  return `/admin/${path}?${new URLSearchParams({ id_session: String(sessionId.value), ...params })}`
+}
+
+function safeHtml(value) {
+  return sanitizeHtmlWithSafeLinks(value, { FORBID_TAGS: ["form", "input", "button", "iframe", "object", "embed"] })
+}
+
+async function load() {
+  const current = ++sequence
+  if (!sessionId.value) {
+    error.value = t("Invalid selection.")
+    return
+  }
+  loading.value = true
+  error.value = ""
+  try {
+    const response = await baseService.get(endpoint.value, context, config)
+    if (current !== sequence) return
+    if (!Array.isArray(response.courses) || !Array.isArray(response.users))
+      throw new Error("Invalid session overview response")
+    data.value = response
+    uncertain.value = false
+  } catch (exception) {
+    if (current !== sequence) return
+    data.value = null
+    error.value = t(exception?.response?.data?.error || "An error occurred. Please try again.")
+  } finally {
+    if (current === sequence) loading.value = false
+  }
+}
+
+async function runAction(action, id) {
+  if (!data.value || data.value.readOnly || saving.value || loading.value || uncertain.value) return
+  const targetSession = sessionId.value
+  saving.value = true
+  error.value = ""
+  try {
+    await baseService.post(endpoint.value, { action, id }, {}, { ...config, params: context })
+    if (targetSession === sessionId.value) await load()
+  } catch (exception) {
+    if (targetSession !== sessionId.value) return
+    uncertain.value =
+      !exception?.response || exception.response.status >= 500 || Boolean(exception.response.data?.uncertain)
+    error.value = t(exception?.response?.data?.error || "An error occurred. Please try again.")
+  } finally {
+    saving.value = false
+  }
+}
+
+function confirmRemove(action, id, label) {
+  const targetSession = sessionId.value
+  requireConfirmation({
+    message: `${t("Please confirm your choice")}: ${label}`,
+    accept: () => {
+      if (sessionId.value === targetSession) runAction(action, id)
+    },
+  })
+}
+
+function courseLinks(course) {
+  return [
+    { label: "Course", icon: "home", url: course.homeUrl },
+    { label: "Skills", icon: "shield-star", url: course.skillsUrl, routeName: "AdminSessionCourseSkills" },
+    {
+      label: "Add a user",
+      icon: "user-add",
+      url: course.addUsersUrl,
+      write: true,
+      routeName: "AdminSessionCourseEnroll",
+    },
+    { label: "Users", icon: "account-group", url: course.usersUrl, routeName: "AdminSessionCourseUsers" },
+    { label: "Import users list", icon: "import", url: course.importUrl, write: true },
+    { label: "Export users of a course", icon: "export", url: course.exportUrl },
+    { label: "Reporting", icon: "tracking", url: course.reportingUrl },
+    { label: "Course tutor", icon: "pencil", url: course.editUrl, write: true, routeName: "AdminSessionCourseEdit" },
+  ].filter((item) => item.url && (!data.value.readOnly || !item.write))
+}
+
+watch(
+  sessionId,
+  () => {
+    data.value = null
+    uncertain.value = false
+    load()
+  },
+  { immediate: true },
+)
+</script>
+
+<template>
+  <div class="flex flex-col gap-6">
+    <SectionHeader
+      :title="data?.title || t('Session overview')"
+      :show-student-view-button="false"
+    >
+      <div class="flex flex-wrap gap-2">
+        <BaseButton
+          :label="t('Session list')"
+          :route="{ name: 'AdminSessionList' }"
+          icon="back"
+          only-icon
+          size="small"
+          type="tertiary-alternative-text"
+        />
+      </div>
+    </SectionHeader>
+    <Message
+      v-if="error"
+      severity="error"
+      :closable="false"
+      >{{ error }}</Message
+    >
+    <p
+      v-if="loading"
+      role="status"
+    >
+      {{ t("Loading...") }}
+    </p>
+    <BaseButton
+      v-if="uncertain"
+      :label="t('Refresh')"
+      icon="refresh"
+      type="primary"
+      :disabled="loading || saving"
+      @click="load"
+    />
+    <template v-if="data">
+      <Message
+        v-if="data.readOnly"
+        severity="warn"
+        :closable="false"
+        >{{ t("Shared sessions cannot be modified from this form.") }}</Message
+      >
+      <section class="rounded-lg border border-gray-20 bg-white p-4">
+        <SectionHeader
+          :title="t('General properties')"
+          size="3"
+          :show-student-view-button="false"
+        >
+          <BaseButton
+            v-if="!data.readOnly"
+            :label="t('Edit')"
+            :route="{ name: 'AdminSessionEdit', query: { id_session: String(sessionId) } }"
+            icon="pencil"
+            only-icon
+            size="small"
+            type="secondary-text"
+          />
+        </SectionHeader>
+        <dl class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div
+            v-for="item in [
+              { label: 'Created by', people: data.admins },
+              { label: 'General tutor', people: data.coaches },
+            ]"
+            :key="item.label"
+            class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+          >
+            <dt class="text-sm text-gray-70">{{ t(item.label) }}</dt>
+            <dd v-if="!item.people.length">{{ t("None") }}</dd>
+            <dd
+              v-for="person in item.people"
+              :key="person.id"
+            >
+              <BaseAppLink
+                class="table-link"
+                :url="person.profileUrl"
+                >{{ person.label }}</BaseAppLink
+              >
+            </dd>
+          </div>
+          <div
+            v-for="item in properties"
+            :key="item.label"
+            class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+          >
+            <dt class="text-sm text-gray-70">{{ t(item.label) }}</dt>
+            <dd>{{ item.value || "-" }}</dd>
+          </div>
+          <div
+            v-if="data.career"
+            class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+          >
+            <dt class="text-sm text-gray-70">{{ t("Career") }}</dt>
+            <dd>
+              <BaseAppLink
+                class="table-link"
+                :to="{ name: 'AdminCareerDashboard', query: { filter: data.career.id } }"
+                >{{ data.career.label }}</BaseAppLink
+              >
+            </dd>
+          </div>
+          <div
+            v-if="data.promotion"
+            class="rounded-lg border border-gray-20 bg-gray-10 p-3"
+          >
+            <dt class="text-sm text-gray-70">{{ t("Promotion") }}</dt>
+            <dd>
+              <BaseAppLink
+                class="table-link"
+                :to="data.canManageCareers ? { name: 'AdminPromotionEdit', params: { id: data.promotion.id } } : null"
+                >{{ data.promotion.label }}</BaseAppLink
+              >
+            </dd>
+          </div>
+          <div
+            v-if="data.urls.length"
+            class="rounded-lg border border-gray-20 bg-gray-10 p-3 md:col-span-2"
+          >
+            <dt class="text-sm text-gray-70">URL</dt>
+            <dd
+              v-for="url in data.urls"
+              :key="url"
+            >
+              {{ url }}
+            </dd>
+          </div>
+          <div
+            v-if="data.fields.length"
+            class="rounded-lg border border-gray-20 bg-gray-10 p-3 md:col-span-2"
+          >
+            <dt class="mb-3 font-semibold">{{ t("Extra fields") }}</dt>
+            <dd class="grid gap-3 md:grid-cols-2">
+              <div
+                v-for="(field, index) in data.fields"
+                :key="index"
+                class="min-w-0 rounded-lg border border-gray-20 bg-white p-3"
+              >
+                <p class="text-sm text-gray-70">{{ field.label }}</p>
+                <div
+                  class="prose prose-sm max-w-none break-words"
+                  v-html="safeHtml(field.html)"
+                />
+              </div>
+            </dd>
+          </div>
+        </dl>
+        <div
+          v-if="data.description"
+          class="mt-4"
+        >
+          <h3 class="font-semibold">{{ t("Description") }}</h3>
+          <div
+            class="prose prose-sm max-w-none break-words"
+            v-html="safeHtml(data.description)"
+          />
+        </div>
+        <BaseButton
+          v-if="data.scheduledAnnouncements && !data.readOnly"
+          :label="t('Scheduled announcements')"
+          :route="{ name: 'AdminSessionScheduledAnnouncements', params: { sessionId } }"
+          icon="calendar-clock"
+          type="primary-text"
+          class="mt-4"
+        />
+      </section>
+      <section class="flex flex-col gap-3">
+        <SectionHeader
+          :title="t('Course list')"
+          size="3"
+          :show-student-view-button="false"
+        >
+          <div class="flex gap-2">
+            <BaseButton
+              v-if="!data.readOnly"
+              :label="t('Add courses to this session')"
+              :to-url="link('session-add-courses')"
+              icon="plus"
+              only-icon
+              size="small"
+              type="success"
+            />
+            <BaseButton
+              :label="t('Courses in this session')"
+              :route="{ name: 'AdminSessionCourseList', query: { id_session: String(sessionId) } }"
+              icon="list"
+              only-icon
+              size="small"
+              type="primary-text"
+            />
+          </div>
+        </SectionHeader>
+        <BaseTable
+          :values="data.courses"
+          :total-items="data.courses.length"
+          v-model:rows="courseRows"
+          data-key="id"
+          :is-loading="loading"
+          :text-for-empty="t('No course for this session')"
+        >
+          <Column
+            field="title"
+            :header="t('Course title')"
+          >
+            <template #body="{ data: course }"
+              ><BaseAppLink
+                class="table-link"
+                :url="course.homeUrl"
+                >{{ course.title }}</BaseAppLink
+              ></template
+            >
+          </Column>
+          <Column
+            v-if="data.theoreticalEnabled"
+            field="theoreticalTime"
+            :header="t('Theoretical time')"
+          />
+          <Column :header="t('Course tutor')"
+            ><template #body="{ data: course }">{{ course.coaches.join(", ") || t("None") }}</template></Column
+          >
+          <Column
+            field="room"
+            :header="t('Room')"
+          />
+          <Column
+            field="nbrUsers"
+            :header="t('Users number')"
+          />
+          <Column :header="t('Detail')">
+            <template #body="{ data: course }">
+              <div class="flex flex-wrap items-center gap-1">
+                <BaseButton
+                  v-for="item in courseLinks(course)"
+                  :key="item.label"
+                  :label="t(item.label)"
+                  :to-url="item.routeName ? undefined : item.url"
+                  :route="
+                    item.routeName
+                      ? {
+                          name: item.routeName,
+                          query: { id_session: String(sessionId), course_id: String(course.id) },
+                        }
+                      : undefined
+                  "
+                  :icon="item.icon"
+                  only-icon
+                  size="small"
+                  :type="item.icon === 'pencil' ? 'secondary-text' : 'primary-text'"
+                />
+                <template v-if="data.orderEnabled && !data.readOnly">
+                  <BaseButton
+                    :label="t('Move up')"
+                    icon="arrow-up"
+                    only-icon
+                    size="small"
+                    type="primary-text"
+                    :disabled="saving || uncertain || data.courses[0]?.id === course.id"
+                    @click="runAction('move-up', course.id)"
+                  />
+                  <BaseButton
+                    :label="t('Move down')"
+                    icon="arrow-down"
+                    only-icon
+                    size="small"
+                    type="primary-text"
+                    :disabled="saving || uncertain || data.courses[data.courses.length - 1]?.id === course.id"
+                    @click="runAction('move-down', course.id)"
+                  />
+                </template>
+                <BaseButton
+                  v-if="!data.readOnly"
+                  :label="t('Delete')"
+                  icon="delete"
+                  only-icon
+                  size="small"
+                  type="danger-text"
+                  :disabled="saving || uncertain"
+                  @click="confirmRemove('remove-course', course.id, course.title)"
+                />
+              </div>
+            </template>
+          </Column>
+        </BaseTable>
+        <p
+          v-if="data.theoreticalEnabled"
+          class="font-semibold"
+        >
+          {{ t("Total") }}: {{ data.totalTheoreticalTime }}
+        </p>
+      </section>
+      <section class="flex flex-col gap-3">
+        <SectionHeader
+          :title="t('User list')"
+          size="3"
+          :show-student-view-button="false"
+        >
+          <div class="flex gap-2">
+            <BaseButton
+              v-if="!data.readOnly"
+              :label="t('Subscribe users to this session')"
+              :to-url="link('session-add-users')"
+              icon="user-add"
+              only-icon
+              size="small"
+              type="success"
+            />
+            <BaseButton
+              v-if="!data.readOnly"
+              :label="t('Import users')"
+              :route="{ name: 'AdminSessionUserImport', query: { id_session: String(sessionId) } }"
+              icon="import"
+              only-icon
+              size="small"
+              type="primary-text"
+            />
+            <BaseButton
+              :label="t('Export users list')"
+              :to-url="`/admin/session-users-export/${sessionId}`"
+              icon="export"
+              only-icon
+              size="small"
+              type="primary-text"
+            />
+          </div>
+        </SectionHeader>
+        <BaseTable
+          :values="data.users"
+          :total-items="data.users.length"
+          v-model:rows="userRows"
+          data-key="id"
+          :is-loading="loading"
+          :text-for-empty="t('No users found')"
+        >
+          <Column
+            field="label"
+            :header="t('User')"
+            sortable
+          >
+            <template #body="{ data: user }"
+              ><BaseAppLink
+                class="table-link"
+                :url="user.profileUrl"
+                >{{ user.label }}</BaseAppLink
+              ></template
+            >
+          </Column>
+          <Column
+            field="status"
+            :header="t('Status')"
+            ><template #body="{ data: user }">{{ t(user.status) }}</template></Column
+          >
+          <Column
+            field="registeredAt"
+            :header="t('Registration date')"
+            sortable
+          />
+          <Column :header="t('Detail')">
+            <template #body="{ data: user }">
+              <div class="flex flex-wrap gap-1">
+                <BaseButton
+                  v-if="user.drhUrl && !data.readOnly"
+                  :label="t('Edit')"
+                  :route="{
+                    name: 'AdminSessionHrm',
+                    params: { userId: user.userId },
+                    query: { id_session: String(sessionId) },
+                  }"
+                  icon="pencil"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                />
+                <template v-if="!user.isDrh">
+                  <BaseButton
+                    :label="t('Reporting')"
+                    :to-url="user.reportingUrl"
+                    icon="tracking"
+                    only-icon
+                    size="small"
+                    type="primary-text"
+                  />
+                  <BaseButton
+                    v-if="!data.readOnly && user.coursesUrl"
+                    :label="t('Block user from courses in this session')"
+                    :to-url="user.coursesUrl"
+                    icon="account-cancel"
+                    only-icon
+                    size="small"
+                    type="primary-text"
+                  />
+                  <BaseButton
+                    v-if="user.canRemove && !data.readOnly"
+                    :label="t('Delete')"
+                    icon="delete"
+                    only-icon
+                    size="small"
+                    type="danger-text"
+                    :disabled="saving || uncertain"
+                    @click="confirmRemove('remove-user', user.userId, user.label)"
+                  />
+                </template>
+              </div>
+            </template>
+          </Column>
+        </BaseTable>
+      </section>
+      <section
+        v-for="item in [
+          { label: 'Requirements', rows: data.requirements },
+          { label: 'Items that depend on the reference', rows: data.dependencies },
+        ]"
+        :key="item.label"
+        class="flex flex-col gap-2"
+      >
+        <template v-if="item.rows.length">
+          <SectionHeader
+            :title="t(item.label)"
+            size="3"
+            :show-student-view-button="false"
+          />
+          <BaseAppLink
+            v-for="row in item.rows"
+            :key="row.id"
+            class="table-link"
+            :url="`/admin/session-overview?id_session=${row.id}`"
+            >{{ row.label }}</BaseAppLink
+          >
+        </template>
+      </section>
+    </template>
+  </div>
+</template>

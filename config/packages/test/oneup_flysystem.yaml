@@ -1,0 +1,14 @@
+# Keep test uploads separate from development and production uploads.
+oneup_flysystem:
+    adapters:
+        asset_adapter:
+            local:
+                location: '%kernel.project_dir%/var/test-results/phpunit/assets'
+        resource_adapter:
+            local:
+                location: '%kernel.project_dir%/var/test-results/phpunit/resource'
+    filesystems:
+        asset:
+            adapter: asset_adapter
+        resource:
+            adapter: resource_adapter

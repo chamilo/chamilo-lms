@@ -46638,3 +46638,12 @@ msgstr "Impossible d’activer ou de désactiver un plugin non installé"
 
 msgid "Available variables depend on the template type, for example {username} or {email}."
 msgstr "Les variables disponibles dépendent du type de modèle, par exemple {username} ou {email}."
+
+msgid "Invalid date range"
+msgstr "Intervalle de dates non valide"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Annonce enregistrée, mais l’envoi des notifications n’a pas abouti."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Vérifiez la liste des annonces avant de réessayer l’envoi des notifications."

@@ -522,7 +522,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-global-announcement',
-            'url' => '/main/admin/system_announcements.php',
+            'route' => ['name' => 'AdminSystemAnnouncements'],
             'label' => $this->translator->trans('Portal news'),
         ];
         $items[] = [

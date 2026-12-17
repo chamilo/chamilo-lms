@@ -5700,5 +5700,17 @@
     "Template edited": "Modèle mis à jour",
     "Template edition": "Édition du modèle",
     "Template preview": "Prévisualisation du gabarit",
-    "This image will represent the template in the templates list. It should be no larger than 100x70 pixels": "Cette image représentera le modèle dans la liste de modèles. Elle ne devrait pas dépasser les 100x70 pixels"
+    "This image will represent the template in the templates list. It should be no larger than 100x70 pixels": "Cette image représentera le modèle dans la liste de modèles. Elle ne devrait pas dépasser les 100x70 pixels",
+    "Portal news": "Annonces du système",
+    "Edit News": "Éditer les nouvelles",
+    "Add news": "Ajouter annonce",
+    "The announcement is available": "L'annonce est disponible",
+    "The announcement is not available": "L'annonce n'est pas disponible",
+    "Announcement for a group": "Annonce pour un groupe",
+    "Send an email to myself for testing purposes.": "M'envoyer un courriel à des fins de test",
+    "Invalid date range": "Intervalle de dates non valide",
+    "Announcement has been updated": "L'annonce a été mise à jour",
+    "Announcement has been added": "L'annonce a été ajoutée",
+    "Announcement saved, but notification sending did not complete.": "Annonce enregistrée, mais l’envoi des notifications n’a pas abouti.",
+    "Check the announcement list before retrying notification sending.": "Vérifiez la liste des annonces avant de réessayer l’envoi des notifications."
 }

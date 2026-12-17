@@ -46194,3 +46194,12 @@ msgstr "Cannot enable/disable an uninstalled plugin"
 
 msgid "Available variables depend on the template type, for example {username} or {email}."
 msgstr "Available variables depend on the template type, for example {username} or {email}."
+
+msgid "Invalid date range"
+msgstr "Invalid date range"
+
+msgid "Announcement saved, but notification sending did not complete."
+msgstr "Announcement saved, but notification sending did not complete."
+
+msgid "Check the announcement list before retrying notification sending."
+msgstr "Check the announcement list before retrying notification sending."

@@ -838,6 +838,51 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminSystemAnnouncements",
+      path: "system-announcements",
+      meta: {
+        breadcrumbParents: adminOnlyCrumbs("platform"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Portal news",
+      },
+      component: () => import("../views/admin/SystemAnnouncementAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSystemAnnouncementAdd",
+      path: "system-announcements/create",
+      meta: {
+        breadcrumbParents: () => [
+          ...adminOnlyCrumbs("platform")(),
+          { label: "Portal news", route: { name: "AdminSystemAnnouncements" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add an announcement",
+      },
+      component: () => import("../views/admin/SystemAnnouncementAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSystemAnnouncementEdit",
+      path: "system-announcements/:announcementId(\\d+)/edit",
+      meta: {
+        breadcrumbParents: () => [
+          ...adminOnlyCrumbs("platform")(),
+          { label: "Portal news", route: { name: "AdminSystemAnnouncements" } },
+        ],
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit News",
+      },
+      component: () => import("../views/admin/SystemAnnouncementAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
       name: "AdminSystemTemplates",
       path: "system-templates",
       meta: {

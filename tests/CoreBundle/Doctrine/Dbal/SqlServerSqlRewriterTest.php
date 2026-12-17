@@ -96,6 +96,11 @@ final class SqlServerSqlRewriterTest extends TestCase
 
         yield 'user table in a from list' => ['SELECT 1 FROM c, user u WHERE u.id = 1', 'SELECT 1 FROM c, [user] u WHERE u.id = 1'];
 
+        yield 'a user column is bracketed: unquoted, SQL Server reads the function USER' => [
+            'SELECT user FROM c WHERE c.user = 1',
+            'SELECT [user] FROM c WHERE c.[user] = 1',
+        ];
+
         yield 'user table written user.id' => ['SELECT user.id FROM user', 'SELECT [user].id FROM [user]'];
 
         yield 'date function' => [
@@ -122,8 +127,6 @@ final class SqlServerSqlRewriterTest extends TestCase
      */
     public static function untouchedProvider(): iterable
     {
-        yield 'a user column' => ['SELECT user FROM c WHERE c.user = 1'];
-
         yield 'a string literal' => ["SELECT 'FROM user LIMIT 1 `x`' AS t"];
 
         yield 'a quoted identifier' => ['SELECT "limit", [user] FROM t'];
@@ -326,6 +329,11 @@ final class SqlServerSqlRewriterTest extends TestCase
         yield 'a statement whose only mark is a name quoted by hand in lower case is still rewritten' => [
             'INSERT INTO "c_quiz" ("iid", "title") VALUES (?, ?)',
             'INSERT INTO "C_QUIZ" ("IID", "TITLE") VALUES (?, ?)',
+        ];
+
+        yield 'a column named user is quoted, the function USER() and the table are not mistaken for it' => [
+            'SELECT DISTINCT user FROM c_survey_answer WHERE survey_id = ? AND user <> ? ORDER BY user',
+            'SELECT DISTINCT "USER" FROM c_survey_answer WHERE survey_id = ? AND "USER" <> ? ORDER BY "USER"',
         ];
 
         yield 'an alias in mixed case is quoted where it is declared and wherever it is used again' => [

@@ -644,6 +644,14 @@ final class SqlServerSqlRewriter
 
                         continue;
                     }
+
+                    // A column named user (c_survey_answer.user): unquoted, the database reads the function USER.
+                    if ('USER' === $upper && '(' !== ($next[1] ?? '')) {
+                        $tokens[$index] = ['quoted', $quotedTable];
+                        $previous = 'QUOTED';
+
+                        continue;
+                    }
                 }
 
                 if (\in_array($upper, self::CLAUSE_KEYWORDS, true)) {

@@ -23,6 +23,19 @@ use PHPUnit\Framework\TestCase;
  */
 final class OracleConnectionTest extends TestCase
 {
+    public function testTheSessionComparesTextWithoutTheCaseAndTheAccentsButNotWithABinarySort(): void
+    {
+        $sql = OracleMiddleware::SESSION_SQL;
+
+        $this->assertStringContainsString('NLS_COMP = LINGUISTIC', $sql, 'Comparisons ignore the case like utf8mb4_unicode_ci.');
+        $this->assertStringContainsString('NLS_SORT = GENERIC_M_AI', $sql);
+        $this->assertStringNotContainsString(
+            'NLS_SORT = BINARY',
+            $sql,
+            'With a BINARY_AI or BINARY_CI sort, Oracle returns no row for "x LIKE :bound OR EXISTS (correlated subquery)".'
+        );
+    }
+
     public function testLastInsertIdWithoutANameReadsTheSequenceOfTheLastInsertedTable(): void
     {
         [$connection, $fake] = $this->connection();

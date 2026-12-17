@@ -28,12 +28,17 @@ use SensitiveParameter;
 #[AsMiddleware(priority: 100)]
 final class OracleMiddleware implements Middleware
 {
+    /**
+     * NLS_SORT is GENERIC_M_AI (Unicode collation, ignoring the case and the accents), not BINARY_AI or BINARY_CI: with
+     * NLS_COMP=LINGUISTIC those two make Oracle return nothing for "x LIKE :bound OR EXISTS (correlated subquery)", a wrong
+     * result without any error (checked on Oracle 26ai Free; a literal pattern or another sort gives the right rows).
+     */
     public const SESSION_SQL = "ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
         ." NLS_TIME_FORMAT = 'HH24:MI:SS'"
         ." NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
         ." NLS_TIMESTAMP_TZ_FORMAT = 'YYYY-MM-DD HH24:MI:SS TZH:TZM'"
         ." NLS_NUMERIC_CHARACTERS = '.,'"
-        .' NLS_COMP = LINGUISTIC NLS_SORT = BINARY_AI';
+        .' NLS_COMP = LINGUISTIC NLS_SORT = GENERIC_M_AI';
 
     /**
      * The name of the sequence of the identity column of a table (the one the ORM generator asks for as well).

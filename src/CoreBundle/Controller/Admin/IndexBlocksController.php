@@ -245,7 +245,7 @@ class IndexBlocksController extends BaseController
             ],
             [
                 'class' => 'item-security-activities-audit',
-                'url' => '/main/admin/activities_audit.php',
+                'url' => '/admin/activities-audit',
                 'label' => $this->translator->trans('Activities audit'),
             ],
             [

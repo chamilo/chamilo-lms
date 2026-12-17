@@ -5799,5 +5799,14 @@
     "Save badge": "Enregistrer le badge",
     "Invalid badge image": "Image de badge invalide",
     "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB.": "Utilisez une image PNG ou JPEG de 1024 × 1024 pixels et 4 Mio au maximum.",
-    "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles.": "Les badges reconnaissent les compétences acquises par les apprenants et peuvent être affichés sur leurs profils."
+    "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles.": "Les badges reconnaissent les compétences acquises par les apprenants et peuvent être affichés sur leurs profils.",
+    "Activities audit": "Audit des activités",
+    "Important activities": "Activités importantes",
+    "Data type": "Type de données",
+    "Reports catalog": "Catalogue des rapports",
+    "Resource": "Ressource",
+    "Webservice": "Service web",
+    "Ambiguous cross-portal events are excluded from this report.": "Les événements dont le portail ne peut pas être déterminé sont exclus de ce rapport.",
+    "Protected event values are omitted. Keyword search does not include protected or structured values.": "Les valeurs protégées sont masquées. La recherche par mot-clé ne porte pas sur les valeurs protégées ou structurées.",
+    "IP addresses are hidden; keyword search excludes event values.": "Les adresses IP sont masquées ; la recherche par mot-clé exclut les valeurs des événements."
 }

@@ -318,7 +318,7 @@ class ReportRegistry
                 'title' => get_lang('Activities audit'),
                 'description' => get_lang('Audit report for important administrative and platform activities.'),
                 'category' => self::CATEGORY_SECURITY,
-                'url' => '/main/admin/activities_audit.php',
+                'url' => '/admin/activities-audit',
                 'roles' => $admin,
                 'permission' => 'reports.security',
             ],

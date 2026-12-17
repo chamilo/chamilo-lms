@@ -198,6 +198,17 @@ export default {
       component: () => import("../views/admin/OpenBadge3Admin.vue"),
     },
     {
+      name: "AdminActivitiesAudit",
+      path: "activities-audit",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Activities audit",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/ActivitiesAudit.vue"),
+    },
+    {
       name: "AdminAntivirusScans",
       path: "antivirus-scans",
       meta: {

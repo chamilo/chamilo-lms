@@ -1641,3 +1641,39 @@ msgstr ""
 
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Activities audit"
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Important activities"
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Data type"
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Reports catalog"
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr ""
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr ""

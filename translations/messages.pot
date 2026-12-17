@@ -46306,4 +46306,24 @@ msgid "The file or portal has changed. Validate the file again."
 msgstr ""
 
 msgid "Skill import failed. Check the skill list before retrying."
+
+msgid "Turn into a manual validation item"
+msgstr ""
+
+msgid "Turn into a standard document"
+msgstr ""
+
+msgid "I have completed this step"
+msgstr ""
+
+msgid "You have indicated that you have completed this step."
+msgstr ""
+
+msgid "Highlight learners who completed a manual validation item"
+msgstr ""
+
+msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
+msgstr ""
+
+msgid "Learners who validated at least one manual validation item are highlighted in yellow."
 msgstr ""

@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\State\Gradebook\GradebookCommentActionProcessor;
 use Chamilo\CoreBundle\State\Gradebook\GradebookContextResolver;
 use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
 use Chamilo\CoreBundle\State\Gradebook\GradebookScoreCalculator;
+use Chamilo\CourseBundle\Entity\CLpItem;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -121,6 +122,11 @@ final readonly class GradebookReportHelper
             array_map(static fn (User $student): int => (int) $student->getId(), $students),
             $report->extraFieldColumns,
         );
+        $manualValidationUserIds = $this->getManualValidationUserIds(
+            array_map(static fn (User $student): int => (int) $student->getId(), $students),
+            $course,
+            $session,
+        );
         $reportItems = $includeScores ? $this->getReportItems($category, $course, $session) : [];
         $commentsByUserId = $report->settings['allowComments']
             ? $this->getCommentsByUserId($category, $students)
@@ -191,6 +197,7 @@ final readonly class GradebookReportHelper
                 'total' => $total,
                 'customScore' => $customScore,
                 'reachedCertificateMinScore' => $reachedCertificateMinScore,
+                'manualValidation' => isset($manualValidationUserIds[$userId]),
             ];
         }
 
@@ -503,6 +510,9 @@ final readonly class GradebookReportHelper
             'allowSkillRelItems' => $this->contextResolver->isSettingEnabled('skill.allow_skill_rel_items'),
             'hideGraph' => $this->contextResolver->isSettingEnabled('gradebook.gradebook_hide_graph'),
             'hideTable' => $this->contextResolver->isSettingEnabled('gradebook.gradebook_hide_table'),
+            'highlightManualValidation' => $this->contextResolver->isSettingEnabled(
+                'gradebook.gradebook_highlight_manual_validation',
+            ),
             'detailedAdminView' => $this->contextResolver->isSettingEnabled('gradebook.gradebook_detailed_admin_view'),
             'hidePdfReportButton' => $this->contextResolver->isSettingEnabled('gradebook.gradebook_hide_pdf_report_button'),
             'reportScoreStyle' => $this->getReportScoreStyle(),
@@ -610,6 +620,52 @@ final readonly class GradebookReportHelper
         }
 
         return $result;
+    }
+
+    /**
+     * Learners among $userIds who completed at least one manual validation item of a learning path of the course
+     * (and session), in any attempt. Empty when gradebook_highlight_manual_validation is off.
+     *
+     * @param list<int> $userIds
+     *
+     * @return array<int, true> keyed by user id
+     */
+    private function getManualValidationUserIds(array $userIds, Course $course, ?Session $session): array
+    {
+        if ([] === $userIds || !$this->contextResolver->isSettingEnabled('gradebook.gradebook_highlight_manual_validation')) {
+            return [];
+        }
+
+        $params = [
+            'itemType' => CLpItem::TYPE_MANUAL_VALIDATION,
+            'statuses' => ['completed', 'passed', 'succeeded'],
+            'courseId' => (int) $course->getId(),
+            'userIds' => $userIds,
+        ];
+        $sessionCondition = 'view.session_id IS NULL';
+        if ($session instanceof Session) {
+            $sessionCondition = 'view.session_id = :sessionId';
+            $params['sessionId'] = (int) $session->getId();
+        }
+
+        $userIdsDone = $this->connection->fetchFirstColumn(
+            'SELECT DISTINCT view.user_id
+               FROM c_lp_item_view item_view
+               INNER JOIN c_lp_item item ON item.iid = item_view.lp_item_id
+               INNER JOIN c_lp_view view ON view.iid = item_view.lp_view_id
+              WHERE item.item_type = :itemType
+                AND item_view.status IN (:statuses)
+                AND view.c_id = :courseId
+                AND view.user_id IN (:userIds)
+                AND '.$sessionCondition,
+            $params,
+            [
+                'statuses' => ArrayParameterType::STRING,
+                'userIds' => ArrayParameterType::INTEGER,
+            ],
+        );
+
+        return array_fill_keys(array_map('intval', $userIdsDone), true);
     }
 
     /**

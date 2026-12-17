@@ -285,7 +285,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
                 }
             }
 
-            if (\in_array($type, ['document', 'video', 'readout_text', 'final_item'], true) && $resourceId > 0) {
+            if (\in_array($type, ['document', 'video', 'readout_text', 'final_item', CLpItem::TYPE_MANUAL_VALIDATION], true) && $resourceId > 0) {
                 $document = $this->documentRepository->find($resourceId);
                 if ($document instanceof CDocument
                     && $this->getContextResourceLink($document, $course, $session, $group) instanceof ResourceLink
@@ -642,6 +642,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
     {
         return match ($itemType) {
             'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $itemType,
+            CLpItem::TYPE_MANUAL_VALIDATION => 'document',
             default => '',
         };
     }

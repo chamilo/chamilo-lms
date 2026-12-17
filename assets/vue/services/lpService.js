@@ -306,6 +306,25 @@ const updateBuilderItemPrerequisite = async (lpId, itemId, params, payload) =>
     },
   )
 
+/** Turns a document item into a manual validation item (manualValidation true) or back into a document. */
+const updateBuilderItemManualValidation = async (lpId, itemId, params, manualValidation) =>
+  await baseService.patch(
+    `/api/learning_path_builder_items/${itemId}/manual-validation`,
+    { lpId, manualValidation },
+    {
+      params: cleanParams(params),
+    },
+  )
+
+/** Marks the current manual validation item as completed by the learner. */
+const validateRuntimeManualItem = async (lpId, params, itemId) =>
+  await baseService.post(
+    `/api/learning_paths/${lpId}/runtime/manual-validation`,
+    { itemId, allowNewAttempt: false },
+    {},
+    { params: cleanParams(params) },
+  )
+
 const updateBuilderItemAudio = async (lpId, itemId, params, payload) =>
   await baseService.patch(
     `/api/learning_path_builder_items/${itemId}/audio`,
@@ -561,6 +580,8 @@ export default {
   reorderBuilderItems,
   addBuilderResource,
   updateBuilderPrerequisites,
+  updateBuilderItemManualValidation,
+  validateRuntimeManualItem,
   updateBuilderItemPrerequisite,
   updateBuilderItemAudio,
   updateBuilderBulkAuthorPrice,

@@ -3001,6 +3001,11 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
             ],
             'gradebook' => [
                 [
+                    'name' => 'gradebook_highlight_manual_validation',
+                    'title' => 'Highlight learners who completed a manual validation item',
+                    'comment' => 'In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course.',
+                ],
+                [
                     'name' => 'my_display_coloring',
                     'title' => 'Display colors for scores in the gradebook',
                     'comment' => 'Enables color coding for better score visibility in the gradebook.',

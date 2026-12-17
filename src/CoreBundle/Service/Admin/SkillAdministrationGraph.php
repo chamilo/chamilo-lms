@@ -6,8 +6,31 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Admin;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Doctrine\DBAL\LockMode;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+
 final class SkillAdministrationGraph
 {
+    public static function lock(EntityManagerInterface $em): void
+    {
+        // All definition writers must lock the same portal row, even when the skill catalog is empty.
+        // Do not use the current portal or a skill that may not exist in older installations.
+        $anchor = $em->createQueryBuilder()
+            ->select('a.id')
+            ->from(AccessUrl::class, 'a')
+            ->orderBy('a.id', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult()
+        ;
+        if (null === $anchor) {
+            throw new ConflictHttpException('The configuration has changed. Please reload the page.');
+        }
+    }
+
     /**
      * @return list<int>
      */

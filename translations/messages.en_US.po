@@ -46242,3 +46242,75 @@ msgstr "This skill form contains additional field types that still use the legac
 
 msgid "This skill has multiple parents. The legacy form cannot safely change them."
 msgstr "This skill has multiple parents. The legacy form cannot safely change them."
+
+msgid "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+msgstr "Skill imports require comma-separated UTF-8 CSV files. Maximum: 5 MiB and 5000 skills."
+
+msgid "Validate file"
+msgstr "Validate file"
+
+msgid "Import preview"
+msgstr "Import preview"
+
+msgid "Top-level skills"
+msgstr "Top-level skills"
+
+msgid "No skills have been imported yet."
+msgstr "No skills have been imported yet."
+
+msgid "CSV ID"
+msgstr "CSV ID"
+
+msgid "Top level"
+msgstr "Top level"
+
+msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+msgstr "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
+
+msgid "Only id, parent_id, title (or name) and optional description are supported."
+msgstr "Only id, parent_id, title (or name) and optional description are supported."
+
+msgid "Importing the same file again creates new skills. Existing skills are not updated."
+msgstr "Importing the same file again creates new skills. Existing skills are not updated."
+
+msgid "Import these skills? Importing the same file again creates new skills."
+msgstr "Import these skills? Importing the same file again creates new skills."
+
+msgid "Skill imports require comma-separated CSV files."
+msgstr "Skill imports require comma-separated CSV files."
+
+msgid "Invalid skill CSV header."
+msgstr "Invalid skill CSV header."
+
+msgid "The import file contains too many CSV records."
+msgstr "The import file contains too many CSV records."
+
+msgid "Duplicate skill ID in CSV file."
+msgstr "Duplicate skill ID in CSV file."
+
+msgid "Invalid skill title or description."
+msgstr "Invalid skill title or description."
+
+msgid "The import file contains more than 5000 skill records."
+msgstr "The import file contains more than 5000 skill records."
+
+msgid "The import file contains no skills."
+msgstr "The import file contains no skills."
+
+msgid "Invalid CSV quoting."
+msgstr "Invalid CSV quoting."
+
+msgid "Invalid skill or parent ID in CSV file."
+msgstr "Invalid skill or parent ID in CSV file."
+
+msgid "Unknown parent ID in CSV file."
+msgstr "Unknown parent ID in CSV file."
+
+msgid "The CSV contains a cycle in the skill hierarchy."
+msgstr "The CSV contains a cycle in the skill hierarchy."
+
+msgid "The file or portal has changed. Validate the file again."
+msgstr "The file or portal has changed. Validate the file again."
+
+msgid "Skill import failed. Check the skill list before retrying."
+msgstr "Skill import failed. Check the skill list before retrying."

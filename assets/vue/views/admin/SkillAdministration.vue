@@ -287,10 +287,11 @@ watch(
           :route="{ name: 'SkillWheel' }"
         />
         <BaseButton
+          v-if="canCreate"
           :label="t('Import skills from a CSV file')"
           icon="import"
           type="tertiary-alternative"
-          to-url="/main/skills/skills_import.php"
+          :route="{ name: 'AdminSkillImport' }"
         />
       </div>
       <div

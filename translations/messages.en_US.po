@@ -46203,3 +46203,9 @@ msgstr "Announcement saved, but notification sending did not complete."
 
 msgid "Check the announcement list before retrying notification sending."
 msgstr "Check the announcement list before retrying notification sending."
+
+msgid "Time difference (days)"
+msgstr "Time difference (days)"
+
+msgid "Edit notification"
+msgstr "Edit notification"

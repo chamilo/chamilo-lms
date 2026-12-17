@@ -838,6 +838,48 @@ export default {
       props: { mode: "options" },
     },
     {
+      name: "AdminNotificationEvents",
+      path: "notification-events",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("platform")],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Notifications",
+      },
+      component: () => import("../views/admin/NotificationEventAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminNotificationEventAdd",
+      path: "notification-events/create",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Notifications", route: { name: "AdminNotificationEvents" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Add notification",
+      },
+      component: () => import("../views/admin/NotificationEventAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminNotificationEventEdit",
+      path: "notification-events/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: [
+          ...sectionCrumbs("platform"),
+          { label: "Notifications", route: { name: "AdminNotificationEvents" } },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit notification",
+      },
+      component: () => import("../views/admin/NotificationEventAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
       name: "AdminSystemAnnouncements",
       path: "system-announcements",
       meta: {

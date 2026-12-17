@@ -5712,5 +5712,14 @@
     "Announcement has been updated": "L'annonce a été mise à jour",
     "Announcement has been added": "L'annonce a été ajoutée",
     "Announcement saved, but notification sending did not complete.": "Annonce enregistrée, mais l’envoi des notifications n’a pas abouti.",
-    "Check the announcement list before retrying notification sending.": "Vérifiez la liste des annonces avant de réessayer l’envoi des notifications."
+    "Check the announcement list before retrying notification sending.": "Vérifiez la liste des annonces avant de réessayer l’envoi des notifications.",
+    "Account expiration": "Expiration du compte",
+    "Justification expiration": "Expiration du justificatif",
+    "Event type": "Type d'événement",
+    "Justification type": "Type de justificatif",
+    "Persistent": "Persistant",
+    "Link": "Lien",
+    "Time difference (days)": "Différence de temps (jours)",
+    "Add notification": "Ajouter une notification",
+    "Edit notification": "Modifier la notification"
 }

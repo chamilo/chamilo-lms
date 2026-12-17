@@ -5982,5 +5982,14 @@
     "Announcement has been updated": "Announcement has been updated",
     "Announcement has been added": "Announcement has been added",
     "Announcement saved, but notification sending did not complete.": "Announcement saved, but notification sending did not complete.",
-    "Check the announcement list before retrying notification sending.": "Check the announcement list before retrying notification sending."
+    "Check the announcement list before retrying notification sending.": "Check the announcement list before retrying notification sending.",
+    "Account expiration": "Account expiration",
+    "Justification expiration": "Justification expiration",
+    "Event type": "Event type",
+    "Justification type": "Justification type",
+    "Persistent": "Persistent",
+    "Link": "Link",
+    "Time difference (days)": "Time difference (days)",
+    "Add notification": "Add notification",
+    "Edit notification": "Edit notification"
 }

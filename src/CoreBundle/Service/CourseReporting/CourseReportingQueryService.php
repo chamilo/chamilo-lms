@@ -1844,10 +1844,11 @@ final class CourseReportingQueryService
     private function hasTable(string $tableName): bool
     {
         if (null === $this->tableNames) {
-            $this->tableNames = $this->connection->createSchemaManager()->listTableNames();
+            // Oracle lists the names in upper case.
+            $this->tableNames = array_map('strtolower', $this->connection->createSchemaManager()->listTableNames());
         }
 
-        return \in_array($tableName, $this->tableNames, true);
+        return \in_array(strtolower($tableName), $this->tableNames, true);
     }
 
     /**

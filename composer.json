@@ -123,6 +123,7 @@
     "phpoffice/phpword": "~0.18",
     "sabre/vobject": "~4.2",
     "simpod/doctrine-utcdatetime": "^0.1.2",
+    "smalot/pdfparser": "^2.15",
     "sonata-project/exporter": "^2.2",
     "spomky-labs/otphp": "^11.4",
     "stevenmaguire/oauth2-keycloak": "^6.1",

@@ -293,6 +293,36 @@ final class SqlServerSqlRewriterTest extends TestCase
 
         yield 'another string is not the empty string' => ["SELECT a FROM t WHERE t.a = 'x' AND t.b <> ' '", "SELECT a FROM t WHERE t.a = 'x' AND t.b <> ' '"];
 
+        yield 'a CLOB column is compared as a LOB, on the upper case of both sides' => [
+            'SELECT e0_.item_id FROM extra_field_values e0_ WHERE e0_.field_value = ? AND e0_.field_id = 3',
+            'SELECT e0_.item_id FROM extra_field_values e0_ WHERE DBMS_LOB.COMPARE(UPPER(e0_.field_value), UPPER(?)) = 0 AND e0_.field_id = 3',
+        ];
+
+        yield 'a CLOB column compared with a value, a named parameter or another CLOB column' => [
+            "WHERE v.field_value <> '1' AND v.field_value != :x AND v.field_value = o.option_value",
+            "WHERE DBMS_LOB.COMPARE(UPPER(v.field_value), UPPER('1')) <> 0 AND DBMS_LOB.COMPARE(UPPER(v.field_value), UPPER(:x)) <> 0 AND DBMS_LOB.COMPARE(UPPER(v.field_value), UPPER(o.option_value)) = 0",
+        ];
+
+        yield 'a CLOB column without an alias, in a join condition' => [
+            'SELECT 1 FROM a JOIN o ON field_value = o.option_value',
+            'SELECT 1 FROM a JOIN o ON DBMS_LOB.COMPARE(UPPER(field_value), UPPER(o.option_value)) = 0',
+        ];
+
+        yield 'a sort on a CLOB column uses its first 4000 characters, only in the ORDER BY' => [
+            'SELECT e0_.field_value FROM extra_field_values e0_ ORDER BY e0_.field_value ASC, e0_.id DESC',
+            'SELECT e0_.field_value FROM extra_field_values e0_ ORDER BY DBMS_LOB.SUBSTR(e0_.field_value, 4000, 1) ASC, e0_.id DESC',
+        ];
+
+        yield 'a sort inside a subquery does not end with the one of the outer query' => [
+            'SELECT a FROM (SELECT x.field_value a FROM t x ORDER BY x.field_value) q ORDER BY q.a',
+            'SELECT a FROM (SELECT x.field_value a FROM t x ORDER BY DBMS_LOB.SUBSTR(x.field_value, 4000, 1)) q ORDER BY q.a',
+        ];
+
+        yield 'an assignment, an expression, an inequality and another column are left as they are' => [
+            "UPDATE v SET v.field_value = ? WHERE v.id = 1 AND LOWER(v.field_value) = ? AND v.field_value >= 'a' AND v.value = ?",
+            "UPDATE v SET v.field_value = ? WHERE v.id = 1 AND LOWER(v.field_value) = ? AND v.field_value >= 'a' AND v.value = ?",
+        ];
+
         yield 'insert into keeps its table' => ['INSERT INTO course (id) VALUES (1)', 'INSERT INTO course (id) VALUES (1)'];
     }
 

@@ -33,6 +33,11 @@ final class SqlServerSqlRewriter
      */
     private const ORACLE_RESERVED_TABLES = ['USER' => '"USER"', 'SESSION' => '"SESSION"'];
 
+    /**
+     * The columns that Oracle holds as a CLOB (text of unbounded length), which it can neither compare with "=" nor sort.
+     */
+    private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value'];
+
     private const TABLE_KEYWORDS = ['FROM', 'JOIN', 'INTO', 'UPDATE', 'TABLE', 'TRUNCATE', 'REFERENCES'];
 
     private const CLAUSE_KEYWORDS = ['SELECT', 'FROM', 'WHERE', 'GROUP', 'ORDER', 'HAVING', 'SET', 'ON', 'VALUES', 'LIMIT', 'USING', 'UNION'];
@@ -70,14 +75,14 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|field_value|option_value)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::adaptEmptyStringComparisons(self::adaptOracleNames($tokens));
+            $tokens = self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleNames($tokens)));
         }
         $tokens = self::rewriteDateFunction($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
@@ -242,6 +247,153 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * Oracle refuses to compare a CLOB with "=" or to sort by one (ORA-22848), and the text of an extra field value or
+     * of an option is one. A comparison with "=", "<>" or "!=" becomes DBMS_LOB.COMPARE() on the upper case of both
+     * sides (a MySQL comparison of text ignores the case, and so does the one of the other text columns of Oracle here),
+     * and a sort uses the first 4000 characters. An assignment ("SET field_value = ?") is left as it is, and so is a
+     * column that is part of an expression (LOWER(x.field_value) = ?).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptClobColumns(array $tokens): array
+    {
+        $out = [];
+        $depth = 0;
+        $setDepth = null;
+        $orderDepth = null;
+        $count = \count($tokens);
+
+        for ($i = 0; $i < $count;) {
+            [$type, $text] = $tokens[$i];
+            $upper = strtoupper($text);
+
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                --$depth;
+                if (null !== $setDepth && $depth < $setDepth) {
+                    $setDepth = null;
+                }
+                if (null !== $orderDepth && $depth < $orderDepth) {
+                    $orderDepth = null;
+                }
+            } elseif ('word' === $type) {
+                if ('SET' === $upper) {
+                    $setDepth = $depth;
+                } elseif (null !== $setDepth && $depth === $setDepth && \in_array($upper, ['WHERE', 'FROM', 'RETURNING'], true)) {
+                    $setDepth = null;
+                } elseif ('ORDER' === $upper && 'BY' === strtoupper((string) (self::nextSignificant($tokens, $i)[1] ?? ''))) {
+                    $orderDepth = $depth;
+                } elseif (null !== $orderDepth && $depth === $orderDepth && \in_array($upper, ['FETCH', 'OFFSET', 'LIMIT', 'UNION', 'INTERSECT', 'MINUS', 'FOR'], true)) {
+                    $orderDepth = null;
+                } else {
+                    $end = self::clobColumnEnd($tokens, $i);
+                    if (null !== $end) {
+                        $operand = \array_slice($tokens, $i, $end - $i + 1);
+
+                        if (null !== $orderDepth && $depth === $orderDepth) {
+                            $out[] = ['word', 'DBMS_LOB.SUBSTR('];
+                            array_push($out, ...$operand);
+                            $out[] = ['word', ', 4000, 1)'];
+                            $i = $end + 1;
+
+                            continue;
+                        }
+
+                        $comparison = null !== $setDepth && $depth === $setDepth ? null : self::clobComparison($tokens, $end);
+                        if (null !== $comparison) {
+                            [$negated, $rightStart, $rightEnd] = $comparison;
+                            $out[] = ['word', 'DBMS_LOB.COMPARE(UPPER('];
+                            array_push($out, ...$operand);
+                            $out[] = ['word', '), UPPER('];
+                            array_push($out, ...\array_slice($tokens, $rightStart, $rightEnd - $rightStart + 1));
+                            $out[] = ['word', ')) '.($negated ? '<>' : '=').' 0'];
+                            $i = $rightEnd + 1;
+
+                            continue;
+                        }
+                    }
+                }
+            }
+
+            $out[] = $tokens[$i];
+            ++$i;
+        }
+
+        return $out;
+    }
+
+    /**
+     * The index of the last token of a column name written "name" or "alias.name" that starts at $start, when the name
+     * is one of a CLOB column of Oracle and the column is not called as a function.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function clobColumnEnd(array $tokens, int $start): ?int
+    {
+        $end = $start;
+        while ('.' === ($tokens[$end + 1][1] ?? '') && 'word' === ($tokens[$end + 2][0] ?? '')) {
+            $end += 2;
+        }
+        if ('word' !== $tokens[$end][0] || !\in_array(strtolower($tokens[$end][1]), self::ORACLE_CLOB_COLUMNS, true)) {
+            return null;
+        }
+        $next = self::nextSignificant($tokens, $end);
+
+        return null !== $next && '(' === $next[1] ? null : $end;
+    }
+
+    /**
+     * What follows a CLOB column when it is compared with "=", "<>" or "!=" to a value, a bound parameter or another
+     * column: [negated, first token, last token of the right side]; null when it is anything else.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return array{0: bool, 1: int, 2: int}|null
+     */
+    private static function clobComparison(array $tokens, int $columnEnd): ?array
+    {
+        $operator = self::significantAfter($tokens, $columnEnd);
+        if (null === $operator) {
+            return null;
+        }
+
+        $negated = false;
+        $last = $operator;
+        if ('=' !== $tokens[$operator][1]) {
+            $second = self::significantAfter($tokens, $operator);
+            $pair = $tokens[$operator][1].($tokens[$second ?? 0][1] ?? '');
+            if (null === $second || !\in_array($pair, ['<>', '!='], true)) {
+                return null;
+            }
+            $negated = true;
+            $last = $second;
+        }
+
+        $start = self::significantAfter($tokens, $last);
+        if (null === $start) {
+            return null;
+        }
+        [$type] = $tokens[$start];
+        if (\in_array($type, ['param', 'string', 'number'], true)) {
+            return [$negated, $start, $start];
+        }
+        if ('word' !== $type) {
+            return null;
+        }
+
+        $end = $start;
+        while ('.' === ($tokens[$end + 1][1] ?? '') && 'word' === ($tokens[$end + 2][0] ?? '')) {
+            $end += 2;
+        }
+        $after = self::nextSignificant($tokens, $end);
+
+        return null !== $after && '(' === $after[1] ? null : [$negated, $start, $end];
     }
 
     /**

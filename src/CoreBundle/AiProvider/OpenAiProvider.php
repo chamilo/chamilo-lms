@@ -290,6 +290,8 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             'model' => $model,
             'temperature' => $temperature,
             'max_output_tokens' => $maxOutputTokens,
+            // Do not keep the prompt and the answer (which quote the course document) in the OpenAI project.
+            'store' => false,
             'input' => [
                 [
                     'role' => 'user',
@@ -423,6 +425,8 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             'model' => $model,
             'temperature' => $temperature,
             'max_output_tokens' => $maxOutputTokens,
+            // Do not keep the prompt and the answer (which quote the course document) in the OpenAI project.
+            'store' => false,
             'input' => [
                 [
                     'role' => 'user',

@@ -204,6 +204,7 @@ final class AiDocumentInputProvidersTest extends TestCase
         self::assertSame('https://api.x.ai/v1/responses', $respond['url']);
         $json = json_decode($respond['body'], true);
         self::assertSame('grok-test', $json['model']);
+        self::assertFalse($json['store'], 'The response must not be stored by the provider.');
         self::assertSame([[
             'role' => 'user',
             'content' => [
@@ -235,9 +236,19 @@ final class AiDocumentInputProvidersTest extends TestCase
         self::assertStringContainsString('name="expires_after[seconds]"', $upload['body']);
         self::assertStringContainsString("3600\r\n", $upload['body']);
 
+        self::assertFalse(json_decode($this->requests[1]['body'], true)['store'], 'The response must not be stored by the provider.');
+
         self::assertSame('DELETE', $delete['method']);
         self::assertSame('https://api.openai.com/v1/files/file_oa', $delete['url']);
         self::assertSame('Bearer ok-test', $this->header($delete, 'authorization'));
+    }
+
+    public function testOpenAiImageDescriptionForSearchIsNotStoredByTheProvider(): void
+    {
+        $provider = $this->makeOpenAi([['output_text' => 'A diagram of the solar system', 'usage' => ['total_tokens' => 3]]]);
+
+        self::assertSame('A diagram of the solar system', $provider->extractSearchableMediaText('a.png', 'image/png', 'PNGDATA', 'image'));
+        self::assertFalse(json_decode($this->requests[0]['body'], true)['store'], 'The response must not be stored by the provider.');
     }
 
     public function testOpenAiDeletesTheFileEvenWhenTheAnswerFails(): void

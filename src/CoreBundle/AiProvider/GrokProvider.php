@@ -446,6 +446,8 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
                     'model' => $model,
                     'temperature' => $temperature,
                     'max_output_tokens' => $maxOutputTokens,
+                    // Do not keep the prompt and the answer (which quote the course document) on xAI's servers.
+                    'store' => false,
                     'input' => [
                         [
                             'role' => 'user',

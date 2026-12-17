@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Event\AdminBlockDisplayedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\NotificationEventAdministrationAccess;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Installer\InstallerGate;
 use Chamilo\CoreBundle\Installer\MigrationHistoryRecorder;
@@ -608,10 +609,10 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('Mail templates'),
         ];
 
-        if ('true' === api_get_setting('platform.notification_event')) {
+        if ('true' === api_get_setting('platform.notification_event') && NotificationEventAdministrationAccess::canManage()) {
             $items[] = [
                 'class' => 'item-notification-list',
-                'url' => '/main/notification_event/list.php',
+                'route' => ['name' => 'AdminNotificationEvents'],
                 'label' => $this->translator->trans('Notifications'),
             ];
         }

@@ -46647,3 +46647,9 @@ msgstr "Annonce enregistrée, mais l’envoi des notifications n’a pas abouti.
 
 msgid "Check the announcement list before retrying notification sending."
 msgstr "Vérifiez la liste des annonces avant de réessayer l’envoi des notifications."
+
+msgid "Time difference (days)"
+msgstr "Différence de temps (jours)"
+
+msgid "Edit notification"
+msgstr "Modifier la notification"

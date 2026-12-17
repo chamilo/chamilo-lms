@@ -6,6 +6,7 @@ Adds an optional student signature step to completed exercise attempts.
 
 - Teachers enable the signature per exercise with the `signature_activated` extra field.
 - The student can sign only their own completed attempt.
+- The stored signature is shown on the result page of the attempt to the learner, and to the platform admins and the teachers, tutors and coaches of the course when they review the attempt.
 - The signature is stored as a data URL in the `track_exercise.signature` extra field.
 - If the plugin is disabled, the exercise result page returns to the normal Chamilo behavior.
 

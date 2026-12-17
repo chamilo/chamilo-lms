@@ -71,7 +71,8 @@ final readonly class ExerciseQuestionBankMetrics
                 ->innerJoin(CQuizQuestion::class, 'question', 'ON', 'question.iid = attempt.questionId')
                 ->where('attempt.questionId IN (:ids)')
                 ->andWhere('IDENTITY(tracked.course) = :courseId')
-                ->andWhere('tracked.status IN (:completed)')
+                // Oracle stores the empty status as NULL.
+                ->andWhere('(tracked.status IN (:completed) OR tracked.status IS NULL)')
                 ->setParameter('ids', $chunk)
                 ->setParameter('courseId', $course->getId())
                 ->setParameter('completed', ['', 'completed'])

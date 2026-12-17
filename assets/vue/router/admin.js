@@ -854,6 +854,21 @@ export default {
       props: { mode: "list" },
     },
     {
+      name: "AdminSkillImport",
+      path: "skill-import",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills import",
+      },
+      component: () => import("../views/admin/SkillImport.vue"),
+    },
+    {
       name: "AdminSkillDefinitionCreate",
       path: "skill-definitions/create",
       meta: {

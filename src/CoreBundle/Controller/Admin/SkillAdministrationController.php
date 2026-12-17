@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
-use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
@@ -25,7 +24,6 @@ use Chamilo\CoreBundle\Service\Admin\SkillAdministrationScope;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use DateTime;
 use DateTimeZone;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Gedmo\Translatable\Entity\Translation;
 use InvalidArgumentException;
@@ -377,20 +375,7 @@ final class SkillAdministrationController extends AbstractController
 
     private function lockGraph(): void
     {
-        // All definition writers must lock the same portal row, even when the skill catalog is empty.
-        // Do not use the current portal or a skill that may not exist in older installations.
-        $anchor = $this->em->createQueryBuilder()
-            ->select('a.id')
-            ->from(AccessUrl::class, 'a')
-            ->orderBy('a.id', 'ASC')
-            ->setMaxResults(1)
-            ->getQuery()
-            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->getOneOrNullResult()
-        ;
-        if (null === $anchor) {
-            throw new ConflictHttpException('The configuration has changed. Please reload the page.');
-        }
+        SkillAdministrationGraph::lock($this->em);
     }
 
     private function parentOptions(int $id, array $skills, array $children): array

@@ -328,6 +328,16 @@ final class SqlServerSqlRewriterTest extends TestCase
             'INSERT INTO "C_QUIZ" ("IID", "TITLE") VALUES (?, ?)',
         ];
 
+        yield 'an alias in mixed case is quoted where it is declared and wherever it is used again' => [
+            'SELECT s.session_id AS sessionId, COALESCE(m.timeSeconds, 0) AS timeSeconds FROM (SELECT SUM(x) AS timeSeconds FROM t) m INNER JOIN s ON s.id = m.id ORDER BY sessionId',
+            'SELECT s.session_id AS "sessionId", COALESCE(m."timeSeconds", 0) AS "timeSeconds" FROM (SELECT SUM(x) AS "timeSeconds" FROM t) m INNER JOIN s ON s.id = m.id ORDER BY "sessionId"',
+        ];
+
+        yield 'an alias in one case, the type of a CAST and a string are not quoted' => [
+            "SELECT id AS code, CAST(x AS Date) AS day, 'AS sessionId' AS note FROM t",
+            "SELECT id AS code, CAST(x AS Date) AS day, 'AS sessionId' AS note FROM t",
+        ];
+
         yield 'a reserved word as the alias of a table is renamed, where it is declared and where it qualifies' => [
             'SELECT DISTINCT resource.iid FROM c_quiz resource INNER JOIN resource_link ON resource_link.resource_node_id = resource.resource_node_id',
             'SELECT DISTINCT resource_.iid FROM c_quiz resource_ INNER JOIN resource_link ON resource_link.resource_node_id = resource_.resource_node_id',

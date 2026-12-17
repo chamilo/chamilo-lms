@@ -92,7 +92,7 @@ final class SqlServerSqlRewriter
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))));
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))));
         }
         $tokens = self::rewriteDateFunction($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
@@ -254,6 +254,55 @@ final class SqlServerSqlRewriter
                 $tokens[$j] = ['space', ''];
             }
             $i = $last + 1;
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Oracle gives a column that is named by an unquoted alias in upper case ("AS sessionId" comes back as SESSIONID),
+     * and the code that reads the row asks for 'sessionId'. An alias written in mixed case is quoted, where it is
+     * declared and wherever the statement uses it again (access_metrics.timeSeconds, ORDER BY sessionId), so that
+     * Oracle keeps its case. An alias in one case only is left alone: the result gives it back in lower case.
+     * The type of a CAST (CAST(x AS Date)) is not an alias.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function quoteMixedCaseAliases(array $tokens): array
+    {
+        $names = [];
+        $cast = [];
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('(' === $text) {
+                $before = self::significantBefore($tokens, $i);
+                $cast[] = null !== $before && 'CAST' === strtoupper($tokens[$before][1]);
+
+                continue;
+            }
+            if (')' === $text) {
+                array_pop($cast);
+
+                continue;
+            }
+            if ('word' !== $type || 'AS' !== strtoupper($text) || [] !== array_filter($cast)) {
+                continue;
+            }
+            $alias = self::significantAfter($tokens, $i);
+            if (null !== $alias && 'word' === $tokens[$alias][0] && 1 === preg_match('/\A(?=.*[a-z])(?=.*[A-Z])[A-Za-z0-9_$]+\z/', $tokens[$alias][1])) {
+                $names[$tokens[$alias][1]] = true;
+            }
+        }
+
+        if ([] === $names) {
+            return $tokens;
+        }
+
+        foreach ($tokens as $i => [$type, $text]) {
+            if ('word' === $type && isset($names[$text])) {
+                $tokens[$i][1] = '"'.$text.'"';
+            }
         }
 
         return $tokens;

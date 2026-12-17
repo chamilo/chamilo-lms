@@ -6055,5 +6055,19 @@
     "Turn into a standard document": "Turn into a standard document",
     "I have completed this step": "I have completed this step",
     "You have indicated that you have completed this step.": "You have indicated that you have completed this step.",
-    "Learners who validated at least one manual validation item are highlighted in yellow.": "Learners who validated at least one manual validation item are highlighted in yellow."
+    "Learners who validated at least one manual validation item are highlighted in yellow.": "Learners who validated at least one manual validation item are highlighted in yellow.",
+    "Chamilo supports the OpenBadges standard": "Chamilo supports the OpenBadges standard",
+    "You can now design skills learning badges for learning through your courses on this virtual campus.": "You can now design skills learning badges for learning through your courses on this virtual campus.",
+    "Badges issuer details": "Badges issuer details",
+    "Backpack details": "Backpack details",
+    "Current badges": "Current badges",
+    "Badge preview": "Badge preview",
+    "No image selected": "No image selected",
+    "Badge measures 200x200 pixels in PNG": "Badge measures 200x200 pixels in PNG",
+    "Design with Badge Studio": "Design with Badge Studio",
+    "Design a new badge": "Design a new badge",
+    "Save badge": "Save badge",
+    "Invalid badge image": "Invalid badge image",
+    "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB.": "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB.",
+    "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles.": "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
 }

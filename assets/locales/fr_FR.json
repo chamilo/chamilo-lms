@@ -5785,5 +5785,19 @@
     "Turn into a standard document": "Transformer en document standard",
     "I have completed this step": "J'ai terminé cette étape",
     "You have indicated that you have completed this step.": "Vous avez indiqué avoir terminé cette étape.",
-    "Learners who validated at least one manual validation item are highlighted in yellow.": "Les apprenants qui ont validé au moins un item de validation manuelle sont surlignés en jaune."
+    "Learners who validated at least one manual validation item are highlighted in yellow.": "Les apprenants qui ont validé au moins un item de validation manuelle sont surlignés en jaune.",
+    "Chamilo supports the OpenBadges standard": "Chamilo supporte le standard OpenBadges",
+    "You can now design skills learning badges for learning through your courses on this virtual campus.": "Vous pouvez maintenant élaborer des badges pour récompenser l'acquisition de compétences au travers des cours sur ce campus virtuel.",
+    "Badges issuer details": "Détails émetteur des badges",
+    "Backpack details": "Détails du sac à dos",
+    "Current badges": "Badges actuels",
+    "Badge preview": "Prévisualisation du badge",
+    "No image selected": "Aucune image sélectionnée",
+    "Badge measures 200x200 pixels in PNG": "Propriétés recommandées du badge : 200x200 pixels au format PNG",
+    "Design with Badge Studio": "Dessiner avec Badge Studio",
+    "Design a new badge": "Élaborer un nouveau badge",
+    "Save badge": "Enregistrer le badge",
+    "Invalid badge image": "Image de badge invalide",
+    "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB.": "Utilisez une image PNG ou JPEG de 1024 × 1024 pixels et 4 Mio au maximum.",
+    "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles.": "Les badges reconnaissent les compétences acquises par les apprenants et peuvent être affichés sur leurs profils."
 }

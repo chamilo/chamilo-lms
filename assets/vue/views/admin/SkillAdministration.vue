@@ -293,6 +293,12 @@ watch(
           type="tertiary-alternative"
           :route="{ name: 'AdminSkillImport' }"
         />
+        <BaseButton
+          :label="t('Badges')"
+          icon="certificate-selected"
+          type="tertiary-alternative"
+          :route="{ name: 'AdminSkillBadges' }"
+        />
       </div>
       <div
         v-if="!loading"
@@ -394,7 +400,8 @@ watch(
                   type="secondary-text"
                   only-icon
                   size="small"
-                  :to-url="`/main/skills/skill_badge_create.php?id=${data.id}`"
+                  :route="{ name: 'AdminSkillBadgeEdit', params: { id: data.id } }"
+                  data-testid="skill-definition-badge"
                 />
                 <BaseButton
                   v-if="data.canToggle"

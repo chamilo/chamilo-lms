@@ -46779,3 +46779,21 @@ msgstr "Surligner les apprenants ayant validé un item de validation manuelle"
 
 msgid "In the list view of the assessments, highlight in yellow the learners who clicked the button of at least one manual validation item of a learning path of the course."
 msgstr "Dans la vue en liste du cahier de notes, surligner en jaune les apprenants qui ont cliqué sur le bouton d'au moins un item de validation manuelle d'un parcours du cours."
+
+msgid "Invalid badge image"
+msgstr "Image de badge invalide"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "Utilisez une image PNG ou JPEG de 1024 × 1024 pixels et 4 Mio au maximum."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "Les badges reconnaissent les compétences acquises par les apprenants et peuvent être affichés sur leurs profils."
+
+msgid "No image selected"
+msgstr "Aucune image sélectionnée"
+
+msgid "Badge ready to be saved"
+msgstr "Badge prêt à être enregistré"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "Sélectionnez une image (téléversement ou Badge Studio) pour pouvoir enregistrer."

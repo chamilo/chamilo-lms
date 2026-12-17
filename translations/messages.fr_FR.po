@@ -46817,3 +46817,59 @@ msgstr "Les valeurs protégées sont masquées. La recherche par mot-clé ne por
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Les adresses IP sont masquées ; la recherche par mot-clé exclut les valeurs des événements."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Logins with a temporary password"
+msgstr "Connexions avec un mot de passe temporaire"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "100 derniers enregistrements"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "Ce rapport contient les événements de sécurité de toute l’installation."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "Les URL, paramètres et contenus des requêtes sont masqués pour protéger les données sensibles."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "Les adresses IP sont masquées."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "Tentatives par jour (7 derniers jours)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "Tentatives échouées par mois (12 derniers mois)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "Réussites et échecs (30 derniers jours)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "Tentatives par heure (7 derniers jours)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "Principales IP (30 derniers jours)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "IP uniques par jour (30 derniers jours)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "Tentatives échouées"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "IP uniques"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "Tentatives de connexion échouées"

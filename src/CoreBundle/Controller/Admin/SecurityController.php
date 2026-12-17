@@ -11,12 +11,15 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\FileIntegrityChecker;
-use Chamilo\CoreBundle\Helpers\IntrusionDetectionLogHelper;
 use Chamilo\CoreBundle\Helpers\WeakPasswordCheckerHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEDefaultRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Service\Reporting\IdsSecurityReport;
+use Chamilo\CoreBundle\Service\Reporting\SecurityReportFilters;
+use Chamilo\CoreBundle\Service\Reporting\SharedSecurityReportIpVisibility;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
 use DateTimeImmutable;
 use RuntimeException;
@@ -38,6 +41,7 @@ use Throwable;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
+use const PHP_SESSION_ACTIVE;
 
 #[Route('/admin/security')]
 final class SecurityController extends BaseController
@@ -50,7 +54,6 @@ final class SecurityController extends BaseController
 
     public function __construct(
         private readonly TrackELoginRecordRepository $repo,
-        private readonly IntrusionDetectionLogHelper $idsLog,
         private readonly WeakPasswordCheckerHelper $weakPasswordChecker,
         private readonly WeakPasswordAccountDisabler $accountDisabler,
         private readonly UserRepository $userRepository,
@@ -64,74 +67,64 @@ final class SecurityController extends BaseController
     ) {}
 
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/login-attempts', name: 'admin_security_login_attempts', methods: ['GET'])]
-    public function loginAttempts(Request $r, TrackEDefaultRepository $trackEDefaultRepository): Response
+    #[IsGranted(SecurityReportVoter::VIEW)]
+    #[Route('/login-attempts', name: 'admin_security_login_attempts', methods: ['GET'], priority: 20)]
+    #[Route('/simple-ids', name: 'admin_security_simple_ids', methods: ['GET'], priority: 20)]
+    public function securityReportPage(): Response
     {
-        $page = max(1, $r->query->getInt('page', 1));
-        $pageSize = min(100, max(1, $r->query->getInt('pageSize', 25)));
-        $filters = [
-            'username' => trim((string) $r->query->get('username', '')),
-            'ip' => trim((string) $r->query->get('ip', '')),
-            'from' => $r->query->get('from'),
-            'to' => $r->query->get('to'),
-        ];
+        $response = $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
 
-        $list = $this->repo->findFailedPaginated($page, $pageSize, $filters);
-
-        $stats = [
-            'byDay' => $this->repo->failedByDay(7),
-            'byMonth' => $this->repo->failedByMonth(12),
-            'topUsernames' => $this->repo->topUsernames(30, 5),
-            'topIps' => $this->repo->topIps(30, 5),
-            'successVsFailed' => $this->repo->successVsFailedByDay(30),
-            'byHour' => $this->repo->failedByHourOfDay(7),
-            'uniqueIps' => $this->repo->uniqueIpsByDay(30),
-        ];
-
-        return $this->render('@ChamiloCore/Admin/Security/login_attempts.html.twig', [
-            'items' => $list['items'],
-            'total' => $list['total'],
-            'page' => $list['page'],
-            'pageSize' => $list['pageSize'],
-            'filters' => $filters,
-            'stats' => $stats,
-            'temporaryPasswordLogins' => $trackEDefaultRepository->findTemporaryLoginCodeLogins(),
-        ]);
+        return $response;
     }
 
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/simple-ids', name: 'admin_security_simple_ids', methods: ['GET'])]
-    public function simpleIds(Request $r): Response
+    #[IsGranted(SecurityReportVoter::VIEW)]
+    #[Route('/login-attempts-data', name: 'admin_security_login_attempts_data', methods: ['GET'], priority: 20)]
+    public function loginAttempts(Request $request, TrackEDefaultRepository $trackEDefaultRepository, SharedSecurityReportIpVisibility $ipVisibility): JsonResponse
     {
-        $page = max(1, $r->query->getInt('page', 1));
-        $pageSize = min(100, max(1, $r->query->getInt('pageSize', 25)));
-        $filters = [
-            'ip' => trim((string) $r->query->get('ip', '')),
-            'type' => trim((string) $r->query->get('type', '')),
-            'from' => $r->query->get('from'),
-            'to' => $r->query->get('to'),
-        ];
-
-        $list = $this->idsLog->parseEvents($page, $pageSize, $filters);
-
+        $hideIp = $ipVisibility->isHidden();
+        $filters = SecurityReportFilters::fromRequest($request, $hideIp, false);
+        $page = min(1000000, max(1, $request->query->getInt('page', 1)));
+        $pageSize = min(100, max(1, $request->query->getInt('pageSize', 25)));
+        if (PHP_SESSION_ACTIVE === session_status()) {
+            session_write_close();
+        }
+        $list = $this->repo->findFailedPaginated($page, $pageSize, $filters, $hideIp);
         $stats = [
-            'byDay' => $this->idsLog->getStatsByDay(7),
-            'byType' => $this->idsLog->getStatsByType(30),
-            'topIps' => $this->idsLog->getTopIps(30, 5),
+            'byDay' => $this->repo->failedByDay(7),
+            'byMonth' => $this->repo->failedByMonth(12),
+            'topIps' => $hideIp ? [] : $this->repo->topIps(30, 5),
+            'successVsFailed' => $this->repo->successVsFailedByDay(30),
+            'byHour' => $this->repo->failedByHourOfDay(7),
+            'uniqueIps' => $hideIp ? [] : $this->repo->uniqueIpsByDay(30),
         ];
 
-        $knownTypes = $this->idsLog->getKnownTypes();
-
-        return $this->render('@ChamiloCore/Admin/Security/ids_events.html.twig', [
-            'items' => $list['items'],
-            'total' => $list['total'],
-            'page' => $list['page'],
-            'pageSize' => $list['pageSize'],
-            'filters' => $filters,
+        return $this->json($list + [
+            'hideIp' => $hideIp,
             'stats' => $stats,
-            'knownTypes' => $knownTypes,
+            'temporaryPasswordLogins' => $trackEDefaultRepository->findTemporaryLoginCodeLogins(100, $hideIp),
+        ], 200, ['Cache-Control' => 'private, no-store']);
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(SecurityReportVoter::VIEW)]
+    #[Route('/simple-ids-data', name: 'admin_security_simple_ids_data', methods: ['GET'], priority: 20)]
+    public function simpleIds(Request $request, IdsSecurityReport $report, SharedSecurityReportIpVisibility $ipVisibility): JsonResponse
+    {
+        $hideIp = $ipVisibility->isHidden();
+        $filters = SecurityReportFilters::fromRequest($request, $hideIp, true);
+        $page = min(1000000, max(1, $request->query->getInt('page', 1)));
+        $pageSize = min(100, max(1, $request->query->getInt('pageSize', 25)));
+        if (PHP_SESSION_ACTIVE === session_status()) {
+            session_write_close();
+        }
+
+        return $this->json($report->page($page, $pageSize, $filters, $hideIp) + [
+            'hideIp' => $hideIp,
             'idsEnabled' => $this->idsEnabled,
-        ]);
+        ], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     #[IsGranted('ROLE_ADMIN')]

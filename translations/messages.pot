@@ -1677,3 +1677,91 @@ msgstr ""
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Login attempts"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Simple IDS"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Detection type"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "All event types"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Events by day (last 7 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Events by type (last 30 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top attacking IPs (last 30 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr ""
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr ""

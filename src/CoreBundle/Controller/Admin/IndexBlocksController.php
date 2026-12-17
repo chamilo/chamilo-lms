@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -232,7 +233,7 @@ class IndexBlocksController extends BaseController
 
     private function getItemsSecurity(): array
     {
-        return [
+        $items = [
             [
                 'class' => 'item-security-open-badges3',
                 'route' => ['name' => 'AdminOpenBadge3'],
@@ -250,12 +251,12 @@ class IndexBlocksController extends BaseController
             ],
             [
                 'class' => 'item-security-login-attempts',
-                'url' => $this->generateUrl('admin_security_login_attempts'),
+                'route' => ['name' => 'AdminLoginAttempts'],
                 'label' => $this->translator->trans('Login attempts'),
             ],
             [
                 'class' => 'item-security-simple-ids',
-                'url' => $this->generateUrl('admin_security_simple_ids'),
+                'route' => ['name' => 'AdminSimpleIds'],
                 'label' => $this->translator->trans('Simple IDS'),
             ],
             [
@@ -269,6 +270,11 @@ class IndexBlocksController extends BaseController
                 'label' => $this->translator->trans('File integrity'),
             ],
         ];
+        if (!$this->isGranted(SecurityReportVoter::VIEW)) {
+            $items = array_values(array_filter($items, static fn (array $item): bool => !\in_array($item['class'], ['item-security-login-attempts', 'item-security-simple-ids'], true)));
+        }
+
+        return $items;
     }
 
     private function getItemsUsers(): array

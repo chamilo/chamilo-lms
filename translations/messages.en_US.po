@@ -1680,3 +1680,91 @@ msgstr "Protected event values are omitted. Keyword search does not include prot
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP addresses are hidden; keyword search excludes event values."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Login attempts"
+msgstr "Login attempts"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Simple IDS"
+msgstr "Simple IDS"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Detection type"
+msgstr "Detection type"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "All event types"
+msgstr "All event types"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Latest 100 records"
+msgstr "Latest 100 records"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "This report contains installation-wide security records."
+msgstr "This report contains installation-wide security records."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Request URLs, parameters and payloads are omitted to protect sensitive data."
+msgstr "Request URLs, parameters and payloads are omitted to protect sensitive data."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IP addresses are hidden."
+msgstr "IP addresses are hidden."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Events by day (last 7 days)"
+msgstr "Events by day (last 7 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Events by type (last 30 days)"
+msgstr "Events by type (last 30 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Top attacking IPs (last 30 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by day (last 7 days)"
+msgstr "Attempts by day (last 7 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts by month (last 12 months)"
+msgstr "Failed attempts by month (last 12 months)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Success vs failed (last 30 days)"
+msgstr "Success vs failed (last 30 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Attempts by hour (last 7 days)"
+msgstr "Attempts by hour (last 7 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Top IPs (last 30 days)"
+msgstr "Top IPs (last 30 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs per day (last 30 days)"
+msgstr "Unique IPs per day (last 30 days)"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed attempts"
+msgstr "Failed attempts"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed"
+msgstr "Failed"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Unique IPs"
+msgstr "Unique IPs"
+
+#: assets/vue/views/admin/SecurityReports.vue
+msgid "Failed login attempts"
+msgstr "Failed login attempts"

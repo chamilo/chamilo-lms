@@ -1720,7 +1720,7 @@ async function loadReport(pageOverride = null, rowsOverride = null) {
       }
     }
     const queryString = params.toString()
-    window.location.assign(`/main/admin/activities_audit.php${queryString ? `?${queryString}` : ""}`)
+    window.location.assign(`/admin/activities-audit${queryString ? `?${queryString}` : ""}`)
     return
   }
 

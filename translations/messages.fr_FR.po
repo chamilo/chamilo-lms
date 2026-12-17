@@ -46797,3 +46797,23 @@ msgstr "Badge prêt à être enregistré"
 
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Sélectionnez une image (téléversement ou Badge Studio) pour pouvoir enregistrer."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Resource"
+msgstr "Ressource"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Webservice"
+msgstr "Service web"
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Ambiguous cross-portal events are excluded from this report."
+msgstr "Les événements dont le portail ne peut pas être déterminé sont exclus de ce rapport."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "Protected event values are omitted. Keyword search does not include protected or structured values."
+msgstr "Les valeurs protégées sont masquées. La recherche par mot-clé ne porte pas sur les valeurs protégées ou structurées."
+
+#: assets/vue/views/admin/ActivitiesAudit.vue
+msgid "IP addresses are hidden; keyword search excludes event values."
+msgstr "Les adresses IP sont masquées ; la recherche par mot-clé exclut les valeurs des événements."

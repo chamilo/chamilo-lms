@@ -1626,3 +1626,21 @@ msgstr "Learners who validated at least one manual validation item are highlight
 #: assets/vue/views/exercise/ExerciseAiAikenGeneratorView.vue
 msgid "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
 msgstr "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account."
+
+msgid "Invalid badge image"
+msgstr "Invalid badge image"
+
+msgid "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+msgstr "Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB."
+
+msgid "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+msgstr "Badges recognize the skills and competencies acquired by learners and can be displayed on their profiles."
+
+msgid "No image selected"
+msgstr "No image selected"
+
+msgid "Badge ready to be saved"
+msgstr "Badge ready to be saved"
+
+msgid "Select an image (upload or Badge Studio) to enable saving."
+msgstr "Select an image (upload or Badge Studio) to enable saving."

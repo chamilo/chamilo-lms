@@ -854,6 +854,38 @@ export default {
       props: { mode: "list" },
     },
     {
+      name: "AdminSkillBadges",
+      path: "skill-badges",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Badges",
+      },
+      component: () => import("../views/admin/SkillBadgeAdministration.vue"),
+      props: { mode: "info" },
+    },
+    {
+      name: "AdminSkillBadgeEdit",
+      path: "skill-badges/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create badge",
+      },
+      component: () => import("../views/admin/SkillBadgeAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
       name: "AdminSkillGradebooks",
       path: "skill-gradebooks",
       meta: {

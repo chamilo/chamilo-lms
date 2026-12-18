@@ -10,17 +10,23 @@ use Chamilo\CoreBundle\Controller\BaseController;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\FileIntegrityChecker;
+use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\WeakPasswordCheckerHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEDefaultRepository;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Service\Mailer\MassMailingTransportSelector;
+use Chamilo\CoreBundle\Service\Reporting\FileIntegrityReportView;
 use Chamilo\CoreBundle\Service\Reporting\IdsSecurityReport;
 use Chamilo\CoreBundle\Service\Reporting\SecurityReportFilters;
 use Chamilo\CoreBundle\Service\Reporting\SharedSecurityReportIpVisibility;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
+use Chamilo\CoreBundle\Service\Security\WeakPasswordResetTransaction;
+use Chamilo\CoreBundle\Service\Security\WeakPasswordScanProgress;
 use DateTimeImmutable;
 use RuntimeException;
 use Security;
@@ -51,6 +57,11 @@ final class SecurityController extends BaseController
     private const string PASSWORD_STRENGTH_SCAN_OFFSET_KEY = 'admin_password_strength_scan_offset';
     private const string PASSWORD_STRENGTH_SCAN_TOTAL_KEY = 'admin_password_strength_scan_total';
     private const string PASSWORD_STRENGTH_SCAN_FILTER_IDS_KEY = 'admin_password_strength_scan_filter_user_ids';
+    private const string PASSWORD_STRENGTH_SCAN_CURSOR_KEY = 'admin_password_strength_scan_cursor';
+    private const string PASSWORD_STRENGTH_SCAN_MAX_ID_KEY = 'admin_password_strength_scan_max_id';
+    private const string PASSWORD_STRENGTH_SCAN_FINISHED_KEY = 'admin_password_strength_scan_finished';
+    private const string PASSWORD_STRENGTH_SCAN_OWNER_KEY = 'admin_password_strength_scan_owner';
+    private const string PASSWORD_STRENGTH_SCAN_ID_KEY = 'admin_password_strength_scan_id';
 
     public function __construct(
         private readonly TrackELoginRecordRepository $repo,
@@ -62,6 +73,10 @@ final class SecurityController extends BaseController
         private readonly FileIntegrityChecker $fileIntegrityChecker,
         private readonly TemporaryPasswordPolicy $temporaryPasswordPolicy,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScope,
+        private readonly MassMailingTransportSelector $transportSelector,
+        private readonly StudentViewHelper $studentView,
+        private readonly WeakPasswordResetTransaction $passwordResetTransaction,
         #[Autowire(param: 'chamilo.ids.enabled')]
         private readonly bool $idsEnabled,
     ) {}
@@ -128,343 +143,365 @@ final class SecurityController extends BaseController
     }
 
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/password-strength', name: 'admin_security_password_strength', methods: ['GET', 'POST'])]
+    #[Route('/password-strength', name: 'admin_security_password_strength', methods: ['GET', 'POST'], priority: 20)]
     public function passwordStrength(Request $request): Response
     {
-        $csrfToken = $this->csrfTokenManager->getToken('password_strength_action')->getValue();
+        if (!$request->isMethod('POST')) {
+            $this->passwordScanActor($request);
+
+            return $this->securityToolPage();
+        }
+
+        $this->validateActionToken($request, 'password_strength_action');
+        $admin = $this->passwordScanActor($request);
         $session = $request->getSession();
-
-        if ($request->isMethod('POST')) {
-            $token = (string) $request->request->get('_token', '');
-
-            if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('password_strength_action', $token))) {
-                throw $this->createAccessDeniedException('Invalid CSRF token.');
-            }
-
-            $action = (string) $request->request->get('action', '');
-
-            if ('scan_clear' === $action) {
-                $this->clearPasswordStrengthScanSession($request);
-
-                return new RedirectResponse($this->generateUrl('admin_security_password_strength'));
-            }
-
-            if (!\in_array($action, ['request_change', 'force_reset', 'disable_accounts'], true)) {
-                $this->addFlash('warning', $this->translator->trans('Invalid action.'));
-
-                return new RedirectResponse($this->generateUrl('admin_security_password_strength'));
-            }
-
-            $singleUserId = $request->request->getInt('user_id', 0);
-            $selectedUserIds = $request->request->all('user_ids');
-            $userIds = $singleUserId > 0 ? [$singleUserId] : $selectedUserIds;
-
-            if (empty($userIds)) {
-                $this->addFlash('warning', $this->translator->trans('No users selected.'));
-
-                return new RedirectResponse($this->generateUrl('admin_security_password_strength'));
-            }
-
-            // Re-check selected users before any action. Never trust the submitted list alone.
-            $admin = $this->getUser();
-            if (!$admin instanceof User) {
-                throw $this->createAccessDeniedException();
-            }
-
-            // Refresh password weakness and URL scope; posted IDs and prior scan results are untrusted.
-            $weakUsers = $this->weakPasswordChecker->findWeakPasswordUsers($admin, $userIds);
-            $processed = 0;
-            $disabledIds = [];
-
-            foreach ($weakUsers as $weakUser) {
-                if ('request_change' === $action && $this->sendPasswordChangeRequest($weakUser)) {
-                    $processed++;
-
-                    continue;
-                }
-
-                if ('force_reset' === $action && $this->forcePasswordReset($weakUser)) {
-                    $processed++;
-                }
-
-                if ('disable_accounts' === $action && $this->accountDisabler->disable($admin, $weakUser)) {
-                    $processed++;
-                    $disabledIds[] = (int) $weakUser->getId();
-                }
-            }
-
-            if ([] !== $disabledIds) {
-                $foundIds = (array) $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []);
-                $session->set(
-                    self::PASSWORD_STRENGTH_SCAN_FOUND_KEY,
-                    array_values(array_diff($foundIds, $disabledIds))
-                );
-            }
-
-            $this->addFlash(
-                'success',
-                \sprintf($this->translator->trans('%s user(s) processed.'), (string) $processed)
-            );
-
-            return new RedirectResponse($this->generateUrl('admin_security_password_strength'));
+        $action = (string) $request->request->get('action', '');
+        $route = 'admin_security_password_strength';
+        if (!$this->matchesPasswordScan($request)) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('Run a new scan'));
         }
 
-        $total = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY, 0);
-        $offset = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY, 0);
-        $foundUserIds = $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []);
-        $hasFinishedScan = $total > 0 && $offset >= $total;
-        $admin = $this->getUser();
-        if (!$admin instanceof User) {
-            throw $this->createAccessDeniedException();
+        if ('scan_clear' === $action) {
+            $this->clearPasswordStrengthScanSession($request);
+
+            return $this->actionResult($request, $route, 'success', $this->translator->trans('Run a new scan'));
         }
 
-        $visibleUsers = $hasFinishedScan
-            ? $this->weakPasswordChecker->findUsersByIds($foundUserIds, $admin)
-            : [];
-        $disableAllowed = [];
-        foreach ($visibleUsers as $user) {
-            $disableAllowed[(int) $user->getId()] = $this->accountDisabler->canDisable($admin, $user);
+        if (!\in_array($action, ['request_change', 'force_reset', 'disable_accounts'], true)) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('Invalid action.'));
+        }
+        if ('disable_accounts' !== $action && !$this->isSecurityMailConfigured()) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('E-mail settings need to be configured'));
         }
 
-        return $this->render('@ChamiloCore/Admin/Security/password_strength.html.twig', [
-            'users' => $visibleUsers,
-            'disable_allowed' => $disableAllowed,
-            'has_scanned' => $hasFinishedScan,
-            'scanned_count' => $hasFinishedScan ? $total : 0,
-            'scan_total' => $hasFinishedScan ? $total : 0,
-            'weak_count' => $hasFinishedScan ? \count($visibleUsers) : 0,
-            'csrf_token' => $csrfToken,
-            'scan_endpoint' => $this->generateUrl('admin_security_password_strength_scan_batch'),
+        $singleUserId = $request->request->getInt('user_id', 0);
+        $selectedUserIds = $request->request->all('user_ids');
+        $userIds = $singleUserId > 0 ? [$singleUserId] : $selectedUserIds;
+        $userIds = array_values(array_unique(array_filter(array_map(
+            static fn (mixed $id): int => (\is_int($id) || \is_string($id)) && ctype_digit((string) $id) ? (int) $id : 0,
+            $userIds,
+        ), static fn (int $id): bool => $id > 0)));
+        if ([] === $userIds) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('No users selected.'));
+        }
+        // Only IDs in this completed scan may be remediated, and weakness and scope are rechecked below.
+        if (!$session->get(self::PASSWORD_STRENGTH_SCAN_FINISHED_KEY, false)) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('Run a new scan'));
+        }
+        $foundIds = (array) $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []);
+        $eligibleIds = array_values(array_intersect($userIds, $foundIds));
+        $weakUsers = $this->weakPasswordChecker->findWeakPasswordUsers($admin, $eligibleIds);
+        $processed = 0;
+        $removedIds = [];
+
+        foreach ($weakUsers as $weakUser) {
+            if ('request_change' === $action && $this->accessUrlScope->canEditUser($admin, $weakUser) && $this->sendPasswordChangeRequest($weakUser)) {
+                ++$processed;
+            } elseif ('force_reset' === $action && $this->canResetPassword($admin, $weakUser) && $this->forcePasswordReset($admin, $weakUser)) {
+                ++$processed;
+                $removedIds[] = (int) $weakUser->getId();
+            } elseif ('disable_accounts' === $action && $this->canChangeAccount($admin, $weakUser) && $this->accountDisabler->disable($admin, $weakUser)) {
+                ++$processed;
+                $removedIds[] = (int) $weakUser->getId();
+            }
+        }
+
+        $session->set(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, array_values(array_diff($foundIds, $removedIds)));
+        $message = \sprintf($this->translator->trans('%s user(s) processed.'), (string) $processed);
+        if ($processed !== \count($userIds)) {
+            $message .= ' '.$this->translator->trans('Some users were skipped or the operation failed.');
+        }
+
+        return $this->actionResult($request, $route, $processed === \count($userIds) ? 'success' : 'warning', $message);
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/password-strength-data', name: 'admin_security_password_strength_data', methods: ['GET'], priority: 20)]
+    public function passwordStrengthData(Request $request): JsonResponse
+    {
+        $admin = $this->passwordScanActor($request);
+        $session = $request->getSession();
+        $finished = (bool) $session->get(self::PASSWORD_STRENGTH_SCAN_FINISHED_KEY, false);
+        $users = $finished ? $this->weakPasswordChecker->findUsersByIds((array) $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []), $admin) : [];
+
+        return $this->json([
+            'users' => array_map(fn (User $user): array => $this->formatPasswordStrengthUser($user) + [
+                'disableAllowed' => $this->canChangeAccount($admin, $user),
+                'resetAllowed' => $this->canResetPassword($admin, $user),
+                'requestAllowed' => $this->accessUrlScope->canEditUser($admin, $user),
+            ], $users),
+            'has_scanned' => $finished,
+            'scanned_count' => (int) $session->get(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY, 0),
+            'scan_total' => (int) $session->get(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY, 0),
+            'weak_count' => \count($users),
+            'csrf_token' => $this->csrfTokenManager->getToken('password_strength_action')->getValue(),
             'scan_filter_user_ids' => implode(',', $this->getPasswordStrengthScanFilterUserIds($request)),
-        ]);
+            'mailerConfigured' => $this->isSecurityMailConfigured(),
+            'scanId' => $session->get(self::PASSWORD_STRENGTH_SCAN_ID_KEY),
+        ], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/password-strength/scan-batch', name: 'admin_security_password_strength_scan_batch', methods: ['POST'])]
     public function passwordStrengthScanBatch(Request $request): JsonResponse
     {
-        $token = (string) $request->request->get('_token', '');
-
-        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('password_strength_action', $token))) {
-            return new JsonResponse([
-                'error' => $this->translator->trans('Invalid CSRF token.'),
-            ], Response::HTTP_FORBIDDEN);
-        }
-
-        $admin = $this->getUser();
-        if (!$admin instanceof User) {
-            throw $this->createAccessDeniedException();
-        }
-
+        $this->validateActionToken($request, 'password_strength_action');
+        $admin = $this->passwordScanActor($request);
         $session = $request->getSession();
-        $restart = $request->request->getBoolean('restart');
 
-        if ($restart) {
-            $filterUserIds = $this->parseUserIds((string) $request->request->get('user_ids_filter', ''));
-
-            $session->remove(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY);
-            $session->remove(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY);
-            $session->remove(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY);
+        if ($request->request->getBoolean('restart')) {
+            $filterUserIds = WeakPasswordScanProgress::parseFilter((string) $request->request->get('user_ids_filter', ''));
+            if (null === $filterUserIds) {
+                return $this->json(['error' => $this->translator->trans('Invalid user IDs.')], 400, ['Cache-Control' => 'private, no-store']);
+            }
+            $this->clearPasswordStrengthScanSession($request);
             $session->set(self::PASSWORD_STRENGTH_SCAN_FILTER_IDS_KEY, $filterUserIds);
+            $session->set(self::PASSWORD_STRENGTH_SCAN_ID_KEY, bin2hex(random_bytes(16)));
+            $bounds = $this->weakPasswordChecker->getScanBounds($admin, $filterUserIds);
+            $session->set(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY, $bounds['total']);
+            $session->set(self::PASSWORD_STRENGTH_SCAN_MAX_ID_KEY, $bounds['maxId']);
+        } elseif (!$this->matchesPasswordScan($request)) {
+            return $this->json(['error' => $this->translator->trans('Run a new scan')], 409, ['Cache-Control' => 'private, no-store']);
+        }
+        if (!$session->has(self::PASSWORD_STRENGTH_SCAN_MAX_ID_KEY)) {
+            return $this->json(['error' => $this->translator->trans('Run a new scan')], 409, ['Cache-Control' => 'private, no-store']);
         }
 
         $filterUserIds = $this->getPasswordStrengthScanFilterUserIds($request);
         $total = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY, 0);
+        $count = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY, 0);
+        $cursor = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_CURSOR_KEY, 0);
+        $maxId = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_MAX_ID_KEY, 0);
+        $foundIds = (array) $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []);
+        $finished = (bool) $session->get(self::PASSWORD_STRENGTH_SCAN_FINISHED_KEY, false);
+        $scanned = [];
+        $weak = [];
 
-        if (0 === $total) {
-            $total = [] === $filterUserIds
-                ? $this->weakPasswordChecker->countScannableUsers($admin)
-                : $this->weakPasswordChecker->countScannableUsersByIds($filterUserIds, $admin);
-
-            $session->set(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY, $total);
+        if (!$finished && $cursor < $maxId) {
+            $result = $this->weakPasswordChecker->scanUsersAfterId($admin, $filterUserIds, $cursor, $maxId, self::PASSWORD_STRENGTH_SCAN_BATCH_SIZE);
+            $scanned = $result['scanned_users'];
+            $weak = $result['weak_users'];
+            foreach ($weak as $user) {
+                $foundIds[] = (int) $user->getId();
+            }
         }
+        $progress = WeakPasswordScanProgress::advance($total, $count, $cursor, $maxId, $finished, array_map(static fn (User $user): int => (int) $user->getId(), $scanned));
+        $cursor = $progress['cursor'];
+        $count = $progress['count'];
+        $total = $progress['total'];
+        $finished = $progress['finished'];
+        $foundIds = array_values(array_unique($foundIds));
+        $session->set(self::PASSWORD_STRENGTH_SCAN_CURSOR_KEY, $cursor);
+        $session->set(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY, $count);
+        $session->set(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY, $total);
+        $session->set(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, $foundIds);
+        $session->set(self::PASSWORD_STRENGTH_SCAN_FINISHED_KEY, $finished);
 
-        if (0 === $total) {
-            return new JsonResponse([
-                'finished' => true,
-                'scanned_count' => 0,
-                'scan_total' => 0,
-                'weak_count' => 0,
-                'filter_user_ids' => $filterUserIds,
-                'scanned_users' => [],
-                'weak_users' => [],
-            ]);
-        }
-
-        $offset = (int) $session->get(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY, 0);
-
-        if ($offset >= $total) {
-            $foundUserIds = $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []);
-
-            return new JsonResponse([
-                'finished' => true,
-                'scanned_count' => $total,
-                'scan_total' => $total,
-                'weak_count' => \count($foundUserIds),
-                'filter_user_ids' => $filterUserIds,
-                'scanned_users' => [],
-                'weak_users' => [],
-            ]);
-        }
-
-        $result = [] === $filterUserIds
-            ? $this->weakPasswordChecker->scanUsersBatch(
-                $offset,
-                self::PASSWORD_STRENGTH_SCAN_BATCH_SIZE,
-                $admin,
-            )
-            : $this->weakPasswordChecker->scanUsersByIdsBatch(
-                $filterUserIds,
-                $offset,
-                self::PASSWORD_STRENGTH_SCAN_BATCH_SIZE,
-                $admin,
-            );
-
-        $scannedUsers = $result['scanned_users'];
-        $weakUsers = $result['weak_users'];
-        $foundUserIds = $session->get(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, []);
-
-        foreach ($weakUsers as $weakUser) {
-            $foundUserIds[] = (int) $weakUser->getId();
-        }
-
-        $foundUserIds = array_values(array_unique(array_filter(array_map('intval', $foundUserIds))));
-        $nextOffset = min($total, $offset + \count($scannedUsers));
-
-        $session->set(self::PASSWORD_STRENGTH_SCAN_FOUND_KEY, $foundUserIds);
-        $session->set(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY, $nextOffset);
-
-        return new JsonResponse([
-            'finished' => $nextOffset >= $total,
-            'scanned_count' => $nextOffset,
+        return $this->json([
+            'finished' => $finished,
+            'scanId' => $session->get(self::PASSWORD_STRENGTH_SCAN_ID_KEY),
+            'scanned_count' => $count,
             'scan_total' => $total,
-            'weak_count' => \count($foundUserIds),
+            'weak_count' => \count($foundIds),
             'filter_user_ids' => $filterUserIds,
-            'scanned_users' => array_map([$this, 'formatPasswordStrengthUser'], $scannedUsers),
-            'weak_users' => array_map([$this, 'formatPasswordStrengthUser'], $weakUsers),
-        ]);
+            'scanned_users' => array_map([$this, 'formatPasswordStrengthUser'], $scanned),
+            'weak_users' => array_map([$this, 'formatPasswordStrengthUser'], $weak),
+        ], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/file-integrity', name: 'admin_security_file_integrity', methods: ['GET'])]
+    #[IsGranted(SecurityReportVoter::VIEW)]
+    #[Route('/file-integrity', name: 'admin_security_file_integrity', methods: ['GET'], priority: 20)]
     public function fileIntegrity(): Response
     {
-        $csrfToken = $this->csrfTokenManager->getToken('file_integrity_action')->getValue();
+        return $this->securityToolPage();
+    }
 
-        return $this->render('@ChamiloCore/Admin/Security/file_integrity.html.twig', [
-            'report' => $this->fileIntegrityChecker->getLastReport(),
+    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(SecurityReportVoter::VIEW)]
+    #[Route('/file-integrity-data', name: 'admin_security_file_integrity_data', methods: ['GET'], priority: 20)]
+    public function fileIntegrityData(): JsonResponse
+    {
+        $csrfToken = $this->csrfTokenManager->getToken('file_integrity_action')->getValue();
+        if (PHP_SESSION_ACTIVE === session_status()) {
+            session_write_close();
+        }
+        $report = $this->fileIntegrityChecker->getLastReport();
+
+        return $this->json([
+            'report' => null === $report ? null : FileIntegrityReportView::report($report),
             'has_baseline' => $this->fileIntegrityChecker->hasBaseline(),
             'is_snoozed' => $this->fileIntegrityChecker->isSnoozed(),
             'snooze_until' => $this->fileIntegrityChecker->getSnoozeUntil(),
-            'run_status' => $this->fileIntegrityChecker->getRunStatus(),
-            'history' => $this->fileIntegrityChecker->getHistory(),
+            'run_status' => FileIntegrityReportView::runStatus($this->fileIntegrityChecker->getRunStatus()),
+            'history' => array_map(static fn (array $entry): array => FileIntegrityReportView::report($entry, true), $this->fileIntegrityChecker->getHistory()),
             'is_global_admin' => $this->isGranted('ROLE_GLOBAL_ADMIN'),
             'csrf_token' => $csrfToken,
-            'settings_search_url' => $this->generateUrl(
-                'chamilo_platform_settings_search',
-                ['keyword' => 'file_integrity_check_notify_admins']
-            ),
+            'settings_search_url' => $this->generateUrl('chamilo_platform_settings_search', ['keyword' => 'file_integrity_check_notify_admins']),
             'cef_log_url' => $this->generateUrl('admin_security_file_integrity_cef_log'),
+            'has_cef_log' => is_file($this->fileIntegrityChecker->getCefLogPath()),
             'project_dir' => $this->getParameter('kernel.project_dir'),
-        ]);
+        ], 200, ['Cache-Control' => 'private, no-store']);
     }
 
     #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted(SecurityReportVoter::VIEW)]
     #[Route('/file-integrity/cef-log', name: 'admin_security_file_integrity_cef_log', methods: ['GET'])]
     public function fileIntegrityCefLog(): BinaryFileResponse
     {
         $path = $this->fileIntegrityChecker->getCefLogPath();
-
         if (!is_file($path)) {
             throw $this->createNotFoundException('No file integrity events have been logged yet.');
         }
-
         $response = new BinaryFileResponse($path);
         $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'file_integrity.log');
         $response->headers->set('Content-Type', 'text/plain');
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;
     }
 
     #[IsGranted('ROLE_GLOBAL_ADMIN')]
+    #[IsGranted(SecurityReportVoter::VIEW)]
     #[Route('/file-integrity/action', name: 'admin_security_file_integrity_action', methods: ['POST'])]
-    public function fileIntegrityAction(Request $request): RedirectResponse
+    public function fileIntegrityAction(Request $request): Response
     {
-        $redirect = new RedirectResponse($this->generateUrl('admin_security_file_integrity'));
-        $token = (string) $request->request->get('_token', '');
-
-        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('file_integrity_action', $token))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token.');
-        }
-
+        $this->validateActionToken($request, 'file_integrity_action');
+        $route = 'admin_security_file_integrity';
         $action = (string) $request->request->get('action', '');
         $currentUser = $this->getUser();
-
         if (!\in_array($action, ['scan', 'rebaseline', 'pause'], true) || !$currentUser instanceof User) {
-            $this->addFlash('warning', $this->translator->trans('Invalid action.'));
-
-            return $redirect;
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('Invalid action.'));
         }
-
-        // Pausing or adopting a new baseline can hide an ongoing intrusion, so a
-        // hijacked admin session alone must not be enough: re-check the password.
         if (\in_array($action, ['pause', 'rebaseline'], true)) {
             $password = (string) $request->request->get('admin_password', '');
-
             if ('' === $password || !$this->userRepository->isPasswordValid($currentUser, $password)) {
-                $this->addFlash('warning', $this->translator->trans('Incorrect password.'));
-
-                return $redirect;
+                return $this->actionResult($request, $route, 'warning', $this->translator->trans('Incorrect password.'));
             }
         }
-
         if ('pause' === $action) {
             $this->fileIntegrityChecker->snooze(3600);
-            $this->addFlash('success', $this->translator->trans('File integrity alerting paused for 1 hour.'));
 
-            return $redirect;
+            return $this->actionResult($request, $route, 'success', $this->translator->trans('File integrity alerting paused for 1 hour.'));
         }
-
-        // 'scan' and 'rebaseline' both walk the whole tree, which can take
-        // minutes: refuse to start a second one on top of one already running.
         if ($this->fileIntegrityChecker->isRunInProgress()) {
-            $this->addFlash(
-                'warning',
-                $this->translator->trans('A scan is already running. Please wait for it to finish before starting another one.')
-            );
-
-            return $redirect;
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('A scan is already running. Please wait for it to finish before starting another one.'));
         }
-
-        // A full tree walk can take a while: release the session lock and lift the time limit.
-        session_write_close();
+        if (PHP_SESSION_ACTIVE === session_status()) {
+            session_write_close();
+        }
         set_time_limit(0);
 
         try {
             if ('rebaseline' === $action) {
                 $count = $this->fileIntegrityChecker->generateBaseline();
-                $this->addFlash(
-                    'success',
-                    \sprintf($this->translator->trans('New baseline established: %s files.'), (string) $count)
-                );
 
-                return $redirect;
+                return $this->actionResult($request, $route, 'success', \sprintf($this->translator->trans('New baseline established: %s files.'), (string) $count));
             }
-
             $report = $this->fileIntegrityChecker->scan((int) $currentUser->getId());
-        } catch (RuntimeException $e) {
-            $this->addFlash('warning', $e->getMessage());
-
-            return $redirect;
+        } catch (RuntimeException) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('An error occurred'));
         }
-
+        if ($report['scanIncomplete']) {
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial.'));
+        }
         if ($this->fileIntegrityChecker->hasDrift($report) || $report['gitConfigChanged']) {
-            $this->addFlash('warning', $this->translator->trans('Scan complete: changes were detected.'));
-        } else {
-            $this->addFlash('success', $this->translator->trans('Scan complete: no changes were detected.'));
+            return $this->actionResult($request, $route, 'warning', $this->translator->trans('Scan complete: changes were detected.'));
         }
 
-        return $redirect;
+        return $this->actionResult($request, $route, 'success', $this->translator->trans('Scan complete: no changes were detected.'));
+    }
+
+    private function securityToolPage(): Response
+    {
+        $response = $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
+        $response->headers->set('Cache-Control', 'private, no-store');
+        $response->headers->set('Referrer-Policy', 'no-referrer');
+
+        return $response;
+    }
+
+    private function validateActionToken(Request $request, string $id): void
+    {
+        if (!$this->csrfTokenManager->isTokenValid(new CsrfToken($id, (string) $request->request->get('_token', '')))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token.');
+        }
+    }
+
+    private function actionResult(Request $request, string $route, string $severity, string $message): Response
+    {
+        if ($request->isXmlHttpRequest()) {
+            return $this->json(['severity' => $severity, 'message' => $message], 200, ['Cache-Control' => 'private, no-store']);
+        }
+        $this->addFlash($severity, $message);
+
+        return new RedirectResponse($this->generateUrl($route), Response::HTTP_SEE_OTHER);
+    }
+
+    private function passwordScanActor(Request $request): User
+    {
+        $actor = $this->getUser();
+        if (!$actor instanceof User || !$actor->isActive() || $actor->getLocked() || $actor->getExpired()
+            || (!$actor->isAdmin() && !$actor->isSuperAdmin()) || $this->studentView->isActive()) {
+            throw $this->createAccessDeniedException();
+        }
+        $url = $this->accessUrlHelper->getCurrent();
+        if (null === $url || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly()
+            || ($this->accessUrlHelper->isMultiple() && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')) {
+            throw $this->createAccessDeniedException();
+        }
+        $owner = $actor->getId().':'.$url->getId();
+        if ($owner !== $request->getSession()->get(self::PASSWORD_STRENGTH_SCAN_OWNER_KEY)) {
+            $this->clearPasswordStrengthScanSession($request);
+            $request->getSession()->set(self::PASSWORD_STRENGTH_SCAN_OWNER_KEY, $owner);
+        }
+
+        return $actor;
+    }
+
+    private function matchesPasswordScan(Request $request): bool
+    {
+        $id = $request->getSession()->get(self::PASSWORD_STRENGTH_SCAN_ID_KEY);
+
+        return \is_string($id) && '' !== $id && hash_equals($id, (string) $request->request->get('scan_id', ''));
+    }
+
+    private function canChangeAccount(User $actor, User $target): bool
+    {
+        if (!$this->accountDisabler->canDisable($actor, $target)) {
+            return false;
+        }
+        // Credentials and activation are global to the account. An overlapping portal is not enough.
+        $managed = $actor->hasRole('ROLE_GLOBAL_ADMIN') ? $this->accessUrlScope->getManagedUrlIds($actor) : [];
+        if (null === $managed) {
+            return true;
+        }
+        if (!$actor->hasRole('ROLE_GLOBAL_ADMIN')) {
+            foreach ($actor->getPortals() as $relation) {
+                $managed[] = (int) $relation->getUrl()?->getId();
+            }
+        }
+        foreach ($target->getPortals() as $relation) {
+            if (!\in_array((int) $relation->getUrl()?->getId(), $managed, true)) {
+                return false;
+            }
+        }
+
+        return !$target->getPortals()->isEmpty();
+    }
+
+    private function canResetPassword(User $actor, User $target): bool
+    {
+        $url = $this->accessUrlHelper->getCurrent();
+
+        return $this->canChangeAccount($actor, $target) && null !== $url
+            && \in_array(UserAuthSource::PLATFORM, $target->getAuthSourcesAuthentications($url), true);
+    }
+
+    private function isSecurityMailConfigured(): bool
+    {
+        return 'null://null' !== $this->transportSelector->getMainDsn();
     }
 
     /**
@@ -510,46 +547,39 @@ final class SecurityController extends BaseController
         return $this->sendSecurityMail($user, $subject, $body);
     }
 
-    private function forcePasswordReset(User $user): bool
+    private function forcePasswordReset(User $actor, User $user): bool
     {
-        if (empty($user->getEmail())) {
+        if (empty($user->getEmail()) || !$this->isSecurityMailConfigured()) {
             return false;
         }
 
-        $newPassword = $this->generateSecurePassword();
-
-        try {
-            $user
-                ->setPlainPassword($newPassword)
-                ->setPasswordUpdatedAt(new DateTimeImmutable())
-            ;
-
-            $accessUrl = $this->accessUrlHelper->getCurrent();
-            if (null !== $accessUrl && \in_array(UserAuthSource::PLATFORM, $user->getAuthSourcesAuthentications($accessUrl), true)) {
-                $this->temporaryPasswordPolicy->issue($user);
+        return $this->passwordResetTransaction->run($user, function () use ($actor, $user): bool {
+            if (!$this->canResetPassword($actor, $user) || [] === $this->weakPasswordChecker->findWeakPasswordUsers($actor, [(int) $user->getId()])) {
+                return false;
             }
+            $newPassword = $this->generateSecurePassword();
+            $user->setPlainPassword($newPassword)->setPasswordUpdatedAt(new DateTimeImmutable());
+            $this->temporaryPasswordPolicy->issue($user);
             $this->userRepository->updateUser($user);
-        } catch (Throwable) {
-            return false;
-        }
 
-        $platformTitle = $this->getPlatformTitle();
-        $adminName = $this->getCurrentAdminName();
+            $platformTitle = $this->getPlatformTitle();
+            $adminName = $this->getCurrentAdminName();
 
-        $subject = \sprintf(
-            $this->translator->trans('[%s] Your password has been reset'),
-            $platformTitle
-        );
+            $subject = \sprintf(
+                $this->translator->trans('[%s] Your password has been reset'),
+                $platformTitle
+            );
 
-        $body = \sprintf(
-            $this->translator->trans("Dear %s,\n\nOur security enforcing process flagged you as using a password that is commonly used on the internet, which means your account could easily be stolen. As a prevention measure, we have decided to initiate a password reset process. Your new, automatically generated password is now:\n\n%s\n\nPlease login to the platform soon (using this new password) to set your own, personal and secure, password.\n\nBe safe.\n\n%s\n%s"),
-            $user->getFirstname(),
-            $newPassword,
-            $adminName,
-            $platformTitle
-        );
+            $body = \sprintf(
+                $this->translator->trans("Dear %s,\n\nOur security enforcing process flagged you as using a password that is commonly used on the internet, which means your account could easily be stolen. As a prevention measure, we have decided to initiate a password reset process. Your new, automatically generated password is now:\n\n%s\n\nPlease login to the platform soon (using this new password) to set your own, personal and secure, password.\n\nBe safe.\n\n%s\n%s"),
+                $user->getFirstname(),
+                $newPassword,
+                $adminName,
+                $platformTitle
+            );
 
-        return $this->sendSecurityMail($user, $subject, $body);
+            return $this->sendSecurityMail($user, $subject, $body);
+        });
     }
 
     private function sendSecurityMail(User $user, string $subject, string $body): bool
@@ -560,14 +590,18 @@ final class SecurityController extends BaseController
         $senderName = api_get_setting('mail.mailer_from_name');
         $senderEmail = api_get_setting('mail.mailer_from_email');
 
-        return api_mail_html(
-            $recipientName,
-            $user->getEmail(),
-            $subject,
-            $safeBody,
-            $senderName,
-            $senderEmail
-        );
+        try {
+            return api_mail_html(
+                $recipientName,
+                $user->getEmail(),
+                $subject,
+                $safeBody,
+                $senderName,
+                $senderEmail
+            );
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     private function generateSecurePassword(): string
@@ -663,23 +697,6 @@ final class SecurityController extends BaseController
     /**
      * @return int[]
      */
-    private function parseUserIds(string $rawUserIds): array
-    {
-        if ('' === trim($rawUserIds)) {
-            return [];
-        }
-
-        $items = preg_split('/[,\s;]+/', $rawUserIds) ?: [];
-
-        return array_values(array_unique(array_filter(
-            array_map('intval', $items),
-            static fn (int $id): bool => $id > 0
-        )));
-    }
-
-    /**
-     * @return int[]
-     */
     private function getPasswordStrengthScanFilterUserIds(Request $request): array
     {
         return $request->getSession()->get(self::PASSWORD_STRENGTH_SCAN_FILTER_IDS_KEY, []);
@@ -692,5 +709,9 @@ final class SecurityController extends BaseController
         $session->remove(self::PASSWORD_STRENGTH_SCAN_OFFSET_KEY);
         $session->remove(self::PASSWORD_STRENGTH_SCAN_TOTAL_KEY);
         $session->remove(self::PASSWORD_STRENGTH_SCAN_FILTER_IDS_KEY);
+        $session->remove(self::PASSWORD_STRENGTH_SCAN_CURSOR_KEY);
+        $session->remove(self::PASSWORD_STRENGTH_SCAN_MAX_ID_KEY);
+        $session->remove(self::PASSWORD_STRENGTH_SCAN_FINISHED_KEY);
+        $session->remove(self::PASSWORD_STRENGTH_SCAN_ID_KEY);
     }
 }

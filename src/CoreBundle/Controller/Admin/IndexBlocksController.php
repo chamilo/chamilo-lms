@@ -262,17 +262,17 @@ class IndexBlocksController extends BaseController
             ],
             [
                 'class' => 'item-security-password-strength',
-                'url' => $this->generateUrl('admin_security_password_strength'),
+                'route' => ['name' => 'AdminPasswordStrength'],
                 'label' => $this->translator->trans('Password strength checker'),
             ],
             [
                 'class' => 'item-security-file-integrity',
-                'url' => $this->generateUrl('admin_security_file_integrity'),
+                'route' => ['name' => 'AdminFileIntegrity'],
                 'label' => $this->translator->trans('File integrity'),
             ],
         ];
         if (!$this->isGranted(SecurityReportVoter::VIEW)) {
-            $items = array_values(array_filter($items, static fn (array $item): bool => !\in_array($item['class'], ['item-security-login-attempts', 'item-security-simple-ids'], true)));
+            $items = array_values(array_filter($items, static fn (array $item): bool => !\in_array($item['class'], ['item-security-login-attempts', 'item-security-simple-ids', 'item-security-file-integrity'], true)));
         }
 
         return $items;

@@ -1792,3 +1792,162 @@ msgstr ""
 
 msgid "User consent list"
 msgstr ""
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr ""
+
+msgid "A full scan can take several minutes."
+msgstr ""
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr ""
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr ""
+
+msgid "Alert history"
+msgstr ""
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr ""
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr ""
+
+msgid "CEF log"
+msgstr ""
+
+msgid "Check the current report before retrying this operation."
+msgstr ""
+
+msgid "Commonly used password detected"
+msgstr ""
+
+msgid "Currently processing"
+msgstr ""
+
+msgid "E-mail settings need to be configured"
+msgstr ""
+
+msgid "Establish new baseline"
+msgstr ""
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr ""
+
+msgid "File integrity"
+msgstr ""
+
+msgid "Files scanned"
+msgstr ""
+
+msgid "Forced password reset"
+msgstr ""
+
+msgid "Git remote changed"
+msgstr ""
+
+msgid "Invalid user IDs."
+msgstr ""
+
+msgid "Last scan"
+msgstr ""
+
+msgid "Leave this field empty to scan all active users."
+msgstr ""
+
+msgid "No alert has been recorded yet."
+msgstr ""
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr ""
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr ""
+
+msgid "No changes detected since the baseline."
+msgstr ""
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr ""
+
+msgid "Password strength checker"
+msgstr ""
+
+msgid "Password to confirm pausing alerts"
+msgstr ""
+
+msgid "Password to confirm the new baseline"
+msgstr ""
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr ""
+
+msgid "Pause for 1 hour"
+msgstr ""
+
+msgid "Permissions changed"
+msgstr ""
+
+msgid "Request password change"
+msgstr ""
+
+msgid "Run a new scan"
+msgstr ""
+
+msgid "Run a scan now"
+msgstr ""
+
+msgid "Run password strength scan"
+msgstr ""
+
+msgid "Scanning passwords..."
+msgstr ""
+
+msgid "Schedule the scan from a system crontab, for example"
+msgstr ""
+
+msgid "Some users were skipped or the operation failed."
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr ""
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr ""
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr ""
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr ""
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr ""
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr ""
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr ""
+
+msgid "User IDs to scan"
+msgstr ""
+
+msgid "Users with commonly used passwords found"
+msgstr ""
+
+msgid "Users with commonly used passwords found so far"
+msgstr ""
+
+msgid "Verified users"
+msgstr ""
+
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr ""
+
+msgid "files"
+msgstr ""

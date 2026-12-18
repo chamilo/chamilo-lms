@@ -21,6 +21,9 @@ use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
 
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
+
 /**
  * Extend Twig with specifics from Chamilo. For globals, look into TwigListener.php.
  */
@@ -125,7 +128,7 @@ class ChamiloExtension extends AbstractExtension
     /**
      * Generates and returns JavaScript code for a password strength checker.
      */
-    public function getPasswordCheckerJs(string $passwordInputId): ?string
+    public function getPasswordCheckerJs(string $passwordInputId, string $nonce = ''): ?string
     {
         $checkPass = api_get_setting('allow_strength_pass_checker');
         $useStrengthPassChecker = 'true' === $checkPass;
@@ -196,7 +199,9 @@ class ChamiloExtension extends AbstractExtension
         }
 
         // JS: count occurrences, show only unmet rules, hide initially and when all pass
-        return "<script>
+        $nonceAttribute = '' !== $nonce ? ' nonce="'.htmlspecialchars($nonce, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"' : '';
+
+        return '<script'.$nonceAttribute.">
             (function($) {
               $.fn.passwordCheckerChange = function(options) {
                 var settings = $.extend({ rules: [] }, options);

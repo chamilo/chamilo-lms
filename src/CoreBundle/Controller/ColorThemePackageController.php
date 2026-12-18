@@ -111,6 +111,13 @@ final class ColorThemePackageController extends AbstractController
             throw new BadRequestHttpException($exception->getMessage(), $exception);
         }
 
+        if ($package['customCss'] && !$request->request->getBoolean('trustCustomCss')) {
+            return $this->json([
+                'code' => 'custom_css_confirmation_required',
+                'error' => 'Confirm that you trust the source of this theme before importing custom CSS.',
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
         $slug = strtolower((new AsciiSlugger())->slug($name)->toString());
         if (!preg_match('/^[a-z0-9][a-z0-9-]{0,99}$/D', $slug)) {
             throw new BadRequestHttpException('Invalid theme name for a directory.');
@@ -173,6 +180,40 @@ final class ColorThemePackageController extends AbstractController
             'title' => $theme->getTitle(),
             'slug' => $slug,
         ], Response::HTTP_CREATED);
+    }
+
+    #[Route('/{id}/custom-css', name: 'custom_css_status', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function customCssStatus(int $id): JsonResponse
+    {
+        $theme = $this->getThemeForCurrentUrl($id);
+        $slug = $this->requireSlug($theme);
+
+        return $this->json([
+            'exists' => $this->filesystem->fileExists($slug.'/'.ColorThemeArchive::CUSTOM_CSS),
+            'disabled' => $theme->isCustomCssDisabled(),
+        ]);
+    }
+
+    #[Route('/{id}/custom-css', name: 'custom_css_disable', requirements: ['id' => '\d+'], methods: ['PATCH'])]
+    public function setCustomCssDisabled(int $id, Request $request): JsonResponse
+    {
+        $theme = $this->getThemeForCurrentUrl($id);
+
+        try {
+            $data = json_decode($request->getContent(), true, 8, JSON_THROW_ON_ERROR);
+        } catch (Throwable) {
+            throw new BadRequestHttpException('A boolean disabled value is required.');
+        }
+        if (!\is_array($data) || !\is_bool($data['disabled'] ?? null)) {
+            throw new BadRequestHttpException('A boolean disabled value is required.');
+        }
+
+        $theme->setCustomCssDisabled($data['disabled']);
+        $this->entityManager->flush();
+
+        return $this->json([
+            'disabled' => $theme->isCustomCssDisabled(),
+        ]);
     }
 
     #[Route('/{id}/rename', name: 'rename', requirements: ['id' => '\d+'], methods: ['PATCH'])]
@@ -244,6 +285,26 @@ final class ColorThemePackageController extends AbstractController
         }
 
         return $theme;
+    }
+
+    private function getThemeForCurrentUrl(int $id): ColorTheme
+    {
+        $theme = $this->getTheme($id);
+        if (!$this->accessUrlHelper->getCurrent()->getColorThemeByTheme($theme) instanceof AccessUrlRelColorTheme) {
+            throw new NotFoundHttpException('Theme not found.');
+        }
+
+        return $theme;
+    }
+
+    private function requireSlug(ColorTheme $theme): string
+    {
+        $slug = $theme->getSlug();
+        if (!\is_string($slug) || !preg_match('/^[a-z0-9][a-z0-9_-]{0,254}$/D', $slug)) {
+            throw new HttpException(Response::HTTP_CONFLICT, 'The selected theme has an invalid slug.');
+        }
+
+        return $slug;
     }
 
     private function hasReference(string $entityClass, string $alias, string $condition, string $slug): bool

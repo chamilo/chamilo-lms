@@ -121,6 +121,7 @@
     "phpdocumentor/reflection-docblock": "^5.3",
     "phpoffice/phpspreadsheet": "~1.16",
     "phpoffice/phpword": "~0.18",
+    "sabberworm/php-css-parser": "^9.5",
     "sabre/vobject": "~4.2",
     "simpod/doctrine-utcdatetime": "^0.1.2",
     "smalot/pdfparser": "^2.15",

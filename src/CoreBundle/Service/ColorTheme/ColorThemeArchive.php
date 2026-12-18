@@ -24,12 +24,15 @@ final class ColorThemeArchive
 {
     private const int MAX_ARCHIVE_BYTES = 10 * 1024 * 1024;
     private const int MAX_ENTRY_BYTES = 2 * 1024 * 1024;
+    private const int MAX_CUSTOM_CSS_BYTES = 256 * 1024;
     private const int MAX_TOTAL_BYTES = 12 * 1024 * 1024;
     private const int MAX_ENTRIES = 16;
+    public const string CUSTOM_CSS = 'custom.css';
     private const array OPTIONAL_ASSETS = [
         'images/header-logo.png',
         'images/email-logo.png',
         'palettes/pchart/default.color',
+        self::CUSTOM_CSS,
     ];
 
     /**
@@ -85,7 +88,7 @@ final class ColorThemeArchive
     {
         $variables = self::validateVariables($variables);
         $name = self::validateTitle($name);
-        self::validateAssets($assets);
+        $assets = self::validateAssets($assets);
 
         $zip = new ZipArchive();
         if (true !== $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE)) {
@@ -109,7 +112,7 @@ final class ColorThemeArchive
     }
 
     /**
-     * @return array{name: string, variables: array<string, string>, assets: array<string, string>}
+     * @return array{name: string, variables: array<string, string>, assets: array<string, string>, customCss: bool}
      */
     public static function read(string $path): array
     {
@@ -129,6 +132,7 @@ final class ColorThemeArchive
             $seen = [];
             $assets = [];
             $metadata = null;
+            $customCss = false;
             for ($i = 0; $i < $zip->numFiles; ++$i) {
                 $entry = $zip->statIndex($i);
                 $name = $entry['name'] ?? null;
@@ -137,6 +141,9 @@ final class ColorThemeArchive
                 }
                 $seen[$name] = true;
                 $size = (int) ($entry['size'] ?? 0);
+                if (self::CUSTOM_CSS === $name && $size > self::MAX_CUSTOM_CSS_BYTES) {
+                    throw new InvalidArgumentException('The custom.css file cannot exceed 256 KB.');
+                }
                 if ($size > self::MAX_ENTRY_BYTES || ($total += $size) > self::MAX_TOTAL_BYTES) {
                     throw new InvalidArgumentException('Theme archive is too large.');
                 }
@@ -154,6 +161,9 @@ final class ColorThemeArchive
                 if ('theme.json' === $name) {
                     $metadata = $content;
                 } else {
+                    if (self::CUSTOM_CSS === $name && '' !== trim($content)) {
+                        $customCss = true;
+                    }
                     $assets[$name] = $content;
                 }
             }
@@ -170,12 +180,13 @@ final class ColorThemeArchive
                 || !\is_string($info['name'] ?? null) || !\is_array($info['variables'] ?? null)) {
                 throw new InvalidArgumentException('Unsupported theme description or Chamilo version.');
             }
-            self::validateAssets($assets);
+            $assets = self::validateAssets($assets);
 
             return [
                 'name' => self::validateTitle($info['name']),
                 'variables' => self::validateVariables($info['variables']),
                 'assets' => $assets,
+                'customCss' => $customCss,
             ];
         } finally {
             $zip->close();
@@ -207,12 +218,26 @@ final class ColorThemeArchive
 
     /**
      * @param array<string, string> $assets
+     *
+     * @return array<string, string>
      */
-    private static function validateAssets(array $assets): void
+    private static function validateAssets(array $assets): array
     {
+        $validated = [];
         foreach ($assets as $path => $content) {
             if (!self::allowedEntry($path) || 'theme.json' === $path || !\is_string($content)) {
                 throw new InvalidArgumentException('Unsupported theme asset.');
+            }
+            if (self::CUSTOM_CSS === $path) {
+                if (\strlen($content) > self::MAX_CUSTOM_CSS_BYTES) {
+                    throw new InvalidArgumentException('The custom.css file cannot exceed 256 KB.');
+                }
+                $sanitized = ColorThemeCssSanitizer::sanitize($content);
+                if ('' !== trim($sanitized)) {
+                    $validated[$path] = $sanitized;
+                }
+
+                continue;
             }
             if (\strlen($content) > self::MAX_ENTRY_BYTES) {
                 throw new InvalidArgumentException('Theme asset is too large.');
@@ -225,6 +250,9 @@ final class ColorThemeArchive
             } elseif ('palettes/pchart/default.color' === $path) {
                 PaletteFile::parse($content);
             }
+            $validated[$path] = $content;
         }
+
+        return $validated;
     }
 }

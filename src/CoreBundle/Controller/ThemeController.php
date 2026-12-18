@@ -476,6 +476,10 @@ class ThemeController extends AbstractController
         }
 
         $strict = $request->query->getBoolean('strict', false);
+        // custom.css belongs to the requested theme only. Do not fall back to another theme.
+        if ('custom.css' === $path) {
+            $strict = true;
+        }
 
         $candidates = [];
 
@@ -539,6 +543,7 @@ class ThemeController extends AbstractController
         $conditionalResponse->setEtag($etag);
         $conditionalResponse->setPublic();
 
+        $this->applyCustomCssHeaders($conditionalResponse, $filePath);
         if ($conditionalResponse->isNotModified($request)) {
             return $conditionalResponse;
         }
@@ -578,6 +583,7 @@ class ThemeController extends AbstractController
 
         $response->headers->set('Content-Disposition', $disposition);
         $response->headers->set('Content-Type', $mimeType);
+        $this->applyCustomCssHeaders($response, $filePath);
         $response->setLastModified((new DateTimeImmutable())->setTimestamp($lastModifiedTimestamp));
         $response->setEtag($etag);
         $response->setPublic();
@@ -602,6 +608,20 @@ class ThemeController extends AbstractController
                 'hidden' => $choices[$slot]['hidden'] ?? false,
             ],
             ThemeHelper::PAGE_BACKGROUND_SLOTS,
+        );
+    }
+
+    private function applyCustomCssHeaders(Response $response, string $filePath): void
+    {
+        if ('custom.css' !== basename($filePath)) {
+            return;
+        }
+
+        $response->headers->set('Content-Type', 'text/css; charset=UTF-8');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set(
+            'Content-Security-Policy',
+            "default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'"
         );
     }
 

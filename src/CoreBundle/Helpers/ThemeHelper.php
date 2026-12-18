@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\ColorTheme;
+use Chamilo\CoreBundle\Repository\ColorThemeRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Settings\SettingsCourseManager;
 use CpChart\Data;
@@ -14,12 +16,16 @@ use InvalidArgumentException;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\FilesystemOperator;
 use League\MimeTypeDetection\ExtensionMimeTypeDetector;
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
 use const DIRECTORY_SEPARATOR;
 use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 use const JSON_PRETTY_PRINT;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
@@ -83,6 +89,9 @@ final class ThemeHelper
         private readonly RouterInterface $router,
         #[Autowire(service: 'oneup_flysystem.themes_filesystem')]
         private readonly FilesystemOperator $filesystem,
+        private readonly RequestStack $requestStack,
+        private readonly Security $security,
+        private readonly ColorThemeRepository $colorThemeRepository,
         // Injected from services.yaml (.env -> THEME_FALLBACK)
         #[Autowire(param: 'theme_fallback')]
         private readonly string $themeFallback = '',
@@ -210,6 +219,59 @@ final class ThemeHelper
         }
 
         return \sprintf('<link rel="stylesheet" href="%s">', $url);
+    }
+
+    /**
+     * Stylesheet for the active visual theme's own custom.css.
+     * Fallback themes are not used: another theme's custom.css must not leak in.
+     * An administrator can skip it for the current request with ?nocustomcss=1.
+     */
+    public function getCustomCssUrl(bool $absoluteUrl = false): string
+    {
+        $request = $this->requestStack->getCurrentRequest();
+        if ($request instanceof Request
+            && $request->query->getBoolean('nocustomcss')
+            && $this->security->isGranted('ROLE_ADMIN')
+        ) {
+            return '';
+        }
+
+        $theme = $this->getVisualTheme();
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,254}$/D', $theme)) {
+            return '';
+        }
+
+        try {
+            if (!$this->filesystem->fileExists($theme.DIRECTORY_SEPARATOR.'custom.css')) {
+                return '';
+            }
+        } catch (FilesystemException) {
+            return '';
+        }
+
+        $colorTheme = $this->colorThemeRepository->findOneBy(['slug' => $theme]);
+        if ($colorTheme instanceof ColorTheme && $colorTheme->isCustomCssDisabled()) {
+            return '';
+        }
+
+        return $this->router->generate(
+            'theme_asset',
+            ['name' => $theme, 'path' => 'custom.css'],
+            $absoluteUrl ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::ABSOLUTE_PATH
+        );
+    }
+
+    public function getCustomCssLinkTag(bool $absoluteUrl = false): string
+    {
+        $url = $this->getCustomCssUrl($absoluteUrl);
+        if ('' === $url) {
+            return '';
+        }
+
+        return \sprintf(
+            '<link rel="stylesheet" href="%s">',
+            htmlspecialchars($url, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
+        );
     }
 
     public function getThemeAssetScriptTag(string $path, bool $absoluteUrl = false, string $nonce = ''): string

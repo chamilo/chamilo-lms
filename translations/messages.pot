@@ -667,6 +667,30 @@ msgstr ""
 msgid "Unable to read import file."
 msgstr ""
 
+msgid "Disable custom CSS"
+msgstr ""
+
+msgid "Custom CSS setting saved"
+msgstr ""
+
+msgid "This theme contains custom CSS"
+msgstr ""
+
+msgid "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview."
+msgstr ""
+
+msgid "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes."
+msgstr ""
+
+msgid "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator."
+msgstr ""
+
+msgid "I trust the source of this theme"
+msgstr ""
+
+msgid "Confirm that you trust the source of this theme before importing custom CSS."
+msgstr ""
+
 msgid "Leave the course session before creating a session."
 msgstr ""
 

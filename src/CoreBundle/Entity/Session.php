@@ -42,9 +42,10 @@ use Symfony\Component\Validator\Constraints as Assert;
             normalizationContext: [
                 'groups' => ['session:basic'],
             ],
-            security: "is_granted('ROLE_ADMIN') or is_granted('VIEW', object)"
+            // The voter already grants VIEW to admins, limited to the sessions of their access URL.
+            security: "is_granted('VIEW', object)"
         ),
-        new Put(security: "is_granted('ROLE_ADMIN')"),
+        new Put(security: "is_granted('ROLE_ADMIN') and is_granted('EDIT', object)"),
         new GetCollection(
             security: "is_granted('ROLE_ADMIN')",
             filters: [

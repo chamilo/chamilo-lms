@@ -141,6 +141,11 @@ final class AccessUrlScopeHelper
         );
     }
 
+    public function isSessionManaged(User $user, int $sessionId): bool
+    {
+        return [] !== $this->filterManagedSessionIds($user, [$sessionId]);
+    }
+
     public function isCourseManaged(User $user, int $courseId): bool
     {
         $managedUrlIds = $this->getManagedUrlIds($user);

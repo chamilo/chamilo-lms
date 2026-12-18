@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
@@ -218,6 +219,7 @@ class CourseVoterTest extends WebTestCase
             $container->get(EntityManagerInterface::class),
             $container->get(AccessUrlHelper::class),
             $container->get(SettingsManager::class),
+            $container->get(AccessUrlScopeHelper::class),
         );
     }
 }

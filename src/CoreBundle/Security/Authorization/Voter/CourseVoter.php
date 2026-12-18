@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Exception\NotAllowedException;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -52,6 +53,7 @@ class CourseVoter extends Voter
         EntityManagerInterface $entityManager,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
     ) {
         $this->requestStack = $requestStack;
         $this->entityManager = $entityManager;
@@ -85,13 +87,19 @@ class CourseVoter extends Voter
             return $this->canCopyContent($attribute, $subject, $token);
         }
 
+        /** @var Course $course */
+        $course = $subject;
+
+        // Before the admin shortcut: an admin of one access URL does not manage the courses of another.
+        if (!$this->isInAccessUrlScope($course, $token)) {
+            return false;
+        }
+
         // Admins have access to everything.
         if ($this->security->isGranted('ROLE_ADMIN')) {
             return true;
         }
 
-        /** @var Course $course */
-        $course = $subject;
         $request = $this->requestStack->getCurrentRequest();
 
         $sessionId = $request?->query?->get('sid');
@@ -225,6 +233,26 @@ class CourseVoter extends Voter
         return $course->getCategories()->exists(
             static fn (int|string $key, CourseCategory $category): bool => $modelCategoryCode === $category->getCode()
         );
+    }
+
+    /**
+     * With several access URLs, a course is reached only from the URLs it is assigned to. A global
+     * admin reaches the courses of their own URL and of its children, from any of them.
+     */
+    private function isInAccessUrlScope(Course $course, TokenInterface $token): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $user = $token->getUser();
+        if ($user instanceof User && $this->security->isGranted('ROLE_GLOBAL_ADMIN')) {
+            return $this->accessUrlScopeHelper->isCourseManaged($user, (int) $course->getId());
+        }
+
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+
+        return null !== $accessUrl && $this->belongsToAccessUrl($course, $accessUrl);
     }
 
     private function belongsToAccessUrl(Course $course, AccessUrl $accessUrl): bool

@@ -11,6 +11,7 @@ use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use ExtraField;
 use stdClass;
 use Symfony\Component\HttpFoundation\Request;
@@ -512,7 +513,9 @@ class ExtraFieldCharacterizationTest extends AbstractApiTest
     {
         $clause = (new ExtraField('user'))->get_where_clause('variable', 'eq', "o'brien");
 
-        $this->assertSame(" variable = 'o\\'brien' ", $clause);
+        // MySQL escapes the quote with a backslash, the other database systems double it.
+        $quote = $this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform ? "\\'" : "''";
+        $this->assertSame(" variable = 'o".$quote."brien' ", $clause);
     }
 
     public function testGetWhereClauseWithAnArrayMatchesAnyOfTheValues(): void

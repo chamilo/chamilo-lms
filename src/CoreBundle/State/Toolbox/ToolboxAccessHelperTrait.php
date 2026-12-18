@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\State\Toolbox;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
@@ -30,9 +31,30 @@ trait ToolboxAccessHelperTrait
             return false;
         }
 
+        return $this->hasToolboxManagerRole($security);
+    }
+
+    private function hasToolboxManagerRole(Security $security): bool
+    {
         return $security->isGranted('ROLE_ADMIN')
             || $security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
             || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER');
+    }
+
+    /**
+     * A teacher can open a draft application in the student view to try it as a learner.
+     * The application page must stay reachable for that teacher, otherwise the student view
+     * session leaves them on an error page after the launch. The page is still built with the
+     * learner payload (no edit rights), and only for users who can edit the item.
+     */
+    private function canPreviewUnpublishedToolboxInStudentView(
+        Security $security,
+        StudentViewHelper $studentViewHelper,
+        ResourceNode $node,
+    ): bool {
+        return $studentViewHelper->isActive()
+            && $this->hasToolboxManagerRole($security)
+            && $security->isGranted('EDIT', $node);
     }
 
     private function assertToolboxTeacher(Security $security): void

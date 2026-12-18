@@ -124,13 +124,13 @@ class ExtraFieldValuesRepository extends ServiceEntityRepository
             ->andWhere('sf.variable = :variable')
             ->andWhere('sf.itemType = :itemType')
             ->andWhere('s.fieldValue IS NOT NULL')
-            ->andWhere('s.fieldValue != :emptyString')
+            // A literal, not a parameter: Oracle has no empty string, and the rewriter reads this one as IS NOT NULL.
+            ->andWhere("s.fieldValue != ''")
             ->orderBy('s.id', 'ASC')
             ->setMaxResults(1)
             ->setParameter('itemId', $itemId)
             ->setParameter('variable', 'legal_accept')
             ->setParameter('itemType', 1)
-            ->setParameter('emptyString', '')
         ;
 
         $result = $qb->getQuery()->getOneOrNullResult();

@@ -40,6 +40,9 @@ class PluginsController extends AbstractController
         return $this->redirect('/admin/manage-plugins?plugin_tab=all&show_all_plugins=1');
     }
 
+    /**
+     * @psalm-suppress UndefinedFunction settings.lib.php is required at run time
+     */
     #[Route('/admin/plugin-administration-data', name: 'admin_plugin_administration_list', methods: ['GET'], priority: 10)]
     public function list(Request $request): JsonResponse
     {
@@ -96,6 +99,9 @@ class PluginsController extends AbstractController
         ]);
     }
 
+    /**
+     * @psalm-suppress UndefinedFunction settings.lib.php is required at run time
+     */
     #[Route('/admin/plugin-administration-data/regions', name: 'admin_plugin_administration_regions', methods: ['POST'], priority: 10)]
     public function saveRegions(Request $request): JsonResponse
     {
@@ -206,6 +212,8 @@ class PluginsController extends AbstractController
      * @param list<string> $existing
      *
      * @return array<string, string>
+     *
+     * @psalm-suppress UndefinedFunction settings.lib.php is required at run time
      */
     private function regionOptions(string $name, array $metadata, array $existing): array
     {

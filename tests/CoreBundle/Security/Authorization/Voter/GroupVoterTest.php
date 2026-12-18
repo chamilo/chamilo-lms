@@ -18,8 +18,10 @@ use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 class GroupVoterTest extends WebTestCase
@@ -36,7 +38,7 @@ class GroupVoterTest extends WebTestCase
             [$expected, $user, $group] = $test;
             $attribute = $test[3] ?? GroupVoter::VIEW;
             $client->loginUser($user);
-            $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+            $token = $this->getContainer()->get(TokenStorageInterface::class)->getToken();
             $this->assertSame($expected, $voter->vote($token, $group, [$attribute]), $message);
         }
     }
@@ -65,7 +67,7 @@ class GroupVoterTest extends WebTestCase
         $group->setParent($teacherCourse);
 
         $client->loginUser($teacher);
-        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+        $token = $this->getContainer()->get(TokenStorageInterface::class)->getToken();
         $voter = $this->getContainer()->get(GroupVoter::class);
 
         foreach (['VIEW', 'EDIT', 'DELETE'] as $attribute) {
@@ -119,17 +121,19 @@ class GroupVoterTest extends WebTestCase
         $em->flush();
 
         $voter = $this->getContainer()->get(GroupVoter::class);
-        $vote = function (User $user, ?int $sessionId) use ($client, $voter, $group): int {
+        $requestStack = $this->getContainer()->get(RequestStack::class);
+        $tokenStorage = $this->getContainer()->get(TokenStorageInterface::class);
+        $vote = function (User $user, ?int $sessionId) use ($client, $voter, $group, $requestStack, $tokenStorage): int {
             $client->loginUser($user);
             $request = new Request();
             $request->setSession(new HttpSession(new MockArraySessionStorage()));
             if (null !== $sessionId) {
                 $request->getSession()->set('sid', $sessionId);
             }
-            $this->getContainer()->get('request_stack')->push($request);
-            $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+            $requestStack->push($request);
+            $token = $tokenStorage->getToken();
             $result = $voter->vote($token, $group, [GroupVoter::VIEW]);
-            $this->getContainer()->get('request_stack')->pop();
+            $requestStack->pop();
 
             return $result;
         };

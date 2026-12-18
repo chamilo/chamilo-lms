@@ -6169,5 +6169,8 @@
     "Users with commonly used passwords found so far": "Users with commonly used passwords found so far",
     "Verified users": "Verified users",
     "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator.": "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator.",
-    "files": "files"
+    "files": "files",
+    "Acronym": "Acronym",
+    "The sum of all values must be 100": "The sum of all values must be 100",
+    "This grading model is in use.": "This grading model is in use."
 }

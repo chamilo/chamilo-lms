@@ -182,7 +182,7 @@ if (api_is_platform_admin()) {
     $items[] = ['url' => '/admin/course-user-import', 'label' => get_lang('Import users list')];
 
     if ('true' === api_get_setting('gradebook_enable_grade_model')) {
-        $items[] = ['url' => 'grade_models.php', 'label' => get_lang('Grading model')];
+        $items[] = ['url' => '/admin/grade-models', 'label' => get_lang('Grading model')];
     }
 
     if (isset($extAuthSource) && isset($extAuthSource['ldap']) && count($extAuthSource['ldap']) > 0) {

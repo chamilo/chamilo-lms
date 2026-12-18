@@ -118,6 +118,17 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminGradeModels",
+      path: "grade-models",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Grading model",
+        breadcrumbParents: sectionCrumbs("courses"),
+      },
+      component: () => import("../views/admin/GradeModels.vue"),
+    },
+    {
       name: "AdminLanguages",
       path: "languages",
       meta: {

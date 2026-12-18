@@ -1975,3 +1975,12 @@ msgstr ""
 
 msgid "files"
 msgstr ""
+
+msgid "Acronym"
+msgstr ""
+
+msgid "The sum of all values must be 100"
+msgstr ""
+
+msgid "This grading model is in use."
+msgstr ""

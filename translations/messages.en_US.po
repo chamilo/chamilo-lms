@@ -1978,3 +1978,12 @@ msgstr "You can review the latest report below. Running a scan, pausing alerting
 
 msgid "files"
 msgstr "files"
+
+msgid "Acronym"
+msgstr "Acronym"
+
+msgid "The sum of all values must be 100"
+msgstr "The sum of all values must be 100"
+
+msgid "This grading model is in use."
+msgstr "This grading model is in use."

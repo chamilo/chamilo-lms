@@ -54,7 +54,7 @@ class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterfa
         }
 
         $this->apiUrl = (string) ($textCfg['url'] ?? 'https://api.deepseek.com/chat/completions');
-        $this->model = (string) ($textCfg['model'] ?? 'deepseek-chat');
+        $this->model = (string) ($textCfg['model'] ?? 'deepseek-flash');
         $this->temperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->maxTokens = (int) ($textCfg['max_tokens'] ?? 1000);
     }

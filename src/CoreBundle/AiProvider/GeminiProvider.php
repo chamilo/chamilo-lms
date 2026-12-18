@@ -79,7 +79,7 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
             throw new RuntimeException('Gemini configuration for text processing is missing.');
         }
 
-        $this->textModel = (string) ($textCfg['model'] ?? 'gemini-2.5-flash');
+        $this->textModel = (string) ($textCfg['model'] ?? 'gemini-3.5-flash-lite');
         $this->textUrlTemplate = (string) ($textCfg['url'] ?? 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxOutputTokens = (int) ($textCfg['max_output_tokens'] ?? 1000);

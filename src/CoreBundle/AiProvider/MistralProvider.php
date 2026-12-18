@@ -58,7 +58,7 @@ final class MistralProvider implements AiProviderInterface, AiDocumentProviderIn
         }
 
         $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.mistral.ai/v1/chat/completions');
-        $this->textModel = (string) ($textCfg['model'] ?? 'mistral-large-latest');
+        $this->textModel = (string) ($textCfg['model'] ?? 'mistral-small-latest');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxTokens = (int) ($textCfg['max_tokens'] ?? 1000);
 

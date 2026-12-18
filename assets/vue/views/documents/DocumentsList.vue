@@ -559,13 +559,12 @@
   </BaseDialog>
 
   <!-- AI feedback dialog -->
-  <BaseDialogConfirmCancel
-    v-model:is-visible="isAiFeedbackDialogVisible"
-    :cancel-label="t('Close')"
-    :confirm-label="aiFeedbackLoading ? t('In progress') : t('Get AI feedback')"
+  <BaseDialog
+    :is-visible="isAiFeedbackDialogVisible"
+    :style="{ width: '56rem', maxWidth: 'calc(100vw - 2rem)' }"
     :title="t('Get AI feedback')"
-    @confirm-clicked="runAiFeedback"
-    @cancel-clicked="closeAiFeedbackDialog"
+    :show-close-button="false"
+    @update:is-visible="!$event && closeAiFeedbackDialog()"
   >
     <div class="space-y-3">
       <div class="text-sm">
@@ -578,7 +577,7 @@
       </div>
 
       <div class="space-y-1">
-        <div class="text-sm font-semibold">AI provider</div>
+        <div class="text-sm font-semibold">{{ t("AI provider") }}</div>
 
         <select
           v-model="aiFeedbackProvider"
@@ -598,30 +597,32 @@
           v-if="aiFeedbackProviderOptions.length === 0"
           class="text-xs text-red-600"
         >
-          No compatible AI providers available for this file type.
+          {{ t("No compatible AI providers available for this file type.") }}
         </div>
 
         <div class="text-xs opacity-70">
-          <span v-if="aiFeedbackMode === 'pdf'">Mode: PDF (document processing)</span>
-          <span v-else-if="aiFeedbackMode === 'txt'">Mode: TXT (text processing)</span>
-          <span v-else>Mode: unsupported</span>
+          <span v-if="aiFeedbackMode === 'pdf'">{{ t("Mode: PDF (document processing)") }}</span>
+          <span v-else-if="aiFeedbackMode === 'txt'">{{ t("Mode: TXT (text processing)") }}</span>
+          <span v-else-if="aiFeedbackMode === 'html'">{{ t("Mode: HTML (text processing)") }}</span>
+          <span v-else>{{ t("Mode: unsupported") }}</span>
         </div>
       </div>
 
       <div class="space-y-1">
-        <div class="text-sm font-semibold">Prompt</div>
+        <div class="text-sm font-semibold">{{ t("Prompt") }}</div>
         <textarea
           v-model="aiFeedbackPrompt"
           :disabled="aiFeedbackLoading || aiFeedbackSaving"
           class="w-full rounded border border-gray-300 p-2 text-sm"
-          placeholder="Write your question for the AI..."
+          :placeholder="t('Write your question for the AI...')"
           rows="4"
         />
       </div>
 
-      <div class="flex flex-row gap-2">
+      <div class="flex flex-wrap gap-2">
         <BaseButton
           v-if="aiFeedbackAnswer"
+          class="w-auto"
           :disabled="aiFeedbackLoading || aiFeedbackSaving"
           :label="t('Copy answer to clipboard')"
           icon="copy"
@@ -630,6 +631,7 @@
         />
         <BaseButton
           v-if="aiFeedbackAnswer"
+          class="w-auto"
           :disabled="aiFeedbackSaving || aiFeedbackLoading"
           :label="aiFeedbackSaving ? t('In progress') : t('Save answer to my inbox')"
           icon="save"
@@ -642,12 +644,24 @@
         v-if="aiFeedbackAnswer"
         class="rounded border border-gray-200 bg-gray-10 p-3"
       >
-        <div class="text-sm font-semibold mb-2">Answer</div>
+        <div class="text-sm font-semibold mb-2">{{ t("Answer") }}</div>
         <div class="whitespace-pre-wrap text-sm">
           {{ aiFeedbackAnswer }}
         </div>
       </div>
 
+      <div v-if="aiFeedbackRecommendations.length" class="space-y-3 rounded border border-gray-25 p-3">
+        <div class="font-semibold">{{ t("Actionable recommendations") }}</div>
+        <ul class="list-disc space-y-1 ps-5 text-sm">
+          <li v-for="(recommendation, index) in aiFeedbackRecommendations" :key="index">{{ recommendation }}</li>
+        </ul>
+        <a v-if="aiFeedbackRecommendationUrl" :href="aiFeedbackRecommendationUrl" class="inline-flex rounded-xl bg-primary px-4 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer">
+          {{ t("Review recommendations") }}
+        </a>
+      </div>
+      <a v-if="aiFeedbackMode === 'html' && aiFeedbackHistoryUrl" :href="aiFeedbackHistoryUrl" class="inline-flex font-semibold text-primary" target="_blank" rel="noopener noreferrer">
+        {{ t("AI recommendations and change history") }}
+      </a>
       <div
         v-if="aiFeedbackError"
         class="text-sm text-red-600"
@@ -655,7 +669,23 @@
         {{ aiFeedbackError }}
       </div>
     </div>
-  </BaseDialogConfirmCancel>
+    <template #footer>
+      <BaseButton
+        :label="t('Close')"
+        icon="close"
+        type="tertiary-alternative"
+        @click="closeAiFeedbackDialog"
+      />
+      <BaseButton
+        :disabled="aiFeedbackSaving || aiFeedbackProviderOptions.length === 0 || !aiFeedbackPrompt.trim()"
+        :is-loading="aiFeedbackLoading"
+        :label="aiFeedbackLoading ? t('In progress') : t('Get AI feedback')"
+        icon="confirm"
+        type="secondary"
+        @click="runAiFeedback"
+      />
+    </template>
+  </BaseDialog>
   <BaseDialogConfirmCancel
     v-model:is-visible="showTemplateFormModal"
     :cancel-label="t('Cancel')"
@@ -2328,6 +2358,9 @@ function getAnalyzerMode(doc) {
   const mime = String(rf?.mimeType || "").toLowerCase()
   const name = String(rf?.originalName || doc?.title || "").toLowerCase()
 
+  const isHtml = mime === "text/html" || name.endsWith(".html") || name.endsWith(".htm")
+  if (isHtml) return "html"
+
   const isPdf = mime === "application/pdf" || name.endsWith(".pdf")
   if (isPdf) return "pdf"
 
@@ -2355,7 +2388,8 @@ function showAiFeedbackButton(doc) {
     return hasAiDocumentProcess.value && aiDocProcessProviders.value.length > 0
   }
 
-  if (mode === "txt") {
+  if (mode === "html" && (ft !== "file" || Number(unref(gid) || 0) !== 0 || doc?.readonly || doc?.template)) return false
+  if (mode === "txt" || mode === "html") {
     return hasAiTextForAnalyzer.value && aiTextProviders.value.length > 0
   }
 
@@ -2372,8 +2406,17 @@ const aiFeedbackLoading = ref(false)
 const aiFeedbackSaving = ref(false)
 const aiFeedbackError = ref("")
 const aiFeedbackAnswer = ref("")
+const aiFeedbackRecommendations = ref([])
+const aiFeedbackRecommendationUrl = ref("")
+const aiFeedbackHistoryUrl = computed(() => {
+  const courseId = Number(unref(cid) || 0)
+  const documentId = Number(aiFeedbackDoc.value?.iid || 0)
+  if (!courseId || !documentId || Number(unref(gid) || 0) !== 0) return ""
+  return `/ai/document-recommendations?${new URLSearchParams({ cid: courseId, sid: Number(unref(sid) || 0), gid: 0, documentId })}`
+})
 const aiFeedbackPrompt = ref("")
 const aiFeedbackDoc = ref(null)
+let aiFeedbackRequestId = 0
 
 const aiFeedbackProvider = ref(null)
 
@@ -2392,11 +2435,15 @@ const aiFeedbackMode = computed(() => getAnalyzerMode(aiFeedbackDoc.value))
 
 const aiFeedbackProviderOptions = computed(() => {
   if (aiFeedbackMode.value === "pdf") return aiDocProcessProviders.value
-  if (aiFeedbackMode.value === "txt") return aiTextProviders.value
+  if (["txt", "html"].includes(aiFeedbackMode.value)) return aiTextProviders.value
   return []
 })
 
 function openAiFeedback(doc) {
+  aiFeedbackRequestId += 1
+  aiFeedbackLoading.value = false
+  aiFeedbackRecommendations.value = []
+  aiFeedbackRecommendationUrl.value = ""
   aiFeedbackDoc.value = doc
   aiFeedbackError.value = ""
   aiFeedbackAnswer.value = ""
@@ -2436,6 +2483,9 @@ watch(
 )
 
 function closeAiFeedbackDialog() {
+  aiFeedbackRequestId += 1
+  aiFeedbackRecommendations.value = []
+  aiFeedbackRecommendationUrl.value = ""
   isAiFeedbackDialogVisible.value = false
   aiFeedbackLoading.value = false
   aiFeedbackSaving.value = false
@@ -2458,7 +2508,7 @@ async function runAiFeedback() {
 
   const mode = getAnalyzerMode(aiFeedbackDoc.value)
   if (!mode) {
-    aiFeedbackError.value = "Unsupported file type. Only PDF and TXT are supported."
+    aiFeedbackError.value = t("Unsupported file type. Only PDF, TXT and HTML are supported.")
     return
   }
 
@@ -2490,6 +2540,9 @@ async function runAiFeedback() {
 
   aiFeedbackLoading.value = true
   aiFeedbackAnswer.value = ""
+  aiFeedbackRecommendations.value = []
+  aiFeedbackRecommendationUrl.value = ""
+  const requestId = ++aiFeedbackRequestId
 
   try {
     const payload = {
@@ -2505,6 +2558,7 @@ async function runAiFeedback() {
     }
 
     const data = await aiService.getDocumentFeedback(payload)
+    if (requestId !== aiFeedbackRequestId) return
 
     if (!data?.success) {
       aiFeedbackError.value = String(data?.text || "AI feedback request failed.")
@@ -2512,11 +2566,20 @@ async function runAiFeedback() {
     }
 
     aiFeedbackAnswer.value = String(data?.text || "").trim()
+    aiFeedbackRecommendations.value = Array.isArray(data?.recommendations)
+      ? data.recommendations.filter((item) => typeof item === "string")
+      : []
+    const reviewUrl = String(data?.recommendation_url || "")
+    if (/^\/ai\/document-recommendations\/[1-9]\d*\?/.test(reviewUrl)) {
+      aiFeedbackRecommendationUrl.value = reviewUrl
+    }
   } catch (e) {
-    console.error("[AI] document_feedback failed:", e?.response || e)
-    aiFeedbackError.value = "AI feedback request failed."
+    if (requestId === aiFeedbackRequestId) {
+      console.error("[AI] document_feedback failed:", e?.response || e)
+      aiFeedbackError.value = "AI feedback request failed."
+    }
   } finally {
-    aiFeedbackLoading.value = false
+    if (requestId === aiFeedbackRequestId) aiFeedbackLoading.value = false
   }
 }
 

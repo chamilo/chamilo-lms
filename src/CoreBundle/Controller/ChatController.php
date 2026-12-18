@@ -380,7 +380,7 @@ final class ChatController extends AbstractController
     }
 
     #[Route(path: '/account/chat/api/heartbeat', name: 'chamilo_core_chat_api_heartbeat', options: ['expose' => true], methods: ['GET'])]
-    public function globalHeartbeat(Request $req): JsonResponse
+    public function globalHeartbeat(Request $req, VideoChatSignalService $signalService): JsonResponse
     {
         $me = $this->getCurrentUserIdOrNull();
         if (null === $me) {
@@ -415,6 +415,18 @@ final class ChatController extends AbstractController
             return $resp;
         }
 
+        $videoOfferHint = [];
+        // Reuse the regular chat heartbeat to discover incoming video calls.
+        // Only the authenticated user's queue is inspected, and nothing is consumed here.
+        if ($req->query->getBoolean('check_video_offer') && $this->isVideoChatEnabled()) {
+            try {
+                $videoOfferHint['video_offer_pending'] = $signalService->hasPendingOffer((int) $me);
+            } catch (Throwable $exception) {
+                error_log('[VideoChat] Could not check for incoming offers: '.$exception->getMessage());
+                $videoOfferHint['video_offer_pending'] = false;
+            }
+        }
+
         $chat = new Chat();
         $data = [];
 
@@ -427,12 +439,16 @@ final class ChatController extends AbstractController
             $ret = $chat->heartbeat();
             $echoed = ob_get_clean();
 
-            if ('' !== $echoed) {
-                return JsonResponse::fromJsonString($echoed);
-            }
+            if ('' !== $echoed || \is_string($ret)) {
+                $json = '' !== $echoed ? $echoed : $ret;
+                if ([] !== $videoOfferHint) {
+                    $payload = json_decode($json, true);
+                    if (\is_array($payload)) {
+                        return new JsonResponse($payload + $videoOfferHint, 200, ['Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0']);
+                    }
+                }
 
-            if (\is_string($ret)) {
-                return JsonResponse::fromJsonString($ret);
+                return JsonResponse::fromJsonString($json);
             }
 
             $data = \is_array($ret) ? $ret : [];
@@ -446,6 +462,8 @@ final class ChatController extends AbstractController
             $html = $chat->getContacts();
             $data['contacts_html'] = \is_string($html) ? $html : '';
         }
+
+        $data += $videoOfferHint;
 
         $resp = new JsonResponse($data);
         $resp->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');

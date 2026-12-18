@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -230,6 +231,15 @@ trait ChamiloTestTrait
     public function getEntityManager(): EntityManager
     {
         return static::getContainer()->get('doctrine')->getManager();
+    }
+
+    /**
+     * Oracle stores the empty string as NULL: a nullable text column that was cleared reads back as '' through the
+     * mapped types (and as NULL through a raw query), not as NULL as on the other database systems.
+     */
+    protected function emptyStringIsNull(): bool
+    {
+        return $this->getEntityManager()->getConnection()->getDatabasePlatform() instanceof OraclePlatform;
     }
 
     /**

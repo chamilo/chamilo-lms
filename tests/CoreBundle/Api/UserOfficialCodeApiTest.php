@@ -122,7 +122,7 @@ final class UserOfficialCodeApiTest extends AbstractApiTest
         );
 
         $this->assertResponseStatusCodeSame(422);
-        $this->assertNull($this->reload('oc_long')->getOfficialCode());
+        $this->assertSame($this->emptyStringIsNull() ? '' : null, $this->reload('oc_long')->getOfficialCode());
     }
 
     private function reload(string $username): User

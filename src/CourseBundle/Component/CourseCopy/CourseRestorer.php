@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CStudentPublicationRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
@@ -96,7 +97,6 @@ use SplFileInfo;
 use stdClass;
 use SurveyManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
 use Traversable;
 use ZipArchive;
@@ -10691,11 +10691,8 @@ class CourseRestorer
      */
     private function projectUploadBase(): string
     {
-        /** @var KernelInterface $kernel */
-        $kernel = Container::$container->get('kernel');
-
-        // Resource uploads live under var/upload/resource (Symfony project dir)
-        return rtrim($kernel->getProjectDir(), '/').'/var/upload/resource';
+        // Resource uploads live under var/upload/resource, or where the test environment moves them
+        return ResourceUploadDirectory::path();
     }
 
     /**

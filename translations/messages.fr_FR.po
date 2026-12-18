@@ -46891,3 +46891,63 @@ msgstr "Droit à l’oubli"
 
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "La demande n’a pas pu être traitée. Elle a peut-être changé ou l’action est restreinte."
+
+msgid "A full scan can take several minutes."
+msgstr "Une analyse complète peut prendre plusieurs minutes."
+
+msgid "Are you sure you want to reset the selected users passwords?"
+msgstr "Voulez-vous vraiment réinitialiser les mots de passe des utilisateurs sélectionnés ?"
+
+msgid "CEF log"
+msgstr "Journal CEF"
+
+msgid "Check the current report before retrying this operation."
+msgstr "Vérifiez le rapport actuel avant de réessayer cette opération."
+
+msgid "Commonly used password detected"
+msgstr "Mot de passe couramment utilisé détecté"
+
+msgid "Forced password reset"
+msgstr "Réinitialisation forcée du mot de passe"
+
+msgid "Invalid user IDs."
+msgstr "Identifiants utilisateur invalides."
+
+msgid "Leave this field empty to scan all active users."
+msgstr "Laissez ce champ vide pour analyser tous les utilisateurs actifs."
+
+msgid "No baseline exists yet. The first scan will establish one."
+msgstr "Aucune ligne de base n’existe encore. La première analyse en établira une."
+
+msgid "Request password change"
+msgstr "Demander un changement de mot de passe"
+
+msgid "Run a new scan"
+msgstr "Lancer une nouvelle analyse"
+
+msgid "Run password strength scan"
+msgstr "Lancer la vérification de la robustesse des mots de passe"
+
+msgid "Scanning passwords..."
+msgstr "Analyse des mots de passe en cours…"
+
+msgid "Some users were skipped or the operation failed."
+msgstr "Certains utilisateurs ont été ignorés ou l’opération a échoué."
+
+msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
+msgstr "Ce rapport répertorie les utilisateurs actifs dont le mot de passe actuel correspond à une liste de mots de passe couramment utilisés. Le mot de passe lui-même n’est jamais affiché."
+
+msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
+msgstr "Cette analyse peut prendre du temps, car chaque mot de passe d’utilisateur actif est comparé à une liste de mots de passe couramment utilisés. Les mots de passe ne sont jamais affichés."
+
+msgid "User IDs to scan"
+msgstr "Identifiants des utilisateurs à analyser"
+
+msgid "Users with commonly used passwords found"
+msgstr "Utilisateurs utilisant des mots de passe courants détectés"
+
+msgid "Users with commonly used passwords found so far"
+msgstr "Utilisateurs utilisant des mots de passe courants détectés jusqu’à présent"
+
+msgid "Verified users"
+msgstr "Utilisateurs vérifiés"

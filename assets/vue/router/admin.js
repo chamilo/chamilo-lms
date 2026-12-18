@@ -222,6 +222,28 @@ export default {
       props: { mode: "ids" },
     },
     {
+      name: "AdminPasswordStrength",
+      path: "security/password-strength",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Password strength checker",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/PasswordStrength.vue"),
+    },
+    {
+      name: "AdminFileIntegrity",
+      path: "security/file-integrity",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "File integrity",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/FileIntegrity.vue"),
+    },
+    {
       name: "AdminActivitiesAudit",
       path: "activities-audit",
       meta: {

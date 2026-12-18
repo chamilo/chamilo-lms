@@ -36,7 +36,7 @@ final class SqlServerSqlRewriter
     /**
      * The columns that Oracle holds as a CLOB (text of unbounded length), which it can neither compare with "=" nor sort.
      */
-    private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value'];
+    private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value', 'question'];
 
     /**
      * Words that Oracle reserves and that the legacy SQL uses as the alias of a table (FROM c_quiz resource): Oracle
@@ -85,7 +85,7 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|field_value|option_value)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 

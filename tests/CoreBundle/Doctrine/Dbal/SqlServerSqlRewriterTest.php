@@ -255,6 +255,16 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT rf.id AS file_id, MAX(rf."SIZE") AS file_size FROM resource_file rf WHERE rf."SIZE" IS NOT NULL',
         ];
 
+        yield 'the text of a quiz question is sorted as a LOB, bare or qualified' => [
+            'SELECT s0_.iid AS id_0 FROM c_quiz_question s0_ WHERE s0_.iid IN (1, 2) ORDER BY s0_.question ASC, s0_.iid ASC',
+            'SELECT s0_.iid AS id_0 FROM c_quiz_question s0_ WHERE s0_.iid IN (1, 2) ORDER BY DBMS_LOB.SUBSTR(s0_.question, 4000, 1) ASC, s0_.iid ASC',
+        ];
+
+        yield 'a table alias named question is not the column' => [
+            'SELECT question.iid FROM c_quiz_question question JOIN c_quiz_rel_question r ON r.question_id = question.iid ORDER BY question.iid',
+            'SELECT question.iid FROM c_quiz_question question JOIN c_quiz_rel_question r ON r.question_id = question.iid ORDER BY question.iid',
+        ];
+
         yield 'a package function is not a column' => ['SELECT DBMS_LOB.SUBSTR(a.b, 10, 1) FROM a', 'SELECT DBMS_LOB.SUBSTR(a.b, 10, 1) FROM a'];
 
         yield 'no AS before the alias of a table' => [

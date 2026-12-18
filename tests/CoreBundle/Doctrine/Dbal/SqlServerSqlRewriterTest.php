@@ -92,6 +92,11 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
         ];
 
+        yield 'LIKE says its escape character, like MySQL has by default' => [
+            "SELECT a FROM t WHERE a LIKE ? AND b NOT LIKE 'x\\_%' AND c LIKE ? ESCAPE '!'",
+            "SELECT a FROM t WHERE a LIKE ? ESCAPE '\\' AND b NOT LIKE 'x\\_%' ESCAPE '\\' AND c LIKE ? ESCAPE '!'",
+        ];
+
         yield 'select star grouped by its key becomes DISTINCT' => [
             'SELECT s.* FROM session s INNER JOIN a ON s.id = a.session_id WHERE a.x = ? GROUP BY s.id ORDER BY s.title ASC',
             'SELECT DISTINCT s.* FROM session s INNER JOIN a ON s.id = a.session_id WHERE a.x = ?  ORDER BY s.title ASC',

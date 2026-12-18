@@ -89,10 +89,10 @@ final class SqlServerSqlRewriter
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by|order\s+by|view|timestampdiff)/i', $sql)) {
+        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|like|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
@@ -106,6 +106,7 @@ final class SqlServerSqlRewriter
             $tokens = self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG');
         }
         $tokens = self::dedupeOrderBy($tokens);
+        $tokens = self::addLikeEscape($tokens);
         $tokens = self::completeGroupBy($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
 
@@ -876,6 +877,61 @@ final class SqlServerSqlRewriter
         }
 
         return false;
+    }
+
+    /**
+     * MySQL (and PostgreSQL) read the backslash as the escape character of a LIKE pattern; SQL Server and Oracle have no
+     * default one, so the legacy code that escapes "_" and "%" with a backslash needs it said.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function addLikeEscape(array $tokens): array
+    {
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0] || 'LIKE' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $operand = self::significantAfter($tokens, $i);
+            if (null === $operand) {
+                continue;
+            }
+
+            $end = $operand;
+            if ('word' === $tokens[$operand][0]) {
+                // LIKE CONCAT('%', ?, '%'): the whole call.
+                $open = self::significantAfter($tokens, $operand);
+                if (null === $open || '(' !== $tokens[$open][1]) {
+                    continue;
+                }
+                $depth = 0;
+                $count = \count($tokens);
+                for ($j = $open; $j < $count; ++$j) {
+                    if ('(' === $tokens[$j][1]) {
+                        ++$depth;
+                    } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
+                        $end = $j;
+
+                        break;
+                    }
+                }
+                if ($end === $operand) {
+                    continue;
+                }
+            } elseif (!\in_array($tokens[$operand][0], ['param', 'string'], true)) {
+                continue;
+            }
+
+            $next = self::significantAfter($tokens, $end);
+            if (null !== $next && 'word' === $tokens[$next][0] && 'ESCAPE' === strtoupper($tokens[$next][1])) {
+                continue;
+            }
+
+            array_splice($tokens, $end + 1, 0, [['word', " ESCAPE '\\'"]]);
+        }
+
+        return $tokens;
     }
 
     /**

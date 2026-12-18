@@ -57,6 +57,41 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT id FROM course ORDER BY id OFFSET 20 ROWS FETCH NEXT 10 ROWS ONLY',
         ];
 
+        yield 'limit zero is an empty page, which FETCH NEXT 0 cannot ask for' => [
+            'SELECT id FROM course ORDER BY id LIMIT 4, 0',
+            'SELECT id FROM course ORDER BY id OFFSET 2147483647 ROWS FETCH NEXT 1 ROWS ONLY',
+        ];
+
+        yield 'a selected column that is not grouped joins the group by' => [
+            'SELECT c.id, c.title, c.code FROM course c GROUP BY c.id',
+            'SELECT c.id, c.title, c.code FROM course c GROUP BY c.id, c.title, c.code',
+        ];
+
+        yield 'an aggregate is not added to the group by' => [
+            'SELECT c.id, COUNT(*) AS n FROM course c GROUP BY c.id',
+            'SELECT c.id, COUNT(*) AS n FROM course c GROUP BY c.id',
+        ];
+
+        yield 'a select alias in the group by becomes its expression' => [
+            'SELECT LOWER(c.code) AS lc, COUNT(*) AS n FROM course c GROUP BY lc',
+            'SELECT LOWER(c.code) AS lc, COUNT(*) AS n FROM course c GROUP BY LOWER(c.code)',
+        ];
+
+        yield 'an ordered column that is not grouped joins the group by' => [
+            'SELECT s.id, s.title FROM session s GROUP BY s.id ORDER BY s.title ASC, s.name DESC',
+            'SELECT s.id, s.title FROM session s GROUP BY s.id, s.title, s.name ORDER BY s.title ASC, s.name DESC',
+        ];
+
+        yield 'the group by of a derived table and of the query around it are both completed' => [
+            'SELECT a.id, a.name FROM (SELECT b.id, b.name FROM b GROUP BY b.id) a GROUP BY a.id',
+            'SELECT a.id, a.name FROM (SELECT b.id, b.name FROM b GROUP BY b.id, b.name) a GROUP BY a.id, a.name',
+        ];
+
+        yield 'a subquery in the select list is not repeated in the group by' => [
+            'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
+            'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
+        ];
+
         yield 'limit with positional parameters keeps their order' => [
             'SELECT id FROM course ORDER BY id LIMIT ?, ?',
             'SELECT id FROM course ORDER BY id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY',

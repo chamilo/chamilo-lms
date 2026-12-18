@@ -109,10 +109,35 @@ final class SqlServerFixtureCompatMiddleware implements Middleware
             $sql = self::quoteWord($sql, 'user');
         }
 
-        return (string) preg_replace_callback(
+        $sql = (string) preg_replace_callback(
             '/\bDATE_(ADD|SUB)\(\s*([^,()]+(?:\([^()]*\))?)\s*,\s*INTERVAL\s+(-?\d+)\s+(SECOND|MINUTE|HOUR|DAY|WEEK|MONTH|YEAR)S?\s*\)/i',
             static fn (array $m): string => 'DATEADD('.strtolower($m[4]).', '.('SUB' === strtoupper($m[1]) ? '-' : '').$m[3].', '.trim($m[2]).')',
             $sql,
         );
+
+        return self::allowExplicitIdentity($sql);
+    }
+
+    /**
+     * The fixtures give the id of the rows they insert, which SQL Server refuses for an IDENTITY column unless the
+     * table is switched for it. Only for the statement itself (and whatever happens to it), and only when the table
+     * has an identity column.
+     */
+    private static function allowExplicitIdentity(string $sql): string
+    {
+        if (1 !== preg_match('/\A\s*INSERT\s+INTO\s+([\[\]"`\w.]+)\s*\(([^)]*)\)/i', $sql, $m)
+            || 1 !== preg_match('/(?<![\w])\[?(?:id|iid)\]?(?![\w])/i', $m[2])) {
+            return $sql;
+        }
+
+        $table = $m[1];
+        $name = str_replace("'", "''", trim($table, '[]"`'));
+        $has = "OBJECTPROPERTY(OBJECT_ID(N'".$name."'), 'TableHasIdentity') = 1";
+        $statement = rtrim(trim($sql), ';');
+
+        return 'IF '.$has.' SET IDENTITY_INSERT '.$table.' ON; '
+            .'BEGIN TRY '.$statement.'; END TRY '
+            .'BEGIN CATCH IF '.$has.' SET IDENTITY_INSERT '.$table.' OFF; THROW; END CATCH; '
+            .'IF '.$has.' SET IDENTITY_INSERT '.$table.' OFF;';
     }
 }

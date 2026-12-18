@@ -51,6 +51,12 @@ final class SqlServerMiddleware implements Middleware
 
             public function connect(#[SensitiveParameter] array $params): Connection
             {
+                // pdo_sqlsrv returns every number as a string unless asked otherwise, and the legacy code (typed
+                // arguments, === comparisons) expects the integers and floats MySQL and PostgreSQL return.
+                if (\defined('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')) {
+                    $params['driverOptions'][\constant('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')] = true;
+                }
+
                 return new class(parent::connect($params)) extends AbstractConnectionMiddleware {
                     public function prepare(string $sql): Statement
                     {

@@ -17,6 +17,25 @@ use Doctrine\DBAL\Schema\Table;
 final class SqlServerCascadePlatform extends SQLServerPlatform
 {
     /**
+     * Chamilo's DATETIME columns have no fraction of a second on MySQL, and the legacy code compares and prints what
+     * it reads back as text ("2030-06-14 00:00:00"): DBAL's DATETIME2(6) would add ".000000" to every date.
+     *
+     * @param array<string, mixed> $column
+     */
+    public function getDateTimeTypeDeclarationSQL(array $column): string
+    {
+        return 'DATETIME2(0)';
+    }
+
+    /**
+     * The format of what DATETIME2(0) holds, which is what DBAL reads and writes for a date and time.
+     */
+    public function getDateTimeFormatString(): string
+    {
+        return 'Y-m-d H:i:s';
+    }
+
+    /**
      * @param array<Table> $tables
      *
      * @return list<string>

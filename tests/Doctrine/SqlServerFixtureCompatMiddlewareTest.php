@@ -30,6 +30,19 @@ final class SqlServerFixtureCompatMiddlewareTest extends TestCase
         );
     }
 
+    public function testAnInsertThatGivesTheIdSwitchesTheIdentityOnAroundItself(): void
+    {
+        $sql = SqlServerFixtureCompatMiddleware::translate('INSERT INTO plugin_x (id, name) VALUES (1, ?);');
+        $this->assertStringStartsWith("IF OBJECTPROPERTY(OBJECT_ID(N'plugin_x'), 'TableHasIdentity') = 1 SET IDENTITY_INSERT plugin_x ON; ", $sql);
+        $this->assertStringContainsString('BEGIN TRY INSERT INTO plugin_x (id, name) VALUES (1, ?); END TRY', $sql);
+        $this->assertStringEndsWith('SET IDENTITY_INSERT plugin_x OFF;', $sql);
+    }
+
+    public function testAnInsertThatLeavesTheIdToTheDatabaseIsLeftAlone(): void
+    {
+        $this->assertSame('INSERT INTO t (parent_id, x) VALUES (1, 2)', SqlServerFixtureCompatMiddleware::translate('INSERT INTO t (parent_id, x) VALUES (1, 2)'));
+    }
+
     public function testLocksAreNotNeededByASingleProcess(): void
     {
         $this->assertSame('SELECT 1', SqlServerFixtureCompatMiddleware::translate("SELECT GET_LOCK('x', 5)"));

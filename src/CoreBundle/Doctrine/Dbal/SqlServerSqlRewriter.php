@@ -89,10 +89,10 @@ final class SqlServerSqlRewriter
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\()/i', $sql)) {
+        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
@@ -102,6 +102,7 @@ final class SqlServerSqlRewriter
             $tokens = self::quoteMixedCaseAliases(self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))));
         }
         $tokens = self::rewriteDateFunction($tokens, $oracle);
+        $tokens = self::completeGroupBy($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
 
         return [implode('', array_column($tokens, 1)), $swaps];
@@ -813,6 +814,12 @@ final class SqlServerSqlRewriter
                 }
             }
 
+            // SQL Server refuses FETCH NEXT 0 ROWS (Oracle and MySQL answer an empty page): skip past the end instead.
+            if (!$oracle && ctype_digit($limit) && 0 === (int) $limit) {
+                $offset = '2147483647';
+                $limit = '1';
+            }
+
             $replacement = ($oracle || self::hasOrderBy($tokens, $i) ? '' : 'ORDER BY (SELECT NULL) ')
                 .'OFFSET '.$offset.' ROWS FETCH NEXT '.$limit.' ROWS ONLY';
 
@@ -851,6 +858,413 @@ final class SqlServerSqlRewriter
         }
 
         return false;
+    }
+
+    /**
+     * MySQL accepts a SELECT list (and an ORDER BY) with columns that are not in the GROUP BY, and a select alias in
+     * the GROUP BY: the legacy code relies on both. SQL Server and Oracle refuse them. A column that is left out of
+     * the GROUP BY is, in those queries, one that follows from the grouped columns (they group on the primary key),
+     * so adding it does not change the groups.
+     *
+     * Left alone, and failing as before: an expression with a parameter or a subquery (it would have to be repeated,
+     * and a repeated parameter is a different parameter), a "table.*", and an aggregate.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function completeGroupBy(array $tokens, bool $oracle): array
+    {
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0] || 'GROUP' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $by = self::significantAfter($tokens, $i);
+            if (null === $by || 'BY' !== strtoupper($tokens[$by][1])) {
+                continue;
+            }
+
+            $rebuilt = self::completeGroupByAt($tokens, $by, $oracle);
+            if (null !== $rebuilt) {
+                $tokens = $rebuilt;
+            }
+            $i = $by;
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>|null null when there is nothing to change
+     */
+    private static function completeGroupByAt(array $tokens, int $by, bool $oracle): ?array
+    {
+        $count = \count($tokens);
+
+        // The SELECT of this block: the nearest one before the GROUP BY on the same parenthesis level.
+        $select = null;
+        $depth = 0;
+        for ($j = $by - 1; $j >= 0; --$j) {
+            $text = $tokens[$j][1];
+            if (')' === $text) {
+                ++$depth;
+            } elseif ('(' === $text) {
+                if (0 === $depth) {
+                    return null;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && 'SELECT' === strtoupper($text)) {
+                $select = $j;
+
+                break;
+            }
+        }
+        if (null === $select) {
+            return null;
+        }
+
+        // Its FROM, and the end of the GROUP BY list.
+        $from = null;
+        $depth = 0;
+        for ($j = $select + 1; $j < $by; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && 'FROM' === strtoupper($text)) {
+                $from = $j;
+
+                break;
+            }
+        }
+        if (null === $from) {
+            return null;
+        }
+
+        $stop = ['HAVING', 'ORDER', 'LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        $groupEnd = $count;
+        $depth = 0;
+        for ($j = $by + 1; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    $groupEnd = $j;
+
+                    break;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && \in_array(strtoupper($text), $stop, true)) {
+                $groupEnd = $j;
+
+                break;
+            } elseif ('word' === $tokens[$j][0] && 'ROLLUP' === strtoupper($text)) {
+                return null;
+            }
+        }
+
+        // The ORDER BY of the block, if any.
+        $orderStart = null;
+        $orderEnd = $count;
+        $depth = 0;
+        $isOrder = false;
+        for ($j = $groupEnd; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            $upper = strtoupper($text);
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    $orderEnd = $j;
+
+                    break;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0]) {
+                if (!$isOrder && 'ORDER' === $upper) {
+                    $next = self::significantAfter($tokens, $j);
+                    if (null !== $next && 'BY' === strtoupper($tokens[$next][1])) {
+                        $isOrder = true;
+                        $orderStart = $next + 1;
+                    }
+                } elseif ($isOrder && \in_array($upper, ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'], true)) {
+                    $orderEnd = $j;
+
+                    break;
+                } elseif (!$isOrder && \in_array($upper, ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'], true)) {
+                    break;
+                }
+            }
+        }
+
+        // The select items, minus DISTINCT / ALL / TOP n.
+        $selectStart = $select + 1;
+        $first = self::significantAfter($tokens, $select);
+        if (null !== $first && \in_array(strtoupper($tokens[$first][1]), ['DISTINCT', 'ALL'], true)) {
+            $selectStart = $first + 1;
+        }
+        $selectItems = self::splitItems($tokens, $selectStart, $from);
+        $groupItems = self::splitItems($tokens, $by + 1, $groupEnd);
+        $orderItems = null === $orderStart ? [] : self::splitItems($tokens, $orderStart, $orderEnd);
+
+        // Expression and alias of each select item.
+        $expressions = [];
+        $aliases = [];
+        foreach ($selectItems as $n => $item) {
+            [$expression, $alias] = self::splitAlias($item);
+            $expressions[$n] = $expression;
+            if (null !== $alias) {
+                $aliases[strtolower(trim($alias[1], '[]"`'))] = $n;
+            }
+        }
+
+        $changed = false;
+        $final = [];
+        $known = [];
+        foreach ($groupItems as $item) {
+            $sig = self::significant($item);
+            // GROUP BY alias, GROUP BY 2: the expression the item stands for.
+            if (1 === \count($sig)) {
+                $name = strtolower(trim($sig[0][1], '[]"`'));
+                $target = null;
+                if ('number' === $sig[0][0] && ctype_digit($sig[0][1]) && isset($selectItems[(int) $sig[0][1] - 1])) {
+                    $target = (int) $sig[0][1] - 1;
+                } elseif (\in_array($sig[0][0], ['word', 'quoted'], true) && isset($aliases[$name])) {
+                    $target = $aliases[$name];
+                }
+                if (null !== $target && self::isGroupable($expressions[$target], $oracle) && self::normalize($expressions[$target]) !== $name) {
+                    $item = $expressions[$target];
+                    $changed = true;
+                }
+            }
+            $final[] = $item;
+            $known[self::normalize($item)] = true;
+        }
+
+        foreach ($expressions as $expression) {
+            if (self::isGroupable($expression, $oracle) && !isset($known[self::normalize($expression)])) {
+                $final[] = $expression;
+                $known[self::normalize($expression)] = true;
+                $changed = true;
+            }
+        }
+        foreach ($orderItems as $item) {
+            $sig = self::significant($item);
+            $expression = self::firstSignificant($item, \count($sig));
+            if ([] !== $sig && \in_array(strtoupper($sig[\count($sig) - 1][1]), ['ASC', 'DESC'], true)) {
+                $expression = self::firstSignificant($item, \count($sig) - 1);
+                array_pop($sig);
+            }
+            if (1 === \count($sig) && ('number' === $sig[0][0] || isset($aliases[strtolower(trim($sig[0][1], '[]"`'))]))) {
+                continue;
+            }
+            if (self::isGroupable($expression, $oracle) && !isset($known[self::normalize($expression)])) {
+                $final[] = $expression;
+                $known[self::normalize($expression)] = true;
+                $changed = true;
+            }
+        }
+
+        if (!$changed) {
+            return null;
+        }
+
+        $list = [['space', ' ']];
+        foreach ($final as $n => $item) {
+            if ($n > 0) {
+                $list[] = ['punct', ','];
+                $list[] = ['space', ' '];
+            }
+            foreach (self::significantRun($item) as $token) {
+                $list[] = $token;
+            }
+        }
+        $tail = \array_slice($tokens, $groupEnd);
+        if ([] !== $tail && 'word' === $tail[0][0]) {
+            $list[] = ['space', ' '];
+        }
+
+        return array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+    }
+
+    /**
+     * The items of a comma separated list, at the parenthesis level of its start.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<list<array{0: string, 1: string, 2?: int}>>
+     */
+    private static function splitItems(array $tokens, int $start, int $end): array
+    {
+        $items = [];
+        $current = [];
+        $depth = 0;
+        for ($j = $start; $j < $end; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                --$depth;
+            }
+            if (0 === $depth && ',' === $text && 'punct' === $tokens[$j][0]) {
+                $items[] = $current;
+                $current = [];
+
+                continue;
+            }
+            $current[] = $tokens[$j];
+        }
+        $items[] = $current;
+
+        return $items;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function significant(array $item): array
+    {
+        return array_values(array_filter($item, static fn (array $token): bool => !\in_array($token[0], ['space', 'comment'], true)));
+    }
+
+    /**
+     * The tokens of an item without the comments, the spaces between them kept as one space.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function significantRun(array $item): array
+    {
+        $run = [];
+        foreach ($item as $token) {
+            if ('comment' === $token[0]) {
+                continue;
+            }
+            if ('space' === $token[0]) {
+                if ([] !== $run) {
+                    $run[] = ['space', ' '];
+                }
+
+                continue;
+            }
+            $run[] = $token;
+        }
+        while ([] !== $run && 'space' === $run[\count($run) - 1][0]) {
+            array_pop($run);
+        }
+
+        return $run;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     */
+    private static function normalize(array $item): string
+    {
+        $text = '';
+        foreach (self::significant($item) as $token) {
+            $text .= strtolower(str_replace(['[', ']', '"', '`'], '', $token[1]));
+        }
+
+        return $text;
+    }
+
+    /**
+     * Splits "expression AS alias" (or "expression alias").
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return array{0: list<array{0: string, 1: string, 2?: int}>, 1: array{0: string, 1: string, 2?: int}|null}
+     */
+    private static function splitAlias(array $item): array
+    {
+        $sig = self::significant($item);
+        $count = \count($sig);
+        if ($count >= 3 && 'AS' === strtoupper($sig[$count - 2][1]) && \in_array($sig[$count - 1][0], ['word', 'quoted'], true)) {
+            return [self::firstSignificant($item, $count - 2), $sig[$count - 1]];
+        }
+        if ($count >= 2
+            && \in_array($sig[$count - 1][0], ['word', 'quoted'], true)
+            && !\in_array(strtoupper($sig[$count - 1][1]), ['END', 'NULL', 'TRUE', 'FALSE', 'ASC', 'DESC'], true)
+            && (\in_array($sig[$count - 2][0], ['word', 'quoted', 'number', 'string'], true) || ')' === $sig[$count - 2][1])
+            && !\in_array(strtoupper($sig[$count - 2][1]), ['AND', 'OR', 'NOT', 'IS', 'IN', 'LIKE', 'THEN', 'ELSE', 'WHEN', 'CASE', 'BETWEEN', 'DISTINCT', 'BY'], true)) {
+            return [self::firstSignificant($item, $count - 1), $sig[$count - 1]];
+        }
+
+        return [self::firstSignificant($item, $count), null];
+    }
+
+    /**
+     * The tokens of an item up to its $keep-th token that is not a space or a comment.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $item
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function firstSignificant(array $item, int $keep): array
+    {
+        $result = [];
+        $seen = 0;
+        foreach ($item as $token) {
+            if (!\in_array($token[0], ['space', 'comment'], true)) {
+                if ($seen === $keep) {
+                    break;
+                }
+                ++$seen;
+            }
+            if ([] === $result && \in_array($token[0], ['space', 'comment'], true)) {
+                continue;
+            }
+            $result[] = $token;
+        }
+        while ([] !== $result && \in_array($result[\count($result) - 1][0], ['space', 'comment'], true)) {
+            array_pop($result);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Whether $expression can be added to a GROUP BY: it has a column, and no aggregate, subquery, window,
+     * parameter, star, or (for Oracle) text column.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $expression
+     */
+    private static function isGroupable(array $expression, bool $oracle): bool
+    {
+        $sig = self::significant($expression);
+        if ([] === $sig) {
+            return false;
+        }
+
+        $aggregates = ['COUNT', 'SUM', 'MIN', 'MAX', 'AVG', 'GROUP_CONCAT', 'STRING_AGG', 'LISTAGG', 'STDEV', 'STDEVP', 'VAR', 'VARP', 'COUNT_BIG', 'GROUPING'];
+        $notColumns = ['CASE', 'WHEN', 'THEN', 'ELSE', 'END', 'AND', 'OR', 'NOT', 'IN', 'IS', 'NULL', 'LIKE', 'AS', 'CAST', 'DISTINCT', 'BETWEEN', 'TRUE', 'FALSE', 'INTERVAL', 'CHAR', 'INT', 'INTEGER', 'DATE', 'DATETIME', 'DECIMAL', 'SIGNED', 'UNSIGNED', 'VARCHAR', 'NVARCHAR', 'FLOAT', 'BIGINT'];
+        $column = false;
+        foreach ($sig as $n => $token) {
+            $upper = strtoupper($token[1]);
+            $next = $sig[$n + 1][1] ?? '';
+            if ('param' === $token[0] || '*' === $token[1]) {
+                return false;
+            }
+            if ('word' === $token[0] && ('SELECT' === $upper || 'OVER' === $upper || (\in_array($upper, $aggregates, true) && '(' === $next))) {
+                return false;
+            }
+            if ($oracle && \in_array($token[0], ['word', 'quoted'], true) && \in_array(strtolower(trim($token[1], '[]"`')), self::ORACLE_CLOB_COLUMNS, true)) {
+                return false;
+            }
+            if (\in_array($token[0], ['word', 'quoted'], true) && '(' !== $next && !('word' === $token[0] && \in_array($upper, $notColumns, true))) {
+                $column = true;
+            }
+        }
+
+        return $column;
     }
 
     /**

@@ -1765,3 +1765,30 @@ msgstr ""
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Failed login attempts"
 msgstr ""
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr ""
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr ""
+
+msgid "Remove legal agreement"
+msgstr ""
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr ""
+
+msgid "Request type"
+msgstr ""
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr ""
+
+msgid "Right to be forgotten"
+msgstr ""
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr ""
+
+msgid "User consent list"
+msgstr ""

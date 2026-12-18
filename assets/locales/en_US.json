@@ -6100,5 +6100,14 @@
     "Unique IPs per day (last 30 days)": "Unique IPs per day (last 30 days)",
     "Failed attempts": "Failed attempts",
     "Unique IPs": "Unique IPs",
-    "Failed login attempts": "Failed login attempts"
+    "Failed login attempts": "Failed login attempts",
+    "Anonymize this account? Personal data will be changed irreversibly.": "Anonymize this account? Personal data will be changed irreversibly.",
+    "Delete this account? The account will be marked as deleted, not permanently erased.": "Delete this account? The account will be marked as deleted, not permanently erased.",
+    "Remove legal agreement": "Remove legal agreement",
+    "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept.": "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept.",
+    "Request type": "Request type",
+    "Requests for users shared with other portals are restricted to global administrators.": "Requests for users shared with other portals are restricted to global administrators.",
+    "Right to be forgotten": "Right to be forgotten",
+    "The request could not be processed. It may have changed or the action may be restricted.": "The request could not be processed. It may have changed or the action may be restricted.",
+    "User consent list": "User consent list"
 }

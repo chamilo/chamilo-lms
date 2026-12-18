@@ -1768,3 +1768,30 @@ msgstr "Unique IPs"
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Failed login attempts"
 msgstr "Failed login attempts"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "Anonymize this account? Personal data will be changed irreversibly."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "Delete this account? The account will be marked as deleted, not permanently erased."
+
+msgid "Remove legal agreement"
+msgstr "Remove legal agreement"
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+
+msgid "Request type"
+msgstr "Request type"
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "Requests for users shared with other portals are restricted to global administrators."
+
+msgid "Right to be forgotten"
+msgstr "Right to be forgotten"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "The request could not be processed. It may have changed or the action may be restricted."
+
+msgid "User consent list"
+msgstr "User consent list"

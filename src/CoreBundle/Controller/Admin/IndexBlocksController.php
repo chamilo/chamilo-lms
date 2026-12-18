@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
@@ -846,16 +847,20 @@ class IndexBlocksController extends BaseController
     private function getItemsPrivacy(): array
     {
         $items = [];
-        $items[] = [
-            'class' => 'item-privacy-consent',
-            'url' => '/main/admin/user_list_consent.php',
-            'label' => $this->translator->trans('User list'),
-        ];
-        $items[] = [
-            'class' => 'item-gdpr-parties',
-            'route' => ['name' => 'ThirdPartyManager'],
-            'label' => $this->translator->trans('Third parties (GDPR)'),
-        ];
+        if ($this->isGranted(GdprAdministrationVoter::VIEW)) {
+            $items[] = [
+                'class' => 'item-privacy-consent',
+                'route' => ['name' => 'AdminGdprRequests'],
+                'label' => $this->translator->trans('User list'),
+            ];
+        }
+        if ($this->isGranted(GdprAdministrationVoter::SHARED)) {
+            $items[] = [
+                'class' => 'item-gdpr-parties',
+                'route' => ['name' => 'ThirdPartyManager'],
+                'label' => $this->translator->trans('Third parties (GDPR)'),
+            ];
+        }
 
         return $items;
     }

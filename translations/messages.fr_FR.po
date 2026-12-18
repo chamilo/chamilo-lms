@@ -46873,3 +46873,21 @@ msgstr "IP uniques"
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Failed login attempts"
 msgstr "Tentatives de connexion échouées"
+
+msgid "Anonymize this account? Personal data will be changed irreversibly."
+msgstr "Anonymiser ce compte ? Les données personnelles seront modifiées de manière irréversible."
+
+msgid "Delete this account? The account will be marked as deleted, not permanently erased."
+msgstr "Supprimer ce compte ? Il sera marqué comme supprimé, sans être effacé définitivement."
+
+msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
+msgstr "Retirer le consentement aux conditions légales et sa demande de retrait ? Les autres demandes de suppression de compte seront conservées."
+
+msgid "Requests for users shared with other portals are restricted to global administrators."
+msgstr "Les demandes des utilisateurs partagés avec d’autres portails sont réservées aux administrateurs globaux."
+
+msgid "Right to be forgotten"
+msgstr "Droit à l’oubli"
+
+msgid "The request could not be processed. It may have changed or the action may be restricted."
+msgstr "La demande n’a pas pu être traitée. Elle a peut-être changé ou l’action est restreinte."

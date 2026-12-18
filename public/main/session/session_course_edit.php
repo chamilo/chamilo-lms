@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Room;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 
@@ -17,6 +18,9 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
+if (!$session instanceof Session) {
+    api_not_allowed(true);
+}
 SessionManager::protectSession($session);
 
 $courseCode = isset($_GET['course_code']) ? trim((string) $_GET['course_code']) : '';
@@ -48,6 +52,23 @@ $page = isset($_GET['page']) ? basename((string) $_GET['page']) : 'session_cours
 
 if (!in_array($page, $allowedPages, true)) {
     $page = 'session_course_list.php';
+}
+
+// Keep the original flow for non-administrative roles and for a different portal's session.
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+)) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $query = ['id_session' => $sessionId, 'course_id' => $courseId];
+    if ('session_course_list.php' === $page) {
+        $query['from'] = 'course-list';
+    }
+    header('Location: /admin/session-course-edit?'.http_build_query($query));
+    exit;
 }
 
 $returnUrl = $page.'?id_session='.$sessionId;

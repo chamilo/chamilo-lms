@@ -97,12 +97,12 @@ if (api_is_platform_admin()) {
     ];
 
     if (isset($extAuthSource) && isset($extAuthSource['extldap']) && count($extAuthSource['extldap']) > 0) {
-        $items[] = ['url' => 'ldap_users_list.php', 'label' => get_lang('Import LDAP users into the platform')];
+        $items[] = ['url' => '/admin/ldap-users-import', 'label' => get_lang('Import LDAP users into the platform')];
     }
-    $items[] = ['url' => 'extra_fields.php?type=user', 'label' => get_lang('Profiling')];
+    $items[] = ['url' => '/admin/user-extra-fields', 'label' => get_lang('Profiling')];
     $items[] = ['url' => 'usergroups.php', 'label' => get_lang('Classes')];
     if ('true' !== api_get_setting('privacy.disable_gdpr')) {
-        $items[] = ['url' => 'user_list_consent.php', 'label' => get_lang('Users in consent list')];
+        $items[] = ['url' => '/admin/gdpr/requests', 'label' => get_lang('Users in consent list')];
     }
     if ('true' === api_get_setting('admin.show_link_request_hrm_user')) {
         $items[] = ['url' => 'user_linking_requests.php', 'label' => get_lang('Student linking requests')];
@@ -186,10 +186,10 @@ if (api_is_platform_admin()) {
     }
 
     if (isset($extAuthSource) && isset($extAuthSource['ldap']) && count($extAuthSource['ldap']) > 0) {
-        $items[] = ['url' => 'ldap_import_students.php', 'label' => get_lang('Import LDAP users into a course')];
+        $items[] = ['url' => '/admin/ldap-course-import', 'label' => get_lang('Import LDAP users into a course')];
     }
 
-    $items[] = ['url' => 'extra_fields.php?type=course', 'label' => get_lang('Manage extra fields for courses')];
+    $items[] = ['url' => '/admin/course-extra-fields', 'label' => get_lang('Manage extra fields for courses')];
     $items[] = [
         'url' => api_get_path(WEB_CODE_PATH).'admin/teacher_time_report.php',
         'label' => get_lang('Teachers time report'),
@@ -229,14 +229,14 @@ if (api_is_platform_admin()) {
     $blocks['sessions']['search_form'] = $searchForm->returnForm();
     $items = [];
     $items[] = ['url' => '/admin/session-list', 'label' => get_lang('Training sessions list')];
-    $items[] = ['url' => $sessionPath.'session_add.php', 'label' => get_lang('Add a training session')];
+    $items[] = ['url' => '/admin/session-add', 'label' => get_lang('Add a training session')];
     $items[] = [
-        'url' => $sessionPath.'session_category_list.php',
+        'url' => '/admin/session-categories',
         'label' => get_lang('Sessions categories list'),
     ];
-    $items[] = ['url' => $sessionPath.'session_import.php', 'label' => get_lang('Import sessions list')];
+    $items[] = ['url' => '/admin/session-import', 'label' => get_lang('Import sessions list')];
     $items[] = [
-        'url' => $sessionPath.'session_import_drh.php',
+        'url' => '/admin/session-hrm-import',
         'label' => get_lang('Import list of HR directors into sessions'),
     ];
     if (isset($extAuthSource) && isset($extAuthSource['ldap']) && count($extAuthSource['ldap']) > 0) {
@@ -246,13 +246,13 @@ if (api_is_platform_admin()) {
         ];
     }
     $items[] = [
-        'url' => $sessionPath.'session_export.php',
+        'url' => '/admin/session-export',
         'label' => get_lang('Export sessions list'),
     ];
 
     if (api_is_global_platform_admin()) {
         $items[] = [
-            'url' => '../course_copy/copy_course_session.php',
+            'url' => '/admin/session-course-copy',
             'label' => get_lang('Copy from course in session to another session'),
         ];
     }
@@ -260,7 +260,7 @@ if (api_is_platform_admin()) {
     $allowCareer = ('true' === api_get_setting('session.allow_session_admin_read_careers'));
 
     if (api_is_platform_admin() || ($allowCareer && api_is_session_admin())) {
-        $items[] = ['url' => 'career_dashboard.php', 'label' => get_lang('Careers and promotions')];
+        $items[] = ['url' => '/admin/career-dashboard', 'label' => get_lang('Careers and promotions')];
         $items[] = ['url' => 'extra_fields.php?type=session', 'label' => get_lang('Manage session fields')];
     }
 
@@ -304,7 +304,7 @@ if (api_is_platform_admin()) {
             'label' => get_lang('Skills ranking'),
         ];
         $items[] = [
-            'url' => api_get_path(WEB_CODE_PATH).'skills/skills_gradebook.php',
+            'url' => '/admin/skill-gradebooks',
             'label' => get_lang('Skills and assessments'),
         ];
         /*$items[] = array(
@@ -352,10 +352,10 @@ if (api_is_platform_admin()) {
     $url = api_get_path(WEB_PUBLIC_PATH).'admin/settings/platform';
     $items = [];
     $items[] = ['url' => $url, 'label' => get_lang('Configuration settings')];
-    $items[] = ['url' => 'languages.php', 'label' => get_lang('Languages')];
-    $items[] = ['url' => 'settings.php?category=Plugins', 'label' => get_lang('Plugins')];
-    $items[] = ['url' => 'settings.php?category=Regions', 'label' => get_lang('Regions')];
-    $items[] = ['url' => 'system_announcements.php', 'label' => get_lang('Portal news')];
+    $items[] = ['url' => '/admin/languages', 'label' => get_lang('Languages')];
+    $items[] = ['url' => '/admin/manage-plugins', 'label' => get_lang('Plugins')];
+    $items[] = ['url' => '/admin/plugin-regions', 'label' => get_lang('Regions')];
+    $items[] = ['url' => '/admin/system-announcements', 'label' => get_lang('Portal news')];
     $items[] = ['url' => '/resources/pages', 'label' => get_lang('Pages')];
     $items[] = [
         'url' => api_get_path(WEB_CODE_PATH).'calendar/agenda_js.php?type=admin',
@@ -384,9 +384,8 @@ if (api_is_platform_admin()) {
         ];
     }
 
-    $items[] = ['url' => 'extra_field_list.php', 'label' => get_lang('Extra fields')];
-
     if (api_is_global_platform_admin()) {
+        $items[] = ['url' => '/admin/extra-fields', 'label' => get_lang('Extra fields')];
         $items[] = ['url' => '/admin/urls/manage', 'label' => get_lang('Configure multiple access URL')];
     }
 

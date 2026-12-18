@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAttendance;
@@ -142,6 +143,7 @@ define('SURVEY_VISIBLE_PUBLIC', 2);
 /* When you add a new tool you must add it into function api_get_tools_lists() too */
 define('TOOL_DOCUMENT', 'document');
 define('TOOL_LP_FINAL_ITEM', 'final_item');
+define('TOOL_LP_MANUAL_VALIDATION', 'manual_validation');
 define('TOOL_READOUT_TEXT', 'readout_text');
 define('TOOL_THUMBNAIL', 'thumbnail');
 define('TOOL_HOTPOTATOES', 'hotpotatoes');
@@ -6044,33 +6046,6 @@ function api_get_jquery_libraries_js($libraries)
 {
     $js = '';
 
-    // Document multiple upload functionality
-    if (in_array('jquery-upload', $libraries)) {
-        $js .= api_get_asset('blueimp-load-image/js/load-image.all.min.js');
-        $js .= api_get_asset('blueimp-canvas-to-blob/js/canvas-to-blob.min.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.iframe-transport.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-process.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-image.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-audio.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-video.js');
-        $js .= api_get_asset('jquery-file-upload/js/jquery.fileupload-validate.js');
-
-        $cssBaseWeb = api_get_path(WEB_PUBLIC_PATH).'assets/jquery-file-upload/css/';
-        $cssBaseFs  = api_get_path(SYS_PUBLIC_PATH).'assets/jquery-file-upload/css/';
-
-        $cssFiles = [
-            'jquery.fileupload.css',
-            'jquery.fileupload-ui.css',
-        ];
-
-        foreach ($cssFiles as $file) {
-            if (is_file($cssBaseFs.$file)) {
-                $js .= api_get_css($cssBaseWeb.$file);
-            }
-        }
-    }
-
     // jquery datepicker
     if (in_array('datepicker', $libraries)) {
         $languaje = 'en-GB';
@@ -6666,8 +6641,7 @@ function api_get_js_simple($file)
 function api_set_more_memory_and_time_limits()
 {
     if (function_exists('ini_set')) {
-        api_set_memory_limit('256M');
-        ini_set('max_execution_time', 1800);
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
     }
 }
 

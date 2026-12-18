@@ -443,6 +443,40 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
         $this->assertSame(2, $paged['page']);
     }
 
+    /**
+     * The keyword box of the corporate report narrows the list to the subscriptions whose course (title, code) or
+     * learner (name, username) matches. It used to be accepted by the page and ignored by the query, so every search
+     * gave the whole report back.
+     */
+    public function testCompanyReportKeywordNarrowsTheListToMatchingCoursesAndLearners(): void
+    {
+        $a = $this->rawUser('r2k1');
+        $b = $this->rawUser('r2k2');
+        $this->courseUser($a, 1);
+        $this->courseUser($a, 2);
+        $this->courseUser($b, 1);
+        $courseCode = (string) $this->conn()->fetchOne('SELECT code FROM course WHERE id = 2');
+        $courseTitle = (string) $this->conn()->fetchOne('SELECT title FROM course WHERE id = 2');
+
+        $rowIds = fn (array $filters): array => array_column(
+            $this->companyRowsOf($this->section($this->admin(), 'company', ['itemsPerPage' => 100] + $filters), [$a, $b]),
+            'id'
+        );
+
+        $this->assertSame(['1-'.$a, '1-'.$b, '2-'.$a], $rowIds([]), 'no keyword: the whole report');
+        $this->assertSame(['1-'.$a, '2-'.$a], $rowIds(['keyword' => 'Lastr2k1']), 'learner last name');
+        $this->assertSame(['1-'.$b], $rowIds(['keyword' => 'Firstr2k2 Lastr2k2']), 'learner full name');
+        $this->assertSame(['1-'.$b], $rowIds(['keyword' => '  rp_r2k2_  ']), 'username, trimmed');
+        $this->assertSame(['2-'.$a], $rowIds(['keyword' => $courseCode]), 'course code');
+        $this->assertSame(['2-'.$a], $rowIds(['keyword' => $courseTitle]), 'course title');
+        $this->assertSame([], $rowIds(['keyword' => "x' OR '1'='1"]), 'the keyword is a bound value, not SQL');
+
+        $result = $this->section($this->admin(), 'company', ['itemsPerPage' => 100, 'keyword' => 'Lastr2k1']);
+        $this->assertSame(2, $result['total'], 'the total follows the keyword, so the pages do too');
+        $this->assertSame(2, $result['summary'][0]['value']);
+        $this->assertSame(1, $result['summary'][1]['value']);
+    }
+
     public function testCompanyBossScopeIsLimitedToHisStudents(): void
     {
         $boss = $this->rawUser('r2y8', self::BOSS);

@@ -12,6 +12,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -31,6 +32,7 @@ class TestEmailType extends AbstractType
                 EmailType::class,
                 [
                     'label' => $this->translator->trans('Destination'),
+                    'constraints' => [new Assert\NotBlank(), new Assert\Email()],
                 ]
             )
             ->add(
@@ -38,6 +40,7 @@ class TestEmailType extends AbstractType
                 TextType::class,
                 [
                     'label' => $this->translator->trans('Subject'),
+                    'constraints' => [new Assert\NotBlank()],
                 ]
             )
             ->add(
@@ -45,6 +48,7 @@ class TestEmailType extends AbstractType
                 TextareaType::class,
                 [
                     'label' => $this->translator->trans('Message'),
+                    'constraints' => [new Assert\NotBlank()],
                     'attr' => [
                         'rows' => 20,
                     ],

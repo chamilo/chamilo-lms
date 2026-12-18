@@ -209,7 +209,14 @@
         sortable
       >
         <template #body="{ data }">
+          <router-link
+            v-if="viewer.isPlatformAdmin && !data.isAnonymous"
+            :to="{ name: 'AdminUserInformation', params: { userId: data.id } }"
+            class="table-link"
+            >{{ data.firstname }}</router-link
+          >
           <BaseAppLink
+            v-else
             :url="`/main/admin/user_information.php?user_id=${data.id}`"
             class="table-link"
           >
@@ -223,7 +230,14 @@
         sortable
       >
         <template #body="{ data }">
+          <router-link
+            v-if="viewer.isPlatformAdmin && !data.isAnonymous"
+            :to="{ name: 'AdminUserInformation', params: { userId: data.id } }"
+            class="table-link"
+            >{{ data.lastname }}</router-link
+          >
           <BaseAppLink
+            v-else
             :url="`/main/admin/user_information.php?user_id=${data.id}`"
             class="table-link"
           >
@@ -348,7 +362,7 @@
               v-if="viewer.isPlatformAdmin"
               :disabled="data.isAnonymous"
               :label="t('Information')"
-              :to-url="data.isAnonymous ? null : `/main/admin/user_information.php?user_id=${data.id}`"
+              :route="data.isAnonymous ? null : { name: 'AdminUserInformation', params: { userId: data.id } }"
               icon="information"
               only-icon
               size="small"
@@ -440,7 +454,8 @@
             <BaseButton
               v-if="!viewer.isSessionAdmin && data.isSessionManager"
               :label="t('Assign sessions')"
-              :to-url="`/main/admin/dashboard_add_sessions_to_user.php?user=${data.id}`"
+              :route="{ name: 'AdminSessionHrm', params: { userId: data.id } }"
+              :disabled="data.active !== 1"
               icon="sessions"
               only-icon
               size="small"
@@ -470,7 +485,8 @@
               <BaseButton
                 v-if="data.isHR || data.isAdmin"
                 :label="t('Assign sessions')"
-                :to-url="`/main/admin/dashboard_add_sessions_to_user.php?user=${data.id}`"
+                :route="{ name: 'AdminSessionHrm', params: { userId: data.id } }"
+                :disabled="data.active !== 1"
                 icon="sessions"
                 only-icon
                 size="small"

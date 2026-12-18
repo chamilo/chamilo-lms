@@ -449,7 +449,7 @@ final class CourseReportingQueryService
                 ['key' => 'title', 'label' => 'Name', 'type' => 'text'],
                 ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
                 ['key' => 'averageTimeSeconds', 'label' => 'Average time in the course', 'type' => 'duration'],
-                ['key' => 'learningPathProgress', 'label' => 'Course progress', 'type' => 'percent'],
+                ['key' => 'learningPathProgress', 'label' => 'Progress', 'type' => 'percent'],
                 ['key' => 'exerciseAverage', 'label' => 'Exercise average', 'type' => 'percent'],
             ],
             'items' => $items,

@@ -157,7 +157,9 @@ if ($isMultipleUrl) {
 
 $courseListActions = Display::url(
     Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon-gradient', null, 32, get_lang('Add')),
-    "add_courses_to_session.php?page=resume_session.php&id_session=$sessionId",
+    (api_is_platform_admin() || api_is_session_admin())
+        ? "/admin/session-add-courses?id_session=$sessionId"
+        : "add_courses_to_session.php?page=resume_session.php&id_session=$sessionId",
     ['class' => 'inline-flex items-center']
 );
 $courseListActions .= Display::url(
@@ -338,7 +340,9 @@ $courseListToShow .= '</tbody></table></div></div>';
 
 $url = '&nbsp;'.Display::url(
     Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon-gradient', null, 32, get_lang('Add')),
-    $codePath."session/add_users_to_session.php?page=resume_session.php&id_session=$sessionId"
+    (api_is_platform_admin() || api_is_session_admin())
+        ? "/admin/session-add-users?id_session=$sessionId"
+        : $codePath."session/add_users_to_session.php?page=resume_session.php&id_session=$sessionId"
 );
 $url .= Display::url(
     Display::getMdiIcon('archive-arrow-up', 'ch-tool-icon-gradient', null, 32, get_lang('Import users')),

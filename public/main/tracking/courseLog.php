@@ -1159,7 +1159,7 @@ if ($nbStudents > 0) {
         Display::getMdiIcon(ObjectIcon::COURSE_PROGRESS, 'ch-tool-icon', null, ICON_SIZE_TINY, get_lang('Average progress in courses')),
         false
     );
-    $headers['course_progress'] = get_lang('Course progress');
+    $headers['course_progress'] = get_lang('Progress');
 
     $table->set_header(
         $headerCounter++,
@@ -1327,7 +1327,7 @@ $column = 0;
 $groupTable->setHeaderContents(0, $column++, get_lang('Name'));
 $groupTable->setHeaderContents(0, $column++, get_lang('Time'));
 $groupTable->setHeaderContents(0, $column++, get_lang('Average time in the course'));
-$groupTable->setHeaderContents(0, $column++, get_lang('Course progress'));
+$groupTable->setHeaderContents(0, $column++, get_lang('Progress'));
 $groupTable->setHeaderContents(0, $column++, get_lang('Exercise average'));
 
 $exerciseList = [];

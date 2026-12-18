@@ -228,7 +228,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
 
                 {% if namespace == 'search' %}
                     <div class="mt-6">
-                        <a class="btn btn--plain-outline" href="{{ app.request.basePath ~ '/main/admin/specific_fields.php' }}">
+                        <a class="btn btn--plain-outline" href="{{ path('admin_vue_entrypoint', {vueRouting: 'specific-search-fields'}) }}">
                             {{ 'Specific search fields'|trans }}
                         </a>
                     </div>

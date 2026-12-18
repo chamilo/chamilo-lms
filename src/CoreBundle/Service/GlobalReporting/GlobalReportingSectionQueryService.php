@@ -1094,6 +1094,7 @@ final readonly class GlobalReportingSectionQueryService
             ['userId' => $userId],
         );
 
+        $diagramEnabled = $this->getBooleanSetting($context, 'allow_career_diagram');
         $useExternalId = $this->getBooleanSetting($context, 'use_career_external_id_as_identifier_in_diagrams');
         $externalIds = [];
         // DESC so that the oldest value wins, like ExtraFieldValue::get_values_by_handler_and_field_variable().
@@ -1123,9 +1124,9 @@ final readonly class GlobalReportingSectionQueryService
             $careers[] = [
                 'id' => $careerId,
                 'title' => (string) $row['title'],
-                'diagramUrl' => '' === $identifier
+                'diagramUrl' => !$diagramEnabled || '' === $identifier
                     ? null
-                    : '/main/user/career_diagram.php?'.http_build_query(['career_id' => $identifier]),
+                    : '/reporting/career-diagram?'.http_build_query(['career_id' => $identifier]),
             ];
         }
 
@@ -5808,6 +5809,18 @@ final readonly class GlobalReportingSectionQueryService
             return $this->emptyResult($filters, 'Corporate report', []);
         }
 
+        $where = ['usr.id IN (:userIds)'];
+        $parameters = ['accessUrlId' => $context->accessUrlId, 'userIds' => $userIds];
+        $types = ['accessUrlId' => Types::INTEGER, 'userIds' => ArrayParameterType::INTEGER];
+        $keyword = trim((string) $filters['keyword']);
+        if ('' !== $keyword) {
+            $where[] = '(course.title LIKE :keyword OR course.code LIKE :keyword OR course.visual_code LIKE :keyword'
+                .' OR usr.firstname LIKE :keyword OR usr.lastname LIKE :keyword OR usr.username LIKE :keyword'
+                .' OR usr.official_code LIKE :keyword OR CONCAT(usr.firstname, \' \', usr.lastname) LIKE :keyword)';
+            $parameters['keyword'] = '%'.$keyword.'%';
+            $types['keyword'] = Types::STRING;
+        }
+
         $rows = $this->connection->fetchAllAssociative(
             'SELECT CONCAT(course.id, \'-\', usr.id) AS id,
                     course.title AS course,
@@ -5841,12 +5854,12 @@ final readonly class GlobalReportingSectionQueryService
                       FROM c_lp_view
                   GROUP BY user_id, c_id
                ) lp_metrics ON lp_metrics.user_id = usr.id AND lp_metrics.c_id = course.id
-              WHERE usr.id IN (:userIds)
+              WHERE '.implode(' AND ', $where).'
            GROUP BY course.id, course.title, usr.id, usr.firstname, usr.lastname, usr.email,
                     access_metrics.timeSeconds, lp_metrics.progress, lp_metrics.completed
            ORDER BY course.title ASC, usr.lastname ASC, usr.firstname ASC',
-            ['accessUrlId' => $context->accessUrlId, 'userIds' => $userIds],
-            ['accessUrlId' => Types::INTEGER, 'userIds' => ArrayParameterType::INTEGER],
+            $parameters,
+            $types,
         );
         foreach ($rows as &$row) {
             $row['userId'] = (int) $row['userId'];
@@ -5878,7 +5891,7 @@ final readonly class GlobalReportingSectionQueryService
                 ['key' => 'timeSeconds', 'label' => 'Man hours', 'type' => 'duration'],
                 ['key' => 'certificate', 'label' => 'Generated certificate', 'type' => 'status'],
                 ['key' => 'completedLearningPaths', 'label' => 'Completed learning paths', 'type' => 'number'],
-                ['key' => 'progress', 'label' => 'Course progress', 'type' => 'percent'],
+                ['key' => 'progress', 'label' => 'Progress', 'type' => 'percent'],
             ],
             $pageRows,
             [],

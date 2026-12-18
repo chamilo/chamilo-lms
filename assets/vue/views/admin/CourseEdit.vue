@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-6">
     <SectionHeader
       :title="t('Edit course information')"
       :show-student-view-button="false"
@@ -54,7 +54,10 @@
       :closable="false"
       >{{ errorMessage }}</Message
     >
-    <template v-if="data">
+    <div
+      v-if="data"
+      class="flex w-full flex-col gap-6"
+    >
       <h3 class="text-lg font-semibold">{{ data.course.title }} (#{{ data.id }} · {{ data.code }})</h3>
       <BaseRouteTabs
         :tabs="tabs"
@@ -75,7 +78,7 @@
       </Message>
       <template v-if="!catalogueView">
         <form
-          class="flex flex-col gap-8"
+          class="flex flex-col gap-6"
           @submit.prevent="saveGeneral"
         >
           <Fieldset :legend="t('Course information')">
@@ -239,16 +242,16 @@
             </div>
           </Fieldset>
 
-          <div class="flex flex-wrap justify-end gap-4">
+          <LayoutFormButtons class="flex-wrap">
             <BaseButton
               :label="t('Edit course information')"
               icon="save"
-              type="secondary"
+              type="success"
               :disabled="busy || !generalDirty"
               :is-loading="busy"
               is-submit
             />
-          </div>
+          </LayoutFormButtons>
         </form>
         <Fieldset :legend="t('Course picture')">
           <div class="flex flex-col gap-4">
@@ -274,7 +277,7 @@
                 />
               </div>
             </div>
-            <div class="flex flex-wrap justify-end gap-4">
+            <LayoutFormButtons class="flex-wrap">
               <BaseButton
                 v-if="data.pictureRevision.length"
                 :label="t('Delete picture')"
@@ -286,11 +289,11 @@
               <BaseButton
                 :label="t('Save')"
                 icon="save"
-                type="secondary"
+                type="success"
                 :disabled="busy || !stagedPreview"
                 @click="savePicture(false)"
               />
-            </div>
+            </LayoutFormButtons>
           </div>
         </Fieldset>
         <Fieldset
@@ -315,26 +318,27 @@
               option-label="label"
               is-multiple
             />
-            <div class="flex flex-wrap justify-end gap-4">
+            <LayoutFormButtons class="flex-wrap">
               <BaseButton
                 :label="t('Save')"
                 icon="save"
-                type="secondary"
+                type="success"
                 :disabled="busy || !coachesDirty(session.id)"
                 @click="saveCoaches(session.id)"
               />
-            </div>
+            </LayoutFormButtons>
           </div>
         </Fieldset>
         <Fieldset
           v-if="data.extraFields.length"
           :legend="t('Extra fields')"
         >
-          <div class="flex flex-col gap-4">
+          <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
             <div
               v-for="field in data.extraFields"
               :key="field.variable"
               class="min-w-0"
+              :class="{ 'md:col-span-2': [2, 3, 8, 9, 10, 13, 16, 18, 24, 25, 26, 27].includes(field.valueType) }"
             >
               <div v-if="field.readOnly && 9 !== field.valueType">
                 <label class="block font-semibold">{{ field.displayText }}</label>
@@ -383,15 +387,15 @@
               >
             </div>
           </div>
-          <div class="mt-4 flex flex-wrap justify-end gap-4">
+          <LayoutFormButtons class="flex-wrap">
             <BaseButton
               :label="t('Save extra fields')"
               icon="save"
-              type="secondary"
+              type="success"
               :disabled="busy || !extraDirty"
               @click="saveExtras"
             />
-          </div>
+          </LayoutFormButtons>
         </Fieldset>
       </template>
       <form
@@ -432,17 +436,17 @@
           :label="t('User groups')"
           filter
         />
-        <div class="flex flex-wrap justify-end gap-4">
+        <LayoutFormButtons class="flex-wrap">
           <BaseButton
             :label="t('Save')"
             icon="save"
-            type="secondary"
+            type="success"
             :disabled="busy || !catalogueDirty || !data.canEditCatalogue"
             is-submit
           />
-        </div>
+        </LayoutFormButtons>
       </form>
-    </template>
+    </div>
   </div>
 </template>
 
@@ -456,6 +460,7 @@ import ImageEditor from "@uppy/image-editor"
 import Fieldset from "primevue/fieldset"
 import Message from "primevue/message"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"

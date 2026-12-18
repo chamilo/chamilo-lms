@@ -34,6 +34,7 @@ use const DATE_ATOM;
 use const ENT_HTML5;
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
+use const STUDENT;
 
 trait PortfolioAccessHelperTrait
 {
@@ -337,17 +338,39 @@ trait PortfolioAccessHelperTrait
         ];
     }
 
-    private function sanitizePortfolioHtml(string $content): string
+    private function sanitizePortfolioHtml(string $content, bool $trustedAuthor = false): string
     {
         if (class_exists(LegacySecurity::class)) {
-            if (\defined('COURSEMANAGERLOWSECURITY')) {
+            if ($trustedAuthor && \defined('COURSEMANAGERLOWSECURITY')) {
                 return (string) LegacySecurity::remove_XSS($content, COURSEMANAGERLOWSECURITY);
             }
 
-            return (string) LegacySecurity::remove_XSS($content);
+            return (string) LegacySecurity::remove_XSS($content, STUDENT);
         }
 
         return htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    private function isPortfolioTeacherAuthor(?User $author, ?Course $course, ?Session $session): bool
+    {
+        if (!$author instanceof User) {
+            return false;
+        }
+
+        if ($author->isAdmin()) {
+            return true;
+        }
+
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        if ($course->hasUserAsTeacher($author)) {
+            return true;
+        }
+
+        return $session instanceof Session
+            && ($session->hasUserAsGeneralCoach($author) || $session->hasCourseCoachInCourse($author, $course));
     }
 
     private function portfolioExcerpt(string $content, int $length = 380): string

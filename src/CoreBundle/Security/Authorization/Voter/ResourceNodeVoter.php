@@ -35,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
@@ -1203,7 +1204,7 @@ class ResourceNodeVoter extends Voter
         }
 
         $resourceClass = match (strtolower(trim($item['itemType']))) {
-            'document', 'video', 'readout_text', 'final_item' => CDocument::class,
+            'document', 'video', 'readout_text', 'final_item', CLpItem::TYPE_MANUAL_VALIDATION => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
             'student_publication', 'assignments' => CStudentPublication::class,

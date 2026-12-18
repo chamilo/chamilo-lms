@@ -466,11 +466,18 @@ function plugin_get_admin_metadata(string $pluginName): array
     $plugin_info = [];
 
     if (is_file($pluginInfoFile)) {
+        $fileToLoad = true; // Same bootstrap guard as AppPlugin::getPluginInfo().
+        $bufferLevel = ob_get_level();
+        ob_start();
         try {
             require $pluginInfoFile;
         } catch (\Throwable $e) {
             error_log('[plugins.admin] failed to read '.$pluginName.' metadata: '.$e->getMessage());
             $plugin_info = [];
+        } finally {
+            while (ob_get_level() > $bufferLevel) {
+                ob_end_clean();
+            }
         }
     }
 

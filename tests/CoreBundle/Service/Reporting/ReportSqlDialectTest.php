@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
@@ -95,7 +96,7 @@ class ReportSqlDialectTest extends TestCase
         $this->assertSame("DATETIME(t, 'unixepoch')", $sqlite->fromUnixTime('t'));
         $this->assertSame('GROUP_CONCAT(DISTINCT x)', $sqlite->groupConcatDistinct('x'));
 
-        $unknown = new ReportSqlDialect(new SQLServerPlatform());
+        $unknown = new ReportSqlDialect(new OraclePlatform());
         foreach ([fn () => $unknown->concatWords('a', 'b'), fn () => $unknown->fromUnixTime('t'), fn () => $unknown->groupConcatDistinct('x')] as $call) {
             try {
                 $call();
@@ -108,9 +109,33 @@ class ReportSqlDialectTest extends TestCase
         $mysql->fromUnixTime('t); DROP TABLE user; --');
     }
 
-    public function testUnknownPlatformIsRejected(): void
+    public function testSqlServerExpressions(): void
     {
         $d = new ReportSqlDialect(new SQLServerPlatform());
+        $this->assertSame(
+            "(CAST(DATEPART(YEAR, login_date) AS NVARCHAR(4)) + '-' + RIGHT('0' + CAST(DATEPART(MONTH, login_date) AS NVARCHAR(2)), 2))",
+            $d->dateFormat('login_date', '%Y-%m')
+        );
+        $this->assertSame('CAST(DATEPART(WEEKDAY, login_date) - 1 AS NVARCHAR(1))', $d->dateFormat('login_date', '%w'));
+        $this->assertSame('DATEDIFF_BIG(SECOND, a, b)', $d->secondsBetween('a', 'b'));
+        $this->assertSame("LTRIM(RTRIM(COALESCE(a, '') + ' ' + COALESCE(b, '')))", $d->concatWords('a', 'b'));
+        $this->assertSame("DATEADD(SECOND, t, CAST('1970-01-01' AS DATETIME2(0)))", $d->fromUnixTime('t'));
+        $this->assertSame(
+            '(SELECT MIN(v) FROM (VALUES (CASE WHEN x > 0 THEN x ELSE 0 END), (60)) AS c(v))',
+            $d->clamp('x', 0, 60)
+        );
+        $this->assertSame(
+            'CASE WHEN a IS NULL OR b IS NULL THEN NULL WHEN a >= b THEN a ELSE b END',
+            $d->greatest('a', 'b')
+        );
+
+        $this->expectException(LogicException::class);
+        $d->groupConcatDistinct('x');
+    }
+
+    public function testUnknownPlatformIsRejected(): void
+    {
+        $d = new ReportSqlDialect(new OraclePlatform());
         $this->expectException(LogicException::class);
         $d->secondsBetween('a', 'b');
     }
@@ -118,13 +143,13 @@ class ReportSqlDialectTest extends TestCase
     public function testUnknownPlatformIsRejectedForDateFormat(): void
     {
         $this->expectException(LogicException::class);
-        (new ReportSqlDialect(new SQLServerPlatform()))->dateFormat('a', '%Y');
+        (new ReportSqlDialect(new OraclePlatform()))->dateFormat('a', '%Y');
     }
 
     public function testUnknownPlatformIsRejectedForClamp(): void
     {
         $this->expectException(LogicException::class);
-        (new ReportSqlDialect(new SQLServerPlatform()))->clamp('a', 0, 1);
+        (new ReportSqlDialect(new OraclePlatform()))->clamp('a', 0, 1);
     }
 
     public function testColumnsAreValidated(): void

@@ -108,14 +108,21 @@ class Version20250721200725 extends AbstractMigrationChamilo
             $settings['mailer_xoauth2'] = json_encode($xoauth2);
         }
 
+        // Version20250707212800 already inserted the settings of mail.conf.php, and the unique key of settings does
+        // not stop a duplicate while subkey is null.
         foreach ($settings as $variable => $value) {
+            $exists = (int) $this->connection->fetchOne(
+                'SELECT COUNT(*) FROM settings WHERE variable = ? AND access_url = 1',
+                [$variable]
+            );
+
+            if ($exists > 0) {
+                continue;
+            }
+
             $this->addSql(
-                \sprintf(
-                    "INSERT IGNORE INTO settings (variable, subkey, type, category, selected_value, title, comment, scope, subkeytext, access_url, access_url_changeable, access_url_locked) VALUES ('%s', null, null, 'mail', '%s', '%s', null, '', null, 1, 1, 1)",
-                    $variable,
-                    $value,
-                    $variable
-                ),
+                "INSERT INTO settings (variable, subkey, type, category, selected_value, title, comment, scope, subkeytext, access_url, access_url_changeable, access_url_locked) VALUES (?, null, null, 'mail', ?, ?, null, '', null, 1, 1, 1)",
+                [$variable, (string) $value, $variable]
             );
         }
     }

@@ -113,8 +113,10 @@ function describeColumn(Column $column): string
         $parts[] = 'unsigned';
     }
     $parts[] = $column->getNotnull() ? 'NOT NULL' : 'NULL';
-    if (null !== $column->getDefault()) {
-        $parts[] = 'default='.var_export($column->getDefault(), true);
+    // MariaDB reports the implicit DEFAULT NULL of a nullable column as the string 'NULL', MySQL reports no default.
+    $default = !$column->getNotnull() && 'NULL' === $column->getDefault() ? null : $column->getDefault();
+    if (null !== $default) {
+        $parts[] = 'default='.var_export($default, true);
     }
     if ($column->getAutoincrement()) {
         $parts[] = 'auto_increment';

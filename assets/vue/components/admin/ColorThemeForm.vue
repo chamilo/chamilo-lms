@@ -718,7 +718,7 @@ watch(colorDanger, (nv) => {
           v-if="selectedThemeId"
           :href="colorThemeService.exportUrl(selectedThemeId)"
           data-testid="gh3793-export"
-          title="Export theme ZIP"
+          :title="t('Export theme ZIP')"
           class="inline-flex items-center rounded-md border border-gray-300 px-3 py-2 text-sm text-primary hover:underline"
         >
           {{ t("Export theme ZIP") }}

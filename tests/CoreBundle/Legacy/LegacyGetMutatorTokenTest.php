@@ -123,6 +123,25 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertContainsToken($table, "?resultdelete='");
     }
 
+    public function testCronEntryPointsRejectHttpBeforeExecutingJobs(): void
+    {
+        $scheduled = $this->source('public/main/cron/scheduled_announcement.php');
+        $runner = $this->source('public/main/cron/run.php');
+
+        foreach ([$scheduled, $runner] as $source) {
+            $guard = strpos($source, "if ('cli' !== \\PHP_SAPI)");
+            $bootstrap = strpos($source, 'require_once');
+            self::assertNotFalse($guard);
+            self::assertNotFalse($bootstrap);
+            self::assertLessThan($bootstrap, $guard);
+            self::assertStringContainsString('http_response_code(403);', substr($source, $guard, 100));
+            self::assertStringContainsString('exit;', substr($source, $guard, 100));
+        }
+
+        self::assertStringContainsString('app:send-notifications', $runner);
+        self::assertStringContainsString('exit(1);', $runner);
+    }
+
     public function testTheCronEntryPointsDoNotGoThroughTheWebRunAction(): void
     {
         // The token on `run` only protects the admin's "send now" button: cron must not depend on it.

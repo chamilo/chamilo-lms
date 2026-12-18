@@ -274,7 +274,7 @@ final class ThemeHelper
         );
     }
 
-    public function getThemeAssetScriptTag(string $path, bool $absoluteUrl = false): string
+    public function getThemeAssetScriptTag(string $path, bool $absoluteUrl = false, string $nonce = ''): string
     {
         $url = $this->getThemeAssetUrl($path, $absoluteUrl);
 
@@ -282,7 +282,9 @@ final class ThemeHelper
             return '';
         }
 
-        return \sprintf('<script src="%s"></script>', $url);
+        $nonceAttribute = '' === $nonce ? '' : ' nonce="'.htmlspecialchars($nonce, ENT_QUOTES, 'UTF-8').'"';
+
+        return \sprintf('<script src="%s"%s></script>', $url, $nonceAttribute);
     }
 
     /**

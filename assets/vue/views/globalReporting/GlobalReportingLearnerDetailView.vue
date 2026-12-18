@@ -102,6 +102,20 @@
     </SectionHeader>
 
     <div
+      v-if="sessionOrigin && user.id"
+      data-testid="learner-session-origin"
+      class="rounded-lg border border-gray-25 bg-white p-3 text-body-2"
+    >
+      <BaseAppLink
+        :to="sessionOrigin"
+        class="text-primary"
+      >
+        {{ t("Session overview") }}
+      </BaseAppLink>
+      <span v-if="originSession"> — {{ originSession.title }}</span>
+    </div>
+
+    <div
       v-if="loading"
       class="space-y-5"
       aria-busy="true"
@@ -549,6 +563,8 @@ import Skeleton from "primevue/skeleton"
 import { computed, defineComponent, h, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import { sessionOverviewRoute, sessionReportingQuery } from "../../utils/sessionReportingNavigation"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -659,7 +675,13 @@ function skillDetailUrl(skill) {
   const origin = `/reporting/learners/${userId.value}`
   return `/badge/${Number(skill.id)}/user/${userId.value}?origin=${encodeURIComponent(origin)}`
 }
+const sessionOrigin = computed(() => sessionOverviewRoute(route.query))
+const originSession = computed(() =>
+  subscriptions.value.find((subscription) => String(subscription.sessionId) === sessionOrigin.value?.query.id_session),
+)
 const backRoute = computed(() => {
+  if (sessionOrigin.value) return sessionOrigin.value
+
   if (route.query.returnTo === "global-reporting-admin-users") {
     return {
       name: "GlobalReportingAdminUsers",
@@ -732,6 +754,7 @@ function courseDetailRoute(course) {
     },
     query: {
       sid: course.sessionId || 0,
+      ...sessionReportingQuery(route.query),
       returnPage: route.query.returnPage || undefined,
       returnItemsPerPage: route.query.returnItemsPerPage || undefined,
       returnKeyword: route.query.returnKeyword || undefined,

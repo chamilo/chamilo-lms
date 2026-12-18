@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['third_party:read']],
     denormalizationContext: ['groups' => ['third_party:write']],
     paginationEnabled: false,
-    security: "is_granted('ROLE_ADMIN')"
+    security: "is_granted('GDPR_SHARED_ADMINISTRATION')"
 )]
 #[ORM\Table(name: 'third_party')]
 #[ORM\Entity]

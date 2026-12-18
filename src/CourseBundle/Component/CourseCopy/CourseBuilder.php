@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Attendance;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\CalendarEvent;
@@ -72,7 +73,6 @@ use Doctrine\Persistence\ObjectRepository;
 use DocumentManager;
 use ReflectionProperty;
 use stdClass;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
 
 use const ENT_QUOTES;
@@ -2038,10 +2038,7 @@ class CourseBuilder
         /** @var CCalendarEvent[] $events */
         $events = $qb->getQuery()->getResult();
 
-        /** @var KernelInterface $kernel */
-        $kernel = Container::$container->get('kernel');
-        $projectDir = rtrim($kernel->getProjectDir(), '/');
-        $resourceBase = $projectDir.'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         /** @var ResourceNodeRepository $rnRepo */
         $rnRepo = Container::$container->get(ResourceNodeRepository::class);
@@ -2143,10 +2140,7 @@ class CourseBuilder
         /** @var CAnnouncement[] $anns */
         $anns = $qb->getQuery()->getResult();
 
-        /** @var KernelInterface $kernel */
-        $kernel = Container::$container->get('kernel');
-        $projectDir = rtrim($kernel->getProjectDir(), '/');
-        $resourceBase = $projectDir.'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         /** @var ResourceNodeRepository $rnRepo */
         $rnRepo = Container::$container->get(ResourceNodeRepository::class);

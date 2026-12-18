@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -721,8 +722,7 @@ final class CDocumentRepository extends ResourceRepository
         $out = [];
         $stack = [$parentNode->getId()];
 
-        $projectDir = Container::$container->get('kernel')->getProjectDir();
-        $resourceBase = rtrim($projectDir, '/').'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         /** @var ResourceNodeRepository $rnRepo */
         $rnRepo = Container::$container->get(ResourceNodeRepository::class);
@@ -911,8 +911,7 @@ final class CDocumentRepository extends ResourceRepository
             return null;
         }
 
-        $projectDir = Container::$container->get('kernel')->getProjectDir();
-        $resourceBase = rtrim($projectDir, '/').'/var/upload/resource';
+        $resourceBase = ResourceUploadDirectory::path();
 
         $candidate = $resourceBase.$storedRel;
 

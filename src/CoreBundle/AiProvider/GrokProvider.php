@@ -80,8 +80,8 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
             throw new RuntimeException('Grok configuration for text processing is missing.');
         }
 
-        $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.x.ai/v1/chat/completions');
-        $this->textModel = (string) ($textCfg['model'] ?? 'grok-beta');
+        $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.grok.com/v1/chat/completions');
+        $this->textModel = (string) ($textCfg['model'] ?? 'grok-4.7');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxTokens = (int) ($textCfg['max_tokens'] ?? 1000);
         $this->textTimeout = $this->normalizeTimeout($textCfg['timeout'] ?? null, self::DEFAULT_TEXT_TIMEOUT);
@@ -89,7 +89,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         // IMAGE config (optional)
         $imageCfg = $providerConfig['image'] ?? null;
         if (\is_array($imageCfg)) {
-            $this->imageApiUrl = (string) ($imageCfg['url'] ?? 'https://api.x.ai/v1/images/generations');
+            $this->imageApiUrl = (string) ($imageCfg['url'] ?? 'https://api.grok.com/v1/images/generations');
             $this->imageModel = (string) ($imageCfg['model'] ?? 'grok-imagine-image');
 
             $this->imageDefaultOptions = [
@@ -116,7 +116,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         // VIDEO config (optional)
         $videoCfg = $providerConfig['video'] ?? null;
         if (\is_array($videoCfg)) {
-            $this->videoApiUrl = (string) ($videoCfg['url'] ?? 'https://api.x.ai/v1/videos/generations');
+            $this->videoApiUrl = (string) ($videoCfg['url'] ?? 'https://api.grok.com/v1/videos/generations');
             $this->videoModel = (string) ($videoCfg['model'] ?? 'grok-imagine-video');
 
             $this->videoDefaultOptions = [
@@ -425,7 +425,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
         $cfg = $this->getTypeConfig('document_process');
         $textCfg = $this->getTypeConfig('text');
 
-        $url = (string) ($cfg['url'] ?? 'https://api.x.ai/v1/responses');
+        $url = (string) ($cfg['url'] ?? 'https://api.grok.com/v1/responses');
         $model = (string) ($options['model'] ?? ($cfg['model'] ?? ($textCfg['model'] ?? $this->textModel)));
         $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? ($textCfg['temperature'] ?? $this->textTemperature)));
         $maxOutputTokens = (int) ($options['max_output_tokens'] ?? ($cfg['max_output_tokens'] ?? ($textCfg['max_output_tokens'] ?? ($textCfg['max_tokens'] ?? $this->textMaxTokens))));
@@ -524,7 +524,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
                 'file' => new DataPart($binaryContent, $filename, $mimeType),
             ]);
 
-            $response = $this->httpClient->request('POST', 'https://api.x.ai/v1/files', [
+            $response = $this->httpClient->request('POST', 'https://api.grok.com/v1/files', [
                 'headers' => array_merge(
                     ['Authorization' => 'Bearer '.$this->apiKey],
                     $formData->getPreparedHeaders()->toArray(),
@@ -568,7 +568,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
     private function deleteDocumentFile(string $fileId): void
     {
         try {
-            $response = $this->httpClient->request('DELETE', 'https://api.x.ai/v1/files/'.rawurlencode($fileId), [
+            $response = $this->httpClient->request('DELETE', 'https://api.grok.com/v1/files/'.rawurlencode($fileId), [
                 'headers' => ['Authorization' => 'Bearer '.$this->apiKey],
             ]);
             $response->getStatusCode();
@@ -1128,7 +1128,7 @@ final class GrokProvider implements AiProviderInterface, AiImageProviderInterfac
             return null;
         }
 
-        $url = 'https://api.x.ai/v1/videos/'.rawurlencode($jobId);
+        $url = 'https://api.grok.com/v1/videos/'.rawurlencode($jobId);
 
         try {
             $resp = $this->httpClient->request('GET', $url, [

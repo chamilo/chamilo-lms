@@ -193,7 +193,7 @@ final class AiDocumentInputProvidersTest extends TestCase
 
         [$upload, $respond, $delete] = $this->requests;
         self::assertSame('POST', $upload['method']);
-        self::assertSame('https://api.x.ai/v1/files', $upload['url']);
+        self::assertSame('https://api.grok.com/v1/files', $upload['url']);
         self::assertSame('Bearer xk-test', $this->header($upload, 'authorization'));
         self::assertStringContainsString('multipart/form-data', (string) $this->header($upload, 'content-type'));
         self::assertLessThan(strpos($upload['body'], 'name="file"'), strpos($upload['body'], 'name="purpose"'));
@@ -201,7 +201,7 @@ final class AiDocumentInputProvidersTest extends TestCase
         self::assertStringContainsString('filename="a.pdf"', $upload['body']);
         self::assertStringContainsString(self::PDF, $upload['body']);
 
-        self::assertSame('https://api.x.ai/v1/responses', $respond['url']);
+        self::assertSame('https://api.grok.com/v1/responses', $respond['url']);
         $json = json_decode($respond['body'], true);
         self::assertSame('grok-test', $json['model']);
         self::assertFalse($json['store'], 'The response must not be stored by the provider.');
@@ -214,7 +214,7 @@ final class AiDocumentInputProvidersTest extends TestCase
         ]], $json['input']);
 
         self::assertSame('DELETE', $delete['method']);
-        self::assertSame('https://api.x.ai/v1/files/file_abc', $delete['url']);
+        self::assertSame('https://api.grok.com/v1/files/file_abc', $delete['url']);
         self::assertSame(12, $this->saved[0]->getTotalTokens());
     }
 

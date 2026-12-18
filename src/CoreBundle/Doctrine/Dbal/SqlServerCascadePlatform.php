@@ -28,6 +28,22 @@ final class SqlServerCascadePlatform extends SQLServerPlatform
     }
 
     /**
+     * FETCH NEXT 0 ROWS is refused: an empty page skips past the end instead (see SqlServerSqlRewriter).
+     *
+     * @param string   $query
+     * @param int|null $limit
+     * @param int      $offset
+     */
+    protected function doModifyLimitQuery($query, $limit, $offset): string
+    {
+        if (0 === $limit) {
+            return parent::doModifyLimitQuery($query, 1, 2147483647);
+        }
+
+        return parent::doModifyLimitQuery($query, $limit, $offset);
+    }
+
+    /**
      * The format of what DATETIME2(0) holds, which is what DBAL reads and writes for a date and time.
      */
     public function getDateTimeFormatString(): string

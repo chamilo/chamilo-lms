@@ -92,6 +92,41 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
         ];
 
+        yield 'select star grouped by its key becomes DISTINCT' => [
+            'SELECT s.* FROM session s INNER JOIN a ON s.id = a.session_id WHERE a.x = ? GROUP BY s.id ORDER BY s.title ASC',
+            'SELECT DISTINCT s.* FROM session s INNER JOIN a ON s.id = a.session_id WHERE a.x = ?  ORDER BY s.title ASC',
+        ];
+
+        yield 'select star with an aggregate in HAVING keeps its GROUP BY' => [
+            'SELECT s.* FROM session s JOIN x ON 1=1 GROUP BY s.id HAVING COUNT(x.id) > 1',
+            'SELECT s.* FROM session s JOIN x ON 1=1 GROUP BY s.id HAVING COUNT(x.id) > 1',
+        ];
+
+        yield 'the ORDER BY that DBAL adds after a quoted one is dropped' => [
+            "SELECT id FROM user WHERE id >= '1' ORDER BY `id` asc ORDER BY (SELECT 0) OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY",
+            "SELECT id FROM [user] WHERE id >= '1' ORDER BY [id] asc OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY",
+        ];
+
+        yield 'view used as an alias is quoted' => [
+            'SELECT view.id FROM c_lp_view view WHERE view.x = 1',
+            'SELECT [view].id FROM c_lp_view [view] WHERE [view].x = 1',
+        ];
+
+        yield 'CREATE VIEW keeps its keyword' => [
+            'CREATE VIEW v AS SELECT 1',
+            'CREATE VIEW v AS SELECT 1',
+        ];
+
+        yield 'TIMESTAMPDIFF is DATEDIFF_BIG' => [
+            'SELECT TIMESTAMPDIFF(SECOND, a.x, a.y) FROM t a',
+            'SELECT DATEDIFF_BIG(SECOND, a.x, a.y) FROM t a',
+        ];
+
+        yield 'a column twice in the order by is kept once' => [
+            'SELECT id FROM t ORDER BY a.name, a.id DESC, a.name ASC',
+            'SELECT id FROM t ORDER BY a.name, a.id DESC',
+        ];
+
         yield 'limit with positional parameters keeps their order' => [
             'SELECT id FROM course ORDER BY id LIMIT ?, ?',
             'SELECT id FROM course ORDER BY id OFFSET ? ROWS FETCH NEXT ? ROWS ONLY',

@@ -89,10 +89,10 @@ final class SqlServerSqlRewriter
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by)/i', $sql)) {
+        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by|order\s+by|view|timestampdiff)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
@@ -102,10 +102,20 @@ final class SqlServerSqlRewriter
             $tokens = self::quoteMixedCaseAliases(self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))));
         }
         $tokens = self::rewriteDateFunction($tokens, $oracle);
+        if (!$oracle) {
+            $tokens = self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG');
+        }
+        $tokens = self::dedupeOrderBy($tokens);
         $tokens = self::completeGroupBy($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
 
-        return [implode('', array_column($tokens, 1)), $swaps];
+        $sql = implode('', array_column($tokens, 1));
+        if (!$oracle) {
+            // Database::addLimit() lets DBAL add its own "ORDER BY (SELECT 0)" to a query that has an ORDER BY with a quoted name.
+            $sql = (string) preg_replace('/(\bORDER\s+BY\s+[^()]*?)\s+ORDER\s+BY\s+\(SELECT\s+0\)(\s+OFFSET\b)/i', '$1$2', $sql);
+        }
+
+        return [$sql, $swaps];
     }
 
     /**
@@ -697,6 +707,14 @@ final class SqlServerSqlRewriter
                     }
                 }
 
+                // "lp_view view": VIEW is reserved on SQL Server, and the legacy code uses it as an alias.
+                if (!$oracle && 'VIEW' === $upper && !\in_array($previous, ['CREATE', 'DROP', 'ALTER', 'MATERIALIZED', 'REPLACE', 'TEMPORARY'], true)) {
+                    $tokens[$index] = ['quoted', '[view]'];
+                    $previous = 'QUOTED';
+
+                    continue;
+                }
+
                 if (\in_array($upper, self::CLAUSE_KEYWORDS, true)) {
                     $clause = $upper;
                 } elseif ('JOIN' === $upper) {
@@ -861,6 +879,110 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * Renames a function that SQL Server has under another name and with the same arguments.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function renameFunction(array $tokens, string $from, string $to): array
+    {
+        foreach ($tokens as $i => $token) {
+            if ('word' === $token[0] && $from === strtoupper($token[1])) {
+                $next = self::significantAfter($tokens, $i);
+                if (null !== $next && '(' === $tokens[$next][1]) {
+                    $tokens[$i] = ['word', $to];
+                }
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * MySQL accepts the same column twice in an ORDER BY, SQL Server refuses it: the repeats change nothing, so they go.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function dedupeOrderBy(array $tokens): array
+    {
+        $stop = ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0] || 'ORDER' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $by = self::significantAfter($tokens, $i);
+            if (null === $by || 'BY' !== strtoupper($tokens[$by][1])) {
+                continue;
+            }
+
+            $count = \count($tokens);
+            $end = $count;
+            $depth = 0;
+            for ($j = $by + 1; $j < $count; ++$j) {
+                $text = $tokens[$j][1];
+                if ('(' === $text) {
+                    ++$depth;
+                } elseif (')' === $text) {
+                    if (0 === $depth) {
+                        $end = $j;
+
+                        break;
+                    }
+                    --$depth;
+                } elseif (0 === $depth && 'word' === $tokens[$j][0] && \in_array(strtoupper($text), $stop, true)) {
+                    $end = $j;
+
+                    break;
+                }
+            }
+
+            $items = self::splitItems($tokens, $by + 1, $end);
+            $kept = [];
+            $seen = [];
+            foreach ($items as $item) {
+                $sig = self::significant($item);
+                $expression = self::firstSignificant($item, \count($sig));
+                if ([] !== $sig && \in_array(strtoupper($sig[\count($sig) - 1][1]), ['ASC', 'DESC'], true)) {
+                    $expression = self::firstSignificant($item, \count($sig) - 1);
+                }
+                $key = self::normalize($expression);
+                if ('' !== $key && isset($seen[$key])) {
+                    continue;
+                }
+                $seen[$key] = true;
+                $kept[] = self::firstSignificant($item, \count($sig));
+            }
+            if (\count($kept) === \count($items)) {
+                $i = $by;
+
+                continue;
+            }
+
+            $list = [['space', ' ']];
+            foreach ($kept as $n => $item) {
+                if ($n > 0) {
+                    $list[] = ['punct', ','];
+                    $list[] = ['space', ' '];
+                }
+                foreach ($item as $token) {
+                    $list[] = $token;
+                }
+            }
+            $tail = \array_slice($tokens, $end);
+            if ([] !== $tail && 'word' === $tail[0][0]) {
+                $list[] = ['space', ' '];
+            }
+            $tokens = array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+            $i = $by;
+        }
+
+        return $tokens;
+    }
+
+    /**
      * MySQL accepts a SELECT list (and an ORDER BY) with columns that are not in the GROUP BY, and a select alias in
      * the GROUP BY: the legacy code relies on both. SQL Server and Oracle refuse them. A column that is left out of
      * the GROUP BY is, in those queries, one that follows from the grouped columns (they group on the primary key),
@@ -1011,6 +1133,15 @@ final class SqlServerSqlRewriter
         $groupItems = self::splitItems($tokens, $by + 1, $groupEnd);
         $orderItems = null === $orderStart ? [] : self::splitItems($tokens, $orderStart, $orderEnd);
 
+        // SELECT s.* ... GROUP BY s.id: MySQL reads the other columns of s as following from its key. SQL Server does not,
+        // and the grouping only removes the rows the joins repeat, which DISTINCT does.
+        if (!$oracle && 'HAVING' !== strtoupper((string) ($tokens[$groupEnd][1] ?? ''))) {
+            $collapsed = self::collapseStarGroupBy($tokens, $select, $selectStart, $by, $groupEnd, $selectItems, $groupItems, $orderItems);
+            if (null !== $collapsed) {
+                return $collapsed;
+            }
+        }
+
         // Expression and alias of each select item.
         $expressions = [];
         $aliases = [];
@@ -1089,6 +1220,51 @@ final class SqlServerSqlRewriter
         }
 
         return array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}>       $tokens
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $selectItems
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $groupItems
+     * @param list<list<array{0: string, 1: string, 2?: int}>> $orderItems
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>|null
+     */
+    private static function collapseStarGroupBy(array $tokens, int $select, int $selectStart, int $by, int $groupEnd, array $selectItems, array $groupItems, array $orderItems): ?array
+    {
+        if (1 !== \count($selectItems) || 1 !== \count($groupItems)) {
+            return null;
+        }
+        $star = self::normalize(self::firstSignificant($selectItems[0], \count(self::significant($selectItems[0]))));
+        if (1 !== preg_match('/\A([a-z0-9_\[\]"]+)\.\*\z/i', $star, $m)) {
+            return null;
+        }
+        $alias = strtolower($m[1]);
+        $group = strtolower(self::normalize(self::firstSignificant($groupItems[0], \count(self::significant($groupItems[0])))));
+        if ($group !== $alias.'.id' && $group !== $alias.'.iid') {
+            return null;
+        }
+        foreach ($orderItems as $item) {
+            $sig = self::significant($item);
+            if ([] === $sig || !str_starts_with(strtolower(self::normalize($item)), $alias.'.')) {
+                return null;
+            }
+        }
+
+        $groupStart = self::significantBefore($tokens, $by);
+        if (null === $groupStart) {
+            return null;
+        }
+        $head = \array_slice($tokens, 0, $selectStart);
+        $hasDistinct = $selectStart > $select + 1;
+        if (!$hasDistinct) {
+            $head[] = ['space', ' '];
+            $head[] = ['word', 'DISTINCT'];
+        }
+        $tail = \array_slice($tokens, $groupEnd);
+        $selectList = \array_slice($tokens, $selectStart, $groupStart - $selectStart);
+
+        return array_merge($head, $selectList, [] !== $tail ? [['space', ' ']] : [], $tail);
     }
 
     /**

@@ -211,6 +211,56 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
     }
 
     /**
+     * Read-only PDF data for an attempt selected by the administrative export controller.
+     * Never used by the learner result API; the caller validates course, session and portal scope.
+     */
+    public function provideForAdministrativeExport(Operation $operation, CQuiz $quiz, TrackEExercise $attempt): ExerciseRuntimeResult
+    {
+        if (!$this->security->isGranted('ROLE_SESSION_MANAGER') || $attempt->getQuiz()?->getIid() !== $quiz->getIid()) {
+            throw new AccessDeniedHttpException('You are not allowed to export this attempt.');
+        }
+
+        $questionIds = $this->parseQuestionIds((string) $attempt->getDataTracking());
+        if ([] === $questionIds) {
+            $questionIds = $this->getExerciseQuestionIds($quiz);
+        }
+        $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $visibility = $this->getManagerResultVisibility($this->getResultVisibility($quiz, true));
+        $visibility['isReviewMode'] = true;
+        $visibility['showQuestionTitle'] = true;
+        $visibility['showQuestionType'] = true;
+        $visibility['hideCorrectAnsweredQuestions'] = false;
+
+        $result = new ExerciseRuntimeResult();
+        $result->exerciseId = (int) $quiz->getIid();
+        $result->attemptId = (int) $attempt->getExeId();
+        $result->title = $quiz->getTitle();
+        $result->description = (string) $quiz->getDescription();
+        $result->visibility = $visibility;
+        $result->attempt = $this->normalizeAttempt($attempt, $quiz, $visibility);
+        if (!$this->isCompletedAttempt($attempt)) {
+            $result->attempt['status'] = $attempt->getStatus();
+            $result->attempt['completedAt'] = null;
+            $result->attempt['passed'] = null;
+            $result->attempt['textWhenFinished'] = '';
+            $result->attempt['scoreIsPartial'] = true;
+        }
+        $result->questions = [] === $questionIds ? [] : $this->getQuestions(
+            $operation,
+            $quiz,
+            $questionIds,
+            $rowsByQuestion,
+            $visibility,
+            $this->parseQuestionIds((string) $attempt->getQuestionsToCheck()),
+            true,
+            true,
+        );
+
+        return $result;
+    }
+
+    /**
      * @param array<int, array<string, mixed>> $questions
      *
      * @return array<int, array<string, mixed>>

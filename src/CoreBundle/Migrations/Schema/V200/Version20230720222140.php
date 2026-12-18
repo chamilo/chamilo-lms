@@ -36,13 +36,14 @@ final class Version20230720222140 extends AbstractMigrationChamilo
             $content = $socialPost->getContent();
 
             // Each link is replaced by the URL of its own file, so a post with several files keeps them all
-            $pattern = '/(href|src)="[^"]*(\/upload\/users\/(?:\d+\/)?(\d+)\/my_files\/([^\/"]+))"/i';
+            // Also a file of a subfolder of my_files ("my_files/lms/devoirs.png"), see getLegacyPersonalFileTitle()
+            $pattern = '/(href|src)="[^"]*(\/upload\/users\/(?:\d+\/)?(\d+)\/my_files\/([^"]+))"/i';
             $updatedContent = preg_replace_callback(
                 $pattern,
                 function (array $matches) use ($userRepo, $personalRepo, $fallbackUser): string {
                     $userId = (int) $matches[3];
                     // Links are URL-encoded ("LOGO%20TRANSPARENT.jpg"), the file and its title are not
-                    $filename = urldecode($matches[4]);
+                    $filename = $this->getLegacyPersonalFileTitle(urldecode($matches[4]));
 
                     if (!is_file($this->getUpdateRootPath().'/app'.urldecode($matches[2]))) {
                         return $matches[0];

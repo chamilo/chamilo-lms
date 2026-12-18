@@ -28,9 +28,19 @@ $oLP = null;
 $debug = false;
 $current_course_tool = TOOL_LEARNPATH;
 $lpItemId = (int) ($_REQUEST['id'] ?? $_REQUEST['lp_item_id'] ?? $_REQUEST['item_id'] ?? 0);
+// The included pages read lp_id from the query string, the body or $_REQUEST (which can hold a cookie): all of them
+// must name the same learning path.
+$lpIdSources = array_filter(
+    [$_GET['lp_id'] ?? null, $_POST['lp_id'] ?? null, $_REQUEST['lp_id'] ?? null],
+    static fn (mixed $value): bool => null !== $value
+);
+if (count(array_unique(array_map('intval', $lpIdSources))) > 1) {
+    api_not_allowed(true);
+}
 $lpId = isset($_REQUEST['lp_id']) ? (int) $_REQUEST['lp_id'] : 0;
-$courseId = isset($_REQUEST['cid']) ? (int) $_REQUEST['cid'] : api_get_course_int_id();
-$sessionId = isset($_REQUEST['sid']) ? (int) $_REQUEST['sid'] : api_get_session_id();
+// The course and session that api_protect_course_script() checked, never a cid or sid of the body.
+$courseId = api_get_course_int_id();
+$sessionId = api_get_session_id();
 $lpRepo = Container::getLpRepository();
 $lpItemRepo = Container::getLpItemRepository();
 $courseInfo = api_get_course_info_by_id($courseId);
@@ -157,12 +167,9 @@ if (!empty($lpItemId)) {
 }
 
 if ($lpId) {
-    /** @var CLp $lp */
-    $lp = $lpRepo->find($lpId);
     // Ignore a learning path that is not linked to the current course.
-    if ($lp && (null === $course || null === $lp->getFirstResourceLinkFromCourseSession($course))) {
-        $lp = null;
-    }
+    /** @var CLp|null $lp */
+    $lp = learnpath::lpBelongsToCurrentCourse($lpId) ? $lpRepo->find($lpId) : null;
     // Regenerate a new lp object? Not always as some pages don't need the object (like upload?)
     if ($lp) {
         $logInfo = [
@@ -188,7 +195,15 @@ if ($lpId) {
                 break;
         }
         Session::write('oLP', $oLP);
+    } else {
+        // Never fall back to the learning path cached in the session for a lp_id that was refused.
+        $lp_found = false;
+        $oLP = null;
     }
+}
+// An item id of the request is only used with the learning path checked above.
+if ($lpItem && (null === $lp || (int) $lpItem->getLp()->getIid() !== (int) $lp->getIid())) {
+    $lpItem = null;
 }
 
 $is_allowed_to_edit = api_is_allowed_to_edit(false, true, false, false);

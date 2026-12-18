@@ -14,8 +14,9 @@ use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 
-class ClaudeProvider implements AiProviderInterface, AiDocumentProviderInterface
+class ClaudeProvider implements AiProviderInterface, AiDocumentProviderInterface, AiTextDocumentInputInterface
 {
     private string $apiKey;
     private string $anthropicVersion;
@@ -335,6 +336,115 @@ Return only valid questions without extra text.',
             $prompt,
             $toolName
         );
+    }
+
+    /**
+     * Send a PDF inline (base64 "document" content block) through the Messages API.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function generateTextFromDocument(
+        string $prompt,
+        string $toolName,
+        string $filename,
+        string $mimeType,
+        string $binaryContent,
+        array $options = []
+    ): ?string {
+        $label = $this->getProviderLabel();
+        $userId = $this->getUserId();
+        if (!$userId) {
+            error_log('[AI]['.$label.'][document_input] User not authenticated.');
+
+            return 'Error: User is not authenticated.';
+        }
+
+        $promptTrimmed = trim($prompt);
+        if ('' === $promptTrimmed) {
+            return 'Error: Empty prompt.';
+        }
+
+        if ('' === trim($filename) || '' === trim($mimeType) || '' === $binaryContent) {
+            return 'Error: Missing document payload.';
+        }
+
+        if ('application/pdf' !== strtolower(trim($mimeType))) {
+            return 'Error: Unsupported document type.';
+        }
+
+        $options = array_merge([
+            'url' => $this->documentApiUrl,
+            'model' => $this->documentModel,
+            'temperature' => $this->documentTemperature,
+            'max_tokens' => $this->documentMaxTokens,
+        ], $options);
+        $resolved = $this->resolveTextOptions($options);
+
+        $payload = [
+            'model' => $resolved['model'],
+            'max_tokens' => $resolved['max_tokens'],
+            'temperature' => $resolved['temperature'],
+            'messages' => [
+                [
+                    'role' => 'user',
+                    'content' => [
+                        [
+                            'type' => 'document',
+                            'source' => [
+                                'type' => 'base64',
+                                'media_type' => 'application/pdf',
+                                'data' => base64_encode($binaryContent),
+                            ],
+                        ],
+                        [
+                            'type' => 'text',
+                            'text' => $promptTrimmed,
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        try {
+            $response = $this->httpClient->request('POST', $resolved['url'], [
+                'headers' => $this->buildHeaders(),
+                'json' => $payload,
+            ]);
+
+            $statusCode = $response->getStatusCode();
+            $data = $response->toArray(false);
+
+            $errorMessage = $this->extractErrorMessage($data);
+            if (200 !== $statusCode || null !== $errorMessage) {
+                $message = $errorMessage ?? 'Invalid response from '.$label.'.';
+                error_log('[AI]['.$label.'][document_input] Error response (status='.$statusCode.'): '.$message);
+
+                return 'Error: '.$message;
+            }
+
+            $generated = $this->extractTextContent($data);
+            if ('' === trim($generated)) {
+                error_log('[AI]['.$label.'][document_input] Empty content returned.');
+
+                return 'Error: Empty response from '.$label.'.';
+            }
+
+            $usage = $this->extractUsage($data);
+            $this->saveAiRequest(
+                $userId,
+                $toolName,
+                mb_substr($promptTrimmed, 0, 900),
+                $usage['prompt_tokens'],
+                $usage['completion_tokens'],
+                $usage['total_tokens']
+            );
+
+            return trim($generated);
+        } catch (Throwable $e) {
+            error_log('[AI]['.$label.'][document_input] Exception: '.$e->getMessage());
+
+            return 'Error: '.$e->getMessage();
+        }
     }
 
     protected function getProviderKey(): string

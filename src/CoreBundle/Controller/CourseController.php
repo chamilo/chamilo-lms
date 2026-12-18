@@ -1959,7 +1959,7 @@ class CourseController extends ToolBaseController
         $message .= 'Objectives: '.$request->getObjetives()."\n";
         $message .= 'Target audience: '.$request->getTargetAudience()."\n";
         $baseUrl = rtrim((string) ($accessUrlHelper->getCurrent()?->getUrl() ?? ''), '/');
-        $reviewUrl = $baseUrl.'/main/admin/course_request_edit.php?id='.$request->getId();
+        $reviewUrl = $baseUrl.'/admin/course-requests/edit/'.$request->getId();
         $message .= 'Review: '.$reviewUrl."\n";
 
         try {

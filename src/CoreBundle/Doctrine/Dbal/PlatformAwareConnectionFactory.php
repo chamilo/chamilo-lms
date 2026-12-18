@@ -7,6 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
 use Chamilo\CoreBundle\Doctrine\Type\CitextType;
+use Chamilo\CoreBundle\Doctrine\Type\OracleStringType;
+use Chamilo\CoreBundle\Doctrine\Type\OracleTextType;
+use Chamilo\CoreBundle\Doctrine\Type\OracleUuidType;
 use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\Bundle\DoctrineBundle\ConnectionFactory;
 use Doctrine\Common\EventManager;
@@ -63,13 +66,41 @@ final class PlatformAwareConnectionFactory
             CitextType::register();
         }
 
-        return $this->inner->createConnection(self::adaptParameters($params, $this->dsnParser), $config, $eventManager, $mappingTypes);
+        $connection = $this->inner->createConnection(self::adaptParameters($params, $this->dsnParser), $config, $eventManager, $mappingTypes);
+
+        if (self::isOracle($params, $this->dsnParser)) {
+            // Oracle (beta): a RAW(16) column cannot take the binary UUID as a character parameter; it is CHAR(36).
+            // After the inner factory, which registers the types of the configuration (Symfony's "uuid") itself.
+            Type::overrideType(OracleUuidType::NAME, OracleUuidType::class);
+            // Oracle stores an empty string as NULL: read it back as the empty string.
+            Type::overrideType(Types::STRING, OracleStringType::class);
+            Type::overrideType(Types::TEXT, OracleTextType::class);
+        }
+
+        return $connection;
     }
 
     /**
      * @param array<string, mixed> $params
      */
     public static function isPostgreSql(array $params, ?DsnParser $dsnParser = null): bool
+    {
+        return self::driverIsOneOf($params, ['pdo_pgsql', 'pgsql'], $dsnParser);
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    public static function isOracle(array $params, ?DsnParser $dsnParser = null): bool
+    {
+        return self::driverIsOneOf($params, ['oci8', 'pdo_oci'], $dsnParser);
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     * @param list<string>         $drivers
+     */
+    private static function driverIsOneOf(array $params, array $drivers, ?DsnParser $dsnParser): bool
     {
         $driver = $params['driver'] ?? null;
         $url = $params['url'] ?? null;
@@ -81,7 +112,7 @@ final class PlatformAwareConnectionFactory
             }
         }
 
-        return \in_array($driver, ['pdo_pgsql', 'pgsql'], true);
+        return \in_array($driver, $drivers, true);
     }
 
     /**

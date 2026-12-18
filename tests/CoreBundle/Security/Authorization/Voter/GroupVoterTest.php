@@ -8,12 +8,20 @@ namespace Chamilo\Tests\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GroupVoter;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 class GroupVoterTest extends WebTestCase
@@ -28,9 +36,10 @@ class GroupVoterTest extends WebTestCase
         $voter = $this->getContainer()->get(GroupVoter::class);
         foreach ($tests as $message => $test) {
             [$expected, $user, $group] = $test;
+            $attribute = $test[3] ?? GroupVoter::VIEW;
             $client->loginUser($user);
-            $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
-            $this->assertSame($expected, $voter->vote($token, $group, ['VIEW']), $message);
+            $token = $this->getContainer()->get(TokenStorageInterface::class)->getToken();
+            $this->assertSame($expected, $voter->vote($token, $group, [$attribute]), $message);
         }
     }
 
@@ -58,12 +67,85 @@ class GroupVoterTest extends WebTestCase
         $group->setParent($teacherCourse);
 
         $client->loginUser($teacher);
-        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+        $token = $this->getContainer()->get(TokenStorageInterface::class)->getToken();
         $voter = $this->getContainer()->get(GroupVoter::class);
 
         foreach (['VIEW', 'EDIT', 'DELETE'] as $attribute) {
             $this->assertSame(VoterInterface::ACCESS_DENIED, $voter->vote($token, $group, [$attribute]), $attribute);
         }
+    }
+
+    /**
+     * A learner subscribed to a private course only through a session has no course_rel_user row
+     * of the base course. Inside that session they must still enter the groups they are a member
+     * of, or every session group of a private course is closed to its own members.
+     */
+    public function testSessionStudentEntersTheirGroupOfAPrivateCourseOnlyInThatSession(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+
+        $course = $this->createCourse('private_course_in_session');
+        $course->setVisibility(Course::REGISTERED);
+        $em->persist($course);
+
+        $member = $this->createUser('session_group_member');
+        $nonMember = $this->createUser('session_student_not_in_group');
+        $otherSessionStudent = $this->createUser('student_of_another_session');
+
+        $session = $this->createSession('Session of the group');
+        $session->addCourse($course);
+        $session->addUserInCourse(Session::STUDENT, $member, $course);
+        $session->addUserInCourse(Session::STUDENT, $nonMember, $course);
+        $em->persist($session);
+
+        $otherSession = $this->createSession('Another session');
+        $otherSession->addCourse($course);
+        $otherSession->addUserInCourse(Session::STUDENT, $otherSessionStudent, $course);
+        $em->persist($otherSession);
+        $em->flush();
+
+        $group = $this->createGroup('Session group', $course);
+        $group->setStatus(true);
+        foreach ([$member, $otherSessionStudent] as $user) {
+            $relation = (new CGroupRelUser())
+                ->setStatus(1)
+                ->setUser($user)
+                ->setGroup($group)
+                ->setRole('')
+                ->setCId($course->getId())
+            ;
+            $em->persist($relation);
+            $group->getMembers()->add($relation);
+        }
+        $em->flush();
+
+        $voter = $this->getContainer()->get(GroupVoter::class);
+        $requestStack = $this->getContainer()->get(RequestStack::class);
+        $tokenStorage = $this->getContainer()->get(TokenStorageInterface::class);
+        $vote = function (User $user, ?int $sessionId) use ($client, $voter, $group, $requestStack, $tokenStorage): int {
+            $client->loginUser($user);
+            $request = new Request();
+            $request->setSession(new HttpSession(new MockArraySessionStorage()));
+            if (null !== $sessionId) {
+                $request->getSession()->set('sid', $sessionId);
+            }
+            $requestStack->push($request);
+            $token = $tokenStorage->getToken();
+            $result = $voter->vote($token, $group, [GroupVoter::VIEW]);
+            $requestStack->pop();
+
+            return $result;
+        };
+
+        $this->assertSame(VoterInterface::ACCESS_GRANTED, $vote($member, $session->getId()), 'member, in the session');
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $vote($member, null), 'member, outside any session');
+        $this->assertSame(VoterInterface::ACCESS_DENIED, $vote($nonMember, $session->getId()), 'not a member of the group');
+        $this->assertSame(
+            VoterInterface::ACCESS_DENIED,
+            $vote($otherSessionStudent, $session->getId()),
+            'student of another session, in a session they do not belong to'
+        );
     }
 
     public function provideVoteTests()
@@ -96,13 +178,32 @@ class GroupVoterTest extends WebTestCase
 
         yield 'admin access to course' => [VoterInterface::ACCESS_GRANTED, $admin, $group];
 
-        yield 'student with no access to course' => [VoterInterface::ACCESS_GRANTED, $student, $group];
+        // Every tool of a new group is private: only its members and tutors enter it.
+        yield 'student with no access to course' => [VoterInterface::ACCESS_DENIED, $student, $group];
 
-        yield 'student with access to course' => [VoterInterface::ACCESS_GRANTED, $studentWithAccess, $group];
+        yield 'student with access to course' => [VoterInterface::ACCESS_DENIED, $studentWithAccess, $group];
 
-        yield 'teacher with no access to course' => [VoterInterface::ACCESS_GRANTED, $teacher, $group];
+        yield 'teacher with no access to course' => [VoterInterface::ACCESS_DENIED, $teacher, $group];
 
         yield 'teacher with access to course' => [VoterInterface::ACCESS_GRANTED, $teacherWithAccess, $group];
+
+        // A public tool opens the group space and that tool to every learner, and nothing else.
+        $group->setDocState(CGroup::TOOL_PUBLIC);
+        $em->flush();
+
+        $documents = GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS);
+        $work = GroupVoter::viewToolAttribute(CourseGroupTool::WORK);
+
+        yield 'student enters a group with public documents' => [VoterInterface::ACCESS_GRANTED, $studentWithAccess, $group];
+
+        yield 'student uses the public documents' => [VoterInterface::ACCESS_GRANTED, $studentWithAccess, $group, $documents];
+
+        yield 'student does not use the private assignments' => [VoterInterface::ACCESS_DENIED, $studentWithAccess, $group, $work];
+
+        yield 'teacher uses the private assignments' => [VoterInterface::ACCESS_GRANTED, $teacherWithAccess, $group, $work];
+
+        $group->setDocState(CGroup::TOOL_PRIVATE);
+        $em->flush();
 
         $group->setStatus(false);
         $em->persist($group);
@@ -149,6 +250,7 @@ class GroupVoterTest extends WebTestCase
         ;
         $em->persist($groupRelUser);
         $em->flush();
+        $group2->getMembers()->add($groupRelUser);
 
         $groupRelTutor = (new CGroupRelTutor())
             ->setUser($studentInGroup2IsTutor)
@@ -157,6 +259,7 @@ class GroupVoterTest extends WebTestCase
         ;
         $em->persist($groupRelTutor);
         $em->flush();
+        $group2->getTutors()->add($groupRelTutor);
 
         $denied = VoterInterface::ACCESS_DENIED;
         $granted = VoterInterface::ACCESS_GRANTED;
@@ -185,9 +288,26 @@ class GroupVoterTest extends WebTestCase
 
         yield 'student no access to reg course status=true' => [$denied, $student, $group2];
 
-        yield 'student no access to group 2' => [$granted, $studentWithAccess, $group2];
+        yield 'student no access to group 2' => [$denied, $studentWithAccess, $group2];
 
         yield 'student access to reg course group status=true' => [$granted, $studentInGroup2IsMember, $group2];
+
+        $documents = GroupVoter::viewToolAttribute(CourseGroupTool::DOCUMENTS);
+
+        yield 'member uses the private documents' => [$granted, $studentInGroup2IsMember, $group2, $documents];
+
+        yield 'tutor uses the private documents' => [$granted, $studentInGroup2IsTutor, $group2, $documents];
+
+        yield 'non-member does not use the private documents' => [$denied, $studentWithAccess, $group2, $documents];
+
+        $group2->setDocState(CGroup::TOOL_NOT_AVAILABLE);
+        $em->flush();
+
+        yield 'member does not use unavailable documents' => [$denied, $studentInGroup2IsMember, $group2, $documents];
+
+        yield 'tutor uses unavailable documents' => [$granted, $studentInGroup2IsTutor, $group2, $documents];
+
+        yield 'teacher uses unavailable documents' => [$granted, $teacherWithAccess, $group2, $documents];
 
         $registeredCourse->setVisibility(Course::HIDDEN);
         $em->persist($registeredCourse);

@@ -23,6 +23,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 final class GradebookCategoryApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+    use GradebookApiTestTrait;
 
     /**
      * @return array{course: Course, otherCourse: Course, teacher: User, student: User, outsider: User}
@@ -73,6 +74,8 @@ final class GradebookCategoryApiTest extends AbstractApiTest
      */
     private function overview(Client $client, Course $course, ?Course $nodeOf = null): array
     {
+        $this->gbSelectClient($client);
+
         return $client->request('GET', '/api/gradebook/overview'.$this->query($course, $nodeOf), [
             'headers' => ['Accept' => 'application/json'],
         ])->toArray(false);
@@ -85,6 +88,8 @@ final class GradebookCategoryApiTest extends AbstractApiTest
      */
     private function categoryAction(Client $client, Course $course, string $token, array $payload): array
     {
+        $this->gbSelectClient($client);
+
         return $client->request('POST', '/api/gradebook/categories/action'.$this->query($course), [
             'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json'],
             'json' => $payload + ['submittedCsrfToken' => $token],

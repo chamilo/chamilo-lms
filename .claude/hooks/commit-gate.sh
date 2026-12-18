@@ -12,7 +12,22 @@ command=$(jq -r '.tool_input.command // ""' <<<"$input")
 # Only act on git commit (also behind rtk, env prefixes, `git -C dir commit`, chained commands).
 grep -Eq '(^|[;&|[:space:]])(rtk[[:space:]]+)?git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+commit([[:space:]]|$)' <<<"$command" || exit 0
 
-cd "$CLAUDE_PROJECT_DIR" || exit 0
+# The repository the commit goes to: the session's current directory (a worktree has its own),
+# then a `cd <dir>` before the commit and a `git -C <dir>`, each relative to the previous one.
+cwd=$(jq -r '.cwd // empty' <<<"$input")
+cd "${cwd:-$CLAUDE_PROJECT_DIR}" || exit 0
+cd_dir=$(sed -nE 's/^(.*[;&|][[:space:]]*)?cd[[:space:]]+([^;&|[:space:]]+).*[[:space:]]commit([[:space:]].*)?$/\2/p' <<<"$command" | tr -d "\"'")
+[ -n "$cd_dir" ] && { cd "${cd_dir/#\~/$HOME}" || exit 0; }
+c_dir=$(sed -nE 's/.*git[[:space:]]+(-[^[:space:]]+[[:space:]]+)*-C[[:space:]]+([^[:space:]]+).*/\2/p' <<<"$command" | tr -d "\"'")
+[ -n "$c_dir" ] && { cd "${c_dir/#\~/$HOME}" || exit 0; }
+cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+
+# This hook runs before the command does, so files staged by a `git add` in the same command are not
+# staged yet and the checks below would see nothing. Make the staging a command of its own.
+if grep -Eq '(^|[;&|[:space:]])(rtk[[:space:]]+)?git([[:space:]]+-[^[:space:]]+([[:space:]]+[^-[:space:]][^[:space:]]*)?)*[[:space:]]+add([[:space:]]|$)' <<<"$command"; then
+    echo "Run git add and git commit as separate commands: this check reads the staged changes before the command runs." >&2
+    exit 2
+fi
 
 # `git commit -a` commits tracked changes that are not staged yet.
 if grep -Eq '[[:space:]](-[a-zA-Z]*a[a-zA-Z]*|--all)([[:space:]]|$)' <<<"$command"; then

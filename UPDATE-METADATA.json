@@ -14,6 +14,7 @@
         "public/main/admin/course_list.php",
         "public/main/admin/course_list_admin.php",
         "public/main/admin/course_user_import_by_email.php",
+        "public/main/admin/export_exercise_results.php",
         "public/main/admin/ldap_synchro.php",
         "public/main/admin/ldap_users_synchro.php",
         "public/main/admin/list_icons.php",

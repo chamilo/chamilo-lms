@@ -3,13 +3,18 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
-use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
 use ChamiloSession as Session;
+
+// Retired administrative jqGrid action. Do not reach the generic deletion handler.
+if ('get_gradebooks' === ($_GET['a'] ?? null)) {
+    http_response_code(410);
+    exit;
+}
 
 require_once __DIR__.'/../global.inc.php';
 
@@ -1326,12 +1331,6 @@ switch ($action) {
         $obj = new ExtraFieldOption($type);
         $count = $obj->get_count_by_field_id($field_id);
         break;
-    case 'get_gradebooks':
-        // Close the session as we don't need it any further
-        session_write_close();
-        $obj = new Gradebook();
-        $count = $obj->get_count();
-        break;
     case 'get_careers':
         // Close the session as we don't need it any further
         session_write_close();
@@ -2379,65 +2378,6 @@ switch ($action) {
             getReportGridOptions($sidx, $sord, (int) $start, (int) $limit)
         );
         break;
-    case 'get_gradebooks':
-        $columns = ['title', 'certificates', 'skills', 'actions', 'has_certificates'];
-        if (!in_array($sidx, $columns)) {
-            $sidx = 'title';
-        }
-        $result = Database::select(
-            '*',
-            $obj->table,
-            ['order' => "$sidx $sord", 'LIMIT' => "$start , $limit"]
-        );
-        $new_result = [];
-        foreach ($result as $item) {
-            if (0 != $item['parent_id']) {
-                continue;
-            }
-            $skills = $obj->getSkillsByGradebook($item['id']);
-            $courseId = $item['c_id'];
-            $courseInfo = api_get_course_info_by_id($courseId);
-
-            //Fixes bug when gradebook doesn't have names
-            if (empty($item['title'])) {
-                $item['title'] = $courseInfo['code'];
-            }
-
-            $item['title'] = Display::url(
-                $item['title'],
-                api_get_path(WEB_PATH).'gradebook/redirect?view=overview&sid=0&gid=0&cid='.$courseInfo['real_id']
-            );
-
-            if (!empty($item['certif_min_score']) && !empty($item['document_id'])) {
-                $item['certificates'] = Display::getMdiIcon(
-                    StateIcon::COMPLETE,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_SMALL,
-                    get_lang('With Certificate')
-                );
-                $item['has_certificates'] = '1';
-            } else {
-                $item['certificates'] = Display::getMdiIcon(
-                    StateIcon::WARNING,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_SMALL,
-                    get_lang('No certificate')
-                );
-                $item['has_certificates'] = '0';
-            }
-
-            if (!empty($skills)) {
-                $item['skills'] = '';
-                foreach ($skills as $skill) {
-                    $item['skills'] .= Display::span($skill['name'], ['class' => 'label_tag skill']);
-                }
-            }
-            $new_result[] = $item;
-        }
-        $result = $new_result;
-        break;
     case 'get_careers':
         $columns = ['title', 'description', 'actions'];
         if (!in_array($sidx, $columns)) {
@@ -2697,7 +2637,6 @@ $allowed_actions = [
     'get_promotions',
     'get_mail_template',
     'get_usergroups',
-    'get_gradebooks',
     'get_sessions',
     'get_session_access_overview',
     'get_session_lp_progress',

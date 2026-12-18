@@ -941,7 +941,7 @@ $actions .= Display::url(
 );
 $actions .= Display::url(
     Display::getMdiIcon(ActionIcon::INFORMATION, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Information')),
-    api_get_path(WEB_CODE_PATH)."admin/course_information.php?id=$courseId"
+    "/admin/course-information/$courseId"
 );
 
 echo Display::toolbarAction('toolbarCourseEdit', [Display::tabsOnlyLink($tabs, $currentView, 'course-edit-tabs')]);

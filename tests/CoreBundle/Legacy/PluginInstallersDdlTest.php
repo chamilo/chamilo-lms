@@ -21,9 +21,8 @@ use const JSON_THROW_ON_ERROR;
  * the comparison on purpose (see schemaOf()): the date and datetime columns that the schema API creates carry a
  * "(DC2Type:...)" column comment, which the former raw statements did not write. Another one is declared in golden():
  * Redirection and Tour named a character set but no collation (so they got the server's default one for it), the schema API
- * gives such a table the utf8mb4_unicode_ci collation of every other table of the platform. A third: the CStudio columns once
- * declared TINYINT (display width 4) are tinyint(1), the width of a boolean column (the display width of an integer cannot be
- * declared, the storage and the range are the same).
+ * gives such a table the utf8mb4_unicode_ci collation of every other table of the platform. The columns are in the form of
+ * PluginDdlScenario.php's snapshot(), the same on MariaDB and MySQL 8 (no integer display width, no quoted default).
  */
 final class PluginInstallersDdlTest extends TestCase
 {
@@ -192,7 +191,7 @@ final class PluginInstallersDdlTest extends TestCase
         $schema = [];
         foreach ($tables as $name => $table) {
             $table = array_intersect_key($table, array_flip(['raw', 'indexes', 'foreignKeys', 'engine', 'collation']));
-            $table['raw'] = array_map(static fn (string $column): string => str_replace('|tinyint(4)|', '|tinyint(1)|', (string) preg_replace('/\|\(DC2Type:[a-z_]+\)$/', '|', $column)), $table['raw']);
+            $table['raw'] = array_map(static fn (string $column): string => (string) preg_replace('/\|\(DC2Type:[a-z_]+\)$/', '|', $column), $table['raw']);
             $schema[$name] = $table;
         }
 

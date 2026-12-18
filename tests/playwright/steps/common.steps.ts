@@ -2107,6 +2107,11 @@ registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
 
+// lpManualValidation.feature switches the highlight of the gradebook list view on and off.
+registerSettingsGuard("@settings-lpManualValidation", [
+  { path: "/admin/settings/gradebook", field: "form_gradebook_highlight_manual_validation" },
+])
+
 // toolLp.feature's two "Check the PDF export..." scenarios toggle this
 // between No and Yes to exercise the LP list's PDF-export icon under both
 // states. The prerequisite scenarios below do the same for
@@ -6219,13 +6224,11 @@ When("I select a unique user import fixture {string}", async ({ page }, kind: st
   if (kind === "xml") {
     content = `<Contacts><Contact><LastName>Import</LastName><FirstName>QA</FirstName><Email>${username}@example.org</Email><UserName>${username}</UserName><Status>user</Status></Contact></Contacts>`
   }
-  await page
-    .locator('input[name="import_file"]')
-    .setInputFiles({
-      name: `${username}.${format}`,
-      mimeType: format === "xml" ? "text/xml" : "text/csv",
-      buffer: Buffer.from(content),
-    })
+  await page.locator('input[name="import_file"]').setInputFiles({
+    name: `${username}.${format}`,
+    mimeType: format === "xml" ? "text/xml" : "text/csv",
+    buffer: Buffer.from(content),
+  })
 })
 
 When("I submit the user import fixture", async ({ page }) => {
@@ -6370,5 +6373,101 @@ After({ tags: "@admin-user-import" }, async ({ page }) => {
     })
     expect(removal.ok()).toBeTruthy()
     expect((await removal.json()).success).toBe(true)
+  }
+})
+
+// Course export is read-only; select an existing scoped option without creating or deleting courses.
+When("I select one available course for export", async ({ page }) => {
+  const response = await page.request.get("/admin/course-export-data")
+  expect(response.ok()).toBe(true)
+  const { courses } = await response.json()
+  expect(courses.length).toBeGreaterThan(0)
+  const course = courses[0]
+  await page.locator('input[name="select_type"][value="selected"]').check()
+  const button = page.locator('button[name="export_courses"]')
+  await expect(button).toBeDisabled()
+  const trigger = page
+    .locator("#course_code")
+    .locator("xpath=ancestor-or-self::*[contains(concat(' ', normalize-space(@class), ' '), ' p-multiselect ')][1]")
+  await trigger.click({ force: true })
+  await page.locator(".p-multiselect-overlay").getByText(course.label, { exact: true }).click()
+  await page.keyboard.press("Escape")
+  await expect(button).toBeEnabled()
+  selectedCourseExportCodes.set(page, course.label.slice(course.label.lastIndexOf(" (") + 2, -1))
+})
+
+const selectedCourseExportCodes = new WeakMap<Page, string>()
+
+When("I export courses and verify the {string} file", async ({ page }, format: string) => {
+  const button = page.locator('button[name="export_courses"]')
+  await page.locator(`input[name="file_type"][value="${format}"]`).check()
+  await expect(button).toBeEnabled()
+  const [download] = await Promise.all([page.waitForEvent("download"), button.click()])
+  expect(download.suggestedFilename()).toMatch(new RegExp(`^export_courses_list_.*\\.${format}$`))
+  const content = fs.readFileSync(await download.path())
+  expect(content.length).toBeGreaterThan(0)
+  if (format === "xlsx") {
+    expect(content.subarray(0, 2).toString()).toBe("PK")
+    expect(content.includes(Buffer.from("xl/workbook.xml"))).toBe(true)
+  } else if (format === "csv") {
+    expect(content.toString("utf8").split(/\r?\n/, 1)[0]).toBe(
+      "Code,Title,CourseCategory,CourseCategoryName,Teacher,Language,Users,OtherTeachers",
+    )
+  } else {
+    const result = await page.evaluate((text) => {
+      const xml = new DOMParser().parseFromString(text, "application/xml")
+      return {
+        error: Boolean(xml.querySelector("parsererror")),
+        root: xml.documentElement.tagName,
+        codes: Array.from(xml.querySelectorAll("courses > item > code")).map((item) => item.textContent),
+      }
+    }, content.toString("utf8"))
+    expect(result.error).toBe(false)
+    expect(result.root).toBe("courses")
+    expect(result.codes).toEqual([selectedCourseExportCodes.get(page)])
+  }
+  await download.delete()
+})
+
+Then("invalid course export requests should be rejected", async ({ page }) => {
+  for (const [form, status] of [
+    [{ format: "invalid", scope: "all", courseIds: "[]" }, 400],
+    [{ format: "csv", scope: "invalid", courseIds: "[]" }, 400],
+    [{ format: "csv", scope: "selected", courseIds: "[]" }, 400],
+    [{ format: "csv", scope: "selected", courseIds: '{"0":1}' }, 400],
+    [{ format: "csv", scope: "selected", courseIds: "[0]" }, 400],
+    [{ format: "csv", scope: "all", courseIds: "[1]" }, 400],
+    [{ format: "csv", scope: "selected", courseIds: "[2147483647]" }, 404],
+  ] as const) {
+    const response = await page.request.post("/admin/course-export-data", {
+      form,
+      headers: { "Sec-Fetch-Site": "same-origin" },
+      maxRedirects: 0,
+    })
+    expect(response.status()).toBe(status)
+    expect(response.headers()["content-disposition"]).toBeUndefined()
+  }
+  const crossSite = await page.request.post("/admin/course-export-data", {
+    form: { format: "csv", scope: "all", courseIds: "[]" },
+    headers: { "Sec-Fetch-Site": "cross-site", Origin: "https://other.example.org" },
+    maxRedirects: 0,
+  })
+  expect(crossSite.status()).toBe(403)
+})
+
+Then("the course export endpoints should deny access", async ({ page }) => {
+  for (const method of ["GET", "POST"] as const) {
+    const response = await page.request.fetch("/admin/course-export-data", {
+      method,
+      maxRedirects: 0,
+      ...(method === "POST"
+        ? {
+            form: { format: "csv", scope: "all", courseIds: "[]" },
+            headers: { "Sec-Fetch-Site": "same-origin" },
+          }
+        : {}),
+    })
+    expect([302, 303, 401, 403]).toContain(response.status())
+    expect(response.headers()["content-disposition"]).toBeUndefined()
   }
 })

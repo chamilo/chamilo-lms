@@ -198,7 +198,7 @@ class CourseRequestManager
 
         // Sending an e-mail to the platform administrator.
         $email_body_admin = $email_body;
-        $email_body_admin .= "\n".get_lang('This course request can be approved on the following page:', $email_language).' '.api_get_path(WEB_CODE_PATH).'admin/course_request_edit.php?id='.$last_insert_id."\n";
+        $email_body_admin .= "\n".get_lang('This course request can be approved on the following page:', $email_language).' '.api_get_path(WEB_PATH).'admin/course-requests/edit/'.$last_insert_id."\n";
         $email_body_admin .= "\n".get_lang('The information about this course request is considered protected; it can be used only to open a new course within our e-learning portal; it should not be revealed to third parties.', $email_language)."\n";
 
         $recipient_name_admin = api_get_person_name(
@@ -513,10 +513,13 @@ class CourseRequestManager
             return false;
         }
 
-        // Make all the checks again before the new course creation.
-        /*if (CourseManager::course_code_exists($wanted_code)) {
+        // An accepted request must never create another course, even after the course is deleted.
+        if (COURSE_REQUEST_ACCEPTED === (int) $course_request_info['status']
+            || CourseManager::course_code_exists($course_request_info['code'])
+            || CourseManager::course_code_exists(CourseManager::generate_course_code($course_request_info['code']))
+        ) {
             return false;
-        }*/
+        }
 
         $user_id = (int) $course_request_info['user_id'];
         if ($user_id <= 0) {
@@ -543,7 +546,7 @@ class CourseRequestManager
         }
 
         $course = CourseManager::create_course($params);
-        if (null !== $course) {
+        if ($course instanceof \Chamilo\CoreBundle\Entity\Course) {
             // Mark the request as accepted.
             self::updateColumn($id, 'status', COURSE_REQUEST_ACCEPTED);
 

@@ -311,4 +311,14 @@ final class TrackELoginRecordRepositoryTest extends KernelTestCase
         $this->assertSame(3, $this->repo->countRecentFailedByUsername($this->tag));
         $this->assertSame(0, $this->repo->countRecentFailedByUsername($this->tag.'_nobody'));
     }
+
+    public function testHiddenIpIsNeitherSelectedNorUsedForFiltering(): void
+    {
+        $date = $this->dayOffset(0).' 10:00:00';
+        $this->record($this->tag, '203.0.113.81', false, $date);
+        $this->record($this->tag, '203.0.113.82', false, $date);
+        $hidden = $this->repo->findFailedPaginated(1, 10, ['username' => $this->tag, 'ip' => '203.0.113.99'], true);
+        self::assertSame(2, $hidden['total']);
+        self::assertSame([null, null], array_column($hidden['items'], 'user_ip'));
+    }
 }

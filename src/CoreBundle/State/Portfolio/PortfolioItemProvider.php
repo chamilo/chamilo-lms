@@ -176,7 +176,10 @@ final readonly class PortfolioItemProvider implements ProviderInterface
         $result->item = [
             'id' => $itemId,
             'title' => trim(strip_tags($item->getTitle())),
-            'content' => $this->sanitizePortfolioHtml($item->getContent()),
+            'content' => $this->sanitizePortfolioHtml(
+                $item->getContent(),
+                $this->isPortfolioTeacherAuthor($creator, $course, $session),
+            ),
             'createdAt' => $this->formatPortfolioDate($node->getCreatedAt()),
             'updatedAt' => $node->getUpdatedAt() > $node->getCreatedAt()
                 ? $this->formatPortfolioDate($node->getUpdatedAt())
@@ -349,7 +352,10 @@ final readonly class PortfolioItemProvider implements ProviderInterface
             $rowsByNodeId[$nodeId] = [
                 'id' => (int) $comment->getId(),
                 'resourceNodeId' => $nodeId,
-                'content' => $this->sanitizePortfolioHtml($comment->getContent()),
+                'content' => $this->sanitizePortfolioHtml(
+                    $comment->getContent(),
+                    $this->isPortfolioTeacherAuthor($creator, $course, $session),
+                ),
                 'excerpt' => $this->portfolioExcerpt($comment->getContent(), 280),
                 'date' => $this->formatPortfolioDate($comment->getDate()),
                 'author' => $this->normalizePortfolioUser($creator),

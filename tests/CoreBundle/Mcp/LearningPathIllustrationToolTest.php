@@ -18,6 +18,7 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
+use DateTimeImmutable;
 use Mcp\Exception\ToolCallException;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -262,7 +263,7 @@ final class LearningPathIllustrationToolTest extends KernelTestCase
         self::assertTrue($settings['hide_toc_frame']);
         self::assertTrue($settings['accumulate_scorm_time']);
         self::assertSame('2027-01-10T08:00:00+00:00', $settings['published_on']);
-        self::assertStringStartsWith('2027-02-10', (string) $settings['expired_on']);
+        self::assertSame((new DateTimeImmutable('2027-02-10'))->getTimestamp(), (new DateTimeImmutable((string) $settings['expired_on']))->getTimestamp(), 'A date without a time zone is a day of the server time zone.');
         self::assertSame($otherLpId, $settings['prerequisite_learning_path_id']);
 
         $this->getEntityManager()->clear();

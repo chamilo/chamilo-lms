@@ -31,8 +31,9 @@ class LessonAnswersMatchingScore implements TransformPropertyInterface
         }
 
         try {
+            // Only the correct answer of the page carries its score: MAX() takes it under ONLY_FULL_GROUP_BY.
             $query = "SELECT
-                    la.score,
+                    MAX(la.score) AS score,
                     COUNT(IF(score = 0 AND response IS NOT NULL, 1, NULL)) 'count'
                 FROM mdl_lesson_answers la
                 INNER JOIN mdl_lesson l ON (la.lessonid = l.id)

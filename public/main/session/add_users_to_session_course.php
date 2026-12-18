@@ -59,6 +59,14 @@ $xajax->processRequests();
 
 SessionManager::protectSession($session);
 
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    header('Location: /admin/session-course-enroll?'.http_build_query(['id_session' => $id_session, 'course_id' => $courseId]));
+    exit;
+}
+
+
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => '/admin/session-list', 'name' => get_lang('Session list')];
 $interbreadcrumb[] = [

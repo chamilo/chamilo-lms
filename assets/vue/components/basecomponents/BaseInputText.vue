@@ -5,13 +5,13 @@
     <template v-if="isDateType">
       <label
         :for="id"
-        class="mb-1 block text-sm font-medium text-gray-700"
+        class="form__label mb-1"
       >
         {{ label }}
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>
@@ -48,7 +48,7 @@
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>

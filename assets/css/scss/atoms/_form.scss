@@ -48,9 +48,19 @@
       @apply flex flex-col gap-2;
     }
 
+    // Static label above a field (the floating labels are in _float_label.scss).
+    &__label {
+      @apply block text-sm font-medium text-gray-90;
+    }
+
     &__radio-field {
       @apply flex gap-2 items-center;
     }
+  }
+
+  // Required-field marker, shared by the Vue components and the legacy FormValidator.
+  .form_required {
+    @apply text-danger;
   }
 }
 

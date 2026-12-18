@@ -1,10 +1,10 @@
 <template>
-  <div class="border border-gray-300 p-1 rounded-md flex flex-wrap items-center">
+  <div class="border border-gray-50 p-1 rounded-md flex flex-wrap items-center">
     <div class="flex flex-wrap items-center p-1 flex-grow min-h-[38px] outline-none border-none">
       <div
         v-for="(tag, index) in tags"
         :key="index"
-        class="bg-blue-500 text-white me-1 mb-1 px-2.5 py-1 rounded-full flex items-center text-sm"
+        class="bg-primary text-white me-1 mb-1 px-2.5 py-1 rounded-full flex items-center text-sm"
       >
         {{ tag }}
         <span

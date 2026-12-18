@@ -30,7 +30,7 @@
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>

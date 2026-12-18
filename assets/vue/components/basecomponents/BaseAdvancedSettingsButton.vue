@@ -2,7 +2,7 @@
   <div class="my-3">
     <button
       type="button"
-      class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80"
+      class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-gradient"
       @click="$emit('update:modelValue', !modelValue)"
     >
       <span

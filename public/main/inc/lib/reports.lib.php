@@ -910,7 +910,7 @@ class ReportRegistry
                 'title' => get_lang('User consent list'),
                 'description' => get_lang('Report of users and consent status.'),
                 'category' => self::CATEGORY_SECURITY,
-                'url' => '/main/admin/user_list_consent.php',
+                'url' => '/admin/gdpr/requests',
                 'roles' => $admin,
                 'permission' => 'reports.security',
             ],

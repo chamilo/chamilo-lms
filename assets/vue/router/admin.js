@@ -355,6 +355,17 @@ export default {
       component: () => import("../views/admin/AdminConfigureColors.vue"),
     },
     {
+      path: "gdpr/requests",
+      name: "AdminGdprRequests",
+      meta: {
+        breadcrumbParents: sectionCrumbs("data_privacy"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "User consent list",
+      },
+      component: () => import("../views/admin/GdprRequests.vue"),
+    },
+    {
       path: "gdpr/third-parties",
       name: "ThirdPartyManager",
       meta: {

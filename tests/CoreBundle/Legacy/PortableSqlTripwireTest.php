@@ -100,6 +100,7 @@ final class PortableSqlTripwireTest extends TestCase
             'GROUP_CONCAT' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',
             'GREATEST/LEAST' => 'The dialect class itself: the MySQL and PostgreSQL branches of a per-platform SQL fragment builder.',
         ],
+        'src/CoreBundle/Service/Reporting/ActivitiesAuditQuery.php' => ['REGEXP/RLIKE' => 'The MySQL branch of a per-platform match (PostgreSQL uses ~); other platforms disable the value search.'],
         'src/CoreBundle/Service/Reporting/SessionTimeLimit.php' => [
             'DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
             'GREATEST/LEAST' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',

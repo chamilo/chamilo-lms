@@ -59,10 +59,11 @@ use Symfony\Component\Validator\Constraints as Assert;
             normalizationContext: [
                 'groups' => ['session:basic', 'session:read'],
             ],
-            security: "is_granted('ROLE_ADMIN') or is_granted('VIEW', object) or is_granted('SESSION_MANAGER_API_READ', object)"
+            // The voter already grants VIEW to admins, limited to the sessions of their access URL.
+            security: "is_granted('VIEW', object) or is_granted('SESSION_MANAGER_API_READ', object)"
         ),
-        new Put(security: "is_granted('ROLE_ADMIN')"),
-        new Patch(security: "is_granted('ROLE_ADMIN')"), new GetCollection(
+        new Put(security: "is_granted('ROLE_ADMIN') and is_granted('EDIT', object)"),
+        new Patch(security: "is_granted('ROLE_ADMIN') and is_granted('EDIT', object)"), new GetCollection(
             security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')",
             extraProperties: ['sessionManagerScoped' => true],
             filters: [
@@ -187,7 +188,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                 'groups' => ['session:duplicate'],
                 SerializerContextBuilderInterface::ASSIGN_OBJECT_TO_POPULATE => false,
             ],
-            security: "is_granted('ROLE_ADMIN') or (is_granted('ROLE_SESSION_MANAGER') and is_granted('EDIT', object))",
+            security: "(is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')) and is_granted('EDIT', object)",
             input: SessionDuplicateInput::class,
             read: true,
             name: 'duplicate_session',

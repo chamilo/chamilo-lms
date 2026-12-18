@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -187,6 +188,74 @@ class CourseVoterTest extends WebTestCase
     }
 
     /**
+     * With several access URLs, a course assigned to one URL is not reachable from another one, not
+     * even by its teachers, its learners or an admin of the other URL. A global admin reaches the
+     * courses of their own URL and of its children. The tests run on the first access URL.
+     */
+    public function testViewEditAndDeleteAreScopedToTheAccessUrlsOfTheCourse(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+        $suffix = bin2hex(random_bytes(4));
+
+        $currentUrl = $this->getAccessUrl();
+        $childUrl = $this->createChildAccessUrl('https://scope-child-'.$suffix.'.example.org/', $currentUrl);
+        $siblingUrl = $this->createChildAccessUrl('https://scope-sibling-'.$suffix.'.example.org/', $currentUrl);
+
+        // The fixture admin is a global admin of the first (root) access URL.
+        $rootGlobalAdmin = $this->getAdmin();
+        $urlAdmin = $this->createUser('scope_url_admin_'.$suffix, '', '', 'ROLE_ADMIN');
+        $childGlobalAdmin = $this->createUser('scope_child_global_admin_'.$suffix, '', '', 'ROLE_GLOBAL_ADMIN');
+        $em->getConnection()->executeStatement(
+            'UPDATE access_url_rel_user SET access_url_id = :childUrl WHERE user_id = :userId',
+            ['childUrl' => $childUrl->getId(), 'userId' => $childGlobalAdmin->getId()],
+        );
+        $teacher = $this->createUser('scope_teacher_'.$suffix, '', '', 'ROLE_TEACHER');
+        $learner = $this->createUser('scope_learner_'.$suffix, '', '', 'ROLE_STUDENT');
+
+        $currentUrlCourse = $this->createCourse('scope current url '.$suffix);
+        $childUrlCourse = $this->createCourseOfAccessUrl('scope child url '.$suffix, $childUrl);
+        $siblingUrlCourse = $this->createCourseOfAccessUrl('scope sibling url '.$suffix, $siblingUrl);
+        foreach ([$currentUrlCourse, $childUrlCourse, $siblingUrlCourse] as $course) {
+            $course->setVisibility(Course::REGISTERED);
+            $course->addSubscriptionForUser($teacher, 0, null, CourseRelUser::TEACHER);
+            $course->addSubscriptionForUser($learner, 0, null, CourseRelUser::STUDENT);
+        }
+        $em->flush();
+
+        $denied = VoterInterface::ACCESS_DENIED;
+        $granted = VoterInterface::ACCESS_GRANTED;
+        $cases = [
+            'teacher, course of the current URL' => [$teacher, $currentUrlCourse, $granted, $granted],
+            'teacher, course of another URL' => [$teacher, $childUrlCourse, $denied, $denied],
+            'learner, course of the current URL' => [$learner, $currentUrlCourse, $granted, $denied],
+            'learner, course of another URL' => [$learner, $childUrlCourse, $denied, $denied],
+            'admin of the URL, course of the current URL' => [$urlAdmin, $currentUrlCourse, $granted, $granted],
+            'admin of the URL, course of another URL' => [$urlAdmin, $childUrlCourse, $denied, $denied],
+            'global admin of the root URL, course of a child URL' => [$rootGlobalAdmin, $childUrlCourse, $granted, $granted],
+            'global admin of a child URL, course of that URL' => [$childGlobalAdmin, $childUrlCourse, $granted, $granted],
+            'global admin of a child URL, course of a sibling URL' => [$childGlobalAdmin, $siblingUrlCourse, $denied, $denied],
+        ];
+
+        $voter = $this->createVoter($this->getMockedRequestStack());
+        foreach ($cases as $message => [$user, $course, $view, $edit]) {
+            $client->loginUser($user);
+            $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+            $this->assertSame($view, $voter->vote($token, $course, [CourseVoter::VIEW]), 'VIEW: '.$message);
+            $this->assertSame($edit, $voter->vote($token, $course, [CourseVoter::EDIT]), 'EDIT: '.$message);
+            $this->assertSame($edit, $voter->vote($token, $course, [CourseVoter::DELETE]), 'DELETE: '.$message);
+        }
+
+        // A platform with a single access URL keeps the previous rule, whatever its course-URL rows say.
+        $singleUrlHelper = $this->createStub(AccessUrlHelper::class);
+        $singleUrlHelper->method('isMultiple')->willReturn(false);
+        $singleUrlVoter = $this->createVoter($this->getMockedRequestStack(), $singleUrlHelper);
+        $client->loginUser($teacher);
+        $token = $this->getContainer()->get('security.untracked_token_storage')->getToken();
+        $this->assertSame($granted, $singleUrlVoter->vote($token, $childUrlCourse, [CourseVoter::EDIT]), 'single access URL');
+    }
+
+    /**
      * @throws ORMException
      * @throws OptimisticLockException
      */
@@ -256,7 +325,33 @@ class CourseVoterTest extends WebTestCase
         yield 'student no access to reg course' => [$denied, $student, $registeredCourse];
     }
 
-    private function createVoter(RequestStack $requestStack): CourseVoter
+    private function createChildAccessUrl(string $url, AccessUrl $parent): AccessUrl
+    {
+        $accessUrl = (new AccessUrl())
+            ->setUrl($url)
+            ->setActive(1)
+            ->setCreator($this->getAdmin())
+            ->setSuperior($parent)
+        ;
+        $this->getContainer()->get(AccessUrlRepository::class)->create($accessUrl);
+
+        return $accessUrl;
+    }
+
+    private function createCourseOfAccessUrl(string $title, AccessUrl $accessUrl): Course
+    {
+        $course = (new Course())
+            ->setTitle($title)
+            ->addAccessUrl($accessUrl)
+            ->setCreator($this->getAdmin())
+            ->setVisibility(Course::OPEN_PLATFORM)
+        ;
+        $this->getContainer()->get(CourseRepository::class)->create($course);
+
+        return $course;
+    }
+
+    private function createVoter(RequestStack $requestStack, ?AccessUrlHelper $accessUrlHelper = null): CourseVoter
     {
         $container = $this->getContainer();
 
@@ -268,7 +363,8 @@ class CourseVoterTest extends WebTestCase
             $container->get(CourseFromRequestHelper::class),
             $requestStack,
             $container->get(EntityManagerInterface::class),
-            $container->get(AccessUrlHelper::class),
+            $accessUrlHelper ?? $container->get(AccessUrlHelper::class),
+            $container->get(AccessUrlScopeHelper::class),
         );
     }
 }

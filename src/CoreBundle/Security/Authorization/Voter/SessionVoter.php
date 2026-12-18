@@ -8,6 +8,8 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
@@ -31,6 +33,8 @@ class SessionVoter extends Voter
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly SettingsManager $settingsManager,
         private readonly SessionVisibilityHelper $sessionVisibilityHelper,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly AccessUrlScopeHelper $accessUrlScopeHelper,
     ) {}
 
     protected function supports(string $attribute, $subject): bool
@@ -59,6 +63,14 @@ class SessionVoter extends Voter
             return false;
         }
 
+        /** @var Session $session */
+        $session = $subject;
+
+        // Before the admin shortcut: an admin of one access URL does not manage the sessions of another.
+        if (!$this->isInAccessUrlScope($session, $token)) {
+            return false;
+        }
+
         // Admins have access to everything.
         // Use the AccessDecisionManager (not Security::isGranted) so the nested
         // decision runs against the exact token passed to this voter, per the
@@ -69,8 +81,6 @@ class SessionVoter extends Voter
 
         // Checks if the current course was set up
         // $session->getCurrentCourse() is set in the class CidReqListener.
-        /** @var Session $session */
-        $session = $subject;
         $currentCourse = $session->getCurrentCourse();
 
         // Course checks.
@@ -105,6 +115,35 @@ class SessionVoter extends Voter
                 // so non-admin session managers/teachers are confined to the
                 // sessions they actually own/coach.
                 return $this->canEditSession($token, $user, $session);
+        }
+
+        return false;
+    }
+
+    /**
+     * With several access URLs, a session is reached only from the URLs it is assigned to. A global
+     * admin reaches the sessions of their own URL and of its children, from any of them.
+     */
+    private function isInAccessUrlScope(Session $session, TokenInterface $token): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $user = $token->getUser();
+        if ($user instanceof User && $this->accessDecisionManager->decide($token, ['ROLE_GLOBAL_ADMIN'])) {
+            return $this->accessUrlScopeHelper->isSessionManaged($user, (int) $session->getId());
+        }
+
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+        if (null === $accessUrl) {
+            return false;
+        }
+
+        foreach ($session->getUrls() as $relation) {
+            if ($relation->getUrl()?->getId() === $accessUrl->getId()) {
+                return true;
+            }
         }
 
         return false;

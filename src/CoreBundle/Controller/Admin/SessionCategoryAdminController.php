@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -374,7 +375,7 @@ final class SessionCategoryAdminController extends AbstractController
 
     private function forUpdate(): string
     {
-        return $this->em->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform ? ' FOR UPDATE' : '';
+        return RowLock::forUpdate($this->em->getConnection());
     }
 
     private function revision(array $category, array $members): string

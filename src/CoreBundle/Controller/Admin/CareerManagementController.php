@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\CareerDiagramData;
@@ -24,7 +25,6 @@ use Chamilo\CoreBundle\Service\Admin\CareerExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
 use Doctrine\DBAL\LockMode;
-use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Event;
@@ -492,7 +492,7 @@ final class CareerManagementController extends AbstractController
             }
             $courseIds = [];
             $db = $this->em->getConnection();
-            $suffix = $db->getDatabasePlatform() instanceof AbstractMySQLPlatform ? ' FOR UPDATE' : '';
+            $suffix = RowLock::forUpdate($db);
             foreach ($graph['sessions'] as $sessionId => $session) {
                 $courseIds[$sessionId] = $this->sessionCourseIds($sessionId, true);
                 foreach ($courseIds[$sessionId] as $courseId) {
@@ -609,7 +609,7 @@ final class CareerManagementController extends AbstractController
     private function sessionCourseIds(int $sessionId, bool $lock = false): array
     {
         $db = $this->em->getConnection();
-        $suffix = $lock && $db->getDatabasePlatform() instanceof AbstractMySQLPlatform ? ' FOR UPDATE' : '';
+        $suffix = $lock ? RowLock::forUpdate($db) : '';
 
         return array_map('intval', $db->fetchFirstColumn(
             'SELECT c_id FROM session_rel_course WHERE session_id = ? ORDER BY c_id'.$suffix,
@@ -666,7 +666,7 @@ final class CareerManagementController extends AbstractController
     {
         // Lock the portal relation rows too; a session can be shared across URLs.
         $db = $this->em->getConnection();
-        $suffix = $lock && $db->getDatabasePlatform() instanceof AbstractMySQLPlatform ? ' FOR UPDATE' : '';
+        $suffix = $lock ? RowLock::forUpdate($db) : '';
         $portals = $db->fetchFirstColumn('SELECT access_url_id FROM access_url_rel_session WHERE session_id = ? ORDER BY access_url_id'.$suffix, [$id]);
 
         return [$portalId] === array_map('intval', $portals);

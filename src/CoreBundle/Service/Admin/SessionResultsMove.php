@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
@@ -59,7 +60,7 @@ final class SessionResultsMove
         $cid = (int) $course->getId();
         $from = (int) $source?->getId();
         $to = (int) $destination->getId();
-        $suffix = $lock ? ' FOR UPDATE' : '';
+        $suffix = $lock ? RowLock::forUpdate($db) : '';
         $membershipSql = $from > 0
             ? 'SELECT r.user_id FROM session_rel_course_rel_user r INNER JOIN user u ON u.id = r.user_id WHERE r.c_id = ? AND r.session_id = ? AND r.status = ? AND u.active <> ? ORDER BY r.user_id'
             : 'SELECT r.user_id FROM course_rel_user r INNER JOIN user u ON u.id = r.user_id WHERE r.c_id = ? AND r.relation_type <> ? AND r.status = ? AND u.active <> ? ORDER BY r.user_id';

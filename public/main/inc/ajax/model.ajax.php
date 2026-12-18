@@ -1662,7 +1662,7 @@ switch ($action) {
             get_lang('Man hours'),
             get_lang('Generated certificate'),
             get_lang('Approved'),
-            get_lang('Course progress'),
+            get_lang('Progress'),
         ];
 
         $userExtraFields = UserManager::get_extra_fields(

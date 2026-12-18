@@ -11315,7 +11315,7 @@ class SessionManager
             get_lang('Last name'),
             get_lang('Login'),
             get_lang('Time'),
-            get_lang('Course progress'),
+            get_lang('Progress'),
             get_lang('Exercise progress'),
             get_lang('Exercise average'),
             get_lang('Score'),

@@ -39,8 +39,15 @@ final class SqlServerSqlRewriter
     private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value', 'question'];
 
     /**
+     * Words that Oracle refuses as the alias of a column but not as the alias of a table, which is quoted elsewhere
+     * ("session.title AS session": ORA-00923).
+     */
+    private const ORACLE_RESERVED_COLUMN_ALIASES = ['SESSION'];
+
+    /**
      * Words that Oracle reserves and that the legacy SQL uses as the alias of a table (FROM c_quiz resource): Oracle
-     * refuses them there (ORA-00936, ORA-03048). Words of the grammar (WHERE, ORDER, GROUP, ON ...) are not here.
+     * refuses them there (ORA-00936, ORA-03048), and as the alias of a column (AS date: ORA-00923). Words of the
+     * grammar (WHERE, ORDER, GROUP, ON ...) are not here.
      */
     private const ORACLE_RESERVED_ALIASES = [
         'ACCESS', 'AUDIT', 'CLUSTER', 'COLUMN', 'COMMENT', 'CONNECT', 'CURRENT', 'DATE', 'DEFAULT', 'FILE', 'IMMEDIATE', 'INCREMENT',
@@ -266,6 +273,11 @@ final class SqlServerSqlRewriter
      * Oracle keeps its case. An alias in one case only is left alone: the result gives it back in lower case.
      * The type of a CAST (CAST(x AS Date)) is not an alias.
      *
+     * A word that Oracle reserves cannot be the alias of a column either ("rl.created_at AS date": ORA-00923): it is
+     * quoted in lower case where it is declared, and where ORDER BY or the select list uses it by itself again, so
+     * the result still has the column "date". It is not touched when it qualifies a column (x.date), starts a call
+     * (date(x)) or a literal (date '2024-01-01'), nor as the type of a CAST.
+     *
      * @param list<array{0: string, 1: string, 2?: int}> $tokens
      *
      * @return list<array{0: string, 1: string, 2?: int}>
@@ -273,6 +285,8 @@ final class SqlServerSqlRewriter
     private static function quoteMixedCaseAliases(array $tokens): array
     {
         $names = [];
+        $reserved = [];
+        $declarations = [];
         $cast = [];
         foreach ($tokens as $i => [$type, $text]) {
             if ('(' === $text) {
@@ -290,18 +304,46 @@ final class SqlServerSqlRewriter
                 continue;
             }
             $alias = self::significantAfter($tokens, $i);
-            if (null !== $alias && 'word' === $tokens[$alias][0] && 1 === preg_match('/\A(?=.*[a-z])(?=.*[A-Z])[A-Za-z0-9_$]+\z/', $tokens[$alias][1])) {
+            if (null === $alias || 'word' !== $tokens[$alias][0]) {
+                continue;
+            }
+            if (1 === preg_match('/\A(?=.*[a-z])(?=.*[A-Z])[A-Za-z0-9_$]+\z/', $tokens[$alias][1])) {
                 $names[$tokens[$alias][1]] = true;
+            } elseif (\in_array(strtoupper($tokens[$alias][1]), [...self::ORACLE_RESERVED_ALIASES, ...self::ORACLE_RESERVED_COLUMN_ALIASES], true)) {
+                $reserved[$tokens[$alias][1]] = true;
+                $declarations[$alias] = true;
             }
         }
 
-        if ([] === $names) {
+        if ([] === $names && [] === $reserved) {
             return $tokens;
         }
 
         foreach ($tokens as $i => [$type, $text]) {
-            if ('word' === $type && isset($names[$text])) {
+            if ('word' !== $type) {
+                continue;
+            }
+            if (isset($names[$text])) {
                 $tokens[$i][1] = '"'.$text.'"';
+
+                continue;
+            }
+            if (!isset($reserved[$text])) {
+                continue;
+            }
+            if (isset($declarations[$i])) {
+                $tokens[$i][1] = '"'.strtolower($text).'"';
+
+                continue;
+            }
+
+            $before = self::significantBefore($tokens, $i);
+            $after = self::significantAfter($tokens, $i);
+            $isQualifier = null !== $before && '.' === $tokens[$before][1];
+            $isTypeOrCall = null !== $before && 'AS' === strtoupper($tokens[$before][1])
+                || null !== $after && ('(' === $tokens[$after][1] || 'string' === $tokens[$after][0]);
+            if (!$isQualifier && !$isTypeOrCall) {
+                $tokens[$i][1] = '"'.strtolower($text).'"';
             }
         }
 

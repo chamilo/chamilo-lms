@@ -356,6 +356,21 @@ final class SqlServerSqlRewriterTest extends TestCase
             "SELECT id AS code, CAST(x AS Date) AS day, 'AS sessionId' AS note FROM t",
         ];
 
+        yield 'a reserved word as the alias of a column is quoted where it is declared and where it stands alone' => [
+            'SELECT rl.id, rl.created_at AS date, audit.size AS size FROM rl ORDER BY date DESC, size ASC',
+            'SELECT rl.id, rl.created_at AS "date", audit."SIZE" AS "size" FROM rl ORDER BY "date" DESC, "size" ASC',
+        ];
+
+        yield 'session as the alias of a column is quoted, the table of that name is not mistaken for it' => [
+            'SELECT s.title AS session FROM session s WHERE s.id = ? ORDER BY session',
+            'SELECT s.title AS "session" FROM "SESSION" s WHERE s.id = ? ORDER BY "session"',
+        ];
+
+        yield 'the word of such an alias is not quoted as a call, a literal or the type of a cast' => [
+            "SELECT x.d AS date, date(x.y) AS day, CAST(z AS date) AS z FROM t x WHERE x.d > date '2024-01-01'",
+            "SELECT x.d AS \"date\", TRUNC(x.y) AS day, CAST(z AS date) AS z FROM t x WHERE x.d > date '2024-01-01'",
+        ];
+
         yield 'a reserved word as the alias of a table is renamed, where it is declared and where it qualifies' => [
             'SELECT DISTINCT resource.iid FROM c_quiz resource INNER JOIN resource_link ON resource_link.resource_node_id = resource.resource_node_id',
             'SELECT DISTINCT resource_.iid FROM c_quiz resource_ INNER JOIN resource_link ON resource_link.resource_node_id = resource_.resource_node_id',

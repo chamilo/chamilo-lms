@@ -447,6 +447,15 @@ const router = createRouter({
       },
     },
     {
+      path: "/lost-password",
+      name: "LostPassword",
+      component: () => import("../views/auth/LostPassword.vue"),
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
       path: "/register",
       name: "Register",
       component: () => import("../views/auth/RegisterForm.vue"),

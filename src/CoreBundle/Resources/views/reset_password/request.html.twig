@@ -1,22 +1,28 @@
 {% extends "@ChamiloCore/Layout/layout_one_col.html.twig" %}
 
-{% block title %}Reset your password{% endblock %}
+{% block title %}{{ 'Reset your password'|trans }}{% endblock %}
 
 {% block content %}
-    {% for flashError in app.flashes('reset_password_error') %}
-        <div class="alert alert-danger" role="alert">{{ flashError }}</div>
-    {% endfor %}
-    <h1>Reset your password</h1>
-
-    {{ form_start(requestForm) }}
-        {{ form_row(requestForm.email) }}
-        <div>
-            <small>
-                Enter your email address and we we will send you a
-                link to reset your password.
-            </small>
+    <section class="py-8 px-4">
+        <div class="mx-auto w-full max-w-md rounded-lg border border-gray-25 bg-white p-6 shadow-md">
+            <h1 class="mb-6 text-center text-2xl font-semibold">{{ 'Reset your password'|trans }}</h1>
+            {% for flashError in app.flashes('reset_password_error') %}
+                <div class="alert alert-danger mb-4" role="alert">{{ flashError }}</div>
+            {% endfor %}
+            <p class="mb-4">{{ 'Enter your email address and we will send you a link to reset your password.'|trans }}</p>
+            {{ form_start(requestForm) }}
+                {{ form_errors(requestForm) }}
+                <div class="mb-4">
+                    {{ form_label(requestForm.email, null, {'label_attr': {'class': 'block mb-2 font-semibold'}}) }}
+                    {{ form_widget(requestForm.email, {'attr': {'class': 'w-full rounded border border-gray-50 px-3 py-2'}}) }}
+                    {{ form_errors(requestForm.email) }}
+                    {{ form_help(requestForm.email) }}
+                </div>
+                <button type="submit" class="btn btn--primary w-full">{{ 'Send password reset email'|trans }}</button>
+            {{ form_end(requestForm) }}
+            <div class="mt-6 text-center">
+                <a class="text-primary underline" href="{{ path('login') }}">{{ 'Sign in'|trans }}</a>
+            </div>
         </div>
-
-        <button class="btn btn--primary">Send password reset email</button>
-    {{ form_end(requestForm) }}
+    </section>
 {% endblock %}

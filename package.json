@@ -20,7 +20,8 @@
     "test:playwright:partition": "bddgen --config=tests/playwright/playwright.config.ts && node tests/playwright/scripts/run-partition.mjs",
     "test:playwright:ui": "bddgen --config=tests/playwright/playwright.config.ts && playwright test --config=tests/playwright/playwright.config.ts --ui",
     "check:breadcrumb-routes": "node tests/scripts/check-breadcrumb-routes.cjs",
-    "check:rtl-classes": "node tests/scripts/check-rtl-classes.cjs"
+    "check:rtl-classes": "node tests/scripts/check-rtl-classes.cjs",
+    "check:tailwind-classes": "node tests/scripts/check-tailwind-classes.cjs"
   },
   "dependencies": {
     "@fancyapps/fancybox": "^3.5.7",

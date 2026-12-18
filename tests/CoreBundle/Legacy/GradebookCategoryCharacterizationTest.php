@@ -361,6 +361,7 @@ final class GradebookCategoryCharacterizationTest extends KernelTestCase
     {
         $this->conn->insert('grade_model', ['title' => 'gc_model']);
         $modelId = (int) $this->conn->lastInsertId();
+
         try {
             foreach ([['TA', 'Assignments', '25'], ['FE', 'Final exam', '75']] as [$acronym, $title, $percentage]) {
                 $this->conn->insert('grade_components', [

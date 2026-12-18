@@ -474,7 +474,7 @@ class IndexBlocksController extends BaseController
         if ('true' === $this->settingsManager->getSetting('gradebook.gradebook_enable_grade_model')) {
             $items[] = [
                 'class' => 'item-grade-model',
-                'url' => '/main/admin/grade_models.php',
+                'url' => '/admin/grade-models',
                 'label' => $this->translator->trans('Grading model'),
             ];
         }

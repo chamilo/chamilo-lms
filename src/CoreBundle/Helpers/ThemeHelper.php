@@ -29,6 +29,7 @@ use const ENT_SUBSTITUTE;
 use const JSON_PRETTY_PRINT;
 use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
+use const PATHINFO_EXTENSION;
 
 final class ThemeHelper
 {
@@ -201,11 +202,41 @@ final class ThemeHelper
             return '';
         }
 
+        return $this->buildAssetUrl($assetTheme, $path, $absoluteUrl);
+    }
+
+    private function buildAssetUrl(string $theme, string $path, bool $absoluteUrl): string
+    {
+        $parameters = ['name' => $theme, 'path' => $path];
+        $version = $this->getAssetVersion($theme.DIRECTORY_SEPARATOR.$path);
+        if ('' !== $version) {
+            $parameters['v'] = $version;
+        }
+
         return $this->router->generate(
             'theme_asset',
-            ['name' => $assetTheme, 'path' => $path],
+            $parameters,
             $absoluteUrl ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::ABSOLUTE_PATH
         );
+    }
+
+    /**
+     * Version of a theme stylesheet or script, derived from the file itself (same inputs as the
+     * ETag of ThemeController). It changes when the file changes, so the URL carrying it can be
+     * cached for a long time. Other files (images, fonts, ...) get no version: callers such as
+     * emails and the PWA manifest use their URLs as they are.
+     */
+    private function getAssetVersion(string $relativePath): string
+    {
+        if (!\in_array(strtolower(pathinfo($relativePath, PATHINFO_EXTENSION)), ['css', 'js'], true)) {
+            return '';
+        }
+
+        try {
+            return substr(md5($this->filesystem->lastModified($relativePath).'-'.$this->filesystem->fileSize($relativePath)), 0, 12);
+        } catch (FilesystemException) {
+            return '';
+        }
     }
 
     /**
@@ -254,11 +285,7 @@ final class ThemeHelper
             return '';
         }
 
-        return $this->router->generate(
-            'theme_asset',
-            ['name' => $theme, 'path' => 'custom.css'],
-            $absoluteUrl ? UrlGeneratorInterface::ABSOLUTE_URL : UrlGeneratorInterface::ABSOLUTE_PATH
-        );
+        return $this->buildAssetUrl($theme, 'custom.css', $absoluteUrl);
     }
 
     public function getCustomCssLinkTag(bool $absoluteUrl = false): string

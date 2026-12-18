@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -588,6 +589,15 @@ class ThemeController extends AbstractController
         $response->setEtag($etag);
         $response->setPublic();
         $response->setMaxAge(86400);
+
+        // A URL carrying the version of the file (see ThemeHelper::getAssetVersion()) never changes
+        // its content: it can be cached for a year without revalidation. The session listener would
+        // otherwise replace these headers with "private, max-age=0, must-revalidate".
+        if (1 === preg_match('/^[a-f0-9]{12}$/D', (string) $request->query->get('v', ''))) {
+            $response->setMaxAge(31536000);
+            $response->headers->addCacheControlDirective('immutable');
+            $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
+        }
 
         return $response;
     }

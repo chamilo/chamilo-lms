@@ -37,6 +37,18 @@ final class OracleMiddlewarePlatformTest extends TestCase
         self::assertInstanceOf(Oracle12cPlatform::class, $driver->createDatabasePlatformForVersion('23.6.0.0.0'));
     }
 
+    public function testTheTriggerThatFollowsAnIdInsertedByHandStopsAfterAThousandSteps(): void
+    {
+        $trigger = implode("\n", (new Oracle12cPlatform())->getCreateAutoincrementSql('id', 'a_table', 1));
+        $dbal = implode("\n", (new OraclePlatform())->getCreateAutoincrementSql('id', 'a_table', 1));
+
+        // DBAL's own trigger loops until the sequence reaches the id: a row with an id of a billion ran for hours.
+        self::assertStringContainsString('WHILE (last_InsertID > last_Sequence) LOOP', $dbal);
+        self::assertStringContainsString('WHILE (last_InsertID > last_Sequence AND last_Steps < 1000) LOOP', $trigger);
+        self::assertStringContainsString('last_Steps := last_Steps + 1;', $trigger);
+        self::assertStringContainsString('A_TABLE_SEQ.NEXTVAL INTO :NEW.ID', $trigger, 'The id that is not given still comes from the sequence.');
+    }
+
     public function testMySqlKeepsItsOwnPlatform(): void
     {
         $driver = (new OracleMiddleware())->wrap(new MySqlDriver());

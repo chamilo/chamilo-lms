@@ -19,4 +19,27 @@ final class Oracle12cPlatform extends OraclePlatform
     {
         return 128;
     }
+
+    /**
+     * DBAL's trigger keeps the sequence ahead of an id that is inserted by hand by calling NEXTVAL until it reaches that
+     * id: a fixture row with an id of a billion made one insert run for hours. The catch up is bounded; a row with an
+     * id further away than that leaves the sequence where it is.
+     *
+     * @param string $name
+     * @param string $table
+     * @param int    $start
+     *
+     * @return list<string>
+     */
+    public function getCreateAutoincrementSql($name, $table, $start = 1)
+    {
+        return array_map(
+            static fn (string $sql): string => str_replace(
+                ['last_Sequence NUMBER;', 'WHILE (last_InsertID > last_Sequence) LOOP', 'END LOOP;'],
+                ['last_Sequence NUMBER; last_Steps NUMBER := 0;', 'WHILE (last_InsertID > last_Sequence AND last_Steps < 1000) LOOP last_Steps := last_Steps + 1;', 'END LOOP;'],
+                $sql
+            ),
+            parent::getCreateAutoincrementSql($name, $table, $start)
+        );
+    }
 }

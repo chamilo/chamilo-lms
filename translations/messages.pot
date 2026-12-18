@@ -1984,3 +1984,216 @@ msgstr ""
 
 msgid "This grading model is in use."
 msgstr ""
+
+msgid "AI recommendations and change history"
+msgstr ""
+
+msgid "Actionable recommendations"
+msgstr ""
+
+msgid "Apply recommendations"
+msgstr ""
+
+msgid "Compare document versions"
+msgstr ""
+
+msgid "Content analyzer"
+msgstr ""
+
+msgid "Course analyzer"
+msgstr ""
+
+msgid "Document not found."
+msgstr ""
+
+msgid "Explicit confirmation is required."
+msgstr ""
+
+msgid "Generate preview"
+msgstr ""
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr ""
+
+msgid "HTML source"
+msgstr ""
+
+msgid "I confirm that I want to restore the original version."
+msgstr ""
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr ""
+
+msgid "Invalid recommendation selection."
+msgstr ""
+
+msgid "Invalid request parameters."
+msgstr ""
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No actionable recommendations or document changes found."
+msgstr ""
+
+msgid "No valid AI text provider is configured."
+msgstr ""
+
+msgid "Only documents with a single stored file can be modified."
+msgstr ""
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr ""
+
+msgid "Pagination"
+msgstr ""
+
+msgid "Pending review"
+msgstr ""
+
+msgid "Preview available"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Restore original version"
+msgstr ""
+
+msgid "Restored"
+msgstr ""
+
+msgid "Review AI document changes"
+msgstr ""
+
+msgid "Review recommendations"
+msgstr ""
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr ""
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr ""
+
+msgid "Select at least one recommendation."
+msgstr ""
+
+msgid "Selected recommendations"
+msgstr ""
+
+msgid "Session"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "The AI analysis could not be completed."
+msgstr ""
+
+msgid "The AI did not propose any document changes."
+msgstr ""
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr ""
+
+msgid "The HTML document is too large for AI editing."
+msgstr ""
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr ""
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr ""
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr ""
+
+msgid "The document is no longer eligible for AI editing."
+msgstr ""
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr ""
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr ""
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr ""
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr ""
+
+msgid "The recommendation has changed. Reload the page."
+msgstr ""
+
+msgid "The stored document could not be read."
+msgstr ""
+
+msgid "This AI feature is not enabled for this course."
+msgstr ""
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr ""
+
+msgid "Your AI token limit has been reached."
+msgstr ""
+
+msgid "Original document"
+msgstr ""
+
+msgid "Proposed document"
+msgstr ""
+
+msgid "Open document"
+msgstr ""
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr ""
+
+msgid "No compatible AI providers available for this file type."
+msgstr ""
+
+msgid "Mode: PDF (document processing)"
+msgstr ""
+
+msgid "Mode: TXT (text processing)"
+msgstr ""
+
+msgid "Write your question for the AI..."
+msgstr ""
+
+msgid "Navigation"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "AI analyzer"
+msgstr ""
+
+msgid "Course homepage"
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+msgid "Added"
+msgstr ""
+
+msgid "Removed"
+msgstr ""
+
+msgid "Mode: unsupported"
+msgstr ""
+
+msgid "AI provider"
+msgstr ""
+
+msgid "Prompt"
+msgstr ""
+
+msgid "Answer"
+msgstr ""

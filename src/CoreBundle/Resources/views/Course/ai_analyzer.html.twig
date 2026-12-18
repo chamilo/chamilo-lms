@@ -32,6 +32,12 @@
                 </section>
             {% endif %}
 
+            {% if actionable_enabled %}
+                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
+                    <a class="font-semibold text-primary" href="{{ path('chamilo_ai_document_recommendation_list', {cid: course.id, sid: session ? session.id : 0, gid: 0}) }}">{{ 'AI recommendations and change history'|trans }}</a>
+                </section>
+            {% endif %}
+
             {% if error %}
                 <div class="mb-6 rounded-xl border-s-4 border-danger bg-danger/10 p-4 text-danger-dark">
                     {{ error|trans }}
@@ -169,8 +175,25 @@
                         {{ 'Standalone documents included'|trans }}: {{ payload.standaloneDocuments|length }} ·
                         {{ 'Standalone exercises included'|trans }}: {{ payload.standaloneExercises|length }}
                     </p>
+                    {% if include_standalone_documents and payload.limits.maxStandaloneDocuments is defined and payload.standaloneDocuments|length >= payload.limits.maxStandaloneDocuments %}
+                        <p class="mt-3 rounded-lg border-s-4 border-warning bg-warning/10 p-3 text-sm text-warning-dark" role="status">{{ 'The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included.'|trans({'%limit%': payload.limits.maxStandaloneDocuments}) }}</p>
+                    {% endif %}
                 </section>
 
+                {% if actionable_records is not empty %}
+                    <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
+                        <h2 class="mb-3 text-lg font-bold">{{ 'Actionable recommendations'|trans }}</h2>
+                        {% for record in actionable_records %}
+                            <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-25 py-3 last:border-0">
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-bold">{{ record.document.title }}</h3>
+                                    <ul class="mt-2 list-disc space-y-1 ps-5 text-sm">{% for recommendation in record.recommendations %}<li>{{ recommendation }}</li>{% endfor %}</ul>
+                                </div>
+                                <a class="inline-flex rounded-xl bg-primary px-4 py-2 font-semibold text-white" href="{{ path('chamilo_ai_document_recommendation_review', {id: record.id, cid: course.id, sid: session ? session.id : 0, gid: 0}) }}">{{ 'Review recommendations'|trans }}</a>
+                            </div>
+                        {% endfor %}
+                    </section>
+                {% endif %}
                 {% if structured %}
                     <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
                         <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'General feedback'|trans }}</h2>

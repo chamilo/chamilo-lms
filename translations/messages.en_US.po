@@ -1987,3 +1987,216 @@ msgstr "The sum of all values must be 100"
 
 msgid "This grading model is in use."
 msgstr "This grading model is in use."
+
+msgid "AI recommendations and change history"
+msgstr "AI recommendations and change history"
+
+msgid "Actionable recommendations"
+msgstr "Actionable recommendations"
+
+msgid "Apply recommendations"
+msgstr "Apply recommendations"
+
+msgid "Compare document versions"
+msgstr "Compare document versions"
+
+msgid "Content analyzer"
+msgstr "Content analyzer"
+
+msgid "Course analyzer"
+msgstr "Course analyzer"
+
+msgid "Document not found."
+msgstr "Document not found."
+
+msgid "Explicit confirmation is required."
+msgstr "Explicit confirmation is required."
+
+msgid "Generate preview"
+msgstr "Generate preview"
+
+msgid "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+msgstr "Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm."
+
+msgid "HTML source"
+msgstr "HTML source"
+
+msgid "I confirm that I want to restore the original version."
+msgstr "I confirm that I want to restore the original version."
+
+msgid "I have reviewed the proposed changes and confirm that I want to update this document."
+msgstr "I have reviewed the proposed changes and confirm that I want to update this document."
+
+msgid "Invalid recommendation selection."
+msgstr "Invalid recommendation selection."
+
+msgid "Invalid request parameters."
+msgstr "Invalid request parameters."
+
+msgid "Multilingual HTML documents are not supported by AI editing."
+msgstr "Multilingual HTML documents are not supported by AI editing."
+
+msgid "Next"
+msgstr "Next"
+
+msgid "No actionable recommendations or document changes found."
+msgstr "No actionable recommendations or document changes found."
+
+msgid "No valid AI text provider is configured."
+msgstr "No valid AI text provider is configured."
+
+msgid "Only documents with a single stored file can be modified."
+msgstr "Only documents with a single stored file can be modified."
+
+msgid "Only standalone editable HTML files without alternative formats can be modified."
+msgstr "Only standalone editable HTML files without alternative formats can be modified."
+
+msgid "Pagination"
+msgstr "Pagination"
+
+msgid "Pending review"
+msgstr "Pending review"
+
+msgid "Preview available"
+msgstr "Preview available"
+
+msgid "Previous"
+msgstr "Previous"
+
+msgid "Restore original version"
+msgstr "Restore original version"
+
+msgid "Restored"
+msgstr "Restored"
+
+msgid "Review AI document changes"
+msgstr "Review AI document changes"
+
+msgid "Review recommendations"
+msgstr "Review recommendations"
+
+msgid "Review recommendations from your analyses and the document changes you have approved."
+msgstr "Review recommendations from your analyses and the document changes you have approved."
+
+msgid "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+msgstr "Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved."
+
+msgid "Select at least one recommendation."
+msgstr "Select at least one recommendation."
+
+msgid "Selected recommendations"
+msgstr "Selected recommendations"
+
+msgid "Session"
+msgstr "Session"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "The AI analysis could not be completed."
+msgstr "The AI analysis could not be completed."
+
+msgid "The AI did not propose any document changes."
+msgstr "The AI did not propose any document changes."
+
+msgid "The HTML document is empty, too large or not valid UTF-8."
+msgstr "The HTML document is empty, too large or not valid UTF-8."
+
+msgid "The HTML document is too large for AI editing."
+msgstr "The HTML document is too large for AI editing."
+
+msgid "The analysis completed, but the actionable recommendations could not be saved."
+msgstr "The analysis completed, but the actionable recommendations could not be saved."
+
+msgid "The document has been replaced. Run a new analysis."
+msgstr "The document has been replaced. Run a new analysis."
+
+msgid "The document has changed since the analysis. Run a new analysis before editing it."
+msgstr "The document has changed since the analysis. Run a new analysis before editing it."
+
+msgid "The document is no longer eligible for AI editing."
+msgstr "The document is no longer eligible for AI editing."
+
+msgid "The operation could not be completed. Check the document and its history before trying again."
+msgstr "The operation could not be completed. Check the document and its history before trying again."
+
+msgid "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+msgstr "The proposed HTML contains new external URLs or removes existing images. Generate another preview."
+
+msgid "The proposed HTML is empty or too large after sanitization."
+msgstr "The proposed HTML is empty or too large after sanitization."
+
+msgid "The proposed HTML is empty, too large or invalid."
+msgstr "The proposed HTML is empty, too large or invalid."
+
+msgid "The recommendation has changed. Reload the page."
+msgstr "The recommendation has changed. Reload the page."
+
+msgid "The stored document could not be read."
+msgstr "The stored document could not be read."
+
+msgid "This AI feature is not enabled for this course."
+msgstr "This AI feature is not enabled for this course."
+
+msgid "Unsupported file type. Only PDF, TXT and HTML are supported."
+msgstr "Unsupported file type. Only PDF, TXT and HTML are supported."
+
+msgid "Your AI token limit has been reached."
+msgstr "Your AI token limit has been reached."
+
+msgid "Original document"
+msgstr "Original document"
+
+msgid "Proposed document"
+msgstr "Proposed document"
+
+msgid "Open document"
+msgstr "Open document"
+
+msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+msgstr "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
+
+msgid "No compatible AI providers available for this file type."
+msgstr "No compatible AI providers available for this file type."
+
+msgid "Mode: PDF (document processing)"
+msgstr "Mode: PDF (document processing)"
+
+msgid "Mode: TXT (text processing)"
+msgstr "Mode: TXT (text processing)"
+
+msgid "Write your question for the AI..."
+msgstr "Write your question for the AI..."
+
+msgid "Navigation"
+msgstr "Navigation"
+
+msgid "Documents"
+msgstr "Documents"
+
+msgid "AI analyzer"
+msgstr "AI analyzer"
+
+msgid "Course homepage"
+msgstr "Course homepage"
+
+msgid "In progress"
+msgstr "In progress"
+
+msgid "Added"
+msgstr "Added"
+
+msgid "Removed"
+msgstr "Removed"
+
+msgid "Mode: unsupported"
+msgstr "Mode: unsupported"
+
+msgid "AI provider"
+msgstr "AI provider"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Answer"

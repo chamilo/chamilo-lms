@@ -512,6 +512,32 @@ const router = createRouter({
       },
     },
     {
+      path: "/ai/document-recommendations",
+      name: "AiDocumentRecommendationHistory",
+      // Symfony renders the page; Vue provides the shared course layout and breadcrumb.
+      component: { render: () => null },
+      meta: {
+        requiresAuth: true,
+        requiresCourseContext: true,
+        showBreadcrumb: true,
+        preserveLegacyContent: true,
+        breadcrumb: "AI recommendations and change history",
+      },
+    },
+    {
+      path: "/ai/document-recommendations/:id",
+      name: "AiDocumentRecommendationReview",
+      // Symfony renders the page; Vue provides the shared course layout and breadcrumb.
+      component: { render: () => null },
+      meta: {
+        requiresAuth: true,
+        requiresCourseContext: true,
+        showBreadcrumb: true,
+        preserveLegacyContent: true,
+        breadcrumb: "Review AI document changes",
+      },
+    },
+    {
       path: "/courses",
       component: MyCoursesLayout,
       children: [

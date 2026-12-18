@@ -629,7 +629,7 @@ const aiCourseAnalyzerUrl = computed(() => {
 
   const sid = session.value?.id || 0
 
-  return `/ai/course/${cid}/analyzer?sid=${sid}`
+  return `/ai/course/${cid}/analyzer?cid=${cid}&sid=${sid}&gid=0`
 })
 
 function isSettingEnabled(value) {

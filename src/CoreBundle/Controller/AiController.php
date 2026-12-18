@@ -32,6 +32,7 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEAttemptRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Ai\AiDocumentRecommendationService;
 use Chamilo\CoreBundle\Service\Ai\AiPdfProcessingException;
 use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
 use Chamilo\CoreBundle\Service\Ai\AiProviderErrorClassifier;
@@ -741,6 +742,7 @@ class AiController extends AbstractController
         AiCourseSkillMappingService $skillMapping,
         StudentSuccessAnalysisStorage $studentSuccessAnalysisStorage,
         CsrfTokenManagerInterface $csrfTokenManager,
+        AiDocumentRecommendationService $documentRecommendations,
     ): Response {
         /** @var Course|null $course */
         $course = $courseRepository->find($courseId);
@@ -767,6 +769,8 @@ class AiController extends AbstractController
 
         $result = null;
         $error = null;
+        $actionableRecords = [];
+        $actionableEnabled = $documentRecommendations->canUseContext($course, $session, AiDocumentRecommendationService::COURSE_SOURCE);
         $prompt = trim((string) $request->request->get('prompt', ''));
         $selectedProvider = trim((string) $request->request->get('provider', $defaultProvider));
         $includeStandaloneDocuments = '1' === (string) $request->request->get('include_standalone_documents', '0');
@@ -802,9 +806,25 @@ class AiController extends AbstractController
                                 $selectedProvider,
                                 $includeStandaloneDocuments,
                                 $includeStandaloneExercises,
+                                includeActionableRecommendations: $actionableEnabled,
                             );
 
                             $structuredResponse = $result['structuredResponse'] ?? null;
+                            if ($actionableEnabled && $currentUser instanceof User && \is_array($structuredResponse)) {
+                                try {
+                                    $actionableRecords = $documentRecommendations->storeCourseRecommendations(
+                                        $course,
+                                        $session,
+                                        $currentUser,
+                                        $selectedProvider,
+                                        $result['actionableSnapshots'] ?? [],
+                                        $result['actionableRecommendations'] ?? [],
+                                    );
+                                } catch (Throwable $exception) {
+                                    $this->logger->error('Could not store AI document recommendations.', ['exceptionClass' => $exception::class]);
+                                    $error = 'The analysis completed, but the actionable recommendations could not be saved.';
+                                }
+                            }
                             if (\is_array($structuredResponse) && [] !== $structuredResponse) {
                                 try {
                                     $studentSuccessAnalysisStorage->storeCourseAnalysis(
@@ -873,6 +893,8 @@ class AiController extends AbstractController
             'include_standalone_documents' => $includeStandaloneDocuments,
             'include_standalone_exercises' => $includeStandaloneExercises,
             'csrf_token_id' => $csrfTokenId,
+            'actionable_enabled' => $actionableEnabled,
+            'actionable_records' => $actionableRecords,
             'previous_analysis_message' => $previousAnalysisMessage instanceof Message
                 ? [
                     'id' => (int) $previousAnalysisMessage->getId(),
@@ -2949,7 +2971,7 @@ class AiController extends AbstractController
     }
 
     #[Route('/document_feedback', name: 'chamilo_core_ai_document_feedback', methods: ['POST'])]
-    public function documentFeedback(Request $request): JsonResponse
+    public function documentFeedback(Request $request, AiDocumentRecommendationService $documentRecommendations): JsonResponse
     {
         $debug = false;
 
@@ -2982,11 +3004,6 @@ class AiController extends AbstractController
 
         if (!$this->isAiFeatureEnabledForCourse('content_analyser', $cid)) {
             return $this->buildAiFeatureDisabledResponse();
-        }
-
-        $quotaResponse = $this->buildAiTokenQuotaExceededResponse($aiProvider, 'document');
-        if (null !== $quotaResponse) {
-            return $quotaResponse;
         }
 
         if (0 === $cid || 0 === $resourceFileId || '' === $prompt) {
@@ -3033,6 +3050,49 @@ class AiController extends AbstractController
             return new JsonResponse(['success' => false, 'text' => 'Resource does not belong to this course.'], 403);
         }
 
+        $originalName = (string) ($resourceFile->getOriginalName() ?: $resourceFile->getTitle());
+        $htmlExtension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $htmlMime = strtolower(trim((string) $resourceFile->getMimeType()));
+        if ('text/html' === $htmlMime || \in_array($htmlExtension, ['html', 'htm'], true)) {
+            $user = $this->getUser();
+            $session = $sid > 0 ? $this->em->find(Session::class, $sid) : null;
+            if (!$user instanceof User || $sid < 0 || 0 !== $gid || ($sid > 0 && !$session instanceof Session)) {
+                return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
+            }
+
+            try {
+                $result = $documentRecommendations->analyzeHtml($course, $session, $resourceFile, $user, $aiProvider, $prompt, $language);
+                $record = $result['record'];
+                $text = $result['text'];
+                if ($this->aiDisclosureHelper->isDisclosureEnabled()) {
+                    $text = $this->aiDisclosureHelper->prependDisclosureToPlainText($text);
+                }
+
+                return new JsonResponse([
+                    'success' => true,
+                    'text' => $text,
+                    'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled(),
+                    'recommendations' => $record?->getRecommendations() ?? [],
+                    'recommendation_url' => null === $record ? null : $this->generateUrl('chamilo_ai_document_recommendation_review', ['id' => $record->getId(), 'cid' => $cid, 'sid' => $sid, 'gid' => 0]),
+                ]);
+            } catch (AccessDeniedException) {
+                return new JsonResponse(['success' => false, 'text' => 'Access denied.'], 403);
+            } catch (InvalidArgumentException $exception) {
+                return new JsonResponse(['success' => false, 'text' => $this->translator->trans($exception->getMessage())], 422);
+            } catch (Throwable $exception) {
+                $this->logger->error('HTML document analysis failed.', ['exceptionClass' => $exception::class]);
+                if ($this->isAiTokenQuotaMessage($exception->getMessage())) {
+                    return new JsonResponse(['success' => false, 'text' => $this->translator->trans('Your AI token limit has been reached.')], 429);
+                }
+
+                return new JsonResponse(['success' => false, 'text' => $this->translator->trans('The AI analysis could not be completed.')], 502);
+            }
+        }
+
+        $quotaResponse = $this->buildAiTokenQuotaExceededResponse($aiProvider, 'document');
+        if (null !== $quotaResponse) {
+            return $quotaResponse;
+        }
         $fileUri = $this->resourceNodeRepository->getFilename($resourceFile);
         if (!\is_string($fileUri) || '' === trim($fileUri)) {
             return new JsonResponse(['success' => false, 'text' => 'Could not resolve resource file URI.'], 500);
@@ -3078,11 +3138,11 @@ class AiController extends AbstractController
             return new JsonResponse(['success' => false, 'text' => 'Text file is too large to analyze.'], 413);
         }
 
-        // If not pdf/txt => fail early (don’t call provider)
+        // HTML is handled above; the remaining formats are PDF and TXT.
         if (!$isPdf && !$isTxt) {
             return new JsonResponse([
                 'success' => false,
-                'text' => 'Unsupported file type. Supported: PDF, TXT.',
+                'text' => 'Unsupported file type. Supported: PDF, TXT, HTML.',
             ], 415);
         }
 

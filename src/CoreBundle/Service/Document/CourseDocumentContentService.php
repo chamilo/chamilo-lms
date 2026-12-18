@@ -17,11 +17,13 @@ use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use RuntimeException;
 use Security;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Throwable;
 
 use const DATE_ATOM;
@@ -367,7 +369,7 @@ final readonly class CourseDocumentContentService
         return $this->translateHtmlLanguageService->normalizeLanguageCode($platformDefault ?: 'en');
     }
 
-    public function writeContent(CDocument $document, string $newContent): void
+    public function writeContent(CDocument $document, string $newContent, ?string $expectedSha256 = null, ?callable $beforeWrite = null): void
     {
         $resourceNode = $document->getResourceNode();
         if (null === $resourceNode) {
@@ -385,7 +387,8 @@ final readonly class CourseDocumentContentService
         }
 
         $filesystem = $this->resourceNodeRepository->getFileSystem();
-        $originalContent = $this->readContent($document);
+        $originalContent = null === $expectedSha256 ? $this->readContent($document) : null;
+        $writeAttempted = false;
 
         try {
             $this->entityManager->wrapInTransaction(
@@ -396,7 +399,32 @@ final readonly class CourseDocumentContentService
                     $filesystem,
                     $filename,
                     $newContent,
+                    $expectedSha256,
+                    $beforeWrite,
+                    &$originalContent,
+                    &$writeAttempted,
                 ): void {
+                    if (null !== $expectedSha256) {
+                        $this->entityManager->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
+                        $this->entityManager->refresh($document);
+                        $this->entityManager->refresh($resourceNode);
+                        if ($document->getResourceNode()?->getId() !== $resourceNode->getId()
+                            || $resourceNode->getFirstResourceFile()?->getId() !== $resourceFile->getId()) {
+                            throw new ConflictHttpException('The stored document file has changed.');
+                        }
+                        $this->entityManager->refresh($resourceFile);
+                        if (null !== $beforeWrite) {
+                            $beforeWrite();
+                        }
+                        if ($this->resourceNodeRepository->getFilename($resourceFile) !== $filename) {
+                            throw new ConflictHttpException('The stored document file has changed.');
+                        }
+                        $originalContent = $filesystem->read($filename);
+                        if (!hash_equals($expectedSha256, hash('sha256', $originalContent))) {
+                            throw new ConflictHttpException('The document has changed since the analysis. Run a new analysis before editing it.');
+                        }
+                    }
+                    $writeAttempted = true;
                     $filesystem->write($filename, $newContent);
 
                     $resourceNode->setContent($newContent);
@@ -412,16 +440,37 @@ final readonly class CourseDocumentContentService
                 }
             );
         } catch (Throwable $throwable) {
-            try {
-                $filesystem->write($filename, $originalContent);
-            } catch (Throwable) {
-                // Keep the original exception. The log records the storage failure.
+            if ($writeAttempted && null !== $originalContent) {
+                try {
+                    // Guarded edits must not restore over an unrelated newer write.
+                    if (null === $expectedSha256 || hash_equals(hash('sha256', $newContent), hash('sha256', $filesystem->read($filename)))) {
+                        $filesystem->write($filename, $originalContent);
+                    } elseif (null !== $expectedSha256) {
+                        error_log('[AI] Could not safely roll back a guarded document write. Check the stored document and revision history.');
+                    }
+                } catch (Throwable) {
+                    // Preserve the original exception. The saved AI preview retains the backup.
+                    if (null !== $expectedSha256) {
+                        error_log('[AI] Could not restore the original document after a failed write.');
+                    }
+                }
+            }
+            if ($throwable instanceof ConflictHttpException) {
+                throw $throwable;
             }
 
             throw new RuntimeException('The document could not be stored.', 0, $throwable);
         }
 
-        $this->cacheInvalidator->invalidate();
+        try {
+            $this->cacheInvalidator->invalidate();
+        } catch (Throwable $exception) {
+            if (null === $expectedSha256) {
+                throw $exception;
+            }
+            // The guarded write and its history have already committed.
+            error_log('[AI] Could not invalidate the document list cache after an AI revision.');
+        }
 
         try {
             $this->resourceHelper->createAndSaveResourceEvent($resourceNode, 'edition');

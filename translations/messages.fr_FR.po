@@ -45871,6 +45871,42 @@ msgstr "Colonne CSV obligatoire manquante : Status."
 msgid "Unable to read import file."
 msgstr "Impossible de lire le fichier d’importation."
 
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Sélectionnez un fichier ZIP de moins de 10 Mo."
+
+msgid "Color theme imported"
+msgstr "Thème de couleurs importé"
+
+msgid "Theme renamed"
+msgstr "Thème renommé"
+
+msgid "Delete color theme"
+msgstr "Supprimer le thème de couleurs"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Supprimer définitivement ce thème ? Ce n'est possible que s'il n'est pas utilisé."
+
+msgid "Theme deleted"
+msgstr "Thème supprimé"
+
+msgid "Rename theme"
+msgstr "Renommer le thème"
+
+msgid "Export theme ZIP"
+msgstr "Exporter le thème (ZIP)"
+
+msgid "Delete theme"
+msgstr "Supprimer le thème"
+
+msgid "Import color theme ZIP"
+msgstr "Importer un thème de couleurs (ZIP)"
+
+msgid "New theme name"
+msgstr "Nom du nouveau thème"
+
+msgid "Import theme ZIP"
+msgstr "Importer le thème (ZIP)"
+
 msgid "Leave the course session before creating a session."
 msgstr "Quittez la session de cours avant de créer une session."
 

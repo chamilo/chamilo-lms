@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Database;
@@ -199,7 +200,7 @@ final class UserInformationController extends AbstractController
         return $connection->transactional(function () use ($connection, $course, $courseId, $userId, $subscriptionId, $actorId): JsonResponse {
             // Lock the direct memberships and reject stale selections or mixed direct roles.
             $relations = $connection->fetchAllAssociative(
-                'SELECT id, status, relation_type FROM course_rel_user WHERE c_id = ? AND user_id = ? FOR UPDATE',
+                'SELECT id, status, relation_type FROM course_rel_user WHERE c_id = ? AND user_id = ?'.RowLock::forUpdate($connection),
                 [$courseId, $userId]
             );
             $memberships = array_values(array_filter($relations, static fn (array $row): bool => COURSE_RELATION_TYPE_RRHH !== (int) $row['relation_type']));

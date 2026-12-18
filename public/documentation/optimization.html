@@ -126,6 +126,14 @@ apc.shm_size=64M</pre>
   under the same name), compressing text files, and serving <em>public/build/</em> directly from the web server
   instead of going through PHP.
 
+  <strong>Theme files.</strong> The stylesheets of the active theme (<em>colors.css</em> and, if the theme has one,
+  <em>custom.css</em>) are served by Chamilo itself, not from <em>public/build/</em>. Their URL carries a version
+  computed from the file (<em>/themes/chamilo3/colors.css?v=218fdbee6ada</em>), which changes when the theme changes.
+  Chamilo therefore sends them with a one-year, <em>immutable</em> cache lifetime and the browser does not ask for
+  them again on later pages. Nothing needs to be configured for this, but do not override the <em>Cache-Control</em>
+  header of <em>/themes/</em> in the web server, and do not add a long cache lifetime to requests for these files
+  without the <em>v</em> parameter: without it the content can change under the same URL.
+
   <h3>Nginx</h3>
   Nginx 1.25.1 and later enable HTTP/2 with a separate directive (the older <em>listen 443 ssl http2;</em> form is
   deprecated):

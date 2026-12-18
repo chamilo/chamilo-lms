@@ -1,0 +1,193 @@
+<?php
+
+declare(strict_types=1);
+
+/* For licensing terms, see /license.txt */
+
+namespace Chamilo\CoreBundle\Controller;
+
+use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Security\LoginCaptchaManager;
+use Login;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * Data and action endpoints for the Vue password-recovery page (/lost-password).
+ *
+ * Existing recovery tokens and e-mail formats remain handled by the legacy
+ * Login helpers so links sent before this migration continue to work.
+ */
+final class LostPasswordController extends AbstractController
+{
+    public function __construct(
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly LoginCaptchaManager $loginCaptchaManager,
+    ) {}
+
+    #[Route('/lost-password-data', name: 'lost_password_data', methods: ['GET'])]
+    public function data(Request $request): JsonResponse
+    {
+        if ('false' === api_get_setting('allow_lostpassword')) {
+            return $this->json(['error' => get_lang('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
+        }
+
+        if (!api_is_anonymous()) {
+            return $this->json(['redirectUrl' => $request->getBasePath().'/']);
+        }
+
+        $customReminderLink = $this->getCustomReminderLink();
+        if (null !== $customReminderLink) {
+            return $this->json(['redirectUrl' => $customReminderLink]);
+        }
+
+        return $this->json([
+            'captcha' => $this->isCaptchaEnabled(),
+            'labels' => [
+                'title' => get_lang('I lost my password'),
+                'identifier' => get_lang('Username or e-mail address'),
+                'identifierHelp' => get_lang('Enter the username or the e-mail address with which you registered and we will send your password.'),
+                'captcha' => get_lang('Enter the letters you see.'),
+                'captchaHelp' => get_lang('Click on the image to load a new one.'),
+                'submit' => get_lang('Send message'),
+            ],
+        ]);
+    }
+
+    #[Route('/lost-password-submit', name: 'lost_password_submit', methods: ['POST'])]
+    public function submit(Request $request): JsonResponse
+    {
+        if ('false' === api_get_setting('allow_lostpassword')) {
+            return $this->json(['error' => get_lang('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
+        }
+
+        if (!api_is_anonymous()) {
+            return $this->json(['redirectUrl' => $request->getBasePath().'/']);
+        }
+
+        $customReminderLink = $this->getCustomReminderLink();
+        if (null !== $customReminderLink) {
+            return $this->json(['redirectUrl' => $customReminderLink]);
+        }
+
+        $identifier = trim((string) $request->request->get('user', ''));
+        $errors = [];
+
+        if ('' === $identifier) {
+            $errors['user'] = get_lang('Required field');
+        }
+
+        if ($this->isCaptchaEnabled()) {
+            $captcha = trim((string) $request->request->get('captcha', ''));
+            if ('' === $captcha) {
+                $errors['captcha'] = get_lang('Required field');
+            } elseif (!$this->loginCaptchaManager->validateCaptcha($request, $captcha)) {
+                $errors['captcha'] = get_lang('The text you entered doesn\'t match the picture.');
+            }
+        }
+
+        if ([] !== $errors) {
+            return $this->json([
+                'error' => get_lang('One or more fields contain invalid values.'),
+                'fieldErrors' => $errors,
+            ], Response::HTTP_BAD_REQUEST);
+        }
+
+        $accessUrlId = $this->getCurrentAccessUrlId($request);
+
+        // Never fall back to a platform-wide lookup when the current portal cannot be resolved exactly.
+        $user = $accessUrlId > 0
+            ? Login::get_user_accounts_by_username($identifier, $accessUrlId)
+            : false;
+
+        if (\is_array($user)) {
+            $this->dispatchRecovery($user);
+        }
+
+        // Always return the same response: account existence and authentication source are private.
+        return $this->json([
+            'success' => true,
+            'message' => get_lang('Check your e-mail and follow the instructions.'),
+        ]);
+    }
+
+    private function isCaptchaEnabled(): bool
+    {
+        return 'true' === api_get_setting('allow_captcha');
+    }
+
+    private function getCustomReminderLink(): ?string
+    {
+        $url = trim((string) api_get_setting('profile.pass_reminder_custom_link'));
+
+        if ('' === $url || preg_match('/[\r\n]/', $url)) {
+            return null;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return str_starts_with($url, '//') ? null : $url;
+        }
+
+        $parts = parse_url($url);
+        if (false === $parts || empty($parts['scheme']) || empty($parts['host'])) {
+            return null;
+        }
+
+        return \in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true) ? $url : null;
+    }
+
+    private function getCurrentAccessUrlId(Request $request): int
+    {
+        $accessUrl = $this->accessUrlHelper->getCurrent();
+        if (!$accessUrl instanceof AccessUrl || null === $accessUrl->getId()) {
+            return 0;
+        }
+
+        if (
+            $this->accessUrlHelper->isMultiple()
+            && (
+                rtrim($accessUrl->getUrl(), '/') !== $request->getSchemeAndHttpHost()
+                || $accessUrl->getId() !== api_get_current_access_url_id()
+            )
+        ) {
+            // AccessUrlHelper can fall back to the first portal for an unknown host.
+            // Password recovery must not use that fallback for account lookup.
+            return 0;
+        }
+
+        return (int) $accessUrl->getId();
+    }
+
+    /**
+     * @param array<string, mixed> $user
+     */
+    private function dispatchRecovery(array $user): void
+    {
+        if ('none' === api_get_configuration_value('password_encryption')) {
+            Login::send_password_to_user($user, true);
+
+            return;
+        }
+
+        if (\in_array(UserAuthSource::CAS, $user['auth_sources'] ?? [], true)) {
+            return;
+        }
+
+        if ('true' === api_get_setting('user_reset_password')) {
+            $userEntity = api_get_user_entity((int) $user['id']);
+            if (null !== $userEntity) {
+                // The Vue page owns the generic success message; avoid a later duplicate flash.
+                Login::sendResetEmail($userEntity, false);
+            }
+
+            return;
+        }
+
+        Login::handle_encrypted_password($user, true);
+    }
+}

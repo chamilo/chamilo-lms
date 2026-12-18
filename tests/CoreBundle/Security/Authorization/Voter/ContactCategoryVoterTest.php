@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
-use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -29,11 +28,10 @@ final class ContactCategoryVoterTest extends TestCase
         $token->method('getUser')->willReturn($actor);
         $urls = $this->createStub(AccessUrlRepository::class);
         $urls->method('count')->willReturn($portals);
-        $db = $this->createStub(Connection::class);
-        $db->method('fetchOne')->willReturn($unrestricted ? 1 : false);
+        $urls->method('isUserInRootUrl')->willReturn($unrestricted);
         $view = $this->createStub(StudentViewHelper::class);
         $view->method('isActive')->willReturn($studentView);
-        $voter = new ContactCategoryVoter($urls, new AccessUrlScopeHelper($db), $view);
+        $voter = new ContactCategoryVoter($urls, new AccessUrlScopeHelper($urls), $view);
 
         self::assertSame(
             $allowed ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED,

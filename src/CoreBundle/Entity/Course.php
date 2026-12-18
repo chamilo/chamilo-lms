@@ -50,9 +50,16 @@ use const SORT_NATURAL;
         new Post(security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN')", processor: CourseCreationPolicyProcessor::class),
         // Updating and deleting are administrator-only: they let an integration (such as an ERP) keep its courses in
         // sync. Teachers keep editing their own course through the course settings screens. Only the course:write
-        // properties can be patched, and the course code is not one of them.
-        new Patch(security: "is_granted('ROLE_ADMIN')", processor: CourseRoomAssignmentProcessor::class),
-        new Delete(security: "is_granted('ROLE_ADMIN')", processor: CourseDeleteProcessor::class),
+        // properties can be patched, and the course code is not one of them. The voter limits an admin to the courses
+        // of their access URL.
+        new Patch(
+            security: "is_granted('ROLE_ADMIN') and is_granted('EDIT', object)",
+            processor: CourseRoomAssignmentProcessor::class
+        ),
+        new Delete(
+            security: "is_granted('ROLE_ADMIN') and is_granted('DELETE', object)",
+            processor: CourseDeleteProcessor::class
+        ),
         new GetCollection(
             paginationClientEnabled: true,
             security: "is_granted('ROLE_TEACHER') or is_granted('ROLE_ADMIN') or is_granted('ROLE_SESSION_MANAGER')",

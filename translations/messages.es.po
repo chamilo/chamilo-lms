@@ -29010,7 +29010,7 @@ msgid "Removed from catalogue"
 msgstr "Eliminado del catálogo"
 
 msgid "Loading courses. Please wait."
-msgstr "Cargando lecciones. Por favor, espere."
+msgstr "Cargando cursos. Por favor, espere."
 
 msgid "Private course"
 msgstr "Curso privado"

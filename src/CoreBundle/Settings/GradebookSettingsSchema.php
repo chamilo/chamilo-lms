@@ -48,6 +48,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             'gradebook_flatview_extrafields_columns' => '',
             'gradebook_pdf_export_settings' => '',
             'allow_gradebook_comments' => 'false',
+            'gradebook_highlight_manual_validation' => 'false',
             'gradebook_display_extra_stats' => '',
             'gradebook_hide_table' => 'false',
             'gradebook_hide_link_to_item_for_student' => 'false',
@@ -103,6 +104,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             ->add('gradebook_flatview_extrafields_columns', TextareaType::class)
             ->add('gradebook_pdf_export_settings', TextareaType::class)
             ->add('allow_gradebook_comments', YesNoType::class)
+            ->add('gradebook_highlight_manual_validation', YesNoType::class)
             ->add('gradebook_display_extra_stats', TextareaType::class)
             ->add('gradebook_hide_table', YesNoType::class)
             ->add('gradebook_hide_link_to_item_for_student', YesNoType::class)

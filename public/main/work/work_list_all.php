@@ -183,7 +183,6 @@ switch ($action) {
         break;
 }
 
-$htmlHeadXtra[] = api_get_jquery_libraries_js(['jquery-upload']);
 
 Display::display_header(null);
 

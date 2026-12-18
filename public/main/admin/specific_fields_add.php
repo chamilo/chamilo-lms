@@ -23,24 +23,14 @@ if (false === $fieldId || (0 === $fieldId && 'edit' === ($_GET['action'] ?? ''))
     exit;
 }
 $router = Container::getRouter();
-$interbreadcrumb[] = [
-    'url' => $router->generate('admin'),
-    'name' => get_lang('Administration'),
-];
-$interbreadcrumb[] = [
-    'url' => $router->generate('chamilo_platform_settings', ['namespace' => 'search']),
-    'name' => get_lang('Configuration settings'),
-];
-$interbreadcrumb[] = [
-    'url' => 'specific_fields.php',
-    'name' => get_lang('Specific search fields'),
-];
-
-$tool_name = get_lang('Add a specific search field');
-
-if ($fieldId) {
-    $tool_name = get_lang('Edit specific search field');
+$target = $router->generate('admin_vue_entrypoint', [
+    'vueRouting' => $fieldId ? 'specific-search-field-edit/'.$fieldId : 'specific-search-field-add',
+]);
+if ('POST' !== ($_SERVER['REQUEST_METHOD'] ?? '')) {
+    header('Location: '.$target, true, 303);
+    exit;
 }
+
 // Create the form
 $action = 'specific_fields_add.php'.($fieldId ? '?'.http_build_query(['action' => 'edit', 'field_id' => $fieldId]) : '');
 $form = new FormValidator('specific_fields_add', 'post', $action);
@@ -82,27 +72,15 @@ if ('POST' === ($_SERVER['REQUEST_METHOD'] ?? '') && $form->validate()) {
 
     if (false !== $saved) {
         $message = $fieldId ? get_lang('Update successful') : get_lang('Field successfully added');
-        header('Location: specific_fields.php?'.http_build_query(['message' => $message]));
+        Display::addFlash(Display::return_message($message, 'confirm'));
+        header('Location: '.$router->generate('admin_vue_entrypoint', ['vueRouting' => 'specific-search-fields']), true, 303);
         exit;
     }
     // FormValidator consumes the CSRF token after successful validation.
     Display::addFlash(Display::return_message(get_lang('An error occurred'), 'error'));
-    $query = $fieldId ? '?'.http_build_query(['action' => 'edit', 'field_id' => $fieldId]) : '';
-    header('Location: specific_fields_add.php'.$query);
+    header('Location: '.$target, true, 303);
     exit;
 }
-// Display form
-Display::display_header($tool_name);
-$escape = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-?>
-<div class="w-full max-w-2xl mx-auto space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-lg font-semibold text-gray-90"><?= $escape($tool_name) ?></h1>
-        <a href="specific_fields.php" class="btn btn--plain-outline"><?= $escape(get_lang('Back to')) ?> <?= $escape(get_lang('Specific search fields')) ?></a>
-    </div>
-    <div class="rounded-xl border border-gray-25 bg-white p-6 shadow-sm">
-        <?php $form->display(); ?>
-    </div>
-</div>
-<?php
-Display::display_footer();
+Display::addFlash(Display::return_message(get_lang('An error occurred'), 'error'));
+header('Location: '.$target, true, 303);
+exit;

@@ -34,6 +34,12 @@ if (!empty($sessionId)) {
         api_not_allowed(true);
     }
     $sessionName = ' '.$session->getTitle().' - '.$course->getTitleAndCode();
+    if ((api_is_platform_admin() || api_is_session_admin()) && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        SessionManager::protectSession($session);
+        header('Location: /admin/session-course-skills?'.http_build_query(['id_session' => $sessionId, 'course_id' => $courseId]));
+        exit;
+    }
+
 }
 
 $form->addHeader(get_lang('Add skills').$sessionName);

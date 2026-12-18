@@ -345,6 +345,15 @@ class MessageManager
             //@todo it's possible to edit a message? yes, only for groups
             if (!empty($editMessageId)) {
                 $message = $repo->find($editMessageId);
+                if (null === $message
+                    || Message::MESSAGE_TYPE_GROUP !== $message->getMsgType()
+                    || $group_id !== (int) $message->getGroup()?->getId()
+                    || !($user_sender_id === (int) $message->getSender()?->getId()
+                        || api_is_platform_admin()
+                        || Container::getUsergroupRepository()->isGroupModerator($group_id, $user_sender_id))
+                ) {
+                    return false;
+                }
                 if (null !== $message) {
                     $message->setTitle($subject);
                     $message->setContent($content);

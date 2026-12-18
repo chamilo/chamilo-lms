@@ -86,7 +86,7 @@ class Course
     /**
      * Does this course have resources?
      *
-     * @param int|null $type If provided, only check that type.
+     * @param int|string|null $type If provided, only check that type.
      */
     public function has_resources($type = null): bool
     {

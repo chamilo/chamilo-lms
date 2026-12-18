@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use Chamilo\CourseBundle\Entity\CDocument;
 use DateTimeImmutable;
 use Symfony\Component\Process\Process;
@@ -25,6 +27,10 @@ use const PATHINFO_EXTENSION;
 final class DocumentRawTextExtractor
 {
     private const int MAX_ARCHIVE_BYTES = 30_000_000; // 30MB safety limit for zip-based docs
+
+    private const int MAX_PDF_TEXT_CHARS = 2_000_000; // cap on indexed text per PDF
+
+    private const int MAX_PDF_PAGES = 1000;
 
     private const int MAX_AI_MEDIA_BYTES = 25_000_000; // 25MB safety limit before sending media to AI
 
@@ -56,6 +62,7 @@ final class DocumentRawTextExtractor
         private readonly ResourceNodeRepository $resourceNodeRepository,
         private readonly AiFeatureAccessHelper $aiFeatureAccessHelper,
         private readonly AiProviderFactory $aiProviderFactory,
+        private readonly PdfTextExtractor $pdfTextExtractor,
     ) {}
 
     public function extract(CDocument $document): string
@@ -616,36 +623,24 @@ final class DocumentRawTextExtractor
 
     private function extractPdf(string $tmpIn): string
     {
-        if (!$this->commandExists('pdftotext')) {
-            error_log('[Xapian] DocumentRawTextExtractor: pdftotext not installed');
+        $size = @filesize($tmpIn);
+        if (false === $size || $size > self::MAX_ARCHIVE_BYTES) {
+            error_log('[Xapian] DocumentRawTextExtractor: PDF is missing or too large to index');
 
             return '';
         }
 
-        $tmpOut = sys_get_temp_dir().'/xapian_pdftotext_'.uniqid('', true).'.txt';
+        $binary = @file_get_contents($tmpIn);
+        if (false === $binary) {
+            return '';
+        }
 
         try {
-            $process = new Process(['pdftotext', '-enc', 'UTF-8', $tmpIn, $tmpOut]);
-            $process->setTimeout(12);
-            $process->run();
+            return $this->pdfTextExtractor->extract($binary, self::MAX_PDF_TEXT_CHARS, self::MAX_PDF_PAGES)['text'];
+        } catch (PdfTextExtractionException $e) {
+            error_log('[Xapian] DocumentRawTextExtractor: PDF text extraction failed: '.$e->getMessage());
 
-            if (!$process->isSuccessful()) {
-                error_log('[Xapian] DocumentRawTextExtractor: pdftotext failed: '.$process->getErrorOutput());
-
-                return '';
-            }
-
-            if (!is_file($tmpOut)) {
-                error_log('[Xapian] DocumentRawTextExtractor: pdftotext output file missing');
-
-                return '';
-            }
-
-            return (string) @file_get_contents($tmpOut);
-        } finally {
-            if (is_file($tmpOut)) {
-                @unlink($tmpOut);
-            }
+            return '';
         }
     }
 

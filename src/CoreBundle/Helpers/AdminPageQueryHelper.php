@@ -357,7 +357,7 @@ final class AdminPageQueryHelper
      * nothing), admin, active, inactive; creator_id (int); access_url_id (int).
      *
      * Rows are numeric lists in the order of the legacy table: 0 id, 1 official code, 2 and 3 the two name
-     * parts, 4 username, 5 email, 6 status, 7 active, 8 id, 9 created at, 10 expiration date, 11 password,
+     * parts, 4 username, 5 email, 6 status, 7 active, 8 id, 9 created at, 10 expiration date, 11 request value id,
      * 12 extra field id, 13 extra field value update.
      *
      * @param array<string, mixed>  $criteria
@@ -390,7 +390,7 @@ final class AdminPageQueryHelper
                 'u.active',
                 'u.createdAt AS created',
                 'u.expirationDate AS expiration',
-                'u.password',
+                'v.id AS requestId',
                 'IDENTITY(v.field) AS fieldId',
                 'v.updatedAt AS valueUpdated'
             )
@@ -405,10 +405,9 @@ final class AdminPageQueryHelper
             6 => 'u.email',
             7 => 'u.status',
             8 => 'u.active',
-            9 => 'u.id',
-            10 => 'u.createdAt',
-            11 => 'IDENTITY(v.field)',
-            12 => 'v.updatedAt',
+            9 => 'u.createdAt',
+            10 => 'IDENTITY(v.field)',
+            11 => 'v.updatedAt',
         ];
         $qb->orderBy($orderMap[$orderColumn] ?? 'u.id', 'DESC' === $direction ? 'DESC' : 'ASC')
             ->addOrderBy('u.id', 'ASC')
@@ -429,7 +428,7 @@ final class AdminPageQueryHelper
             $row['id'],
             self::formatDate($row['created']),
             self::formatDate($row['expiration']),
-            $row['password'],
+            $row['requestId'],
             $row['fieldId'],
             self::formatDate($row['valueUpdated']),
         ], $qb->getQuery()->getArrayResult());
@@ -547,6 +546,14 @@ final class AdminPageQueryHelper
             $qb->innerJoin(AccessUrlRelUser::class, 'rel', 'WITH', 'rel.user = u')
                 ->andWhere('IDENTITY(rel.url) = :urlId')
                 ->setParameter('urlId', (int) $criteria['access_url_id'])
+            ;
+        }
+        if (!empty($criteria['exclusive_portal']) && isset($criteria['access_url_id'])) {
+            $qb->andWhere('NOT EXISTS (SELECT other.id FROM '.AccessUrlRelUser::class.' other WHERE other.user = u AND IDENTITY(other.url) <> :urlId)');
+        }
+        if (isset($criteria['request_field_id'])) {
+            $qb->andWhere('IDENTITY(v.field) = :requestFieldId')
+                ->setParameter('requestFieldId', (int) $criteria['request_field_id'])
             ;
         }
         if (isset($criteria['creator_id'])) {

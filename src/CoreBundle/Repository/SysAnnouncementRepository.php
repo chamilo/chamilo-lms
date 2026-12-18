@@ -7,17 +7,22 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AnnouncementRelGroup;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Entity\UsergroupRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Traits\Repository\RepositoryQueryBuilderTrait;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 /**
@@ -28,13 +33,14 @@ class SysAnnouncementRepository extends ServiceEntityRepository
     use RepositoryQueryBuilderTrait;
 
     protected ParameterBagInterface $parameterBag;
-    protected Security $security;
 
-    public function __construct(ManagerRegistry $registry, ParameterBagInterface $parameterBag, Security $security)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        ParameterBagInterface $parameterBag,
+        private readonly AccessUrlHelper $accessUrls
+    ) {
         parent::__construct($registry, SysAnnouncement::class);
         $this->parameterBag = $parameterBag;
-        $this->security = $security;
     }
 
     public function getVisibilityList(): array
@@ -62,7 +68,7 @@ class SysAnnouncementRepository extends ServiceEntityRepository
         $this->addDateQueryBuilder($qb);
 
         if (null !== $user) {
-            $this->addRoleListQueryBuilder($user->getRoles(), $qb);
+            $this->addRoleListQueryBuilder($user->getId() ? $user->getRoles() : ['ROLE_ANONYMOUS'], $qb);
         }
 
         $qb->orderBy('s.dateStart', 'DESC');
@@ -81,57 +87,13 @@ class SysAnnouncementRepository extends ServiceEntityRepository
         if (!empty($announcements)) {
             /** @var SysAnnouncement $announcement */
             foreach ($announcements as $announcement) {
-                if ($announcement->hasCareer()) {
-                    $promotionList = [];
-                    if ($announcement->hasPromotion()) {
-                        $promotionList[] = $announcement->getPromotion();
-                    } else {
-                        $promotionList = $announcement->getCareer()->getPromotions();
-                    }
-
-                    $show = false;
-                    foreach ($promotionList as $promotion) {
-                        $sessionList = $promotion->getSessions();
-                        foreach ($sessionList as $session) {
-                            $subscription = (new SessionRelUser())
-                                ->setUser($user)
-                                ->setSession($session)
-                                ->setRelationType(0)
-                            ;
-
-                            // Check student
-                            if ($this->security->isGranted('ROLE_STUDENT')
-                                && $session->hasUser($subscription)
-                                // \SessionManager::isUserSubscribedAsStudent($sessionId, $userId)
-                            ) {
-                                $show = true;
-
-                                break 2;
-                            }
-
-                            if ($this->security->isGranted('ROLE_TEACHER')
-                                && $session->hasUserAsGeneralCoach($user)
-                            ) {
-                                $show = true;
-
-                                break 2;
-                            }
-
-                            // Check course coach
-                            // $coaches = \SessionManager::getCoachesBySession($sessionId);
-                            if ($this->security->isGranted('ROLE_TEACHER')
-                                && $session->getSessionRelCourseByUser($user, Session::COURSE_COACH)->count() > 0
-                            ) {
-                                $show = true;
-
-                                break 2;
-                            }
-                        }
-                    }
-
-                    if (false === $show) {
-                        continue;
-                    }
+                // Public announcements are visible to everyone unless further audience restrictions apply.
+                if (!\in_array('ROLE_ANONYMOUS', $announcement->getRoles(), true)
+                    && !array_intersect($announcement->getRoles(), $user->getId() ? $user->getRoles() : ['ROLE_ANONYMOUS'])) {
+                    continue;
+                }
+                if (!$this->matchesAudience($announcement, $user)) {
+                    continue;
                 }
 
                 $announcementData = [
@@ -154,6 +116,102 @@ class SysAnnouncementRepository extends ServiceEntityRepository
         }
 
         return $list;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function groupIds(SysAnnouncement $announcement): array
+    {
+        if (!$announcement->getId()) {
+            return [];
+        }
+
+        return array_map('intval', $this->getEntityManager()->createQueryBuilder()
+            ->select('ag.groupId')->from(AnnouncementRelGroup::class, 'ag')
+            ->where('ag.announcementId = :id')->setParameter('id', $announcement->getId())
+            ->orderBy('ag.groupId', 'ASC')->getQuery()->getSingleColumnResult());
+    }
+
+    public function matchesAudience(SysAnnouncement $announcement, User $user): bool
+    {
+        $groups = $this->groupIds($announcement);
+        if ([] === $groups && !$announcement->hasCareer()) {
+            return true;
+        }
+        if (!$user->getId() || \in_array('ROLE_ANONYMOUS', $user->getRoles(), true)) {
+            return false;
+        }
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->select('COUNT(u.id)')->from(User::class, 'u')
+            ->where('u.id = :audienceUser')->setParameter('audienceUser', $user->getId())
+        ;
+        if ($this->accessUrls->isMultiple()) {
+            $qb->innerJoin('u.portals', 'audiencePortal')->andWhere('audiencePortal.url = :audiencePortalId')
+                ->setParameter('audiencePortalId', $announcement->getUrl()->getId())
+            ;
+        }
+        $this->restrictAudience($qb, $announcement, $groups);
+
+        return (int) $qb->getQuery()->getSingleScalarResult() > 0;
+    }
+
+    /**
+     * Add group and career restrictions to a user query (alias u).
+     * Empty matching audiences must never fall back to all users.
+     *
+     * @param list<int>|null $groups
+     */
+    public function restrictAudience(QueryBuilder $qb, SysAnnouncement $announcement, ?array $groups = null): void
+    {
+        $groups ??= $this->groupIds($announcement);
+        $multi = $this->accessUrls->isMultiple();
+        $url = (int) $announcement->getUrl()->getId();
+        if ([] !== $groups) {
+            $membership = $this->getEntityManager()->createQueryBuilder()
+                ->select('gm.id')->from(UsergroupRelUser::class, 'gm')->innerJoin('gm.usergroup', 'agroup')
+                ->where('gm.user = u.id AND agroup.id IN (:announcementGroups)')
+                ->andWhere('(gm.relationType IN (:announcementMemberTypes) OR (agroup.groupType = :announcementClass AND gm.relationType = 0))')
+            ;
+            $qb->setParameter('announcementGroups', $groups, ArrayParameterType::INTEGER)
+                ->setParameter('announcementMemberTypes', [Usergroup::GROUP_USER_PERMISSION_ADMIN, Usergroup::GROUP_USER_PERMISSION_READER, Usergroup::GROUP_USER_PERMISSION_MODERATOR, Usergroup::GROUP_USER_PERMISSION_HRM], ArrayParameterType::INTEGER)
+                ->setParameter('announcementClass', Usergroup::NORMAL_CLASS)
+            ;
+            if ($multi) {
+                $membership->innerJoin('agroup.urls', 'agurl')->andWhere('agurl.url = :announcementGroupUrl');
+                $qb->setParameter('announcementGroupUrl', $url);
+            }
+            $qb->andWhere($qb->expr()->exists($membership->getDQL()));
+        }
+        if (!$announcement->hasCareer()) {
+            return;
+        }
+        $sessionMembership = $this->getEntityManager()->createQueryBuilder()
+            ->select('sm.id')->from(SessionRelUser::class, 'sm')->innerJoin('sm.session', 'asm')
+            ->innerJoin('asm.promotion', 'apm')->where('sm.user = u.id AND apm.career = :announcementCareer')
+            ->andWhere('sm.relationType IN (:announcementSessionRoles)')
+        ;
+        $courseMembership = $this->getEntityManager()->createQueryBuilder()
+            ->select('cm.id')->from(SessionRelCourseRelUser::class, 'cm')->innerJoin('cm.session', 'acm')
+            ->innerJoin('acm.promotion', 'apc')->where('cm.user = u.id AND apc.career = :announcementCareer')
+            ->andWhere('cm.status = :announcementCoach')
+        ;
+        $qb->setParameter('announcementCareer', $announcement->getCareer()?->getId());
+        if ($announcement->hasPromotion()) {
+            $sessionMembership->andWhere('apm.id = :announcementPromotion');
+            $courseMembership->andWhere('apc.id = :announcementPromotion');
+            $qb->setParameter('announcementPromotion', $announcement->getPromotion()?->getId());
+        }
+        if ($multi) {
+            $sessionMembership->innerJoin('asm.urls', 'asmurl')->andWhere('asmurl.url = :announcementSessionUrl');
+            $courseMembership->innerJoin('acm.urls', 'acmurl')->andWhere('acmurl.url = :announcementSessionUrl');
+            $qb->setParameter('announcementSessionUrl', $url);
+        }
+        // Match actual student or coach subscriptions; other portal users are not recipients.
+        $qb->setParameter('announcementSessionRoles', [Session::STUDENT, Session::GENERAL_COACH], ArrayParameterType::INTEGER)
+            ->setParameter('announcementCoach', Session::COURSE_COACH)
+            ->andWhere($qb->expr()->orX($qb->expr()->exists($sessionMembership->getDQL()), $qb->expr()->exists($courseMembership->getDQL())))
+        ;
     }
 
     public function addRoleListQueryBuilder(array $roles, ?QueryBuilder $qb = null): QueryBuilder

@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Framework\Container;
@@ -24,14 +27,35 @@ $fieldId = (int) ($_REQUEST['id'] ?? 0);
 /** @var ExtraFieldOptions|null $extraFieldOption */
 $extraFieldOption = $extraFieldOptionsRepo->find($fieldId);
 
-$extraFieldOption->setTranslatableLocale(Container::getParameter('locale'));
-$em->refresh($extraFieldOption);
-
 if (null === $extraFieldOption) {
     api_not_allowed(true);
+
+    exit;
 }
 
 $extraField = $extraFieldOption->getField();
+
+// User, course and session labels are managed in the Vue administration form.
+$handler = match ($extraField->getItemType()) {
+    ExtraField::USER_FIELD_TYPE => 'user',
+    ExtraField::COURSE_FIELD_TYPE => 'course',
+    ExtraField::SESSION_FIELD_TYPE => 'session',
+    default => null,
+};
+if (null !== $handler) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        header('Allow: GET, HEAD');
+        http_response_code(405);
+
+        exit;
+    }
+    header('Location: /admin/'.$handler.'-extra-field-options/'.(int) $extraField->getId().'?translate=1&option_id='.(int) $extraFieldOption->getId());
+
+    exit;
+}
+
+$extraFieldOption->setTranslatableLocale(Container::getParameter('locale'));
+$em->refresh($extraFieldOption);
 
 $currentUrl = api_get_self().'?id='.$fieldId;
 $languages = $languageRepo->getAllAvailable(true)->getQuery()->getResult();
@@ -44,6 +68,7 @@ $translationsRepo = $em->getRepository(Translation::class);
 $translations = $translationsRepo->findTranslations($extraFieldOption);
 
 $defaults = [];
+
 /** @var Language $language */
 foreach ($languages as $language) {
     $iso = $language->getIsocode();

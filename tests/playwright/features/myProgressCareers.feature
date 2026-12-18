@@ -20,6 +20,15 @@ Feature: Careers in my progress
     And I wait for the page to be loaded
     Then I should not see an error
 
+  Scenario: Admin enables the career diagram
+    Given I am a platform administrator
+    And I am on "/admin/settings/search_settings?keyword=allow_career_diagram"
+    And I wait for the page to be loaded
+    And I select "Yes" from "form_allow_career_diagram"
+    And I press "Save settings"
+    And I wait for the page to be loaded
+    Then I should not see an error
+
   Scenario: Admin creates the external career id field
     Given I am a platform administrator
     And I am on "/main/admin/extra_fields.php?type=career&action=add"
@@ -99,7 +108,7 @@ Feature: Careers in my progress
     And I wait up to 30 seconds for the element "#global-reporting-careers" to appear
     Then I should see "Careers"
     And I should see "PW my progress career"
-    And I wait for the element "#global-reporting-careers a[href*='/main/user/career_diagram.php?career_id=']" to appear
+    And I wait for the element "#global-reporting-careers a[href*='/reporting/career-diagram?career_id=']" to appear
 
   Scenario: Admin identifies the diagrams by the external career id
     Given I am a platform administrator
@@ -116,7 +125,7 @@ Feature: Careers in my progress
     And I wait for the page to be loaded
     When I am on "/reporting/my-progress"
     And I wait up to 30 seconds for the element "#global-reporting-careers" to appear
-    Then I wait for the element "#global-reporting-careers a[href='/main/user/career_diagram.php?career_id=PWCAREER+EXT']" to appear
+    Then I wait for the element "#global-reporting-careers a[href='/reporting/career-diagram?career_id=PWCAREER+EXT']" to appear
 
   @long-scenario
   Scenario: Teardown — delete the session and the learner
@@ -168,6 +177,12 @@ Feature: Careers in my progress
     When I am on "/admin/settings/search_settings?keyword=allow_career_users"
     And I wait for the page to be loaded
     And I select "No" from "form_allow_career_users"
+    And I press "Save settings"
+    And I wait for the page to be loaded
+    Then I should not see an error
+    When I am on "/admin/settings/search_settings?keyword=allow_career_diagram"
+    And I wait for the page to be loaded
+    And I select "No" from "form_allow_career_diagram"
     And I press "Save settings"
     And I wait for the page to be loaded
     Then I should not see an error

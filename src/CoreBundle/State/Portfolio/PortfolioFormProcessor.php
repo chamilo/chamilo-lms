@@ -127,8 +127,9 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         $titleAsHtml = $this->portfolioBoolean(
             $this->settingsManager->getSetting('editor.save_titles_as_html', true),
         );
-        $title = $titleAsHtml ? $this->sanitizePortfolioHtml($title) : trim(strip_tags($title));
-        $content = $this->sanitizePortfolioHtml((string) ($payload['content'] ?? ''));
+        $trustedAuthor = $this->isPortfolioTeacherAuthor($currentUser, $course, $session);
+        $title = $titleAsHtml ? $this->sanitizePortfolioHtml($title, $trustedAuthor) : trim(strip_tags($title));
+        $content = $this->sanitizePortfolioHtml((string) ($payload['content'] ?? ''), $trustedAuthor);
         if ('' === trim(strip_tags($title)) || '' === trim(strip_tags($content))) {
             throw new BadRequestHttpException('Portfolio title and content are required.');
         }

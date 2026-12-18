@@ -59,7 +59,7 @@ class ClaudeProvider implements AiProviderInterface, AiDocumentProviderInterface
         }
 
         $this->textApiUrl = (string) ($textCfg['url'] ?? 'https://api.anthropic.com/v1/messages');
-        $this->textModel = (string) ($textCfg['model'] ?? 'claude-sonnet-4-6');
+        $this->textModel = (string) ($textCfg['model'] ?? 'claude-haiku-5-5');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxTokens = (int) ($textCfg['max_tokens'] ?? ($textCfg['max_output_tokens'] ?? 1000));
 
@@ -383,7 +383,6 @@ Return only valid questions without extra text.',
         $payload = [
             'model' => $resolved['model'],
             'max_tokens' => $resolved['max_tokens'],
-            'temperature' => $resolved['temperature'],
             'messages' => [
                 [
                     'role' => 'user',
@@ -404,6 +403,9 @@ Return only valid questions without extra text.',
                 ],
             ],
         ];
+        if ($this->acceptsSamplingParameters($resolved['model'])) {
+            $payload['temperature'] = $resolved['temperature'];
+        }
 
         try {
             $response = $this->httpClient->request('POST', $resolved['url'], [
@@ -526,6 +528,15 @@ Return only valid questions without extra text.',
     }
 
     /**
+     * Anthropic says to omit temperature, top_p and top_k on Claude Opus 4.7 and every 5.x model:
+     * effort and adaptive thinking replace them.
+     */
+    private function acceptsSamplingParameters(string $model): bool
+    {
+        return 1 !== preg_match('/^claude-(?:opus|sonnet|haiku|fable|mythos)-(?:4-(?:[7-9]|\d{2,})|[5-9])(?:\b|-)/', $model);
+    }
+
+    /**
      * @param array<int, array{role:string,content:string}> $messages
      * @param array<string,mixed>                           $options
      *
@@ -540,18 +551,20 @@ Return only valid questions without extra text.',
             'model' => $model,
             'messages' => $converted['messages'],
             'max_tokens' => $resolvedMaxTokens,
-            'temperature' => $temperature,
         ];
+        if ($this->acceptsSamplingParameters($model)) {
+            $payload['temperature'] = $temperature;
+        }
 
         if ('' !== $converted['system']) {
             $payload['system'] = $converted['system'];
         }
 
-        if (isset($options['top_p'])) {
+        if (isset($options['top_p']) && $this->acceptsSamplingParameters($model)) {
             $payload['top_p'] = (float) $options['top_p'];
         }
 
-        if (isset($options['top_k'])) {
+        if (isset($options['top_k']) && $this->acceptsSamplingParameters($model)) {
             $payload['top_k'] = (int) $options['top_k'];
         }
 

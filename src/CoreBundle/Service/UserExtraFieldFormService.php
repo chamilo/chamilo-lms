@@ -62,6 +62,17 @@ class UserExtraFieldFormService
         $extraField = new ExtraField($itemType);
         $fields = $extraField->get_all([], 'option_order');
 
+        return $this->buildDefinitionsFromRows($fields, $variables);
+    }
+
+    /**
+     * @param array<array<string, mixed>> $fields
+     * @param list<string>|null           $variables
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function buildDefinitionsFromRows(array $fields, ?array $variables = null): array
+    {
         $hierarchicalTypes = self::GROUPED_VALUE_TYPES;
 
         $items = [];

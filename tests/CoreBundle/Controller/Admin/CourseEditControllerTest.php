@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -84,7 +85,7 @@ final class CourseEditControllerTest extends WebTestCase
         ], [], ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json']);
         self::assertResponseIsSuccessful();
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        // The legacy writer may bypass the ORM identity map. Read the persisted rows again.
+        // Read the persisted rows independently of the identity map.
         $em->clear();
         $rows = $em->getRepository(ExtraFieldValues::class)->findBy(['field' => $fieldId, 'itemId' => $id]);
         self::assertCount(1, $rows);
@@ -332,7 +333,8 @@ final class CourseEditControllerTest extends WebTestCase
             self::assertResponseIsSuccessful();
             $replaced = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable')[$variable];
             self::assertCount(1, $replaced['fileRevision']);
-            self::assertNotSame($oldRevision, $replaced['fileRevision']);
+            self::assertSame($oldRevision[0][0], $replaced['fileRevision'][0][0]);
+            self::assertNotSame($oldRevision[0][1], $replaced['fileRevision'][0][1]);
             self::assertTrue($replaced['fileExists']);
             $this->saveExtra($client, $id, $variable, $oldRevision, ['extra_'.$variable.'_remove' => '1']);
             self::assertResponseStatusCodeSame(409);
@@ -407,6 +409,110 @@ final class CourseEditControllerTest extends WebTestCase
         } finally {
             self::getContainer()->get(SettingsManager::class)->updateSetting($setting, $previous);
         }
+    }
+
+    public function testCourseTagsAreSharedAndClearedOnlyForTheSelectedCourse(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $first = $this->createSyntheticCourse($client, 'QATAGA'.$suffix);
+        $second = $this->createSyntheticCourse($client, 'QATAGB'.$suffix);
+        $variable = 'qa_tags_'.strtolower($suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $field = (new ExtraField())
+            ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+            ->setValueType(ExtraField::FIELD_TYPE_TAG)
+            ->setVariable($variable)
+            ->setDisplayText('QA tags')
+            ->setDefaultValue('')
+            ->setFieldOrder(1)
+            ->setVisibleToSelf(false)
+            ->setChangeable(true)
+        ;
+        $em->persist($field);
+        $em->flush();
+        $fieldId = $field->getId();
+        $key = 'extra_'.$variable;
+        foreach ([$first, $second] as $courseId) {
+            $this->saveExtra($client, $courseId, $variable, [], [$key => ['Shared', 'Shared']]);
+            self::assertResponseIsSuccessful();
+            self::assertSame(['Shared'], array_column($this->readCourse($client, $courseId)['extraFields'], 'initialValue', 'variable')[$variable]);
+        }
+        $this->saveExtra($client, $first, $variable, [], []);
+        self::assertResponseStatusCodeSame(409);
+        $this->saveExtra($client, $first, $variable, ['Shared'], [$key => [str_repeat('x', 256)]]);
+        self::assertResponseStatusCodeSame(400);
+        $this->saveExtra($client, $first, $variable, ['Shared'], []);
+        self::assertResponseIsSuccessful();
+        self::assertSame([], array_column($this->readCourse($client, $first)['extraFields'], 'initialValue', 'variable')[$variable]);
+        self::assertSame(['Shared'], array_column($this->readCourse($client, $second)['extraFields'], 'initialValue', 'variable')[$variable]);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $tags = $em->getRepository(Tag::class)->findBy(['field' => $fieldId]);
+        self::assertCount(1, $tags);
+        self::assertSame(1, $tags[0]->getCount());
+    }
+
+    public function testCourseExtraValuesPreserveCommentsAndRejectPartialWrites(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QABATCH'.$suffix);
+        $geo = 'qa_geo_'.strtolower($suffix);
+        $flag = 'qa_flag_'.strtolower($suffix);
+        $date = 'qa_date_'.strtolower($suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $fields = [];
+        foreach ([$geo => ExtraField::FIELD_TYPE_GEOLOCALIZATION, $flag => ExtraField::FIELD_TYPE_CHECKBOX, $date => ExtraField::FIELD_TYPE_DATE] as $variable => $type) {
+            $field = (new ExtraField())
+                ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+                ->setValueType($type)
+                ->setVariable($variable)
+                ->setDisplayText($variable)
+                ->setDefaultValue('')
+                ->setFieldOrder(1)
+                ->setChangeable(true)
+            ;
+            $em->persist($field);
+            $fields[$variable] = $field;
+        }
+        $row = (new ExtraFieldValues())->setField($fields[$geo])->setItemId($id)->setFieldValue('Lima')->setComment('Keep me');
+        $em->persist($row);
+        $em->flush();
+        $rowId = $row->getId();
+        $payload = [
+            'changed_fields' => [$geo, $flag, $date],
+            'original' => json_encode([$geo => ['Lima'], $flag => '', $date => ''], JSON_THROW_ON_ERROR),
+            'extra_'.$geo => 'Iquitos',
+            'extra_'.$geo.'_coordinates' => '-3.75,-73.25',
+            'extra_'.$flag => '1',
+            'extra_'.$date => '2026-02-30',
+        ];
+        $url = '/admin/course-edit-extra-action/'.$id.'?cid=0&sid=0&gid=0';
+        $headers = ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json'];
+        $client->request('POST', $url, $payload, [], $headers);
+        self::assertResponseStatusCodeSame(400);
+        $payload['extra_'.$date] = '2026-02-28';
+        $client->request('POST', $url, $payload, [], $headers);
+        self::assertResponseIsSuccessful();
+        $this->saveExtra($client, $id, $date, '2026-02-28', []);
+        self::assertResponseIsSuccessful();
+        $this->saveExtra($client, $id, $flag, '1', ['extra_'.$flag => '0']);
+        self::assertResponseIsSuccessful();
+        $values = array_column($this->readCourse($client, $id)['extraFields'], 'initialValue', 'variable');
+        self::assertSame(['Iquitos', '-3.75,-73.25'], $values[$geo]);
+        self::assertSame('0', $values[$flag]);
+        self::assertSame('', $values[$date]);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $stored = $em->find(ExtraFieldValues::class, $rowId);
+        self::assertNotNull($stored);
+        self::assertSame('Iquitos::-3.75,-73.25', $stored->getFieldValue());
+        self::assertSame('Keep me', $stored->getComment());
     }
 
     public function testMissingChoicesKeepStoredCourseValuesReadOnly(): void

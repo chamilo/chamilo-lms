@@ -60,6 +60,27 @@
   &--secondary {
     @apply bg-secondary;
   }
+
+  // Status on a light tint: the border carries the colour, the text stays readable in gray-90.
+  &--info-light {
+    @apply bg-info-light border border-info-border text-gray-90;
+  }
+
+  &--success-light {
+    @apply bg-success-light border border-success-border text-gray-90;
+  }
+
+  &--danger-light {
+    @apply bg-danger-light border border-danger-border text-gray-90;
+  }
+
+  &--warning-light {
+    @apply bg-warning-light border border-warning-border text-gray-90;
+  }
+
+  &--neutral-light {
+    @apply bg-gray-20 border border-gray-25 text-gray-90;
+  }
 }
 
 // Free-text tag field (BaseInputTags).

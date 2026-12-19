@@ -17,14 +17,14 @@
 
     <div
       v-if="errorMessage"
-      class="rounded border border-red-200 bg-red-50 p-4 text-red-700"
+      class="inline-message inline-message--danger"
       role="alert"
     >
       {{ errorMessage }}
     </div>
     <div
       v-if="successMessage"
-      class="rounded border border-green-200 bg-green-50 p-4 text-green-700"
+      class="inline-message inline-message--success"
       role="status"
     >
       {{ successMessage }}
@@ -74,10 +74,10 @@
         {{ t("Only courses marked for deletion are eligible; other courses remain untouched.") }}
       </p>
       <div class="mb-4 flex flex-wrap gap-3 text-sm">
-        <span class="rounded bg-green-100 px-3 py-2 text-green-700">{{ t("Eligible") }}: {{ counts.delete }}</span>
-        <span class="rounded bg-blue-100 px-3 py-2 text-blue-700">{{ t("Pending") }}: {{ counts.pending }}</span>
-        <span class="rounded bg-red-100 px-3 py-2 text-red-700">{{ t("Blocked") }}: {{ counts.blocked }}</span>
-        <span class="rounded bg-gray-100 px-3 py-2 text-gray-700">{{ t("Disabled") }}: {{ counts.disabled }}</span>
+        <span class="badge badge--success-light">{{ t("Eligible") }}: {{ counts.delete }}</span>
+        <span class="badge badge--info-light">{{ t("Pending") }}: {{ counts.pending }}</span>
+        <span class="badge badge--danger-light">{{ t("Blocked") }}: {{ counts.blocked }}</span>
+        <span class="badge badge--neutral-light">{{ t("Disabled") }}: {{ counts.disabled }}</span>
       </div>
       <BaseTable
         :values="courses"
@@ -102,7 +102,7 @@
         <Column :header="t('Action')">
           <template #body="{ data }">
             <span
-              class="rounded px-2 py-1 text-sm font-semibold"
+              class="badge"
               :class="statusClass(data.decision.action)"
             >
               {{ statusLabel(data.decision.action) }}
@@ -199,11 +199,11 @@ const isBusy = computed(() => isLoading.value || isSimulating.value || isExecuti
 function statusClass(action) {
   return (
     {
-      delete: "bg-green-100 text-green-700",
-      pending: "bg-blue-100 text-blue-700",
-      blocked: "bg-red-100 text-red-700",
-      disabled: "bg-gray-100 text-gray-700",
-    }[action] || "bg-gray-100 text-gray-700"
+      delete: "badge--success-light",
+      pending: "badge--info-light",
+      blocked: "badge--danger-light",
+      disabled: "badge--neutral-light",
+    }[action] || "badge--neutral-light"
   )
 }
 

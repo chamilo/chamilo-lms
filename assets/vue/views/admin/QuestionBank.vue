@@ -33,7 +33,7 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="inline-message inline-message--danger"
     >
       {{ errorMessage }}
     </div>
@@ -280,17 +280,17 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                 <span class="rounded-full bg-support-1 px-2 py-1 font-semibold text-support-4">#{{ question.id }}</span>
-                <span class="rounded-full bg-gray-20 px-2 py-1">{{ t(question.typeLabel) }}</span>
-                <span class="rounded-full bg-gray-20 px-2 py-1">{{ t("Difficulty") }}: {{ question.difficulty }}</span>
+                <span class="badge badge--neutral-light">{{ t(question.typeLabel) }}</span>
+                <span class="badge badge--neutral-light">{{ t("Difficulty") }}: {{ question.difficulty }}</span>
                 <span
                   v-if="question.source?.courseCode"
-                  class="rounded-full bg-gray-20 px-2 py-1"
+                  class="badge badge--neutral-light"
                 >
                   {{ t("Source") }}: {{ question.source.courseCode }}
                 </span>
                 <span
                   v-if="question.orphan"
-                  class="rounded-full bg-warning/10 px-2 py-1 font-semibold text-warning"
+                  class="badge badge--warning-light"
                 >
                   {{ t("Orphan question") }}
                 </span>
@@ -370,7 +370,7 @@
                   <div class="mt-2 flex flex-wrap gap-2 text-xs">
                     <span
                       v-if="answer.correct"
-                      class="rounded-full bg-success/10 px-2 py-1 font-semibold text-success"
+                      class="badge badge--success-light"
                     >
                       {{ t("Correct answer") }}
                     </span>
@@ -411,7 +411,7 @@
                     </p>
                     <span
                       v-if="reference.deleted"
-                      class="mt-2 inline-flex rounded-full bg-danger/10 px-2 py-1 text-xs font-semibold text-danger"
+                      class="badge badge--danger-light mt-2"
                     >
                       {{ t("The test has been deleted") }}
                     </span>

@@ -116,7 +116,7 @@ onMounted(loadData)
 
     <div
       v-if="errorMessage"
-      class="rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
+      class="inline-message inline-message--danger"
     >
       {{ errorMessage }}
     </div>

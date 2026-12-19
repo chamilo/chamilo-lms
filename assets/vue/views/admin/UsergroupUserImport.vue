@@ -64,24 +64,24 @@ async function handleSubmit() {
 
     <div
       v-if="successMessage"
-      class="rounded bg-green-100 px-4 py-2 text-green-800 text-sm"
+      class="inline-message inline-message--success"
     >
       {{ successMessage }}
     </div>
     <div
       v-if="errorMessage"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      class="inline-message inline-message--danger"
     >
       {{ errorMessage }}
     </div>
     <div
       v-if="importErrors.length"
-      class="rounded bg-red-50 border border-red-200 px-4 py-3"
+      class="inline-message inline-message--danger"
     >
-      <p class="text-sm font-medium text-red-700 mb-2">
+      <p class="inline-message__title mb-2">
         {{ t("The following errors occurred during import:") }}
       </p>
-      <ul class="list-disc list-inside text-sm text-red-600 space-y-1">
+      <ul class="list-disc list-inside space-y-1">
         <li
           v-for="(err, index) in importErrors"
           :key="index"
@@ -146,16 +146,15 @@ async function handleSubmit() {
     </form>
 
     <!-- CSV format info box -->
-    <div class="rounded-lg border border-blue-200 bg-blue-50 px-6 py-4 flex flex-col gap-3">
-      <h3 class="text-sm font-semibold text-blue-800">
+    <div class="inline-message inline-message--info flex flex-col gap-3">
+      <h3 class="inline-message__title">
         {{ t("The CSV file must look like this") }}
       </h3>
-      <pre class="rounded bg-white border border-blue-100 px-4 py-3 text-xs text-gray-700 overflow-x-auto">
+      <pre class="rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">
 UserName,ClassName
 jdoe,class01
-adam,class01</pre
-      >
-      <p class="text-xs text-blue-700">
+adam,class01</pre>
+      <p class="text-caption">
         <strong>{{ t("UserName") }}</strong>
         {{ t("and") }}
         <strong>{{ t("ClassName") }}</strong>

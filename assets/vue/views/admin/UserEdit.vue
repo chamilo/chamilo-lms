@@ -33,7 +33,7 @@
 
     <div
       v-if="conflictMessages.length > 0"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-body-2 text-red-700"
+      class="inline-message inline-message--danger"
     >
       <p class="font-semibold">{{ errorMessage }}</p>
       <ul class="mt-2 list-disc ps-5">
@@ -47,7 +47,7 @@
     </div>
     <div
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-body-2 text-red-700"
+      class="inline-message inline-message--danger"
     >
       {{ errorMessage }}
     </div>

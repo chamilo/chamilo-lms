@@ -104,7 +104,7 @@
         >
           <template #body="{ data }">
             <span
-              class="inline-flex whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium"
+              class="badge whitespace-nowrap"
               :class="statusClass(data.status)"
               >{{ statusLabel(data.status) }}</span
             >
@@ -205,10 +205,10 @@ function statusLabel(value) {
 
 function statusClass(value) {
   return value === "clean"
-    ? "bg-green-100 text-green-700"
+    ? "badge--success-light"
     : value === "infected"
-      ? "bg-red-100 text-red-700"
-      : "bg-yellow-100 text-yellow-800"
+      ? "badge--danger-light"
+      : "badge--warning-light"
 }
 
 function sourceLabel(value) {

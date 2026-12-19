@@ -10,21 +10,15 @@
     </SectionHeader>
 
     <!-- Tabs -->
-    <div class="flex gap-2 border-b border-gray-200">
+    <div class="tab-bar">
       <button
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          view === 'all' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': view === 'all' }]"
         @click="switchView('all')"
       >
         {{ t("All users") }}
       </button>
       <button
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          view === 'deleted' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': view === 'deleted' }]"
         @click="switchView('deleted')"
       >
         {{ t("Deleted users") }}

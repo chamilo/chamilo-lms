@@ -104,7 +104,7 @@ onMounted(() => {
 
     <div
       v-if="errorMessage"
-      class="bg-red-100 text-red-700 rounded px-4 py-2"
+      class="inline-message inline-message--danger"
     >
       {{ errorMessage }}
     </div>

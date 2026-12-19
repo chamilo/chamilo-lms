@@ -28,16 +28,11 @@
     </SectionHeader>
 
     <!-- Tabs -->
-    <div class="flex gap-2 border-b border-gray-200">
+    <div class="tab-bar">
       <button
         v-for="tab in tabs"
         :key="tab.value"
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          listType === tab.value
-            ? 'border-blue-600 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': listType === tab.value }]"
         @click="switchTab(tab.value)"
       >
         {{ t(tab.label) }}
@@ -191,7 +186,7 @@
         <template #body="{ data }">
           <span
             :class="statusClass(data.status)"
-            class="inline-block px-2 py-0.5 rounded text-xs font-medium"
+            class="badge"
             >{{ t(data.statusLabel) }}</span
           >
         </template>
@@ -356,15 +351,15 @@ function isValidTab(value) {
 function statusClass(status) {
   switch (status) {
     case 1:
-      return "bg-blue-100 text-blue-700"
+      return "badge--info-light"
     case 2:
-      return "bg-green-100 text-green-700"
+      return "badge--success-light"
     case 3:
-      return "bg-gray-100 text-gray-700"
+      return "badge--neutral-light"
     case 4:
-      return "bg-red-100 text-red-700"
+      return "badge--danger-light"
     default:
-      return "bg-gray-100 text-gray-500"
+      return "badge--neutral-light"
   }
 }
 

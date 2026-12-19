@@ -110,7 +110,7 @@ function remove() {
     <p
       v-if="!isLoading && themeDirectoryExists === false"
       role="alert"
-      class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+      class="inline-message inline-message--warning"
     >
       {{
         t(

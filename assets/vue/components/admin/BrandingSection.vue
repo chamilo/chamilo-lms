@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-    <div class="md:col-span-2 p-3 rounded-lg border border-blue-100 bg-blue-50 text-blue-900 text-xs mb-2">
+    <div class="inline-message inline-message--info md:col-span-2 mb-2">
       {{ t("You are editing logos for visual theme") }} <code>{{ slug }}</code
       >.
     </div>

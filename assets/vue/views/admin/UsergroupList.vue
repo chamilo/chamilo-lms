@@ -181,7 +181,7 @@ function groupTypeLabel(type) {
 }
 
 function groupTypeBadgeClass(type) {
-  return 1 === type ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"
+  return 1 === type ? "badge--success-light" : "badge--info-light"
 }
 
 onMounted(() => {
@@ -220,13 +220,13 @@ onMounted(() => {
 
     <div
       v-if="successMessage"
-      class="rounded bg-green-100 px-4 py-2 text-green-800 text-sm"
+      class="inline-message inline-message--success"
     >
       {{ successMessage }}
     </div>
     <div
       v-if="errorMessage && !showDialog"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      class="inline-message inline-message--danger"
     >
       {{ errorMessage }}
     </div>
@@ -294,7 +294,7 @@ onMounted(() => {
       />
       <Column :header="t('Type')">
         <template #body="{ data }">
-          <span :class="['inline-block rounded px-2 py-0.5 text-xs font-medium', groupTypeBadgeClass(data.groupType)]">
+          <span :class="['badge', groupTypeBadgeClass(data.groupType)]">
             {{ groupTypeLabel(data.groupType) }}
           </span>
         </template>
@@ -382,7 +382,7 @@ onMounted(() => {
         <div class="px-6 py-4 flex flex-col gap-4">
           <div
             v-if="errorMessage"
-            class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+            class="inline-message inline-message--danger"
           >
             {{ errorMessage }}
           </div>

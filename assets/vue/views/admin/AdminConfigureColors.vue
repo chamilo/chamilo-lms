@@ -46,15 +46,11 @@ function goBranding() {
 
     <div class="section-header section-header--h2">
       <div class="flex flex-wrap items-center gap-2">
-        <span
-          class="inline-flex items-center rounded-full bg-gray-50 border border-gray-200 text-gray-700 px-2.5 py-1 text-xs"
-        >
+        <span class="badge badge--neutral-light">
           {{ t("Color theme (preview)") }}:
           <strong class="ms-1">{{ selectedColorThemeTitle || "—" }}</strong>
         </span>
-        <span
-          class="inline-flex items-center rounded-full bg-gray-50 border border-gray-200 text-gray-700 px-2.5 py-1 text-xs"
-        >
+        <span class="badge badge--neutral-light">
           {{ t("Visual theme (assets)") }}:
           <code class="ms-1">{{ effectiveSlug }}</code>
         </span>
@@ -62,7 +58,7 @@ function goBranding() {
 
       <div
         v-if="showDefaultWarning"
-        class="rounded-md border border-amber-200 bg-amber-50 text-amber-900 text-xs p-2"
+        class="inline-message inline-message--warning"
       >
         {{
           t(

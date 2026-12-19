@@ -143,8 +143,8 @@ function restoreDefault(item) {
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h5 class="text-base font-semibold">{{ slotLabels[item.slot].map((label) => t(label)).join(" / ") }}</h5>
           <span
-            :class="item.hidden ? 'bg-gray-100 text-gray-700' : 'bg-green-100 text-green-700'"
-            class="rounded-full px-2 py-0.5 text-xs"
+            :class="item.hidden ? 'badge--neutral-light' : 'badge--success-light'"
+            class="badge"
           >
             {{ item.hidden ? t("Hidden") : t("Visible") }}
           </span>

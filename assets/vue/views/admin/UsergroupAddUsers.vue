@@ -276,14 +276,14 @@ onMounted(() => {
 
     <div
       v-if="errorMessage"
-      class="rounded-lg bg-red-100 px-4 py-3 text-sm text-red-700"
+      class="inline-message inline-message--danger"
       role="alert"
     >
       {{ errorMessage }}
     </div>
     <div
       v-if="successMessage"
-      class="rounded-lg bg-green-100 px-4 py-3 text-sm text-green-700"
+      class="inline-message inline-message--success"
     >
       {{ successMessage }}
     </div>
@@ -414,7 +414,7 @@ onMounted(() => {
       <section class="usergroup-list-panel flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
         <div class="usergroup-list-header flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 class="text-sm font-semibold text-gray-800">{{ t("Users on platform") }}</h2>
-          <span class="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-semibold text-blue-700">
+          <span class="badge badge--info-light">
             {{ usersNotInGroup.length }}
           </span>
         </div>
@@ -477,7 +477,7 @@ onMounted(() => {
       <section class="usergroup-list-panel flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
         <div class="usergroup-list-header flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 class="text-sm font-semibold text-gray-800">{{ t("Users in group") }}</h2>
-          <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
+          <span class="badge badge--success-light">
             {{ usersInGroup.length }}
           </span>
         </div>

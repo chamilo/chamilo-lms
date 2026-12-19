@@ -11,15 +11,15 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
-        <a
+        <RouterLink
           :aria-label="t('Back to reports catalog')"
           :class="iconActionClass"
-          href="/main/admin/reports_catalog.php"
+          :to="{ name: 'AdminReportsCatalog' }"
           :title="t('Back to reports catalog')"
         >
           <BaseIcon icon="back" size="small" />
           <span class="sr-only">{{ t("Back to reports catalog") }}</span>
-        </a>
+        </RouterLink>
       </div>
     </div>
 

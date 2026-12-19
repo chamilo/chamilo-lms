@@ -2242,3 +2242,21 @@ msgstr "No new linking requests were needed."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Select no more than 100 students at a time."
+
+msgid "Report role matrix"
+msgstr "Report role matrix"
+
+msgid "Report permission categories"
+msgstr "Report permission categories"
+
+msgid "Permission"
+msgstr "Permission"
+
+msgid "Canonical URL"
+msgstr "Canonical URL"
+
+msgid "Legacy URL"
+msgstr "Legacy URL"
+
+msgid "Permission category"
+msgstr "Permission category"

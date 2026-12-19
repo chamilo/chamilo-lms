@@ -2239,3 +2239,21 @@ msgstr ""
 
 msgid "Select no more than 100 students at a time."
 msgstr ""
+
+msgid "Report role matrix"
+msgstr ""
+
+msgid "Report permission categories"
+msgstr ""
+
+msgid "Permission"
+msgstr ""
+
+msgid "Canonical URL"
+msgstr ""
+
+msgid "Legacy URL"
+msgstr ""
+
+msgid "Permission category"
+msgstr ""

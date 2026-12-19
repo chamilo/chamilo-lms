@@ -670,7 +670,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-reports-catalog',
-            'url' => '/main/admin/reports_catalog.php',
+            'route' => ['name' => 'AdminReportsCatalog'],
             'label' => $this->translator->trans('Reports catalog'),
         ];
         $items[] = [

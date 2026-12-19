@@ -6244,5 +6244,11 @@
     "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request.": "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request.",
     "Linking request added": "Linking request added",
     "No new linking requests were needed.": "No new linking requests were needed.",
-    "Select no more than 100 students at a time.": "Select no more than 100 students at a time."
+    "Select no more than 100 students at a time.": "Select no more than 100 students at a time.",
+    "Report role matrix": "Report role matrix",
+    "Report permission categories": "Report permission categories",
+    "Permission": "Permission",
+    "Canonical URL": "Canonical URL",
+    "Legacy URL": "Legacy URL",
+    "Permission category": "Permission category"
 }

@@ -118,6 +118,17 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminReportsCatalog",
+      path: "reports-catalog",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Reports catalog",
+        breadcrumbParents: sectionCrumbs("tracking"),
+      },
+      component: () => import("../views/admin/ReportsCatalog.vue"),
+    },
+    {
       name: "AdminStudentLinkingRequests",
       path: "student-linking-requests",
       meta: {

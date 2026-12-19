@@ -10,7 +10,7 @@
       <BaseButton
         :label="t('Reports catalog')"
         icon="format-list-bulleted"
-        to-url="/main/admin/reports_catalog.php"
+        :route="{ name: 'AdminReportsCatalog' }"
         type="tertiary-alternative"
       />
     </SectionHeader>

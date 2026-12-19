@@ -18,7 +18,7 @@ require_once __DIR__.'/../inc/lib/reports.lib.php';
 
 $reportId = isset($_GET['id']) ? (string) $_GET['id'] : '';
 if ('' === $reportId) {
-    header('Location: '.api_get_path(WEB_CODE_PATH).'admin/reports_catalog.php');
+    header('Location: '.api_get_path(WEB_PATH).'admin/reports-catalog');
     exit;
 }
 
@@ -210,7 +210,7 @@ function collectReportContextValues(array $query): array
 
 function redirectToCatalogContextDialog(string $reportId, int $courseId, int $sessionId): never
 {
-    $url = api_get_path(WEB_CODE_PATH).'admin/reports_catalog.php?'.http_build_query([
+    $url = api_get_path(WEB_PATH).'admin/reports-catalog?'.http_build_query([
         'select_report' => $reportId,
         'course_context' => $courseId.':'.$sessionId,
     ]);
@@ -428,7 +428,7 @@ function displayCourseContextSelector(array $report, array $contexts): void
     $toolName = (string) ($report['title'] ?? get_lang('Reports catalog'));
 
     $interbreadcrumb[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'admin/reports_catalog.php',
+        'url' => api_get_path(WEB_PATH).'admin/reports-catalog',
         'name' => get_lang('Reports catalog'),
     ];
 
@@ -468,7 +468,7 @@ function displayCourseContextSelector(array $report, array $contexts): void
         echo '<div class="flex gap-2">';
         echo '<button type="submit" class="btn btn--primary">'.get_lang('Select').'</button>';
         echo '<a class="btn btn--secondary-outline" href="'
-            .Security::remove_XSS(api_get_path(WEB_CODE_PATH).'admin/reports_catalog.php')
+            .Security::remove_XSS(api_get_path(WEB_PATH).'admin/reports-catalog')
             .'">'.get_lang('Back').'</a>';
         echo '</div>';
         echo '</form>';

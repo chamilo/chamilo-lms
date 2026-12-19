@@ -121,32 +121,32 @@ onMounted(loadReport)
             {{ user.fullName }}
             <span
               v-if="user.username"
-              class="font-normal text-gray-500"
+              class="font-normal text-gray-90"
               >({{ user.username }})</span
             >
           </h2>
           <p
             v-if="user.email"
-            class="text-sm text-gray-500"
+            class="text-sm text-gray-90"
           >
             {{ user.email }}
           </p>
         </div>
         <dl class="ms-auto grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
           <div>
-            <dt class="text-gray-500">{{ t("Status") }}</dt>
+            <dt class="text-gray-90">{{ t("Status") }}</dt>
             <dd class="font-medium">{{ t(user.status || "User") }}</dd>
           </div>
           <div>
-            <dt class="text-gray-500">{{ t("Official code") }}</dt>
+            <dt class="text-gray-90">{{ t("Official code") }}</dt>
             <dd class="font-medium">{{ user.officialCode || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-gray-500">{{ t("Phone") }}</dt>
+            <dt class="text-gray-90">{{ t("Phone") }}</dt>
             <dd class="font-medium">{{ user.phone || "-" }}</dd>
           </div>
           <div v-if="user.timezone">
-            <dt class="text-gray-500">{{ t("Time zone") }}</dt>
+            <dt class="text-gray-90">{{ t("Time zone") }}</dt>
             <dd class="font-medium">{{ user.timezone }}</dd>
           </div>
         </dl>
@@ -171,19 +171,19 @@ onMounted(loadReport)
 
       <dl class="mb-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Courses") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Courses") }}</dt>
           <dd class="text-lg font-medium">{{ statsForBlock(block).count }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Average progress") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Average progress") }}</dt>
           <dd class="text-lg font-medium">{{ formatPercent(statsForBlock(block).avgProgress) }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Average score") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Average score") }}</dt>
           <dd class="text-lg font-medium">{{ formatPercent(statsForBlock(block).avgScore) }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Total time") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Total time") }}</dt>
           <dd class="text-lg font-medium">{{ formatDuration(statsForBlock(block).totalTimeSeconds) }}</dd>
         </div>
       </dl>

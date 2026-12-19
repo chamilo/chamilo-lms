@@ -203,7 +203,7 @@ watch(
             :key="item.label"
             class="rounded-lg border border-gray-20 bg-gray-10 p-3"
           >
-            <dt class="text-sm text-gray-70">{{ t(item.label) }}</dt>
+            <dt class="text-sm text-gray-90">{{ t(item.label) }}</dt>
             <dd v-if="!item.people.length">{{ t("None") }}</dd>
             <dd
               v-for="person in item.people"
@@ -221,14 +221,14 @@ watch(
             :key="item.label"
             class="rounded-lg border border-gray-20 bg-gray-10 p-3"
           >
-            <dt class="text-sm text-gray-70">{{ t(item.label) }}</dt>
+            <dt class="text-sm text-gray-90">{{ t(item.label) }}</dt>
             <dd>{{ item.value || "-" }}</dd>
           </div>
           <div
             v-if="data.career"
             class="rounded-lg border border-gray-20 bg-gray-10 p-3"
           >
-            <dt class="text-sm text-gray-70">{{ t("Career") }}</dt>
+            <dt class="text-sm text-gray-90">{{ t("Career") }}</dt>
             <dd>
               <BaseAppLink
                 class="table-link"
@@ -241,7 +241,7 @@ watch(
             v-if="data.promotion"
             class="rounded-lg border border-gray-20 bg-gray-10 p-3"
           >
-            <dt class="text-sm text-gray-70">{{ t("Promotion") }}</dt>
+            <dt class="text-sm text-gray-90">{{ t("Promotion") }}</dt>
             <dd>
               <BaseAppLink
                 class="table-link"
@@ -254,7 +254,7 @@ watch(
             v-if="data.urls.length"
             class="rounded-lg border border-gray-20 bg-gray-10 p-3 md:col-span-2"
           >
-            <dt class="text-sm text-gray-70">URL</dt>
+            <dt class="text-sm text-gray-90">URL</dt>
             <dd
               v-for="url in data.urls"
               :key="url"
@@ -273,7 +273,7 @@ watch(
                 :key="index"
                 class="min-w-0 rounded-lg border border-gray-20 bg-white p-3"
               >
-                <p class="text-sm text-gray-70">{{ field.label }}</p>
+                <p class="text-sm text-gray-90">{{ field.label }}</p>
                 <div
                   class="prose prose-sm max-w-none break-words"
                   v-html="safeHtml(field.html)"

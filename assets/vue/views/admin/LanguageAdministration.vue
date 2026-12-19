@@ -361,7 +361,7 @@ watch(
       {{ t("Loading...") }}
     </p>
     <template v-if="state && mode === 'list'">
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{
           t(
             "This tool manages the language selection menu on the login page. As a platform administrator you can decide which languages should be available for your users.",
@@ -424,7 +424,7 @@ watch(
               <div>{{ data.originalName }}</div>
               <div
                 v-if="data.parentId"
-                class="text-xs text-gray-600"
+                class="text-xs text-gray-90"
               >
                 {{ t("Parent language: %s").replace("%s", parentName(data)) }}
               </div>
@@ -544,7 +544,7 @@ watch(
         v-if="canManage && selected.length"
         class="flex flex-wrap items-center gap-3"
       >
-        <span class="text-sm text-gray-600">{{ selected.length }} {{ t("selected") }}</span>
+        <span class="text-sm text-gray-90">{{ selected.length }} {{ t("selected") }}</span>
         <BaseButton
           :label="t('Make available')"
           icon="toggle-switch"
@@ -650,11 +650,11 @@ watch(
     <template v-else-if="mode === 'terms' && language && parent && canManageChildren">
       <div>
         <h3 class="font-semibold">{{ language.originalName }} ({{ language.iso }})</h3>
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-90">
           {{ t("Parent language: %s").replace("%s", `${parent.originalName} (${parent.iso})`) }}
         </p>
       </div>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{
           t(
             "A term saved here shows at once in the interface that has already been migrated. The pages that have not been migrated yet read a compiled catalogue, so they keep the old text until you clear the cache with php bin/console cache:clear. Do that once when you finish editing, not after each term.",
@@ -686,7 +686,7 @@ watch(
             rows="6"
             :disabled="locked"
           />
-          <p class="text-sm text-gray-600">{{ t("Leave the translation empty to restore the parent language.") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Leave the translation empty to restore the parent language.") }}</p>
           <LayoutFormButtons>
             <BaseButton
               :label="t('Cancel')"

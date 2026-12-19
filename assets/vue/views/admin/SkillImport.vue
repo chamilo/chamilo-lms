@@ -147,7 +147,7 @@ function confirmImport() {
             name="import_file"
             type="file"
             accept=".csv,text/csv"
-            class="border border-gray-300 rounded px-3 py-2"
+            class="border border-gray-25 rounded px-3 py-2"
             :disabled="busy"
             required
             @change="selectFile"
@@ -252,7 +252,7 @@ function confirmImport() {
       </section>
       <section class="flex flex-col gap-2">
         <p>{{ t("The CSV file must look like this") }}</p>
-        <pre class="w-full overflow-auto bg-gray-100 border-s-4 border-gray-400 p-4 rounded-md text-sm font-mono">
+        <pre class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono">
 id,parent_id,title,description
 2,1,Programming,Programming skills
 3,2,PHP,PHP development</pre

@@ -168,7 +168,7 @@
           </p>
           <p
             v-if="form.stagingPath"
-            class="mt-2 break-all font-mono text-caption text-gray-70"
+            class="mt-2 break-all font-mono text-caption text-gray-90"
           >
             {{ form.stagingPath }}
           </p>
@@ -200,7 +200,7 @@
             class="mt-2 flex overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
           >
             <span
-              class="flex shrink-0 items-center border-e border-gray-20 bg-support-2 px-3 font-mono text-caption text-gray-70"
+              class="flex shrink-0 items-center border-e border-gray-20 bg-support-2 px-3 font-mono text-caption text-gray-90"
             >
               {{ manifestSourceOrigin }}/
             </span>

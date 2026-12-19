@@ -218,7 +218,7 @@ watch(
               v-for="item in data.information"
               :key="item.label"
             >
-              <dt class="text-sm text-gray-70">{{ t(item.label) }}</dt>
+              <dt class="text-sm text-gray-90">{{ t(item.label) }}</dt>
               <dd class="break-words">{{ item.value || "-" }}</dd>
             </div>
           </dl>
@@ -227,15 +227,15 @@ watch(
           <h2 class="mb-4 text-lg font-semibold">{{ t("Reporting") }}</h2>
           <dl class="grid gap-3">
             <div>
-              <dt class="text-sm text-gray-70">{{ t("First login in platform") }}</dt>
+              <dt class="text-sm text-gray-90">{{ t("First login in platform") }}</dt>
               <dd>{{ data.firstConnection || "-" }}</dd>
             </div>
             <div>
-              <dt class="text-sm text-gray-70">{{ t("Latest login in platform") }}</dt>
+              <dt class="text-sm text-gray-90">{{ t("Latest login in platform") }}</dt>
               <dd>{{ data.lastConnection || "-" }}</dd>
             </div>
             <div v-if="data.legal !== null">
-              <dt class="text-sm text-gray-70">{{ t("Legal accepted") }}</dt>
+              <dt class="text-sm text-gray-90">{{ t("Legal accepted") }}</dt>
               <dd>{{ data.legal || t("Not Registered") }}</dd>
               <BaseButton
                 v-if="data.canManageLegal"
@@ -257,7 +257,7 @@ watch(
             class="mt-4 border-t border-gray-30 pt-4"
           >
             <h3 class="font-semibold">{{ t("Social") }}</h3>
-            <p class="text-sm text-gray-70">—</p>
+            <p class="text-sm text-gray-90">—</p>
           </div>
         </section>
       </div>
@@ -297,7 +297,7 @@ watch(
             </h3>
             <p
               v-if="table.dates"
-              class="text-sm text-gray-70"
+              class="text-sm text-gray-90"
             >
               {{ table.dates }}
             </p>
@@ -427,7 +427,7 @@ watch(
               class="h-14 w-14 object-contain"
             />
             <span>{{ skill.label }}</span>
-            <span class="text-sm text-gray-70">{{ t("View badge") }}</span>
+            <span class="text-sm text-gray-90">{{ t("View badge") }}</span>
           </a>
         </div>
       </section>

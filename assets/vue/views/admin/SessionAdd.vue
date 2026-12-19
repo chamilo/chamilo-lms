@@ -29,8 +29,8 @@
       class="grid w-full grid-cols-1 gap-2 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm sm:grid-cols-3"
     >
       <div class="font-semibold text-primary">1. {{ t("Session information") }}</div>
-      <div class="text-gray-70">2. {{ t("Courses") }}</div>
-      <div class="text-gray-70">3. {{ t("Users") }}</div>
+      <div class="text-gray-90">2. {{ t("Courses") }}</div>
+      <div class="text-gray-90">3. {{ t("Users") }}</div>
     </div>
     <p
       v-if="loading"
@@ -89,7 +89,7 @@
             is-multiple
             :disabled="data.selfCoachOnly"
           />
-          <p class="text-sm text-gray-70 md:col-span-2">
+          <p class="text-sm text-gray-90 md:col-span-2">
             {{
               t(
                 "Session tutors are coordinators for the session and can act as tutors for each course in the session. Only users with the teacher role can be selected as session tutors.",
@@ -200,7 +200,7 @@
                   :label="t('Session duration')"
                   required
                 />
-                <p class="text-sm text-gray-70">
+                <p class="text-sm text-gray-90">
                   {{
                     t(
                       "The session duration allows you to set a number of days of access starting from the first access date of the user to the session. This way, you can set a session to 'last for 15 days' instead of starting at a fixed date for all students.",
@@ -253,7 +253,7 @@
                       @click="form[date.name] = ''"
                     />
                   </div>
-                  <p class="text-sm text-gray-70">{{ t(date.help) }}</p>
+                  <p class="text-sm text-gray-90">{{ t(date.help) }}</p>
                 </div>
               </div>
             </div>

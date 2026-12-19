@@ -270,8 +270,8 @@ onMounted(() => {
       v-if="groupTitle"
       class="flex flex-wrap items-center gap-2"
     >
-      <span class="text-sm font-medium text-gray-500">{{ t("Group") }}:</span>
-      <span class="text-lg font-semibold text-gray-800">{{ groupTitle }}</span>
+      <span class="text-sm font-medium text-gray-90">{{ t("Group") }}:</span>
+      <span class="text-lg font-semibold text-gray-90">{{ groupTitle }}</span>
     </div>
 
     <div
@@ -294,9 +294,9 @@ onMounted(() => {
           <BaseIcon
             icon="filter"
             size="small"
-            class="text-gray-600"
+            class="text-gray-90"
           />
-          <h2 class="text-base font-semibold text-gray-800">{{ t("Filters") }}</h2>
+          <h2 class="text-base font-semibold text-gray-90">{{ t("Filters") }}</h2>
         </div>
         <BaseButton
           :label="t('Clear')"
@@ -384,14 +384,14 @@ onMounted(() => {
 
       <div
         v-if="isExtraFieldLoading"
-        class="mt-4 text-sm text-gray-500"
+        class="mt-4 text-sm text-gray-90"
         role="status"
       >
         {{ t("Loading") }}...
       </div>
       <div
         v-if="extraFieldError"
-        class="mt-4 text-sm text-red-700"
+        class="mt-4 text-sm text-danger"
         role="alert"
       >
         {{ extraFieldError }}
@@ -400,7 +400,7 @@ onMounted(() => {
 
     <div
       v-if="isLoading"
-      class="py-10 text-center text-sm text-gray-500"
+      class="py-10 text-center text-sm text-gray-90"
       role="status"
     >
       {{ t("Loading") }}...
@@ -413,13 +413,13 @@ onMounted(() => {
       <!-- Available users: filters only affect this panel, not saved membership. -->
       <section class="usergroup-list-panel flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
         <div class="usergroup-list-header flex items-center justify-between gap-3 border-b px-4 py-3">
-          <h2 class="text-sm font-semibold text-gray-800">{{ t("Users on platform") }}</h2>
+          <h2 class="text-sm font-semibold text-gray-90">{{ t("Users on platform") }}</h2>
           <span class="badge badge--info-light">
             {{ usersNotInGroup.length }}
           </span>
         </div>
         <div class="h-80 overflow-y-auto">
-          <ul class="divide-y divide-gray-100">
+          <ul class="divide-y divide-gray-20">
             <li
               v-for="user in usersNotInGroup"
               :key="user.id"
@@ -427,7 +427,7 @@ onMounted(() => {
               @dblclick="moveToGroup(user)"
             >
               <span
-                class="min-w-0 flex-1 truncate text-sm text-gray-700"
+                class="min-w-0 flex-1 truncate text-sm text-gray-90"
                 :title="user.label"
               >
                 {{ user.label }}
@@ -443,7 +443,7 @@ onMounted(() => {
             </li>
             <li
               v-if="!usersNotInGroup.length"
-              class="px-4 py-10 text-center text-sm text-gray-500"
+              class="px-4 py-10 text-center text-sm text-gray-90"
             >
               {{ t("No results found") }}
             </li>
@@ -476,13 +476,13 @@ onMounted(() => {
       <!-- Assigned users are always displayed, independent of filters. -->
       <section class="usergroup-list-panel flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
         <div class="usergroup-list-header flex items-center justify-between gap-3 border-b px-4 py-3">
-          <h2 class="text-sm font-semibold text-gray-800">{{ t("Users in group") }}</h2>
+          <h2 class="text-sm font-semibold text-gray-90">{{ t("Users in group") }}</h2>
           <span class="badge badge--success-light">
             {{ usersInGroup.length }}
           </span>
         </div>
         <div class="h-80 overflow-y-auto">
-          <ul class="divide-y divide-gray-100">
+          <ul class="divide-y divide-gray-20">
             <li
               v-for="user in usersInGroup"
               :key="user.id"
@@ -490,7 +490,7 @@ onMounted(() => {
               @dblclick="moveFromGroup(user)"
             >
               <span
-                class="min-w-0 flex-1 truncate text-sm text-gray-700"
+                class="min-w-0 flex-1 truncate text-sm text-gray-90"
                 :title="user.label"
               >
                 {{ user.label }}
@@ -506,7 +506,7 @@ onMounted(() => {
             </li>
             <li
               v-if="!usersInGroup.length"
-              class="px-4 py-10 text-center text-sm text-gray-500"
+              class="px-4 py-10 text-center text-sm text-gray-90"
             >
               {{ t("No results found") }}
             </li>
@@ -515,7 +515,7 @@ onMounted(() => {
       </section>
     </div>
 
-    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-200 pt-5">
+    <div class="flex flex-wrap items-center justify-end gap-3 border-t border-gray-25 pt-5">
       <BaseButton
         :label="t('Cancel')"
         icon="back"

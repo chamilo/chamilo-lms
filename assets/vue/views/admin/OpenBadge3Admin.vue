@@ -12,14 +12,14 @@
     </div>
     <p
       v-if="error"
-      class="text-sm text-red-700"
+      class="text-sm text-danger"
       role="alert"
     >
       {{ error }}
     </p>
     <p
       v-if="message"
-      class="text-sm text-green-700"
+      class="text-sm text-success"
       role="status"
     >
       {{ message }}
@@ -35,13 +35,13 @@
         <h3 class="text-lg font-semibold">{{ t("Issuer") }}</h3>
         <div class="grid gap-3 md:grid-cols-2">
           <div>
-            <p class="text-sm text-gray-70">{{ t("Institution") }}</p>
+            <p class="text-sm text-gray-90">{{ t("Institution") }}</p>
             <p class="font-semibold">{{ data.issuerName }}</p>
             <p class="break-all text-sm">{{ data.issuerId }}</p>
           </div>
           <div>
-            <p class="text-sm text-gray-70">{{ t("Signed status list") }}</p>
-            <p :class="data.statusFresh ? 'text-green-700' : 'text-red-700'">
+            <p class="text-sm text-gray-90">{{ t("Signed status list") }}</p>
+            <p :class="data.statusFresh ? 'text-success' : 'text-danger'">
               {{ data.statusFresh ? t("Status list is current") : t("Status unavailable") }}
             </p>
             <p class="text-sm">{{ formatDate(data.statusValidUntil) }}</p>
@@ -166,7 +166,7 @@
           </Column>
           <Column :header="t('Status')">
             <template #body="{ data: row }">
-              <span :class="row.revokedAt ? 'text-red-700' : data.statusFresh ? 'text-green-700' : 'text-gray-70'">
+              <span :class="row.revokedAt ? 'text-danger' : data.statusFresh ? 'text-success' : 'text-gray-90'">
                 {{ row.revokedAt ? t("Revoked") : data.statusFresh ? t("Not revoked") : t("Status unavailable") }}
               </span>
             </template>
@@ -253,14 +253,14 @@
     >
       <p
         v-if="previewError"
-        class="mb-3 text-sm text-red-700"
+        class="mb-3 text-sm text-danger"
         role="alert"
       >
         {{ previewError }}
       </p>
       <p
         v-if="previewMessage"
-        class="text-sm text-green-700"
+        class="text-sm text-success"
         role="status"
       >
         {{ previewMessage }}

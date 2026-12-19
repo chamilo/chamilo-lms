@@ -113,7 +113,7 @@
 
         <p
           v-if="data.user.creator"
-          class="mt-4 text-body-2 text-gray-70"
+          class="mt-4 text-body-2 text-gray-90"
         >
           {{ t("Created by {0} on {1}", [data.user.creator.username, formattedCreatedAt]) }}
         </p>
@@ -133,7 +133,7 @@
 
           <p
             v-if="authSourceOptions.length <= 1"
-            class="text-body-2 text-gray-70"
+            class="text-body-2 text-gray-90"
           >
             {{ t("Authentication methods") }}: {{ authSourceOptions[0]?.label }}
           </p>
@@ -175,7 +175,7 @@
                   :type="showPassword ? 'text' : 'password'"
                 />
                 <button
-                  class="absolute end-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                  class="absolute end-3 top-1/2 -translate-y-1/2 text-gray-90 hover:text-gray-90"
                   :title="showPassword ? t('Hide password') : t('Show password')"
                   type="button"
                   @click="showPassword = !showPassword"
@@ -267,7 +267,7 @@
 
           <div class="rounded-lg border border-gray-25 bg-gray-10 p-4">
             <div class="mb-4 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 font-semibold text-gray-800">
+              <div class="flex items-center gap-2 font-semibold text-gray-90">
                 <BaseIcon icon="account-circle" />
                 <span>{{ t("Add image") }}</span>
               </div>
@@ -306,7 +306,7 @@
 
               <div class="rounded-lg border border-gray-25 bg-white p-3">
                 <div class="mb-3 flex items-center justify-between gap-2">
-                  <span class="font-semibold text-gray-800">{{ t("Preview") }}</span>
+                  <span class="font-semibold text-gray-90">{{ t("Preview") }}</span>
                   <BaseButton
                     v-if="stagedPreviewUrl"
                     icon="delete"
@@ -326,7 +326,7 @@
                 />
                 <div
                   v-else
-                  class="flex aspect-square items-center justify-center rounded-full border border-dashed border-gray-40 bg-gray-10 text-gray-500"
+                  class="flex aspect-square items-center justify-center rounded-full border border-dashed border-gray-50 bg-gray-10 text-gray-90"
                 >
                   <BaseIcon
                     icon="account-circle"

@@ -97,10 +97,10 @@ async function handleSubmit() {
     >
       <div class="flex flex-col gap-1">
         <label
-          class="text-sm font-medium text-gray-700"
+          class="text-sm font-medium text-gray-90"
           for="import_file"
         >
-          {{ t("CSV file") }} <span class="text-red-500">*</span>
+          {{ t("CSV file") }} <span class="form_required">*</span>
         </label>
         <input
           id="import_file"
@@ -108,7 +108,7 @@ async function handleSubmit() {
           name="import_file"
           type="file"
           accept=".csv"
-          class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+          class="border border-gray-25 rounded px-3 py-1.5 text-sm"
         />
       </div>
 
@@ -121,7 +121,7 @@ async function handleSubmit() {
           class="w-4 h-4"
         />
         <label
-          class="text-sm text-gray-700"
+          class="text-sm text-gray-90"
           for="unsubscribe"
         >
           {{ t("Remove user from all group-related entities if not in the list") }}

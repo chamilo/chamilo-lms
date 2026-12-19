@@ -239,7 +239,7 @@ onMounted(() => {
         <input
           v-model="search"
           :placeholder="t('Search classes')"
-          class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+          class="border border-gray-25 rounded px-3 py-1.5 text-sm"
           type="text"
         />
       </div>
@@ -368,11 +368,11 @@ onMounted(() => {
     >
       <div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
         <div class="flex items-center justify-between border-b px-6 py-4">
-          <h2 class="text-lg font-semibold text-gray-800">
+          <h2 class="text-lg font-semibold text-gray-90">
             {{ isEditing ? t("Edit") : t("Add a class") }}
           </h2>
           <button
-            class="text-gray-400 hover:text-gray-600"
+            class="text-gray-50 hover:text-gray-90"
             @click="showDialog = false"
           >
             <BaseIcon icon="close" />
@@ -388,44 +388,44 @@ onMounted(() => {
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">
-              {{ t("Title") }} <span class="text-red-500">*</span>
+            <label class="text-sm font-medium text-gray-90">
+              {{ t("Title") }} <span class="form_required">*</span>
             </label>
             <input
               v-model="form.title"
               name="title"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+              class="border border-gray-25 rounded px-3 py-1.5 text-sm"
               type="text"
               maxlength="255"
             />
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("Description") }}</label>
+            <label class="text-sm font-medium text-gray-90">{{ t("Description") }}</label>
             <textarea
               v-model="form.description"
               name="description"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+              class="border border-gray-25 rounded px-3 py-1.5 text-sm"
               rows="3"
             />
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("URL") }}</label>
+            <label class="text-sm font-medium text-gray-90">{{ t("URL") }}</label>
             <input
               v-model="form.url"
               name="url"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+              class="border border-gray-25 rounded px-3 py-1.5 text-sm"
               type="text"
             />
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("Group permissions") }}</label>
+            <label class="text-sm font-medium text-gray-90">{{ t("Group permissions") }}</label>
             <select
               v-model="form.visibility"
               name="visibility"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+              class="border border-gray-25 rounded px-3 py-1.5 text-sm"
             >
               <option value="1">{{ t("Open") }}</option>
               <option value="2">{{ t("Closed") }}</option>
@@ -441,7 +441,7 @@ onMounted(() => {
               class="w-4 h-4"
               type="checkbox"
             />
-            <label class="text-sm text-gray-700">{{ t("Social group") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Social group") }}</label>
           </div>
 
           <div class="flex items-center gap-2">
@@ -453,21 +453,21 @@ onMounted(() => {
               class="w-4 h-4"
               type="checkbox"
             />
-            <label class="text-sm text-gray-700">{{ t("Allow members to leave group") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Allow members to leave group") }}</label>
           </div>
 
           <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("Picture") }}</label>
+            <label class="text-sm font-medium text-gray-90">{{ t("Picture") }}</label>
             <div
               v-if="isEditing && form.pictureUrl && !form.deletePicture"
               class="flex items-center gap-3 mb-1"
             >
               <img
                 :src="form.pictureUrl"
-                class="w-16 h-16 rounded object-cover border border-gray-200"
+                class="w-16 h-16 rounded object-cover border border-gray-25"
                 alt=""
               />
-              <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+              <label class="flex items-center gap-2 text-sm text-gray-90 cursor-pointer">
                 <input
                   v-model="form.deletePicture"
                   name="deletePicture"

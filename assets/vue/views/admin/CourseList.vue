@@ -61,7 +61,7 @@
       <!-- Advanced search form -->
       <div
         v-if="showAdvanced"
-        class="border border-gray-200 rounded p-4 bg-gray-50"
+        class="border border-gray-25 rounded p-4 bg-gray-10"
       >
         <h3 class="text-lg font-medium mb-4">{{ t("Advanced search") }}</h3>
         <form
@@ -69,7 +69,7 @@
           @submit.prevent="onAdvancedSearch"
         >
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Course code") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Course code") }}</label>
             <input
               v-model="advancedFilters.keyword_code"
               class="form-control"
@@ -77,7 +77,7 @@
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Title") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Title") }}</label>
             <input
               v-model="advancedFilters.keyword_title"
               class="form-control"
@@ -88,7 +88,7 @@
             v-if="view === 'simple'"
             class="flex flex-col gap-1"
           >
-            <label class="text-sm text-gray-600">{{ t("Language") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Language") }}</label>
             <input
               v-model="advancedFilters.keyword_language"
               class="form-control"
@@ -99,7 +99,7 @@
             v-if="view === 'simple'"
             class="flex flex-col gap-1"
           >
-            <label class="text-sm text-gray-600">{{ t("Categories") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Categories") }}</label>
             <input
               v-model="advancedFilters.keyword_category"
               class="form-control"
@@ -110,7 +110,7 @@
             v-if="view === 'simple'"
             class="flex flex-col gap-1"
           >
-            <label class="text-sm text-gray-600">{{ t("Visibility") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Visibility") }}</label>
             <select
               v-model="advancedFilters.keyword_visibility"
               class="form-control"
@@ -127,7 +127,7 @@
             v-if="view === 'simple'"
             class="flex flex-col gap-1"
           >
-            <label class="text-sm text-gray-600">{{ t("Registr. allowed") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Registr. allowed") }}</label>
             <select
               v-model="advancedFilters.keyword_subscribe"
               class="form-control"
@@ -141,7 +141,7 @@
             v-if="view === 'simple'"
             class="flex flex-col gap-1"
           >
-            <label class="text-sm text-gray-600">{{ t("Unreg. allowed") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Unreg. allowed") }}</label>
             <select
               v-model="advancedFilters.keyword_unsubscribe"
               class="form-control"
@@ -155,7 +155,7 @@
             v-if="view === 'admin'"
             class="flex flex-col gap-1"
           >
-            <label class="text-sm text-gray-600">{{ t("Teacher") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Teacher") }}</label>
             <input
               v-model="advancedFilters.course_teacher_input"
               :placeholder="t('Teacher user ID')"
@@ -243,7 +243,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span :class="data.subscribe ? 'mdi mdi-check text-green-600' : 'mdi mdi-close text-red-500'" />
+          <span :class="data.subscribe ? 'mdi mdi-check text-success' : 'mdi mdi-close text-danger'" />
         </template>
       </Column>
       <Column
@@ -253,7 +253,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span :class="data.unsubscribe ? 'mdi mdi-check text-green-600' : 'mdi mdi-close text-red-500'" />
+          <span :class="data.unsubscribe ? 'mdi mdi-check text-success' : 'mdi mdi-close text-danger'" />
         </template>
       </Column>
 
@@ -387,7 +387,7 @@
       v-if="selectedItems.length > 0"
       class="flex items-center gap-4"
     >
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
       <button
         class="btn btn--danger text-sm"
         @click="confirmBulkDelete"

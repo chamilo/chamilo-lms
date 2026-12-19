@@ -108,7 +108,7 @@
         <template #body="{ data }">
           <span
             v-if="data.isChild"
-            class="text-gray-500"
+            class="text-gray-90"
           >
             {{ data.title }}
           </span>
@@ -262,7 +262,7 @@
         @click="load"
       />
       <template v-if="selectedItems.length > 0">
-        <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+        <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
         <BaseButton
           v-if="viewer.isPlatformAdmin"
           :label="t('Delete selected')"

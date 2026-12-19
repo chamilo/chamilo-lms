@@ -265,13 +265,13 @@ watch(
         <h2 class="text-xl font-semibold">{{ data.title }}</h2>
         <p
           v-if="data.duration > 0"
-          class="text-sm text-gray-500"
+          class="text-sm text-gray-90"
         >
           {{ t("Duration") }}: {{ data.duration }} {{ t("Days") }}
         </p>
         <p
           v-else
-          class="text-sm text-gray-500"
+          class="text-sm text-gray-90"
         >
           {{ formatDate(data.start) }} — {{ formatDate(data.end) }}
         </p>
@@ -395,7 +395,7 @@ watch(
           />
           <p
             v-if="form.mode === 'enrollment'"
-            class="text-sm text-gray-500"
+            class="text-sm text-gray-90"
           >
             {{
               t(

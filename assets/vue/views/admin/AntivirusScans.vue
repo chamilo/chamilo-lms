@@ -14,7 +14,7 @@
         class="flex items-center justify-between gap-2 rounded-lg border border-gray-25 bg-white p-4"
       >
         <div class="min-w-0">
-          <p class="text-sm text-gray-70">{{ card.label }}</p>
+          <p class="text-sm text-gray-90">{{ card.label }}</p>
           <p
             class="mt-1 text-2xl font-semibold tabular-nums"
             :class="card.color"
@@ -61,7 +61,7 @@
       <p class="text-sm text-gray-50">{{ t("Export includes up to 10000 matching scans. Dates are in UTC.") }}</p>
       <p
         v-if="error"
-        class="text-sm text-red-700"
+        class="text-sm text-danger"
         role="alert"
       >
         {{ t("An error occurred") }}
@@ -193,9 +193,9 @@ const summaryCards = computed(() => [
     icon: "shield-check",
     color: "text-primary",
   },
-  { label: t("No threat detected"), count: summary.value?.clean, icon: "check", color: "text-green-700" },
-  { label: t("Infected"), count: summary.value?.infected, icon: "alert-circle", color: "text-red-700" },
-  { label: t("Scan error"), count: summary.value?.error, icon: "alert", color: "text-amber-700" },
+  { label: t("No threat detected"), count: summary.value?.clean, icon: "check", color: "text-success" },
+  { label: t("Infected"), count: summary.value?.infected, icon: "alert-circle", color: "text-danger" },
+  { label: t("Scan error"), count: summary.value?.error, icon: "alert", color: "text-warning" },
 ])
 let sequence = 0
 

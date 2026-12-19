@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
             name="import_file"
             type="file"
             accept=".txt,text/plain"
-            class="border border-gray-300 rounded px-3 py-2"
+            class="border border-gray-25 rounded px-3 py-2"
             :disabled="busy || !!job"
             required
           />

@@ -89,7 +89,7 @@
       </div>
       <div
         v-if="career.description"
-        class="mb-3 break-words text-gray-70"
+        class="mb-3 break-words text-gray-90"
         v-html="safeHtml(career.description)"
       />
       <BaseTable

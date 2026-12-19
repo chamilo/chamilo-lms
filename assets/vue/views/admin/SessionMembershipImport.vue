@@ -187,7 +187,7 @@ watch([sessionId, () => props.hrm], load, { immediate: true })
         v-if="!hrm"
         class="rounded-lg border border-gray-20 bg-gray-10 p-4"
       >
-        <p class="text-sm text-gray-70">{{ t("Session") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Session") }}</p>
         <p class="font-semibold">{{ data.title }}</p>
       </div>
       <Message

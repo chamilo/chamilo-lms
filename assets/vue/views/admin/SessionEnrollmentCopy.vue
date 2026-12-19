@@ -277,7 +277,7 @@ watch(
           </p>
           <p
             v-else-if="!panels[side].items.length"
-            class="p-3 text-sm text-gray-70"
+            class="p-3 text-sm text-gray-90"
           >
             {{ t("No results found") }}
           </p>
@@ -346,7 +346,7 @@ watch(
           </div>
           <p
             v-if="!panels[side].selected.size"
-            class="text-sm text-gray-70"
+            class="text-sm text-gray-90"
           >
             {{ t("No selection") }}
           </p>

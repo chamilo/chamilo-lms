@@ -107,7 +107,7 @@ onMounted(() => {
         </template>
       </Column>
       <template #empty>
-        <div class="text-center text-gray-500 py-6">
+        <div class="text-center text-gray-90 py-6">
           {{ t("No users in this class") }}
         </div>
       </template>

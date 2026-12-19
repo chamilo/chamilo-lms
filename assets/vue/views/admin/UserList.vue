@@ -62,7 +62,7 @@
       <!-- Advanced search form -->
       <div
         v-if="showAdvanced"
-        class="border border-gray-200 rounded p-4 bg-gray-50"
+        class="border border-gray-25 rounded p-4 bg-gray-10"
       >
         <h3 class="text-lg font-medium mb-4">{{ t("Advanced search") }}</h3>
         <form
@@ -70,7 +70,7 @@
           @submit.prevent="onAdvancedSearch"
         >
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("First name") }}</label>
+            <label class="text-sm text-gray-90">{{ t("First name") }}</label>
             <input
               v-model="advancedFilters.keyword_firstname"
               class="form-control"
@@ -78,7 +78,7 @@
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Last name") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Last name") }}</label>
             <input
               v-model="advancedFilters.keyword_lastname"
               class="form-control"
@@ -86,7 +86,7 @@
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Login") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Login") }}</label>
             <input
               v-model="advancedFilters.keyword_username"
               class="form-control"
@@ -94,7 +94,7 @@
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Roles") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Roles") }}</label>
             <select
               v-model="advancedFilters.keyword_roles"
               class="form-control"
@@ -111,7 +111,7 @@
             </select>
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("E-mail") }}</label>
+            <label class="text-sm text-gray-90">{{ t("E-mail") }}</label>
             <input
               v-model="advancedFilters.keyword_email"
               class="form-control"
@@ -119,7 +119,7 @@
             />
           </div>
           <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Official code") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Official code") }}</label>
             <input
               v-model="advancedFilters.keyword_officialcode"
               class="form-control"
@@ -127,7 +127,7 @@
             />
           </div>
           <div class="flex flex-col gap-2">
-            <label class="text-sm text-gray-600">{{ t("Account") }}</label>
+            <label class="text-sm text-gray-90">{{ t("Account") }}</label>
             <label class="flex items-center gap-2 text-sm">
               <input
                 v-model="advancedFilters.keyword_active"
@@ -272,19 +272,19 @@
           <span
             v-if="data.active === -1"
             :title="t('Account expired')"
-            class="mdi mdi-timer-alert-outline ch-tool-icon text-orange-500 cursor-default"
+            class="mdi mdi-timer-alert-outline ch-tool-icon text-warning cursor-default"
           />
           <!-- Soft deleted: non-clickable -->
           <span
             v-else-if="data.active === -2"
             :title="t('The account has been removed temporarily.')"
-            class="mdi mdi-cancel ch-tool-icon text-red-500 cursor-default"
+            class="mdi mdi-cancel ch-tool-icon text-danger cursor-default"
           />
           <!-- Active: clickable to lock (unless current user) -->
           <span
             v-else-if="data.active === 1"
             :class="[
-              'mdi mdi-check-circle ch-tool-icon text-green-600',
+              'mdi mdi-check-circle ch-tool-icon text-success',
               canToggleActive(data) ? 'cursor-pointer' : 'cursor-default',
             ]"
             :title="t('Lock')"
@@ -294,7 +294,7 @@
           <span
             v-else
             :class="[
-              'mdi mdi-alert ch-tool-icon text-yellow-600',
+              'mdi mdi-alert ch-tool-icon text-warning',
               canToggleActive(data) ? 'cursor-pointer' : 'cursor-default',
             ]"
             :title="t('Unlock')"
@@ -497,7 +497,7 @@
       v-if="selectedItems.length > 0 && view !== 'deleted' && viewer.isPlatformAdmin"
       class="flex items-center gap-4"
     >
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
       <BaseButton
         :label="t('Remove from portal')"
         icon="delete"
@@ -526,7 +526,7 @@
       v-if="selectedItems.length > 0 && view === 'deleted' && viewer.isPlatformAdmin"
       class="flex items-center gap-4"
     >
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
       <BaseButton
         :label="t('Restore')"
         icon="restore"

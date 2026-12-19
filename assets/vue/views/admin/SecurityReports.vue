@@ -15,7 +15,7 @@
     <p
       v-if="isIds && report.idsEnabled === false"
       role="status"
-      class="text-sm text-gray-70"
+      class="text-sm text-gray-90"
     >
       {{ t("IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning.") }}
     </p>
@@ -78,19 +78,19 @@
     <p
       v-if="error"
       role="alert"
-      class="text-red-700"
+      class="text-danger"
     >
       {{ t("An error occurred") }}
     </p>
     <p
       v-if="hideIp && !loading && !error"
-      class="text-sm text-gray-70"
+      class="text-sm text-gray-90"
     >
       {{ t("IP addresses are hidden.") }}
     </p>
     <p
       v-if="isIds"
-      class="text-sm text-gray-70"
+      class="text-sm text-gray-90"
     >
       {{ t("Request URLs, parameters and payloads are omitted to protect sensitive data.") }}
     </p>
@@ -112,7 +112,7 @@
         />
         <p
           v-else
-          class="text-sm text-gray-70"
+          class="text-sm text-gray-90"
         >
           {{ t("No results found") }}
         </p>
@@ -166,7 +166,7 @@
     </div>
     <template v-if="!isIds && !error">
       <h2 class="text-lg font-semibold">{{ t("Logins with a temporary password") }}</h2>
-      <p class="text-sm text-gray-70">{{ t("Latest 100 records") }}</p>
+      <p class="text-sm text-gray-90">{{ t("Latest 100 records") }}</p>
       <div data-testid="temporary-password-logins">
         <BaseTable
           :values="report.temporaryPasswordLogins || []"

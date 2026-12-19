@@ -254,7 +254,7 @@
                 />
               </div>
               <div class="min-w-0 rounded-lg border border-gray-25 bg-white p-3">
-                <div class="mb-3 font-semibold text-gray-800">{{ t("Preview") }}</div>
+                <div class="mb-3 font-semibold text-gray-90">{{ t("Preview") }}</div>
                 <Message
                   v-if="removePicture"
                   severity="warn"
@@ -359,7 +359,7 @@
               />
               <small
                 v-if="!field.readOnly && [16, 18].includes(field.valueType)"
-                class="text-caption text-gray-60"
+                class="text-caption text-gray-90"
               >
                 {{
                   t("Allowed file formats: {0}", [

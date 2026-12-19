@@ -97,7 +97,7 @@ onMounted(() => {
 
     <div
       v-if="groupTitle"
-      class="text-xl font-semibold text-gray-700"
+      class="text-xl font-semibold text-gray-90"
     >
       {{ t("Subscribe class to sessions") }}: {{ groupTitle }}
     </div>
@@ -110,18 +110,18 @@ onMounted(() => {
     </div>
 
     <div class="flex flex-col gap-1">
-      <label class="text-sm text-gray-600">{{ t("Search") }}</label>
+      <label class="text-sm text-gray-90">{{ t("Search") }}</label>
       <input
         v-model="keyword"
         type="text"
         :placeholder="t('Search by title')"
-        class="border border-gray-300 rounded px-3 py-1.5 text-sm w-64"
+        class="border border-gray-25 rounded px-3 py-1.5 text-sm w-64"
       />
     </div>
 
     <div
       v-if="isLoading"
-      class="text-gray-500 text-sm"
+      class="text-gray-90 text-sm"
     >
       {{ t("Loading") }}...
     </div>
@@ -130,19 +130,19 @@ onMounted(() => {
       class="flex flex-col md:flex-row gap-6 items-start"
     >
       <div class="flex-1 flex flex-col gap-2">
-        <div class="font-medium text-gray-700">{{ t("Sessions not subscribed") }}</div>
-        <div class="border border-gray-200 rounded overflow-y-auto h-80 bg-white">
-          <ul class="divide-y divide-gray-100">
+        <div class="font-medium text-gray-90">{{ t("Sessions not subscribed") }}</div>
+        <div class="border border-gray-25 rounded overflow-y-auto h-80 bg-white">
+          <ul class="divide-y divide-gray-20">
             <li
               v-for="session in sessionsNotInGroup"
               :key="session.id"
-              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer"
+              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-10 cursor-pointer"
               @dblclick="moveToGroup(session)"
             >
               <span>{{ session.label }}</span>
               <button
                 type="button"
-                class="text-green-600 hover:text-green-800"
+                class="text-success hover:text-success-gradient"
                 :title="t('Add')"
                 @click="moveToGroup(session)"
               >
@@ -151,7 +151,7 @@ onMounted(() => {
             </li>
           </ul>
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-gray-90">
           {{ t("{0} sessions", [sessionsNotInGroup.length]) }}
         </div>
       </div>
@@ -159,35 +159,35 @@ onMounted(() => {
       <div class="flex flex-col items-center justify-center gap-4 mt-8">
         <button
           type="button"
-          class="w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 shadow flex items-center justify-center"
+          class="w-10 h-10 rounded-full bg-success-light hover:bg-success-border shadow flex items-center justify-center"
           :title="t('Add all')"
           @click="moveAllToGroup"
         >
-          <span class="mdi mdi-chevron-double-right rtl:rotate-180 text-green-700" />
+          <span class="mdi mdi-chevron-double-right rtl:rotate-180 text-success" />
         </button>
         <button
           type="button"
-          class="w-10 h-10 rounded-full bg-red-100 hover:bg-red-200 shadow flex items-center justify-center"
+          class="w-10 h-10 rounded-full bg-danger-light hover:bg-danger-border shadow flex items-center justify-center"
           :title="t('Remove all')"
           @click="moveAllFromGroup"
         >
-          <span class="mdi mdi-chevron-double-left rtl:rotate-180 text-red-700" />
+          <span class="mdi mdi-chevron-double-left rtl:rotate-180 text-danger" />
         </button>
       </div>
 
       <div class="flex-1 flex flex-col gap-2">
-        <div class="font-medium text-gray-700">{{ t("Sessions in group") }}</div>
-        <div class="border border-gray-200 rounded overflow-y-auto h-80 bg-white">
-          <ul class="divide-y divide-gray-100">
+        <div class="font-medium text-gray-90">{{ t("Sessions in group") }}</div>
+        <div class="border border-gray-25 rounded overflow-y-auto h-80 bg-white">
+          <ul class="divide-y divide-gray-20">
             <li
               v-for="session in sessionsInGroup"
               :key="session.id"
-              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer"
+              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-10 cursor-pointer"
               @dblclick="moveFromGroup(session)"
             >
               <button
                 type="button"
-                class="text-red-500 hover:text-red-700"
+                class="text-danger hover:text-danger-gradient"
                 :title="t('Remove')"
                 @click="moveFromGroup(session)"
               >
@@ -197,7 +197,7 @@ onMounted(() => {
             </li>
           </ul>
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-gray-90">
           {{ t("{0} sessions", [sessionsInGroup.length]) }}
         </div>
       </div>

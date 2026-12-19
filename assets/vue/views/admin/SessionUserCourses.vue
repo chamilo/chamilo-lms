@@ -171,11 +171,11 @@ watch([sessionId, userId], load, { immediate: true })
     <template v-if="data">
       <div class="grid gap-3 rounded-lg border border-gray-20 bg-gray-10 p-4 md:grid-cols-2">
         <div>
-          <p class="text-sm text-gray-70">{{ t("Session") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Session") }}</p>
           <p class="font-semibold">{{ data.sessionTitle }}</p>
         </div>
         <div>
-          <p class="text-sm text-gray-70">{{ t("User") }}</p>
+          <p class="text-sm text-gray-90">{{ t("User") }}</p>
           <p class="font-semibold">{{ data.userLabel }}</p>
         </div>
       </div>

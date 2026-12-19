@@ -533,7 +533,7 @@ watch(colorDanger, (nv) => {
     />
   </SectionHeader>
 
-  <p class="text-sm text-gray-600 mb-3">
+  <p class="text-sm text-gray-90 mb-3">
     {{ t("Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it.") }}
   </p>
 
@@ -719,7 +719,7 @@ watch(colorDanger, (nv) => {
           :href="colorThemeService.exportUrl(selectedThemeId)"
           data-testid="gh3793-export"
           :title="t('Export theme ZIP')"
-          class="inline-flex items-center rounded-md border border-gray-300 px-3 py-2 text-sm text-primary hover:underline"
+          class="inline-flex items-center rounded-md border border-gray-25 px-3 py-2 text-sm text-primary hover:underline"
         >
           {{ t("Export theme ZIP") }}
         </a>
@@ -747,7 +747,7 @@ watch(colorDanger, (nv) => {
       </div>
     </div>
 
-    <div class="field-group mt-4 rounded-md border border-gray-200 p-4 space-y-3">
+    <div class="field-group mt-4 rounded-md border border-gray-25 p-4 space-y-3">
       <p class="font-medium">{{ t("Import color theme ZIP") }}</p>
       <BaseInputText
         id="color-theme-import-name"

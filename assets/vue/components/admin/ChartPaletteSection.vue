@@ -94,7 +94,7 @@ function remove() {
 </script>
 
 <template>
-  <div class="rounded-xl border border-gray-100 bg-white p-5 space-y-3">
+  <div class="rounded-xl border border-gray-20 bg-white p-5 space-y-3">
     <p class="text-sm">
       {{ t("Upload a .color file to customize chart colors in the current visual theme.") }}
       <code>palettes/pchart/default.color</code>

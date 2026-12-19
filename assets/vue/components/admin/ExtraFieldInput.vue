@@ -355,7 +355,7 @@
     </div>
     <small
       v-if="isCleared"
-      class="text-body-2 text-gray-60"
+      class="text-body-2 text-gray-90"
     >
       {{ t("Deleted") }}
     </small>

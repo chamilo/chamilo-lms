@@ -3,7 +3,7 @@
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
         <h1 class="text-2xl font-semibold text-gray-90">{{ t("Course lifecycle") }}</h1>
-        <p class="mt-2 text-sm text-gray-60">
+        <p class="mt-2 text-sm text-gray-90">
           {{ t("Review the courses linked to expired BuyCourses subscriptions before taking action.") }}
         </p>
       </div>
@@ -34,7 +34,7 @@
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Lifecycle simulation") }}</h2>
-          <p class="mt-1 text-sm text-gray-60">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Simulation shows planned actions without changing course or subscription data.") }}
           </p>
         </div>
@@ -70,7 +70,7 @@
 
     <section class="rounded-lg border border-gray-25 bg-white p-5">
       <h2 class="text-lg font-semibold text-gray-90">{{ t("Tracked hidden subscription courses") }}</h2>
-      <p class="mb-4 mt-1 text-sm text-gray-60">
+      <p class="mb-4 mt-1 text-sm text-gray-90">
         {{ t("Only courses marked for deletion are eligible; other courses remain untouched.") }}
       </p>
       <div class="mb-4 flex flex-wrap gap-3 text-sm">
@@ -88,7 +88,7 @@
         <Column :header="t('Course')">
           <template #body="{ data }">
             <div class="font-medium">{{ data.course_title }}</div>
-            <div class="text-sm text-gray-60">{{ data.course_code }} (ID: {{ data.course_id }})</div>
+            <div class="text-sm text-gray-90">{{ data.course_code }} (ID: {{ data.course_id }})</div>
           </template>
         </Column>
         <Column
@@ -122,14 +122,14 @@
       </BaseTable>
     </section>
 
-    <section class="rounded-lg border border-red-200 bg-white p-5">
+    <section class="rounded-lg border border-danger-border bg-white p-5">
       <h2 class="text-lg font-semibold text-gray-90">{{ t("Manual execution") }}</h2>
-      <p class="mb-4 mt-2 text-sm text-gray-60">
+      <p class="mb-4 mt-2 text-sm text-gray-90">
         {{ t("Permanent course deletion cannot be undone. Only one eligible course can be deleted per execution.") }}
       </p>
       <p
         v-if="counts.delete === 0"
-        class="mb-4 text-sm text-gray-60"
+        class="mb-4 text-sm text-gray-90"
       >
         {{ t("There are currently no eligible courses to delete.") }}
       </p>
@@ -161,7 +161,7 @@
           />
         </div>
       </div>
-      <p class="mt-4 text-sm text-gray-60">
+      <p class="mt-4 text-sm text-gray-90">
         {{ t("Scheduled deletion requires the explicit --delete-expired command option.") }}
       </p>
     </section>

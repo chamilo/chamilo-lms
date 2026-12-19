@@ -126,7 +126,7 @@ function restoreDefault(item) {
 
     <div
       v-if="isLoading"
-      class="text-sm text-gray-600"
+      class="text-sm text-gray-90"
     >
       {{ t("Loading") }}
     </div>
@@ -138,7 +138,7 @@ function restoreDefault(item) {
       <div
         v-for="item in backgrounds"
         :key="item.slot"
-        class="space-y-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm"
+        class="space-y-4 rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h5 class="text-base font-semibold">{{ slotLabels[item.slot].map((label) => t(label)).join(" / ") }}</h5>
@@ -153,7 +153,7 @@ function restoreDefault(item) {
         <div
           :class="{ 'opacity-40': item.hidden }"
           :style="item.imageUrl ? { backgroundImage: `url('${item.imageUrl}')` } : {}"
-          class="h-24 rounded-xl border border-gray-100 bg-gray-20 bg-bottom bg-repeat-x [background-size:auto_96px]"
+          class="h-24 rounded-xl border border-gray-20 bg-gray-20 bg-bottom bg-repeat-x [background-size:auto_96px]"
         />
         <p class="text-xs opacity-70">
           {{ item.custom ? t("Uploaded image") : t("Image of the theme") }}

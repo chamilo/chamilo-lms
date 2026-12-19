@@ -107,7 +107,7 @@
             :disabled="busy"
           />
         </div>
-        <p class="text-sm text-gray-70">{{ t("Leave this field empty to scan all active users.") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Leave this field empty to scan all active users.") }}</p>
       </form>
       <div
         v-if="scanning || progress"

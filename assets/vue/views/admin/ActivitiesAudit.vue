@@ -66,23 +66,23 @@
     <p
       v-if="catalogError || error"
       role="alert"
-      class="text-red-700"
+      class="text-danger"
     >
       {{ t("An error occurred") }}
     </p>
     <p
       v-if="restricted"
-      class="text-sm text-gray-70"
+      class="text-sm text-gray-90"
     >
       {{ t("Ambiguous cross-portal events are excluded from this report.") }}
     </p>
-    <p class="text-sm text-gray-70">
+    <p class="text-sm text-gray-90">
       {{ t("Protected event values are omitted. Keyword search does not include protected or structured values.") }}
       {{ hideIp ? t("IP addresses are hidden; keyword search excludes event values.") : "" }}
     </p>
     <p
       v-if="timezone"
-      class="text-sm text-gray-70"
+      class="text-sm text-gray-90"
     >
       {{ t("Date") }}: {{ timezone }}
     </p>

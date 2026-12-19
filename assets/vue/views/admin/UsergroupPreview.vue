@@ -123,7 +123,7 @@ onMounted(loadData)
 
     <div
       v-if="isLoading"
-      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-60 shadow-sm"
+      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}…
     </div>
@@ -137,18 +137,18 @@ onMounted(loadData)
             </h2>
             <p
               v-if="group.description"
-              class="mt-2 max-w-3xl text-sm text-gray-60"
+              class="mt-2 max-w-3xl text-sm text-gray-90"
             >
               {{ group.description }}
             </p>
           </div>
 
           <div class="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
-            <div class="rounded-xl bg-primary/10 px-4 py-3 text-primary">
+            <div class="rounded-xl bg-primary-light px-4 py-3 text-primary">
               <div class="text-2xl font-bold">{{ users.length }}</div>
               <div class="font-medium">{{ t("Members") }}</div>
             </div>
-            <div class="rounded-xl bg-primary/10 px-4 py-3 text-primary">
+            <div class="rounded-xl bg-primary-light px-4 py-3 text-primary">
               <div class="text-2xl font-bold">{{ courses.length }}</div>
               <div class="font-medium">{{ t("Courses") }}</div>
             </div>
@@ -194,7 +194,7 @@ onMounted(loadData)
             <div class="font-semibold text-gray-90">
               {{ userFullName(user) || user.username }}
             </div>
-            <div class="text-sm text-gray-60">
+            <div class="text-sm text-gray-90">
               {{ user.email || t("No email") }}
             </div>
             <div class="text-sm text-gray-50 md:text-end">
@@ -205,7 +205,7 @@ onMounted(loadData)
 
         <p
           v-else
-          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-60"
+          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-90"
         >
           {{ t("No members found") }}
         </p>
@@ -244,7 +244,7 @@ onMounted(loadData)
 
         <p
           v-else
-          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-60"
+          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-90"
         >
           {{ t("No courses found") }}
         </p>

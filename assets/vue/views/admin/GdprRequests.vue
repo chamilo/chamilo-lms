@@ -91,14 +91,14 @@
     <p
       v-if="error"
       role="alert"
-      class="text-red-700"
+      class="text-danger"
     >
       {{ error }}
     </p>
     <p
       v-if="success"
       role="status"
-      class="text-green-700"
+      class="text-success"
     >
       {{ success }}
     </p>

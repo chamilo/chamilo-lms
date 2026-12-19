@@ -527,7 +527,7 @@ onBeforeUnmount(() => {
             name="import_file"
             type="file"
             :accept="`.${format}`"
-            class="border border-gray-300 rounded px-3 py-2"
+            class="border border-gray-25 rounded px-3 py-2"
             :disabled="busy || pending"
             required
           />
@@ -586,11 +586,11 @@ onBeforeUnmount(() => {
       <section class="flex flex-col gap-2">
         <p>{{ t("The CSV file must look like this") }} ({{ t("Fields in bold are mandatory.") }})</p>
         <pre
-          class="w-full overflow-auto bg-gray-100 border-s-4 border-gray-400 p-4 rounded-md text-sm font-mono"
+          class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono"
         ><template v-for="(field, index) in fields" :key="field"><strong v-if="required.has(field)">{{ field }}</strong><template v-else>{{ field }}</template>{{ index + 1 < fields.length ? ',' : '\n' }}</template>{{ fields.map((field) => examples[field] ?? 'xxx').join(',') }}</pre>
         <p>{{ t("The XML file must look like this") }} ({{ t("Fields in bold are mandatory.") }})</p>
         <pre
-          class="w-full overflow-auto bg-gray-100 border-s-4 border-gray-400 p-4 rounded-md text-sm font-mono"
+          class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono"
         >&lt;?xml version="1.0" encoding="UTF-8"?&gt;
 &lt;Contacts&gt;
   &lt;Contact&gt;

@@ -12,8 +12,10 @@ use Doctrine\DBAL\Driver\Connection;
 use Doctrine\DBAL\Driver\Middleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
+use Doctrine\DBAL\Driver\Middleware\AbstractStatementMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\OraclePlatform;
 use SensitiveParameter;
 
@@ -45,7 +47,13 @@ final class OracleFixtureCompatMiddleware implements Middleware
                 return new class(parent::connect($params)) extends AbstractConnectionMiddleware {
                     public function prepare(string $sql): Statement
                     {
-                        return parent::prepare(OracleFixtureCompatMiddleware::translate($sql));
+                        return new class(parent::prepare(OracleFixtureCompatMiddleware::translate($sql))) extends AbstractStatementMiddleware {
+                            public function bindValue($param, $value, $type = ParameterType::STRING)
+                            {
+                                // The fixtures bind the 16 raw bytes of a uuid; the column of Oracle holds the text form.
+                                return parent::bindValue($param, PostgreSqlFixtureCompatMiddleware::uuidText($value), $type);
+                            }
+                        };
                     }
 
                     public function query(string $sql): Result

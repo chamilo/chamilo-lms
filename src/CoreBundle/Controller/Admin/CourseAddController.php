@@ -12,15 +12,18 @@ use Chamilo\CoreBundle\Entity\GradeModel;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Service\Admin\CourseCreationExtraFieldFormService;
+use Chamilo\CoreBundle\Service\Admin\CourseEditExtraFieldFormService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
-use ExtraFieldValue;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -57,6 +60,9 @@ final class CourseAddController extends AbstractController
         private readonly UserRepository $users,
         private readonly CourseCategoryRepository $categories,
         private readonly CourseCreationExtraFieldFormService $extraFields,
+        private readonly CourseEditExtraFieldFormService $fieldStorage,
+        private readonly LanguageRepository $languages,
+        private readonly SettingsManager $settings,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
     ) {}
@@ -65,8 +71,8 @@ final class CourseAddController extends AbstractController
     public function data(): JsonResponse
     {
         [$actor, $url] = $this->scope();
-        $languages = api_get_languages_with_platform_default();
-        $locale = api_get_platform_default_isocode();
+        $languages = $this->languages->getAllForSelectIncludePlatformDefault();
+        $locale = $this->languages->getPlatformDefaultIso();
         $defaultLanguage = null !== $locale && isset($languages[$locale]) ? $locale : array_key_first($languages);
         $templateId = $this->globalTemplateId();
         $globalTemplate = $templateId > 0 ? $this->em->find(Course::class, $templateId) : null;
@@ -88,8 +94,8 @@ final class CourseAddController extends AbstractController
             $visibilityOptions[] = ['value' => $value, 'label' => $this->translator->trans($label)];
         }
         $gradeModels = $this->gradeModels();
-        $defaultGrade = (int) api_get_setting('gradebook.gradebook_default_grade_model_id');
-        $defaultVisibility = api_get_setting('course.courses_default_creation_visibility');
+        $defaultGrade = (int) $this->settings->getSetting('gradebook.gradebook_default_grade_model_id', true);
+        $defaultVisibility = $this->settings->getSetting('course.courses_default_creation_visibility', true);
         $languageOptions = [];
         foreach ($languages as $value => $label) {
             $languageOptions[] = ['value' => $value, 'label' => $label];
@@ -98,7 +104,7 @@ final class CourseAddController extends AbstractController
         return $this->response([
             'hideCode' => $this->enabled('course.course_creation_form_hide_course_code'),
             'categoryRequired' => $this->enabled('course.course_creation_form_set_course_category_mandatory'),
-            'codeMaxLength' => CourseManager::MAX_COURSE_LENGTH_CODE,
+            'codeMaxLength' => CourseHelper::MAX_COURSE_LENGTH_CODE,
             'categories' => $categoryOptions,
             'rooms' => $roomOptions,
             'defaultTeacher' => $this->teacherOption($actor),
@@ -110,7 +116,7 @@ final class CourseAddController extends AbstractController
             'canSelectTemplate' => 0 === $templateId && $this->enabled('workflows.teacher_can_select_course_template'),
             'visibilityOptions' => $visibilityOptions,
             'defaultVisibility' => null !== $defaultVisibility && isset(self::VISIBILITIES[(int) $defaultVisibility]) ? (int) $defaultVisibility : Course::OPEN_PLATFORM,
-            'defaultQuota' => max(0, (int) api_get_setting('default_document_quotum')),
+            'defaultQuota' => max(0, (int) $this->settings->getSetting('default_document_quotum', true)),
             'gradeModelEnabled' => $this->enabled('gradebook.gradebook_enable_grade_model'),
             'gradeModels' => $gradeModels,
             'defaultGradeModel' => \in_array($defaultGrade, array_column($gradeModels, 'value'), true) ? $defaultGrade : -1,
@@ -178,7 +184,7 @@ final class CourseAddController extends AbstractController
                 throw new InvalidArgumentException('Required field');
             }
             $code = $this->enabled('course.course_creation_form_hide_course_code') ? '' : strtoupper(trim((string) $payload->get('visual_code', '')));
-            if ('' !== $code && (\strlen($code) > CourseManager::MAX_COURSE_LENGTH_CODE || !ctype_alnum($code))) {
+            if ('' !== $code && (\strlen($code) > CourseHelper::MAX_COURSE_LENGTH_CODE || !ctype_alnum($code))) {
                 throw new InvalidArgumentException('Only letters (a-z) and numbers (0-9)');
             }
             $categories = $this->ids($payload->all('course_categories'));
@@ -201,7 +207,7 @@ final class CourseAddController extends AbstractController
                 throw new AccessDeniedHttpException('Not allowed');
             }
             $language = (string) $payload->get('course_language', '');
-            if (!isset(api_get_languages_with_platform_default()[$language])) {
+            if (!isset($this->languages->getAllForSelectIncludePlatformDefault()[$language])) {
                 throw new InvalidArgumentException('Invalid format');
             }
             $visibility = $this->integer($payload->get('visibility'), 0, 4);
@@ -255,10 +261,12 @@ final class CourseAddController extends AbstractController
             if ($this->enabled('course.show_course_duration') && '' !== (string) $payload->get('duration', '')) {
                 $params['duration'] = 60 * $this->integer($payload->get('duration'), 0, intdiv(2147483647, 60));
             }
-            ['values' => $extra, 'errors' => $errors] = $this->extraFields->collect($request, $this->extraFields->definitions($actor));
+            $fields = $this->extraFields->definitions($actor);
+            ['values' => $extra, 'errors' => $errors] = $this->extraFields->collect($request, $fields);
             if ([] !== $errors) {
                 return $this->response(['error' => $this->translator->trans('Invalid format'), 'fieldErrors' => $errors], 400);
             }
+            $this->fieldStorage->validateCreation($fields, $extra, $request);
         } catch (InvalidArgumentException $exception) {
             return $this->response(['error' => $this->translator->trans($exception->getMessage())], 400);
         }
@@ -280,15 +288,13 @@ final class CourseAddController extends AbstractController
             if (!$this->belongsToUrl($course, $url)) {
                 throw new AccessDeniedHttpException('Created course does not belong to the current access URL.');
             }
-            if ($room instanceof Room) {
-                $course->setRoom($room);
-                $this->em->flush();
-            }
-            // The legacy admin page currently does not save these values. Only the reviewed
-            // course field definitions are passed here; no user field or arbitrary item ID.
-            if ([] !== $extra) {
-                $extra['item_id'] = $course->getId();
-                (new ExtraFieldValue('course'))->saveFieldValues($extra, true);
+            if ($room instanceof Room || [] !== $extra) {
+                $this->em->wrapInTransaction(function () use ($course, $room, $fields, $extra, $request): void {
+                    if ($room instanceof Room) {
+                        $course->setRoom($room);
+                    }
+                    $this->fieldStorage->saveCreation((int) $course->getId(), $fields, $extra, $request);
+                });
             }
         } catch (Throwable $exception) {
             $this->logger->error('Administrative course creation did not complete.', ['courseId' => $course instanceof Course ? $course->getId() : null, 'exception' => $exception]);
@@ -323,12 +329,12 @@ final class CourseAddController extends AbstractController
 
     private function enabled(string $key): bool
     {
-        return 'true' === strtolower((string) api_get_setting($key));
+        return 'true' === strtolower((string) $this->settings->getSetting($key, true));
     }
 
     private function globalTemplateId(): int
     {
-        $value = api_get_setting('course.course_creation_use_template');
+        $value = $this->settings->getSetting('course.course_creation_use_template', true);
 
         return is_numeric($value) ? max(0, (int) $value) : 0;
     }

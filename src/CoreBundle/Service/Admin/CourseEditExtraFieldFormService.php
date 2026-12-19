@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 use const PATHINFO_FILENAME;
 
-/** Existing course values, not the creation form's defaults or user-prefill values. */
+/** Edit snapshots and shared persistence for validated administrative course fields. */
 final readonly class CourseEditExtraFieldFormService
 {
     public function __construct(
@@ -47,63 +47,11 @@ final readonly class CourseEditExtraFieldFormService
     private function load(int $courseId): array
     {
         // Administrative editing also includes fields hidden from self-service forms.
-        $fields = $this->em->createQueryBuilder()
-            ->select('f', 'o')
-            ->from(CourseField::class, 'f')
-            ->leftJoin('f.options', 'o')
-            ->where('f.itemType = :type')
-            ->setParameter('type', CourseField::COURSE_FIELD_TYPE)
-            ->orderBy('f.fieldOrder', 'ASC')
-            ->addOrderBy('f.id', 'ASC')
-            ->addOrderBy('o.optionOrder', 'ASC')
-            ->addOrderBy('o.id', 'ASC')
-            ->getQuery()->getResult()
-        ;
-        $entities = $metadata = $values = $relations = [];
-        foreach ($fields as $entity) {
-            $entities[$entity->getId()] = $entity;
-            $options = [];
-            foreach ($entity->getOptions() as $option) {
-                $options[] = [
-                    'id' => $option->getId(),
-                    'option_value' => $option->getValue(),
-                    'display_text' => $option->getDisplayText(),
-                ];
-            }
-            $metadata[$entity->getVariable()] = [
-                'id' => $entity->getId(),
-                'variable' => $entity->getVariable(),
-                'value_type' => $entity->getValueType(),
-                'display_text' => $entity->getDisplayText(),
-                'helper_text' => $entity->getHelperText(),
-                'default_value' => $entity->getDefaultValue(),
-                'options' => $options,
-            ];
-        }
+        [$entities, $metadata] = $this->validation->courseMetadata();
         if ([] === $entities) {
             return [[], [], [], []];
         }
-        $ids = array_keys($entities);
-        $storedRows = $this->em->getRepository(ExtraFieldValues::class)
-            ->getByItemIdsAndFieldIds([$courseId], $ids, CourseField::COURSE_FIELD_TYPE)
-        ;
-        usort($storedRows, static fn (ExtraFieldValues $a, ExtraFieldValues $b): int => $a->getId() <=> $b->getId());
-        foreach ($storedRows as $row) {
-            $values[$row->getField()->getId()][] = $row;
-        }
-        $links = $this->em->createQueryBuilder()
-            ->select('r', 't')
-            ->from(ExtraFieldRelTag::class, 'r')
-            ->leftJoin('r.tag', 't')
-            ->where('r.itemId = :course AND r.field IN (:fields)')
-            ->setParameter('course', $courseId)
-            ->setParameter('fields', $ids)
-            ->getQuery()->getResult()
-        ;
-        foreach ($links as $link) {
-            $relations[$link->getField()->getId()][] = $link;
-        }
-
+        [$values, $relations] = $this->stored($courseId, array_keys($entities));
         $definitions = [];
         foreach ($this->form->buildDefinitionsFromRows($metadata) as $field) {
             $variable = $field['variable'];
@@ -185,17 +133,7 @@ final readonly class CourseEditExtraFieldFormService
         if ([] === $variables || \count($variables) > 500 || !array_is_list($variables) || \count($variables) !== \count(array_unique($variables))) {
             throw new InvalidArgumentException('Invalid format');
         }
-        // Tag names and counters are shared across courses. Lock their fields before reading the snapshot.
-        $this->em->createQueryBuilder()
-            ->select('f.id')
-            ->from(CourseField::class, 'f')
-            ->where('f.itemType = :course AND f.valueType = :tag AND f.variable IN (:variables)')
-            ->setParameter('course', CourseField::COURSE_FIELD_TYPE)
-            ->setParameter('tag', CourseField::FIELD_TYPE_TAG)
-            ->setParameter('variables', $variables)
-            ->orderBy('f.id', 'ASC')
-            ->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult()
-        ;
+        $this->lockTagFields($variables);
         [$fields, $entities, $values, $relations] = $this->load($courseId);
         $definitions = array_column($fields, null, 'variable');
         $selected = [];
@@ -262,6 +200,120 @@ final readonly class CourseEditExtraFieldFormService
         if ([] !== $errors) {
             return $errors;
         }
+        $this->write($courseId, $selected, $params, $uploads, $entities, $values, $relations, $removeFiles);
+
+        return [];
+    }
+
+    /**
+     * Check storage constraints before the creation lifecycle can flush a course.
+     *
+     * @param list<array<string, mixed>> $fields
+     * @param array<string, mixed>       $params
+     */
+    public function validateCreation(array $fields, array $params, Request $request): void
+    {
+        foreach ($fields as $field) {
+            $key = 'extra_'.$field['variable'];
+            if (!isset($params[$key])) {
+                continue;
+            }
+            $type = $field['valueType'];
+            if (self::isFile($type)) {
+                $file = $request->files->get($key);
+                if (!$file instanceof UploadedFile || !$this->safeFileContent($file)) {
+                    throw new InvalidArgumentException('Invalid format');
+                }
+            } elseif (ExtraField::FIELD_TYPE_TAG === $type) {
+                self::validateTags($params[$key]);
+            } else {
+                self::storageValue($type, $key, $params);
+            }
+        }
+    }
+
+    /**
+     * Apply only collected values, preserving unrelated rows initialized by plugins or templates.
+     *
+     * @param list<array<string, mixed>> $fields
+     * @param array<string, mixed>       $params
+     */
+    public function saveCreation(int $courseId, array $fields, array $params, Request $request): void
+    {
+        $selected = array_filter($fields, static fn (array $field): bool => isset($params['extra_'.$field['variable']]));
+        if ([] === $selected) {
+            return;
+        }
+        $this->lockTagFields(array_column($selected, 'variable'));
+        $ids = array_column($selected, 'id');
+        $entities = [];
+        foreach ($this->em->getRepository(CourseField::class)->findBy(['id' => $ids, 'itemType' => CourseField::COURSE_FIELD_TYPE]) as $entity) {
+            $entities[$entity->getId()] = $entity;
+        }
+        [$values, $relations] = $this->stored($courseId, $ids);
+        foreach ($selected as $field) {
+            $id = $field['id'];
+            $entity = $entities[$id] ?? null;
+            if (null === $entity || !$entity->isVisibleToSelf() || $entity->getVariable() !== $field['variable']
+                || $entity->getValueType() !== $field['valueType'] || \count($values[$id] ?? []) > 1
+            ) {
+                throw new InvalidArgumentException('Invalid format');
+            }
+        }
+        $this->write($courseId, $selected, $params, $request->files->all(), $entities, $values, $relations, []);
+    }
+
+    /**
+     * @param list<string> $variables
+     */
+    private function lockTagFields(array $variables): void
+    {
+        // Tag names and counters are shared across courses. Lock their fields before reading the snapshot.
+        $this->em->createQueryBuilder()
+            ->select('f.id')
+            ->from(CourseField::class, 'f')
+            ->where('f.itemType = :course AND f.valueType = :tag AND f.variable IN (:variables)')
+            ->setParameter('course', CourseField::COURSE_FIELD_TYPE)
+            ->setParameter('tag', CourseField::FIELD_TYPE_TAG)
+            ->setParameter('variables', $variables)
+            ->orderBy('f.id', 'ASC')
+            ->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult()
+        ;
+    }
+
+    /**
+     * @param list<int> $ids
+     *
+     * @return array{array<int, list<ExtraFieldValues>>, array<int, list<ExtraFieldRelTag>>}
+     */
+    private function stored(int $courseId, array $ids): array
+    {
+        $values = $relations = [];
+        $storedRows = $this->em->getRepository(ExtraFieldValues::class)
+            ->getByItemIdsAndFieldIds([$courseId], $ids, CourseField::COURSE_FIELD_TYPE)
+        ;
+        usort($storedRows, static fn (ExtraFieldValues $a, ExtraFieldValues $b): int => $a->getId() <=> $b->getId());
+        foreach ($storedRows as $row) {
+            $values[$row->getField()->getId()][] = $row;
+        }
+        $links = $this->em->createQueryBuilder()
+            ->select('r', 't')
+            ->from(ExtraFieldRelTag::class, 'r')
+            ->leftJoin('r.tag', 't')
+            ->where('r.itemId = :course AND r.field IN (:fields)')
+            ->setParameter('course', $courseId)
+            ->setParameter('fields', $ids)
+            ->getQuery()->getResult()
+        ;
+        foreach ($links as $link) {
+            $relations[$link->getField()->getId()][] = $link;
+        }
+
+        return [$values, $relations];
+    }
+
+    private function write(int $courseId, array $selected, array $params, array $uploads, array $entities, array $values, array $relations, array $removeFiles): void
+    {
         foreach ($selected as $field) {
             $id = $field['id'];
             $variable = $field['variable'];
@@ -305,8 +357,6 @@ final readonly class CourseEditExtraFieldFormService
                 $row->setFieldValue(self::storageValue($type, $key, $params));
             }
         }
-
-        return [];
     }
 
     /**
@@ -352,12 +402,10 @@ final readonly class CourseEditExtraFieldFormService
     }
 
     /**
-     * @param list<ExtraFieldRelTag> $links
-     * @param list<string>           $names
+     * @param list<string> $names
      */
-    private function syncTags(CourseField $field, int $courseId, array $links, array $names): void
+    private static function validateTags(array $names): void
     {
-        $wanted = [];
         $seen = [];
         foreach ($names as $name) {
             $normalized = mb_strtolower($name);
@@ -365,6 +413,18 @@ final readonly class CourseEditExtraFieldFormService
                 throw new InvalidArgumentException('Invalid format');
             }
             $seen[$normalized] = true;
+        }
+    }
+
+    /**
+     * @param list<ExtraFieldRelTag> $links
+     * @param list<string>           $names
+     */
+    private function syncTags(CourseField $field, int $courseId, array $links, array $names): void
+    {
+        $wanted = [];
+        self::validateTags($names);
+        foreach ($names as $name) {
             $tag = $this->em->getRepository(Tag::class)->findOneBy(['field' => $field, 'tag' => $name]);
             if (null === $tag) {
                 $tag = (new Tag())->setField($field)->setTag($name);

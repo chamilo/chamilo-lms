@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\Branch;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -107,6 +108,79 @@ final class CourseAddControllerTest extends WebTestCase
         self::assertInstanceOf(ExtraFieldValues::class, $radioValue);
         self::assertSame('1', $radioValue->getFieldValue());
         self::assertGreaterThan(0, (int) $em->getConnection()->fetchOne('SELECT COUNT(*) FROM c_course_setting WHERE c_id = ?', [$course->getId()]));
+    }
+
+    public function testCreationUsesServerDefaultsAndIgnoresHiddenAndUnrelatedFields(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $suffix = bin2hex(random_bytes(4));
+        $fields = [];
+        foreach (['hidden', 'locked', 'optional', 'flag', 'tags'] as $index => $name) {
+            $type = match ($name) {
+                'flag' => ExtraField::FIELD_TYPE_CHECKBOX,
+                'tags' => ExtraField::FIELD_TYPE_TAG,
+                default => ExtraField::FIELD_TYPE_TEXT,
+            };
+            $fields[$name] = (new ExtraField())
+                ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+                ->setValueType($type)
+                ->setVariable($name.'_'.$suffix)
+                ->setDisplayText('QA '.$name)
+                ->setDefaultValue('locked' === $name ? 'Server value' : '')
+                ->setFieldOrder($index + 1)
+                ->setVisibleToSelf('hidden' !== $name)
+                ->setChangeable('locked' !== $name)
+            ;
+            $em->persist($fields[$name]);
+        }
+        $em->flush();
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $definitions = array_column($data['extraFields'], null, 'variable');
+        self::assertArrayNotHasKey('hidden_'.$suffix, $definitions);
+        self::assertTrue($definitions['locked_'.$suffix]['readOnly']);
+        $code = 'QAFIELDS'.strtoupper($suffix);
+        $this->post($client, $code, [
+            'course_language' => $data['defaultLanguage'],
+            'extra_hidden_'.$suffix => 'Ignored',
+            'extra_locked_'.$suffix => 'Ignored',
+            'extra_flag_'.$suffix => '0',
+            'extra_tags_'.$suffix => ['First', 'Second', 'First'],
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $id = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['courseId'];
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $repository = $em->getRepository(ExtraFieldValues::class);
+        foreach (['hidden' => null, 'locked' => 'Server value', 'optional' => null, 'flag' => '0'] as $name => $expected) {
+            $rows = $repository->findBy(['itemId' => $id, 'field' => $fields[$name]->getId()]);
+            self::assertCount(null === $expected ? 0 : 1, $rows);
+            if (null !== $expected) {
+                self::assertSame($expected, $rows[0]->getFieldValue());
+            }
+        }
+        $links = $em->getRepository(ExtraFieldRelTag::class)->findBy(['field' => $fields['tags']->getId(), 'itemId' => $id]);
+        self::assertEqualsCanonicalizing(['First', 'Second'], array_map(static fn (ExtraFieldRelTag $link): string => $link->getTag()->getTag(), $links));
+    }
+
+    public function testInvalidTagsAreRejectedBeforeRegistration(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $suffix = bin2hex(random_bytes(4));
+        $field = (new ExtraField())->setItemType(ExtraField::COURSE_FIELD_TYPE)->setValueType(ExtraField::FIELD_TYPE_TAG)->setVariable('qa_'.$suffix)->setDisplayText('QA tags')->setDefaultValue('')->setFieldOrder(1)->setVisibleToSelf(true)->setChangeable(true);
+        $em->persist($field);
+        $em->flush();
+        $code = 'QATAGS'.strtoupper($suffix);
+        $this->post($client, $code, ['extra_qa_'.$suffix => [str_repeat('a', 256)]]);
+        self::assertResponseStatusCodeSame(400);
+        self::assertNull(self::getContainer()->get(EntityManagerInterface::class)->getRepository(Course::class)->findOneBy(['code' => $code]));
     }
 
     public function testInvalidSelectionAndUnsafeUrlAreRejectedBeforeCreation(): void

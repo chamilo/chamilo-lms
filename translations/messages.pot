@@ -2458,3 +2458,33 @@ msgstr ""
 
 msgid "Create a backup"
 msgstr ""
+
+msgid "Attempt ID"
+msgstr ""
+
+msgid "Attempt moved to recycle bin"
+msgstr ""
+
+msgid "Attempt restored"
+msgstr ""
+
+msgid "Could not load recycle bin"
+msgstr ""
+
+msgid "Could not restore attempt"
+msgstr ""
+
+msgid "Deleted at"
+msgstr ""
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr ""
+
+msgid "Hot Potatoes"
+msgstr ""
+
+msgid "Recycle bin"
+msgstr ""
+
+msgid "Restore this exercise attempt?"
+msgstr ""

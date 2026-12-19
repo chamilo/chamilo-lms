@@ -46987,3 +46987,81 @@ msgstr "Utilisateurs utilisant des mots de passe courants détectés jusqu’à 
 
 msgid "Verified users"
 msgstr "Utilisateurs vérifiés"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "Score partiel : certaines réponses n'ont pas encore été corrigées."
+
+msgid "All answers to this question have a score."
+msgstr "Toutes les réponses à cette question ont une note."
+
+msgid "Attempt ID"
+msgstr "ID de la tentative"
+
+msgid "Attempt moved to recycle bin"
+msgstr "Tentative déplacée dans la corbeille"
+
+msgid "Attempt restored"
+msgstr "Tentative restaurée"
+
+msgid "Could not load recycle bin"
+msgstr "Impossible de charger la corbeille"
+
+msgid "Could not load the answers to grade"
+msgstr "Impossible de charger les réponses à noter"
+
+msgid "Could not restore attempt"
+msgstr "Impossible de restaurer la tentative"
+
+msgid "Deleted at"
+msgstr "Supprimée le"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "Les tentatives d'exercice supprimées peuvent être restaurées avec leurs réponses enregistrées."
+
+msgid "Full review"
+msgstr "Correction complète"
+
+msgid "Grade by question"
+msgstr "Noter par question"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "Aucune réponse à cette question pour l'instant."
+
+msgid "Not scored yet"
+msgstr "Pas encore noté"
+
+msgid "Only answers not scored yet"
+msgstr "Uniquement les réponses pas encore notées"
+
+msgid "Open the full review to see this answer."
+msgstr "Ouvrez la correction complète pour voir cette réponse."
+
+msgid "Recycle bin"
+msgstr "Corbeille"
+
+msgid "Restore this exercise attempt?"
+msgstr "Restaurer cette tentative d'exercice ?"
+
+msgid "Save score"
+msgstr "Enregistrer la note"
+
+msgid "Score saved"
+msgstr "Note enregistrée"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "Les notes enregistrées ici ne mettent à jour que la réponse et le total de la tentative. Les apprenants ne sont pas notifiés et les tentatives restent en attente tant que vous n'avez pas validé la correction complète."
+
+msgid "Submission date"
+msgstr "Date de soumission"
+
+msgid "Submitted on"
+msgstr "Soumis le"
+
+msgid "This exercise has no question to grade manually."
+msgstr "Cet exercice n'a aucune question à noter manuellement."
+
+msgid "This exercise is locked by gradebook."
+msgstr "Cet exercice est verrouillé par le carnet de notes."

@@ -2461,3 +2461,81 @@ msgstr "No documents to export."
 
 msgid "Create a backup"
 msgstr "Create a backup"
+
+msgid "Partial score: some answers have not been reviewed yet."
+msgstr "Partial score: some answers have not been reviewed yet."
+
+msgid "All answers to this question have a score."
+msgstr "All answers to this question have a score."
+
+msgid "Attempt ID"
+msgstr "Attempt ID"
+
+msgid "Attempt moved to recycle bin"
+msgstr "Attempt moved to recycle bin"
+
+msgid "Attempt restored"
+msgstr "Attempt restored"
+
+msgid "Could not load recycle bin"
+msgstr "Could not load recycle bin"
+
+msgid "Could not load the answers to grade"
+msgstr "Could not load the answers to grade"
+
+msgid "Could not restore attempt"
+msgstr "Could not restore attempt"
+
+msgid "Deleted at"
+msgstr "Deleted at"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "Deleted exercise attempts can be restored with their saved answers."
+
+msgid "Full review"
+msgstr "Full review"
+
+msgid "Grade by question"
+msgstr "Grade by question"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "No answer to this question yet."
+
+msgid "Not scored yet"
+msgstr "Not scored yet"
+
+msgid "Only answers not scored yet"
+msgstr "Only answers not scored yet"
+
+msgid "Open the full review to see this answer."
+msgstr "Open the full review to see this answer."
+
+msgid "Recycle bin"
+msgstr "Recycle bin"
+
+msgid "Restore this exercise attempt?"
+msgstr "Restore this exercise attempt?"
+
+msgid "Save score"
+msgstr "Save score"
+
+msgid "Score saved"
+msgstr "Score saved"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+
+msgid "Submission date"
+msgstr "Submission date"
+
+msgid "Submitted on"
+msgstr "Submitted on"
+
+msgid "This exercise has no question to grade manually."
+msgstr "This exercise has no question to grade manually."
+
+msgid "This exercise is locked by gradebook."
+msgstr "This exercise is locked by gradebook."

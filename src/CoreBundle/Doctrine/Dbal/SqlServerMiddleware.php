@@ -63,12 +63,12 @@ final class SqlServerMiddleware implements Middleware
                         [$rewritten, $swaps] = SqlServerSqlRewriter::rewriteWithSwaps($sql);
                         $statement = parent::prepare($rewritten);
 
-                        return [] === $swaps ? $statement : new SqlServerSwappedStatement($statement, $swaps);
+                        return new SqlServerSwappedStatement($statement, $swaps);
                     }
 
                     public function query(string $sql): Result
                     {
-                        return parent::query(SqlServerSqlRewriter::rewrite($sql));
+                        return new BufferedRowCountResult(parent::query(SqlServerSqlRewriter::rewrite($sql)));
                     }
 
                     public function exec(string $sql): int

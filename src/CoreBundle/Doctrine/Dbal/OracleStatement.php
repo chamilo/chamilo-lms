@@ -24,6 +24,6 @@ final class OracleStatement extends AbstractStatementMiddleware
 
     public function execute($params = null): Result
     {
-        return new OracleResult(parent::execute($params));
+        return new BufferedRowCountResult(new OracleResult(parent::execute($params)));
     }
 }

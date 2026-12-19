@@ -1353,14 +1353,42 @@ final class SqlServerSqlRewriter
                 $limit = '1';
             }
 
-            $replacement = ($oracle || self::hasOrderBy($tokens, $i) ? '' : 'ORDER BY (SELECT NULL) ')
-                .'OFFSET '.$offset.' ROWS FETCH NEXT '.$limit.' ROWS ONLY';
+            // A SELECT DISTINCT refuses an ORDER BY that is not one of its columns: order by the first one.
+            $order = !$oracle && !self::hasOrderBy($tokens, $i) ? (self::isDistinctSelect($tokens, $i) ? 'ORDER BY 1 ' : 'ORDER BY (SELECT NULL) ') : '';
+            $replacement = $order.'OFFSET '.$offset.' ROWS FETCH NEXT '.$limit.' ROWS ONLY';
 
             array_splice($tokens, $i, $end - $i + 1, [['word', $replacement]]);
             $count = \count($tokens);
         }
 
         return $tokens;
+    }
+
+    /**
+     * Whether the SELECT that ends at $position (the same parenthesis level) is a SELECT DISTINCT.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function isDistinctSelect(array $tokens, int $position): bool
+    {
+        $depth = 0;
+        for ($i = $position - 1; $i >= 0; --$i) {
+            [$type, $text] = $tokens[$i];
+            if (')' === $text) {
+                ++$depth;
+            } elseif ('(' === $text) {
+                if (0 === $depth) {
+                    return false;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $type && 'SELECT' === strtoupper($text)) {
+                $next = self::significantAfter($tokens, $i);
+
+                return null !== $next && 'DISTINCT' === strtoupper($tokens[$next][1]);
+            }
+        }
+
+        return false;
     }
 
     /**

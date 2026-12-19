@@ -104,7 +104,7 @@ final class OracleMiddleware implements Middleware
 
                     public function query(string $sql): Result
                     {
-                        return new OracleResult(parent::query(SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0]));
+                        return new BufferedRowCountResult(new OracleResult(parent::query(SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0])));
                     }
 
                     public function exec(string $sql): int

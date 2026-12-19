@@ -422,6 +422,18 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame("SELECT DATE_FORMAT(x, '%Q') FROM t", SqlServerSqlRewriter::rewrite("SELECT DATE_FORMAT(x, '%Q') FROM t"), 'A code that is not known leaves the call alone.');
     }
 
+    public function testALimitOnASelectDistinctOrdersByTheFirstColumn(): void
+    {
+        self::assertSame(
+            'SELECT DISTINCT friend_user_id AS boss_id FROM user_rel_user WHERE user_id = 1 ORDER BY 1 OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY',
+            SqlServerSqlRewriter::rewrite('SELECT DISTINCT friend_user_id AS boss_id FROM user_rel_user WHERE user_id = 1 LIMIT 1'),
+        );
+        self::assertSame(
+            'SELECT id FROM t ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 5 ROWS ONLY',
+            SqlServerSqlRewriter::rewrite('SELECT id FROM t LIMIT 5'),
+        );
+    }
+
     public function testOracleQuotesLevelAsAColumnName(): void
     {
         self::assertSame('UPDATE c_quiz_question SET "LEVEL" = ? WHERE iid = ?', SqlServerSqlRewriter::rewriteForOracleWithSwaps('UPDATE c_quiz_question SET level = ? WHERE iid = ?')[0]);

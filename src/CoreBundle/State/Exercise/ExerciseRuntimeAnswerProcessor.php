@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\ResourceType;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Tool;
 use Chamilo\CoreBundle\Entity\TrackEAttempt;
+use Chamilo\CoreBundle\Entity\TrackEAttemptLog;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
@@ -42,6 +43,7 @@ use Chamilo\CourseBundle\Repository\CQuizRepository;
 use DateTime;
 use DateTimeImmutable;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Exception\TableNotFoundException;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -248,6 +250,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         }
 
         $rows = $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent), $attempt);
+        $this->assertRevealedAnswerUnchanged($attempt, $quiz, $question, $rows);
         $feedback = $this->buildFeedback($quiz, $attempt, $question, $rows);
         $marks = [] !== $feedback ? (float) ($feedback['score'] ?? 0.0) : 0.0;
         $this->deletePreviousDraftRows($attempt, $questionId);
@@ -362,6 +365,97 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         if ($questionIndex < $attempt->getStepsCounter()) {
             throw new AccessDeniedHttpException('You cannot update a previous question in this exercise.');
         }
+    }
+
+    /**
+     * In the pop-up feedback mode the player shows the result as soon as an answer is saved, including with the
+     * "Save draft" button (ExercisePlayerView.vue, handleRuntimeFeedback). A question already answered in this
+     * attempt has therefore been revealed: its answer must not be replaced, otherwise the learner closes the
+     * pop-up and picks the right answer. Other questions of the attempt stay editable.
+     *
+     * A question is revealed when it has saved answer rows, or when a "saved"/"cleared" entry exists in the attempt
+     * log: an empty save is shown as "Incorrect" but writes no row, only that entry.
+     *
+     * Re-sending the same answer stays allowed: the player saves the visible question again on "next" and "finish",
+     * and after an attempt is resumed.
+     *
+     * @param array<int, array{answer: string, position: int|null, secondsSpent: int}> $rows
+     */
+    private function assertRevealedAnswerUnchanged(
+        TrackEExercise $attempt,
+        CQuiz $quiz,
+        CQuizQuestion $question,
+        array $rows,
+    ): void {
+        if (self::FEEDBACK_TYPE_POPUP !== (int) $quiz->getFeedbackType()) {
+            return;
+        }
+
+        $attemptId = (int) $attempt->getExeId();
+        $questionId = (int) $question->getIid();
+        $saved = $this->getSavedAnswerRows($attemptId, $questionId);
+        if ([] === $saved && !$this->hasSavedAnswerLog($attemptId, $questionId)) {
+            return;
+        }
+
+        $withPosition = \in_array(
+            (int) $question->getType(),
+            [...self::MATCHING_TYPES, ...self::DRAGGABLE_TYPES],
+            true,
+        );
+        if ($this->extractAnswerSignature($saved, $withPosition)
+            !== $this->extractAnswerSignature($rows, $withPosition)
+        ) {
+            throw new AccessDeniedHttpException(
+                'The result of this question was already shown, its answer cannot be changed.'
+            );
+        }
+    }
+
+    /**
+     * True when a save (not a "changed" live tracking event) was logged for this question in this attempt.
+     */
+    private function hasSavedAnswerLog(int $attemptId, int $questionId): bool
+    {
+        try {
+            $logs = $this->entityManager->createQueryBuilder()
+                ->select('log.id AS id')
+                ->from(TrackEAttemptLog::class, 'log')
+                ->andWhere('IDENTITY(log.trackExercise) = :attemptId')
+                ->andWhere('log.questionId = :questionId')
+                ->andWhere('log.eventType IN (:eventTypes)')
+                ->setParameter('attemptId', $attemptId, Types::INTEGER)
+                ->setParameter('questionId', $questionId, Types::INTEGER)
+                ->setParameter('eventTypes', ['saved', 'cleared'], ArrayParameterType::STRING)
+                ->setMaxResults(1)
+                ->getQuery()
+                ->getArrayResult()
+            ;
+        } catch (TableNotFoundException) {
+            // The log table is created by a migration, saves stay available until it has been applied.
+            return false;
+        }
+
+        return [] !== $logs;
+    }
+
+    /**
+     * The position only means something for matching (prompt id) and ordering (answer id) questions. For the other
+     * types it is the index in the submitted list, so the answers are compared as a sorted set.
+     *
+     * @param array<int, array{answer: string, position: int|null, secondsSpent: int}> $rows
+     *
+     * @return array<int, array{string, int|null}|string>
+     */
+    private function extractAnswerSignature(array $rows, bool $withPosition): array
+    {
+        $signature = array_map(
+            static fn (array $row): array|string => $withPosition ? [$row['answer'], $row['position']] : $row['answer'],
+            $rows,
+        );
+        sort($signature);
+
+        return $signature;
     }
 
     private function isAttemptExpired(TrackEExercise $attempt): bool

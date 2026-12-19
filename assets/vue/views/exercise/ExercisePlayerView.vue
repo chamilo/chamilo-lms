@@ -3399,6 +3399,17 @@ async function goToNextQuestion() {
   }
 }
 
+// The server explains a refusal (e.g. the answer of a question whose result was already shown cannot change).
+function getAnswerSaveErrorMessage(error) {
+  const status = Number(error?.response?.status || 0)
+  const detail = error?.response?.data?.detail || error?.response?.data?.["hydra:description"]
+  if (status >= 400 && status < 500 && "string" === typeof detail && "" !== detail.trim()) {
+    return detail
+  }
+
+  return t("Could not save draft answer")
+}
+
 async function saveSingleQuestionAnswer(question) {
   if (canManage.value || !activeAttempt.value?.attemptId || !isDraftSaveSupported(question)) {
     return
@@ -3414,7 +3425,7 @@ async function saveSingleQuestionAnswer(question) {
     answerSaveMessage.value = t("Draft answer saved")
   } catch (error) {
     console.error("Error saving exercise draft answer", error)
-    answerSaveError.value = t("Could not save draft answer")
+    answerSaveError.value = getAnswerSaveErrorMessage(error)
   } finally {
     isSavingAnswer.value = false
   }
@@ -3449,7 +3460,7 @@ async function saveVisibleAnswers(options = {}) {
     return true
   } catch (error) {
     console.error("Error saving exercise draft answer", error)
-    answerSaveError.value = t("Could not save draft answer")
+    answerSaveError.value = getAnswerSaveErrorMessage(error)
 
     return false
   } finally {

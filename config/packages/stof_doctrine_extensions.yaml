@@ -5,6 +5,7 @@ stof_doctrine_extensions:
     translation_fallback: true
     orm:
         default:
+            loggable: true
             tree: true
             timestampable: true
             sluggable: true

@@ -6,22 +6,16 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Document;
 
-use Chamilo\CoreBundle\Cache\DocumentListCacheInvalidator;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
-use Chamilo\CoreBundle\Helpers\ResourceHelper;
-use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
-use DateTime;
-use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
 use DOMElement;
 use DOMNode;
 use DOMXPath;
 use InvalidArgumentException;
 use RuntimeException;
-use Throwable;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
@@ -38,10 +32,7 @@ final readonly class DocumentParagraphMediaEmbedder
 
     public function __construct(
         private CDocumentRepository $documentRepository,
-        private ResourceNodeRepository $resourceNodeRepository,
-        private EntityManagerInterface $entityManager,
-        private DocumentListCacheInvalidator $cacheInvalidator,
-        private ResourceHelper $resourceHelper,
+        private CourseDocumentContentService $documents,
         private AiDisclosureHelper $aiDisclosureHelper,
     ) {}
 
@@ -141,11 +132,7 @@ final readonly class DocumentParagraphMediaEmbedder
             throw new RuntimeException('The updated HTML document is empty.');
         }
 
-        $this->writeDocument(
-            $document,
-            $originalHtml,
-            $updatedHtml,
-        );
+        $this->documents->writeContent($document, $updatedHtml, hash('sha256', $originalHtml));
 
         $documentId = (int) ($document->getIid() ?? 0);
         $this->aiDisclosureHelper->markAiAssistedExtraField(
@@ -464,74 +451,6 @@ final readonly class DocumentParagraphMediaEmbedder
         }
 
         return trim($html);
-    }
-
-    private function writeDocument(
-        CDocument $document,
-        string $originalHtml,
-        string $updatedHtml,
-    ): void {
-        $resourceNode = $document->getResourceNode();
-        if (null === $resourceNode) {
-            throw new RuntimeException('The target document resource node is missing.');
-        }
-
-        $resourceFile = $resourceNode->getFirstResourceFile();
-        if (!$resourceFile instanceof ResourceFile) {
-            throw new RuntimeException('The target document resource file is missing.');
-        }
-
-        $filename = $this->resourceNodeRepository->getFilename($resourceFile);
-        if (!\is_string($filename) || '' === trim($filename)) {
-            throw new RuntimeException('The target document storage path is missing.');
-        }
-
-        $filesystem = $this->resourceNodeRepository->getFileSystem();
-
-        try {
-            $this->entityManager->wrapInTransaction(
-                function () use (
-                    $document,
-                    $resourceNode,
-                    $resourceFile,
-                    $filesystem,
-                    $filename,
-                    $updatedHtml,
-                ): void {
-                    $filesystem->write($filename, $updatedHtml);
-
-                    $resourceNode->setContent($updatedHtml);
-                    $resourceNode->setUpdatedAt(new DateTime());
-                    $resourceFile
-                        ->setSize(\strlen($updatedHtml))
-                        ->setMimeType('text/html')
-                    ;
-
-                    $this->entityManager->persist($document);
-                    $this->entityManager->persist($resourceNode);
-                    $this->entityManager->persist($resourceFile);
-                }
-            );
-        } catch (Throwable $throwable) {
-            try {
-                $filesystem->write($filename, $originalHtml);
-            } catch (Throwable) {
-                // Keep the original exception. The log will contain the storage failure.
-            }
-
-            throw new RuntimeException('The illustrated document could not be stored.', 0, $throwable);
-        }
-
-        $this->cacheInvalidator->invalidate();
-
-        try {
-            $this->resourceHelper->createAndSaveResourceEvent(
-                $resourceNode,
-                'edition',
-            );
-        } catch (Throwable) {
-            // Tracking must not turn a completed document update into a tool failure.
-        }
     }
 
     private function resolveMediaType(string $mimeType): string

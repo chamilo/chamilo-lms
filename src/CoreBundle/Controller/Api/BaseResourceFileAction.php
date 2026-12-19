@@ -945,11 +945,17 @@ class BaseResourceFileAction
             $content = $this->sanitizeContentFileForUpdate((string) $content, $request, $resourceNode);
 
             if ($resource instanceof CDocument && $repo instanceof CDocumentRepository) {
-                $repo->updateStoredFileContent(
-                    $resource,
-                    $content,
-                    $this->resolveUpdatedContentMimeType($request, $resourceNode, $content),
-                );
+                $mime = $this->resolveUpdatedContentMimeType($request, $resourceNode, $content);
+                $file = $resourceNode->getFirstResourceFile();
+                if ('text/html' === $mime && $file instanceof ResourceFile) {
+                    if ($resourceNode->hasDocumentAlternativeFormats()) {
+                        throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                    }
+                    // The PUT processor writes sanitized HTML only after link, move and validation checks.
+                    $request->attributes->set('_chamilo_document_html', [$resource->getIid(), $file->getId(), $content]);
+                } else {
+                    $repo->updateStoredFileContent($resource, $content, $mime);
+                }
             } else {
                 $repo->updateResourceFileContent($resource, $content);
             }

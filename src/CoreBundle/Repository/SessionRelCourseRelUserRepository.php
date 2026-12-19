@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
@@ -21,6 +23,45 @@ class SessionRelCourseRelUserRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, SessionRelCourseRelUser::class);
+    }
+
+    /**
+     * The caller supplies only sessions editable in this portal. Fetch the users
+     * with their subscriptions so rendering the names needs no per-coach lookup.
+     *
+     * @param list<int> $sessionIds
+     *
+     * @return array<int, array<int, User>> Indexed by session ID and then user ID
+     */
+    public function findCourseCoachesBySession(int $courseId, array $sessionIds, int $portalId): array
+    {
+        if ([] === $sessionIds) {
+            return [];
+        }
+
+        $subscriptions = $this->createQueryBuilder('r')
+            ->addSelect('u')
+            ->innerJoin('r.user', 'u')
+            ->innerJoin('u.portals', 'p')
+            ->where('r.course = :course')
+            ->andWhere('IDENTITY(r.session) IN (:sessions)')
+            ->andWhere('r.status = :status')
+            ->andWhere('p.url = :portal')
+            ->setParameter('course', $courseId)
+            ->setParameter('sessions', $sessionIds)
+            ->setParameter('status', Session::COURSE_COACH)
+            ->setParameter('portal', $portalId)
+            ->orderBy('u.id', 'ASC')
+            ->getQuery()->getResult()
+        ;
+
+        $coaches = [];
+        foreach ($subscriptions as $subscription) {
+            $user = $subscription->getUser();
+            $coaches[(int) $subscription->getSession()->getId()][(int) $user->getId()] = $user;
+        }
+
+        return $coaches;
     }
 
     /**

@@ -6230,5 +6230,19 @@
     "Mode: TXT (text processing)": "Mode: TXT (text processing)",
     "Write your question for the AI...": "Write your question for the AI...",
     "Navigation": "Navigation",
-    "Mode: unsupported": "Mode: unsupported"
+    "Mode: unsupported": "Mode: unsupported",
+    "Student linking requests": "Student linking requests",
+    "Linked to student": "Linked to student",
+    "Student linking request accepted": "Student linking request accepted",
+    "Student linking request rejected": "Student linking request rejected",
+    "Student link removed": "Student link removed",
+    "This student linking request is no longer available.": "This student linking request is no longer available.",
+    "This student is already linked to the Human Resources Manager.": "This student is already linked to the Human Resources Manager.",
+    "Request linking to student": "Request linking to student",
+    "Request linking with student": "Request linking with student",
+    "Link me to student": "Link me to student",
+    "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request.": "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request.",
+    "Linking request added": "Linking request added",
+    "No new linking requests were needed.": "No new linking requests were needed.",
+    "Select no more than 100 students at a time.": "Select no more than 100 students at a time."
 }

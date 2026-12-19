@@ -2200,3 +2200,45 @@ msgstr "Prompt"
 
 msgid "Answer"
 msgstr "Answer"
+
+msgid "Student linking requests"
+msgstr "Student linking requests"
+
+msgid "Linked to student"
+msgstr "Linked to student"
+
+msgid "Student linking request accepted"
+msgstr "Student linking request accepted"
+
+msgid "Student linking request rejected"
+msgstr "Student linking request rejected"
+
+msgid "Student link removed"
+msgstr "Student link removed"
+
+msgid "This student linking request is no longer available."
+msgstr "This student linking request is no longer available."
+
+msgid "This student is already linked to the Human Resources Manager."
+msgstr "This student is already linked to the Human Resources Manager."
+
+msgid "Request linking to student"
+msgstr "Request linking to student"
+
+msgid "Request linking with student"
+msgstr "Request linking with student"
+
+msgid "Link me to student"
+msgstr "Link me to student"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+
+msgid "Linking request added"
+msgstr "Linking request added"
+
+msgid "No new linking requests were needed."
+msgstr "No new linking requests were needed."
+
+msgid "Select no more than 100 students at a time."
+msgstr "Select no more than 100 students at a time."

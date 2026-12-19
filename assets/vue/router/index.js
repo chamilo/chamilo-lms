@@ -644,6 +644,18 @@ const router = createRouter({
     },
     fileManagerRoutes,
     ...portfolio,
+    {
+      path: "/social/request-linking",
+      name: "RequestStudentLinking",
+      component: () => import("../views/social/RequestStudentLinking.vue"),
+      meta: {
+        requiresAuth: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Request linking to student",
+        breadcrumbParents: [{ label: "Home", route: { name: "Home" } }],
+      },
+    },
     socialNetworkRoutes,
     catalogue,
     adminRoutes,

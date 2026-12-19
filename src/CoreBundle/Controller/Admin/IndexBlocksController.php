@@ -333,10 +333,10 @@ class IndexBlocksController extends BaseController
                 'label' => $this->translator->trans('Classes'),
             ];
 
-            if ('true' === $this->settingsManager->getSetting('admin.show_link_request_hrm_user')) {
+            if (\in_array($this->settingsManager->getSetting('admin.show_link_request_hrm_user', true), ['true', true], true)) {
                 $items[] = [
                     'class' => 'item-user-linking-requests',
-                    'url' => '/main/admin/user_linking_requests.php',
+                    'route' => ['name' => 'AdminStudentLinkingRequests'],
                     'label' => $this->translator->trans('Student linking requests'),
                 ];
             }

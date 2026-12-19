@@ -69,6 +69,9 @@ final class OracleFixtureCompatMiddleware implements Middleware
             return 'SELECT 1 FROM DUAL';
         }
 
+        // GET_LOCK()/RELEASE_LOCK(): a cross-suite lock that a single process does not need.
+        $sql = (string) preg_replace('/\bSELECT\s+(?:GET_LOCK|RELEASE_LOCK)\([^()]*\)\s*(?:AS\s+\w+\s*)?\z/i', 'SELECT 1 FROM DUAL', $sql);
+
         // The uuid columns are CHAR(36) on Oracle (MySQL keeps 16 bytes): they hold the text form, which the type reads.
         $sql = (string) preg_replace_callback(
             "/UNHEX\\(\\s*REPLACE\\(\\s*UUID\\(\\)\\s*,\\s*'-'\\s*,\\s*''\\s*\\)\\s*\\)/i",

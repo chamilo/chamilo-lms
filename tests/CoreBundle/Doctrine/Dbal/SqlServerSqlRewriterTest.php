@@ -340,6 +340,13 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT question.iid FROM c_quiz_question question JOIN c_quiz_rel_question r ON r.question_id = question.iid ORDER BY question.iid',
         ];
 
+        yield 'the column named comment is the quoted one of the schema, the COMMENT ON statement is left alone' => [
+            "SELECT t.comment AS comment FROM gradebook_comment t WHERE comment LIKE 'a' ORDER BY comment",
+            "SELECT t.\"COMMENT\" AS \"COMMENT\" FROM gradebook_comment t WHERE \"COMMENT\" LIKE 'a' ESCAPE '\\' ORDER BY \"COMMENT\"",
+        ];
+
+        yield 'COMMENT ON is not a column' => ["COMMENT ON COLUMN t.x IS 'y'", "COMMENT ON COLUMN t.x IS 'y'"];
+
         yield 'a package function is not a column' => ['SELECT DBMS_LOB.SUBSTR(a.b, 10, 1) FROM a', 'SELECT DBMS_LOB.SUBSTR(a.b, 10, 1) FROM a'];
 
         yield 'no AS before the alias of a table' => [

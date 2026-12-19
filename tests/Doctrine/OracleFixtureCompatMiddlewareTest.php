@@ -37,6 +37,11 @@ final class OracleFixtureCompatMiddlewareTest extends TestCase
             'INSERT INTO resource_node (title, "LEVEL") VALUES (?, 0)',
         ];
 
+        yield 'the cross-suite named lock needs nothing in a single process' => [
+            "SELECT GET_LOCK('chamilo_test_resource_nodes', 300)",
+            'SELECT 1 FROM DUAL',
+        ];
+
         yield 'foreign key checks cannot be switched off without ending the transaction' => [
             'SET FOREIGN_KEY_CHECKS = 0',
             'SELECT 1 FROM DUAL',

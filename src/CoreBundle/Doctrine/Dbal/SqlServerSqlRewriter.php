@@ -92,7 +92,7 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|like|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|like|comment|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
@@ -702,6 +702,17 @@ final class SqlServerSqlRewriter
                     // A column named user (c_survey_answer.user): unquoted, the database reads the function USER.
                     if ('USER' === $upper && '(' !== ($next[1] ?? '')) {
                         $tokens[$index] = ['quoted', $quotedTable];
+                        $previous = 'QUOTED';
+
+                        continue;
+                    }
+                }
+
+                // COMMENT is a keyword on Oracle and the name of a column of many tables, created quoted: "COMMENT".
+                if ($oracle && 'COMMENT' === $upper && 'ON' !== $previous) {
+                    $nextWord = self::nextSignificant($tokens, $index);
+                    if ('ON' !== strtoupper($nextWord[1] ?? '')) {
+                        $tokens[$index] = ['quoted', '"COMMENT"'];
                         $previous = 'QUOTED';
 
                         continue;

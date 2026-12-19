@@ -14,7 +14,6 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\Session;
-use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
@@ -22,13 +21,13 @@ use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseEditExtraFieldFormService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use CourseManager;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -60,6 +59,7 @@ final class CourseEditController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly RoomAccessUrlHelper $rooms,
         private readonly UserRepository $users,
+        private readonly SessionRelCourseRelUserRepository $courseSubscriptions,
         private readonly CourseCategoryRepository $categories,
         private readonly IllustrationRepository $illustrations,
         private readonly CourseEditExtraFieldFormService $extraFields,
@@ -103,13 +103,12 @@ final class CourseEditController extends AbstractController
         }
         $sessions = [];
         if ($this->canEditCoaches()) {
-            foreach ($this->editableSessions($course, $url) as $session) {
+            $editable = $this->editableSessions($course, $url);
+            $bySession = $this->courseSubscriptions->findCourseCoachesBySession($id, array_keys($editable), (int) $url->getId());
+            foreach ($editable as $sessionId => $session) {
                 $coaches = [];
-                foreach (SessionManager::getCoachesByCourseSession($session->getId(), $id) as $coachId) {
-                    $coach = $this->users->find((int) $coachId);
-                    if ($coach instanceof User) {
-                        $coaches[] = $this->teacherOption($coach);
-                    }
+                foreach ($bySession[$sessionId] ?? [] as $coach) {
+                    $coaches[] = $this->teacherOption($coach);
                 }
                 $sessions[] = ['id' => (int) $session->getId(), 'title' => $session->getTitle(), 'coaches' => $coaches];
             }
@@ -195,6 +194,9 @@ final class CourseEditController extends AbstractController
             }
             $this->em->wrapInTransaction(function () use ($course, $url, $changes, $original): void {
                 $this->em->lock($course, LockMode::PESSIMISTIC_WRITE);
+                if (\array_key_exists('course_teachers', $changes) || \array_key_exists('add_teachers_to_sessions_courses', $changes)) {
+                    $this->lockCourseSessions($course);
+                }
                 $this->em->refresh($course);
                 $current = $this->state($course);
                 if ([] !== array_diff(array_keys($changes), array_keys($current)) || [] === $changes) {
@@ -295,14 +297,17 @@ final class CourseEditController extends AbstractController
             $sessionId = $this->integer($payload['sessionId'] ?? null, 1, 2147483647);
             $ids = $this->ids($payload['coaches'] ?? null);
             $original = $this->ids($payload['original'] ?? null);
-            $sessions = $this->editableSessions($course, $url);
-            if (!isset($sessions[$sessionId])) {
-                throw new AccessDeniedHttpException('Not allowed');
-            }
-            $session = $sessions[$sessionId];
-            $this->em->wrapInTransaction(function () use ($course, $url, $session, $sessionId, $id, $ids, $original): void {
+            $this->em->wrapInTransaction(function () use ($course, $url, $sessionId, $id, $ids, $original): void {
                 $this->em->lock($course, LockMode::PESSIMISTIC_WRITE);
-                $current = array_map('intval', SessionManager::getCoachesByCourseSession($sessionId, $id));
+                $this->lockCourseSessions($course, $sessionId);
+                $sessions = $this->editableSessions($course, $url);
+                if (!isset($sessions[$sessionId])) {
+                    throw new AccessDeniedHttpException('Not allowed');
+                }
+                $session = $sessions[$sessionId];
+                // Compare and change only the portal-visible subset, just as in the editor.
+                $bySession = $this->courseSubscriptions->findCourseCoachesBySession($id, [$sessionId], (int) $url->getId());
+                $current = array_keys($bySession[$sessionId] ?? []);
                 sort($current);
                 if ($current !== $original) {
                     throw new ConflictHttpException('The course was modified. Reload the page before saving.');
@@ -315,6 +320,8 @@ final class CourseEditController extends AbstractController
                     $this->removeCoach($course, $session, $userId);
                 }
             });
+        } catch (ConflictHttpException $exception) {
+            return $this->response(['error' => $this->translator->trans($exception->getMessage())], 409);
         } catch (InvalidArgumentException|JsonException) {
             return $this->response(['error' => $this->translator->trans('Invalid format')], 400);
         }
@@ -634,8 +641,10 @@ final class CourseEditController extends AbstractController
                 $coachIds[] = $userId;
             }
 
-            foreach ($this->editableSessions($course, $url) as $session) {
-                $existing = array_map('intval', SessionManager::getCoachesByCourseSession($session->getId(), $course->getId()));
+            $editable = $this->editableSessions($course, $url);
+            $bySession = $this->courseSubscriptions->findCourseCoachesBySession((int) $course->getId(), array_keys($editable), (int) $url->getId());
+            foreach ($editable as $sessionId => $session) {
+                $existing = array_keys($bySession[$sessionId] ?? []);
                 $target = array_values(array_unique([...$existing, ...$coachIds]));
                 $this->validateCoachChanges($course, $session, $url, $existing, $target);
                 foreach (array_diff($coachIds, $existing) as $userId) {
@@ -734,6 +743,26 @@ final class CourseEditController extends AbstractController
     }
 
     /**
+     * Two different courses may share a session-level coach subscription.
+     * Lock the associated sessions after the course and before reading memberships.
+     */
+    private function lockCourseSessions(Course $course, ?int $sessionId = null): void
+    {
+        $query = $this->em->createQueryBuilder()
+            ->select('s.id')
+            ->from(Session::class, 's')
+            ->innerJoin('s.courses', 'sc')
+            ->where('sc.course = :course')
+            ->setParameter('course', (int) $course->getId())
+            ->orderBy('s.id', 'ASC')
+        ;
+        if (null !== $sessionId) {
+            $query->andWhere('s.id = :session')->setParameter('session', $sessionId);
+        }
+        $query->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult();
+    }
+
+    /**
      * @return array<int, Session>
      */
     private function editableSessions(Course $course, AccessUrl $url): array
@@ -806,7 +835,7 @@ final class CourseEditController extends AbstractController
             $this->em->remove($relation);
         }
         // Keep the general course-coach subscription when another course still uses it.
-        $other = $this->em->getRepository(SessionRelCourseRelUser::class)->findBy([
+        $other = $this->courseSubscriptions->findBy([
             'session' => $session,
             'user' => $user,
             'status' => Session::COURSE_COACH,

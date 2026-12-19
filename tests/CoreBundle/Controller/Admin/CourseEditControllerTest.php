@@ -190,6 +190,10 @@ final class CourseEditControllerTest extends WebTestCase
         self::assertContains($administratorId, $before['course']['course_teachers']);
         self::assertFalse($before['course']['add_teachers_to_sessions_courses']);
 
+        $initialSessions = array_column($before['sessions'], null, 'id');
+        self::assertSame([], $initialSessions[$sessionIds[0]]['coaches']);
+        self::assertSame([$teacherId], array_column($initialSessions[$sessionIds[1]]['coaches'], 'id'));
+
         $after = $before;
         foreach ([true, false, true] as $propagate) {
             $this->update($client, $id, ['add_teachers_to_sessions_courses' => $propagate], ['add_teachers_to_sessions_courses' => !$propagate]);
@@ -350,6 +354,74 @@ final class CourseEditControllerTest extends WebTestCase
         self::assertSame($initial['course'], $after['course']);
         self::assertSame($initial['pictureRevision'], $after['pictureRevision']);
         self::assertSame('Keep unrelated text', array_column($after['extraFields'], null, 'variable')[$textVariable]['initialValue']);
+    }
+
+    public function testCoachEditsPreserveHiddenAssignmentsAndRejectConflictingRoles(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $setting = 'workflows.disabled_edit_session_coaches_course_editing_course';
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $previous = $settings->getSetting($setting, true);
+        $settings->updateSetting($setting, 'false');
+
+        try {
+            $suffix = strtoupper(bin2hex(random_bytes(4)));
+            $client->loginUser($this->getAdmin());
+            $id = $this->createSyntheticCourse($client, 'QACOACH'.$suffix);
+            $em = self::getContainer()->get(EntityManagerInterface::class);
+            $course = $em->find(Course::class, $id);
+            $url = $this->getAccessUrl();
+            self::assertInstanceOf(Course::class, $course);
+            self::assertInstanceOf(AccessUrl::class, $url);
+            $other = (new AccessUrl())->setUrl('https://qa-coach-'.strtolower($suffix).'.example.org/')->setActive(1)->setCreator($this->getAdmin())->setSuperior($url);
+            self::getContainer()->get(AccessUrlRepository::class)->create($other);
+            $foreign = $this->createUser('qa_outside_'.$suffix, '', '', 'ROLE_TEACHER');
+            $local = $this->createUser('qa_local_'.$suffix, '', '', 'ROLE_TEACHER');
+            $student = $this->createUser('qa_member_'.$suffix, '', '', 'ROLE_TEACHER');
+            self::assertInstanceOf(User::class, $foreign);
+            self::assertInstanceOf(User::class, $local);
+            self::assertInstanceOf(User::class, $student);
+            $foreign->getPortals()->clear();
+            $foreign->setCurrentUrl($other);
+            $session = (new Session())->setTitle('QA scoped coaches '.$suffix)->addAccessUrl($url)->addCourse($course);
+            $session->addUserInSession(Session::COURSE_COACH, $foreign);
+            $session->addUserInCourse(Session::COURSE_COACH, $foreign, $course);
+            $session->addUserInSession(Session::STUDENT, $student);
+            $session->addUserInCourse(Session::STUDENT, $student, $course);
+            $em->persist($session);
+            $em->flush();
+            $sessionId = (int) $session->getId();
+            $localId = (int) $local->getId();
+            $foreignId = (int) $foreign->getId();
+            $studentId = (int) $student->getId();
+
+            $sessions = array_column($this->readCourse($client, $id)['sessions'], null, 'id');
+            self::assertSame([], $sessions[$sessionId]['coaches']);
+            $this->saveCoaches($client, $id, $sessionId, [$foreignId], []);
+            self::assertResponseStatusCodeSame(403);
+            $this->saveCoaches($client, $id, $sessionId, [$localId], []);
+            self::assertResponseIsSuccessful();
+            $this->saveCoaches($client, $id, $sessionId, [], []);
+            self::assertResponseStatusCodeSame(409);
+            $this->saveCoaches($client, $id, $sessionId, [$studentId], [$localId]);
+            self::assertResponseStatusCodeSame(409);
+            $sessions = array_column($this->readCourse($client, $id)['sessions'], null, 'id');
+            self::assertSame([$localId], array_column($sessions[$sessionId]['coaches'], 'id'));
+            $this->saveCoaches($client, $id, $sessionId, [], [$localId]);
+            self::assertResponseIsSuccessful();
+            $connection = self::getContainer()->get(EntityManagerInterface::class)->getConnection();
+            foreach ([[$foreignId, Session::COURSE_COACH], [$studentId, Session::STUDENT]] as [$userId, $status]) {
+                self::assertSame(1, (int) $connection->fetchOne(
+                    'SELECT COUNT(*) FROM session_rel_course_rel_user WHERE session_id = ? AND c_id = ? AND user_id = ? AND status = ?',
+                    [$sessionId, $id, $userId, $status]
+                ));
+            }
+            $sessions = array_column($this->readCourse($client, $id)['sessions'], null, 'id');
+            self::assertSame([], $sessions[$sessionId]['coaches']);
+        } finally {
+            self::getContainer()->get(SettingsManager::class)->updateSetting($setting, $previous);
+        }
     }
 
     public function testRemovingSharedCoachPreservesOtherCourseAndGeneralRole(): void

@@ -1937,7 +1937,15 @@ class Tracking
             $qb->select('u.login_date', 'u.logout_date', self::loginDurationSql().' AS diff')
                 ->orderBy('u.login_date');
 
-            return $qb->executeQuery()->fetchAllAssociative();
+            // The difference of two dates is a bigint, which some drivers (SQL Server) hand over as a string.
+            return array_map(
+                static function (array $row): array {
+                    $row['diff'] = null === $row['diff'] ? null : (int) $row['diff'];
+
+                    return $row;
+                },
+                $qb->executeQuery()->fetchAllAssociative()
+            );
         }
 
         $qb->select('SUM('.self::loginDurationSql().') AS diff');
@@ -4912,7 +4920,8 @@ class Tracking
             $qb->andWhere('l.session_id = :sessionId')
                 ->setParameter('sessionId', $session_id);
         }
-        $qb->groupBy('n.id')->orderBy('count_down', 'DESC');
+        // Documents downloaded as often come in the order of their first link: the database does not decide it.
+        $qb->groupBy('n.id')->orderBy('count_down', 'DESC')->addOrderBy('MIN(t.resource_link_id)', 'ASC');
         // A limit of 0 (the default) means "without limit".
         if ((int) $limit > 0) {
             $qb->setMaxResults((int) $limit);

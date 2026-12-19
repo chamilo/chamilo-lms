@@ -2984,6 +2984,10 @@ HOTSPOT;
                     return $orRule ? 'NOT '.$groupExists('') : 'g.iid IS NULL';
                 }
             }
+            if ('group_id' === $filter->field && 'ne' === $filter->operator && 'group_none' === $filter->value) {
+                // "Not in no group" is "in a group"; comparing the id with the word would make SQL Server refuse it.
+                return $orRule ? $groupExists('') : 'g.iid IS NOT NULL';
+            }
             if ($orRule && 'group_id' === $filter->field) {
                 $inner = GridFilterApplier::predicate($qb, $filter, ['group_id' => 'xg.iid'] + $columns, $parameter);
 

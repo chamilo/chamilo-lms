@@ -848,7 +848,8 @@ class Statistics
 
         $result = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            $result[$tool_names[$row['access_tool']]] = (int) $row['number_of_logins'];
+            // The database groups 'quiz' and 'Quiz' together and may hand over either spelling.
+            $result[$tool_names[strtolower((string) $row['access_tool'])]] = (int) $row['number_of_logins'];
         }
 
         return $result;

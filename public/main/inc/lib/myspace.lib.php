@@ -748,7 +748,7 @@ class MySpace
                 $item = [
                     'login' => $row['login_course_date'],
                     'logout' => $row['logout_course_date'],
-                    'duration' => $row['duration'],
+                    'duration' => (int) $row['duration'],
                 ];
                 if ($addUserIp && 'true' !== api_get_setting('tracking.hide_ip_address')) {
                     $item['user_ip'] = $row['user_ip'];

@@ -973,14 +973,8 @@ class TicketManager
                 ticket.*,
                 ticket.id ticket_id,
                 status.title AS status_title,
-                ticket.start_date,
-                ticket.sys_lastedit_datetime,
                 cat.title AS category_title,
-                priority.title AS priority_title,
-                ticket.total_messages AS total_messages,
-                ticket.message AS message,
-                ticket.subject AS subject,
-                ticket.assigned_last_user
+                priority.title AS priority_title
             FROM $table_support_tickets ticket
             LEFT JOIN $table_support_category cat
             ON (cat.id = ticket.category_id)
@@ -1998,7 +1992,7 @@ class TicketManager
                           OR CONCAT(usr.lastname, \' \', usr.firstname) LIKE :requestUserLike
                           OR usr.username LIKE :requestUserLike)'
                     )
-                    ->setParameter('requestUser', $keyword_request_user)
+                    ->setParameter('requestUser', (int) $keyword_request_user)
                     ->setParameter('requestUserLike', '%'.$keyword_request_user.'%')
                 ;
             }

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
+use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsMiddleware;
 use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\AbstractOracleDriver;
@@ -86,6 +87,12 @@ final class OracleMiddleware implements Middleware
                             $tables[strtolower((string) $table)][] = [(string) $column, 'CLOB' === $type];
                         }
                         SqlServerSqlRewriter::setOracleTableColumns($tables);
+
+                        $emptyAsNull = [];
+                        foreach ($connection->query("SELECT table_name, column_name FROM user_col_comments WHERE comments LIKE '".PortableSchemaListener::EMPTY_AS_NULL_MARK."%'")->fetchAllNumeric() as [$table, $column]) {
+                            $emptyAsNull[strtolower((string) $table)][] = strtolower((string) $column);
+                        }
+                        SqlServerSqlRewriter::setOracleEmptyAsNullColumns($emptyAsNull);
                     } catch (Throwable) {
                     }
                 }

@@ -58,6 +58,12 @@ use Doctrine\ORM\Tools\ToolEvents;
 final class PortableSchemaListener
 {
     /**
+     * The start of the comment of an Oracle column that was NOT NULL in the entities and had to become nullable: a NULL in
+     * it is the empty string the code wrote, so "x <> 'a'" has to be true for it, as it is on MySQL.
+     */
+    public const EMPTY_AS_NULL_MARK = '[empty-as-null]';
+
+    /**
      * Columns declared `text` that only ever hold a short text.
      */
     private const ORACLE_SHORT_TEXT_COLUMNS = ['title', 'subtitle', 'subject', 'url', 'path', 'ref', 'mime_type', 'original_name', 'path_certificate', 'endpoint'];
@@ -242,6 +248,8 @@ final class PortableSchemaListener
                     continue;
                 }
                 $column->setNotnull(false);
+                // The comment of the column tells the rewriter which NULL is an empty string (see EMPTY_AS_NULL_MARK).
+                $column->setComment(trim(self::EMPTY_AS_NULL_MARK.' '.(string) $column->getComment()));
                 ++$changed;
             }
         }

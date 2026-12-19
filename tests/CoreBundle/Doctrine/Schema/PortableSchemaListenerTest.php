@@ -286,6 +286,10 @@ final class PortableSchemaListenerTest extends KernelTestCase
         self::assertMatchesRegularExpression('/\btitle VARCHAR2\(4000\)/', $course);
         self::assertDoesNotMatchRegularExpression('/\bdescription CLOB[^,]* NOT NULL/', $this->statementFor($statements, 'access_url'));
         self::assertMatchesRegularExpression('/\bdescription CLOB/', $this->statementFor($statements, 'access_url'));
+
+        // The columns that had to become nullable say so in their comment: the rewriter reads it to count their NULL in.
+        $marked = array_filter($statements, static fn (string $statement): bool => str_starts_with($statement, 'COMMENT ON COLUMN') && str_contains($statement, "'".PortableSchemaListener::EMPTY_AS_NULL_MARK));
+        self::assertGreaterThan(100, \count($marked));
     }
 
     public function testPortableIndexNameIsPrefixedAndShortenedDeterministically(): void

@@ -422,6 +422,54 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame("SELECT DATE_FORMAT(x, '%Q') FROM t", SqlServerSqlRewriter::rewrite("SELECT DATE_FORMAT(x, '%Q') FROM t"), 'A code that is not known leaves the call alone.');
     }
 
+    public function testOracleCountsTheNullOfAColumnThatHoldsAnEmptyStringInANotEqualComparison(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns([
+            'track_e_exercises' => [['EXE_ID', false], ['STATUS', false], ['SCORE', false]],
+            'user' => [['ID', false], ['STATUS', false], ['EMAIL', false]],
+        ]);
+        SqlServerSqlRewriter::setOracleEmptyAsNullColumns(['track_e_exercises' => ['status']]);
+
+        try {
+            $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+
+            self::assertSame(
+                "SELECT COUNT(*) FROM track_e_exercises t0_ WHERE (t0_.status IS NULL OR t0_.status <> 'incomplete') AND t0_.score = 1",
+                $oracle("SELECT COUNT(*) FROM track_e_exercises t0_ WHERE t0_.status <> 'incomplete' AND t0_.score = 1"),
+            );
+            self::assertSame(
+                'SELECT COUNT(*) FROM track_e_exercises WHERE (status IS NULL OR status != ?) AND score > 1',
+                $oracle('SELECT COUNT(*) FROM track_e_exercises WHERE status != ? AND score > 1'),
+            );
+            self::assertSame(
+                "SELECT COUNT(*) FROM track_e_exercises te WHERE (te.status IS NULL OR te.status NOT IN ('a', 'b')) OR te.score <> 3",
+                $oracle("SELECT COUNT(*) FROM track_e_exercises te WHERE te.status NOT IN ('a', 'b') OR te.score <> 3"),
+            );
+            // The column of another table that is called the same, a number, and a column on the right are left alone.
+            self::assertSame("SELECT COUNT(*) FROM \"USER\" u WHERE u.status <> 'x'", $oracle("SELECT COUNT(*) FROM user u WHERE u.status <> 'x'"));
+            self::assertSame('SELECT COUNT(*) FROM track_e_exercises te WHERE te.score <> 3', $oracle('SELECT COUNT(*) FROM track_e_exercises te WHERE te.score <> 3'));
+            self::assertSame(
+                'SELECT COUNT(*) FROM track_e_exercises te INNER JOIN "USER" u ON te.exe_id = u.id WHERE te.status <> u.email',
+                $oracle('SELECT COUNT(*) FROM track_e_exercises te INNER JOIN user u ON te.exe_id = u.id WHERE te.status <> u.email'),
+            );
+        } finally {
+            SqlServerSqlRewriter::setOracleTableColumns([]);
+            SqlServerSqlRewriter::setOracleEmptyAsNullColumns([]);
+        }
+    }
+
+    public function testANamedParameterUsedTwiceBecomesOnePositionalParameterPerUse(): void
+    {
+        [$sql, $names] = SqlServerSqlRewriter::expandRepeatedNamedParameters("SELECT 1 FROM t WHERE a = :courseId AND b = ':x' AND c = :courseId -- :c\n AND d = :sid");
+
+        self::assertSame("SELECT 1 FROM t WHERE a = ? AND b = ':x' AND c = ? -- :c\n AND d = ?", $sql);
+        self::assertSame(['courseId', 'courseId', 'sid'], $names);
+
+        $unchanged = 'SELECT 1 FROM t WHERE a = :a AND b = :b';
+        self::assertSame([$unchanged, []], SqlServerSqlRewriter::expandRepeatedNamedParameters($unchanged), 'Names used once are left to the driver.');
+        self::assertSame(['SELECT 1 FROM t WHERE a = ?', []], SqlServerSqlRewriter::expandRepeatedNamedParameters('SELECT 1 FROM t WHERE a = ?'));
+    }
+
     public function testALimitOnASelectDistinctOrdersByTheFirstColumn(): void
     {
         self::assertSame(

@@ -62,6 +62,12 @@ final class SqlServerSqlRewriter
     private static ?string $oracleClobPattern = null;
 
     /**
+     * @var array<string, list<string>> the lower case name of a table => its columns (lower case) that were NOT NULL and
+     *                                  hold an empty string as NULL on Oracle
+     */
+    private static array $oracleEmptyAsNull = [];
+
+    /**
      * Words that Oracle refuses as the alias of a column but not as the alias of a table, which is quoted elsewhere
      * ("session.title AS session": ORA-00923).
      */
@@ -108,6 +114,36 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * A statement that uses a named parameter more than once, with a "?" for each use: the driver of SQL Server takes a name
+     * once only. [the statement, the name of each "?" in order]; [the statement as it is, []] when no name is repeated.
+     *
+     * @return array{0: string, 1: list<string>}
+     */
+    public static function expandRepeatedNamedParameters(string $sql): array
+    {
+        if (1 !== preg_match('/:[A-Za-z]/', $sql)) {
+            return [$sql, []];
+        }
+
+        $names = [];
+        foreach (self::tokenize($sql) as $token) {
+            if ('param' === $token[0] && ':' === $token[1][0]) {
+                $names[] = substr($token[1], 1);
+            }
+        }
+        if (\count($names) === \count(array_unique($names))) {
+            return [$sql, []];
+        }
+
+        $out = '';
+        foreach (self::tokenize($sql) as $token) {
+            $out .= 'param' === $token[0] && ':' === $token[1][0] ? '?' : $token[1];
+        }
+
+        return [$out, $names];
+    }
+
+    /**
      * @return array{0: string, 1: list<int>}
      */
     private static function run(string $sql, bool $oracle): array
@@ -115,14 +151,14 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|like|comment|level|date_format|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|<>|!=|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))))));
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptNotEqualToString(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))))));
         }
         $tokens = self::rewriteDateFormat(self::rewriteDateFunction($tokens, $oracle), $oracle);
         if (!$oracle) {
@@ -210,6 +246,179 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * A column that was NOT NULL and holds an empty string as NULL on Oracle: "x <> 'a'" and "x NOT IN ('a', 'b')" are true
+     * for the empty string on MySQL, and unknown for the NULL Oracle stores, so the row would be lost. They are written so
+     * that the NULL is counted in. Another column (a NULL that is really none) is left as it is, as are comparisons with
+     * anything but a string or a parameter.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptNotEqualToString(array $tokens): array
+    {
+        if ([] === self::$oracleEmptyAsNull) {
+            return $tokens;
+        }
+
+        $tables = self::statementTables($tokens);
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            $operatorEnd = self::notEqualEnd($tokens, $i);
+            if (null === $operatorEnd) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            // The column reference to the left is what the output already ends with (trailing space tokens removed).
+            $spaces = [];
+            while ([] !== $out && \in_array($out[array_key_last($out)][0], ['space', 'comment'], true)) {
+                array_unshift($spaces, array_pop($out));
+            }
+            $refStart = self::referenceStart($out);
+            $reference = null === $refStart ? [] : \array_slice($out, $refStart);
+            $right = self::significantAfter($tokens, $operatorEnd);
+            $rightEnd = $right;
+            $isIn = 'NOT' === strtoupper($tokens[$i][1]);
+            if ($isIn) {
+                $open = $right;
+                $rightEnd = null;
+                if (null !== $open && '(' === $tokens[$open][1]) {
+                    $rightEnd = self::inListEnd($tokens, $open);
+                    $right = $open;
+                }
+            } elseif (null === $right || !\in_array($tokens[$right][0], ['string', 'param'], true)) {
+                $rightEnd = null;
+            }
+
+            if ([] === $reference || null === $rightEnd || !self::referenceIsEmptyAsNull($reference, $tables)) {
+                array_push($out, ...$spaces);
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            array_splice($out, $refStart);
+            $text = implode('', array_column($reference, 1));
+            $operator = implode('', array_column(\array_slice($tokens, $i, $operatorEnd - $i + 1), 1));
+            $rhs = implode('', array_column(\array_slice($tokens, $right, $rightEnd - $right + 1), 1));
+            $out[] = ['word', '('.$text.' IS NULL OR '.$text.' '.trim(str_replace(["\n", "\t"], ' ', $operator)).' '.$rhs.')'];
+            $i = $rightEnd;
+        }
+
+        return $out;
+    }
+
+    /**
+     * "<>" or "!=" starting at $at, or "NOT IN" (the position of IN): the index of the last token of the operator; null when
+     * $at is not the start of one.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function notEqualEnd(array $tokens, int $at): ?int
+    {
+        $text = $tokens[$at][1];
+        if ('punct' === $tokens[$at][0] && ('<' === $text || '!' === $text)) {
+            $next = $tokens[$at + 1] ?? null;
+
+            return null !== $next && (('<' === $text && '>' === $next[1]) || ('!' === $text && '=' === $next[1])) ? $at + 1 : null;
+        }
+        if ('word' === $tokens[$at][0] && 'NOT' === strtoupper($text)) {
+            $in = self::significantAfter($tokens, $at);
+
+            return null !== $in && 'IN' === strtoupper($tokens[$in][1]) ? $in : null;
+        }
+
+        return null;
+    }
+
+    /**
+     * The index of the closing parenthesis of "(a, 'b', ?)" that opens at $open, when it only holds strings, parameters and
+     * numbers; null otherwise.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function inListEnd(array $tokens, int $open): ?int
+    {
+        $expectValue = true;
+        $seen = false;
+        for ($j = $open + 1, $count = \count($tokens); $j < $count; ++$j) {
+            [$type, $text] = $tokens[$j];
+            if (\in_array($type, ['space', 'comment'], true)) {
+                continue;
+            }
+            if (')' === $text) {
+                return $seen && !$expectValue ? $j : null;
+            }
+            if (',' === $text && !$expectValue) {
+                $expectValue = true;
+
+                continue;
+            }
+            if (!$expectValue || !\in_array($type, ['string', 'param', 'number'], true)) {
+                return null;
+            }
+            $expectValue = false;
+            $seen = true;
+        }
+
+        return null;
+    }
+
+    /**
+     * Where the column reference (name, or alias.name) that ends the tokens starts; null when they do not end in one.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $out
+     */
+    private static function referenceStart(array $out): ?int
+    {
+        $last = \count($out) - 1;
+        if ($last < 0 || !\in_array($out[$last][0], ['word', 'quoted'], true)) {
+            return null;
+        }
+        $start = $last;
+        while ($start >= 2 && '.' === $out[$start - 1][1] && \in_array($out[$start - 2][0], ['word', 'quoted'], true)) {
+            $start -= 2;
+        }
+
+        return $start;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}>  $reference
+     * @param array<string, array{0: ?string, 1: string}> $tables
+     */
+    private static function referenceIsEmptyAsNull(array $reference, array $tables): bool
+    {
+        $column = strtolower(trim($reference[array_key_last($reference)][1], '[]"`'));
+        if (3 === \count($reference)) {
+            $alias = strtolower(trim($reference[0][1], '[]"`'));
+            $table = ($tables[$alias] ?? [null])[0];
+
+            return null !== $table && \in_array($column, self::$oracleEmptyAsNull[$table] ?? [], true);
+        }
+
+        // Without an alias, the column must be the one of a single table of the statement.
+        $found = [];
+        foreach ($tables as [$table]) {
+            if (null !== $table && isset(self::$oracleTableColumns[$table])) {
+                foreach (self::$oracleTableColumns[$table] as [$name]) {
+                    if (strtolower($name) === $column) {
+                        $found[$table] = true;
+                    }
+                }
+            }
+        }
+        if (1 !== \count($found)) {
+            return false;
+        }
+
+        return \in_array($column, self::$oracleEmptyAsNull[array_key_first($found)] ?? [], true);
     }
 
     /**
@@ -926,6 +1135,14 @@ final class SqlServerSqlRewriter
             }
         }
         self::setOracleClobColumns($names);
+    }
+
+    /**
+     * @param array<string, list<string>> $columns the lower case name of a table => its columns that hold an empty string as NULL
+     */
+    public static function setOracleEmptyAsNullColumns(array $columns): void
+    {
+        self::$oracleEmptyAsNull = $columns;
     }
 
     public static function hasOracleClobColumns(): bool

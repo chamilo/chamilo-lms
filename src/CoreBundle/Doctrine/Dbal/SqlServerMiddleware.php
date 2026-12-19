@@ -61,7 +61,11 @@ final class SqlServerMiddleware implements Middleware
                     public function prepare(string $sql): Statement
                     {
                         [$rewritten, $swaps] = SqlServerSqlRewriter::rewriteWithSwaps($sql);
+                        [$rewritten, $names] = SqlServerSqlRewriter::expandRepeatedNamedParameters($rewritten);
                         $statement = parent::prepare($rewritten);
+                        if ([] !== $names) {
+                            return new SqlServerNamedParametersStatement($statement, $names);
+                        }
 
                         return new SqlServerSwappedStatement($statement, $swaps);
                     }

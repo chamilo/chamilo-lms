@@ -300,7 +300,10 @@ final class SqlServerSqlRewriterTest extends TestCase
 
     public function testOracleGivesTheValueOfTheGroupForAClobColumnOfAGroupedSelect(): void
     {
-        SqlServerSqlRewriter::setOracleClobColumns(['survey_question', 'description']);
+        SqlServerSqlRewriter::setOracleTableColumns([
+            'c_survey_question' => [['IID', false], ['SURVEY_QUESTION', true]],
+            't' => [['ID', false], ['DESCRIPTION', true]],
+        ]);
 
         try {
             self::assertSame(
@@ -320,7 +323,7 @@ final class SqlServerSqlRewriterTest extends TestCase
                 'A column that is not a CLOB column is left alone.',
             );
         } finally {
-            SqlServerSqlRewriter::setOracleClobColumns([]);
+            SqlServerSqlRewriter::setOracleTableColumns([]);
         }
     }
 
@@ -355,6 +358,73 @@ final class SqlServerSqlRewriterTest extends TestCase
         } finally {
             SqlServerSqlRewriter::setOracleTableColumns([]);
         }
+    }
+
+    public function testOracleReadsWhatIsAClobFromTheTableOfTheColumn(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns([
+            'session' => [['ID', false], ['TITLE', false], ['PROMOTION_ID', false], ['DESCRIPTION', true]],
+            'course' => [['ID', false], ['TITLE', true]],
+            'track_e_default' => [['ID', false], ['DEFAULT_VALUE', true], ['DEFAULT_EVENT_TYPE', false]],
+            'track_e_attempt' => [['ID', false], ['ANSWER', true]],
+            'extra_field_values' => [['ID', false], ['FIELD_VALUE', true], ['ITEM_ID', false]],
+        ]);
+
+        try {
+            $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+
+            // "title" is a CLOB of course and a VARCHAR of session: the session title is grouped and compared as it is.
+            self::assertSame(
+                'SELECT s.id FROM "SESSION" s GROUP BY s.id, s.title ORDER BY s.title ASC',
+                $oracle('SELECT s.id FROM session s GROUP BY s.id ORDER BY s.title ASC'),
+            );
+            self::assertSame('SELECT COUNT(*) FROM "SESSION" s WHERE s.title = ?', $oracle('SELECT COUNT(*) FROM session s WHERE s.title = ?'));
+            // SELECT s.* ... GROUP BY s.id is written out, and the CLOB keeps the value of its group.
+            self::assertSame(
+                'SELECT s."ID", s."TITLE", s."PROMOTION_ID", TO_CLOB(MIN(DBMS_LOB.SUBSTR(s."DESCRIPTION", 4000, 1))) AS "DESCRIPTION" FROM "SESSION" s GROUP BY s.id, s."TITLE", s."PROMOTION_ID" ORDER BY s.title ASC',
+                $oracle('SELECT s.* FROM session s GROUP BY s.id ORDER BY s.title ASC'),
+            );
+
+            self::assertSame(
+                "SELECT COUNT(*) FROM track_e_default WHERE (DBMS_LOB.COMPARE(UPPER(default_value), UPPER(?)) = 0 OR DBMS_LOB.COMPARE(UPPER(default_value), UPPER('b')) = 0)",
+                $oracle("SELECT COUNT(*) FROM track_e_default WHERE default_value IN (?, 'b')"),
+            );
+            self::assertSame(
+                "SELECT COUNT(*) FROM track_e_default WHERE (DBMS_LOB.COMPARE(UPPER(default_value), UPPER('a')) <> 0 AND DBMS_LOB.COMPARE(UPPER(default_value), UPPER('b')) <> 0)",
+                $oracle("SELECT COUNT(*) FROM track_e_default WHERE default_value NOT IN ('a', 'b')"),
+            );
+            self::assertSame(
+                'SELECT COUNT(*) FROM extra_field_values WHERE DBMS_LOB.COMPARE(UPPER(field_value), UPPER(?)) < 0 AND item_id = 1',
+                $oracle('SELECT COUNT(*) FROM extra_field_values WHERE field_value < ? AND item_id = 1'),
+            );
+            self::assertSame(
+                "SELECT COUNT(*) FROM extra_field_values WHERE DBMS_LOB.COMPARE(UPPER(field_value), UPPER('a')) >= 0",
+                $oracle("SELECT COUNT(*) FROM extra_field_values WHERE field_value >= 'a'"),
+            );
+            self::assertSame(
+                'SELECT COUNT(CASE WHEN t0_.answer IS NOT NULL THEN 1 END) FROM track_e_attempt t0_',
+                $oracle('SELECT COUNT(t0_.answer) FROM track_e_attempt t0_'),
+            );
+            self::assertSame(
+                'SELECT COUNT(*) FROM extra_field_values ufv GROUP BY DBMS_LOB.SUBSTR(ufv.field_value, 4000, 1)',
+                $oracle('SELECT COUNT(*) FROM extra_field_values ufv GROUP BY ufv.field_value'),
+            );
+        } finally {
+            SqlServerSqlRewriter::setOracleTableColumns([]);
+        }
+    }
+
+    public function testDateFormatBecomesToCharOnOracleAndFormatOnSqlServer(): void
+    {
+        $sql = "SELECT DATE_FORMAT(created_at, '%Y-%m-%d %H:%i:%s') AS d FROM t";
+        self::assertSame("SELECT TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS d FROM t", SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0]);
+        self::assertSame("SELECT FORMAT(created_at, 'yyyy-MM-dd HH:mm:ss') AS d FROM t", SqlServerSqlRewriter::rewrite($sql));
+        self::assertSame("SELECT DATE_FORMAT(x, '%Q') FROM t", SqlServerSqlRewriter::rewrite("SELECT DATE_FORMAT(x, '%Q') FROM t"), 'A code that is not known leaves the call alone.');
+    }
+
+    public function testOracleQuotesLevelAsAColumnName(): void
+    {
+        self::assertSame('UPDATE c_quiz_question SET "LEVEL" = ? WHERE iid = ?', SqlServerSqlRewriter::rewriteForOracleWithSwaps('UPDATE c_quiz_question SET level = ? WHERE iid = ?')[0]);
     }
 
     #[DataProvider('oracleProvider')]
@@ -472,9 +542,9 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT a FROM (SELECT x.field_value a FROM t x ORDER BY DBMS_LOB.SUBSTR(x.field_value, 4000, 1)) q ORDER BY q.a',
         ];
 
-        yield 'an assignment, an expression, an inequality and another column are left as they are' => [
+        yield 'an assignment, an expression and another column are left as they are, and an order comparison is rewritten' => [
             "UPDATE v SET v.field_value = ? WHERE v.id = 1 AND LOWER(v.field_value) = ? AND v.field_value >= 'a' AND v.value = ?",
-            "UPDATE v SET v.field_value = ? WHERE v.id = 1 AND LOWER(v.field_value) = ? AND v.field_value >= 'a' AND v.value = ?",
+            "UPDATE v SET v.field_value = ? WHERE v.id = 1 AND LOWER(v.field_value) = ? AND DBMS_LOB.COMPARE(UPPER(v.field_value), UPPER('a')) >= 0 AND v.value = ?",
         ];
 
         yield 'a statement whose only mark is a name quoted by hand in lower case is still rewritten' => [

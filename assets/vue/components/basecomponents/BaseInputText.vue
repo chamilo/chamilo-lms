@@ -61,10 +61,7 @@
       {{ errorText }}
     </small>
     <slot name="errors" />
-    <small
-      v-if="helpText"
-      class="form-text text-muted"
-    >
+    <small v-if="helpText">
       {{ helpText }}
     </small>
   </div>

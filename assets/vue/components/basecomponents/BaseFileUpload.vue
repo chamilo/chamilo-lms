@@ -38,10 +38,7 @@
       />
     </div>
 
-    <small
-      v-if="helpText"
-      class="form-text text-muted"
-    >
+    <small v-if="helpText">
       {{ helpText }}
     </small>
 

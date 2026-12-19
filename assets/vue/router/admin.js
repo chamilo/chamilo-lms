@@ -118,6 +118,17 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminStudentLinkingRequests",
+      path: "student-linking-requests",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Student linking requests",
+        breadcrumbParents: sectionCrumbs("users"),
+      },
+      component: () => import("../views/admin/StudentLinkingRequests.vue"),
+    },
+    {
       name: "AdminGradeModels",
       path: "grade-models",
       meta: {

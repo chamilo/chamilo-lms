@@ -425,7 +425,7 @@ if (api_is_platform_admin()) {
     ];
 
     $items[] = [
-        'url' => 'special_exports.php',
+        'url' => '/admin/special-exports',
         'label' => get_lang('Special exports'),
     ];
     $items[] = [

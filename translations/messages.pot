@@ -2416,3 +2416,27 @@ msgstr ""
 
 msgid "Yes"
 msgstr ""
+
+msgid "Special exports"
+msgstr ""
+
+msgid "Special create full backup"
+msgstr ""
+
+msgid "Special let me select items"
+msgstr ""
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr ""
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr ""
+
+msgid "Selecting a session also includes the base course documents."
+msgstr ""
+
+msgid "No documents to export."
+msgstr ""
+
+msgid "Create a backup"
+msgstr ""

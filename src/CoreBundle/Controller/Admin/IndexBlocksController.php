@@ -685,7 +685,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-teacher-time-report',
-            'url' => '/main/admin/teacher_time_report.php',
+            'route' => ['name' => 'AdminTeacherTime'],
             'label' => $this->translator->trans('Teachers time report'),
         ];
         $items[] = [

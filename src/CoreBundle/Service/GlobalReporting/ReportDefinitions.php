@@ -369,7 +369,8 @@ final class ReportDefinitions
                 'description' => $translate('Teacher time report.'),
                 'category' => self::CATEGORY_LEARNING_ANALYTICS,
                 'url' => '/main/admin/teacher_time_report.php',
-                'roles' => $adminSession,
+                'entry_url' => '/admin/teacher-time',
+                'roles' => $admin,
                 'permission' => 'reports.learning_analytics',
             ],
             [
@@ -378,7 +379,8 @@ final class ReportDefinitions
                 'description' => $translate('Teacher time report grouped by session.'),
                 'category' => self::CATEGORY_LEARNING_ANALYTICS,
                 'url' => '/main/admin/teachers_time_by_session_report.php',
-                'roles' => $adminSession,
+                'entry_url' => '/reporting/teacher-time',
+                'roles' => $globalReaders,
                 'permission' => 'reports.learning_analytics',
             ],
             [

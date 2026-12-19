@@ -89,6 +89,18 @@ export default {
       ...sectionView("courses", "Courses"),
     },
     {
+      path: "teacher-time",
+      name: "GlobalReportingTeacherTime",
+      meta: {
+        requiresAuth: true,
+        showBreadcrumb: true,
+        breadcrumb: "Teachers time report by session",
+        breadcrumbParents: [{ label: "Course sessions", route: { name: "GlobalReportingSessions" } }],
+      },
+      component: () => import("../views/globalReporting/TeacherTime.vue"),
+      props: { bySession: true },
+    },
+    {
       path: "sessions",
       name: "GlobalReportingSessions",
       meta: { breadcrumb: "Course sessions" },

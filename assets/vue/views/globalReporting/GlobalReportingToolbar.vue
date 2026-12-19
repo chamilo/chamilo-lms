@@ -313,7 +313,7 @@ const externalActions = computed(() => {
     actions.push({
       label: "Teachers time report by session",
       icon: "tracking",
-      url: "/main/admin/teachers_time_by_session_report.php",
+      route: { name: "GlobalReportingTeacherTime" },
     })
 
     if (dashboard.isAdministrator && !dashboard.isSessionAdministratorOnly) {

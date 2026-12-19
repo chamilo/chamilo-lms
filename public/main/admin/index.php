@@ -191,7 +191,7 @@ if (api_is_platform_admin()) {
 
     $items[] = ['url' => '/admin/course-extra-fields', 'label' => get_lang('Manage extra fields for courses')];
     $items[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'admin/teacher_time_report.php',
+        'url' => '/admin/teacher-time',
         'label' => get_lang('Teachers time report'),
     ];
 
@@ -373,7 +373,7 @@ if (api_is_platform_admin()) {
         'label' => get_lang('Reports'),
     ];
     $items[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'admin/teacher_time_report.php',
+        'url' => '/admin/teacher-time',
         'label' => get_lang('Teachers time report'),
     ];
 

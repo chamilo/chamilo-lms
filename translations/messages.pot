@@ -2257,3 +2257,60 @@ msgstr ""
 
 msgid "Permission category"
 msgstr ""
+
+msgid "Teachers time report"
+msgstr ""
+
+msgid "Excel export"
+msgstr ""
+
+msgid "Invalid date range."
+msgstr ""
+
+msgid "Time spent between %s and %s"
+msgstr ""
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr ""
+
+msgid "Time report for course %s"
+msgstr ""
+
+msgid "Time report for session %s"
+msgstr ""
+
+msgid "Time report for teacher %s"
+msgstr ""
+
+msgid "Tutor"
+msgstr ""
+
+msgid "Total time"
+msgstr ""
+
+msgid "Code"
+msgstr ""
+
+msgid "Tutor name"
+msgstr ""
+
+msgid "Time spent in portal"
+msgstr ""
+
+msgid "First login in platform"
+msgstr ""
+
+msgid "Latest login in platform"
+msgstr ""
+
+msgid "Number of students"
+msgstr ""
+
+msgid "Number of works"
+msgstr ""
+
+msgid "Last work"
+msgstr ""
+
+msgid "h"
+msgstr ""

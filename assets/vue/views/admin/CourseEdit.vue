@@ -31,15 +31,6 @@
           type="primary-text"
           :route="{ name: 'AdminCourseInformation', params: { id: data.id } }"
         />
-        <BaseButton
-          v-if="data"
-          :label="t('Legacy editor')"
-          icon="pencil"
-          only-icon
-          size="small"
-          type="secondary-text"
-          :to-url="`/main/admin/course_edit.php?id=${data.id}`"
-        />
       </div>
     </SectionHeader>
     <p
@@ -305,11 +296,12 @@
             :key="session.id"
             class="flex flex-col gap-4 border-b border-gray-25 py-4"
           >
-            <a
+            <BaseAppLink
               class="font-semibold text-primary"
-              :href="`/main/session/resume_session.php?id_session=${session.id}`"
-              >{{ session.title }}</a
+              :to="{ name: 'AdminSessionOverview', query: { id_session: session.id } }"
             >
+              {{ session.title }}
+            </BaseAppLink>
             <BaseAutocomplete
               :id="`session_coaches_${session.id}`"
               v-model="sessionValues[session.id]"
@@ -343,7 +335,9 @@
               <div v-if="field.readOnly && 9 !== field.valueType">
                 <label class="block font-semibold">{{ field.displayText }}</label>
                 <p>{{ field.fileExists ? t("Current file") : frozenLabel(field) || "—" }}</p>
-                <small>{{ t("Use the legacy editor to modify this field.") }}</small>
+                <small class="text-caption text-gray-60">
+                  {{ readOnlyMessage(field.readOnlyReason) }}
+                </small>
               </div>
               <BaseMultiSelect
                 v-else-if="5 === field.valueType"
@@ -417,8 +411,24 @@
           v-if="!data.canEditCatalogue"
           severity="warn"
           :closable="false"
-          >{{ t("Some catalogue classes are outside this portal. Use the legacy editor to review them.") }}</Message
         >
+          {{ t("Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed.") }}
+        </Message>
+        <div v-if="!data.canEditCatalogue">
+          <strong>{{ t("User groups") }}</strong>
+          <ul
+            v-if="localCatalogueGroups.length"
+            class="list-disc ps-6"
+          >
+            <li
+              v-for="group in localCatalogueGroups"
+              :key="group.value"
+            >
+              {{ group.label }}
+            </li>
+          </ul>
+          <p v-else>—</p>
+        </div>
         <BaseCheckbox
           :disabled="!data.canEditCatalogue"
           id="catalogue_global"
@@ -461,6 +471,7 @@ import Fieldset from "primevue/fieldset"
 import Message from "primevue/message"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -665,6 +676,11 @@ function generalChanges() {
 }
 
 const generalDirty = computed(() => !!data.value && Object.keys(generalChanges().changes).length > 0)
+const localCatalogueGroups = computed(() => {
+  const selected = new Set(data.value?.selectedGroups ?? [])
+  return (data.value?.groups ?? []).filter((group) => selected.has(group.value))
+})
+
 const catalogueDirty = computed(
   () =>
     !!data.value &&
@@ -757,6 +773,23 @@ function searchTeachers(query) {
 }
 function searchCoaches(query) {
   return baseService.get(endpoint("search-data"), { ...context, q: query, type: "coaches" }, requestConfig)
+}
+
+function readOnlyMessage(reason) {
+  switch (reason) {
+    case "duplicate_rows":
+      return t("This field has multiple stored values. Review the duplicate records before editing.")
+    case "checkbox_options":
+      return t("The stored checkbox value does not identify individual options.")
+    case "asset_url":
+      return t("This file has no safe local preview.")
+    case "missing_options":
+      return t("No choices are configured for this field.")
+    case "unknown_option":
+      return t("A saved choice is no longer available. The original value has been preserved.")
+    default:
+      return t("Read only")
+  }
 }
 
 function frozenLabel(field) {

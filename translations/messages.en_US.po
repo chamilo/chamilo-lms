@@ -468,6 +468,24 @@ msgstr "Legacy editor"
 msgid "Save extra fields"
 msgstr "Save extra fields"
 
+msgid "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+msgstr "Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed."
+
+msgid "This field has multiple stored values. Review the duplicate records before editing."
+msgstr "This field has multiple stored values. Review the duplicate records before editing."
+
+msgid "The stored checkbox value does not identify individual options."
+msgstr "The stored checkbox value does not identify individual options."
+
+msgid "This file has no safe local preview."
+msgstr "This file has no safe local preview."
+
+msgid "No choices are configured for this field."
+msgstr "No choices are configured for this field."
+
+msgid "A saved choice is no longer available. The original value has been preserved."
+msgstr "A saved choice is no longer available. The original value has been preserved."
+
 msgid "Some catalogue classes are outside this portal. Use the legacy editor to review them."
 msgstr "Some catalogue classes are outside this portal. Use the legacy editor to review them."
 

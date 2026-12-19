@@ -7,12 +7,14 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\CatalogueCourseRelAccessUrlRelUsergroup;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -405,6 +407,81 @@ final class CourseEditControllerTest extends WebTestCase
         } finally {
             self::getContainer()->get(SettingsManager::class)->updateSetting($setting, $previous);
         }
+    }
+
+    public function testMissingChoicesKeepStoredCourseValuesReadOnly(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QAFIELD'.$suffix);
+        $variable = 'qa_choices_'.strtolower($suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $field = (new ExtraField())
+            ->setItemType(ExtraField::COURSE_FIELD_TYPE)
+            ->setValueType(ExtraField::FIELD_TYPE_SELECT_MULTIPLE)
+            ->setVariable($variable)
+            ->setDisplayText('QA choices')
+            ->setDefaultValue('')
+            ->setFieldOrder(1)
+            ->setVisibleToSelf(true)
+            ->setChangeable(true)
+        ;
+        $em->persist($field);
+        $em->persist((new ExtraFieldValues())->setField($field)->setItemId($id)->setFieldValue('old'));
+        $em->flush();
+
+        $before = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable')[$variable];
+        self::assertTrue($before['readOnly']);
+        self::assertSame('missing_options', $before['readOnlyReason']);
+        self::assertSame(['old'], $before['initialValue']);
+        $this->saveExtra($client, $id, $variable, $before['initialValue'], []);
+        self::assertResponseStatusCodeSame(400);
+        $after = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable')[$variable];
+        self::assertSame($before['initialValue'], $after['initialValue']);
+    }
+
+    public function testCatalogueShowsOnlyLocalClassesAndPreservesOutOfScopeLinks(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QACAT'.$suffix);
+        $portal = $this->getAccessUrl();
+        self::assertNotNull($portal);
+        $admin = $this->getAdmin();
+        $other = (new AccessUrl())->setUrl('https://qa-cat-'.strtolower($suffix).'.example.org/')->setActive(1)->setCreator($admin)->setSuperior($portal);
+        self::getContainer()->get(AccessUrlRepository::class)->create($other);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $course = $em->find(Course::class, $id);
+        self::assertInstanceOf(Course::class, $course);
+        $local = (new Usergroup())->setTitle('Local '.$suffix)->setCreator($admin)->addAccessUrl($portal);
+        $foreign = (new Usergroup())->setTitle('Foreign '.$suffix)->setCreator($admin)->addAccessUrl($other);
+        foreach ([$local, $foreign] as $group) {
+            $em->persist($group);
+            $em->persist((new CatalogueCourseRelAccessUrlRelUsergroup())->setCourse($course)->setAccessUrl($portal)->setUsergroup($group));
+        }
+        $em->flush();
+        $localId = (int) $local->getId();
+        $foreignId = (int) $foreign->getId();
+        $data = $this->readCourse($client, $id);
+        self::assertFalse($data['canEditCatalogue']);
+        self::assertSame([$localId], $data['selectedGroups']);
+        self::assertNotContains($foreignId, array_column($data['groups'], 'value'));
+
+        $client->jsonRequest('POST', '/admin/course-edit-catalogue-action/'.$id.'?cid=0&sid=0&gid=0', [
+            'groups' => [],
+            'original' => [$localId],
+            'global' => true,
+            'originalGlobal' => $data['globalCatalogueEntry'],
+        ], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+        self::assertResponseStatusCodeSame(403);
+        $after = $this->readCourse($client, $id);
+        self::assertFalse($after['canEditCatalogue']);
+        self::assertSame([$localId], $after['selectedGroups']);
+        self::assertSame($data['globalCatalogueEntry'], $after['globalCatalogueEntry']);
     }
 
     public function testForeignCourseAndSharedSessionCannotBeEditedThroughCurrentPortal(): void

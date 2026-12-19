@@ -124,6 +124,9 @@ final class CourseEditController extends AbstractController
                 $selectedGroups[] = (int) $relation->getUsergroup()->getId();
             }
         }
+        // A stale link must still block writes, but its foreign class ID is not part of this portal's options.
+        $canEditCatalogue = [] === array_diff($selectedGroups, array_keys($groups));
+        $selectedGroups = array_values(array_intersect($selectedGroups, array_keys($groups)));
         sort($selectedGroups);
         $shared = $course->getUrls()->count() > 1;
         $urls = [];
@@ -150,7 +153,7 @@ final class CourseEditController extends AbstractController
             'canPropagate' => $this->allSessionsEditable($course, $url),
             'groups' => array_values(array_map(static fn (Usergroup $group): array => ['value' => (int) $group->getId(), 'label' => $group->getTitle()], $groups)),
             'selectedGroups' => $selectedGroups,
-            'canEditCatalogue' => [] === array_diff($selectedGroups, array_keys($groups)),
+            'canEditCatalogue' => $canEditCatalogue,
             'globalCatalogueEntry' => $globalCatalogueEntry,
             'shared' => $shared,
             'urls' => $urls,

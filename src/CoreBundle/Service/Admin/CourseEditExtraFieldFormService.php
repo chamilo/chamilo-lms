@@ -6,17 +6,22 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Admin;
 
+use Chamilo\CoreBundle\Entity\Asset;
+use Chamilo\CoreBundle\Entity\ExtraField as CourseField;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
-use ExtraFieldValue;
 use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+
+use const PATHINFO_FILENAME;
 
 /** Existing course values, not the creation form's defaults or user-prefill values. */
 final readonly class CourseEditExtraFieldFormService
@@ -33,13 +38,74 @@ final readonly class CourseEditExtraFieldFormService
      */
     public function definitions(int $courseId): array
     {
-        $metadata = [];
-        foreach ((new ExtraField('course'))->get_all([], 'option_order') as $field) {
-            // The legacy administrative editor uses adminPermissions=true.
-            $metadata[$field['variable']] = $field;
+        return $this->load($courseId)[0];
+    }
+
+    /**
+     * @return array{list<array<string, mixed>>, array<int, CourseField>, array<int, list<ExtraFieldValues>>, array<int, list<ExtraFieldRelTag>>}
+     */
+    private function load(int $courseId): array
+    {
+        // Administrative editing also includes fields hidden from self-service forms.
+        $fields = $this->em->createQueryBuilder()
+            ->select('f', 'o')
+            ->from(CourseField::class, 'f')
+            ->leftJoin('f.options', 'o')
+            ->where('f.itemType = :type')
+            ->setParameter('type', CourseField::COURSE_FIELD_TYPE)
+            ->orderBy('f.fieldOrder', 'ASC')
+            ->addOrderBy('f.id', 'ASC')
+            ->addOrderBy('o.optionOrder', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->getQuery()->getResult()
+        ;
+        $entities = $metadata = $values = $relations = [];
+        foreach ($fields as $entity) {
+            $entities[$entity->getId()] = $entity;
+            $options = [];
+            foreach ($entity->getOptions() as $option) {
+                $options[] = [
+                    'id' => $option->getId(),
+                    'option_value' => $option->getValue(),
+                    'display_text' => $option->getDisplayText(),
+                ];
+            }
+            $metadata[$entity->getVariable()] = [
+                'id' => $entity->getId(),
+                'variable' => $entity->getVariable(),
+                'value_type' => $entity->getValueType(),
+                'display_text' => $entity->getDisplayText(),
+                'helper_text' => $entity->getHelperText(),
+                'default_value' => $entity->getDefaultValue(),
+                'options' => $options,
+            ];
         }
+        if ([] === $entities) {
+            return [[], [], [], []];
+        }
+        $ids = array_keys($entities);
+        $storedRows = $this->em->getRepository(ExtraFieldValues::class)
+            ->getByItemIdsAndFieldIds([$courseId], $ids, CourseField::COURSE_FIELD_TYPE)
+        ;
+        usort($storedRows, static fn (ExtraFieldValues $a, ExtraFieldValues $b): int => $a->getId() <=> $b->getId());
+        foreach ($storedRows as $row) {
+            $values[$row->getField()->getId()][] = $row;
+        }
+        $links = $this->em->createQueryBuilder()
+            ->select('r', 't')
+            ->from(ExtraFieldRelTag::class, 'r')
+            ->leftJoin('r.tag', 't')
+            ->where('r.itemId = :course AND r.field IN (:fields)')
+            ->setParameter('course', $courseId)
+            ->setParameter('fields', $ids)
+            ->getQuery()->getResult()
+        ;
+        foreach ($links as $link) {
+            $relations[$link->getField()->getId()][] = $link;
+        }
+
         $definitions = [];
-        foreach ($this->form->buildDefinitions(array_keys($metadata), 'course') as $field) {
+        foreach ($this->form->buildDefinitionsFromRows($metadata) as $field) {
             $variable = $field['variable'];
             $id = (int) $metadata[$variable]['id'];
             $type = $field['valueType'];
@@ -50,7 +116,7 @@ final readonly class CourseEditExtraFieldFormService
             $isFile = self::isFile($type);
             if (ExtraField::FIELD_TYPE_TAG === $type) {
                 $stored = [];
-                foreach ($this->em->getRepository(ExtraFieldRelTag::class)->findBy(['field' => $id, 'itemId' => $courseId]) as $relation) {
+                foreach ($relations[$id] ?? [] as $relation) {
                     $tag = $relation->getTag();
                     if (null !== $tag) {
                         $stored[] = $tag->getTag();
@@ -58,7 +124,7 @@ final readonly class CourseEditExtraFieldFormService
                 }
                 sort($stored);
             } else {
-                $rows = $this->rows($id, $courseId);
+                $rows = $values[$id] ?? [];
                 $multipleRows = \count($rows) > 1;
                 if ([] !== $rows) {
                     $stored = $rows[0]->getFieldValue() ?? '';
@@ -68,7 +134,7 @@ final readonly class CourseEditExtraFieldFormService
             $field = $this->validation->normalizeForEdit($field, $stored);
             $field['id'] = $id;
             $field['fileExists'] = $fileExists;
-            // The legacy writer cannot unambiguously edit historical duplicate rows or option checkboxes.
+            // Never guess which historical row or checkbox representation to overwrite.
             $reason = null;
             if ($multipleRows) {
                 $reason = 'duplicate_rows';
@@ -103,7 +169,7 @@ final readonly class CourseEditExtraFieldFormService
             $definitions[] = $field;
         }
 
-        return $definitions;
+        return [$definitions, $entities, $values, $relations];
     }
 
     /**
@@ -119,7 +185,19 @@ final readonly class CourseEditExtraFieldFormService
         if ([] === $variables || \count($variables) > 500 || !array_is_list($variables) || \count($variables) !== \count(array_unique($variables))) {
             throw new InvalidArgumentException('Invalid format');
         }
-        $definitions = array_column($this->definitions($courseId), null, 'variable');
+        // Tag names and counters are shared across courses. Lock their fields before reading the snapshot.
+        $this->em->createQueryBuilder()
+            ->select('f.id')
+            ->from(CourseField::class, 'f')
+            ->where('f.itemType = :course AND f.valueType = :tag AND f.variable IN (:variables)')
+            ->setParameter('course', CourseField::COURSE_FIELD_TYPE)
+            ->setParameter('tag', CourseField::FIELD_TYPE_TAG)
+            ->setParameter('variables', $variables)
+            ->orderBy('f.id', 'ASC')
+            ->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->getScalarResult()
+        ;
+        [$fields, $entities, $values, $relations] = $this->load($courseId);
+        $definitions = array_column($fields, null, 'variable');
         $selected = [];
         $keys = ['changed_fields', 'original'];
         $fileKeys = [];
@@ -132,9 +210,20 @@ final readonly class CourseEditExtraFieldFormService
             if (!\is_array($field) || $field['readOnly'] || ExtraField::FIELD_TYPE_DIVIDER === $field['valueType']) {
                 throw new InvalidArgumentException('Invalid format');
             }
+            if ($field['valueType'] < ExtraField::FIELD_TYPE_TEXT || $field['valueType'] > ExtraField::FIELD_TYPE_DURATION) {
+                throw new InvalidArgumentException('Invalid format');
+            }
             $revision = $field['fileRevision'] ?? $field['initialValue'];
             if (!\array_key_exists($variable, $original) || $revision !== $original[$variable]) {
                 throw new ConflictHttpException('The course was modified. Reload the page before saving.');
+            }
+            $submittedValue = $submitted['extra_'.$variable] ?? null;
+            if (\is_array($submittedValue)) {
+                foreach ($submittedValue as $part) {
+                    if (!\is_string($part)) {
+                        throw new InvalidArgumentException('Invalid format');
+                    }
+                }
             }
             $selected[] = $field;
             $key = 'extra_'.$variable;
@@ -156,7 +245,7 @@ final readonly class CourseEditExtraFieldFormService
                 $keys[] = 'extra_'.$variable.'_coordinates';
             }
         }
-        if ([] !== array_diff(array_keys($submitted), $keys) || [] !== array_diff(array_keys($uploads), $fileKeys)) {
+        if (\count($keys) !== \count(array_unique($keys)) || [] !== array_diff(array_keys($submitted), $keys) || [] !== array_diff(array_keys($uploads), $fileKeys)) {
             throw new InvalidArgumentException('Invalid format');
         }
         // Reuse the existing restricted upload policy: document/image extensions and a 5 MiB limit.
@@ -173,56 +262,139 @@ final readonly class CourseEditExtraFieldFormService
         if ([] !== $errors) {
             return $errors;
         }
-        $params['item_id'] = $courseId;
-        $saveFields = [];
-        $previousFiles = [];
         foreach ($selected as $field) {
+            $id = $field['id'];
             $variable = $field['variable'];
             $key = 'extra_'.$variable;
-            $rows = $this->rows((int) $field['id'], $courseId);
-            if (self::isFile($field['valueType'])) {
-                $previousFiles[$variable] = $rows;
-                if (\in_array($variable, $removeFiles, true)) {
-                    continue;
-                }
+            $type = $field['valueType'];
+            $entity = $entities[$id];
+            if (ExtraField::FIELD_TYPE_TAG === $type) {
+                $this->syncTags($entity, $courseId, $relations[$id] ?? [], $params[$key] ?? []);
+
+                continue;
             }
-            if (!isset($params[$key]) && \in_array($field['valueType'], [ExtraField::FIELD_TYPE_DATE, ExtraField::FIELD_TYPE_DATETIME], true)) {
-                // The legacy writer ignores empty dates. An explicit clear must remove only this field's rows.
-                foreach ($rows as $row) {
+
+            $row = $values[$id][0] ?? null;
+            if (\in_array($variable, $removeFiles, true)
+                || (!isset($params[$key]) && \in_array($type, [ExtraField::FIELD_TYPE_DATE, ExtraField::FIELD_TYPE_DATETIME], true))
+            ) {
+                if (null !== $row) {
                     $this->em->remove($row);
                 }
 
                 continue;
             }
-            if ([] !== $rows && null !== $rows[0]->getComment()) {
-                $params[$key.'_comment'] = $rows[0]->getComment();
-            }
-            $saveFields[] = $variable;
-        }
-        if ([] !== $saveFields) {
-            // Without the fourth argument the old writer clears unrelated fields.
-            (new ExtraFieldValue('course'))->saveFieldValues($params, false, false, $saveFields);
-        }
 
-        foreach ($previousFiles as $variable => $rows) {
-            if (!\in_array($variable, $removeFiles, true)) {
-                // The legacy file writer appends a row. Confirm the new asset exists before replacing the old reference.
-                $oldIds = array_map(static fn (ExtraFieldValues $row): int => (int) $row->getId(), $rows);
-                $created = array_values(array_filter(
-                    $this->rows((int) $definitions[$variable]['id'], $courseId),
-                    static fn (ExtraFieldValues $row): bool => !\in_array((int) $row->getId(), $oldIds, true)
-                ));
-                if (1 !== \count($created) || null === $created[0]->getAsset()) {
-                    throw new InvalidArgumentException('Invalid format');
-                }
+            if (null === $row) {
+                $row = (new ExtraFieldValues())->setItemId($courseId)->setField($entity);
+                $this->em->persist($row);
             }
-            // Match the user editor's retention policy: unlink the value, not the underlying stored asset.
-            foreach ($rows as $row) {
-                $this->em->remove($row);
+            if (self::isFile($type)) {
+                // Replace only this reference. An existing asset may be shared.
+                $file = $uploads[$key];
+                $name = preg_replace('/[^a-zA-Z0-9_-]+/', '_', pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+                $title = $type.'_'.$courseId.'_'.substr((string) $name, 0, 160).'.'.strtolower($file->getClientOriginalExtension());
+                $asset = (new Asset())
+                    ->setCategory(Asset::EXTRA_FIELD)
+                    ->setTitle($title)
+                    ->setFile(new UploadedFile($file->getPathname(), $title, $file->getMimeType(), null, true))
+                ;
+                $this->em->persist($asset);
+                $row->setAsset($asset)->setFieldValue('1');
+            } else {
+                $row->setFieldValue(self::storageValue($type, $key, $params));
             }
         }
 
         return [];
+    }
+
+    /**
+     * @param array<string, mixed> $params
+     */
+    private static function storageValue(int $type, string $key, array $params): string
+    {
+        $value = $params[$key] ?? '';
+        if (ExtraField::FIELD_TYPE_CHECKBOX === $type) {
+            return isset($value[$key]) ? '1' : '0';
+        }
+        if (\in_array($type, [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+            if (str_contains($value, '::') || \strlen($params[$key.'_coordinates'] ?? '') > 255) {
+                throw new InvalidArgumentException('Invalid format');
+            }
+
+            return isset($params[$key.'_coordinates']) ? $value.'::'.$params[$key.'_coordinates'] : $value;
+        }
+        if (!\is_array($value)) {
+            return (string) $value;
+        }
+        if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type) {
+            foreach ($value as $entry) {
+                if (str_contains($entry, ';')) {
+                    throw new InvalidArgumentException('Invalid format');
+                }
+            }
+            $result = implode(';', $value);
+            if (\strlen($result) > 65535) {
+                throw new InvalidArgumentException('Invalid format');
+            }
+
+            return $result;
+        }
+        $parts = [$value[$key] ?? '', $value[$key.'_second'] ?? ''];
+        if (ExtraField::FIELD_TYPE_TRIPLE_SELECT === $type) {
+            $parts[] = $value[$key.'_third'] ?? '';
+
+            return implode(';', $parts);
+        }
+
+        return implode('::', $parts);
+    }
+
+    /**
+     * @param list<ExtraFieldRelTag> $links
+     * @param list<string>           $names
+     */
+    private function syncTags(CourseField $field, int $courseId, array $links, array $names): void
+    {
+        $wanted = [];
+        $seen = [];
+        foreach ($names as $name) {
+            $normalized = mb_strtolower($name);
+            if (mb_strlen($name) > 255 || isset($seen[$normalized])) {
+                throw new InvalidArgumentException('Invalid format');
+            }
+            $seen[$normalized] = true;
+            $tag = $this->em->getRepository(Tag::class)->findOneBy(['field' => $field, 'tag' => $name]);
+            if (null === $tag) {
+                $tag = (new Tag())->setField($field)->setTag($name);
+                $this->em->persist($tag);
+            }
+            $wanted[spl_object_id($tag)] = $tag;
+        }
+
+        $repository = $this->em->getRepository(ExtraFieldRelTag::class);
+        $removed = [];
+        foreach ($links as $link) {
+            $tag = $link->getTag();
+            if (null === $tag || $tag->getField() !== $field) {
+                throw new InvalidArgumentException('Invalid format');
+            }
+            $id = spl_object_id($tag);
+            if (isset($wanted[$id])) {
+                unset($wanted[$id]);
+
+                continue;
+            }
+            $this->em->remove($link);
+            $removed[$id] = ($removed[$id] ?? $repository->count(['tag' => $tag])) - 1;
+            $tag->setCount($removed[$id]);
+        }
+        foreach ($wanted as $tag) {
+            $count = null === $tag->getId() ? 0 : $repository->count(['tag' => $tag]);
+            $tag->setCount($count + 1);
+            $this->em->persist((new ExtraFieldRelTag())->setField($field)->setItemId($courseId)->setTag($tag));
+        }
     }
 
     private static function isFile(int $type): bool
@@ -265,13 +437,5 @@ final readonly class CourseEditExtraFieldFormService
         };
 
         return \in_array($file->getMimeType(), $types, true);
-    }
-
-    /**
-     * @return list<ExtraFieldValues>
-     */
-    private function rows(int $fieldId, int $courseId): array
-    {
-        return array_values($this->em->getRepository(ExtraFieldValues::class)->findBy(['field' => $fieldId, 'itemId' => $courseId], ['id' => 'ASC']));
     }
 }

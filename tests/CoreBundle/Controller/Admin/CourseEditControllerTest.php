@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\User;
@@ -23,6 +24,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -93,6 +95,140 @@ final class CourseEditControllerTest extends WebTestCase
 
         $updatedFields = array_column($this->readCourse($client, $id)['extraFields'], null, 'variable');
         self::assertSame('Updated QA value', $updatedFields[$variable]['initialValue']);
+    }
+
+    public function testVisualCodeLimitAndCourseLanguageSelection(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QACODE'.$suffix);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $iso = 'qa'.strtolower(substr($suffix, 0, 6));
+        $language = (new Language())->setIsocode($iso)->setEnglishName('QA '.$suffix)->setOriginalName('QA '.$suffix)->setAvailable(true);
+        $em->persist($language);
+        $em->flush();
+
+        $before = $this->readCourse($client, $id);
+        self::assertSame(40, $before['codeMaxLength']);
+        self::assertContains($iso, array_column($before['languages'], 'value'));
+        $code = str_repeat('x', 32).$suffix;
+        $this->update($client, $id, ['visual_code' => $code.'1'], ['visual_code' => $before['course']['visual_code']]);
+        self::assertResponseStatusCodeSame(400);
+        $this->update($client, $id, ['visual_code' => $code, 'course_language' => $iso], [
+            'visual_code' => $before['course']['visual_code'],
+            'course_language' => $before['course']['course_language'],
+        ]);
+        self::assertResponseIsSuccessful();
+        $after = $this->readCourse($client, $id);
+        self::assertSame(strtoupper($code), $after['course']['visual_code']);
+        self::assertSame($before['code'], $after['code']);
+        self::assertSame($iso, $after['course']['course_language']);
+
+        // An inactive current language remains visible but cannot be selected again.
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $language = $em->getRepository(Language::class)->findOneBy(['isocode' => $iso]);
+        self::assertInstanceOf(Language::class, $language);
+        $language->setAvailable(false);
+        $em->flush();
+        $inactive = $this->readCourse($client, $id);
+        self::assertContains($iso, array_column($inactive['languages'], 'value'));
+        $this->update($client, $id, ['title' => 'Keep language '.$suffix], ['title' => $inactive['course']['title']]);
+        self::assertResponseIsSuccessful();
+        self::assertSame($iso, $this->readCourse($client, $id)['course']['course_language']);
+        $this->update($client, $id, ['course_language' => $iso], ['course_language' => $iso]);
+        self::assertResponseStatusCodeSame(400);
+    }
+
+    public function testCourseChangesAndPictureReplacementSurviveReload(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $id = $this->createSyntheticCourse($client, 'QACOVER'.$suffix);
+        $before = $this->readCourse($client, $id);
+        $code = 'QAEDIT'.$suffix;
+        $this->update($client, $id, ['visual_code' => $code], ['visual_code' => $before['course']['visual_code']]);
+        self::assertResponseIsSuccessful();
+
+        $url = '/admin/course-edit-picture-action/'.$id.'?cid=0&sid=0&gid=0';
+        $headers = ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json'];
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAALUlEQVR4nGNUaHBgoCVgoqnpoxaMWjBqwagFoxaMWjBqwagFoxaMWjBqARUBACr0ASCdAvrgAAAAAElFTkSuQmCC', true);
+        self::assertIsString($png);
+        $revision = $before['pictureRevision'];
+        foreach (['first.png', 'replacement.png'] as $name) {
+            $path = tempnam(sys_get_temp_dir(), 'qa-cover-');
+            self::assertIsString($path);
+
+            try {
+                self::assertNotFalse(file_put_contents($path, $png));
+                $client->request('POST', $url, [
+                    'original' => json_encode($revision, JSON_THROW_ON_ERROR),
+                ], ['picture' => new UploadedFile($path, $name, null, null, true)], $headers);
+                self::assertResponseIsSuccessful();
+                $saved = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+                self::assertCount(1, $saved['pictureRevision']);
+                self::assertNotSame($revision, $saved['pictureRevision']);
+                $revision = $saved['pictureRevision'];
+            } finally {
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+
+            $fresh = $this->readCourse($client, $id);
+            self::assertSame($revision, $fresh['pictureRevision']);
+            self::assertSame($code, $fresh['course']['visual_code']);
+            self::assertSame($before['code'], $fresh['code']);
+        }
+        $client->request('POST', $url, ['delete' => '1', 'original' => json_encode($before['pictureRevision'], JSON_THROW_ON_ERROR)], [], $headers);
+        self::assertResponseStatusCodeSame(409);
+        self::assertSame($revision, $this->readCourse($client, $id)['pictureRevision']);
+        $client->request('POST', $url, ['delete' => '1', 'original' => json_encode($revision, JSON_THROW_ON_ERROR)], [], $headers);
+        self::assertResponseIsSuccessful();
+        $fresh = $this->readCourse($client, $id);
+        self::assertSame([], $fresh['pictureRevision']);
+        self::assertSame($code, $fresh['course']['visual_code']);
+    }
+
+    public function testCoursePictureRejectsVectorExtensionAndInvalidImageData(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $id = $this->createSyntheticCourse($client, 'QAPIC'.strtoupper(bin2hex(random_bytes(4))));
+        $before = $this->readCourse($client, $id);
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAALUlEQVR4nGNUaHBgoCVgoqnpoxaMWjBqwagFoxaMWjBqwagFoxaMWjBqARUBACr0ASCdAvrgAAAAAElFTkSuQmCC', true);
+        self::assertIsString($png);
+        foreach (['qa.png' => 'Invalid image', 'qa.svg' => $png] as $name => $content) {
+            $path = tempnam(sys_get_temp_dir(), 'qa-picture-');
+            self::assertIsString($path);
+
+            try {
+                self::assertNotFalse(file_put_contents($path, $content));
+                // The global extension policy may reject SVG before the controller runs.
+                $client->catchExceptions('qa.svg' !== $name);
+                $client->request('POST', '/admin/course-edit-picture-action/'.$id.'?cid=0&sid=0&gid=0', [
+                    'original' => json_encode($before['pictureRevision'], JSON_THROW_ON_ERROR),
+                ], ['picture' => new UploadedFile($path, $name, null, null, true)], [
+                    'HTTP_SEC_FETCH_SITE' => 'same-origin',
+                    'HTTP_ACCEPT' => 'application/json',
+                ]);
+                self::assertResponseStatusCodeSame(400);
+            } catch (BadRequestHttpException $exception) {
+                self::assertSame('qa.svg', $name);
+                self::assertSame(400, $exception->getStatusCode());
+                self::assertSame('File upload rejected by extension policy.', $exception->getMessage());
+            } finally {
+                $client->catchExceptions(true);
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+            self::assertSame($before['pictureRevision'], $this->readCourse($client, $id)['pictureRevision']);
+        }
     }
 
     public function testInvalidFieldsAndForeignSelectionsDoNotChangeCourse(): void

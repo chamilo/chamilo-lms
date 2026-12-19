@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use ExtraField;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -23,6 +25,8 @@ final readonly class CourseCreationExtraFieldFormService
     public function __construct(
         private UserExtraFieldFormService $form,
         private TranslatorInterface $translator,
+        private LanguageRepository $languages,
+        private SettingsManager $settings,
     ) {}
 
     /**
@@ -50,10 +54,10 @@ final readonly class CourseCreationExtraFieldFormService
             $field = $this->withRadioDefaults($field);
             $value = $field['defaultValue'];
             if ('multiple_language' === $variable && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type
-                && 'true' === api_get_setting('language.allow_course_multiple_languages')
+                && 'true' === $this->settings->getSetting('language.allow_course_multiple_languages', true)
             ) {
                 $options = [];
-                foreach (api_get_languages() as $locale => $name) {
+                foreach ($this->languages->getAllAvailableToArray() as $locale => $name) {
                     $options[] = ['value' => $locale, 'label' => $name];
                 }
                 $field['options'] = $options;
@@ -85,10 +89,10 @@ final readonly class CourseCreationExtraFieldFormService
     {
         $field = $this->withRadioDefaults($field);
         if ('multiple_language' === $field['variable'] && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $field['valueType']
-            && 'true' === api_get_setting('language.allow_course_multiple_languages')
+            && 'true' === $this->settings->getSetting('language.allow_course_multiple_languages', true)
         ) {
             $field['options'] = [];
-            foreach (api_get_languages() as $locale => $name) {
+            foreach ($this->languages->getAllAvailableToArray() as $locale => $name) {
                 $field['options'][] = ['value' => $locale, 'label' => $name];
             }
         }

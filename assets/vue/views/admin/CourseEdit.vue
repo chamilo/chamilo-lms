@@ -70,7 +70,9 @@
       <template v-if="!catalogueView">
         <form
           class="flex flex-col gap-6"
-          @submit.prevent="saveGeneral"
+          ref="generalForm"
+          :inert="busy"
+          @submit.prevent="saveChanges"
         >
           <Fieldset :legend="t('Course information')">
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -232,19 +234,11 @@
               />
             </div>
           </Fieldset>
-
-          <LayoutFormButtons class="flex-wrap">
-            <BaseButton
-              :label="t('Edit course information')"
-              icon="save"
-              type="success"
-              :disabled="busy || !generalDirty"
-              :is-loading="busy"
-              is-submit
-            />
-          </LayoutFormButtons>
         </form>
-        <Fieldset :legend="t('Course picture')">
+        <Fieldset
+          :legend="t('Course picture')"
+          :inert="busy"
+        >
           <div class="flex flex-col gap-4">
             <div class="grid items-start gap-4 lg:grid-cols-2">
               <div class="min-w-0">
@@ -261,7 +255,15 @@
               </div>
               <div class="min-w-0 rounded-lg border border-gray-25 bg-white p-3">
                 <div class="mb-3 font-semibold text-gray-800">{{ t("Preview") }}</div>
+                <Message
+                  v-if="removePicture"
+                  severity="warn"
+                  :closable="false"
+                >
+                  {{ t("Pending") }} · {{ t("Delete picture") }}
+                </Message>
                 <img
+                  v-else
                   :src="stagedPreview || pictureUrl"
                   :alt="t('Course picture')"
                   class="aspect-video w-full rounded-lg object-cover"
@@ -270,25 +272,27 @@
             </div>
             <LayoutFormButtons class="flex-wrap">
               <BaseButton
-                v-if="data.pictureRevision.length"
-                :label="t('Delete picture')"
+                v-if="stagedPreview"
+                :label="t('Cancel')"
                 icon="delete"
                 type="danger-text"
                 :disabled="busy"
-                @click="confirmDeletePicture"
+                @click="resetPicture"
               />
               <BaseButton
-                :label="t('Save')"
-                icon="save"
-                type="success"
-                :disabled="busy || !stagedPreview"
-                @click="savePicture(false)"
+                v-else-if="data.pictureRevision.length"
+                :label="removePicture ? t('Undo') : t('Delete picture')"
+                :icon="removePicture ? 'back' : 'delete'"
+                type="danger-text"
+                :disabled="busy"
+                @click="togglePictureRemoval"
               />
             </LayoutFormButtons>
           </div>
         </Fieldset>
         <Fieldset
           v-if="data.sessions.length"
+          :inert="busy"
           :legend="t('Tutors')"
         >
           <div
@@ -310,19 +314,11 @@
               option-label="label"
               is-multiple
             />
-            <LayoutFormButtons class="flex-wrap">
-              <BaseButton
-                :label="t('Save')"
-                icon="save"
-                type="success"
-                :disabled="busy || !coachesDirty(session.id)"
-                @click="saveCoaches(session.id)"
-              />
-            </LayoutFormButtons>
           </div>
         </Fieldset>
         <Fieldset
           v-if="data.extraFields.length"
+          :inert="busy"
           :legend="t('Extra fields')"
         >
           <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
@@ -381,16 +377,43 @@
               >
             </div>
           </div>
-          <LayoutFormButtons class="flex-wrap">
-            <BaseButton
-              :label="t('Save extra fields')"
-              icon="save"
-              type="success"
-              :disabled="busy || !extraDirty"
-              @click="saveExtras"
-            />
-          </LayoutFormButtons>
         </Fieldset>
+        <div
+          class="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-gray-25 bg-white p-3 shadow"
+        >
+          <div
+            class="me-auto min-w-0 flex-1"
+            aria-live="polite"
+          >
+            <p
+              v-if="errorMessage"
+              class="p-error"
+            >
+              {{ errorMessage }}
+            </p>
+            <p
+              v-if="completedSections.length"
+              class="text-sm"
+            >
+              {{ t("Changes saved") }} · {{ completedSections.join(", ") }}
+            </p>
+            <p
+              v-if="pendingSections.length"
+              class="text-sm"
+            >
+              {{ t("Pending") }} · {{ pendingSections.join(", ") }}
+            </p>
+          </div>
+          <BaseButton
+            id="save-course-changes"
+            :label="busy ? t('Saving...') : t('Save changes')"
+            icon="save"
+            type="success"
+            :disabled="busy || !editorDirty"
+            :is-loading="busy"
+            @click="saveChanges"
+          />
+        </div>
       </template>
       <form
         v-else
@@ -510,8 +533,9 @@ const catalogueGroups = ref([])
 const catalogueGlobal = ref(false)
 const loading = ref(false)
 const busy = ref(false)
-onBeforeRouteLeave(() => !busy.value)
-onBeforeRouteUpdate(() => !busy.value)
+const generalForm = ref(null)
+const removePicture = ref(false)
+const completedSections = ref([])
 const errorMessage = ref("")
 const pictureUrl = ref("")
 const stagedPreview = ref("")
@@ -562,7 +586,13 @@ function revokePreview() {
   stagedPreview.value = ""
 }
 
+uppy.value.on("restriction-failed", (_file, error) => {
+  removePicture.value = false
+  displayError(error)
+})
 uppy.value.on("file-added", (file) => {
+  removePicture.value = false
+  errorMessage.value = ""
   revokePreview()
   stagedPreview.value = URL.createObjectURL(file.data)
 })
@@ -575,11 +605,13 @@ uppy.value.on("file-editor:complete", (file) => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener("beforeunload", warnBeforeUnload)
   revokePreview()
   if (typeof uppy.value.close === "function") uppy.value.close({ reason: "unmount" })
 })
 
 function resetPicture() {
+  removePicture.value = false
   uppy.value.getFiles().forEach((file) => uppy.value.removeFile(file.id))
   revokePreview()
 }
@@ -628,6 +660,7 @@ watch(
   () => route.params.id,
   async (id) => {
     const generation = ++loadGeneration
+    completedSections.value = []
     data.value = null
     loading.value = true
     errorMessage.value = ""
@@ -701,32 +734,97 @@ function coachesDirty(id) {
   return !same(teacherIds(sessionValues[id] || []), sessionOriginal[id] || [])
 }
 
-async function saveGeneral() {
-  if (busy.value || !generalDirty.value) return
+const dirtySessions = computed(() => (data.value?.sessions || []).filter((session) => coachesDirty(session.id)))
+const pendingSections = computed(() => {
+  const labels = []
+  if (generalDirty.value) labels.push(t("Course information"))
+  if (extraDirty.value) labels.push(t("Extra fields"))
+  if (dirtySessions.value.length) labels.push(t("Tutors"))
+  if (removePicture.value || stagedPreview.value) labels.push(t("Course picture"))
+  return labels
+})
+const editorDirty = computed(() => pendingSections.value.length > 0)
+const unsaved = computed(() => editorDirty.value || catalogueDirty.value)
+
+function warnBeforeUnload(event) {
+  if (!unsaved.value && !busy.value) return
+  event.preventDefault()
+  event.returnValue = true
+}
+window.addEventListener("beforeunload", warnBeforeUnload)
+
+function confirmNavigation() {
+  if (busy.value) return false
+  if (!unsaved.value) return true
+  return new Promise((resolve) =>
+    requireConfirmation({
+      message: t("You have unsaved changes. Leave anyway?"),
+      accept: () => resolve(true),
+      reject: () => resolve(false),
+    }),
+  )
+}
+onBeforeRouteLeave(confirmNavigation)
+onBeforeRouteUpdate(confirmNavigation)
+
+async function saveChanges() {
+  if (busy.value || !editorDirty.value || !generalForm.value?.reportValidity()) return
   busy.value = true
   errorMessage.value = ""
+  completedSections.value = []
+  Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
+  let section = ""
+  const completed = []
   try {
-    const result = await post("action", generalChanges())
-    const fresh = await getData(data.value.id)
-    // Other sections may contain unsaved values; refresh only the saved section.
-    copyGeneral(fresh)
-    copySessions(fresh, true)
-    Object.assign(data.value, {
-      course: fresh.course,
-      teachers: fresh.teachers,
-      categories: fresh.categories,
-      rooms: fresh.rooms,
-      languages: fresh.languages,
-      sessions: fresh.sessions,
-      canPropagate: fresh.canPropagate,
-    })
-    if (result.visualCodeInUse) showWarningNotification(t("This visual code is already used by another course."))
-    showSuccessNotification(t("Saved."))
+    // Save explicit tutor selections before automatic propagation adds course teachers.
+    for (const session of dirtySessions.value) {
+      section = t("Tutors") + " · " + session.title
+      await saveCoaches(session.id)
+      completed.push(section)
+    }
+    if (generalDirty.value) {
+      section = t("Course information")
+      await saveGeneral()
+      completed.push(section)
+    }
+    if (extraDirty.value) {
+      section = t("Extra fields")
+      await saveExtras()
+      completed.push(section)
+    }
+    // Never delete an existing picture until all preceding changes have succeeded.
+    if (removePicture.value || stagedPreview.value) {
+      section = t("Course picture")
+      await savePicture()
+      completed.push(section)
+    }
+    showSuccessNotification(t("Changes saved"))
   } catch (error) {
-    displayError(error)
+    completedSections.value = completed
+    if (error?.response?.data?.fieldErrors) Object.assign(fieldErrors, error.response.data.fieldErrors)
+    const reason = error?.response?.data?.error || (error?.response ? t("Saving failed.") : error?.message)
+    errorMessage.value = [section, reason || t("Saving failed.")].join(" · ")
+    showErrorNotification(errorMessage.value)
   } finally {
     busy.value = false
   }
+}
+
+async function saveGeneral() {
+  const result = await post("action", generalChanges())
+  const fresh = await getData(data.value.id)
+  copyGeneral(fresh)
+  copySessions(fresh, true)
+  Object.assign(data.value, {
+    course: fresh.course,
+    teachers: fresh.teachers,
+    categories: fresh.categories,
+    rooms: fresh.rooms,
+    languages: fresh.languages,
+    sessions: fresh.sessions,
+    canPropagate: fresh.canPropagate,
+  })
+  if (result.visualCodeInUse) showWarningNotification(t("This visual code is already used by another course."))
 }
 
 async function saveCatalogue() {
@@ -753,19 +851,9 @@ async function saveCatalogue() {
 }
 
 async function saveCoaches(id) {
-  if (busy.value || !coachesDirty(id)) return
-  busy.value = true
-  errorMessage.value = ""
-  try {
-    const selected = teacherIds(sessionValues[id])
-    await post("coaches-action", { sessionId: id, coaches: selected, original: sessionOriginal[id] })
-    sessionOriginal[id] = selected
-    showSuccessNotification(t("Saved."))
-  } catch (error) {
-    displayError(error)
-  } finally {
-    busy.value = false
-  }
+  const selected = teacherIds(sessionValues[id])
+  await post("coaches-action", { sessionId: id, coaches: selected, original: sessionOriginal[id] })
+  sessionOriginal[id] = selected
 }
 
 function searchTeachers(query) {
@@ -834,57 +922,52 @@ function appendExtra(payload, field) {
 }
 
 async function saveExtras() {
-  if (busy.value || !extraDirty.value) return
-  busy.value = true
-  errorMessage.value = ""
-  Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
-  try {
-    const payload = new FormData()
-    const original = {}
-    for (const field of changedExtras.value) {
-      payload.append("changed_fields[]", field.variable)
-      original[field.variable] = extraOriginal[field.variable]
-      appendExtra(payload, field)
-    }
-    payload.set("original", JSON.stringify(original))
-    await post("extra-action", payload)
-    const fresh = await getData(data.value.id)
-    data.value.extraFields = fresh.extraFields
-    copyExtras(fresh)
-    showSuccessNotification(t("Saved."))
-  } catch (error) {
-    if (error?.response?.data?.fieldErrors) Object.assign(fieldErrors, error.response.data.fieldErrors)
-    displayError(error)
-  } finally {
-    busy.value = false
+  const payload = new FormData()
+  const original = {}
+  for (const field of changedExtras.value) {
+    payload.append("changed_fields[]", field.variable)
+    original[field.variable] = extraOriginal[field.variable]
+    appendExtra(payload, field)
   }
+  payload.set("original", JSON.stringify(original))
+  await post("extra-action", payload)
+  const fresh = await getData(data.value.id)
+  data.value.extraFields = fresh.extraFields
+  copyExtras(fresh)
 }
 
-function confirmDeletePicture() {
-  requireConfirmation({ message: t("Delete picture"), accept: () => savePicture(true) })
+function togglePictureRemoval() {
+  if (removePicture.value) {
+    removePicture.value = false
+    return
+  }
+  requireConfirmation({
+    message: t("Delete picture"),
+    accept: () => {
+      if (!busy.value && !stagedPreview.value) removePicture.value = true
+    },
+  })
 }
 
-async function savePicture(remove) {
-  if (busy.value) return
+async function savePicture() {
   const file = uppy.value.getFiles()[0]
-  if (!remove && !file) return
-  busy.value = true
-  errorMessage.value = ""
-  try {
-    const payload = new FormData()
-    payload.set("original", JSON.stringify(data.value.pictureRevision))
-    if (remove) payload.set("delete", "1")
-    else payload.set("picture", file.data, file.name)
-    const result = await post("picture-action", payload)
-    data.value.pictureRevision = result.pictureRevision
-    data.value.pictureUrl = result.pictureUrl
-    pictureUrl.value = `${result.pictureUrl}${result.pictureUrl.includes("?") ? "&" : "?"}v=${Date.now()}`
-    resetPicture()
-    showSuccessNotification(t("Saved."))
-  } catch (error) {
-    displayError(error)
-  } finally {
-    busy.value = false
+  const payload = new FormData()
+  const revision = data.value.pictureRevision
+  payload.set("original", JSON.stringify(revision))
+  if (file) payload.set("picture", file.data, file.name)
+  else if (removePicture.value) payload.set("delete", "1")
+  else throw new Error(t("The picture could not be uploaded"))
+  const result = await post("picture-action", payload)
+  if (
+    !Array.isArray(result?.pictureRevision) ||
+    !result.pictureUrl ||
+    (file ? !result.pictureRevision.length || same(result.pictureRevision, revision) : result.pictureRevision.length)
+  ) {
+    throw new Error(t("The picture could not be uploaded"))
   }
+  data.value.pictureRevision = result.pictureRevision
+  data.value.pictureUrl = result.pictureUrl
+  pictureUrl.value = `${result.pictureUrl}${result.pictureUrl.includes("?") ? "&" : "?"}v=${Date.now()}`
+  resetPicture()
 }
 </script>

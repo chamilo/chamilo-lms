@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service;
 
+use DateTimeZone;
 use ExtraField;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -80,16 +81,11 @@ class UserExtraFieldFormService
             $valueType = (int) $field['value_type'];
 
             if (ExtraField::FIELD_TYPE_TIMEZONE === $valueType) {
-                // FIELD_TYPE_TIMEZONE has no rows in extra_field_option at all --
-                // the legacy page populates its <select> straight from PHP's own
-                // DateTimeZone::listIdentifiers() (via api_get_timezones()), not
-                // from stored options, so the normal loop below would otherwise
-                // always leave it with zero choices.
+                // Timezones have no stored options. Keep the alphabetical order of the original form.
+                $timezones = DateTimeZone::listIdentifiers();
+                sort($timezones);
                 $options = [];
-                foreach (array_keys(api_get_timezones()) as $timezone) {
-                    if ('' === $timezone) {
-                        continue;
-                    }
+                foreach ($timezones as $timezone) {
                     $options[] = ['value' => $timezone, 'label' => $timezone];
                 }
             } elseif (\in_array($valueType, $hierarchicalTypes, true)) {

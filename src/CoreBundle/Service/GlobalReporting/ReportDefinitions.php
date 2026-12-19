@@ -918,7 +918,7 @@ final class ReportDefinitions
                 'title' => $translate('Special exports'),
                 'description' => $translate('Special platform exports.'),
                 'category' => self::CATEGORY_EXPORT,
-                'url' => '/main/admin/special_exports.php',
+                'url' => '/admin/special-exports',
                 'roles' => $admin,
                 'permission' => 'reports.export',
             ],

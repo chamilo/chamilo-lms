@@ -679,6 +679,18 @@ export default {
       component: () => import("../views/admin/CourseImport.vue"),
     },
     {
+      name: "AdminSpecialExports",
+      path: "special-exports",
+      meta: {
+        breadcrumbParents: adminOnlyCrumbs("tracking"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Special exports",
+      },
+      component: () => import("../views/admin/SpecialExports.vue"),
+    },
+    {
       name: "AdminCourseExport",
       path: "course-export",
       meta: {

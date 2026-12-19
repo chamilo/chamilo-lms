@@ -1,4 +1,11 @@
 {
+    "Special exports": "Special exports",
+    "Special create full backup": "Special create full backup",
+    "Special let me select items": "Special let me select items",
+    "This is a very heavy operation. Run it outside normal usage hours.": "This is a very heavy operation. Run it outside normal usage hours.",
+    "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension.": "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension.",
+    "Selecting a session also includes the base course documents.": "Selecting a session also includes the base course documents.",
+    "No documents to export.": "No documents to export.",
     "Category exists": "Category exists",
     "Check the gradebook and its dependencies.": "Check the gradebook and its dependencies.",
     "Depends on assessments": "Depends on assessments",

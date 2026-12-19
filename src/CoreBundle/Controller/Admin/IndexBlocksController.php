@@ -695,7 +695,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-special-export',
-            'url' => '/main/admin/special_exports.php',
+            'url' => '/admin/special-exports',
             'label' => $this->translator->trans('Special exports'),
         ];
         $items[] = [

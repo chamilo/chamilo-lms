@@ -2419,3 +2419,27 @@ msgstr "Weight"
 
 msgid "Yes"
 msgstr "Yes"
+
+msgid "Special exports"
+msgstr "Special exports"
+
+msgid "Special create full backup"
+msgstr "Special create full backup"
+
+msgid "Special let me select items"
+msgstr "Special let me select items"
+
+msgid "This is a very heavy operation. Run it outside normal usage hours."
+msgstr "This is a very heavy operation. Run it outside normal usage hours."
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+
+msgid "Selecting a session also includes the base course documents."
+msgstr "Selecting a session also includes the base course documents."
+
+msgid "No documents to export."
+msgstr "No documents to export."
+
+msgid "Create a backup"
+msgstr "Create a backup"

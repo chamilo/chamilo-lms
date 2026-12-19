@@ -18,6 +18,7 @@ use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use SensitiveParameter;
+use Throwable;
 
 /**
  * Oracle (beta) only: sets the session up like MySQL's (ISO date formats, "." as decimal separator, comparisons and
@@ -74,6 +75,17 @@ final class OracleMiddleware implements Middleware
             {
                 $connection = parent::connect($params);
                 $connection->exec(OracleMiddleware::SESSION_SQL);
+
+                if (!SqlServerSqlRewriter::hasOracleClobColumns()) {
+                    // The columns Oracle cannot group, compare or sort: the rewriter needs their names. Without them it
+                    // keeps the few it knows, so a lookup that fails must not stop the connection.
+                    try {
+                        SqlServerSqlRewriter::setOracleClobColumns(
+                            array_map('strval', $connection->query("SELECT DISTINCT LOWER(column_name) FROM user_tab_columns WHERE data_type = 'CLOB'")->fetchFirstColumn())
+                        );
+                    } catch (Throwable) {
+                    }
+                }
 
                 return new class($connection) extends AbstractConnectionMiddleware {
                     private ?string $lastInsertTable = null;

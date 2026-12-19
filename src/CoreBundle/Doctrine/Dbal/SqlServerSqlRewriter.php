@@ -39,6 +39,14 @@ final class SqlServerSqlRewriter
     private const ORACLE_CLOB_COLUMNS = ['field_value', 'option_value', 'question'];
 
     /**
+     * The names of every CLOB column of the schema (lower case), read once from the database by the Oracle middleware;
+     * ORACLE_CLOB_COLUMNS is what is known without a connection.
+     *
+     * @var array<string, true>
+     */
+    private static array $oracleClobColumns = [];
+
+    /**
      * Words that Oracle refuses as the alias of a column but not as the alias of a table, which is quoted elsewhere
      * ("session.title AS session": ORA-00923).
      */
@@ -498,6 +506,26 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * @param list<string> $names the lower case names of the CLOB columns of the schema
+     */
+    public static function setOracleClobColumns(array $names): void
+    {
+        self::$oracleClobColumns = array_fill_keys(array_map('strtolower', $names), true);
+    }
+
+    public static function hasOracleClobColumns(): bool
+    {
+        return [] !== self::$oracleClobColumns;
+    }
+
+    private static function isOracleClobName(string $name): bool
+    {
+        $name = strtolower(trim($name, '[]"`'));
+
+        return \in_array($name, self::ORACLE_CLOB_COLUMNS, true) || isset(self::$oracleClobColumns[$name]);
+    }
+
+    /**
      * The index of the last token of a column name written "name" or "alias.name" that starts at $start, when the name
      * is one of a CLOB column of Oracle and the column is not called as a function.
      *
@@ -509,7 +537,7 @@ final class SqlServerSqlRewriter
         while ('.' === ($tokens[$end + 1][1] ?? '') && 'word' === ($tokens[$end + 2][0] ?? '')) {
             $end += 2;
         }
-        if ('word' !== $tokens[$end][0] || !\in_array(strtolower($tokens[$end][1]), self::ORACLE_CLOB_COLUMNS, true)) {
+        if ('word' !== $tokens[$end][0] || !self::isOracleClobName($tokens[$end][1])) {
             return null;
         }
         $next = self::nextSignificant($tokens, $end);
@@ -1212,9 +1240,11 @@ final class SqlServerSqlRewriter
         // Expression and alias of each select item.
         $expressions = [];
         $aliases = [];
+        $aliasTokens = [];
         foreach ($selectItems as $n => $item) {
             [$expression, $alias] = self::splitAlias($item);
             $expressions[$n] = $expression;
+            $aliasTokens[$n] = $alias;
             if (null !== $alias) {
                 $aliases[strtolower(trim($alias[1], '[]"`'))] = $n;
             }
@@ -1267,7 +1297,22 @@ final class SqlServerSqlRewriter
             }
         }
 
-        if (!$changed) {
+        // A CLOB column of the select list cannot be grouped, and Oracle does not read it as following from the key:
+        // its value is the one of the group, which MIN() of its first 4000 characters gives back as a CLOB.
+        $wrapped = [];
+        if ($oracle) {
+            foreach ($expressions as $n => $expression) {
+                $sig = self::significant($expression);
+                $count = \count($sig);
+                $isReference = (1 === $count && 'word' === $sig[0][0])
+                    || (3 === $count && 'word' === $sig[0][0] && '.' === $sig[1][1] && 'word' === $sig[2][0]);
+                if ($isReference && self::isOracleClobName($sig[$count - 1][1]) && !isset($known[self::normalize($expression)])) {
+                    $wrapped[$n] = $sig[$count - 1][1];
+                }
+            }
+        }
+
+        if (!$changed && [] === $wrapped) {
             return null;
         }
 
@@ -1286,7 +1331,39 @@ final class SqlServerSqlRewriter
             $list[] = ['space', ' '];
         }
 
-        return array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+        if ([] === $wrapped) {
+            return array_merge(\array_slice($tokens, 0, $by + 1), $list, $tail);
+        }
+
+        $newSelect = [];
+        foreach ($selectItems as $n => $item) {
+            if ($n > 0) {
+                $newSelect[] = ['punct', ','];
+            }
+            if (!isset($wrapped[$n])) {
+                foreach ($item as $token) {
+                    $newSelect[] = $token;
+                }
+
+                continue;
+            }
+            $newSelect[] = ['space', ' '];
+            $newSelect[] = ['word', 'TO_CLOB(MIN(DBMS_LOB.SUBSTR('];
+            foreach (self::significantRun($expressions[$n]) as $token) {
+                $newSelect[] = $token;
+            }
+            $newSelect[] = ['word', ', 4000, 1))) AS '];
+            $newSelect[] = ['word', null !== $aliasTokens[$n] ? $aliasTokens[$n][1] : $wrapped[$n]];
+            $newSelect[] = ['space', ' '];
+        }
+
+        return array_merge(
+            \array_slice($tokens, 0, $selectStart),
+            $newSelect,
+            \array_slice($tokens, $from, $by + 1 - $from),
+            $list,
+            $tail
+        );
     }
 
     /**
@@ -1499,7 +1576,7 @@ final class SqlServerSqlRewriter
             if ('word' === $token[0] && ('SELECT' === $upper || 'OVER' === $upper || (\in_array($upper, $aggregates, true) && '(' === $next))) {
                 return false;
             }
-            if ($oracle && \in_array($token[0], ['word', 'quoted'], true) && \in_array(strtolower(trim($token[1], '[]"`')), self::ORACLE_CLOB_COLUMNS, true)) {
+            if ($oracle && \in_array($token[0], ['word', 'quoted'], true) && self::isOracleClobName($token[1])) {
                 return false;
             }
             if (\in_array($token[0], ['word', 'quoted'], true) && '(' !== $next && !('word' === $token[0] && \in_array($upper, $notColumns, true))) {

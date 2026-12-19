@@ -298,6 +298,32 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame([1 => 'a', 2 => 'b', 3 => 50, 4 => 25], $recorder->bound, 'The offset now comes first.');
     }
 
+    public function testOracleGivesTheValueOfTheGroupForAClobColumnOfAGroupedSelect(): void
+    {
+        SqlServerSqlRewriter::setOracleClobColumns(['survey_question', 'description']);
+
+        try {
+            self::assertSame(
+                [
+                    'SELECT c0_.iid AS iid_0, TO_CLOB(MIN(DBMS_LOB.SUBSTR(c0_.survey_question, 4000, 1))) AS survey_question_2 , COUNT(c1_.iid) AS sclr_3 FROM c_survey_question c0_ LEFT JOIN o c1_ ON (c1_.question_id = c0_.iid) GROUP BY c0_.iid',
+                    [],
+                ],
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT c0_.iid AS iid_0, c0_.survey_question AS survey_question_2, COUNT(c1_.iid) AS sclr_3 FROM c_survey_question c0_ LEFT JOIN o c1_ ON (c1_.question_id = c0_.iid) GROUP BY c0_.iid'),
+            );
+            self::assertSame(
+                ['SELECT t.id, TO_CLOB(MIN(DBMS_LOB.SUBSTR(t.description, 4000, 1))) AS description FROM t JOIN u ON u.t = t.id GROUP BY t.id', []],
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT t.id, t.description FROM t JOIN u ON u.t = t.id GROUP BY t.id'),
+            );
+            self::assertSame(
+                'SELECT t.id, MIN(t.title) FROM t GROUP BY t.id',
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT t.id, MIN(t.title) FROM t GROUP BY t.id')[0],
+                'A column that is not a CLOB column is left alone.',
+            );
+        } finally {
+            SqlServerSqlRewriter::setOracleClobColumns([]);
+        }
+    }
+
     #[DataProvider('oracleProvider')]
     public function testRewritesForOracle(string $sql, string $expected, array $swaps = []): void
     {

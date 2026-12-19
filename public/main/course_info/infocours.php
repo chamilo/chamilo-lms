@@ -589,15 +589,53 @@ $form->addEndPanel();
 
 // --- End of legacy block, from here panels start as usual ---
 
-$directUrl = api_get_path(WEB_PATH)."register?c=$courseId&e=1";
-$directUrlLink = Display::url($directUrl, $directUrl);
+$registrationUrl = api_get_path(WEB_CODE_PATH)."auth/registration.php?c=$courseId";
+$registrationUrlLink = Display::url($registrationUrl, $registrationUrl);
+$isPublicCourse = isset($_course['visibility']) && Course::OPEN_WORLD === (int) $_course['visibility'];
 
-$directLinkHtml = sprintf(
-    get_lang(
-        'If your course is public or open, you can use the direct link below to send an invitation to new users, so after registration, they will be sent directly to the course. Also, you can add the e=1 parameter to the URL, replacing "1" by an exercise ID to send them directly to a specific exam. The exercise ID can be discovered in the URL when clicking on an exercise to open it.<br/>%s'
-    ),
-    $directUrlLink
-);
+if ($isPublicCourse) {
+    $directUrl = $router->generate(
+        'chamilo_core_course_direct',
+        ['cid' => $courseId],
+        \Symfony\Component\Routing\Generator\UrlGeneratorInterface::ABSOLUTE_URL
+    );
+    $directUrlLink = Display::url($directUrl, $directUrl);
+    $copyLinkLabel = get_lang('Copy link');
+    $copiedLinkLabel = get_lang('Copied to clipboard');
+    $copyButton = '<button type="button" class="btn btn-sm btn-outline-secondary ms-2 course-settings-copy-link" '
+        .'data-copy-url="'.htmlspecialchars($directUrl, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'">'
+        .htmlspecialchars($copyLinkLabel, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'</button>';
+    $directLinkHtml = '<p class="mb-2">'.get_lang('Direct course link').': '.$directUrlLink.$copyButton.'</p>';
+    $directLinkHtml .= '<p class="mb-0">'.get_lang(
+        'Link for new users to register and join. You can add the e parameter with an exercise ID to the registration URL to send them directly to a specific exam.'
+    ).'<br/>'.$registrationUrlLink.'</p>';
+
+    $htmlHeadXtra[] = '<script>
+document.addEventListener("DOMContentLoaded", function () {
+    var copyButton = document.querySelector(".course-settings-copy-link");
+    if (!copyButton) {
+        return;
+    }
+
+    copyButton.addEventListener("click", async function () {
+        var url = copyButton.dataset.copyUrl;
+        try {
+            await navigator.clipboard.writeText(url);
+            copyButton.textContent = '.json_encode($copiedLinkLabel).';
+        } catch (error) {
+            window.prompt('.json_encode($copyLinkLabel).', url);
+        }
+    });
+});
+</script>';
+} else {
+    $directLinkHtml = sprintf(
+        get_lang(
+            'If your course is public or open, you can use the direct link below to send an invitation to new users, so after registration, they will be sent directly to the course. Also, you can add the e=1 parameter to the URL, replacing "1" by an exercise ID to send them directly to a specific exam. The exercise ID can be discovered in the URL when clicking on an exercise to open it.<br/>%s'
+        ),
+        $registrationUrlLink
+    );
+}
 $directLinkElement = $form->createElement(
     'static',
     'direct_link',

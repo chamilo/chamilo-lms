@@ -61,13 +61,10 @@ const props = defineProps({
 defineEmits(["update:modelValue"])
 
 const customClass = computed(() => {
-  if (props.withoutBorders) {
-    if (props.modelValue) {
-      return "!bg-primary-light text-primary border-none hover:bg-primary-border hover:text-primary "
-    } else {
-      return "bg-white text-black border-none hover:bg-primary-light hover:text-primary "
-    }
+  if (!props.withoutBorders) {
+    return ""
   }
-  return ""
+
+  return ["toggle-button", props.modelValue ? "toggle-button--on" : "toggle-button--off"]
 })
 </script>

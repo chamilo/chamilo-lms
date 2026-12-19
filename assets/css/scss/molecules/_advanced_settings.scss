@@ -1,0 +1,14 @@
+// Collapsible group of optional form fields (BaseAdvancedSettingsButton).
+@layer components {
+  .advanced-settings {
+    @apply my-3;
+
+    &__toggle {
+      @apply inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-gradient;
+    }
+
+    &__panel {
+      @apply mt-3 rounded-lg border border-gray-25 bg-gray-10 p-4;
+    }
+  }
+}

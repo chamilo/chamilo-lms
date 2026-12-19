@@ -1,14 +1,14 @@
 <template>
-  <div class="border border-gray-50 p-1 rounded-md flex flex-wrap items-center">
-    <div class="flex flex-wrap items-center p-1 flex-grow min-h-[38px] outline-none border-none">
+  <div class="input-tags">
+    <div class="input-tags__list">
       <div
         v-for="(tag, index) in tags"
         :key="index"
-        class="bg-primary text-white me-1 mb-1 px-2.5 py-1 rounded-full flex items-center text-sm"
+        class="input-tags__tag"
       >
         {{ tag }}
         <span
-          class="ms-2 cursor-pointer font-bold"
+          class="input-tags__remove"
           @click.stop="removeTag(index)"
           >&times;</span
         >
@@ -16,7 +16,7 @@
       <input
         ref="tagInput"
         v-model="newTag"
-        class="flex-grow outline-none border-none p-0 m-0 text-sm"
+        class="input-tags__input"
         placeholder="Add a tag"
         @keyup="checkInputKey"
         @keydown.delete="deleteLastTag"

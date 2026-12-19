@@ -61,3 +61,26 @@
     @apply bg-secondary;
   }
 }
+
+// Free-text tag field (BaseInputTags).
+@layer components {
+  .input-tags {
+    @apply border border-gray-50 p-1 rounded-md flex flex-wrap items-center;
+
+    &__list {
+      @apply flex flex-wrap items-center p-1 flex-grow min-h-[38px] outline-none border-none;
+    }
+
+    &__tag {
+      @apply bg-primary text-white me-1 mb-1 px-2.5 py-1 rounded-full flex items-center text-sm;
+    }
+
+    &__remove {
+      @apply ms-2 cursor-pointer font-bold;
+    }
+
+    &__input {
+      @apply flex-grow outline-none border-none p-0 m-0 text-sm;
+    }
+  }
+}

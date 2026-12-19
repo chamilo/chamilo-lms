@@ -69,13 +69,18 @@ final readonly class CourseEditExtraFieldFormService
             $field['id'] = $id;
             $field['fileExists'] = $fileExists;
             // The legacy writer cannot unambiguously edit historical duplicate rows or option checkboxes.
-            $field['readOnly'] = $multipleRows || (ExtraField::FIELD_TYPE_CHECKBOX === $type && [] !== $field['options']);
+            $reason = null;
+            if ($multipleRows) {
+                $reason = 'duplicate_rows';
+            } elseif (ExtraField::FIELD_TYPE_CHECKBOX === $type && [] !== $field['options']) {
+                $reason = 'checkbox_options';
+            }
             if ($isFile) {
                 $asset = [] !== $rows ? $rows[0]->getAsset() : null;
                 $url = null !== $asset ? (string) $this->assets->getAssetUrl($asset) : '';
                 // Use only local asset URLs, as the scheduled-announcement attachment reader does.
                 if (null !== $asset && (!str_starts_with($url, '/') || str_starts_with($url, '//') || str_contains($url, '\\') || preg_match('/[\x00-\x20\x7f]/', $url))) {
-                    $field['readOnly'] = true;
+                    $reason ??= 'asset_url';
                     $url = '';
                 }
                 $field['initialValue'] = $url;
@@ -83,16 +88,18 @@ final readonly class CourseEditExtraFieldFormService
                 $field['fileRevision'] = $this->fileRevision($rows);
             }
             if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type && [] === $field['options']) {
-                $field['readOnly'] = true;
+                $reason ??= 'missing_options';
             }
             if (\in_array($type, [ExtraField::FIELD_TYPE_RADIO, ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_TIMEZONE], true)
                 && '' !== $field['initialValue'] && !\in_array($field['initialValue'], array_map('strval', array_column($field['options'], 'value')), true)
             ) {
-                $field['readOnly'] = true;
+                $reason ??= 'unknown_option';
             }
             if (ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type && [] !== array_diff($field['initialValue'], array_column($field['options'], 'value'))) {
-                $field['readOnly'] = true;
+                $reason ??= 'unknown_option';
             }
+            $field['readOnly'] = null !== $reason;
+            $field['readOnlyReason'] = $reason;
             $definitions[] = $field;
         }
 

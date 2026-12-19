@@ -168,7 +168,7 @@ class IndexBlocksController extends BaseController
                 ];
             }
 
-            if ('true' === $this->settingsManager->getSetting('gradebook.gradebook_dependency')) {
+            if (\in_array($this->settingsManager->getSetting('gradebook.gradebook_dependency', true), ['true', true], true)) {
                 $json['gradebook'] = [
                     'id' => 'block-admin-gradebook',
                     'editable' => false,
@@ -837,7 +837,7 @@ class IndexBlocksController extends BaseController
         $items = [];
         $items[] = [
             'class' => 'item-gradebook-list',
-            'url' => '/main/admin/gradebook_list.php',
+            'route' => ['name' => 'AdminGradebooks'],
             'label' => $this->translator->trans('List'),
         ];
 

@@ -115,6 +115,7 @@ export const chamiloIconToClass = {
   "play-box-outline": "mdi mdi-play-box-outline",
   "plugin": "mdi mdi-puzzle",
   "plus": "mdi mdi-plus",
+  "plus-box": "mdi mdi-plus-box",
   "record-add": "mdi mdi-microphone-plus",
   "record-generic": "mdi mdi-microphone",
   "refresh": "mdi mdi-refresh",

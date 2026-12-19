@@ -2314,3 +2314,105 @@ msgstr ""
 
 msgid "h"
 msgstr ""
+
+msgid "Access denied"
+msgstr ""
+
+msgid "Add"
+msgstr ""
+
+msgid "An error occurred. Please try again."
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Category exists"
+msgstr ""
+
+msgid "Check the gradebook and its dependencies."
+msgstr ""
+
+msgid "Course"
+msgstr ""
+
+msgid "Course list"
+msgstr ""
+
+msgid "Depends on assessments"
+msgstr ""
+
+msgid "Detail"
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Gradebooks"
+msgstr ""
+
+msgid "Loading"
+msgstr ""
+
+msgid "Mandatory courses"
+msgstr ""
+
+msgid "Minimum number of assessments to validate"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name or course code"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No results found"
+msgstr ""
+
+msgid "Not found"
+msgstr ""
+
+msgid "Number of assessments to validate in dependencies"
+msgstr ""
+
+msgid "Other courses"
+msgstr ""
+
+msgid "Other courses passed"
+msgstr ""
+
+msgid "Passed"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "The required number exceeds the selected dependencies."
+msgstr ""
+
+msgid "This gradebook has no dependency"
+msgstr ""
+
+msgid "Update successful"
+msgstr ""
+
+msgid "Users"
+msgstr ""
+
+msgid "Weight"
+msgstr ""
+
+msgid "Yes"
+msgstr ""

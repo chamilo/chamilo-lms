@@ -151,6 +151,54 @@ export default {
       component: () => import("../views/admin/StudentLinkingRequests.vue"),
     },
     {
+      name: "AdminGradebooks",
+      path: "gradebooks",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "list",
+        breadcrumb: "Gradebooks",
+        breadcrumbParents: sectionCrumbs("gradebook"),
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradebookAdd",
+      path: "gradebooks/add",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "add",
+        breadcrumb: "Add",
+        breadcrumbParents: [...sectionCrumbs("gradebook"), { label: "Gradebooks", route: { name: "AdminGradebooks" } }],
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradebookEdit",
+      path: "gradebooks/:id(\\d+)/edit",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "edit",
+        breadcrumb: "Edit",
+        breadcrumbParents: [...sectionCrumbs("gradebook"), { label: "Gradebooks", route: { name: "AdminGradebooks" } }],
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradebookDetail",
+      path: "gradebooks/:id(\\d+)/dependencies",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "detail",
+        breadcrumb: "Course list",
+        breadcrumbParents: [...sectionCrumbs("gradebook"), { label: "Gradebooks", route: { name: "AdminGradebooks" } }],
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
       name: "AdminGradeModels",
       path: "grade-models",
       meta: {

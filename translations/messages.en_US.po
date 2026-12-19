@@ -2317,3 +2317,105 @@ msgstr "Last work"
 
 msgid "h"
 msgstr "h"
+
+msgid "Access denied"
+msgstr "Access denied"
+
+msgid "Add"
+msgstr "Add"
+
+msgid "An error occurred. Please try again."
+msgstr "An error occurred. Please try again."
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Category exists"
+msgstr "Category exists"
+
+msgid "Check the gradebook and its dependencies."
+msgstr "Check the gradebook and its dependencies."
+
+msgid "Course"
+msgstr "Course"
+
+msgid "Course list"
+msgstr "Course list"
+
+msgid "Depends on assessments"
+msgstr "Depends on assessments"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Gradebooks"
+msgstr "Gradebooks"
+
+msgid "Loading"
+msgstr "Loading"
+
+msgid "Mandatory courses"
+msgstr "Mandatory courses"
+
+msgid "Minimum number of assessments to validate"
+msgstr "Minimum number of assessments to validate"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Name or course code"
+msgstr "Name or course code"
+
+msgid "No"
+msgstr "No"
+
+msgid "No results found"
+msgstr "No results found"
+
+msgid "Not found"
+msgstr "Not found"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Number of assessments to validate in dependencies"
+
+msgid "Other courses"
+msgstr "Other courses"
+
+msgid "Other courses passed"
+msgstr "Other courses passed"
+
+msgid "Passed"
+msgstr "Passed"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Save"
+msgstr "Save"
+
+msgid "Search"
+msgstr "Search"
+
+msgid "The required number exceeds the selected dependencies."
+msgstr "The required number exceeds the selected dependencies."
+
+msgid "This gradebook has no dependency"
+msgstr "This gradebook has no dependency"
+
+msgid "Update successful"
+msgstr "Update successful"
+
+msgid "Users"
+msgstr "Users"
+
+msgid "Weight"
+msgstr "Weight"
+
+msgid "Yes"
+msgstr "Yes"

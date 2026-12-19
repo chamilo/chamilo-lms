@@ -8,6 +8,8 @@ namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
 use Doctrine\DBAL\Platforms\Keywords\OracleKeywords;
 
+use const ARRAY_FILTER_USE_BOTH;
+
 /**
  * Makes the raw SQL of the legacy code and of the fixtures, written for MySQL/MariaDB, valid on SQL Server (beta):
  *
@@ -45,6 +47,19 @@ final class SqlServerSqlRewriter
      * @var array<string, true>
      */
     private static array $oracleClobColumns = [];
+
+    /**
+     * The columns of every table of the schema, read once from the database by the Oracle middleware: the lower case
+     * name of the table => [name of the column as Oracle stores it, whether it is a CLOB].
+     *
+     * @var array<string, list<array{0: string, 1: bool}>>
+     */
+    private static array $oracleTableColumns = [];
+
+    /**
+     * The alternation of the names of the CLOB columns, for the quick check of run().
+     */
+    private static ?string $oracleClobPattern = null;
 
     /**
      * Words that Oracle refuses as the alias of a column but not as the alias of a table, which is quoted elsewhere
@@ -100,14 +115,14 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|like|comment|field_value|option_value|question)(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|limit|user|session|date|group|order|like|comment|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::quoteMixedCaseAliases(self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))));
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))))));
         }
         $tokens = self::rewriteDateFunction($tokens, $oracle);
         if (!$oracle) {
@@ -427,6 +442,270 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * Oracle cannot compare the values of a CLOB, which is what DISTINCT does: "SELECT DISTINCT c.*, ... FROM course c"
+     * fails with ORA-22848 as soon as the table has a CLOB column. A SELECT DISTINCT with a CLOB in its list (written
+     * out, or hidden in "alias.*") becomes a SELECT of the other columns grouped by themselves, the CLOB columns being
+     * the first 4000 characters of the value of the group; the rows of one group are the same row of that table
+     * joined many times, so the value is the same in each. COUNT(DISTINCT clob) counts the first 4000 characters.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptClobDistinct(array $tokens): array
+    {
+        if ([] === self::$oracleClobColumns) {
+            return $tokens;
+        }
+
+        for ($i = 0; $i < \count($tokens); ++$i) {
+            if ('word' !== $tokens[$i][0]) {
+                continue;
+            }
+            $upper = strtoupper($tokens[$i][1]);
+            if ('SELECT' === $upper) {
+                $distinct = self::significantAfter($tokens, $i);
+                if (null !== $distinct && 'DISTINCT' === strtoupper($tokens[$distinct][1])) {
+                    $rewritten = self::rewriteClobDistinct($tokens, $i, $distinct);
+                    if (null !== $rewritten) {
+                        $tokens = $rewritten;
+                    }
+                }
+            } elseif ('COUNT' === $upper) {
+                $open = self::significantAfter($tokens, $i);
+                $keyword = null !== $open && '(' === $tokens[$open][1] ? self::significantAfter($tokens, $open) : null;
+                if (null === $keyword || 'DISTINCT' !== strtoupper($tokens[$keyword][1])) {
+                    continue;
+                }
+                $start = self::significantAfter($tokens, $keyword);
+                $end = null !== $start && 'word' === $tokens[$start][0] ? self::clobColumnEnd($tokens, $start) : null;
+                $close = null !== $end ? self::significantAfter($tokens, $end) : null;
+                if (null === $close || ')' !== $tokens[$close][1]) {
+                    continue;
+                }
+                $tokens = array_merge(
+                    \array_slice($tokens, 0, $start),
+                    [['word', 'DBMS_LOB.SUBSTR(']],
+                    \array_slice($tokens, $start, $end - $start + 1),
+                    [['word', ', 4000, 1)']],
+                    \array_slice($tokens, $end + 1),
+                );
+            }
+        }
+
+        return $tokens;
+    }
+
+    /**
+     * Whether "name" or "alias.name" is a CLOB column of one of the tables of the FROM, by what the schema says and not
+     * by the name alone: a column called "title" is a CLOB in one table and a VARCHAR in the next.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}>  $sig    the tokens of the column
+     * @param array<string, array{0: ?string, 1: string}> $tables alias => [table, alias as written]
+     */
+    private static function referenceIsClob(array $sig, array $tables): bool
+    {
+        $column = strtolower(trim($sig[\count($sig) - 1][1], '[]"`'));
+        $aliases = 3 === \count($sig) ? [strtolower(trim($sig[0][1], '[]"`'))] : array_keys($tables);
+        foreach ($aliases as $alias) {
+            foreach (self::$oracleTableColumns[$tables[$alias][0] ?? ''] ?? [] as [$name, $clob]) {
+                if (strtolower($name) === $column) {
+                    return $clob;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>|null null when the SELECT has nothing to change, or is not
+     *                                                         understood
+     */
+    private static function rewriteClobDistinct(array $tokens, int $select, int $distinct): ?array
+    {
+        $count = \count($tokens);
+
+        $from = null;
+        $depth = 0;
+        for ($j = $distinct + 1; $j < $count; ++$j) {
+            $text = $tokens[$j][1];
+            if ('(' === $text) {
+                ++$depth;
+            } elseif (')' === $text) {
+                if (0 === $depth) {
+                    return null;
+                }
+                --$depth;
+            } elseif (0 === $depth && 'word' === $tokens[$j][0] && 'FROM' === strtoupper($text)) {
+                $from = $j;
+
+                break;
+            }
+        }
+        if (null === $from) {
+            return null;
+        }
+
+        // The end of the block, and the tables it reads from with the name each goes by: alias => [table, alias as written].
+        $stop = ['ORDER', 'LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        $notAlias = ['ON', 'INNER', 'LEFT', 'RIGHT', 'FULL', 'CROSS', 'JOIN', 'WHERE', 'GROUP', 'ORDER', 'UNION', 'USING', 'NATURAL', 'LIMIT', 'HAVING', 'FETCH', 'OFFSET', 'FOR', 'OUTER', 'SET', 'INTERSECT', 'EXCEPT', 'MINUS'];
+        $tables = [];
+        $end = $count;
+        $depth = 0;
+        $inFrom = true;
+        $expectTable = true;
+        for ($j = $from + 1; $j < $count; ++$j) {
+            [$type, $text] = $tokens[$j];
+            if ('space' === $type || 'comment' === $type) {
+                continue;
+            }
+            if ('(' === $text) {
+                if (0 === $depth && $expectTable) {
+                    $expectTable = false;
+                    $tables['('.$j] = [null, $text];
+                }
+                ++$depth;
+
+                continue;
+            }
+            if (')' === $text) {
+                if (0 === $depth) {
+                    $end = $j;
+
+                    break;
+                }
+                --$depth;
+
+                continue;
+            }
+            if (0 !== $depth) {
+                continue;
+            }
+            if ('word' === $type) {
+                $upper = strtoupper($text);
+                if ('GROUP' === $upper || 'HAVING' === $upper) {
+                    return null;
+                }
+                if (\in_array($upper, $stop, true)) {
+                    $end = $j;
+
+                    break;
+                }
+                if ('WHERE' === $upper) {
+                    $inFrom = false;
+                    $expectTable = false;
+
+                    continue;
+                }
+                if ('JOIN' === $upper) {
+                    $expectTable = true;
+
+                    continue;
+                }
+                if ('ON' === $upper) {
+                    $expectTable = false;
+
+                    continue;
+                }
+            }
+            if (',' === $text && $inFrom) {
+                $expectTable = true;
+
+                continue;
+            }
+            if ($expectTable && \in_array($type, ['word', 'quoted'], true)) {
+                $expectTable = false;
+                $table = strtolower(trim($text, '[]"`'));
+                $alias = $text;
+                $next = self::significantAfter($tokens, $j);
+                if (null !== $next && 'word' === $tokens[$next][0] && 'AS' === strtoupper($tokens[$next][1])) {
+                    $next = self::significantAfter($tokens, $next);
+                }
+                if (null !== $next && \in_array($tokens[$next][0], ['word', 'quoted'], true) && !\in_array(strtoupper($tokens[$next][1]), $notAlias, true)) {
+                    $alias = $tokens[$next][1];
+                    $j = $next;
+                }
+                $tables[strtolower(trim($alias, '[]"`'))] = [$table, $alias];
+            }
+        }
+
+        $isAggregate = static fn (array $sig): bool => (bool) array_filter(
+            $sig,
+            static fn (array $token, int $n): bool => 'word' === $token[0]
+                && \in_array(strtoupper($token[1]), ['COUNT', 'SUM', 'MIN', 'MAX', 'AVG', 'GROUP_CONCAT', 'LISTAGG'], true)
+                && '(' === ($sig[$n + 1][1] ?? ''),
+            ARRAY_FILTER_USE_BOTH,
+        );
+
+        $items = [];
+        $group = [];
+        $touched = false;
+        foreach (self::splitItems($tokens, $distinct + 1, $from) as $item) {
+            $sig = self::significant($item);
+            $length = \count($sig);
+            if ($isAggregate($sig)) {
+                return null;
+            }
+
+            $star = (1 === $length && '*' === $sig[0][1]) || (3 === $length && '.' === $sig[1][1] && '*' === $sig[2][1]);
+            if ($star) {
+                $names = 1 === $length ? array_keys($tables) : [strtolower(trim($sig[0][1], '[]"`'))];
+                foreach ($names as $name) {
+                    $table = $tables[$name][0] ?? null;
+                    if (null === $table || !isset(self::$oracleTableColumns[$table])) {
+                        return null;
+                    }
+                    foreach (self::$oracleTableColumns[$table] as [$column, $clob]) {
+                        $reference = $tables[$name][1].'."'.$column.'"';
+                        if ($clob) {
+                            $touched = true;
+                            $items[] = ' TO_CLOB(MIN(DBMS_LOB.SUBSTR('.$reference.', 4000, 1))) AS "'.$column.'"';
+
+                            continue;
+                        }
+                        $items[] = ' '.$reference;
+                        $group[strtolower($reference)] = $reference;
+                    }
+                }
+
+                continue;
+            }
+
+            [$expression, $alias] = self::splitAlias($item);
+            $expressionSig = self::significant($expression);
+            $size = \count($expressionSig);
+            $isReference = (1 === $size && \in_array($expressionSig[0][0], ['word', 'quoted'], true))
+                || (3 === $size && \in_array($expressionSig[0][0], ['word', 'quoted'], true) && '.' === $expressionSig[1][1] && \in_array($expressionSig[2][0], ['word', 'quoted'], true));
+            if ($isReference && self::referenceIsClob($expressionSig, $tables)) {
+                $touched = true;
+                $name = null !== $alias ? $alias[1] : $expressionSig[$size - 1][1];
+                $items[] = ' TO_CLOB(MIN(DBMS_LOB.SUBSTR('.implode('', array_column($expressionSig, 1)).', 4000, 1))) AS '.$name;
+
+                continue;
+            }
+
+            $items[] = ' '.implode('', array_column(self::significantRun($item), 1));
+            $written = implode('', array_column(self::significantRun($expression), 1));
+            $group[strtolower($written)] = $written;
+        }
+
+        if (!$touched || [] === $group) {
+            return null;
+        }
+
+        return array_merge(
+            \array_slice($tokens, 0, $select + 1),
+            self::tokenize(implode(',', $items).' '),
+            \array_slice($tokens, $from, $end - $from),
+            self::tokenize(' GROUP BY '.implode(', ', $group).' '),
+            \array_slice($tokens, $end),
+        );
+    }
+
+    /**
      * Oracle refuses to compare a CLOB with "=" or to sort by one (ORA-22848), and the text of an extra field value or
      * of an option is one. A comparison with "=", "<>" or "!=" becomes DBMS_LOB.COMPARE() on the upper case of both
      * sides (a MySQL comparison of text ignores the case, and so does the one of the other text columns of Oracle here),
@@ -511,6 +790,27 @@ final class SqlServerSqlRewriter
     public static function setOracleClobColumns(array $names): void
     {
         self::$oracleClobColumns = array_fill_keys(array_map('strtolower', $names), true);
+        self::$oracleClobPattern = [] === self::$oracleClobColumns
+            ? null
+            : implode('|', array_map(static fn (string $name): string => preg_quote($name, '/'), array_keys(self::$oracleClobColumns)));
+    }
+
+    /**
+     * @param array<string, list<array{0: string, 1: bool}>> $tables the lower case name of a table => its columns as
+     *                                                               [name as Oracle stores it, is a CLOB]
+     */
+    public static function setOracleTableColumns(array $tables): void
+    {
+        self::$oracleTableColumns = $tables;
+        $names = [];
+        foreach ($tables as $columns) {
+            foreach ($columns as [$name, $clob]) {
+                if ($clob) {
+                    $names[] = $name;
+                }
+            }
+        }
+        self::setOracleClobColumns($names);
     }
 
     public static function hasOracleClobColumns(): bool

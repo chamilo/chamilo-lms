@@ -324,6 +324,39 @@ final class SqlServerSqlRewriterTest extends TestCase
         }
     }
 
+    public function testOracleGroupsASelectDistinctThatHasAClobColumnInsteadOfComparingTheClob(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns([
+            'course' => [['ID', false], ['TITLE', false], ['DESCRIPTION', true]],
+            'language' => [['ID', false], ['ISOCODE', false]],
+            'track_e_default' => [['ID', false], ['DEFAULT_VALUE', true], ['C_ID', false]],
+        ]);
+
+        try {
+            self::assertSame(
+                'SELECT c."ID", c."TITLE", TO_CLOB(MIN(DBMS_LOB.SUBSTR(c."DESCRIPTION", 4000, 1))) AS "DESCRIPTION", language.isocode AS course_language, c.id as real_id FROM course c INNER JOIN language language ON language.id = c.language_id WHERE c.id = ?  GROUP BY c."ID", c."TITLE", language.isocode, c.id ORDER BY c.title ASC',
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT DISTINCT c.*, language.isocode AS course_language, c.id as real_id FROM course c INNER JOIN language language ON language.id = c.language_id WHERE c.id = ? ORDER BY c.title ASC')[0],
+                'The star is written out, the CLOB column keeps its value per group, and the other columns are the group.',
+            );
+            self::assertSame(
+                'SELECT DISTINCT c.title FROM course c',
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT DISTINCT c.title FROM course c')[0],
+                'A DISTINCT without a CLOB column is left to Oracle.',
+            );
+            self::assertSame(
+                'SELECT COUNT(DISTINCT DBMS_LOB.SUBSTR(default_value, 4000, 1)) FROM track_e_default WHERE c_id = ?',
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT COUNT(DISTINCT default_value) FROM track_e_default WHERE c_id = ?')[0],
+            );
+            self::assertSame(
+                'SELECT * FROM track_e_default WHERE DBMS_LOB.COMPARE(UPPER(default_value), UPPER(?)) = 0',
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT * FROM track_e_default WHERE default_value = ?')[0],
+                'A column that is a CLOB in the schema is compared as one, whatever its name.',
+            );
+        } finally {
+            SqlServerSqlRewriter::setOracleTableColumns([]);
+        }
+    }
+
     #[DataProvider('oracleProvider')]
     public function testRewritesForOracle(string $sql, string $expected, array $swaps = []): void
     {

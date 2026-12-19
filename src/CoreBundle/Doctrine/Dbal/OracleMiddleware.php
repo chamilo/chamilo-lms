@@ -77,12 +77,15 @@ final class OracleMiddleware implements Middleware
                 $connection->exec(OracleMiddleware::SESSION_SQL);
 
                 if (!SqlServerSqlRewriter::hasOracleClobColumns()) {
-                    // The columns Oracle cannot group, compare or sort: the rewriter needs their names. Without them it
-                    // keeps the few it knows, so a lookup that fails must not stop the connection.
+                    // The columns of the schema, and which are CLOB: the rewriter needs them to leave out what Oracle cannot
+                    // group, compare or sort. Without them it keeps the few names it knows, so a lookup that fails must not
+                    // stop the connection.
                     try {
-                        SqlServerSqlRewriter::setOracleClobColumns(
-                            array_map('strval', $connection->query("SELECT DISTINCT LOWER(column_name) FROM user_tab_columns WHERE data_type = 'CLOB'")->fetchFirstColumn())
-                        );
+                        $tables = [];
+                        foreach ($connection->query('SELECT table_name, column_name, data_type FROM user_tab_columns ORDER BY table_name, column_id')->fetchAllNumeric() as [$table, $column, $type]) {
+                            $tables[strtolower((string) $table)][] = [(string) $column, 'CLOB' === $type];
+                        }
+                        SqlServerSqlRewriter::setOracleTableColumns($tables);
                     } catch (Throwable) {
                     }
                 }

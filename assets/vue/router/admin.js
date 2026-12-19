@@ -118,6 +118,17 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminTeacherTime",
+      path: "teacher-time",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Teachers time report",
+        breadcrumbParents: sectionCrumbs("tracking"),
+      },
+      component: () => import("../views/globalReporting/TeacherTime.vue"),
+    },
+    {
       name: "AdminReportsCatalog",
       path: "reports-catalog",
       meta: {

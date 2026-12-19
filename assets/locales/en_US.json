@@ -6250,5 +6250,8 @@
     "Permission": "Permission",
     "Canonical URL": "Canonical URL",
     "Legacy URL": "Legacy URL",
-    "Permission category": "Permission category"
+    "Permission category": "Permission category",
+    "Teachers time report": "Teachers time report",
+    "Excel export": "Excel export",
+    "Invalid date range.": "Invalid date range."
 }

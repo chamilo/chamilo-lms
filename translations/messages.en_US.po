@@ -2260,3 +2260,60 @@ msgstr "Legacy URL"
 
 msgid "Permission category"
 msgstr "Permission category"
+
+msgid "Teachers time report"
+msgstr "Teachers time report"
+
+msgid "Excel export"
+msgstr "Excel export"
+
+msgid "Invalid date range."
+msgstr "Invalid date range."
+
+msgid "Time spent between %s and %s"
+msgstr "Time spent between %s and %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Time report including all courses and sessions, by teacher"
+
+msgid "Time report for course %s"
+msgstr "Time report for course %s"
+
+msgid "Time report for session %s"
+msgstr "Time report for session %s"
+
+msgid "Time report for teacher %s"
+msgstr "Time report for teacher %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Total time"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Tutor name"
+msgstr "Tutor name"
+
+msgid "Time spent in portal"
+msgstr "Time spent in portal"
+
+msgid "First login in platform"
+msgstr "First login in platform"
+
+msgid "Latest login in platform"
+msgstr "Latest login in platform"
+
+msgid "Number of students"
+msgstr "Number of students"
+
+msgid "Number of works"
+msgstr "Number of works"
+
+msgid "Last work"
+msgstr "Last work"
+
+msgid "h"
+msgstr "h"

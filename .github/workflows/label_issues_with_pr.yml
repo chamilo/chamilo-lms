@@ -1,0 +1,93 @@
+name: Label issues that have a PR 🏷️
+
+# Puts the "Has PR" label on the open issues that an open pull request closes, and removes it when no open pull request
+# is left. GitHub only links them with a closing keyword in the description ("Fixes #123" for a bug, "Implements and
+# closes #123" for an improvement) or from the sidebar. "Implements #123" or "refs #123" alone do not.
+
+on:
+    # Needed to label issues for pull requests that come from forks. It has write access, so never check out or run the
+    # code of the pull request here.
+    pull_request_target:
+        types: [opened, edited, reopened, closed]
+    # Links added in the sidebar do not trigger anything
+    schedule:
+        - cron: '17 4 * * *'
+    workflow_dispatch:
+
+permissions:
+    issues: write
+    pull-requests: read
+
+# Each run handles all the issues, so a waiting run can be replaced by a newer one
+concurrency:
+    group: ${{ github.workflow }}
+
+jobs:
+    label:
+        if: github.repository == 'chamilo/chamilo-lms'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Update the labels
+              uses: actions/github-script@v9
+              with:
+                  script: |
+                      const label = 'Has PR';
+                      const repo = context.repo;
+
+                      const query = `query ($owner: String!, $repo: String!, $cursor: String) {
+                          repository(owner: $owner, name: $repo) {
+                              pullRequests(states: OPEN, first: 50, after: $cursor) {
+                                  nodes {
+                                      closingIssuesReferences(first: 50) {
+                                          nodes { number state repository { nameWithOwner } }
+                                      }
+                                  }
+                                  pageInfo { hasNextPage endCursor }
+                              }
+                          }
+                      }`;
+                      const withPr = new Set();
+                      let cursor = null;
+                      do {
+                          const { repository } = await github.graphql(query, { ...repo, cursor });
+                          const { nodes, pageInfo } = repository.pullRequests;
+                          for (const issue of nodes.flatMap((pr) => pr.closingIssuesReferences.nodes)) {
+                              if (issue.state === 'OPEN' && issue.repository.nameWithOwner === `${repo.owner}/${repo.repo}`) {
+                                  withPr.add(issue.number);
+                              }
+                          }
+                          cursor = pageInfo.hasNextPage ? pageInfo.endCursor : null;
+                      } while (cursor);
+
+                      const items = await github.paginate(
+                          github.rest.issues.listForRepo,
+                          { ...repo, labels: label, state: 'open', per_page: 100 },
+                      );
+                      const labelled = new Set(items.filter((item) => !item.pull_request).map((item) => item.number));
+
+                      try {
+                          await github.rest.issues.getLabel({ ...repo, name: label });
+                      } catch (error) {
+                          if (error.status !== 404) {
+                              throw error;
+                          }
+                          await github.rest.issues.createLabel({
+                              ...repo,
+                              name: label,
+                              color: '0e8a16',
+                              description: 'An open pull request addresses this issue. It may be incomplete.',
+                          });
+                      }
+
+                      for (const number of withPr) {
+                          if (!labelled.has(number)) {
+                              core.info(`Adding the label to #${number}`);
+                              await github.rest.issues.addLabels({ ...repo, issue_number: number, labels: [label] });
+                          }
+                      }
+                      for (const number of labelled) {
+                          if (!withPr.has(number)) {
+                              core.info(`Removing the label from #${number}`);
+                              await github.rest.issues.removeLabel({ ...repo, issue_number: number, name: label });
+                          }
+                      }

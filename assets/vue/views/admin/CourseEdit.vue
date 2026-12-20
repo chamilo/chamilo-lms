@@ -331,7 +331,7 @@
               <div v-if="field.readOnly && 9 !== field.valueType">
                 <label class="block font-semibold">{{ field.displayText }}</label>
                 <p>{{ field.fileExists ? t("Current file") : frozenLabel(field) || "—" }}</p>
-                <small class="text-caption text-gray-60">
+                <small class="text-caption text-gray-90">
                   {{ readOnlyMessage(field.readOnlyReason) }}
                 </small>
               </div>

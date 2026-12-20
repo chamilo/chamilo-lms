@@ -43,7 +43,7 @@
             <tr v-for="report in reports" :key="report.id" class="border-b border-gray-25">
               <th scope="row" class="sticky left-0 bg-white p-3 text-left">
                 {{ report.title }}
-                <div class="font-normal text-gray-600">{{ report.permission }}</div>
+                <div class="font-normal text-gray-90">{{ report.permission }}</div>
               </th>
               <td v-for="(name, role) in catalog.roles" :key="role" class="p-2 text-center">
                 <span :class="report.roles.includes(role) ? 'text-success' : 'text-gray-50'" aria-hidden="true">

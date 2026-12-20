@@ -13,6 +13,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use ReflectionClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -188,6 +189,10 @@ final class ImportCsvQueriesTest extends KernelTestCase
 
     public function testTruncateEmptiesATableThatAForeignKeyReferencesAndRestoresTheChecks(): void
     {
+        if (!$this->conn()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('The test builds InnoDB tables and reads the MySQL variable FOREIGN_KEY_CHECKS.');
+        }
+
         // The reset of --dump empties the parent and the child tables in one list, in any order: the server refuses to
         // TRUNCATE a referenced table unless the foreign key checks are off.
         $own = DriverManager::getConnection($this->conn()->getParams());

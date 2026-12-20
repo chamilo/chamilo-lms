@@ -4814,7 +4814,7 @@ class Tracking
                 ->format('Y-m-d H:i:s');
             $qb->where('c.id = :courseId')
                 ->groupBy('stats_login.user_id')
-                ->having(':limitDate > max_date')
+                ->having(':limitDate > MAX(login_course_date)')
                 ->setParameter('courseId', $courseId)
                 ->setParameter('limitDate', $limitDate);
         }

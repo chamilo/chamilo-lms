@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Builder;
 
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
+use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -70,7 +71,7 @@ class Cc13Export
     private ResourceNodeRepository $rnRepo;
 
     /**
-     * Project base dir (for var/upload/resource).
+     * Project base dir.
      */
     private string $projectDir = '';
 
@@ -863,42 +864,14 @@ class Cc13Export
     }
 
     /**
-     * Convert a ResourceFile into an absolute path under any of the known upload roots.
-     * Tries several common roots: var/upload/resource, var/data/upload/resource, public/upload/resource, web/upload/resource.
+     * Get a local path to read a ResourceFile, whatever the storage.
      */
-    private function absolutePathFromResourceFile(object $resourceFile, ?array &$log = null, string $tag = 'rf'): ?string
+    private function absolutePathFromResourceFile(ResourceFile $resourceFile, ?array &$log = null, string $tag = 'rf'): ?string
     {
-        try {
-            // Most Chamilo builds: repository returns a stored relative filename like "/ab/cd/ef123.bin"
-            $storedRel = (string) $this->rnRepo->getFilename($resourceFile);
-            $this->appendAttempt($log, $tag.'_storedRel', ['storedRel' => $storedRel]);
+        $abs = $this->rnRepo->getLocalPath($resourceFile);
+        $this->appendAttempt($log, $tag.'_local_path', ['abs' => $abs, 'ok' => null !== $abs]);
 
-            if ('' !== $storedRel) {
-                foreach ($this->getUploadBaseCandidates() as $root) {
-                    $abs = rtrim($root, '/').$storedRel;
-                    $ok = (is_readable($abs) && is_file($abs));
-                    $this->appendAttempt($log, $tag.'_abs_try', ['root' => $root, 'abs' => $abs, 'ok' => $ok]);
-                    if ($ok) {
-                        return $abs;
-                    }
-                }
-            }
-
-            // Some builds might offer a direct path method
-            if (method_exists($this->rnRepo, 'getAbsolutePath')) {
-                $abs2 = (string) $this->rnRepo->getAbsolutePath($resourceFile);
-                $ok2 = ('' !== $abs2 && is_readable($abs2) && is_file($abs2));
-                $this->appendAttempt($log, $tag.'_abs2_try', ['abs2' => $abs2, 'ok' => $ok2]);
-                if ($ok2) {
-                    return $abs2;
-                }
-            }
-        } catch (Throwable $e) {
-            $this->appendAttempt($log, $tag.'_error', ['error' => $e->getMessage()]);
-            $this->log('absolutePathFromResourceFile error', ['e' => $e->getMessage()], 'debug');
-        }
-
-        return null;
+        return $abs;
     }
 
     /**
@@ -1283,16 +1256,6 @@ class Cc13Export
      */
     private function checkEnvironment(): void
     {
-        // Upload roots
-        foreach ($this->getUploadBaseCandidates() as $root) {
-            $this->log('Upload root check', [
-                'root' => $root,
-                'exists' => file_exists($root),
-                'is_dir' => is_dir($root),
-                'readable' => is_readable($root),
-            ], 'debug');
-        }
-
         // Legacy doc dirs
         $paths = [
             'legacy_var_courses' => $this->projectDir.'/var/courses/'.$this->courseCodeForLegacy.'/document',
@@ -1308,20 +1271,6 @@ class Cc13Export
                 'readable' => is_readable($path),
             ], 'debug');
         }
-    }
-
-    /**
-     * Candidate base directories for uploaded ResourceFiles.
-     * The storedRel from ResourceNodeRepository::getFilename() is appended to each.
-     */
-    private function getUploadBaseCandidates(): array
-    {
-        return [
-            $this->projectDir.'/var/upload/resource',
-            $this->projectDir.'/var/data/upload/resource',
-            $this->projectDir.'/public/upload/resource',
-            $this->projectDir.'/web/upload/resource',
-        ];
     }
 
     /**

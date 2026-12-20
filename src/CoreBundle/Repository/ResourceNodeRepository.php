@@ -19,18 +19,37 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Parameter;
 use Gedmo\Tree\Entity\Repository\MaterializedPathRepository;
 use League\Flysystem\FilesystemOperator;
+use RuntimeException;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\Service\ResetInterface;
 use Throwable;
 use Vich\UploaderBundle\Storage\FlysystemStorage;
 
 /**
  * @template-extends MaterializedPathRepository<ResourceNode>
  */
-class ResourceNodeRepository extends MaterializedPathRepository
+class ResourceNodeRepository extends MaterializedPathRepository implements ResetInterface
 {
     protected FilesystemOperator $filesystem;
+
+    /**
+     * Temporary copies of files of a remote storage, by file name in the storage.
+     *
+     * @var array<string, string>
+     */
+    private array $localCopies = [];
+
+    private ?string $localCopiesDir = null;
+
+    /**
+     * Original names of the files getLocalPath() could not read, by file name in the storage.
+     *
+     * @var array<string, string>
+     */
+    private array $unreadableFiles = [];
 
     public function __construct(
         private readonly EntityManagerInterface $manager,
@@ -193,5 +212,97 @@ class ResourceNodeRepository extends MaterializedPathRepository
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * Get a local path to read a file, for code that cannot use a stream.
+     *
+     * With a local storage, it is the stored file itself: never change, move or delete it. With a remote storage (S3,
+     * Google Cloud...), it is a temporary copy, deleted at the end of the request.
+     *
+     * @return string|null null if the file cannot be read, see getUnreadableFiles()
+     */
+    public function getLocalPath(ResourceFile $resourceFile): ?string
+    {
+        $filename = (string) $this->getFilename($resourceFile);
+        if ('' === $filename) {
+            return null;
+        }
+
+        if (isset($this->localCopies[$filename]) && is_file($this->localCopies[$filename])) {
+            return $this->localCopies[$filename];
+        }
+
+        $stream = null;
+
+        try {
+            $stream = $this->getFileSystem()->readStream($filename);
+            $metadata = stream_get_meta_data($stream);
+            if ('plainfile' === $metadata['wrapper_type'] && is_file($metadata['uri'] ?? '')) {
+                return $metadata['uri'];
+            }
+
+            return $this->localCopies[$filename] = $this->copyToLocalFile($stream, basename($filename));
+        } catch (Throwable $exception) {
+            $this->unreadableFiles[$filename] = $resourceFile->getOriginalName() ?: basename($filename);
+            error_log('Resource file '.$filename.' could not be read: '.$exception->getMessage());
+
+            return null;
+        } finally {
+            if (\is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+    }
+
+    /**
+     * Original names of the files getLocalPath() could not read, so the user can be told what is missing.
+     *
+     * @return list<string>
+     */
+    public function getUnreadableFiles(): array
+    {
+        return array_values($this->unreadableFiles);
+    }
+
+    /**
+     * Called between two requests or messages when the process handles several of them.
+     */
+    public function reset(): void
+    {
+        if (null !== $this->localCopiesDir) {
+            (new Filesystem())->remove($this->localCopiesDir);
+        }
+        $this->localCopiesDir = null;
+        $this->localCopies = [];
+        $this->unreadableFiles = [];
+    }
+
+    /**
+     * @param resource $stream
+     */
+    private function copyToLocalFile($stream, string $name): string
+    {
+        $filesystem = new Filesystem();
+        if (null === $this->localCopiesDir) {
+            $this->localCopiesDir = sys_get_temp_dir().'/chamilo_files_'.bin2hex(random_bytes(8));
+            $filesystem->mkdir($this->localCopiesDir, 0o700);
+            register_shutdown_function([$this, 'reset']);
+        }
+
+        // One directory per file, to keep its name and extension
+        $path = $this->localCopiesDir.'/'.\count($this->localCopies).'/'.$name;
+        $filesystem->mkdir(\dirname($path), 0o700);
+
+        $copy = fopen($path, 'w');
+        if (false === $copy) {
+            throw new RuntimeException('Temporary file not writable.');
+        }
+        $copied = stream_copy_to_stream($stream, $copy);
+        if (!fclose($copy) || false === $copied) {
+            throw new RuntimeException('The file could not be copied from the storage.');
+        }
+
+        return $path;
     }
 }

@@ -328,11 +328,8 @@ class CourseMetaExport
                 return null;
             }
 
-            $projectDir = (string) Container::$container->get('kernel')->getProjectDir();
-            $absPath = rtrim($projectDir, '/').'/var/upload/resource'.$storedRel;
-            if (!is_readable($absPath)) {
-                @error_log('[CourseMetaExport] illustration file not readable: '.$absPath);
-
+            $absPath = $rnRepo->getLocalPath($resourceFile);
+            if (null === $absPath) {
                 return null;
             }
 

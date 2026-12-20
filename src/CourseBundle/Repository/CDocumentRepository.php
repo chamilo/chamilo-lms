@@ -721,12 +721,6 @@ final class CDocumentRepository extends ResourceRepository
         $out = [];
         $stack = [$parentNode->getId()];
 
-        $projectDir = Container::$container->get('kernel')->getProjectDir();
-        $resourceBase = rtrim($projectDir, '/').'/var/upload/resource';
-
-        /** @var ResourceNodeRepository $rnRepo */
-        $rnRepo = Container::$container->get(ResourceNodeRepository::class);
-
         while ($stack) {
             $pid = array_pop($stack);
 
@@ -757,27 +751,10 @@ final class CDocumentRepository extends ResourceRepository
                     $fullPath = (string) $doc->getFullPath(); // e.g. "document/Folder/file.ext"
                     $relPath = preg_replace('#^document/+#', '', $fullPath) ?? $fullPath;
 
-                    $absPath = null;
-                    $size = 0;
-
-                    if ($rn) {
-                        $file = $rn->getFirstResourceFile();
-
-                        /** @var ResourceFile|null $file */
-                        if ($file) {
-                            $storedRel = (string) $rnRepo->getFilename($file);
-                            if ('' !== $storedRel) {
-                                $candidate = $resourceBase.$storedRel;
-                                if (is_readable($candidate)) {
-                                    $absPath = $candidate;
-                                    $size = (int) $file->getSize();
-                                    if ($size <= 0 && is_file($candidate)) {
-                                        $st = @stat($candidate);
-                                        $size = $st ? (int) $st['size'] : 0;
-                                    }
-                                }
-                            }
-                        }
+                    $absPath = $this->getAbsolutePathForDocument($doc);
+                    $size = (int) $rn?->getFirstResourceFile()?->getSize();
+                    if ($size <= 0 && null !== $absPath) {
+                        $size = (int) filesize($absPath);
                     }
 
                     $out[] = [
@@ -888,35 +865,15 @@ final class CDocumentRepository extends ResourceRepository
     }
 
     /**
-     * Return absolute filesystem path for a file CDocument if resolvable; null otherwise.
+     * Return a local path to read the file of a document; null if it has none or it cannot be read.
+     *
+     * @see ResourceNodeRepository::getLocalPath()
      */
     public function getAbsolutePathForDocument(CDocument $doc): ?string
     {
-        $rn = $doc->getResourceNode();
-        if (!$rn) {
-            return null;
-        }
+        $file = $doc->getResourceNode()?->getFirstResourceFile();
 
-        /** @var ResourceNodeRepository $rnRepo */
-        $rnRepo = Container::$container->get(ResourceNodeRepository::class);
-        $file = $rn->getFirstResourceFile();
-
-        /** @var ResourceFile|null $file */
-        if (!$file) {
-            return null;
-        }
-
-        $storedRel = (string) $rnRepo->getFilename($file);
-        if ('' === $storedRel) {
-            return null;
-        }
-
-        $projectDir = Container::$container->get('kernel')->getProjectDir();
-        $resourceBase = rtrim($projectDir, '/').'/var/upload/resource';
-
-        $candidate = $resourceBase.$storedRel;
-
-        return is_readable($candidate) ? $candidate : null;
+        return $file ? Container::getResourceNodeRepository()->getLocalPath($file) : null;
     }
 
     private function safeTitle(string $name): string

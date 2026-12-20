@@ -2201,6 +2201,7 @@ class CourseBuilder
                 }
 
                 $attachmentsArr[] = [
+                    'iid' => (int) $att->getIid(),
                     'path' => $relPath,
                     'filename' => (string) $att->getFilename(),
                     'size' => (int) $att->getSize(),

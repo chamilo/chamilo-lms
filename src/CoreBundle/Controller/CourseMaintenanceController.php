@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\Course as CourseEntity;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
@@ -485,7 +486,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
 
             return $this->json([
                 'ok' => true,
-                'message' => 'Copy finished',
+                'message' => 'Copy finished'.$this->describeUnreadableFiles(),
                 'redirectUrl' => $redirectUrl,
             ]);
         } catch (Throwable $e) {
@@ -1057,7 +1058,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
                 'ok' => true,
                 'file' => $fileName,
                 'downloadUrl' => $downloadUrl,
-                'message' => 'Export finished.',
+                'message' => 'Export finished.'.$this->describeUnreadableFiles(),
             ]);
         } catch (RuntimeException $e) {
             if (false !== stripos($e->getMessage(), 'Nothing to export')) {
@@ -1326,6 +1327,16 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             3 => FILE_OVERWRITE,
             default => FILE_RENAME,
         };
+    }
+
+    /**
+     * Tell which files are missing from a copy or an export, so nobody deletes the original course believing it is complete.
+     */
+    private function describeUnreadableFiles(): string
+    {
+        $files = Container::getResourceNodeRepository()->getUnreadableFiles();
+
+        return [] === $files ? '' : ' - Files that could not be read: '.implode(', ', $files);
     }
 
     private function jsonError(string $message, int $status = 400, array $extra = []): JsonResponse

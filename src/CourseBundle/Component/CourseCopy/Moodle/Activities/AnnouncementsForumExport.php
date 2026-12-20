@@ -5,6 +5,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder\MoodleExport;
 
 use const PHP_EOL;
@@ -296,6 +297,10 @@ class AnnouncementsForumExport extends ActivityExport
             $assetRel = trim((string) ($row['asset_relpath'] ?? ''), '/');
             $asset = '' !== $assetRel ? ($assets[$assetRel] ?? null) : null;
             $absPath = \is_array($asset) ? (string) ($asset['abs'] ?? '') : '';
+            if ('' === $absPath) {
+                // The file is not in the default local directory
+                $absPath = $this->getAttachmentLocalPath((int) ($row['iid'] ?? 0));
+            }
 
             if ('' === $absPath || !is_file($absPath)) {
                 continue;
@@ -356,6 +361,15 @@ class AnnouncementsForumExport extends ActivityExport
             'size' => $fallbackSize,
             'abs_path' => $fallbackAbsPath,
         ]];
+    }
+
+    private function getAttachmentLocalPath(int $attachmentId): string
+    {
+        $file = $attachmentId > 0
+            ? Container::getAnnouncementAttachmentRepository()->find($attachmentId)?->getResourceNode()?->getFirstResourceFile()
+            : null;
+
+        return $file ? (string) Container::getResourceNodeRepository()->getLocalPath($file) : '';
     }
 
     private function buildAnnouncementAttachmentFiles(

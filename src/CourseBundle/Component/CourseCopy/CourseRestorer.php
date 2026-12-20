@@ -26,7 +26,6 @@ use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CStudentPublicationRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
-use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Tool\User;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
@@ -96,7 +95,6 @@ use SplFileInfo;
 use stdClass;
 use SurveyManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
 use Traversable;
 use ZipArchive;
@@ -1306,7 +1304,7 @@ class CourseRestorer
                     return null;
                 }
 
-                return $this->resourceFileAbsPathFromDocument($srcDoc) ?: null;
+                return $docRepo->getAbsolutePathForDocument($srcDoc);
             }
 
             // Defense in depth against path traversal: $item->path comes from the
@@ -10684,50 +10682,6 @@ class CourseRestorer
         } catch (Throwable $e) {
             $this->dlog('Failed to dump resources', ['error' => $e->getMessage()]);
         }
-    }
-
-    /**
-     * Get absolute base path where ResourceFiles are stored in the project.
-     */
-    private function projectUploadBase(): string
-    {
-        /** @var KernelInterface $kernel */
-        $kernel = Container::$container->get('kernel');
-
-        // Resource uploads live under var/upload/resource (Symfony project dir)
-        return rtrim($kernel->getProjectDir(), '/').'/var/upload/resource';
-    }
-
-    /**
-     * Resolve the absolute file path for a CDocument's first ResourceFile, if readable.
-     */
-    private function resourceFileAbsPathFromDocument(CDocument $doc): ?string
-    {
-        // Each CDocument references a ResourceNode; bail out if missing
-        $node = $doc->getResourceNode();
-        if (!$node) {
-            return null;
-        }
-
-        // Use the first ResourceFile attached to the node
-        $file = $node->getFirstResourceFile();
-        if (!$file) {
-            return null;
-        }
-
-        /** @var ResourceNodeRepository $rnRepo */
-        $rnRepo = Container::$container->get(ResourceNodeRepository::class);
-
-        // Repository provides the relative path for the resource file
-        $rel = $rnRepo->getFilename($file);
-        if (!$rel) {
-            return null;
-        }
-
-        // Compose absolute path and validate readability
-        $abs = $this->projectUploadBase().$rel;
-
-        return is_readable($abs) ? $abs : null;
     }
 
     /**

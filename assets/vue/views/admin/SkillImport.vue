@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -40,8 +41,12 @@ onMounted(async () => {
   }
 })
 
-function selectFile(event) {
-  file.value = event.target.files?.[0] ?? null
+/**
+ * Keep the picked CSV file and clear the previous preview.
+ * @param {File} selected - The picked file.
+ */
+function selectFile(selected) {
+  file.value = selected ?? null
   preview.value = null
   result.value = null
   error.value = ""
@@ -94,7 +99,7 @@ function confirmImport() {
         }
         result.value = response
         file.value = null
-        if (fileInput.value) fileInput.value.value = ""
+        fileInput.value?.clear()
       } catch (exception) {
         report(exception, "Skill import failed. Check the skill list before retrying.")
       } finally {
@@ -139,20 +144,18 @@ function confirmImport() {
         class="flex flex-col gap-4"
         @submit.prevent="validateFile"
       >
-        <div class="flex flex-col gap-1">
-          <label for="skill-import-file">{{ t("CSV file import location") }}</label>
-          <input
-            id="skill-import-file"
-            ref="fileInput"
-            name="import_file"
-            type="file"
-            accept=".csv,text/csv"
-            class="border border-gray-25 rounded px-3 py-2"
-            :disabled="busy"
-            required
-            @change="selectFile"
-          />
-        </div>
+        <BaseFileUpload
+          class="mb-0"
+          id="skill-import-file"
+          ref="fileInput"
+          name="import_file"
+          accept=".csv,text/csv"
+          :disabled="busy"
+          :label="t('CSV file import location')"
+          required
+          @file-selected="selectFile"
+          @file-removed="selectFile(null)"
+        />
         <a
           href="/main/skills/skill_example.csv"
           download
@@ -255,8 +258,7 @@ function confirmImport() {
         <pre class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono">
 id,parent_id,title,description
 2,1,Programming,Programming skills
-3,2,PHP,PHP development</pre
-        >
+3,2,PHP,PHP development</pre>
         <p>{{ t("CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level.") }}</p>
         <p>{{ t("Only id, parent_id, title (or name) and optional description are supported.") }}</p>
         <p>{{ t("Importing the same file again creates new skills. Existing skills are not updated.") }}</p>

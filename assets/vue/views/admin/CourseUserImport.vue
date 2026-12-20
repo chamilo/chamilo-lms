@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -49,8 +50,12 @@ watch([file, subscribe, unsubscribe], () => {
   error.value = ""
 })
 
-function selectFile(event) {
-  file.value = event.target.files?.[0] || null
+/**
+ * Keep the picked CSV file for the preview.
+ * @param {File} selected - The picked file.
+ */
+function selectFile(selected) {
+  file.value = selected || null
 }
 
 function messageText(message) {
@@ -144,22 +149,17 @@ function confirmImport() {
       @submit.prevent="requestImport('preview')"
     >
       <div class="rounded-lg border border-gray-20 p-4 flex flex-col gap-2">
-        <label
-          for="import_file"
-          class="font-medium"
-          >{{ t("Import file") }}</label
-        >
-        <input
+        <BaseFileUpload
           id="import_file"
           name="import_file"
-          type="file"
           accept=".csv,text/csv"
-          class="border border-gray-25 rounded px-3 py-2 w-full"
           :disabled="busy"
+          :help-text="t('Maximum 5 MiB and 5000 enrollment records, comma-separated CSV.')"
+          :label="t('Import file')"
           required
-          @change="selectFile"
+          @file-selected="selectFile"
+          @file-removed="selectFile(null)"
         />
-        <p class="text-sm text-gray-90">{{ t("Maximum 5 MiB and 5000 enrollment records, comma-separated CSV.") }}</p>
       </div>
       <div class="rounded-lg border border-gray-20 p-4 flex flex-col gap-3">
         <p class="font-medium">{{ t("Action") }}</p>

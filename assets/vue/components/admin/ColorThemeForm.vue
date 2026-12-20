@@ -9,6 +9,7 @@ import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseDialogConfirmCancel from "../basecomponents/BaseDialogConfirmCancel.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import colorThemeService from "../../services/colorThemeService"
 import { useNotification } from "../../composables/notification"
@@ -315,8 +316,12 @@ async function onClickCreate() {
   }
 }
 
-function onImportFileChange(event) {
-  importThemeFile.value = event.target.files?.[0] || null
+/**
+ * Keep the picked theme archive for the import.
+ * @param {File} file - The picked ZIP file.
+ */
+function onImportFileChange(file) {
+  importThemeFile.value = file || null
 }
 
 function findZipEndOfCentralDirectory(bytes) {
@@ -402,7 +407,7 @@ async function submitImport(trustCustomCss) {
     importThemeFile.value = null
     importThemeName.value = ""
     importTrustChecked.value = false
-    if (importFileInput.value) importFileInput.value.value = ""
+    importFileInput.value?.clear()
     showSuccessNotification(t("Color theme imported"))
   } catch (error) {
     if (error?.response?.data?.code === "custom_css_confirmation_required") {
@@ -755,13 +760,14 @@ watch(colorDanger, (nv) => {
         name="importThemeName"
         :label="t('New theme name')"
       />
-      <input
+      <BaseFileUpload
+        id="theme-archive"
         ref="importFileInput"
-        type="file"
-        name="themeArchive"
         accept=".zip,application/zip"
-        class="block w-full text-sm"
-        @change="onImportFileChange"
+        :label="t('Choose file')"
+        name="themeArchive"
+        @file-selected="onImportFileChange"
+        @file-removed="onImportFileChange(null)"
       />
       <BaseButton
         :disabled="!importThemeName.trim() || !importThemeFile || isSavingTheme"

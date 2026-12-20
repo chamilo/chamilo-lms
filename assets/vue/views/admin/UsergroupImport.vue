@@ -1,4 +1,5 @@
 <script setup>
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref } from "vue"
 import { useI18n } from "vue-i18n"
@@ -32,9 +33,7 @@ async function handleSubmit() {
 
     const data = await usergroupAdminService.importClasses(formData)
     successMessage.value = t("{0} classes imported", [data.imported])
-    if (fileInput.value) {
-      fileInput.value.value = ""
-    }
+    fileInput.value?.clear()
   } catch (err) {
     if (422 === err.response?.status && err.response.data?.errors) {
       importErrors.value = err.response.data.errors
@@ -92,22 +91,14 @@ async function handleSubmit() {
       class="flex flex-col gap-4"
       @submit.prevent="handleSubmit"
     >
-      <div class="flex flex-col gap-1">
-        <label
-          class="text-sm font-medium text-gray-90"
-          for="import_file"
-        >
-          {{ t("CSV file") }} <span class="form_required">*</span>
-        </label>
-        <input
-          id="import_file"
-          ref="fileInput"
-          name="import_file"
-          type="file"
-          accept=".csv"
-          class="border border-gray-25 rounded px-3 py-1.5 text-sm"
-        />
-      </div>
+      <BaseFileUpload
+        class="mb-0"
+        id="import_file"
+        ref="fileInput"
+        name="import_file"
+        accept=".csv"
+        :label="t('CSV file')"
+      />
 
       <div class="flex gap-4">
         <BaseButton

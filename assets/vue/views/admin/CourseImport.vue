@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
@@ -55,7 +56,7 @@ async function importCourses() {
       throw new Error("Invalid course import response")
     }
     result.value = response
-    if (response.validated && fileInput.value) fileInput.value.value = ""
+    if (response.validated) fileInput.value?.clear()
   } catch (exception) {
     const detail = exception?.response?.data?.error
     error.value = messageText(
@@ -91,19 +92,16 @@ async function importCourses() {
       class="flex flex-col gap-4"
       @submit.prevent="importCourses"
     >
-      <div class="flex flex-col gap-1">
-        <label for="import_file">{{ t("CSV file import location") }}</label>
-        <input
-          id="import_file"
-          ref="fileInput"
-          name="import_file"
-          type="file"
-          accept=".csv,text/csv"
-          class="border border-gray-25 rounded px-3 py-2"
-          :disabled="busy"
-          required
-        />
-      </div>
+      <BaseFileUpload
+        class="mb-0"
+        id="import_file"
+        ref="fileInput"
+        name="import_file"
+        accept=".csv,text/csv"
+        :disabled="busy"
+        :label="t('CSV file import location')"
+        required
+      />
       <BaseCheckbox
         id="add_me_as_teacher"
         v-model="addMe"

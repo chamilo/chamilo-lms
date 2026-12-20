@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
 
@@ -25,7 +26,7 @@ function clearSelection(resetInput = true) {
   if (preview.value) URL.revokeObjectURL(preview.value)
   preview.value = ""
   selected.value = null
-  if (resetInput && input.value) input.value.value = ""
+  if (resetInput) input.value?.clear()
 }
 
 function report(exception) {
@@ -56,8 +57,11 @@ watch(
   { immediate: true },
 )
 
-function choose(event) {
-  const file = event.target.files?.[0]
+/**
+ * Check the picked badge image and show its preview.
+ * @param {File} file - The picked image.
+ */
+function choose(file) {
   clearSelection(false)
   error.value = ""
   success.value = false
@@ -203,16 +207,16 @@ onBeforeUnmount(() => {
           <p v-else>{{ t("No image selected") }}</p>
         </div>
         <div class="flex flex-col gap-4">
-          <label for="skill-badge-file">{{ t("Image") }}</label>
-          <input
+          <BaseFileUpload
+            class="mb-0"
             id="skill-badge-file"
             ref="input"
             name="image"
-            type="file"
             accept="image/png,image/jpeg"
-            class="border border-gray-25 rounded px-3 py-2"
             :disabled="busy"
-            @change="choose"
+            :label="t('Image')"
+            @file-selected="choose"
+            @file-removed="choose(null)"
           />
           <p>{{ t("Badge measures 200x200 pixels in PNG") }}</p>
           <p>{{ t("Use a PNG or JPEG image up to 1024 by 1024 pixels and 4 MiB.") }}</p>

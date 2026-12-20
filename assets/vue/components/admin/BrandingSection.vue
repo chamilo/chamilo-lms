@@ -116,19 +116,25 @@
 
       <section class="grid grid-cols-1 gap-3">
         <div v-if="isSvgEnabled">
-          <label class="text-xs block mb-1">{{ t("Upload SVG logo to platform header") }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-headerSvg"
+            :ref="(el) => (uploadFields.headerSvg = el)"
             accept=".svg,image/svg+xml"
-            @change="onPick($event, 'headerSvg')"
+            :label="t('Upload SVG logo to platform header')"
+            name="headerSvg"
+            @file-selected="(file) => onPick(file, 'headerSvg')"
+            @file-removed="files.headerSvg = null"
           />
         </div>
         <div>
-          <label class="text-xs block mb-1">{{ t("Upload PNG logo to platform header ({0})", ["≤190×60"]) }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-headerPng"
+            :ref="(el) => (uploadFields.headerPng = el)"
             accept="image/png"
-            @change="onPick($event, 'headerPng', { maxW: 190, maxH: 60 })"
+            :label="t('Upload PNG logo to platform header ({0})', ['≤190×60'])"
+            name="headerPng"
+            @file-selected="(file) => onPick(file, 'headerPng', { maxW: 190, maxH: 60 })"
+            @file-removed="files.headerPng = null"
           />
         </div>
       </section>
@@ -250,19 +256,25 @@
 
       <section class="grid grid-cols-1 gap-3">
         <div v-if="isSvgEnabled">
-          <label class="text-xs block mb-1">{{ t("Upload SVG logo for e-mails") }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-emailSvg"
+            :ref="(el) => (uploadFields.emailSvg = el)"
             accept=".svg,image/svg+xml"
-            @change="onPick($event, 'emailSvg')"
+            :label="t('Upload SVG logo for e-mails')"
+            name="emailSvg"
+            @file-selected="(file) => onPick(file, 'emailSvg')"
+            @file-removed="files.emailSvg = null"
           />
         </div>
         <div>
-          <label class="text-xs block mb-1">{{ t("Upload PNG logo for e-mails (~{0}px width)", ["540"]) }}</label>
-          <input
-            type="file"
+          <BaseFileUpload
+            id="branding-emailPng"
+            :ref="(el) => (uploadFields.emailPng = el)"
             accept="image/png"
-            @change="onPick($event, 'emailPng', { recommendW: 540 })"
+            :label="t('Upload PNG logo for e-mails (~{0}px width)', ['540'])"
+            name="emailPng"
+            @file-selected="(file) => onPick(file, 'emailPng', { recommendW: 540 })"
+            @file-removed="files.emailPng = null"
           />
         </div>
       </section>
@@ -287,6 +299,7 @@ import { useI18n } from "vue-i18n"
 import BaseDivider from "../basecomponents/BaseDivider.vue"
 import themeLogoService from "../../services/themeLogoService"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 
 const platformConfigStore = usePlatformConfig()
@@ -382,17 +395,24 @@ function markExists(which, value) {
 const files = ref({ headerSvg: null, headerPng: null, emailSvg: null, emailPng: null })
 const isSaving = ref(false)
 
-function onPick(e, key, opts = {}) {
-  const f = e.target.files?.[0]
-  if (!f) return
+// The file fields, by key, to empty a field when its file is rejected.
+const uploadFields = {}
+
+/**
+ * Check a picked logo and keep it for the upload.
+ * @param {File} f - The picked file.
+ * @param {string} key - The logo: headerSvg, headerPng, emailSvg or emailPng.
+ * @param {Object} opts - Size limits of the PNG logos.
+ */
+function onPick(f, key, opts = {}) {
   if (key.endsWith("Png") && f.type !== "image/png") {
     alert(t("PNG format required"))
-    e.target.value = ""
+    uploadFields[key]?.clear()
     return
   }
   if (key.endsWith("Svg") && !(f.type === "image/svg+xml" || f.name.toLowerCase().endsWith(".svg"))) {
     alert(t("SVG format required"))
-    e.target.value = ""
+    uploadFields[key]?.clear()
     return
   }
   if (key === "headerPng" || key === "emailPng") {
@@ -400,7 +420,7 @@ function onPick(e, key, opts = {}) {
     img.onload = () => {
       if (key === "headerPng" && (img.width > 190 || img.height > 60)) {
         alert(t("Header PNG must be ≤ {0}px.", ["190×60"]))
-        e.target.value = ""
+        uploadFields[key]?.clear()
         return
       }
       if (key === "emailPng" && opts.recommendW && img.width !== opts.recommendW) {

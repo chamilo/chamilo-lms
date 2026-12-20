@@ -5,6 +5,7 @@ import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -212,7 +213,7 @@ async function startImport() {
     data.append("resume_import", resume.value ? "1" : "0")
     const response = await baseService.post("/admin/user-import-data", data, {}, options)
     job.value = response.job
-    if (fileInput.value) fileInput.value.value = ""
+    fileInput.value?.clear()
   } catch (exception) {
     running.value = false
     resultsVisible.value = false
@@ -519,19 +520,16 @@ onBeforeUnmount(() => {
         >
           {{ formError }}
         </p>
-        <div class="flex flex-col gap-1">
-          <label for="import_file">{{ t("Import file") }}</label>
-          <input
-            id="import_file"
-            ref="fileInput"
-            name="import_file"
-            type="file"
-            :accept="`.${format}`"
-            class="border border-gray-25 rounded px-3 py-2"
-            :disabled="busy || pending"
-            required
-          />
-        </div>
+        <BaseFileUpload
+          class="mb-0"
+          id="import_file"
+          ref="fileInput"
+          name="import_file"
+          :accept="`.${format}`"
+          :disabled="busy || pending"
+          :label="t('Import file')"
+          required
+        />
         <BaseRadioButtons
           v-model="format"
           name="file_type"

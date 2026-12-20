@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler;
 /**
  * Builds the PDO session handler (php_session table) for the database system the platform runs on:
  * the historical MySQL/MariaDB connection from the DATABASE_* variables, or the one of DATABASE_URL
- * (SQLite, PostgreSQL) when it is set.
+ * (SQLite, PostgreSQL, SQL Server, Oracle) when it is set.
  *
  * The handler opens its own PDO connection (it needs it apart from the ORM's transactions), so the
  * DSN is built here and not taken from Doctrine.
@@ -43,6 +43,34 @@ final class DatabaseSessionHandlerFactory
             $dsn = 'pgsql:host='.($parsed['host'] ?? '')
                 .(isset($parsed['port']) ? ';port='.$parsed['port'] : '')
                 .';dbname='.($parsed['dbname'] ?? '').$nameSuffix;
+
+            return new PdoSessionHandler($dsn, [
+                'db_table' => self::TABLE,
+                'db_username' => (string) ($parsed['user'] ?? ''),
+                'db_password' => (string) ($parsed['password'] ?? ''),
+            ]);
+        }
+
+        if (\in_array($driver, ['pdo_sqlsrv', 'sqlsrv'], true)) {
+            // Needs the pdo_sqlsrv extension, like the connection of the ORM. A self-signed certificate is trusted only
+            // when the URL says so (?TrustServerCertificate=1).
+            $dsn = 'sqlsrv:Server='.($parsed['host'] ?? '')
+                .(isset($parsed['port']) ? ','.$parsed['port'] : '')
+                .';Database='.($parsed['dbname'] ?? '').$nameSuffix
+                .(isset($parsed['TrustServerCertificate']) ? ';TrustServerCertificate='.(int) $parsed['TrustServerCertificate'] : '');
+
+            return new PdoSessionHandler($dsn, [
+                'db_table' => self::TABLE,
+                'db_username' => (string) ($parsed['user'] ?? ''),
+                'db_password' => (string) ($parsed['password'] ?? ''),
+            ]);
+        }
+
+        if (\in_array($driver, ['oci8', 'pdo_oci'], true)) {
+            // Needs the pdo_oci extension (the ORM itself uses oci8): the dbname of the URL is the service name.
+            $dsn = 'oci:dbname=//'.($parsed['host'] ?? '')
+                .(isset($parsed['port']) ? ':'.$parsed['port'] : '')
+                .'/'.($parsed['dbname'] ?? '').$nameSuffix.';charset=AL32UTF8';
 
             return new PdoSessionHandler($dsn, [
                 'db_table' => self::TABLE,

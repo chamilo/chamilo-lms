@@ -197,7 +197,7 @@ watch([sessionId, () => props.hrm], load, { immediate: true })
         >{{ t("Shared sessions cannot be modified from this form.") }}</Message
       >
       <form
-        class="flex flex-col gap-4 rounded-lg border border-gray-20 p-4"
+        class="flex flex-col gap-4"
         @submit.prevent="confirmImport"
       >
         <fieldset :disabled="saving || uncertain || data.readOnly">

@@ -121,7 +121,7 @@ onMounted(async () => {
         name="selection"
         :value="selection"
       />
-      <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-gray-25 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
         <BaseRadioButtons
           v-model="scope"
           name="backup_option"

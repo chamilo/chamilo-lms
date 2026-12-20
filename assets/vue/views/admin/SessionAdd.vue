@@ -103,34 +103,32 @@
         v-model="advanced"
       >
         <div class="flex flex-col gap-5">
-          <Fieldset
+          <div
             v-if="!editId"
-            :legend="t('Session template')"
+            class="flex flex-col gap-3"
           >
-            <div class="flex flex-col gap-3">
-              <BaseAutocomplete
-                id="session_template"
-                v-model="templateChoice"
-                :label="t('Session template')"
-                :search="searchTemplates"
-                option-label="label"
+            <BaseAutocomplete
+              id="session_template"
+              v-model="templateChoice"
+              :label="t('Session template')"
+              :search="searchTemplates"
+              option-label="label"
+              :disabled="saving || templateLoading"
+              @item-select="loadTemplate"
+            />
+            <div
+              v-if="templateId || templateRequiresLegacy"
+              class="flex justify-end"
+            >
+              <BaseButton
+                :label="t('Clear selection')"
+                icon="close"
+                type="tertiary-alternative"
                 :disabled="saving || templateLoading"
-                @item-select="loadTemplate"
+                @click="clearTemplate"
               />
-              <div
-                v-if="templateId || templateRequiresLegacy"
-                class="flex justify-end"
-              >
-                <BaseButton
-                  :label="t('Clear selection')"
-                  icon="close"
-                  type="tertiary-alternative"
-                  :disabled="saving || templateLoading"
-                  @click="clearTemplate"
-                />
-              </div>
             </div>
-          </Fieldset>
+          </div>
           <Fieldset :legend="t('Settings')">
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
               <BaseSelect

@@ -280,7 +280,7 @@ watch(() => [props.mode, id.value], load, { immediate: true })
     </template>
     <form
       v-else-if="!listing && form"
-      class="flex max-w-2xl flex-col gap-4 rounded-lg border border-gray-20 p-6"
+      class="flex max-w-2xl flex-col gap-4"
       data-testid="notification-event-form"
       @submit.prevent="save"
     >

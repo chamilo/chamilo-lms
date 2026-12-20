@@ -542,7 +542,7 @@ watch(
       </div>
       <div
         v-if="isCourses"
-        class="flex flex-col gap-3 rounded-lg border border-gray-20 p-4"
+        class="flex flex-col gap-3"
       >
         <h3 class="font-semibold">{{ t("Import options") }}</h3>
         <BaseCheckbox

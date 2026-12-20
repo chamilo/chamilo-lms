@@ -591,7 +591,7 @@ watch(
     <template v-else-if="managingTranslation">
       <form
         v-if="translation"
-        class="flex max-w-4xl flex-col gap-5 rounded-lg border border-gray-20 p-6"
+        class="flex max-w-4xl flex-col gap-5"
         data-testid="extra-field-translation-form"
         @submit.prevent="saveTranslation"
       >
@@ -633,7 +633,7 @@ watch(
     </template>
     <template v-else-if="form && !managingOptions">
       <form
-        class="flex max-w-4xl flex-col gap-5 rounded-lg border border-gray-20 p-6"
+        class="flex max-w-4xl flex-col gap-5"
         data-testid="extra-field-definition-form"
         @submit.prevent="saveField"
       >
@@ -965,7 +965,7 @@ watch(
         </BaseTable>
         <form
           v-if="optionForm"
-          class="flex max-w-3xl flex-col gap-4 rounded-lg border border-gray-20 p-6"
+          class="flex max-w-3xl flex-col gap-4"
           data-testid="extra-field-option-form"
           @submit.prevent="saveOption"
         >

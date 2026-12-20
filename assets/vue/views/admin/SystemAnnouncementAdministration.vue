@@ -336,7 +336,7 @@ watch(
     </template>
     <form
       v-else-if="form"
-      class="flex flex-col gap-4 rounded-lg border border-gray-25 p-6"
+      class="flex flex-col gap-4"
       data-testid="announcement-form"
       @submit.prevent="requestSave"
     >

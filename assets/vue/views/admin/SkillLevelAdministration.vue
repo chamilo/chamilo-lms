@@ -377,7 +377,7 @@ watch(
     </template>
     <form
       v-else-if="form"
-      class="flex max-w-2xl flex-col gap-4 rounded-lg border border-gray-20 p-6"
+      class="flex max-w-2xl flex-col gap-4"
       data-testid="skill-level-form"
       @submit.prevent="save"
     >

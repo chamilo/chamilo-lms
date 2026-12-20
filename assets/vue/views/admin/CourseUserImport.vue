@@ -148,7 +148,7 @@ function confirmImport() {
       class="flex flex-col gap-4"
       @submit.prevent="requestImport('preview')"
     >
-      <div class="rounded-lg border border-gray-20 p-4 flex flex-col gap-2">
+      <div class="flex flex-col gap-2">
         <BaseFileUpload
           id="import_file"
           name="import_file"
@@ -161,7 +161,7 @@ function confirmImport() {
           @file-removed="selectFile(null)"
         />
       </div>
-      <div class="rounded-lg border border-gray-20 p-4 flex flex-col gap-3">
+      <div class="flex flex-col gap-3">
         <p class="font-medium">{{ t("Action") }}</p>
         <BaseCheckbox
           id="subscribe"

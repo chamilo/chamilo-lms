@@ -752,7 +752,7 @@ watch(colorDanger, (nv) => {
       </div>
     </div>
 
-    <div class="field-group mt-4 rounded-md border border-gray-25 p-4 space-y-3">
+    <div class="field-group mt-4 space-y-3">
       <p class="font-medium">{{ t("Import color theme ZIP") }}</p>
       <BaseInputText
         id="color-theme-import-name"

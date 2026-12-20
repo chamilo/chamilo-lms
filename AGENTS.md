@@ -670,6 +670,11 @@ that also holds text, links or buttons keeps its vertical gap (`gap-4`, `gap-y-*
 `_form.scss` then removes the margin of the fields that are its direct children, so do not add
 `mb-0` by hand.
 
+Do not put a border around a form or a group of fields only to group them: the page header or a
+section heading already does it. Keep a border only where it carries meaning (a selected option, a
+table cell, a status card). A `Fieldset` titles a group of several fields; never wrap a single field
+in a `Fieldset` whose legend repeats the field's own label.
+
 ### SPA navigation — prefer router-links over plain links
 
 When creating or editing Vue interfaces, always prefer client-side routing over plain `<a href>` to avoid full-page reloads:

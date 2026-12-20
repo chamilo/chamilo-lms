@@ -22,7 +22,7 @@
           v-if="showToggleAll && toggleAllLabel"
           #header
         >
-          <div class="px-3 pt-2 text-body-2 text-gray-70">{{ toggleAllLabel }}</div>
+          <div class="px-3 pt-2 text-body-2 text-gray-90">{{ toggleAllLabel }}</div>
         </template>
       </MultiSelect>
       <label :for="inputId">

@@ -45,7 +45,7 @@ final readonly class ResourceHistoryService
         $last = $this->em->createQueryBuilder()
             ->select('h.revision', 'h.checksum', 'h.nodeId', 'h.scopeHash')
             ->from(ResourceHistory::class, 'h')
-            ->where('h.file = :file')
+            ->where('h.file = :file AND h.revision IS NOT NULL')
             ->setParameter('file', $file->getId())
             ->orderBy('h.revision', 'DESC')
             ->setMaxResults(1)
@@ -91,7 +91,7 @@ final readonly class ResourceHistoryService
             'nodeId' => $file->getResourceNode()?->getId(),
             'scopeHash' => $this->scope($file->getResourceNode()),
         ]);
-        if (!$revision instanceof ResourceHistory) {
+        if (!$revision instanceof ResourceHistory || null === $revision->getRevision()) {
             throw new ConflictHttpException('The requested resource revision is unavailable.');
         }
 

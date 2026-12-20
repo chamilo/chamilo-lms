@@ -82,6 +82,36 @@
   }
 }
 
+// BaseFileUpload: an outlined button with its hint, then the picked file in place of the button.
+.file-upload {
+  @apply flex flex-col gap-1;
+
+  &__picker {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+  }
+
+  &__help {
+    @apply text-caption text-gray-90;
+  }
+
+  &__attached {
+    @apply flex w-full max-w-lg items-center gap-2 rounded border border-gray-25 bg-gray-5 py-1 pe-2 ps-2;
+  }
+
+  &__preview {
+    @apply flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-gray-25 bg-white object-contain
+      text-xl text-gray-90;
+  }
+
+  &__name {
+    @apply min-w-0 flex-1 truncate text-caption text-gray-90;
+  }
+
+  &__size {
+    @apply flex-none text-caption text-gray-90;
+  }
+}
+
 .formgrid {
   &.grid {
     @apply mt-0;

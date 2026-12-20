@@ -63,7 +63,7 @@
     <div class="bg-white p-4 rounded-xl shadow space-y-4">
       <h3 class="text-lg font-medium">{{ t("Search student") }}</h3>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-x-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <BaseInputText
           id="register-student-lastname"
           v-model="form.lastname"

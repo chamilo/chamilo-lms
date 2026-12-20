@@ -208,7 +208,6 @@ onBeforeUnmount(() => {
         </div>
         <div class="flex flex-col gap-4">
           <BaseFileUpload
-            class="mb-0"
             id="skill-badge-file"
             ref="input"
             name="image"

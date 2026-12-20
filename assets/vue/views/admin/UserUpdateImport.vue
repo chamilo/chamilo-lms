@@ -527,7 +527,6 @@ onBeforeUnmount(() => {
           {{ formError }}
         </p>
         <BaseFileUpload
-          class="mb-0"
           id="import_file"
           ref="fileInput"
           name="import_file"

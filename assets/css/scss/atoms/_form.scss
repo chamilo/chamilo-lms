@@ -145,6 +145,11 @@
   @apply last:mb-0;
 }
 
+// A container with a vertical gap already spaces its children: the field margin would double it.
+:is([class*="gap-"]:not([class*="gap-x-"]), [class*="gap-y-"], [class*="space-y-"]) > :is(.field, .field-checkbox) {
+  @apply mb-0;
+}
+
 .p-error {
   @apply text-error text-caption;
 }

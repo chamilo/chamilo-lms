@@ -145,7 +145,6 @@ function confirmImport() {
         @submit.prevent="validateFile"
       >
         <BaseFileUpload
-          class="mb-0"
           id="skill-import-file"
           ref="fileInput"
           name="import_file"

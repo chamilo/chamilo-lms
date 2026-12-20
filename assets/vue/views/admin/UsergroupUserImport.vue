@@ -98,7 +98,6 @@ async function handleSubmit() {
       @submit.prevent="handleSubmit"
     >
       <BaseFileUpload
-        class="mb-0"
         id="import_file"
         ref="fileInput"
         name="import_file"

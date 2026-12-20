@@ -593,7 +593,9 @@ class StatisticsTier3CharacterizationTest extends AbstractApiTest
         $this->setPicture($this->rawUser('up7'), 'c.png', -2);               // soft-deleted: ignored
         $this->setPicture($this->rawUser('up8'), null, -2);                  // soft-deleted: ignored
 
-        $this->assertSame([$no + 4, $yes + 2], $this->pictureCounts());
+        // Oracle does not pad a blank to compare it with '' (and '' is NULL there): the blank value is a picture.
+        $oracle = $this->conn()->getDatabasePlatform() instanceof OraclePlatform;
+        $this->assertSame([$no + ($oracle ? 3 : 4), $yes + ($oracle ? 3 : 2)], $this->pictureCounts());
     }
 
     public function testUserPicturesIgnoresUsersWithoutTheCurrentUrlWhenMultiUrl(): void

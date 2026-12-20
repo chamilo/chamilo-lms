@@ -338,21 +338,21 @@ final class SqlServerSqlRewriterTest extends TestCase
         try {
             self::assertSame(
                 'SELECT c."ID", c."TITLE", TO_CLOB(MIN(DBMS_LOB.SUBSTR(c."DESCRIPTION", 4000, 1))) AS "DESCRIPTION", language.isocode AS course_language, c.id as real_id FROM course c INNER JOIN language language ON language.id = c.language_id WHERE c.id = ?  GROUP BY c."ID", c."TITLE", language.isocode, c.id ORDER BY c.title ASC',
-                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT DISTINCT c.*, language.isocode AS course_language, c.id as real_id FROM course c INNER JOIN language language ON language.id = c.language_id WHERE c.id = ? ORDER BY c.title ASC')[0],
+                self::oracleSql('SELECT DISTINCT c.*, language.isocode AS course_language, c.id as real_id FROM course c INNER JOIN language language ON language.id = c.language_id WHERE c.id = ? ORDER BY c.title ASC')[0],
                 'The star is written out, the CLOB column keeps its value per group, and the other columns are the group.',
             );
             self::assertSame(
                 'SELECT DISTINCT c.title FROM course c',
-                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT DISTINCT c.title FROM course c')[0],
+                self::oracleSql('SELECT DISTINCT c.title FROM course c')[0],
                 'A DISTINCT without a CLOB column is left to Oracle.',
             );
             self::assertSame(
                 'SELECT COUNT(DISTINCT DBMS_LOB.SUBSTR(default_value, 4000, 1)) FROM track_e_default WHERE c_id = ?',
-                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT COUNT(DISTINCT default_value) FROM track_e_default WHERE c_id = ?')[0],
+                self::oracleSql('SELECT COUNT(DISTINCT default_value) FROM track_e_default WHERE c_id = ?')[0],
             );
             self::assertSame(
                 'SELECT * FROM track_e_default WHERE DBMS_LOB.COMPARE(UPPER(default_value), UPPER(?)) = 0',
-                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT * FROM track_e_default WHERE default_value = ?')[0],
+                self::oracleSql('SELECT * FROM track_e_default WHERE default_value = ?')[0],
                 'A column that is a CLOB in the schema is compared as one, whatever its name.',
             );
         } finally {
@@ -371,7 +371,7 @@ final class SqlServerSqlRewriterTest extends TestCase
         ]);
 
         try {
-            $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+            $oracle = static fn (string $sql): string => self::oracleSql($sql)[0];
 
             // "title" is a CLOB of course and a VARCHAR of session: the session title is grouped and compared as it is.
             self::assertSame(
@@ -481,20 +481,58 @@ final class SqlServerSqlRewriterTest extends TestCase
         try {
             self::assertSame(
                 'SELECT u.id FROM "USER" u ORDER BY (SELECT MIN(DBMS_LOB.SUBSTR(xs.field_value, 4000, 1)) FROM extra_field_values xs WHERE xs.item_id = u.id) DESC',
-                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT u.id FROM user u ORDER BY (SELECT MIN(xs.field_value) FROM extra_field_values xs WHERE xs.item_id = u.id) DESC')[0],
+                self::oracleSql('SELECT u.id FROM user u ORDER BY (SELECT MIN(xs.field_value) FROM extra_field_values xs WHERE xs.item_id = u.id) DESC')[0],
             );
             self::assertSame(
                 "SELECT TRIM(COALESCE(DBMS_LOB.SUBSTR(e.field_value, 4000, 1), '')) AS v FROM extra_field_values e",
-                SqlServerSqlRewriter::rewriteForOracleWithSwaps("SELECT TRIM(COALESCE(e.field_value, '')) AS v FROM extra_field_values e")[0],
+                self::oracleSql("SELECT TRIM(COALESCE(e.field_value, '')) AS v FROM extra_field_values e")[0],
             );
             // Two stars with the same column: the row has the value of the later one (MySQL), and the name once.
-            $sql = SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT DISTINCT user.*, course.* FROM user user INNER JOIN course course ON course.id = user.id')[0];
+            $sql = self::oracleSql('SELECT DISTINCT user.*, course.* FROM user user INNER JOIN course course ON course.id = user.id')[0];
             self::assertSame(1, substr_count(explode(' FROM ', $sql)[0], '"ID"'), $sql);
             self::assertStringContainsString('course."ID"', $sql);
             self::assertStringNotContainsString('"USER"."ID"', $sql);
         } finally {
             SqlServerSqlRewriter::setOracleTableColumns([]);
         }
+    }
+
+    public function testOracleSortsANullTheWayMysqlDoes(): void
+    {
+        $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+
+        self::assertSame(
+            'SELECT a FROM t ORDER BY a NULLS FIRST, b DESC NULLS LAST, c ASC NULLS FIRST',
+            $oracle('SELECT a FROM t ORDER BY a, b DESC, c ASC'),
+            'A NULL is the smallest value: first when ascending, last when descending.',
+        );
+        self::assertSame(
+            'SELECT a FROM t WHERE x IN (SELECT y FROM u ORDER BY y NULLS FIRST) ORDER BY a DESC NULLS LAST',
+            $oracle('SELECT a FROM t WHERE x IN (SELECT y FROM u ORDER BY y) ORDER BY a DESC'),
+            'The ORDER BY of a subquery is changed too.',
+        );
+        self::assertSame('SELECT a FROM t ORDER BY a NULLS LAST', $oracle('SELECT a FROM t ORDER BY a NULLS LAST'), 'A query that states its own order is left alone.');
+        self::assertSame(
+            'SELECT a FROM t ORDER BY a DESC NULLS LAST OFFSET 6 ROWS FETCH NEXT 1 ROWS ONLY',
+            $oracle('SELECT a FROM t ORDER BY a DESC LIMIT 6, 1'),
+            'The paging clause is not part of the last item.',
+        );
+    }
+
+    public function testOracleCutsACastToDateToTheDay(): void
+    {
+        $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+
+        self::assertSame(
+            'SELECT DISTINCT TRUNC(CAST(a.login_date AS DATE)) AS d FROM t a GROUP BY TRUNC(CAST(a.login_date AS DATE))',
+            $oracle('SELECT DISTINCT CAST(a.login_date AS DATE) AS d FROM t a GROUP BY CAST(a.login_date AS DATE)'),
+        );
+        self::assertSame('SELECT CAST(a.n AS VARCHAR(10)) FROM t a', $oracle('SELECT CAST(a.n AS VARCHAR(10)) FROM t a'), 'Only the cast to DATE.');
+        self::assertSame(
+            'SELECT ROUND((CAST(a.t2 AS DATE) - CAST(a.t1 AS DATE)) * 86400) FROM t a',
+            $oracle('SELECT ROUND((CAST(a.t2 AS DATE) - CAST(a.t1 AS DATE)) * 86400) FROM t a'),
+            'The difference of two dates keeps the time.',
+        );
     }
 
     public function testOracleReadsTheEmptyStringOfAnInListAsTheNullTest(): void
@@ -533,7 +571,9 @@ final class SqlServerSqlRewriterTest extends TestCase
     #[DataProvider('oracleProvider')]
     public function testRewritesForOracle(string $sql, string $expected, array $swaps = []): void
     {
-        self::assertSame([$expected, $swaps], SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql));
+        // The NULLS FIRST / NULLS LAST of an ORDER BY is pinned by testOracleSortsANullTheWayMysqlDoes().
+        [$actual, $actualSwaps] = SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql);
+        self::assertSame([$expected, $swaps], [self::withoutNullOrder($actual), $actualSwaps]);
     }
 
     /**
@@ -667,7 +707,7 @@ final class SqlServerSqlRewriterTest extends TestCase
 
         yield 'an alias in one case, the type of a CAST and a string are not quoted' => [
             "SELECT id AS code, CAST(x AS Date) AS day, 'AS sessionId' AS note FROM t",
-            "SELECT id AS code, CAST(x AS Date) AS day, 'AS sessionId' AS note FROM t",
+            "SELECT id AS code, TRUNC(CAST(x AS Date)) AS day, 'AS sessionId' AS note FROM t",
         ];
 
         yield 'a reserved word as the alias of a column is quoted where it is declared and where it stands alone' => [
@@ -682,7 +722,7 @@ final class SqlServerSqlRewriterTest extends TestCase
 
         yield 'the word of such an alias is not quoted as a call, a literal or the type of a cast' => [
             "SELECT x.d AS date, date(x.y) AS day, CAST(z AS date) AS z FROM t x WHERE x.d > date '2024-01-01'",
-            "SELECT x.d AS \"date\", TRUNC(x.y) AS day, CAST(z AS date) AS z FROM t x WHERE x.d > date '2024-01-01'",
+            "SELECT x.d AS \"date\", TRUNC(x.y) AS day, TRUNC(CAST(z AS date)) AS z FROM t x WHERE x.d > date '2024-01-01'",
         ];
 
         yield 'a reserved word as the alias of a table is renamed, where it is declared and where it qualifies' => [
@@ -701,6 +741,21 @@ final class SqlServerSqlRewriterTest extends TestCase
         ];
 
         yield 'insert into keeps its table' => ['INSERT INTO course (id) VALUES (1)', 'INSERT INTO course (id) VALUES (1)'];
+    }
+
+    /**
+     * @return array{0: string, 1: list<int>} the SQL for Oracle without the NULLS FIRST / NULLS LAST of its ORDER BY
+     */
+    private static function oracleSql(string $sql): array
+    {
+        [$actual, $swaps] = SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql);
+
+        return [self::withoutNullOrder($actual), $swaps];
+    }
+
+    private static function withoutNullOrder(string $sql): string
+    {
+        return (string) preg_replace('/ NULLS (?:FIRST|LAST)/', '', $sql);
     }
 
     public function testStatementsWithoutKeywordsAreReturnedUnchanged(): void

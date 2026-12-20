@@ -161,6 +161,9 @@ final class SqlServerSqlRewriter
             $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))))))));
         }
         $tokens = self::rewriteDateFormat(self::rewriteDateFunction($tokens, $oracle), $oracle);
+        if ($oracle) {
+            $tokens = self::truncateCastToDate($tokens);
+        }
         if (!$oracle) {
             $tokens = self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG');
         }
@@ -168,6 +171,10 @@ final class SqlServerSqlRewriter
         $tokens = self::addLikeEscape($tokens);
         $tokens = self::completeGroupBy($tokens, $oracle);
         $tokens = self::rewriteLimits($tokens, $swaps, $oracle);
+        if ($oracle) {
+            // Last: the GROUP BY completion reads an ORDER BY item as the expression and its direction.
+            $tokens = self::adaptOracleNullOrder($tokens);
+        }
 
         $sql = implode('', array_column($tokens, 1));
         if (!$oracle) {
@@ -1898,6 +1905,174 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * The CAST(x AS DATE) at $from..$to is an operand of a plus or a minus: the difference of two dates keeps their time.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function isDateArithmetic(array $tokens, int $from, int $to): bool
+    {
+        $after = self::significantAfter($tokens, $to);
+        if (null !== $after && \in_array($tokens[$after][1], ['-', '+'], true)) {
+            return true;
+        }
+        for ($k = $from - 1; $k >= 0; --$k) {
+            if (\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                continue;
+            }
+
+            return \in_array($tokens[$k][1], ['-', '+'], true);
+        }
+
+        return false;
+    }
+
+    /**
+     * CAST(x AS DATE) is the day of x on MySQL and on SQL Server; the DATE of Oracle holds the time too, so it is cut
+     * to the day, like DATE(x) is (TRUNC).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function truncateCastToDate(array $tokens): array
+    {
+        $count = \count($tokens);
+        $closes = [];
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'CAST' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+            $depth = 0;
+            for ($j = $open; $j < $count; ++$j) {
+                if ('(' === $tokens[$j][1]) {
+                    ++$depth;
+                } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
+                    $before = [];
+                    for ($k = $j - 1; $k > $open && \count($before) < 2; --$k) {
+                        if (!\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                            array_unshift($before, strtoupper($tokens[$k][1]));
+                        }
+                    }
+                    if (['AS', 'DATE'] === $before && !self::isDateArithmetic($tokens, $i, $j)) {
+                        $closes[$i] = $j;
+                    }
+
+                    break;
+                }
+            }
+        }
+        if ([] === $closes) {
+            return $tokens;
+        }
+
+        $closing = array_flip($closes);
+        $out = [];
+        foreach ($tokens as $index => $token) {
+            if (isset($closes[$index])) {
+                $out[] = ['word', 'TRUNC('];
+            }
+            $out[] = $token;
+            if (isset($closing[$index])) {
+                $out[] = ['word', ')'];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * MySQL (and SQL Server) sort a NULL before every value of an ascending order and after every value of a descending
+     * one; Oracle sorts it last in an ascending order. Each item of an ORDER BY gets the NULLS FIRST or NULLS LAST that
+     * gives the order of MySQL, unless it states its own.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptOracleNullOrder(array $tokens): array
+    {
+        $stop = ['LIMIT', 'UNION', 'INTERSECT', 'EXCEPT', 'MINUS', 'FETCH', 'OFFSET', 'FOR'];
+        $count = \count($tokens);
+        $inserts = [];
+
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'ORDER' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $by = self::significantAfter($tokens, $i);
+            if (null === $by || 'BY' !== strtoupper($tokens[$by][1])) {
+                continue;
+            }
+
+            $depth = 0;
+            $itemStart = $by + 1;
+            for ($j = $by + 1; $j <= $count; ++$j) {
+                $text = $j < $count ? $tokens[$j][1] : '';
+                if ($j < $count && 0 === $depth && ',' === $text) {
+                    self::markNullOrder($tokens, $itemStart, $j, $inserts);
+                    $itemStart = $j + 1;
+
+                    continue;
+                }
+                if (
+                    $j === $count
+                    || (0 === $depth && ')' === $text)
+                    || (0 === $depth && 'word' === $tokens[$j][0] && \in_array(strtoupper(strtok(ltrim($text).' ', ' ') ?: ''), $stop, true))
+                ) {
+                    self::markNullOrder($tokens, $itemStart, $j, $inserts);
+
+                    break;
+                }
+                if ('(' === $text) {
+                    ++$depth;
+                } elseif (')' === $text) {
+                    --$depth;
+                }
+            }
+        }
+
+        if ([] === $inserts) {
+            return $tokens;
+        }
+
+        $out = [];
+        foreach ($tokens as $index => $token) {
+            $out[] = $token;
+            if (isset($inserts[$index])) {
+                $out[] = ['word', $inserts[$index]];
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     * @param array<int, string>                         $inserts the text that follows the token of that index
+     */
+    private static function markNullOrder(array $tokens, int $start, int $end, array &$inserts): void
+    {
+        $last = null;
+        for ($k = $start; $k < $end; ++$k) {
+            if (\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                continue;
+            }
+            if ('word' === $tokens[$k][0] && 'NULLS' === strtoupper($tokens[$k][1])) {
+                return;
+            }
+            $last = $k;
+        }
+        if (null === $last) {
+            return;
+        }
+        $inserts[$last] = 'word' === $tokens[$last][0] && 'DESC' === strtoupper($tokens[$last][1]) ? ' NULLS LAST' : ' NULLS FIRST';
     }
 
     /**

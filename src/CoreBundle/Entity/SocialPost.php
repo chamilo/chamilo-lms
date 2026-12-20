@@ -30,6 +30,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Table(name: 'social_post')]
 #[ORM\Index(columns: ['sender_id'], name: 'idx_social_post_sender')]
@@ -316,6 +317,27 @@ class SocialPost
         $this->parent = $parent;
 
         return $this;
+    }
+
+    /**
+     * A post is not its own ancestor: a loop in the parents would make the deletion of a thread, and any walk up to its
+     * root, never end.
+     */
+    #[Assert\Callback]
+    public function validateParentIsNotADescendant(ExecutionContextInterface $context): void
+    {
+        $node = $this->parent;
+        for ($depth = 0; null !== $node && $depth < 10000; ++$depth) {
+            if ($node === $this || (null !== $this->id && $node->getId() === $this->id)) {
+                $context->buildViolation('A post cannot be its own parent or the parent of one of its ancestors.')
+                    ->atPath('parent')
+                    ->addViolation()
+                ;
+
+                return;
+            }
+            $node = $node->getParent();
+        }
     }
 
     /**

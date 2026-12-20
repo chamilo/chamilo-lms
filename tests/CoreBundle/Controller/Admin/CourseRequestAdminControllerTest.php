@@ -25,6 +25,61 @@ final class CourseRequestAdminControllerTest extends WebTestCase
     private const string ENDPOINT = '/admin/course-request-data';
     private const string SETTING = 'course.course_validation';
 
+    public function testTeacherExamplesRequireTheSettingAndAnExplicitChoice(): void
+    {
+        $client = self::createClient();
+        $suffix = strtoupper(bin2hex(random_bytes(4)));
+        $teacher = $this->createUser('qa_p2h_'.strtolower($suffix), '', '', 'ROLE_TEACHER');
+        self::assertNotNull($teacher);
+        $teacher->setEmail('qa-p2h-'.strtolower($suffix).'@example.com');
+        self::getContainer()->get(EntityManagerInterface::class)->flush();
+        $client->loginUser($teacher);
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $examples = 'course.example_material_course_creation';
+        $original = [];
+        foreach ([self::SETTING, $examples, 'workflows.allow_users_to_create_courses', 'admin.administrator_email'] as $key) {
+            $original[$key] = $settings->getSetting($key, true);
+        }
+
+        try {
+            $settings->updateSetting(self::SETTING, 'true');
+            $settings->updateSetting('workflows.allow_users_to_create_courses', 'true');
+            $settings->updateSetting('admin.administrator_email', 'qa-course-request@example.com');
+            foreach ([['true', true, 1], ['true', false, 0], ['false', true, 0]] as $index => [$enabled, $choice, $expected]) {
+                self::getContainer()->get(SettingsManager::class)->updateSetting($examples, $enabled);
+                $client->request('GET', '/course/create-capability');
+                self::assertResponseIsSuccessful();
+                $capability = $this->decode($client);
+                self::assertTrue($capability['requiresApproval']);
+                self::assertSame('true' === $enabled, $capability['allowRequestExamples']);
+                $code = 'QP2H'.$index.$suffix;
+                $client->jsonRequest('POST', '/course/create', [
+                    'name' => 'QA request '.$code,
+                    'code' => $code,
+                    'language' => 'en_US',
+                    'fillDemoContent' => $choice,
+                    'acceptedTerms' => true,
+                    'description' => 'QA description',
+                    'objectives' => 'QA objectives',
+                    'targetAudience' => 'QA learners',
+                ], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+                self::assertResponseStatusCodeSame(201);
+                $result = $this->decode($client);
+                self::assertTrue($result['requiresApproval']);
+                $row = $this->connection()->fetchAssociative('SELECT user_id, status, exemplary_content FROM course_request WHERE id = ?', [$result['requestId']]);
+                self::assertNotFalse($row);
+                self::assertSame((int) $teacher->getId(), (int) $row['user_id']);
+                self::assertSame(0, (int) $row['status']);
+                self::assertSame($expected, (int) $row['exemplary_content']);
+                self::assertFalse($this->connection()->fetchOne('SELECT id FROM course WHERE code = ?', [$code]));
+            }
+        } finally {
+            foreach ($original as $key => $value) {
+                self::getContainer()->get(SettingsManager::class)->updateSetting($key, $value);
+            }
+        }
+    }
+
     public function testWorkflowPreservesTheRequesterAndCreatesOnlyOneCourse(): void
     {
         $client = self::createClient();
@@ -55,16 +110,27 @@ final class CourseRequestAdminControllerTest extends WebTestCase
             self::assertSame($code, $before['code']);
             $this->action($client, 'delete', 0, [$id]);
             self::assertResponseStatusCodeSame(409);
-            $this->action($client, 'save', 0, [$id], [...$before, 'edit' => true, 'title' => 'QA edited '.$suffix, 'description' => 'Updated description', 'userId' => (int) $admin->getId()]);
+            $this->action($client, 'save', 0, [$id], [...$before, 'edit' => true, 'title' => 'QA edited '.$suffix, 'description' => 'Updated description', 'demo' => true, 'userId' => (int) $admin->getId()]);
             self::assertResponseIsSuccessful();
             $row = $this->connection()->fetchAssociative('SELECT * FROM course_request WHERE id = ?', [$id]);
             self::assertSame($teacherId, (int) $row['user_id']);
             self::assertSame('QA edited '.$suffix, $row['title']);
             self::assertSame('Updated description', $row['description']);
+            self::assertSame(1, (int) $row['exemplary_content']);
             self::assertSame(0, (int) $row['status']);
+
+            $settings = self::getContainer()->get(SettingsManager::class);
+            $settings->updateSetting('admin.administrator_email', 'invalid-address');
+            $this->action($client, 'info', 0, [$id]);
+            self::assertResponseStatusCodeSame(409);
+            self::assertSame('course_request_email_failed', $this->decode($client)['code']);
+            self::assertFalse($this->decode($client)['notificationSent']);
+            self::assertSame(0, $this->read($client, '/'.$id)['item']['info']);
+            self::getContainer()->get(SettingsManager::class)->updateSetting('admin.administrator_email', 'qa-course-request@example.com');
 
             $this->action($client, 'info', 0, [$id]);
             self::assertResponseIsSuccessful();
+            self::assertTrue($this->decode($client)['notificationSent']);
             self::assertSame(1, $this->read($client, '/'.$id)['item']['info']);
             $this->action($client, 'info', 0, [$id]);
             self::assertResponseStatusCodeSame(409);
@@ -79,6 +145,9 @@ final class CourseRequestAdminControllerTest extends WebTestCase
             $created = $this->decode($client)['createdCode'];
             $courseId = (int) $this->connection()->fetchOne('SELECT id FROM course WHERE code = ?', [$created]);
             self::assertGreaterThan(0, $courseId);
+            self::assertSame(1, (int) $this->connection()->fetchOne('SELECT is_tutor FROM course_rel_user WHERE c_id = ? AND user_id = ?', [$courseId, $teacherId]));
+            self::assertFalse($this->connection()->fetchOne('SELECT id FROM course_rel_user WHERE c_id = ? AND user_id = ?', [$courseId, $admin->getId()]));
+            self::assertSame(1, (int) $this->connection()->fetchOne('SELECT COUNT(*) FROM c_quiz q INNER JOIN resource_link l ON l.resource_node_id = q.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL', [$courseId]));
             self::assertSame(CourseRelUser::TEACHER, (int) $this->connection()->fetchOne('SELECT status FROM course_rel_user WHERE c_id = ? AND user_id = ?', [$courseId, $teacherId]));
             self::assertSame([$id], array_column($this->read($client, '?status=1&keyword='.$code)['items'], 'id'));
             $this->action($client, 'accept', 2, [$id]);

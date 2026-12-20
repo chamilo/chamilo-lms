@@ -73,7 +73,7 @@ final readonly class AdministrativeCourseCreator
     /**
      * @param array<string, mixed> $data
      */
-    public function register(User $actor, AccessUrl $url, array $data, ?Room $room): Course
+    public function register(User $actor, AccessUrl $url, array $data, ?Room $room, ?User $tutor = null): Course
     {
         $language = $this->languages->findByIsoCode($data['course_language']);
         if (null === $language) {
@@ -110,12 +110,13 @@ final readonly class AdministrativeCourseCreator
         }
 
         $this->events->dispatch(new CourseCreatedEvent([], AbstractEvent::TYPE_PRE), Events::COURSE_CREATED);
-        $this->em->wrapInTransaction(function () use ($course, $actor, $data): void {
+        $tutor ??= $actor;
+        $this->em->wrapInTransaction(function () use ($course, $tutor, $data): void {
             $sort = $this->em->createQueryBuilder()
                 ->select('MIN(r.sort)')
                 ->from(CourseRelUser::class, 'r')
                 ->where('r.user = :user AND r.userCourseCat = 0')
-                ->setParameter('user', $actor)
+                ->setParameter('user', $tutor)
                 ->getQuery()->getSingleScalarResult()
             ;
             if (null !== $sort) {
@@ -123,12 +124,12 @@ final readonly class AdministrativeCourseCreator
                     ->update(CourseRelUser::class, 'r')
                     ->set('r.sort', 'r.sort + 1')
                     ->where('r.user = :user AND r.userCourseCat = 0')
-                    ->setParameter('user', $actor)
+                    ->setParameter('user', $tutor)
                     ->getQuery()->execute()
                 ;
             }
-            $this->subscribe($course, $actor, true, (int) ($sort ?? 1));
-            $ids = array_values(array_diff($data['teachers'], [$actor->getId()]));
+            $this->subscribe($course, $tutor, true, (int) ($sort ?? 1));
+            $ids = array_values(array_diff($data['teachers'], [$tutor->getId()]));
             if ([] !== $ids) {
                 $rows = $this->em->createQueryBuilder()
                     ->select('IDENTITY(r.user) AS teacherId', 'MAX(r.sort) AS lastSort')
@@ -152,15 +153,11 @@ final readonly class AdministrativeCourseCreator
     /**
      * @param array<string, mixed> $data
      */
-    public function initialize(Course $course, User $actor, array $data): void
+    public function initialize(Course $course, User $actor, array $data, bool $notifyAdmin = true): void
     {
         $this->audit->addEvent('course_created', 'course_code', $course->getCode(), null, $actor->getId(), $course->getId(), 0);
-        if ('true' === $this->settings->getSetting('course.send_email_to_admin_when_create_course', true)) {
-            try {
-                $this->helper->sendEmailToAdmin($course);
-            } catch (Throwable $error) {
-                $this->logger->warning('Course creation notification failed.', ['courseId' => $course->getId(), 'exception' => $error]);
-            }
+        if ($notifyAdmin) {
+            $this->notifyAdmin($course);
         }
         $this->events->dispatch(new CourseCreatedEvent(['course' => $course], AbstractEvent::TYPE_POST), Events::COURSE_CREATED);
 
@@ -189,6 +186,17 @@ final readonly class AdministrativeCourseCreator
         }
         if ($data['course_template'] > 0) {
             $this->helper->useTemplateAsBasisIfRequired($course->getCode(), $data['course_template'], true);
+        }
+    }
+
+    public function notifyAdmin(Course $course): void
+    {
+        if ('true' === $this->settings->getSetting('course.send_email_to_admin_when_create_course', true)) {
+            try {
+                $this->helper->sendEmailToAdmin($course);
+            } catch (Throwable $error) {
+                $this->logger->warning('Course creation notification failed.', ['courseId' => $course->getId(), 'exception' => $error]);
+            }
         }
     }
 

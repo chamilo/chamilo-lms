@@ -1821,9 +1821,12 @@ class CourseController extends ToolBaseController
             ->setDescription($description)
             ->setObjetives($objectives)
             ->setTargetAudience($audience)
-            ->setStatus(0)
+            ->setStatus(CourseRequest::PENDING)
             ->setInfo(0)
-            ->setExemplaryContent(0)
+            ->setExemplaryContent(
+                'true' === $settingsManager->getSetting('course.example_material_course_creation', true)
+                && \in_array($courseData['fillDemoContent'] ?? false, [true, 1, '1'], true) ? 1 : 0
+            )
         ;
 
         $this->em->persist($request);
@@ -1909,6 +1912,7 @@ class CourseController extends ToolBaseController
 
         return new JsonResponse([
             'requiresApproval' => $requiresApproval,
+            'allowRequestExamples' => $canRequest && 'true' === $settingsManager->getSetting('course.example_material_course_creation', true),
             'termsAndConditionsUrl' => $requiresApproval ? $this->getCourseRequestTermsUrl($settingsManager) : '',
             'success' => 'error' !== (string) ($status['limitSource'] ?? ''),
             'canCreate' => (bool) ($status['canCreate'] ?? false) || $canRequest,
@@ -1958,7 +1962,7 @@ class CourseController extends ToolBaseController
         $message .= 'Description: '.$request->getDescription()."\n";
         $message .= 'Objectives: '.$request->getObjetives()."\n";
         $message .= 'Target audience: '.$request->getTargetAudience()."\n";
-        $baseUrl = rtrim((string) ($accessUrlHelper->getCurrent()?->getUrl() ?? ''), '/');
+        $baseUrl = rtrim($accessUrlHelper->getCurrentBaseUrl(), '/');
         $reviewUrl = $baseUrl.'/admin/course-requests/edit/'.$request->getId();
         $message .= 'Review: '.$reviewUrl."\n";
 

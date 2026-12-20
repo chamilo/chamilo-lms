@@ -663,10 +663,12 @@ Use `Base*` form components, not native `<input>`/`<select>`/`<textarea>` — se
 `use-base-components` skill for the mapping and each component's API. Only fall back to a native
 element when a third-party slot requires one.
 
-Each field already has its bottom margin (`.field` `mb-5`, `.field-checkbox` `mb-4`, none on the
-last child), so a container of fields has **no vertical gap**: a column of fields is a plain
-`<div>`, and a grid or a row of fields uses `gap-x-4`. An element without its own margin between
-fields (a `BaseMessage`, a `Fieldset`) gets `mb-4`/`mb-5`.
+Each field has its own bottom margin (`.field` `mb-5`, `.field-checkbox` `mb-4`, none on the last
+child). A column of fields only is a plain `<div>`, and a row of fields uses `gap-x-4`; an element
+without its own margin between them (a `BaseMessage`, a `Fieldset`) gets `mb-4`/`mb-5`. A container
+that also holds text, links or buttons keeps its vertical gap (`gap-4`, `gap-y-*`, `space-y-*`):
+`_form.scss` then removes the margin of the fields that are its direct children, so do not add
+`mb-0` by hand.
 
 ### SPA navigation — prefer router-links over plain links
 

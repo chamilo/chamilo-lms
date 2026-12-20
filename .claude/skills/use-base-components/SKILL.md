@@ -285,9 +285,19 @@ The second element is `null` until the user selects the end date — check
 />
 ```
 **Props:** `id` (required), `name` (required), `label` (required).
-Uses `defineModel` (Boolean) — binary checkbox only. For multi-value checkbox arrays
-(e.g. selecting multiple IRIs), keep native `<input type="checkbox">` with `v-model` array
-binding.
+Uses `defineModel` (Boolean, or Array with `value`). Without `value` it is binary. With `value`,
+each checkbox adds or removes its value in a `v-model` array (multi-value selection):
+```vue
+<BaseCheckbox
+  v-for="action in actions"
+  :id="`action-${action.key}`"
+  :key="action.key"
+  v-model="selectedKeys"
+  :label="action.label"
+  :value="action.key"
+  name="actions"
+/>
+```
 
 ---
 
@@ -497,7 +507,6 @@ const payload = {
 >
   <!-- form fields -->
   <template #footer>
-    <BaseButton :label="t('Cancel')" icon="close" type="plain" @click="myDialog = false" />
     <BaseButton :label="t('Save')" icon="save" type="success" @click="save" />
   </template>
 </BaseDialog>
@@ -508,7 +517,9 @@ Always use `<BaseDialog>` instead of PrimeVue `<Dialog>` directly (even though `
 globally registered). It wraps Dialog with `modal: true` and a consistent header layout.
 
 - Extra attrs (e.g. `:style`, `:class`) fall through to the inner `<Dialog>` — use `:style="{ width: '...' }"` to control dialog width.
-- Footer goes in the `#footer` named slot.
+- Footer goes in the `#footer` named slot. The dialog already renders a Cancel button that closes
+  it (`tertiary-alternative`), before the slot: put only the other actions there. Change it with
+  `close-label`, `close-icon` and `close-type`, or hide it with `:show-close-button="false"`.
 - Never import `Dialog` from `primevue/dialog` in a view — use `BaseDialog` instead.
 - For simple confirm/cancel or delete dialogs, `BaseDialogConfirmCancel` and `BaseDialogDelete`
   already exist — prefer them over hand-rolling a `BaseDialog` with two buttons.
@@ -617,7 +628,8 @@ Import from `../../components/basecomponents/BaseButton.vue`.
 - Read / view / export / list → `type="primary"` (blue)
 - Update / edit / configure / move → `type="secondary"` (orange)
 - Delete / disable / remove → `type="danger"` (red)
-- Cancel / dismiss → `type="plain"` (gray)
+- Cancel / dismiss / back → `type="tertiary-alternative"` (outline in the theme's tertiary colour).
+  There is no `plain` or `black` type: `BaseButton` rejects both.
 - Buttons are for actions only — never style a non-action link as a button.
 
 **Table row action convention:**
@@ -775,7 +787,6 @@ For each target file:
 4. Remove wrapper `<div>` elements that existed only to group the label+input pair, unless they
    carry layout classes needed by the surrounding flex/grid container.
 5. Do **not** replace:
-    - `<input type="checkbox">` used in v-model array bindings (multi-value selection).
     - `<input type="color">` unless the form already imports `colorjs.io` or it is trivial to add.
     - Inputs inside third-party component slots that require a native element.
 

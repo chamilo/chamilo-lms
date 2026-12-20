@@ -140,7 +140,9 @@ break non-English locales.
 **Props:** `id` (required), `label` (required), `modelValue` (String|null, required),
 `name`, `errorText`, `isInvalid`, `required`, `helpText`, `formSubmitted`, `disabled`.
 Has `inheritAttrs: false` with `v-bind="$attrs"` on the inner input → extra attrs and
-events (`@input`, `@blur`, `autocomplete`, `placeholder`, etc.) are forwarded.
+events (`@input`, `@blur`, `autocomplete`, `placeholder`, etc.) are forwarded. A `class` also goes
+to the inner input, not to the field: put layout classes (`flex-1`, `max-w-md`, grid spans) on a
+wrapper `<div>`. `v-model.trim` works.
 
 ---
 
@@ -324,7 +326,7 @@ const typeOptions = computed(() => [
 ```
 **Props:** `modelValue` (Array, required), `options` (Array), `inputId` (required — note: `inputId`
 not `id`), `label` (required), `optionLabel` (default `"name"`), `optionValue` (default `"id"`),
-`isInvalid`, `errorText`, `isLoading`.
+`isInvalid`, `errorText`, `isLoading`, `helpText`.
 Renders chips for selected values.
 
 ---

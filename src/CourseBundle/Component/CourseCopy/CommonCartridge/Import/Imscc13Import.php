@@ -16,7 +16,6 @@ use PclZip;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use RuntimeException;
-use Symfony\Component\Filesystem\Filesystem;
 use Throwable;
 use ZipArchive;
 
@@ -297,24 +296,14 @@ class Imscc13Import
 
     private static function assertResourceFsWritable(): void
     {
-        // ResourceFile base path used by Chamilo 2
-        $base = rtrim((string) Container::getParameter('kernel.project_dir'), DIRECTORY_SEPARATOR).'/var/upload/resource';
+        $fs = Container::getResourceNodeRepository()->getFileSystem();
+        $probe = '.write-test-'.bin2hex(random_bytes(8));
 
-        $fs = new Filesystem();
-        // Ensure base directory exists
-        if (!is_dir($base)) {
-            try {
-                $fs->mkdir($base, 0775);
-            } catch (Throwable $e) {
-                throw new RuntimeException("Resource FS not available: failed to create {$base}: ".$e->getMessage());
-            }
-        }
-
-        // Check writability
-        if (!is_writable($base)) {
-            $who = \function_exists('posix_geteuid') ? ('uid='.posix_geteuid()) : (get_current_user() ?: 'unknown-user');
-
-            throw new RuntimeException("Resource FS not writable: {$base} (php user: {$who}). ".'Fix permissions: chown -R www-data:www-data var && chmod -R 775 var');
+        try {
+            $fs->write($probe, '');
+            $fs->delete($probe);
+        } catch (Throwable $e) {
+            throw new RuntimeException('The storage of resource files is not writable: '.$e->getMessage(), 0, $e);
         }
     }
 

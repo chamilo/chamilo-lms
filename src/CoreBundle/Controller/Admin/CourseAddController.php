@@ -18,11 +18,11 @@ use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Admin\AdministrativeCourseCreator;
 use Chamilo\CoreBundle\Service\Admin\CourseCreationExtraFieldFormService;
 use Chamilo\CoreBundle\Service\Admin\CourseEditExtraFieldFormService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -64,6 +64,7 @@ final class CourseAddController extends AbstractController
         private readonly LanguageRepository $languages,
         private readonly SettingsManager $settings,
         private readonly TranslatorInterface $translator,
+        private readonly AdministrativeCourseCreator $creator,
         private readonly LoggerInterface $logger,
     ) {}
 
@@ -173,6 +174,7 @@ final class CourseAddController extends AbstractController
     public function create(Request $request): JsonResponse
     {
         [$actor, $url] = $this->scope();
+        // Plugin and example-content writers still consume the session context.
         if (api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()) {
             throw new AccessDeniedHttpException('The authenticated user and legacy creation context do not match.');
         }
@@ -239,12 +241,12 @@ final class CourseAddController extends AbstractController
                 }
             }
             $quota = $this->integer($payload->get('disk_quota'), 0, 2147483647);
+            $resolvedCode = $this->creator->resolveCode($code, $title);
             $params = [
                 'title' => $title,
-                'wanted_code' => $code,
+                'code' => $resolvedCode,
                 'course_categories' => $categories,
                 'teachers' => $teachers,
-                'user_id' => (int) $actor->getId(),
                 'course_language' => $language,
                 'department_name' => $this->text($payload->get('department_name', ''), 30),
                 'department_url' => $this->webUrl($payload->get('department_url', '')),
@@ -271,9 +273,6 @@ final class CourseAddController extends AbstractController
             return $this->response(['error' => $this->translator->trans($exception->getMessage())], 400);
         }
 
-        // Preserve the legacy administrative lifecycle, including course settings, group category,
-        // demo data, plugins, notifications, grading model and template restoration. Do not call
-        // the teacher creation endpoint (which has different permission and initialization rules).
         $course = null;
         $previousLocale = $this->translator instanceof LocaleAwareInterface ? $this->translator->getLocale() : null;
 
@@ -281,25 +280,20 @@ final class CourseAddController extends AbstractController
             if ($this->translator instanceof LocaleAwareInterface) {
                 $this->translator->setLocale($language);
             }
-            $course = CourseManager::create_course($params, (int) $actor->getId(), (int) $url->getId());
-            if (!$course instanceof Course || null === $course->getId()) {
-                return $this->response(['error' => $this->translator->trans('Error'), 'creationUncertain' => true], 500);
-            }
+            $course = $this->creator->register($actor, $url, $params, $room);
             if (!$this->belongsToUrl($course, $url)) {
                 throw new AccessDeniedHttpException('Created course does not belong to the current access URL.');
             }
-            if ($room instanceof Room || [] !== $extra) {
-                $this->em->wrapInTransaction(function () use ($course, $room, $fields, $extra, $request): void {
-                    if ($room instanceof Room) {
-                        $course->setRoom($room);
-                    }
+            $this->creator->initialize($course, $actor, $params);
+            if ([] !== $extra) {
+                $this->em->wrapInTransaction(function () use ($course, $fields, $extra, $request): void {
                     $this->fieldStorage->saveCreation((int) $course->getId(), $fields, $extra, $request);
                 });
             }
         } catch (Throwable $exception) {
             $this->logger->error('Administrative course creation did not complete.', ['courseId' => $course instanceof Course ? $course->getId() : null, 'exception' => $exception]);
 
-            // Course creation has external effects and the legacy lifecycle may already have flushed.
+            // Course creation has external effects and registration may already have flushed.
             // Never suggest retrying blindly, or claim that rollback has removed the course.
             return $this->response(['error' => $this->translator->trans('Error'), 'creationUncertain' => true, 'courseId' => $course instanceof Course ? $course->getId() : null], 500);
         } finally {

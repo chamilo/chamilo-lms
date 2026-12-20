@@ -404,16 +404,16 @@ class CourseHelper
         $institutionName = $this->getDefaultSetting('platform.institution');
         $courseName = $course->getTitle();
 
-        $subject = $this->translator->trans('New course created on %s')." $siteName - $institutionName";
+        $platform = $siteName.' - '.$institutionName;
+        $subject = \sprintf($this->translator->trans('New course created on %s'), $platform);
 
         $greeting = $this->translator->trans('Dear %s,');
         $intro = $this->translator->trans('This message is to inform you that a new course has been created on %s');
         $courseNameLabel = $this->translator->trans('Course name');
 
         $message = \sprintf($greeting, $recipientName)."\n\n";
-        $message .= "$intro $siteName - $institutionName.\n";
-        $message .= "$courseNameLabel $courseName\n";
-        $message .= $this->translator->trans('Course name').': '.$course->getTitle()."\n";
+        $message .= \sprintf($intro, $platform)."\n";
+        $message .= $courseNameLabel.': '.$courseName."\n";
 
         foreach ($course->getCategories() as $category) {
             $message .= $this->translator->trans('Category').': '.$category->getCode()."\n";
@@ -503,6 +503,19 @@ class CourseHelper
 
         $this->entityManager->flush();
         $this->debugLog('fillCourse:end');
+    }
+
+    /**
+     * Administrative creation always initializes settings and the default group.
+     */
+    public function initializeAdministrativeCourse(Course $course, ?GradebookCategory $demoGradebook): void
+    {
+        $this->insertCourseSettings($course);
+        $this->createGroupCategory($course);
+        if (null !== $demoGradebook) {
+            $this->insertExampleContent($course, $demoGradebook);
+        }
+        $this->installCoursePlugins((int) $course->getId());
     }
 
     private function insertCourseSettings(Course $course): void
@@ -889,7 +902,7 @@ class CourseHelper
             $childGradebookCategory->setVisible(true);
             $childGradebookCategory->setCertifMinScore(75);
             $childGradebookCategory->setParent($gradebook);
-            $childGradebookCategory->setUser(api_get_user_entity());
+            $childGradebookCategory->setUser($currentUser);
 
             $manager->persist($childGradebookCategory);
             $manager->flush();
@@ -1020,7 +1033,7 @@ class CourseHelper
         $app_plugin->install_course_plugins($courseId);
     }
 
-    public function useTemplateAsBasisIfRequired($courseCode, $courseTemplate): void
+    public function useTemplateAsBasisIfRequired($courseCode, $courseTemplate, bool $complete = false): void
     {
         $templateSetting = $this->settingsManager->getSetting('course.course_creation_use_template', true);
         $teacherCanSelectCourseTemplate = 'true' === $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true);
@@ -1039,8 +1052,12 @@ class CourseHelper
         if ($useTemplate && !empty($originCourse)) {
             try {
                 $originCourse['official_code'] = $originCourse['code'];
-                $cb = new CourseBuilder('', $originCourse);
-                $course = $cb->build(0, $originCourse['code']);
+                if ($complete) {
+                    $originCourse['real_id'] = (int) $originCourse['id'];
+                    $originCourse['language'] = $originCourse['courseLanguage'];
+                }
+                $cb = new CourseBuilder($complete ? 'complete' : '', $originCourse);
+                $course = $complete ? $cb->build() : $cb->build(0, $originCourse['code']);
                 $cr = new CourseRestorer($course);
                 $cr->set_file_option();
                 $cr->restore($courseCode);

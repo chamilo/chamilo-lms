@@ -31,12 +31,13 @@
       <p class="text-sm text-gray-90">{{ t("Use filters to narrow down questions.") }}</p>
     </section>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="overflow-hidden rounded-2xl border border-gray-20 bg-white shadow-sm"
@@ -280,20 +281,28 @@
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 text-xs text-gray-90">
                 <span class="rounded-full bg-support-1 px-2 py-1 font-semibold text-support-4">#{{ question.id }}</span>
-                <span class="badge badge--neutral-light">{{ t(question.typeLabel) }}</span>
-                <span class="badge badge--neutral-light">{{ t("Difficulty") }}: {{ question.difficulty }}</span>
-                <span
+                <BaseTag
+                  :label="t(question.typeLabel)"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
+                  :label="`${t('Difficulty')}: ${question.difficulty}`"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="question.source?.courseCode"
-                  class="badge badge--neutral-light"
-                >
-                  {{ t("Source") }}: {{ question.source.courseCode }}
-                </span>
-                <span
+                  :label="`${t('Source')}: ${question.source.courseCode}`"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="question.orphan"
-                  class="badge badge--warning-light"
-                >
-                  {{ t("Orphan question") }}
-                </span>
+                  :label="t('Orphan question')"
+                  type="warning"
+                  variant="light"
+                />
               </div>
 
               <div
@@ -368,12 +377,12 @@
                     v-html="displayTranslatedHtml(answer.html)"
                   />
                   <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                    <span
+                    <BaseTag
                       v-if="answer.correct"
-                      class="badge badge--success-light"
-                    >
-                      {{ t("Correct answer") }}
-                    </span>
+                      :label="t('Correct answer')"
+                      type="success"
+                      variant="light"
+                    />
                     <span class="rounded-full bg-white px-2 py-1 text-gray-90">
                       {{ t("Score") }}: {{ formatScore(answer.score) }}
                     </span>
@@ -409,12 +418,13 @@
                       {{ reference.courseTitle || reference.courseCode }}
                       <span v-if="reference.courseCode">[{{ reference.courseCode }}]</span>
                     </p>
-                    <span
+                    <BaseTag
                       v-if="reference.deleted"
-                      class="badge badge--danger-light mt-2"
-                    >
-                      {{ t("The test has been deleted") }}
-                    </span>
+                      :label="t('The test has been deleted')"
+                      class="mt-2"
+                      type="danger"
+                      variant="light"
+                    />
                   </div>
                   <BaseButton
                     v-if="reference.courseNodeId && !reference.deleted"
@@ -449,6 +459,8 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import Paginator from "primevue/paginator"
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"

@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, computed, onMounted } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -102,12 +103,13 @@ onMounted(() => {
       {{ t("Subscribe class to courses") }}: {{ groupTitle }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div class="flex flex-col gap-1">
       <label class="text-sm text-gray-90">{{ t("Search") }}</label>

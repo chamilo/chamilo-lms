@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import { ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
@@ -107,17 +108,18 @@ function remove() {
       <span v-else-if="hasCustomPalette">{{ t("Custom chart palette") }}</span>
       <span v-else>{{ t("Default chart palette") }}</span>
     </p>
-    <p
+    <BaseMessage
       v-if="!isLoading && themeDirectoryExists === false"
       role="alert"
-      class="inline-message inline-message--warning"
+      type="warning"
+      variant="light"
     >
       {{
         t(
           "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette.",
         )
       }}
-    </p>
+    </BaseMessage>
     <input
       ref="fileInput"
       type="file"

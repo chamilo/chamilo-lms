@@ -45,31 +45,3 @@
     }
   }
 }
-
-// Notice on a light tint of a theme colour. The text stays gray-90: the theme colours are not
-// readable as text on their own light tint.
-@layer components {
-  .inline-message {
-    @apply rounded-lg border px-4 py-3 text-body-2 text-gray-90;
-
-    &__title {
-      @apply text-body-2 font-semibold;
-    }
-
-    &--danger {
-      @apply border-danger-border bg-danger-light;
-    }
-
-    &--success {
-      @apply border-success-border bg-success-light;
-    }
-
-    &--info {
-      @apply border-info-border bg-info-light;
-    }
-
-    &--warning {
-      @apply border-warning-border bg-warning-light;
-    }
-  }
-}

@@ -1,9 +1,13 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-    <div class="inline-message inline-message--info md:col-span-2 mb-2">
+    <BaseMessage
+      type="info"
+      variant="light"
+      class="md:col-span-2 mb-2"
+    >
       {{ t("You are editing logos for visual theme") }} <code>{{ slug }}</code
       >.
-    </div>
+    </BaseMessage>
 
     <!-- Header logo -->
     <div class="p-6 rounded-2xl shadow-sm border border-gray-20 bg-white space-y-6">
@@ -277,6 +281,7 @@
 </template>
 
 <script setup>
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import { ref, computed, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDivider from "../basecomponents/BaseDivider.vue"

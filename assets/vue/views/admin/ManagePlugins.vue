@@ -1,4 +1,5 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
@@ -339,11 +340,10 @@ onMounted(load)
             <div class="flex flex-col gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <strong>{{ data.title }}</strong>
-                <span
-                  class="badge"
-                  :class="data.source === 'official' ? 'badge--success' : 'badge--warning'"
-                  >{{ t(sourceLabels[data.source]) }}</span
-                >
+                <BaseTag
+                  :label="t(sourceLabels[data.source])"
+                  :type="data.source === 'official' ? 'success' : 'warning'"
+                />
               </div>
               <p
                 v-if="data.comment"
@@ -368,13 +368,10 @@ onMounted(load)
         </Column>
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
-              class="badge"
-              :class="
-                data.enabled && data.installed ? 'badge--success' : data.installed ? 'badge--warning' : 'badge--default'
-              "
-              >{{ t(statusLabels[rowStatus(data)]) }}</span
-            >
+            <BaseTag
+              :label="t(statusLabels[rowStatus(data)])"
+              :type="data.enabled && data.installed ? 'success' : data.installed ? 'warning' : 'neutral'"
+            />
           </template>
         </Column>
         <Column :header="t('Actions')">

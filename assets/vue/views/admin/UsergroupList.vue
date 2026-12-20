@@ -1,4 +1,6 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import usergroupAdminService from "../../services/usergroupAdminService"
@@ -180,10 +182,6 @@ function groupTypeLabel(type) {
   return 1 === type ? t("Social") : t("Class")
 }
 
-function groupTypeBadgeClass(type) {
-  return 1 === type ? "badge--success-light" : "badge--info-light"
-}
-
 onMounted(() => {
   loadData()
 })
@@ -218,18 +216,20 @@ onMounted(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="inline-message inline-message--success"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="errorMessage && !showDialog"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="flex gap-4 items-end"
@@ -294,9 +294,11 @@ onMounted(() => {
       />
       <Column :header="t('Type')">
         <template #body="{ data }">
-          <span :class="['badge', groupTypeBadgeClass(data.groupType)]">
-            {{ groupTypeLabel(data.groupType) }}
-          </span>
+          <BaseTag
+            :label="groupTypeLabel(data.groupType)"
+            :type="1 === data.groupType ? 'success' : 'info'"
+            variant="light"
+          />
         </template>
       </Column>
       <Column :header="t('Actions')">
@@ -380,12 +382,13 @@ onMounted(() => {
         </div>
 
         <div class="px-6 py-4 flex flex-col gap-4">
-          <div
+          <BaseMessage
             v-if="errorMessage"
-            class="inline-message inline-message--danger"
+            type="danger"
+            variant="light"
           >
             {{ errorMessage }}
-          </div>
+          </BaseMessage>
 
           <div class="flex flex-col gap-1">
             <label class="text-sm font-medium text-gray-90">

@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref } from "vue"
 import { useI18n } from "vue-i18n"
 import usergroupAdminService from "../../services/usergroupAdminService"
@@ -62,25 +63,26 @@ async function handleSubmit() {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="inline-message inline-message--success"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="importErrors.length"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
+      :title="t('The following errors occurred during import:')"
     >
-      <p class="inline-message__title mb-2">
-        {{ t("The following errors occurred during import:") }}
-      </p>
       <ul class="list-disc list-inside space-y-1">
         <li
           v-for="(err, index) in importErrors"
@@ -89,7 +91,7 @@ async function handleSubmit() {
           {{ t("Line") }} {{ err.line }}: {{ err.error }}
         </li>
       </ul>
-    </div>
+    </BaseMessage>
 
     <form
       class="flex flex-col gap-4"
@@ -146,11 +148,12 @@ async function handleSubmit() {
     </form>
 
     <!-- CSV format info box -->
-    <div class="inline-message inline-message--info flex flex-col gap-3">
-      <h3 class="inline-message__title">
-        {{ t("The CSV file must look like this") }}
-      </h3>
-      <pre class="rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">
+    <BaseMessage
+      type="info"
+      variant="light"
+      :title="t('The CSV file must look like this')"
+    >
+      <pre class="my-2 rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">
 UserName,ClassName
 jdoe,class01
 adam,class01</pre>
@@ -160,6 +163,6 @@ adam,class01</pre>
         <strong>{{ t("ClassName") }}</strong>
         {{ t("are required for each row.") }}
       </p>
-    </div>
+    </BaseMessage>
   </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, computed, onMounted } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -72,18 +73,20 @@ onMounted(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="inline-message inline-message--success"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseTable
       :values="users"

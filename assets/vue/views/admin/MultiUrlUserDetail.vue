@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, reactive, computed, onMounted } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -102,12 +103,13 @@ onMounted(loadReport)
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div class="rounded-3xl border border-gray-20 bg-white p-6 shadow-sm">
       <div class="flex flex-wrap items-center gap-6">

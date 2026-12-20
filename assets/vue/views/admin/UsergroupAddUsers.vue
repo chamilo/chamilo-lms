@@ -1,4 +1,6 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, computed, onMounted, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -274,19 +276,21 @@ onMounted(() => {
       <span class="text-lg font-semibold text-gray-90">{{ groupTitle }}</span>
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
       role="alert"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="successMessage"
-      class="inline-message inline-message--success"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <section class="usergroup-filter-panel rounded-xl border bg-white p-5 shadow-sm">
       <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -414,9 +418,11 @@ onMounted(() => {
       <section class="usergroup-list-panel flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
         <div class="usergroup-list-header flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 class="text-sm font-semibold text-gray-90">{{ t("Users on platform") }}</h2>
-          <span class="badge badge--info-light">
-            {{ usersNotInGroup.length }}
-          </span>
+          <BaseTag
+            :label="String(usersNotInGroup.length)"
+            type="info"
+            variant="light"
+          />
         </div>
         <div class="h-80 overflow-y-auto">
           <ul class="divide-y divide-gray-20">
@@ -477,9 +483,11 @@ onMounted(() => {
       <section class="usergroup-list-panel flex min-w-0 flex-col overflow-hidden rounded-xl border bg-white shadow-sm">
         <div class="usergroup-list-header flex items-center justify-between gap-3 border-b px-4 py-3">
           <h2 class="text-sm font-semibold text-gray-90">{{ t("Users in group") }}</h2>
-          <span class="badge badge--success-light">
-            {{ usersInGroup.length }}
-          </span>
+          <BaseTag
+            :label="String(usersInGroup.length)"
+            type="success"
+            variant="light"
+          />
         </div>
         <div class="h-80 overflow-y-auto">
           <ul class="divide-y divide-gray-20">

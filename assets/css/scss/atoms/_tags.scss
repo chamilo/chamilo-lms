@@ -25,8 +25,37 @@
     @apply bg-secondary;
   }
 
+  &-contrast {
+    @apply bg-gray-90;
+  }
+
   &-icon {
     @apply me-1.5;
+  }
+
+  // Light tint (BaseTag variant="light"): the border carries the colour, the text stays readable in gray-90.
+  &.p-tag-light {
+    @apply border text-gray-90;
+
+    &.p-tag-info {
+      @apply bg-info-light border-info-border;
+    }
+
+    &.p-tag-success {
+      @apply bg-success-light border-success-border;
+    }
+
+    &.p-tag-warn {
+      @apply bg-warning-light border-warning-border;
+    }
+
+    &.p-tag-danger {
+      @apply bg-danger-light border-danger-border;
+    }
+
+    &.p-tag-contrast {
+      @apply bg-gray-20 border-gray-25;
+    }
   }
 }
 
@@ -61,26 +90,6 @@
     @apply bg-secondary;
   }
 
-  // Status on a light tint: the border carries the colour, the text stays readable in gray-90.
-  &--info-light {
-    @apply bg-info-light border border-info-border text-gray-90;
-  }
-
-  &--success-light {
-    @apply bg-success-light border border-success-border text-gray-90;
-  }
-
-  &--danger-light {
-    @apply bg-danger-light border border-danger-border text-gray-90;
-  }
-
-  &--warning-light {
-    @apply bg-warning-light border border-warning-border text-gray-90;
-  }
-
-  &--neutral-light {
-    @apply bg-gray-20 border border-gray-25 text-gray-90;
-  }
 }
 
 // Free-text tag field (BaseInputTags).

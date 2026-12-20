@@ -1,4 +1,5 @@
 <script setup>
+import BaseTag from "../basecomponents/BaseTag.vue"
 import { ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
@@ -142,12 +143,11 @@ function restoreDefault(item) {
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h5 class="text-base font-semibold">{{ slotLabels[item.slot].map((label) => t(label)).join(" / ") }}</h5>
-          <span
-            :class="item.hidden ? 'badge--neutral-light' : 'badge--success-light'"
-            class="badge"
-          >
-            {{ item.hidden ? t("Hidden") : t("Visible") }}
-          </span>
+          <BaseTag
+            :label="item.hidden ? t('Hidden') : t('Visible')"
+            :type="item.hidden ? 'neutral' : 'success'"
+            variant="light"
+          />
         </div>
 
         <div

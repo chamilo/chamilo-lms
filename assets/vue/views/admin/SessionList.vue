@@ -184,11 +184,11 @@
         field="statusLabel"
       >
         <template #body="{ data }">
-          <span
-            :class="statusClass(data.status)"
-            class="badge"
-            >{{ t(data.statusLabel) }}</span
-          >
+          <BaseTag
+            :label="t(data.statusLabel)"
+            :type="statusType(data.status)"
+            variant="light"
+          />
         </template>
       </Column>
       <Column
@@ -298,6 +298,7 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, reactive, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -348,18 +349,18 @@ function isValidTab(value) {
   return tabs.some((tab) => tab.value === value)
 }
 
-function statusClass(status) {
+function statusType(status) {
   switch (status) {
     case 1:
-      return "badge--info-light"
+      return "info"
     case 2:
-      return "badge--success-light"
+      return "success"
     case 3:
-      return "badge--neutral-light"
+      return "neutral"
     case 4:
-      return "badge--danger-light"
+      return "danger"
     default:
-      return "badge--neutral-light"
+      return "neutral"
   }
 }
 

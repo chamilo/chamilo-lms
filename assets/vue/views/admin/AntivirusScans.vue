@@ -103,11 +103,12 @@
           :header="t('Status')"
         >
           <template #body="{ data }">
-            <span
-              class="badge whitespace-nowrap"
-              :class="statusClass(data.status)"
-              >{{ statusLabel(data.status) }}</span
-            >
+            <BaseTag
+              :label="statusLabel(data.status)"
+              :type="statusType(data.status)"
+              class="whitespace-nowrap"
+              variant="light"
+            />
           </template>
         </Column>
         <Column
@@ -160,6 +161,7 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -203,12 +205,8 @@ function statusLabel(value) {
   return t(value === "clean" ? "No threat detected" : value === "infected" ? "Infected" : "Scan error")
 }
 
-function statusClass(value) {
-  return value === "clean"
-    ? "badge--success-light"
-    : value === "infected"
-      ? "badge--danger-light"
-      : "badge--warning-light"
+function statusType(value) {
+  return value === "clean" ? "success" : value === "infected" ? "danger" : "warning"
 }
 
 function sourceLabel(value) {

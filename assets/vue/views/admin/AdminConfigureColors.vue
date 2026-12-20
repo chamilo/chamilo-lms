@@ -1,4 +1,6 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { storeToRefs } from "pinia"
@@ -46,26 +48,29 @@ function goBranding() {
 
     <div class="section-header section-header--h2">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="badge badge--neutral-light">
-          {{ t("Color theme (preview)") }}:
-          <strong class="ms-1">{{ selectedColorThemeTitle || "—" }}</strong>
-        </span>
-        <span class="badge badge--neutral-light">
-          {{ t("Visual theme (assets)") }}:
-          <code class="ms-1">{{ effectiveSlug }}</code>
-        </span>
+        <BaseTag
+          :label="`${t('Color theme (preview)')}: ${selectedColorThemeTitle || '—'}`"
+          type="neutral"
+          variant="light"
+        />
+        <BaseTag
+          :label="`${t('Visual theme (assets)')}: ${effectiveSlug}`"
+          type="neutral"
+          variant="light"
+        />
       </div>
 
-      <div
+      <BaseMessage
         v-if="showDefaultWarning"
-        class="inline-message inline-message--warning"
+        type="warning"
+        variant="light"
       >
         {{
           t(
             "You are modifying logos for the default visual theme “chamilo”. Consider creating/using a custom visual theme to avoid overriding defaults.",
           )
         }}
-      </div>
+      </BaseMessage>
     </div>
 
     <p class="text-sm opacity-70 mb-3">

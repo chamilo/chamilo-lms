@@ -31,12 +31,13 @@
       </div>
     </div>
 
-    <div
+    <BaseMessage
       v-if="conflictMessages.length > 0"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
+      :title="errorMessage"
     >
-      <p class="font-semibold">{{ errorMessage }}</p>
-      <ul class="mt-2 list-disc ps-5">
+      <ul class="list-disc ps-5">
         <li
           v-for="(conflict, index) in conflictMessages"
           :key="index"
@@ -44,13 +45,14 @@
           {{ conflict }}
         </li>
       </ul>
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-else-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="flex flex-col gap-8"
@@ -397,6 +399,7 @@
 </template>
 
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"

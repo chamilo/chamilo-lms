@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, onMounted, onBeforeUnmount, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Filler } from "chart.js"
@@ -256,12 +257,13 @@ onBeforeUnmount(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div class="rounded-3xl border border-gray-20 bg-white p-6 shadow-sm">
       <h2 class="mb-4 text-base font-semibold">{{ t("General information") }}</h2>

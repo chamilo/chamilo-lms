@@ -15,20 +15,22 @@
       </a>
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="inline-message inline-message--danger"
       role="alert"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="successMessage"
-      class="inline-message inline-message--success"
       role="status"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <section class="rounded-lg border border-gray-25 bg-white p-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
@@ -74,10 +76,26 @@
         {{ t("Only courses marked for deletion are eligible; other courses remain untouched.") }}
       </p>
       <div class="mb-4 flex flex-wrap gap-3 text-sm">
-        <span class="badge badge--success-light">{{ t("Eligible") }}: {{ counts.delete }}</span>
-        <span class="badge badge--info-light">{{ t("Pending") }}: {{ counts.pending }}</span>
-        <span class="badge badge--danger-light">{{ t("Blocked") }}: {{ counts.blocked }}</span>
-        <span class="badge badge--neutral-light">{{ t("Disabled") }}: {{ counts.disabled }}</span>
+        <BaseTag
+          :label="`${t('Eligible')}: ${counts.delete}`"
+          type="success"
+          variant="light"
+        />
+        <BaseTag
+          :label="`${t('Pending')}: ${counts.pending}`"
+          type="info"
+          variant="light"
+        />
+        <BaseTag
+          :label="`${t('Blocked')}: ${counts.blocked}`"
+          type="danger"
+          variant="light"
+        />
+        <BaseTag
+          :label="`${t('Disabled')}: ${counts.disabled}`"
+          type="neutral"
+          variant="light"
+        />
       </div>
       <BaseTable
         :values="courses"
@@ -101,12 +119,11 @@
         />
         <Column :header="t('Action')">
           <template #body="{ data }">
-            <span
-              class="badge"
-              :class="statusClass(data.decision.action)"
-            >
-              {{ statusLabel(data.decision.action) }}
-            </span>
+            <BaseTag
+              :label="statusLabel(data.decision.action)"
+              :type="statusType(data.decision.action)"
+              variant="light"
+            />
           </template>
         </Column>
         <Column :header="t('Due (UTC)')">
@@ -169,6 +186,8 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -196,14 +215,14 @@ const isSimulating = ref(false)
 const isExecuting = ref(false)
 const isBusy = computed(() => isLoading.value || isSimulating.value || isExecuting.value)
 
-function statusClass(action) {
+function statusType(action) {
   return (
     {
-      delete: "badge--success-light",
-      pending: "badge--info-light",
-      blocked: "badge--danger-light",
-      disabled: "badge--neutral-light",
-    }[action] || "badge--neutral-light"
+      delete: "success",
+      pending: "info",
+      blocked: "danger",
+      disabled: "neutral",
+    }[action] || "neutral"
   )
 }
 

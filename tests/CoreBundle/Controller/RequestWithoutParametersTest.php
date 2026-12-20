@@ -74,9 +74,21 @@ final class RequestWithoutParametersTest extends AbstractApiTest
 
         // No Content-Type at all: the controller used to hand that null to str_starts_with()
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))
-            ->request('GET', '/social-network/group-action')
+            ->request('POST', '/social-network/group-action')
         ;
 
         $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function testTheGroupActionChangesStateSoItAnswersOnlyAPost(): void
+    {
+        $ctx = $this->bootstrap('group');
+
+        // A GET is not covered by the CSRF check of the platform, which only guards the methods that change state.
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))
+            ->request('GET', '/social-network/group-action')
+        ;
+
+        $this->assertResponseStatusCodeSame(405);
     }
 }

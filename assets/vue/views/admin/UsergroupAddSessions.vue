@@ -1,4 +1,5 @@
 <script setup>
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, computed, onMounted } from "vue"
 import { useRoute, useRouter } from "vue-router"
@@ -111,13 +112,13 @@ onMounted(() => {
       {{ errorMessage }}
     </BaseMessage>
 
-    <div class="flex flex-col gap-1">
-      <label class="text-sm text-gray-90">{{ t("Search") }}</label>
-      <input
+    <div class="max-w-md">
+      <BaseInputText
+        id="usergroup-session-keyword"
         v-model="keyword"
-        type="text"
-        :placeholder="t('Search by title')"
-        class="border border-gray-25 rounded px-3 py-1.5 text-sm w-64"
+        :help-text="t('Search by title')"
+        :label="t('Search')"
+        name="keyword"
       />
     </div>
 
@@ -142,14 +143,14 @@ onMounted(() => {
               @dblclick="moveToGroup(session)"
             >
               <span>{{ session.label }}</span>
-              <button
-                type="button"
-                class="text-success hover:text-success-gradient"
-                :title="t('Add')"
+              <BaseButton
+                :label="t('Add')"
+                icon="chevron-right"
+                only-icon
+                size="small"
+                type="success-text"
                 @click="moveToGroup(session)"
-              >
-                <span class="mdi mdi-chevron-right rtl:rotate-180" />
-              </button>
+              />
             </li>
           </ul>
         </div>
@@ -159,22 +160,20 @@ onMounted(() => {
       </div>
 
       <div class="flex flex-col items-center justify-center gap-4 mt-8">
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full bg-success-light hover:bg-success-border shadow flex items-center justify-center"
-          :title="t('Add all')"
+        <BaseButton
+          :label="t('Add all')"
+          icon="chevron-double-right"
+          only-icon
+          type="success"
           @click="moveAllToGroup"
-        >
-          <span class="mdi mdi-chevron-double-right rtl:rotate-180 text-success" />
-        </button>
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full bg-danger-light hover:bg-danger-border shadow flex items-center justify-center"
-          :title="t('Remove all')"
+        />
+        <BaseButton
+          :label="t('Remove all')"
+          icon="chevron-double-left"
+          only-icon
+          type="danger"
           @click="moveAllFromGroup"
-        >
-          <span class="mdi mdi-chevron-double-left rtl:rotate-180 text-danger" />
-        </button>
+        />
       </div>
 
       <div class="flex-1 flex flex-col gap-2">
@@ -187,14 +186,14 @@ onMounted(() => {
               class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-10 cursor-pointer"
               @dblclick="moveFromGroup(session)"
             >
-              <button
-                type="button"
-                class="text-danger hover:text-danger-gradient"
-                :title="t('Remove')"
+              <BaseButton
+                :label="t('Remove')"
+                icon="chevron-left"
+                only-icon
+                size="small"
+                type="danger-text"
                 @click="moveFromGroup(session)"
-              >
-                <span class="mdi mdi-chevron-left rtl:rotate-180" />
-              </button>
+              />
               <span>{{ session.label }}</span>
             </li>
           </ul>

@@ -74,7 +74,7 @@ import InputText from "primevue/inputtext"
 
 defineOptions({ inheritAttrs: false })
 
-defineProps({
+const props = defineProps({
   id: {
     type: String,
     required: true,
@@ -118,6 +118,11 @@ defineProps({
     type: Boolean,
     default: false,
   },
+  // Set by v-model modifiers, e.g. v-model.trim.
+  modelModifiers: {
+    type: Object,
+    default: () => ({}),
+  },
 })
 
 const attrs = useAttrs()
@@ -125,6 +130,6 @@ const isDateType = computed(() => ["date", "datetime-local", "time", "month", "w
 
 const emits = defineEmits(["update:modelValue"])
 const updateValue = (value) => {
-  emits("update:modelValue", value)
+  emits("update:modelValue", props.modelModifiers.trim && "string" === typeof value ? value.trim() : value)
 }
 </script>

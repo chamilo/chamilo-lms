@@ -192,38 +192,31 @@
       </div>
 
       <div class="mt-5 space-y-4">
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Manifest source") }}</span>
-
-          <div
-            v-if="lockManifestOrigin"
-            class="mt-2 flex overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary"
-          >
-            <span
-              class="flex shrink-0 items-center border-e border-gray-20 bg-support-2 px-3 font-mono text-caption text-gray-90"
-            >
-              {{ manifestSourceOrigin }}/
-            </span>
-            <input
+        <div>
+          <InputGroup v-if="lockManifestOrigin">
+            <InputGroupAddon class="font-mono text-caption">{{ manifestSourceOrigin }}/</InputGroupAddon>
+            <BaseInputText
+              id="system-update-manifest-path"
               v-model.trim="manifestSourcePath"
-              class="min-w-0 flex-1 border-0 px-3 py-2 text-body-2 text-gray-90 focus:ring-0"
+              :label="t('Manifest source')"
+              name="manifestSourcePath"
               placeholder="latest-stable.json"
-              type="text"
             />
-          </div>
+          </InputGroup>
 
-          <input
+          <BaseInputText
             v-else
+            id="system-update-manifest-source"
             v-model.trim="form.manifestSource"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :label="t('Manifest source')"
             :placeholder="manifestSourcePlaceholder"
-            type="text"
+            name="manifestSource"
           />
 
-          <span class="mt-2 block text-caption text-gray-50">
+          <p class="mt-1 text-caption text-gray-90">
             {{ manifestSourceHelp }}
-          </span>
-        </label>
+          </p>
+        </div>
 
         <BaseButton
           :disabled="isChecking || !form.manifestSource"
@@ -322,41 +315,41 @@
         v-if="status.allowLocalPaths"
         class="mt-5 grid gap-4 md:grid-cols-2"
       >
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Package path") }}</span>
-          <input
+        <div>
+          <BaseInputText
+            id="system-update-packagePath"
             v-model.trim="form.packagePath"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :label="t('Package path')"
+            name="packagePath"
             placeholder="/tmp/chamilo-update.zip"
-            type="text"
           />
-        </label>
+        </div>
 
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Signature path") }}</span>
-          <input
+        <div>
+          <BaseInputText
+            id="system-update-signaturePath"
             v-model.trim="form.signaturePath"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :label="t('Signature path')"
+            name="signaturePath"
             placeholder="/tmp/chamilo-update.zip.minisig"
-            type="text"
           />
-        </label>
+        </div>
 
-        <label
+        <div
           v-if="showTrustedPublicKeyInput"
-          class="block md:col-span-2"
+          class="md:col-span-2"
         >
-          <span class="text-body-2 font-semibold text-gray-90">{{ t("Trusted public key") }}</span>
-          <input
+          <BaseInputText
+            id="system-update-trustedPublicKey"
             v-model.trim="form.trustedPublicKey"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
+            :help-text="
+              t('Optional local development override. Production updates use the official Chamilo trusted key.')
+            "
+            :label="t('Trusted public key')"
+            name="trustedPublicKey"
             placeholder="RW..."
-            type="text"
           />
-          <span class="mt-2 block text-caption text-gray-50">
-            {{ t("Optional local development override. Production updates use the official Chamilo trusted key.") }}
-          </span>
-        </label>
+        </div>
       </div>
 
       <div
@@ -371,17 +364,14 @@
         }}
       </div>
 
-      <label
+      <BaseCheckbox
         v-if="status.allowSkipSignature"
-        class="mt-4 flex items-center gap-2 text-body-2 text-gray-90"
-      >
-        <input
-          v-model="form.skipSignature"
-          class="rounded border-gray-25 text-primary focus:ring-primary"
-          type="checkbox"
-        />
-        <span>{{ t("Skip signature verification for local development tests") }}</span>
-      </label>
+        id="system-update-skip-signature"
+        v-model="form.skipSignature"
+        :label="t('Skip signature verification for local development tests')"
+        class="mt-4"
+        name="skipSignature"
+      />
 
       <p
         v-else
@@ -557,26 +547,18 @@
         </div>
       </div>
 
-      <div class="mt-5 space-y-2">
-        <label
-          class="block text-body-2 font-semibold text-gray-90"
-          for="system-update-staging-path"
-        >
-          {{ t("Staging directory") }}
-        </label>
-        <input
+      <div class="mt-5">
+        <BaseInputText
           id="system-update-staging-path"
           v-model="form.stagingPath"
-          class="w-full rounded-2xl border border-gray-25 px-4 py-3 text-body-2 text-gray-90 shadow-sm focus:border-primary focus:outline-none"
-          type="text"
-        />
-        <p class="text-caption text-gray-50">
-          {{
+          :help-text="
             t(
-              "Use the staging directory generated by the previous step. The backend only accepts directories inside var/update/staging.",
+              'Use the staging directory generated by the previous step. The backend only accepts directories inside var/update/staging.',
             )
-          }}
-        </p>
+          "
+          :label="t('Staging directory')"
+          name="stagingPath"
+        />
       </div>
 
       <div class="mt-4 rounded-2xl border border-warning bg-support-2 p-3 text-caption text-warning">
@@ -724,37 +706,34 @@
       </div>
 
       <div class="mt-5 space-y-4">
-        <label class="flex items-start gap-3 text-body-2 text-gray-90">
-          <input
-            v-model="form.confirmApply"
-            class="mt-1 rounded border-gray-25 text-danger focus:ring-danger"
-            type="checkbox"
-          />
-          <span>
-            {{
-              t(
-                "I understand this will replace files and remove package-declared obsolete files in the Chamilo installation.",
-              )
-            }}
-          </span>
-        </label>
+        <BaseCheckbox
+          id="system-update-confirm-apply"
+          v-model="form.confirmApply"
+          :label="
+            t(
+              'I understand this will replace files and remove package-declared obsolete files in the Chamilo installation.',
+            )
+          "
+          name="confirmApply"
+        />
 
-        <label class="block">
-          <span class="text-body-2 font-semibold text-gray-90">
+        <div>
+          <p class="text-body-2 font-semibold text-gray-90">
             {{ t("Type the exact text below to confirm") }}
-          </span>
+          </p>
           <code
             class="mt-2 block w-fit rounded-lg border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
           >
             {{ APPLY_FILES_CONFIRMATION_TEXT }}
           </code>
-          <input
+          <BaseInputText
+            id="system-update-confirmationText"
             v-model.trim="form.confirmationText"
-            :placeholder="APPLY_FILES_CONFIRMATION_TEXT"
-            class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 font-mono text-body-2 text-gray-90 shadow-sm focus:border-danger focus:ring-danger"
-            type="text"
+            :label="APPLY_FILES_CONFIRMATION_TEXT"
+            class="font-mono"
+            name="confirmationText"
           />
-        </label>
+        </div>
 
         <BaseButton
           :disabled="isApplyingFiles || !canApplyFiles"
@@ -1251,27 +1230,27 @@
               </p>
 
               <div class="mt-2 space-y-2">
-                <label
+                <div
                   v-for="action in postApplySafeExecutableActions"
                   :key="action.key"
-                  class="flex items-start gap-3 rounded-2xl border border-success bg-white p-3 text-body-2 text-gray-90"
+                  class="rounded-2xl border border-success bg-white p-3"
                 >
-                  <input
+                  <BaseCheckbox
+                    :id="`system-update-action-${action.key}`"
                     v-model="form.selectedPostApplyActionKeys"
+                    :label="action.title"
                     :value="action.key"
-                    class="mt-1 rounded border-gray-25 text-primary focus:ring-primary"
-                    type="checkbox"
+                    name="selectedPostApplyActionKeys"
                   />
-                  <span class="min-w-0">
-                    <span class="block font-semibold">{{ action.title }}</span>
-                    <span class="mt-1 block text-caption text-gray-50">{{ action.description }}</span>
+                  <div class="ms-8 min-w-0">
+                    <p class="text-caption text-gray-90">{{ action.description }}</p>
                     <code
                       class="mt-2 block break-all rounded-xl border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
                     >
                       {{ action.command }}
                     </code>
-                  </span>
-                </label>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1291,86 +1270,79 @@
               </p>
 
               <div class="mt-3 space-y-2">
-                <label
+                <div
                   v-for="action in postApplyAdvancedExecutableActions"
                   :key="action.key"
-                  class="flex items-start gap-3 rounded-2xl border border-warning bg-support-2 p-3 text-body-2 text-gray-90"
+                  class="rounded-2xl border border-warning bg-support-2 p-3"
                 >
-                  <input
+                  <BaseCheckbox
+                    :id="`system-update-action-${action.key}`"
                     v-model="form.selectedPostApplyActionKeys"
+                    :label="action.title"
                     :value="action.key"
-                    class="mt-1 rounded border-gray-25 text-warning focus:ring-warning"
-                    type="checkbox"
+                    name="selectedPostApplyActionKeys"
                   />
-                  <span class="min-w-0">
-                    <span class="block font-semibold">{{ action.title }}</span>
-                    <span class="mt-1 block text-caption text-gray-90">{{ action.description }}</span>
+                  <div class="ms-8 min-w-0">
+                    <p class="text-caption text-gray-90">{{ action.description }}</p>
                     <code
                       class="mt-2 block break-all rounded-xl border border-gray-20 bg-white px-3 py-2 font-mono text-caption text-gray-90"
                     >
                       {{ action.command }}
                     </code>
-                  </span>
-                </label>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-          <label
+          <div
             v-if="hasSelectedAdvancedPostApplyActions"
-            class="flex items-start gap-3 rounded-2xl border border-warning bg-white p-3 text-body-2 text-gray-90"
+            class="rounded-2xl border border-warning bg-white p-3"
           >
-            <input
+            <BaseCheckbox
+              id="system-update-confirm-advanced"
               v-model="form.confirmAdvancedPostApplyRun"
-              class="mt-1 rounded border-gray-25 text-warning focus:ring-warning"
-              type="checkbox"
+              :label="t('I understand that database migrations can modify the database.')"
+              name="confirmAdvancedPostApplyRun"
             />
-            <span>
-              <span class="block font-semibold">
-                {{ t("I understand that database migrations can modify the database.") }}
-              </span>
-              <span class="mt-1 block text-caption text-gray-90">
-                {{ t("Do not enable this unless the update backup and server permissions were reviewed.") }}
-              </span>
-            </span>
-          </label>
+            <p class="ms-8 text-caption text-gray-90">
+              {{ t("Do not enable this unless the update backup and server permissions were reviewed.") }}
+            </p>
+          </div>
 
           <div
             v-if="hasSelectedDatabaseMigrationAction"
             class="space-y-3 rounded-2xl border border-danger bg-white p-3"
           >
-            <label class="flex items-start gap-3 text-body-2 text-gray-90">
-              <input
+            <div>
+              <BaseCheckbox
+                id="system-update-confirm-backup"
                 v-model="form.confirmDatabaseBackup"
-                class="mt-1 rounded border-gray-25 text-danger focus:ring-danger"
-                type="checkbox"
+                :label="t('I confirm that a database backup exists and was verified before running migrations.')"
+                name="confirmDatabaseBackup"
               />
-              <span>
-                <span class="block font-semibold">
-                  {{ t("I confirm that a database backup exists and was verified before running migrations.") }}
-                </span>
-                <span class="mt-1 block text-caption text-gray-90">
-                  {{ t("The updater does not create or restore database backups.") }}
-                </span>
-              </span>
-            </label>
+              <p class="ms-8 text-caption text-gray-90">
+                {{ t("The updater does not create or restore database backups.") }}
+              </p>
+            </div>
 
-            <label class="block">
-              <span class="text-body-2 font-semibold text-gray-90">
+            <div>
+              <p class="text-body-2 font-semibold text-gray-90">
                 {{ t("Type the exact text below to confirm") }}
-              </span>
+              </p>
               <code
                 class="mt-2 block w-fit rounded-lg border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
               >
                 {{ DATABASE_MIGRATIONS_CONFIRMATION_TEXT }}
               </code>
-              <input
+              <BaseInputText
+                id="system-update-databaseMigrationConfirmationText"
                 v-model.trim="form.databaseMigrationConfirmationText"
-                :placeholder="DATABASE_MIGRATIONS_CONFIRMATION_TEXT"
-                class="mt-2 w-full rounded-xl border border-gray-20 px-3 py-2 font-mono text-caption text-gray-90 focus:border-primary focus:ring-primary"
-                type="text"
+                :label="DATABASE_MIGRATIONS_CONFIRMATION_TEXT"
+                class="font-mono"
+                name="databaseMigrationConfirmationText"
               />
-            </label>
+            </div>
 
             <div
               v-if="!migrationSafety?.migrationSafety?.valid"
@@ -1381,33 +1353,30 @@
             </div>
           </div>
 
-          <label class="flex items-start gap-3 text-body-2 text-gray-90">
-            <input
-              v-model="form.confirmPostApplyRun"
-              class="mt-1 rounded border-gray-25 text-danger focus:ring-danger"
-              type="checkbox"
-            />
-            <span>
-              {{ t("I understand this will run update commands on the server.") }}
-            </span>
-          </label>
+          <BaseCheckbox
+            id="system-update-confirm-run"
+            v-model="form.confirmPostApplyRun"
+            :label="t('I understand this will run update commands on the server.')"
+            name="confirmPostApplyRun"
+          />
 
-          <label class="block">
-            <span class="text-body-2 font-semibold text-gray-90">
+          <div>
+            <p class="text-body-2 font-semibold text-gray-90">
               {{ t("Type the exact text below to confirm") }}
-            </span>
+            </p>
             <code
               class="mt-2 block w-fit rounded-lg border border-gray-20 bg-support-2 px-3 py-2 font-mono text-caption text-gray-90"
             >
               {{ POST_APPLY_CONFIRMATION_TEXT }}
             </code>
-            <input
+            <BaseInputText
+              id="system-update-postApplyRunConfirmationText"
               v-model.trim="form.postApplyRunConfirmationText"
-              :placeholder="POST_APPLY_CONFIRMATION_TEXT"
-              class="mt-2 w-full rounded-xl border border-gray-25 px-3 py-2 font-mono text-body-2 text-gray-90 shadow-sm focus:border-danger focus:ring-danger"
-              type="text"
+              :label="POST_APPLY_CONFIRMATION_TEXT"
+              class="font-mono"
+              name="postApplyRunConfirmationText"
             />
-          </label>
+          </div>
 
           <BaseButton
             :disabled="isRunningPostApplyActions || !canRunPostApplyActions"
@@ -1490,6 +1459,10 @@
 </template>
 
 <script setup>
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import InputGroup from "primevue/inputgroup"
+import InputGroupAddon from "primevue/inputgroupaddon"
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"

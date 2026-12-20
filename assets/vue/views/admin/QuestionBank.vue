@@ -140,38 +140,16 @@
             :message-text="field.help ? t(field.help) : null"
           />
 
-          <div
+          <BaseMultiSelect
             v-else-if="isMultipleField(field)"
-            class="field"
-          >
-            <label
-              :for="`admin-question-bank-extra-${field.variable}`"
-              class="mb-1 block text-sm font-medium text-gray-90"
-            >
-              {{ t(field.label) }}
-            </label>
-            <select
-              :id="`admin-question-bank-extra-${field.variable}`"
-              v-model="multipleExtraValues[field.variable]"
-              class="form-control min-h-28 w-full"
-              multiple
-              :name="`extra_${field.variable}[]`"
-            >
-              <option
-                v-for="option in field.options"
-                :key="`${field.variable}-${option.value}`"
-                :value="String(option.value)"
-              >
-                {{ t(option.label) }}
-              </option>
-            </select>
-            <small
-              v-if="field.help"
-              class="form-text text-muted"
-            >
-              {{ t(field.help) }}
-            </small>
-          </div>
+            v-model="multipleExtraValues[field.variable]"
+            :help-text="field.help ? t(field.help) : ''"
+            :input-id="`admin-question-bank-extra-${field.variable}`"
+            :label="t(field.label)"
+            :options="multipleFieldOptions(field)"
+            option-label="label"
+            option-value="value"
+          />
 
           <BaseInputText
             v-else
@@ -467,6 +445,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
@@ -822,6 +801,13 @@ function isOptionField(field) {
 
 function isMultipleField(field) {
   return [5, 10].includes(Number(field.type))
+}
+
+/**
+ * Options of a multiple-choice extra field, with string values as the filter stores them.
+ */
+function multipleFieldOptions(field) {
+  return (field.options ?? []).map((option) => ({ label: t(option.label), value: String(option.value) }))
 }
 
 function extraFieldOptions(field) {

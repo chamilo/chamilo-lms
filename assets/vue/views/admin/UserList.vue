@@ -31,13 +31,12 @@
         class="flex gap-4 items-end"
         @submit.prevent="onSearch"
       >
-        <div class="flex flex-col gap-1 flex-1 max-w-md">
-          <input
+        <div class="flex-1 max-w-md">
+          <BaseInputText
+            id="user-list-keyword"
             v-model="simpleKeyword"
-            :placeholder="t('Search users')"
-            class="form-control w-full"
+            :label="t('Search users')"
             name="keyword"
-            type="text"
           />
         </div>
         <BaseButton
@@ -69,89 +68,66 @@
           class="grid grid-cols-1 md:grid-cols-3 gap-4"
           @submit.prevent="onAdvancedSearch"
         >
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-90">{{ t("First name") }}</label>
-            <input
-              v-model="advancedFilters.keyword_firstname"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-90">{{ t("Last name") }}</label>
-            <input
-              v-model="advancedFilters.keyword_lastname"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-90">{{ t("Login") }}</label>
-            <input
-              v-model="advancedFilters.keyword_username"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-90">{{ t("Roles") }}</label>
-            <select
-              v-model="advancedFilters.keyword_roles"
-              class="form-control"
-              multiple
-              size="6"
-            >
-              <option
-                v-for="(label, code) in roleOptions"
-                :key="code"
-                :value="code"
-              >
-                {{ t(label) }}
-              </option>
-            </select>
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-90">{{ t("E-mail") }}</label>
-            <input
-              v-model="advancedFilters.keyword_email"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-90">{{ t("Official code") }}</label>
-            <input
-              v-model="advancedFilters.keyword_officialcode"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-2">
-            <label class="text-sm text-gray-90">{{ t("Account") }}</label>
-            <label class="flex items-center gap-2 text-sm">
-              <input
+          <BaseInputText
+            id="user-list-firstname"
+            v-model="advancedFilters.keyword_firstname"
+            :label="t('First name')"
+            name="keyword_firstname"
+          />
+          <BaseInputText
+            id="user-list-lastname"
+            v-model="advancedFilters.keyword_lastname"
+            :label="t('Last name')"
+            name="keyword_lastname"
+          />
+          <BaseInputText
+            id="user-list-username"
+            v-model="advancedFilters.keyword_username"
+            :label="t('Login')"
+            name="keyword_username"
+          />
+          <BaseMultiSelect
+            v-model="advancedFilters.keyword_roles"
+            :label="t('Roles')"
+            :options="roleSelectOptions"
+            input-id="user-list-roles"
+            option-label="label"
+            option-value="value"
+          />
+          <BaseInputText
+            id="user-list-email"
+            v-model="advancedFilters.keyword_email"
+            :label="t('E-mail')"
+            name="keyword_email"
+          />
+          <BaseInputText
+            id="user-list-officialcode"
+            v-model="advancedFilters.keyword_officialcode"
+            :label="t('Official code')"
+            name="keyword_officialcode"
+          />
+          <Fieldset :legend="t('Account')">
+            <div class="flex flex-col gap-2">
+              <BaseCheckbox
+                id="user-list-active"
                 v-model="advancedFilters.keyword_active"
-                type="checkbox"
+                :label="t('Active')"
+                name="keyword_active"
               />
-              {{ t("Active") }}
-            </label>
-            <label class="flex items-center gap-2 text-sm">
-              <input
+              <BaseCheckbox
+                id="user-list-inactive"
                 v-model="advancedFilters.keyword_inactive"
-                type="checkbox"
+                :label="t('Inactive')"
+                name="keyword_inactive"
               />
-              {{ t("Inactive") }}
-            </label>
-          </div>
-          <div class="flex flex-col gap-2">
-            <label class="flex items-center gap-2 text-sm mt-6">
-              <input
-                v-model="advancedFilters.check_easy_passwords"
-                type="checkbox"
-              />
-              {{ t("Check passwords too easy to guess") }}
-            </label>
-          </div>
+            </div>
+          </Fieldset>
+          <BaseCheckbox
+            id="user-list-easy-passwords"
+            v-model="advancedFilters.check_easy_passwords"
+            :label="t('Check passwords too easy to guess')"
+            name="check_easy_passwords"
+          />
           <div class="flex items-end md:col-span-3">
             <BaseButton
               :label="t('Search users')"
@@ -554,6 +530,10 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import Fieldset from "primevue/fieldset"
 import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import baseService from "../../services/baseService"
 import { usePlatformConfig } from "../../store/platformConfig"
@@ -606,6 +586,10 @@ const roleOptions = {
   ROLE_QUESTION_MANAGER: "Question manager",
   ROLE_PLATFORM_ADMIN: "Administrator",
 }
+
+const roleSelectOptions = computed(() =>
+  Object.entries(roleOptions).map(([value, label]) => ({ label: t(label), value })),
+)
 
 function formatRole(role) {
   const upper = role.toUpperCase()

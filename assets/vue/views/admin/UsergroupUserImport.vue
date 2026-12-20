@@ -4,6 +4,7 @@ import { ref } from "vue"
 import { useI18n } from "vue-i18n"
 import usergroupAdminService from "../../services/usergroupAdminService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
@@ -114,21 +115,12 @@ async function handleSubmit() {
         />
       </div>
 
-      <div class="flex items-center gap-2">
-        <input
-          id="unsubscribe"
-          v-model="unsubscribe"
-          name="unsubscribe"
-          type="checkbox"
-          class="w-4 h-4"
-        />
-        <label
-          class="text-sm text-gray-90"
-          for="unsubscribe"
-        >
-          {{ t("Remove user from all group-related entities if not in the list") }}
-        </label>
-      </div>
+      <BaseCheckbox
+        id="unsubscribe"
+        v-model="unsubscribe"
+        :label="t('Remove user from all group-related entities if not in the list')"
+        name="unsubscribe"
+      />
 
       <div class="flex gap-4">
         <BaseButton

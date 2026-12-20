@@ -1,4 +1,5 @@
 <script setup>
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, onMounted, onBeforeUnmount, watch } from "vue"
 import { useI18n } from "vue-i18n"
@@ -422,13 +423,12 @@ onBeforeUnmount(() => {
       data-no-autofocus="1"
       @submit.prevent="onUsersSearch"
     >
-      <div class="flex flex-col gap-1 flex-1 max-w-md">
-        <input
+      <div class="flex-1 max-w-md">
+        <BaseInputText
+          id="multi-url-usersSearch"
           v-model="usersSearch"
-          :placeholder="t('Search users')"
-          class="form-control w-full"
+          :label="t('Search users')"
           name="usersSearch"
-          type="text"
         />
       </div>
       <BaseButton
@@ -494,13 +494,12 @@ onBeforeUnmount(() => {
       data-no-autofocus="1"
       @submit.prevent="onCoursesSearch"
     >
-      <div class="flex flex-col gap-1 flex-1 max-w-md">
-        <input
+      <div class="flex-1 max-w-md">
+        <BaseInputText
+          id="multi-url-coursesSearch"
           v-model="coursesSearch"
-          :placeholder="t('Search courses')"
-          class="form-control w-full"
+          :label="t('Search courses')"
           name="coursesSearch"
-          type="text"
         />
       </div>
       <BaseButton

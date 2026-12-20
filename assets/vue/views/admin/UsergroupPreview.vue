@@ -1,4 +1,5 @@
 <script setup>
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
@@ -159,18 +160,12 @@ onMounted(loadData)
       </section>
 
       <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <label
-          for="usergroup-preview-search"
-          class="mb-2 block text-sm font-semibold text-gray-90"
-        >
-          {{ t("Search members or courses") }}
-        </label>
-        <input
+        <BaseInputText
           id="usergroup-preview-search"
           v-model="search"
-          type="search"
-          class="w-full rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none"
-          :placeholder="t('Search by name, email, username or course title')"
+          :help-text="t('Search by name, email, username or course title')"
+          :label="t('Search members or courses')"
+          name="search"
         />
       </section>
 

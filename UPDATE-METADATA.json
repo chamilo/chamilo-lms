@@ -1,6 +1,8 @@
 {
     "format": 1,
     "remove": [
+        "assets/css/scss/atoms/_inline_message.scss",
+        "assets/css/scss/components/_badges.scss",
         "public/main/admin/access_url_add_courses_to_url.php",
         "public/main/admin/access_url_add_usergroup_to_url.php",
         "public/main/admin/access_url_add_users_to_url.php",

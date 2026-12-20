@@ -65,7 +65,7 @@
       >
         <h3 class="text-lg font-medium mb-4">{{ t("Advanced search") }}</h3>
         <form
-          class="grid grid-cols-1 md:grid-cols-3 gap-4"
+          class="grid grid-cols-1 md:grid-cols-3 gap-x-4"
           @submit.prevent="onAdvancedSearch"
         >
           <BaseInputText
@@ -107,7 +107,7 @@
             name="keyword_officialcode"
           />
           <Fieldset :legend="t('Account')">
-            <div class="flex flex-col gap-2">
+            <div>
               <BaseCheckbox
                 id="user-list-active"
                 v-model="advancedFilters.keyword_active"

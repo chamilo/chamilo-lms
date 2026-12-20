@@ -65,7 +65,7 @@
       >
         <h3 class="text-lg font-medium mb-4">{{ t("Advanced search") }}</h3>
         <form
-          class="grid grid-cols-1 md:grid-cols-3 gap-4"
+          class="grid grid-cols-1 md:grid-cols-3 gap-x-4"
           @submit.prevent="onAdvancedSearch"
         >
           <BaseInputText

@@ -389,9 +389,10 @@ onMounted(() => {
       :title="isEditing ? t('Edit') : t('Add a class')"
       :style="{ width: '32rem' }"
     >
-      <div class="flex flex-col gap-4">
+      <div>
         <BaseMessage
           v-if="errorMessage"
+          class="mb-4"
           type="danger"
           variant="light"
         >
@@ -446,7 +447,7 @@ onMounted(() => {
 
         <div
           v-if="isEditing && form.pictureUrl && !form.deletePicture"
-          class="flex items-center gap-3"
+          class="mb-4 flex items-center gap-3"
         >
           <img
             :src="form.pictureUrl"

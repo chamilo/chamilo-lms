@@ -13,6 +13,9 @@ use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
+use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradeComponents;
+use Chamilo\CoreBundle\Entity\GradeModel;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -72,7 +75,7 @@ final class CourseAddControllerTest extends WebTestCase
             'course_language' => $data['defaultLanguage'],
             'course_categories' => [$categoryId, $childId, $categoryId],
             'room_id' => $roomId,
-            'course_teachers' => [$teacherId],
+            'course_teachers' => [$teacherId, $teacherId],
             'department_name' => 'QA department',
             'department_url' => 'https://example.org/department',
             'video_url' => 'https://example.org/video',
@@ -99,6 +102,7 @@ final class CourseAddControllerTest extends WebTestCase
         self::assertTrue($course->isSticky());
         self::assertSame(2700, $course->getDuration());
         $teachers = $course->getTeachersSubscriptions()->map(static fn ($relation): int => $relation->getUser()->getId())->toArray();
+        self::assertCount(2, $teachers);
         self::assertContains($adminId, $teachers);
         self::assertContains($teacherId, $teachers);
         $value = $em->getRepository(ExtraFieldValues::class)->findOneBy(['field' => $fieldId, 'itemId' => $course->getId()]);
@@ -108,6 +112,89 @@ final class CourseAddControllerTest extends WebTestCase
         self::assertInstanceOf(ExtraFieldValues::class, $radioValue);
         self::assertSame('1', $radioValue->getFieldValue());
         self::assertGreaterThan(0, (int) $em->getConnection()->fetchOne('SELECT COUNT(*) FROM c_course_setting WHERE c_id = ?', [$course->getId()]));
+    }
+
+    public function testGeneratedCodeAndDuplicateRejectionDoNotRegisterTwice(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $admin = $this->getAdmin();
+        $client->loginUser($admin);
+        $suffix = strtoupper(bin2hex(random_bytes(5)));
+        $code = 'P2F'.$suffix;
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $language = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['defaultLanguage'];
+        $this->post($client, '', [
+            'title' => 'P2F '.$suffix,
+            'course_language' => $language,
+            'course_teachers' => [],
+            'gradebook_model_id' => '123456',
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $result = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertSame($code, $result['code']);
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $course = $em->find(Course::class, $result['courseId']);
+        self::assertInstanceOf(Course::class, $course);
+        self::assertCount(1, $course->getTeachersSubscriptions());
+        self::assertTrue($course->getTeachersSubscriptions()->first()->isTutor());
+        self::assertCount(1, $course->getUrls());
+        self::assertSame(0, $em->getRepository(GradebookCategory::class)->count(['course' => $course]));
+        self::assertSame(1, (int) $em->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM c_course_setting WHERE c_id = ? AND variable = ?',
+            [$course->getId(), 'introduction_position']
+        ));
+
+        self::assertSame(1, (int) $em->getConnection()->fetchOne(
+            'SELECT COUNT(DISTINCT g.iid) FROM c_group_category g INNER JOIN resource_link l ON l.resource_node_id = g.resource_node_id WHERE l.c_id = ? AND l.deleted_at IS NULL',
+            [$course->getId()]
+        ));
+
+        $this->post($client, $code, ['course_language' => $language]);
+        self::assertResponseStatusCodeSame(400);
+        $error = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertArrayNotHasKey('creationUncertain', $error);
+        self::assertSame(1, self::getContainer()->get(EntityManagerInterface::class)->getRepository(Course::class)->count(['code' => $code]));
+    }
+
+    public function testGradeModelWithoutDemoCreatesOneWeightedTree(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $settings = self::getContainer()->get(SettingsManager::class);
+        $settings->updateSetting('gradebook.gradebook_enable_grade_model', 'true');
+        $settings->updateSetting('gradebook.gradebook_default_weight', '80');
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $code = 'QAMODEL'.strtoupper(bin2hex(random_bytes(5)));
+        $model = (new GradeModel())->setTitle($code)->setDescription('QA model')->setDefaultLowestEvalExclude(false)->setDefaultExternalEval(false)->setDefaultExternalEvalPrefix('');
+        $em->persist($model);
+        foreach (['Quiz' => '25', 'Final' => '75'] as $name => $percentage) {
+            $em->persist((new GradeComponents())->setGradeModel($model)->setTitle($name)->setAcronym($name)->setPercentage($percentage));
+        }
+        $em->flush();
+        $client->loginUser($this->getAdmin());
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertContains($model->getId(), array_column($data['gradeModels'], 'value'));
+        $this->post($client, $code, [
+            'course_language' => $data['defaultLanguage'],
+            'gradebook_model_id' => (string) $model->getId(),
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $id = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['courseId'];
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $categories = $em->getRepository(GradebookCategory::class);
+        $roots = $categories->findBy(['course' => $id, 'session' => null, 'parent' => null]);
+        self::assertCount(1, $roots);
+        self::assertSame($model->getId(), $roots[0]->getGradeModel()?->getId());
+        self::assertSame(80.0, (float) $roots[0]->getWeight());
+        $children = $categories->findBy(['parent' => $roots[0]], ['id' => 'ASC']);
+        self::assertCount(2, $children);
+        self::assertSame([20.0, 60.0], array_map(static fn (GradebookCategory $child): float => (float) $child->getWeight(), $children));
     }
 
     public function testCreationUsesServerDefaultsAndIgnoresHiddenAndUnrelatedFields(): void

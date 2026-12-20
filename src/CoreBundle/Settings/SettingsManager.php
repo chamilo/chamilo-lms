@@ -1920,6 +1920,21 @@ class SettingsManager implements SettingsManagerInterface
     }
 
     /**
+     * @return list<string>
+     */
+    public function enabledAiDefaultsForNewCourse(): array
+    {
+        if ('true' !== (string) $this->getSetting('ai_helpers.enable_ai_helpers', true)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            self::COURSE_SETTINGS_PROPAGATION['ai_helpers'],
+            fn (string $variable): bool => 'true' === (string) $this->getSetting('ai_helpers.'.$variable, true),
+        ));
+    }
+
+    /**
      * Propagate selected platform settings to course settings (c_course_setting).
      * This is designed to scale: add categories/variables to COURSE_SETTINGS_PROPAGATION.
      *

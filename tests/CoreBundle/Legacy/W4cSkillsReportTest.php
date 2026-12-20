@@ -96,7 +96,7 @@ final class W4cSkillsReportTest extends KernelTestCase
                     'skill_id' => $second,
                     'skill_title' => 'w4c skill two',
                     'acquired_skill_at' => '2021-01-02 03:04:05',
-                    'title' => null,
+                    'title' => $this->mappedNull(),
                     'course_id' => null,
                 ],
             ],

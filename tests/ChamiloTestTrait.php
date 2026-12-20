@@ -239,7 +239,32 @@ trait ChamiloTestTrait
      */
     protected function emptyStringIsNull(): bool
     {
+        return $this->isOracle();
+    }
+
+    /**
+     * Oracle (beta) differs from the other platforms in the types it gives back (whole numbers as integers, decimals as
+     * floats, a DATE with its time) as well as in the empty string.
+     */
+    protected function isOracle(): bool
+    {
         return $this->getEntityManager()->getConnection()->getDatabasePlatform() instanceof OraclePlatform;
+    }
+
+    /**
+     * What a raw query reads from a column that was written as the empty string: NULL on Oracle, '' elsewhere.
+     */
+    protected function rawEmpty(): ?string
+    {
+        return $this->emptyStringIsNull() ? null : '';
+    }
+
+    /**
+     * What a mapped type reads from a NULL text column: '' on Oracle (it cannot tell the two apart), NULL elsewhere.
+     */
+    protected function mappedNull(): ?string
+    {
+        return $this->emptyStringIsNull() ? '' : null;
     }
 
     /**

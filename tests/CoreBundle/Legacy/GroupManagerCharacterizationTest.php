@@ -898,7 +898,7 @@ final class GroupManagerCharacterizationTest extends KernelTestCase
         $row = $this->conn()->fetchAssociative('SELECT * FROM c_group_rel_user WHERE group_id = ? AND user_id = ?', [$g, $u1]);
         $this->assertSame(1, (int) $row['c_id']);
         $this->assertSame(0, (int) $row['status']);
-        $this->assertSame('', $row['role']);
+        $this->assertSame($this->rawEmpty(), $row['role']);
 
         $this->assertTrue(GroupManager::subscribeUsers($u1, $group), 're-subscribing is a silent no-op');
         $this->assertSame([$u1, $u2], $this->memberIds($g));

@@ -433,7 +433,7 @@ final class LearnpathCharacterizationTest extends KernelTestCase
         $lp->delete_item($a);
 
         $this->assertSame(0, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM c_lp_item WHERE iid = ?', [$a]));
-        $this->assertSame('', $this->conn()->fetchOne('SELECT prerequisite FROM c_lp_item WHERE iid = ?', [$b]), 'prerequisite = deleted id is blanked');
+        $this->assertSame($this->rawEmpty(), $this->conn()->fetchOne('SELECT prerequisite FROM c_lp_item WHERE iid = ?', [$b]), 'prerequisite = deleted id is blanked');
         $this->assertSame((string) $b, $this->conn()->fetchOne('SELECT prerequisite FROM c_lp_item WHERE iid = ?', [$c]), 'others stay');
     }
 
@@ -765,8 +765,8 @@ final class LearnpathCharacterizationTest extends KernelTestCase
         $this->lp($lpId)->clearPrerequisites();
 
         $get = fn (int $id) => $this->conn()->fetchAssociative('SELECT prerequisite, mastery_score FROM c_lp_item WHERE iid = ?', [$id]);
-        $this->assertSame('', $get($a)['prerequisite']);
-        $this->assertSame('', $get($q)['prerequisite']);
+        $this->assertSame($this->rawEmpty(), $get($a)['prerequisite']);
+        $this->assertSame($this->rawEmpty(), $get($q)['prerequisite']);
         $this->assertEquals(80, $get($a)['mastery_score'], 'only quiz items lose their mastery score');
         $this->assertNull($get($q)['mastery_score']);
         $this->assertSame('12', $get($o)['prerequisite'], 'other learning paths are untouched');

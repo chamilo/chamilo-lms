@@ -338,8 +338,8 @@ final class W5ReportQueriesTest extends AbstractApiTest
 
         $byTitle = SessionManager::getSessionCoursesPage($sid, 'title', 20, 0);
         $this->assertSame(['W5 course A', 'W5 course B', 'W5 course C'], array_column($byTitle, 'title'));
-        $this->assertNull($byTitle[0]['room_title']);
-        $this->assertNull($byTitle[0]['branch_title']);
+        $this->assertSame($this->mappedNull(), $byTitle[0]['room_title']);
+        $this->assertSame($this->mappedNull(), $byTitle[0]['branch_title']);
         $this->assertSame([9, 5, 0], array_column($byTitle, 'nbr_users'));
         $this->assertSame($c2->getCode(), $byTitle[0]['code']);
         $this->assertSame(['W5 course C', 'W5 course B', 'W5 course A'], array_column(SessionManager::getSessionCoursesPage($sid, 'nbr_users', 20, 0), 'title'));

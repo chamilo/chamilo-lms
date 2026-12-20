@@ -391,11 +391,14 @@ const selectedItems = ref([])
 
 const simpleKeyword = ref(urlParams.get("keyword") || String(route.query.keyword || ""))
 
-const initVisibility = urlParams.get("keyword_visibility") || String(route.query.keyword_visibility || "")
-const showAdvanced = ref(initVisibility !== "")
+// PrimeVue shows a select with "" as empty, so "All" needs its own value; load() does not send it.
+const ALL = "all"
+
+const initVisibility = urlParams.get("keyword_visibility") || String(route.query.keyword_visibility || ALL)
+const showAdvanced = ref(initVisibility !== ALL)
 
 const visibilityOptions = computed(() => [
-  { label: t("All"), value: "" },
+  { label: t("All"), value: ALL },
   { label: t("Closed"), value: "0" },
   { label: t("Private"), value: "1" },
   { label: t("Open platform"), value: "2" },
@@ -404,7 +407,7 @@ const visibilityOptions = computed(() => [
 ])
 
 const yesNoOptions = computed(() => [
-  { label: t("All"), value: "" },
+  { label: t("All"), value: ALL },
   { label: t("Yes"), value: "1" },
   { label: t("No"), value: "0" },
 ])
@@ -415,8 +418,8 @@ const advancedFilters = reactive({
   keyword_category: "",
   keyword_language: "",
   keyword_visibility: initVisibility,
-  keyword_subscribe: "",
-  keyword_unsubscribe: "",
+  keyword_subscribe: ALL,
+  keyword_unsubscribe: ALL,
   course_teacher_input: "",
 })
 
@@ -446,7 +449,7 @@ async function load() {
       for (const [key, val] of Object.entries(advancedFilters)) {
         if (key === "course_teacher_input" && val) {
           params.append("course_teachers[]", val)
-        } else if (typeof val === "string" && val) {
+        } else if (typeof val === "string" && val && val !== ALL) {
           params.set(key, val)
         }
       }

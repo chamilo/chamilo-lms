@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Api;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -17,6 +18,7 @@ use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Repository\CForumPostRepository;
 use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\CourseBundle\Repository\CForumThreadRepository;
+use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -32,6 +34,67 @@ use DateTime;
 final class ForumGroupPrivacyApiSecurityTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+
+    public function testGroupAreaListsThePrivateForumForAMember(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PRIVATE);
+        self::getContainer()->get(SettingsManager::class)->updateSetting('display.show_email_addresses', 'false');
+        $data = $this->groupArea($ctx, $ctx['member']);
+        self::assertArrayNotHasKey('email', $data['members'][0]);
+        $expected = '/resources/forum/'.$ctx['course']->getResourceNode()->getId().'/forum/'.$ctx['forum']->getIid()
+            .$this->contextQuery($ctx).'&origin=group';
+
+        self::assertContains($expected, array_column($data['tools'], 'url'));
+        self::assertContains($ctx['forum']->getTitle(), array_column($data['tools'], 'subtitle'));
+        self::assertSame($ctx['member']->isActive(), $data['members'][0]['active']);
+    }
+
+    public function testPublicGroupForumAndEnabledMemberEmailAreVisible(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PUBLIC);
+        self::getContainer()->get(SettingsManager::class)->updateSetting('display.show_email_addresses', 'true');
+        $data = $this->groupArea($ctx, $ctx['outsider']);
+
+        self::assertContains($ctx['forum']->getTitle(), array_column($data['tools'], 'subtitle'));
+        self::assertSame((string) $ctx['member']->getEmail(), $data['members'][0]['email']);
+    }
+
+    public function testGroupAreaDoesNotExposeAPrivateForumThroughPublicDocuments(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PRIVATE);
+        $ctx['group']->setDocState(CGroup::TOOL_PUBLIC);
+        $this->getEntityManager()->flush();
+
+        $data = $this->groupArea($ctx, $ctx['outsider']);
+        self::assertContains('Documents', array_column($data['tools'], 'label'));
+        self::assertNotContains('Forum', array_column($data['tools'], 'label'));
+    }
+
+    public function testGroupAreaOmitsDisabledForumsAndShowsMemberEmailToTheTeacher(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_NOT_AVAILABLE);
+        $data = $this->groupArea($ctx, $ctx['teacher']);
+
+        self::assertNotContains('Forum', array_column($data['tools'], 'label'));
+        self::assertSame((string) $ctx['member']->getEmail(), $data['members'][0]['email']);
+    }
+
+    /**
+     * @param array<string, mixed> $ctx
+     *
+     * @return array<string, mixed>
+     */
+    private function groupArea(array $ctx, User $actor): array
+    {
+        $token = $this->getUserTokenFromUser($actor);
+        $response = $this->createClientWithCredentials($token)->request(
+            'GET',
+            '/api/course-groups/'.$ctx['group']->getIid().'/detail'.$this->contextQuery($ctx)
+        );
+        $this->assertResponseStatusCodeSame(200);
+
+        return $response->toArray();
+    }
 
     public function testNonMemberCannotReadPrivateGroupForum(): void
     {
@@ -188,8 +251,15 @@ final class ForumGroupPrivacyApiSecurityTest extends AbstractApiTest
         $course->addUserAsStudent($outsider);
         $courseRepo->update($course);
 
-        $group = $this->createGroup('Forum group '.$suffix, $course);
-        $group->setForumState($forumState);
+        $group = (new CGroup())
+            ->setTitle('Forum group '.$suffix)
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->setMaxStudent(100)
+            ->setForumState($forumState)
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CGroupRepository::class)->create($group);
         $em->persist(
             (new CGroupRelUser())
                 ->setStatus(1)

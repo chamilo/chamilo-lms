@@ -32,16 +32,18 @@ use Throwable;
 final class OracleMiddleware implements Middleware
 {
     /**
-     * NLS_SORT is GENERIC_M_AI (Unicode collation, ignoring the case and the accents), not BINARY_AI or BINARY_CI: with
-     * NLS_COMP=LINGUISTIC those two make Oracle return nothing for "x LIKE :bound OR EXISTS (correlated subquery)", a wrong
-     * result without any error (checked on Oracle 26ai Free; a literal pattern or another sort gives the right rows).
+     * NLS_SORT is XWEST_EUROPEAN_AI (a case and accent insensitive collation, as MySQL's), not GENERIC_M_AI, which
+     * ignores the spaces and the punctuation (so 'a b' = 'ab' and 'ad-min' = 'admin', a username lookup that matches
+     * another user), and not BINARY_AI or BINARY_CI: with NLS_COMP=LINGUISTIC those two make Oracle return nothing for
+     * "x LIKE :bound OR EXISTS (correlated subquery)", a wrong result without any error (checked on Oracle 26ai Free; a
+     * literal pattern or another sort gives the right rows).
      */
     public const SESSION_SQL = "ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
         ." NLS_TIME_FORMAT = 'HH24:MI:SS'"
         ." NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
         ." NLS_TIMESTAMP_TZ_FORMAT = 'YYYY-MM-DD HH24:MI:SS TZH:TZM'"
         ." NLS_NUMERIC_CHARACTERS = '.,'"
-        .' NLS_COMP = LINGUISTIC NLS_SORT = GENERIC_M_AI';
+        .' NLS_COMP = LINGUISTIC NLS_SORT = XWEST_EUROPEAN_AI';
 
     /**
      * The name of the sequence of the identity column of a table (the one the ORM generator asks for as well).

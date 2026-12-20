@@ -14,23 +14,15 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use League\Flysystem\FilesystemException;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\File\Exception\FileException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
-use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
 
 class ReplaceDocumentFileAction extends BaseResourceFileAction
 {
-    private string $uploadBasePath;
-
-    public function __construct(KernelInterface $kernel)
-    {
-        $this->uploadBasePath = $kernel->getProjectDir().'/var/upload/resource';
-    }
-
     public function __invoke(
         CDocument $document,
         Request $request,
@@ -86,22 +78,23 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         if ('' === $rel) {
             throw new BadRequestHttpException('File path could not be resolved.');
         }
-        $filePath = $this->uploadBasePath.$rel;
 
-        $this->prepareDirectory($filePath);
+        $stream = fopen($uploadedFile->getPathname(), 'r');
+        if (false === $stream) {
+            throw new RuntimeException('The uploaded file could not be read.');
+        }
 
         try {
-            $uploadedFile->move(\dirname($filePath), basename($filePath));
-        } catch (FileException $e) {
-            throw new BadRequestHttpException(\sprintf('Failed to move the file: %s', $e->getMessage()));
+            $resourceNodeRepository->getFileSystem()->writeStream($rel, $stream);
+        } catch (FilesystemException $e) {
+            throw new BadRequestHttpException(\sprintf('Failed to store the file: %s', $e->getMessage()));
+        } finally {
+            if (\is_resource($stream)) {
+                fclose($stream);
+            }
         }
 
-        if (!file_exists($filePath)) {
-            throw new RuntimeException('The moved file does not exist at the expected location.');
-        }
-
-        $fileSize = (int) filesize($filePath);
-        $resourceFile->setSize($fileSize);
+        $resourceFile->setSize($newBytes);
         $newFileName = (string) $uploadedFile->getClientOriginalName();
         $document->setTitle($newFileName);
         $resourceNode->setTitle($newFileName);
@@ -115,23 +108,5 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         $em->flush();
 
         return new Response('Document replaced successfully.', Response::HTTP_OK);
-    }
-
-    /**
-     * Prepares the directory to ensure it exists and is writable.
-     */
-    protected function prepareDirectory(string $filePath): void
-    {
-        $directory = \dirname($filePath);
-
-        if (!is_dir($directory)) {
-            if (!mkdir($directory, 0775, true) && !is_dir($directory)) {
-                throw new RuntimeException(\sprintf('Unable to create directory "%s".', $directory));
-            }
-        }
-
-        if (!is_writable($directory)) {
-            throw new RuntimeException(\sprintf('Directory "%s" is not writable.', $directory));
-        }
     }
 }

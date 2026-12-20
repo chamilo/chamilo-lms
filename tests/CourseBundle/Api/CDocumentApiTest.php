@@ -10,10 +10,13 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\ResourceFileRepository;
+use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ZipArchive;
 
 use const JSON_THROW_ON_ERROR;
@@ -370,6 +373,42 @@ final class CDocumentApiTest extends AbstractApiTest
 
         // After the fix the operation must require EDIT on object.resourceNode.
         $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * The new file must go to the configured storage, which may be remote (S3, Azure...), and not to the local
+     * var/upload/resource directory. The test storage is in another directory too.
+     */
+    public function testReplaceDocumentWritesToTheConfiguredStorage(): void
+    {
+        $course = $this->createCourse('Replace document');
+        $this->createFileDocument($course, null, 'old.txt');
+        $document = self::getContainer()->get(CDocumentRepository::class)->findOneBy(['title' => 'old.txt']);
+        $resourceFileId = $document->getResourceNode()->getFirstResourceFile()->getId();
+
+        $path = tempnam(sys_get_temp_dir(), 'replace');
+        file_put_contents($path, 'the new content');
+
+        $this->createClientWithCredentials($this->getUserToken([]))->request(
+            'POST',
+            '/api/documents/'.$document->getIid().'/replace?cid='.$course->getId(),
+            [
+                'headers' => ['Content-Type' => 'multipart/form-data'],
+                'extra' => ['files' => ['file' => new UploadedFile($path, 'new.txt', 'text/plain', null, true)]],
+            ]
+        );
+        @unlink($path);
+
+        $this->assertResponseIsSuccessful();
+
+        $resourceFile = self::getContainer()->get(ResourceFileRepository::class)->find($resourceFileId);
+        self::assertSame('new.txt', $resourceFile->getOriginalName());
+        self::assertSame(\strlen('the new content'), $resourceFile->getSize());
+        self::assertSame(
+            'the new content',
+            self::getContainer()->get(ResourceNodeRepository::class)
+                ->getResourceNodeFileContent($resourceFile->getResourceNode(), $resourceFile)
+        );
     }
 
     // -------------------------------------------------------------------------

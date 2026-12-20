@@ -25,7 +25,9 @@
             {{ t("Course type") }}
           </h2>
           <p class="mt-1 text-sm text-gray-50">
-            {{ t("Choose whether this course uses the standard platform limits or benefits from a purchased service.") }}
+            {{
+              t("Choose whether this course uses the standard platform limits or benefits from a purchased service.")
+            }}
           </p>
         </div>
 
@@ -58,7 +60,9 @@
             <div class="mt-4 grid gap-2 text-sm text-gray-90">
               <div class="rounded-xl bg-gray-15 p-3">
                 <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Courses") }}</span>
-                <span class="font-semibold">{{ formatLimit(standardCourseOption.currentCourses, standardCourseOption.maxCourses) }}</span>
+                <span class="font-semibold">{{
+                  formatLimit(standardCourseOption.currentCourses, standardCourseOption.maxCourses)
+                }}</span>
               </div>
               <div class="rounded-xl bg-gray-15 p-3">
                 <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Hosting limit") }}</span>
@@ -101,7 +105,10 @@
                 />
               </div>
               <span
-                v-if="selectedCourseOptionType === 'service' && selectedBuyCoursesServiceSaleId === serviceOption.serviceSaleId"
+                v-if="
+                  selectedCourseOptionType === 'service' &&
+                  selectedBuyCoursesServiceSaleId === serviceOption.serviceSaleId
+                "
                 class="pointer-events-none absolute end-4 top-4 z-10 whitespace-nowrap rounded-full bg-support-4 px-3 py-1 text-xs font-semibold text-white shadow-sm"
               >
                 {{ t("Selected") }}
@@ -110,8 +117,12 @@
 
             <div class="mt-4 grid gap-2 text-sm text-gray-90">
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Courses with these benefits") }}</span>
-                <span class="font-semibold">{{ formatLimit(serviceOption.usedCourses, serviceOption.maxCourses) }}</span>
+                <span class="block text-xs font-semibold uppercase text-gray-50">{{
+                  t("Courses with these benefits")
+                }}</span>
+                <span class="font-semibold">{{
+                  formatLimit(serviceOption.usedCourses, serviceOption.maxCourses)
+                }}</span>
               </div>
               <div class="rounded-xl bg-gray-15 p-3">
                 <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Hosting limit") }}</span>
@@ -232,7 +243,10 @@
           option-label="name"
           option-value="id"
         />
-        <RoomFloorPlanPicker v-model="courseRoom" :rooms="roomOptions" />
+        <RoomFloorPlanPicker
+          v-model="courseRoom"
+          :rooms="roomOptions"
+        />
       </div>
     </div>
 
@@ -283,6 +297,13 @@
           required
         />
       </label>
+      <BaseCheckbox
+        v-if="allowRequestExamples"
+        id="course-request-demo"
+        v-model="fillDemoContent"
+        name="fillDemoContent"
+        :label="t('Fill with demo content')"
+      />
       <label
         v-if="termsAndConditionsUrl"
         class="flex items-start gap-2 text-sm text-gray-90"
@@ -332,6 +353,7 @@ import { useI18n } from "vue-i18n"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import languageService from "../../services/languageService"
 import roomService from "../../services/roomService"
@@ -341,7 +363,10 @@ import CourseCategorySelect from "../coursecategory/CourseCategorySelect.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
 
+defineOptions({ name: "CourseForm" })
+
 const props = defineProps({
+  allowRequestExamples: { type: Boolean, default: false },
   requiresApproval: { type: Boolean, default: false },
   termsAndConditionsUrl: { type: String, default: "" },
   values: {
@@ -388,6 +413,7 @@ const formSubmitted = ref(false)
 const requestDescription = ref("")
 const requestObjectives = ref("")
 const requestAudience = ref("")
+const fillDemoContent = ref(false)
 const acceptedTerms = ref(false)
 
 const hideCourseCode = computed(() => {
@@ -423,7 +449,9 @@ const selectedServiceOption = computed(() => {
     return null
   }
 
-  return serviceCourseOptions.value.find((option) => option.serviceSaleId === selectedBuyCoursesServiceSaleId.value) || null
+  return (
+    serviceCourseOptions.value.find((option) => option.serviceSaleId === selectedBuyCoursesServiceSaleId.value) || null
+  )
 })
 
 const selectedCourseOptionIsAvailable = computed(() => {
@@ -506,9 +534,10 @@ function selectCourseOption(type, serviceSaleId = null) {
 }
 
 function getCourseOptionClasses(option) {
-  const isSelected = option.type === "standard"
-    ? selectedCourseOptionType.value === "standard"
-    : selectedCourseOptionType.value === "service" && selectedBuyCoursesServiceSaleId.value === option.serviceSaleId
+  const isSelected =
+    option.type === "standard"
+      ? selectedCourseOptionType.value === "standard"
+      : selectedCourseOptionType.value === "service" && selectedBuyCoursesServiceSaleId.value === option.serviceSaleId
 
   if (!option.available) {
     if (option.disabledReason === "service_not_purchased") {
@@ -613,7 +642,7 @@ watch(
   () => {
     selectDefaultCourseOption()
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const validateCourseCode = () => {
@@ -695,7 +724,7 @@ const submitForm = () => {
     language: courseLanguage.value,
     template: courseTemplate.value ? courseTemplate.value.value : null,
     roomId: courseRoom.value || null,
-    fillDemoContent: false,
+    fillDemoContent: props.requiresApproval && props.allowRequestExamples && fillDemoContent.value,
     buyCoursesServiceSaleId: props.requiresApproval
       ? null
       : selectedCourseOptionType.value === "service"

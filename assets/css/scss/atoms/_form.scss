@@ -111,6 +111,10 @@
   }
 }
 
+.field-checkbox {
+  @apply last:mb-0;
+}
+
 .p-error {
   @apply text-error text-caption;
 }

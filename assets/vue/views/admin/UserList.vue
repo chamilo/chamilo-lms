@@ -106,7 +106,10 @@
             :label="t('Official code')"
             name="keyword_officialcode"
           />
-          <Fieldset :legend="t('Account')">
+          <Fieldset
+            :legend="t('Account')"
+            class="mb-5"
+          >
             <div>
               <BaseCheckbox
                 id="user-list-active"

@@ -4658,7 +4658,10 @@ function api_set_setting_simple($params)
         $params['access_url'] = $url_id;
         Database::insert($table, $params);
     } else {
-        Database::update($table, $params, ['id = ? ' => [$params['id']]]);
+        // The id identifies the row: it is not a value to set (an identity column cannot be updated on SQL Server).
+        $id = $params['id'];
+        unset($params['id']);
+        Database::update($table, $params, ['id = ? ' => [$id]]);
     }
 }
 

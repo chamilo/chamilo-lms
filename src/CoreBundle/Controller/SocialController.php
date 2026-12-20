@@ -1053,7 +1053,7 @@ class SocialController extends AbstractController
         return $this->json($groupDetails);
     }
 
-    #[Route('/group-action', name: 'chamilo_core_social_group_action')]
+    #[Route('/group-action', name: 'chamilo_core_social_group_action', methods: ['POST'])]
     public function group(
         Request $request,
         #[CurrentUser]

@@ -140,7 +140,9 @@ break non-English locales.
 **Props:** `id` (required), `label` (required), `modelValue` (String|null, required),
 `name`, `errorText`, `isInvalid`, `required`, `helpText`, `formSubmitted`, `disabled`.
 Has `inheritAttrs: false` with `v-bind="$attrs"` on the inner input → extra attrs and
-events (`@input`, `@blur`, `autocomplete`, `placeholder`, etc.) are forwarded.
+events (`@input`, `@blur`, `autocomplete`, `placeholder`, etc.) are forwarded. A `class` also goes
+to the inner input, not to the field: put layout classes (`flex-1`, `max-w-md`, grid spans) on a
+wrapper `<div>`. `v-model.trim` works.
 
 ---
 
@@ -324,7 +326,7 @@ const typeOptions = computed(() => [
 ```
 **Props:** `modelValue` (Array, required), `options` (Array), `inputId` (required — note: `inputId`
 not `id`), `label` (required), `optionLabel` (default `"name"`), `optionValue` (default `"id"`),
-`isInvalid`, `errorText`, `isLoading`.
+`isInvalid`, `errorText`, `isLoading`, `helpText`.
 Renders chips for selected values.
 
 ---
@@ -675,6 +677,33 @@ renders a bordered box even while collapsed and its label styling doesn't match.
 easy trap: `Fieldset` toggles superficially "look like" the same pattern, so it's worth
 actively checking for a purpose-built `Base*`/feature component before defaulting to a
 generic PrimeVue one — this project has more of them than any single skill section documents.
+
+---
+
+### BaseMessage and BaseTag (notices and statuses)
+
+```vue
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+
+<BaseMessage v-if="errorMessage" type="danger" variant="light">{{ errorMessage }}</BaseMessage>
+<BaseMessage type="info" variant="light" :title="t('The CSV file must look like this')">
+  <pre>…</pre>
+</BaseMessage>
+
+<BaseTag :label="t(data.statusLabel)" :type="statusType(data.status)" variant="light" />
+```
+
+**Props:** `type` — `success`, `info`, `warning`, `danger` (`BaseTag` also takes `primary`,
+`secondary` and `neutral`); `variant` — `filled` (default, solid theme colour) or `light` (light
+tint, `X-border` border, `gray-90` text); `BaseMessage` also takes `title`, `BaseTag` takes
+`label` (required) and `icon`. Content of a message goes in the **default slot**.
+
+**When to use them:** a notice inside a page (errors, results, help boxes) → `BaseMessage`; a
+status or a short label in a list → `BaseTag` (PrimeVue `Tag`, not `Badge`, which is a counter
+on another element). Use `variant="light"` for notices and statuses inside content. **Do not**
+build them as a `<div>`/`<span>` with colour utilities: the styles live in `_messages.scss` and
+`_tags.scss`. For a helper that picks the colour, return a `type`, never a class name.
 
 ---
 

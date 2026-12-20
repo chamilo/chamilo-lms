@@ -76,7 +76,7 @@ final class EtherpadSessionSubscriberTest extends TestCase
             'editor.etherpad_url' => 'https://campus.example.org/etherpad',
             'editor.etherpad_api_key' => 'secret-key',
         ];
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager
             ->method('getSetting')
             ->willReturnCallback(static fn (string $name): ?string => $settings[$name] ?? null)

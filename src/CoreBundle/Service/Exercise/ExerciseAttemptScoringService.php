@@ -347,6 +347,10 @@ final readonly class ExerciseAttemptScoringService
      */
     public function scoreQuestion(CQuiz $quiz, CQuizQuestion $question, array $answers, array $options, array $rows): float
     {
+        if (SelectWordsQuestion::isMarked($question)) {
+            return SelectWordsQuestion::scoreEntities($question, $answers, $this->getSavedMatchingChoices($rows));
+        }
+
         return match ((int) $question->getType()) {
             self::UNIQUE_ANSWER,
             self::UNIQUE_ANSWER_NO_OPTION,

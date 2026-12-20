@@ -793,7 +793,7 @@ final class LearningCalendarPluginCharacterizationTest extends PluginCharacteriz
         return (int) $this->conn->lastInsertId();
     }
 
-    private function result(int $evaluationId, int $userId, float $score): void
+    private function insertResult(int $evaluationId, int $userId, float $score): void
     {
         $this->conn->executeStatement(
             "INSERT INTO gradebook_result (evaluation_id, user_id, score, created_at) VALUES (?, ?, ?, '2026-01-01 00:00:00')",
@@ -808,12 +808,12 @@ final class LearningCalendarPluginCharacterizationTest extends PluginCharacteriz
         $low = $this->evaluation(1, 'low');
         $otherCourse = $this->evaluation(2, 'other_course');
         $category = $this->evaluation(1, 'a_category', 'category');
-        $this->result($passed, $user, 2.0);
-        $this->result($low, $user, 1.99);
-        $this->result($otherCourse, $user, 9);
-        $this->result($category, $user, 9);
+        $this->insertResult($passed, $user, 2.0);
+        $this->insertResult($low, $user, 1.99);
+        $this->insertResult($otherCourse, $user, 9);
+        $this->insertResult($category, $user, 9);
         $stranger = $this->rawUser('lc_grade_other');
-        $this->result($this->evaluation(1, 'stranger'), $stranger, 9);
+        $this->insertResult($this->evaluation(1, 'stranger'), $stranger, 9);
 
         $list = $this->plugin->getGradebookEvaluationList($user, [0 => [1]]);
 
@@ -827,8 +827,8 @@ final class LearningCalendarPluginCharacterizationTest extends PluginCharacteriz
         $user = $this->rawUser('lc_grade_all');
         $one = $this->evaluation(1, 'course_one');
         $two = $this->evaluation(2, 'course_two');
-        $this->result($one, $user, 5);
-        $this->result($two, $user, 5);
+        $this->insertResult($one, $user, 5);
+        $this->insertResult($two, $user, 5);
 
         $list = $this->plugin->getGradebookEvaluationList(
             $user,

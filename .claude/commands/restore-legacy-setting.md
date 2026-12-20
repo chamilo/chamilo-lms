@@ -85,7 +85,7 @@ If the implementation introduces new user-facing strings:
 Run both checks on every modified PHP file and fix any issues:
 
 ```bash
-vendor/bin/ecs check src/CoreBundle/Controller/Path/To/ModifiedFile.php
+vendor/bin/ecs check --no-blink src/CoreBundle/Controller/Path/To/ModifiedFile.php
 vendor/bin/psalm --show-info=false src/CoreBundle/Controller/Path/To/ModifiedFile.php
 ```
 

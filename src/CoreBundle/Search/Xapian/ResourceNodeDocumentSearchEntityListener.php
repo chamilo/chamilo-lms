@@ -21,6 +21,7 @@ final class ResourceNodeDocumentSearchEntityListener
     public function __construct(
         private readonly DocumentXapianIndexer $indexer,
         private readonly RequestStack $requestStack,
+        private readonly DocumentIndexingDeferral $indexingDeferral,
     ) {}
 
     public function postUpdate(ResourceNode $node, LifecycleEventArgs $args): void
@@ -65,14 +66,16 @@ final class ResourceNodeDocumentSearchEntityListener
             return;
         }
 
-        try {
-            $this->indexer->indexDocument($document);
-        } catch (Throwable $e) {
-            error_log(
-                '[Xapian] ResourceNodeDocumentSearchEntityListener postUpdate: indexing failed: '.
-                $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
-            );
-        }
+        $this->indexingDeferral->runOrDefer(function () use ($document): void {
+            try {
+                $this->indexer->indexDocument($document);
+            } catch (Throwable $e) {
+                error_log(
+                    '[Xapian] ResourceNodeDocumentSearchEntityListener postUpdate: indexing failed: '.
+                    $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
+                );
+            }
+        });
     }
 
     private function removeDocumentFromIndex(CDocument $document): void
@@ -82,14 +85,17 @@ final class ResourceNodeDocumentSearchEntityListener
             return;
         }
 
-        try {
-            $this->indexer->deleteForResourceNodeId((int) $resourceNode->getId());
-        } catch (Throwable $e) {
-            error_log(
-                '[Xapian] ResourceNodeDocumentSearchEntityListener: certificate cleanup failed: '.
-                $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
-            );
-        }
+        $resourceNodeId = (int) $resourceNode->getId();
+        $this->indexingDeferral->runOrDefer(function () use ($resourceNodeId): void {
+            try {
+                $this->indexer->deleteForResourceNodeId($resourceNodeId);
+            } catch (Throwable $e) {
+                error_log(
+                    '[Xapian] ResourceNodeDocumentSearchEntityListener: certificate cleanup failed: '.
+                    $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
+                );
+            }
+        });
     }
 
     private function shouldIndexFromRequest(): bool

@@ -235,7 +235,7 @@ If the plugin bundles JavaScript/CSS libraries in its directory:
 
 Run the code style checker on all modified PHP files:
 ```bash
-vendor/bin/ecs check public/plugin/{Name}/src/ public/plugin/{Name}/config.php public/plugin/{Name}/plugin.php public/plugin/{Name}/install.php public/plugin/{Name}/uninstall.php public/plugin/{Name}/index.php public/plugin/{Name}/ajax/
+vendor/bin/ecs check --no-blink public/plugin/{Name}/src/ public/plugin/{Name}/config.php public/plugin/{Name}/plugin.php public/plugin/{Name}/install.php public/plugin/{Name}/uninstall.php public/plugin/{Name}/index.php public/plugin/{Name}/ajax/
 ```
 
 Fix any issues reported. Common fixes:

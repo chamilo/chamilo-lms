@@ -43,20 +43,20 @@ class PortfolioCommentRepository extends ResourceRepository
         $qbComments
             ->innerJoin('comment.resourceNode', 'node')
             ->where('node.creator = :owner')
-            ->setParameter('owner', $user)
+            ->setParameter('owner', (int) $user->getId())
         ;
 
         if ($course) {
             $qbComments
                 ->join('comment.item', 'item')
                 ->andWhere('item.course = :course')
-                ->setParameter('course', $course)
+                ->setParameter('course', (int) $course->getId())
             ;
 
             if ($session) {
                 $qbComments
                     ->andWhere('item.session = :session')
-                    ->setParameter('session', $session)
+                    ->setParameter('session', (int) $session->getId())
                 ;
             } else {
                 $qbComments->andWhere('item.session IS NULL');

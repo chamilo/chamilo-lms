@@ -12,6 +12,9 @@ const colorWithOpacity = (variableName) => {
   }
 }
 
+// Fixed tints of a theme colour: the palette names them, so no class uses an opacity modifier.
+const colorTint = (variableName, alpha) => `rgb(var(${variableName}) / ${alpha})`
+
 module.exports = {
   important: true,
   content: [
@@ -24,6 +27,8 @@ module.exports = {
     colors: {
       primary: {
         DEFAULT: colorWithOpacity("--color-primary-base"),
+        light: colorTint("--color-primary-base", 0.1),
+        border: colorTint("--color-primary-base", 0.3),
         gradient: colorWithOpacity("--color-primary-gradient"),
         bgdisabled: "#fafafa",
         borderdisabled: "#e4e9ed",
@@ -32,6 +37,8 @@ module.exports = {
       },
       secondary: {
         DEFAULT: colorWithOpacity("--color-secondary-base"),
+        light: colorTint("--color-secondary-base", 0.1),
+        border: colorTint("--color-secondary-base", 0.3),
         gradient: colorWithOpacity("--color-secondary-gradient"),
         bgdisabled: "#e4e9ed",
         hover: "#d35e0f",
@@ -39,6 +46,8 @@ module.exports = {
       },
       tertiary: {
         DEFAULT: colorWithOpacity("--color-tertiary-base"),
+        light: colorTint("--color-tertiary-base", 0.1),
+        border: colorTint("--color-tertiary-base", 0.3),
         gradient: colorWithOpacity("--color-tertiary-gradient"),
         "button-text": colorWithOpacity("--color-tertiary-button-text"),
       },
@@ -62,21 +71,29 @@ module.exports = {
       },
       success: {
         DEFAULT: colorWithOpacity("--color-success-base"),
+        light: colorTint("--color-success-base", 0.1),
+        border: colorTint("--color-success-base", 0.3),
         gradient: colorWithOpacity("--color-success-gradient"),
         "button-text": colorWithOpacity("--color-success-button-text"),
       },
       info: {
         DEFAULT: colorWithOpacity("--color-info-base"),
+        light: colorTint("--color-info-base", 0.1),
+        border: colorTint("--color-info-base", 0.3),
         gradient: colorWithOpacity("--color-info-gradient"),
         "button-text": colorWithOpacity("--color-info-button-text"),
       },
       warning: {
         DEFAULT: colorWithOpacity("--color-warning-base"),
+        light: colorTint("--color-warning-base", 0.1),
+        border: colorTint("--color-warning-base", 0.3),
         gradient: colorWithOpacity("--color-warning-gradient"),
         "button-text": colorWithOpacity("--color-warning-button-text"),
       },
       danger: {
         DEFAULT: colorWithOpacity("--color-danger-base"),
+        light: colorTint("--color-danger-base", 0.1),
+        border: colorTint("--color-danger-base", 0.3),
         gradient: colorWithOpacity("--color-danger-gradient"),
         "button-text": colorWithOpacity("--color-danger-button-text"),
       },
@@ -84,6 +101,9 @@ module.exports = {
       error: colorWithOpacity("--color-danger-base"),
 
       form: colorWithOpacity("--color-form-base"),
+
+      // Veil behind dialogs and over content that is not available.
+      overlay: "rgba(0, 0, 0, 0.12)",
 
       white: colors.white,
       black: colors.black,

@@ -40,6 +40,7 @@ $localFolder = '';
 $cstudioAiCsrfToken = '';
 $cstudioLegacyCsrfToken = '';
 $chamiloThemeColorCss = '';
+$customCssTag = '';
 $cstudioMdiCssFiles = [];
 $cstudioChamiloCssVersion = (string) (@filemtime(__DIR__.'/jscss/cstudio-chamilo.css') ?: '1');
 // $version is never set, so the scripts are not versioned: this one changes the HTTP method of
@@ -138,6 +139,12 @@ if (isset($_GET['id'])) {
     echo "<script>console.log('api_get_user_id');</script>";
     $cstudioLegacyCsrfToken = savedCSRFToken($VDB->w_api_get_user_id());
 
+    if (0 !== $idPage && !oel_can_edit_page_project($idPage)) {
+        echo 'User rejected.</br></head></html>';
+
+        exit;
+    }
+
     /** @var CsrfTokenManagerInterface $csrfTokenManager */
     $csrfTokenManager = Container::$container->get(CsrfTokenManagerInterface::class);
     $cstudioAiCsrfToken = $csrfTokenManager
@@ -167,8 +174,10 @@ if (isset($_GET['id'])) {
             }
             $chamiloThemeColorCss = ":root {\n".implode("\n", $declarations)."\n}";
         }
+        $customCssTag = $themeHelper->getCustomCssLinkTag();
     } catch (\Throwable) {
         $chamiloThemeColorCss = '';
+        $customCssTag = '';
     }
 
     // CStudio is a standalone legacy editor, so it does not mount the Vue app.
@@ -411,6 +420,9 @@ echo '<div id="filcustomcode" style="display:none;" >'.$filcustomcode.'&v='.$var
 <?php echo $chamiloThemeColorCss; ?>
     </style>
 <?php } ?>
+<?php if ('' !== $customCssTag) {
+    echo $customCssTag."\n";
+} ?>
     <link href="jscss/cstudio-chamilo.css?v=<?php echo rawurlencode($cstudioChamiloCssVersion); ?>" rel="stylesheet" />
 
     <script src="dist/js/filestack-0.1.10.js?v=<?php echo $version; ?>"></script>
@@ -432,10 +444,7 @@ $cstudioSessionId = isset($_GET['sid']) ? (int) $_GET['sid'] : 0;
 $cstudioGroupId = isset($_GET['gid']) ? (int) $_GET['gid'] : 0;
 
 if ($cstudioProjectId > 0) {
-    $cstudioLpId = (int) $VDB->get_value_by_query(
-        'SELECT lp_id FROM plugin_oel_tools_teachdoc WHERE id = '.(int) $cstudioProjectId,
-        'lp_id'
-    );
+    $cstudioLpId = get_oel_tools_project_lp_id($cstudioProjectId);
 }
 
 if ($cstudioLpId > 0) {

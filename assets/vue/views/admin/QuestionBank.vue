@@ -28,15 +28,16 @@
 
     <section class="space-y-1">
       <h1 class="text-2xl font-semibold text-gray-90">{{ t("Questions") }}</h1>
-      <p class="text-sm text-gray-600">{{ t("Use filters to narrow down questions.") }}</p>
+      <p class="text-sm text-gray-90">{{ t("Use filters to narrow down questions.") }}</p>
     </section>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="overflow-hidden rounded-2xl border border-gray-20 bg-white shadow-sm"
@@ -44,7 +45,7 @@
     >
       <div class="border-b border-gray-20 bg-gray-10 px-5 py-4">
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Search") }}</h2>
-        <p class="mt-1 text-sm text-gray-600">{{ t("Use filters to narrow down questions.") }}</p>
+        <p class="mt-1 text-sm text-gray-90">{{ t("Use filters to narrow down questions.") }}</p>
       </div>
 
       <div class="grid gap-4 p-5 md:grid-cols-2 xl:grid-cols-3">
@@ -139,38 +140,16 @@
             :message-text="field.help ? t(field.help) : null"
           />
 
-          <div
+          <BaseMultiSelect
             v-else-if="isMultipleField(field)"
-            class="field"
-          >
-            <label
-              :for="`admin-question-bank-extra-${field.variable}`"
-              class="mb-1 block text-sm font-medium text-gray-700"
-            >
-              {{ t(field.label) }}
-            </label>
-            <select
-              :id="`admin-question-bank-extra-${field.variable}`"
-              v-model="multipleExtraValues[field.variable]"
-              class="form-control min-h-28 w-full"
-              multiple
-              :name="`extra_${field.variable}[]`"
-            >
-              <option
-                v-for="option in field.options"
-                :key="`${field.variable}-${option.value}`"
-                :value="String(option.value)"
-              >
-                {{ t(option.label) }}
-              </option>
-            </select>
-            <small
-              v-if="field.help"
-              class="form-text text-muted"
-            >
-              {{ t(field.help) }}
-            </small>
-          </div>
+            v-model="multipleExtraValues[field.variable]"
+            :help-text="field.help ? t(field.help) : ''"
+            :input-id="`admin-question-bank-extra-${field.variable}`"
+            :label="t(field.label)"
+            :options="multipleFieldOptions(field)"
+            option-label="label"
+            option-value="value"
+          />
 
           <BaseInputText
             v-else
@@ -206,25 +185,25 @@
       class="rounded-2xl border border-gray-20 bg-white p-10 text-center shadow-sm"
     >
       <i class="mdi mdi-loading mdi-spin text-3xl text-primary" />
-      <p class="mt-3 text-sm text-gray-600">{{ t("Loading") }}</p>
+      <p class="mt-3 text-sm text-gray-90">{{ t("Loading") }}</p>
     </section>
 
     <section
       v-else-if="!searched"
       class="rounded-2xl border border-dashed border-gray-30 bg-white p-10 text-center"
     >
-      <i class="mdi mdi-comment-question-outline text-4xl text-gray-400" />
-      <h2 class="mt-3 text-lg font-semibold text-gray-800">{{ t("Questions") }}</h2>
-      <p class="mt-1 text-sm text-gray-600">{{ t("Use filters to narrow down questions.") }}</p>
+      <i class="mdi mdi-comment-question-outline text-4xl text-gray-50" />
+      <h2 class="mt-3 text-lg font-semibold text-gray-90">{{ t("Questions") }}</h2>
+      <p class="mt-1 text-sm text-gray-90">{{ t("Use filters to narrow down questions.") }}</p>
     </section>
 
     <section
       v-else-if="questions.length === 0"
       class="rounded-2xl border border-gray-20 bg-white p-10 text-center shadow-sm"
     >
-      <i class="mdi mdi-magnify-close text-4xl text-gray-400" />
-      <h2 class="mt-3 text-lg font-semibold text-gray-800">{{ t("No results found") }}</h2>
-      <p class="mt-1 text-sm text-gray-600">{{ t("Try adjusting your filters and search again.") }}</p>
+      <i class="mdi mdi-magnify-close text-4xl text-gray-50" />
+      <h2 class="mt-3 text-lg font-semibold text-gray-90">{{ t("No results found") }}</h2>
+      <p class="mt-1 text-sm text-gray-90">{{ t("Try adjusting your filters and search again.") }}</p>
     </section>
 
     <section
@@ -233,7 +212,7 @@
       aria-live="polite"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-90">
           {{ resultRangeText }}
         </p>
         <BaseSelect
@@ -256,7 +235,7 @@
         <header class="flex items-start gap-2 border-b border-gray-20 bg-gray-10 p-3">
           <button
             type="button"
-            class="flex min-w-0 flex-1 items-start gap-3 rounded-lg text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            class="flex min-w-0 flex-1 items-start gap-3 rounded-lg text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-border"
             :aria-controls="`admin-question-bank-details-${question.id}`"
             :aria-expanded="isQuestionExpanded(question.id)"
             @click="toggleQuestion(question.id)"
@@ -278,22 +257,30 @@
             </div>
 
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-gray-90">
                 <span class="rounded-full bg-support-1 px-2 py-1 font-semibold text-support-4">#{{ question.id }}</span>
-                <span class="rounded-full bg-gray-20 px-2 py-1">{{ t(question.typeLabel) }}</span>
-                <span class="rounded-full bg-gray-20 px-2 py-1">{{ t("Difficulty") }}: {{ question.difficulty }}</span>
-                <span
+                <BaseTag
+                  :label="t(question.typeLabel)"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
+                  :label="`${t('Difficulty')}: ${question.difficulty}`"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="question.source?.courseCode"
-                  class="rounded-full bg-gray-20 px-2 py-1"
-                >
-                  {{ t("Source") }}: {{ question.source.courseCode }}
-                </span>
-                <span
+                  :label="`${t('Source')}: ${question.source.courseCode}`"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="question.orphan"
-                  class="rounded-full bg-warning/10 px-2 py-1 font-semibold text-warning"
-                >
-                  {{ t("Orphan question") }}
-                </span>
+                  :label="t('Orphan question')"
+                  type="warning"
+                  variant="light"
+                />
               </div>
 
               <div
@@ -337,19 +324,19 @@
         >
           <div
             v-if="question.descriptionHtml"
-            class="question-rich-text border-b border-gray-20 bg-white px-5 py-4 text-sm text-gray-700"
+            class="question-rich-text border-b border-gray-20 bg-white px-5 py-4 text-sm text-gray-90"
             dir="auto"
             v-html="displayTranslatedHtml(question.descriptionHtml)"
           />
 
           <div class="grid gap-5 p-5 xl:grid-cols-2">
             <section>
-              <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-600">
+              <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-90">
                 {{ t("Answers") }}
               </h3>
               <div
                 v-if="question.answers.length === 0"
-                class="rounded-xl border border-dashed border-gray-30 p-4 text-sm text-gray-500"
+                class="rounded-xl border border-dashed border-gray-30 p-4 text-sm text-gray-90"
               >
                 {{ t("No answers") }}
               </div>
@@ -363,18 +350,18 @@
                   class="rounded-xl border border-gray-20 bg-gray-10 p-3"
                 >
                   <div
-                    class="question-rich-text text-sm text-gray-800"
+                    class="question-rich-text text-sm text-gray-90"
                     dir="auto"
                     v-html="displayTranslatedHtml(answer.html)"
                   />
                   <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                    <span
+                    <BaseTag
                       v-if="answer.correct"
-                      class="rounded-full bg-success/10 px-2 py-1 font-semibold text-success"
-                    >
-                      {{ t("Correct answer") }}
-                    </span>
-                    <span class="rounded-full bg-white px-2 py-1 text-gray-600">
+                      :label="t('Correct answer')"
+                      type="success"
+                      variant="light"
+                    />
+                    <span class="rounded-full bg-white px-2 py-1 text-gray-90">
                       {{ t("Score") }}: {{ formatScore(answer.score) }}
                     </span>
                   </div>
@@ -383,12 +370,12 @@
             </section>
 
             <section>
-              <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-600">
+              <h3 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-90">
                 {{ t("Tests using this question") }}
               </h3>
               <div
                 v-if="question.exerciseReferences.length === 0"
-                class="rounded-xl border border-dashed border-gray-30 p-4 text-sm text-gray-500"
+                class="rounded-xl border border-dashed border-gray-30 p-4 text-sm text-gray-90"
               >
                 {{ t("Orphan question") }}
               </div>
@@ -402,19 +389,20 @@
                   class="flex items-start justify-between gap-3 rounded-xl border border-gray-20 p-3"
                 >
                   <div class="min-w-0">
-                    <p class="truncate text-sm font-semibold text-gray-800">
+                    <p class="truncate text-sm font-semibold text-gray-90">
                       {{ reference.exerciseTitle || `${t("Test")} #${reference.exerciseId}` }}
                     </p>
-                    <p class="mt-1 text-xs text-gray-600">
+                    <p class="mt-1 text-xs text-gray-90">
                       {{ reference.courseTitle || reference.courseCode }}
                       <span v-if="reference.courseCode">[{{ reference.courseCode }}]</span>
                     </p>
-                    <span
+                    <BaseTag
                       v-if="reference.deleted"
-                      class="mt-2 inline-flex rounded-full bg-danger/10 px-2 py-1 text-xs font-semibold text-danger"
-                    >
-                      {{ t("The test has been deleted") }}
-                    </span>
+                      :label="t('The test has been deleted')"
+                      class="mt-2"
+                      type="danger"
+                      variant="light"
+                    />
                   </div>
                   <BaseButton
                     v-if="reference.courseNodeId && !reference.deleted"
@@ -449,12 +437,15 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import Paginator from "primevue/paginator"
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
@@ -810,6 +801,13 @@ function isOptionField(field) {
 
 function isMultipleField(field) {
   return [5, 10].includes(Number(field.type))
+}
+
+/**
+ * Options of a multiple-choice extra field, with string values as the filter stores them.
+ */
+function multipleFieldOptions(field) {
+  return (field.options ?? []).map((option) => ({ label: t(option.label), value: String(option.value) }))
 }
 
 function extraFieldOptions(field) {

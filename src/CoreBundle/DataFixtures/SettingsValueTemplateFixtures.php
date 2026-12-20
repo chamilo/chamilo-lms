@@ -30,6 +30,16 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
         return [
             'security' => [
                 [
+                    'variable' => '2fa_force_roles',
+                    'json_example' => [
+                        'roles' => ['ADMIN', 'GLOBAL_ADMIN'],
+                        'include_inherited_roles' => true,
+                        'grace_period_days' => 0,
+                        'enforce_for_sso' => false,
+                        'exempt_usernames' => [],
+                    ],
+                ],
+                [
                     'variable' => 'mcp_allowed_roles',
                     'json_example' => [
                         'ADMIN' => true,
@@ -125,6 +135,8 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                             'session_admin' => true,
                             'search' => true,
                             'question_manager' => false,
+                            'pending_assignments' => false,
+                            'pending_corrections' => false,
                         ],
                         'topbar' => [
                             'topbar_my_certificates' => true,
@@ -155,6 +167,43 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'topbar_my_certificates' => true,
                                 'topbar_my_custom_certificate' => false,
                                 'topbar_skills' => true,
+                            ],
+                        ],
+                        'HRM' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'my_courses' => false,
+                            ],
+                        ],
+                        'COURSEMANAGER' => [
+                            'menu' => [
+                                'reporting' => true,
+                                'pending_corrections' => true,
+                            ],
+                        ],
+                        'STUDENT_BOSS' => [
+                            'menu' => [
+                                'reporting' => true,
+                            ],
+                        ],
+                        'ROLE_QUESTION_MANAGER' => [
+                            'menu' => [
+                                'question_manager' => true,
+                            ],
+                        ],
+                        'INVITEE' => [
+                            'menu' => [
+                                'social' => false,
+                                'reporting' => false,
+                            ],
+                        ],
+                        'STUDENT' => [
+                            'menu' => [
+                                'reporting' => false,
+                                'pending_assignments' => true,
+                            ],
+                            'topbar' => [
+                                'topbar_skills' => false,
                             ],
                         ],
                     ],
@@ -297,39 +346,36 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                             'api_key' => 'OPENAI_KEY',
                             'organization_id' => '',
                             'project_id' => '',
-                            'monthly_token_limit' => 10000,
-                            'daily_token_limit' => 2000,
+                            'monthly_token_limit' => 50000,
+                            'daily_token_limit' => 10000,
                             'text' => [
                                 'url' => 'https://api.openai.com/v1/chat/completions',
-                                'model' => 'gpt-4o',
+                                'model' => 'gpt-6-luna',
                                 'temperature' => 0.7,
                                 'max_tokens' => 1000,
                             ],
                             'image' => [
                                 'url' => 'https://api.openai.com/v1/images/generations',
-                                'model' => 'gpt-image-1',
+                                'model' => 'gpt-image-2.6-flare',
                                 'size' => '1024x1024',
                                 'quality' => 'auto',
                                 'n' => 1,
                             ],
-                            'video' => [
-                                'url' => 'https://api.openai.com/v1/videos',
-                                'status_url' => 'https://api.openai.com/v1/videos/{id}',
-                                'content_url' => 'https://api.openai.com/v1/videos/{id}/content',
-                                'model' => 'sora-2',
-                                'seconds' => '4',
-                                'size' => '720x1280',
-                                'token_cost' => 3000,
+                            'audio' => [
+                                'url' => 'wss://api.openai.com/v1/realtime',
+                                'model' => 'gpt-realtime-2.1-mini',
+                                'voice' => 'marin',
+                                'token_cost' => 2000,
                             ],
                             'document' => [
                                 'url' => 'https://api.openai.com/v1/chat/completions',
-                                'model' => 'gpt-4o',
+                                'model' => 'gpt-6-luna',
                                 'temperature' => 0.7,
                                 'max_tokens' => 1200,
                             ],
                             'document_process' => [
                                 'url' => 'https://api.openai.com/v1/responses',
-                                'model' => 'gpt-4o',
+                                'model' => 'gpt-6-luna',
                                 'temperature' => 0.2,
                                 'max_output_tokens' => 900,
                             ],
@@ -337,16 +383,100 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                                 'url' => 'https://api.openai.com/v1/files',
                             ],
                         ],
+                        'gemini' => [
+                            'api_key' => 'GEMINI_KEY',
+                            'monthly_token_limit' => 50000,
+                            'text' => [
+                                'url' => 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
+                                'model' => 'gemini-3.5-flash-lite',
+                                'temperature' => 0.7,
+                                'max_output_tokens' => 1000,
+                            ],
+                            'image' => [
+                                'url' => 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent',
+                                'model' => 'gemini-3.1-flash-lite-image',
+                                'request_format' => 'generateContent',
+                                'response_modalities' => ['TEXT', 'IMAGE'],
+                                'n' => 1,
+                            ],
+                            'audio' => [
+                                'model' => 'gemini-3.8-flash-lite-tts',
+                                'voice' => 'Kore',
+                                'token_cost' => 2000,
+                            ],
+                        ],
                         'grok' => [
                             'api_key' => 'GROK_KEY',
-                            'monthly_token_limit' => 10000,
-                            'daily_token_limit' => 2000,
+                            'monthly_token_limit' => 50000,
+                            'daily_token_limit' => 10000,
                             'text' => [
-                                'url' => 'https://api.x.ai/v1/chat/completions',
-                                'model' => 'grok-4.5',
+                                'url' => 'https://api.grok.com/v1/chat/completions',
+                                'model' => 'grok-4.7',
                                 'temperature' => 0.7,
                                 'max_tokens' => 1000,
                                 'timeout' => 180,
+                            ],
+                            'image' => [
+                                'url' => 'https://api.grok.com/v1/images/generations',
+                                'model' => 'grok-imagine-image',
+                                'n' => 1,
+                            ],
+                            'video' => [
+                                'url' => 'https://api.grok.com/v1/videos/generations',
+                                'model' => 'grok-imagine-video-1.5-lite',
+                                'duration' => 8,
+                                'aspect_ratio' => '16:9',
+                                'resolution' => '720p',
+                            ],
+                            'audio' => [
+                                'url' => 'https://api.grok.com/v1/tts',
+                                'voice' => 'eve',
+                                'language' => 'auto',
+                                'token_cost' => 2000,
+                            ],
+                        ],
+                        'claude' => [
+                            'api_key' => 'CLAUDE_KEY',
+                            'monthly_token_limit' => 50000,
+                            'daily_token_limit' => 10000,
+                            'anthropic_version' => '2023-06-01',
+                            'text' => [
+                                'url' => 'https://api.anthropic.com/v1/messages',
+                                'model' => 'claude-haiku-5-5',
+                                'max_tokens' => 1000,
+                            ],
+                            'document' => [
+                                'url' => 'https://api.anthropic.com/v1/messages',
+                                'model' => 'claude-haiku-5-5',
+                                'max_tokens' => 1200,
+                            ],
+                        ],
+                        'mistral' => [
+                            'api_key' => 'MISTRAL_KEY',
+                            'monthly_token_limit' => 50000,
+                            'daily_token_limit' => 10000,
+                            'text' => [
+                                'url' => 'https://api.mistral.ai/v1/chat/completions',
+                                'model' => 'mistral-small-latest',
+                                'temperature' => 0.7,
+                                'max_tokens' => 1000,
+                            ],
+                            'document' => [
+                                'url' => 'https://api.mistral.ai/v1/chat/completions',
+                                'model' => 'mistral-small-latest',
+                                'temperature' => 0.7,
+                                'max_tokens' => 1200,
+                            ],
+                        ],
+                        'deepseek' => [
+                            'api_key' => 'DEEPSEEK_KEY',
+                            'monthly_token_limit' => 50000,
+                            'daily_token_limit' => 10000,
+                            'text' => [
+                                'url' => 'https://api.deepseek.com/chat/completions',
+                                'model' => 'deepseek-flash',
+                                'temperature' => 0.7,
+                                'max_tokens' => 1000,
                             ],
                         ],
                     ],
@@ -400,6 +530,12 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                 ],
             ],
             'course' => [
+                [
+                    'variable' => 'tool_access_rules',
+                    'json_example' => [
+                        ['course_id' => 13, 'tool' => 'forum', 'field' => 'tool_access_age', 'operator' => 'gte', 'value' => 18],
+                    ],
+                ],
                 [
                     'variable' => 'course_log_hide_columns',
                     'json_example' => ['columns' => [1, 9]],

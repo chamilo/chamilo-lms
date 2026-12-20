@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Mcp;
 
+use Chamilo\CoreBundle\Service\LearningPath\LearningPathIllustrationService;
 use Chamilo\CoreBundle\Service\LearningPath\McpCourseLearningPathCreator;
 use Chamilo\CoreBundle\Service\Mcp\McpTeacherCourseContext;
+use Chamilo\CourseBundle\Repository\CLpRepository;
 use InvalidArgumentException;
 use Mcp\Capability\Attribute\McpTool;
 use Mcp\Capability\Attribute\Schema;
@@ -22,6 +24,8 @@ final readonly class CreateCourseLearningPathTool
     public function __construct(
         private McpTeacherCourseContext $courseContext,
         private McpCourseLearningPathCreator $learningPathCreator,
+        private LearningPathIllustrationService $illustrationService,
+        private CLpRepository $lpRepository,
     ) {}
 
     /**
@@ -39,11 +43,11 @@ final readonly class CreateCourseLearningPathTool
      *     }
      * }> $pages
      *
-     * @return array{created: true, learning_path: array<string, mixed>}
+     * @return array{created: true, learning_path: array<string, mixed>, illustration?: array<string, mixed>}
      */
     #[McpTool(
         name: 'create_course_learning_path',
-        description: 'Create a learning path in a base course from pages supplied by the MCP client. The MCP client writes all content — each page\'s HTML and, optionally, a mini-test with its questions — Chamilo only persists what is provided and never generates or expands content itself. The learning path is a draft unless publish is true.',
+        description: 'Create a learning path in a base course from pages supplied by the MCP client. The MCP client writes all content — each page\'s HTML and, optionally, a mini-test with its questions — Chamilo only persists what is provided and never generates or expands content itself. The learning path is a draft unless publish is true. Optionally give it a picture, either from an existing course image (illustrationDocumentId) or generated with AI from illustrationPrompt, using the same rules as set_learning_path_illustration; the picture is prepared before anything is created, so a bad image creates no learning path.',
     )]
     public function createCourseLearningPath(
         int $courseId,
@@ -92,23 +96,46 @@ final readonly class CreateCourseLearningPathTool
         array $pages,
         ?string $language = null,
         bool $publish = false,
+        ?int $illustrationDocumentId = null,
+        ?string $illustrationPrompt = null,
         ?RequestContext $context = null,
     ): array {
         try {
             $resolved = $this->courseContext->resolve($courseId);
 
-            return [
-                'created' => true,
-                'learning_path' => $this->learningPathCreator->create(
+            $cover = null;
+            if ((null !== $illustrationDocumentId && $illustrationDocumentId > 0) || '' !== trim((string) $illustrationPrompt)) {
+                $cover = $this->illustrationService->prepare(
                     $resolved['course'],
                     $resolved['user'],
-                    $title,
-                    $pages,
-                    $language,
-                    $publish,
-                    $context?->getClientGateway(),
-                ),
-            ];
+                    'create_course_learning_path',
+                    documentId: $illustrationDocumentId,
+                    topic: $illustrationPrompt,
+                    client: $context?->getClientGateway(),
+                );
+            }
+
+            $learningPath = $this->learningPathCreator->create(
+                $resolved['course'],
+                $resolved['user'],
+                $title,
+                $pages,
+                $language,
+                $publish,
+                $context?->getClientGateway(),
+            );
+            $result = ['created' => true, 'learning_path' => $learningPath];
+
+            if (null !== $cover) {
+                $entity = $this->lpRepository->find((int) $learningPath['learning_path_id']);
+                if (null === $entity) {
+                    throw new RuntimeException('The learning path was created but could not be found to attach its picture.');
+                }
+                $this->illustrationService->attach($entity, $cover, $resolved['user'], $courseId);
+                $result['illustration'] = $this->illustrationService->describe($entity) + ['source' => $cover['source']];
+            }
+
+            return $result;
         } catch (ToolCallException $exception) {
             throw $exception;
         } catch (AccessDeniedException|InvalidArgumentException|RuntimeException $exception) {

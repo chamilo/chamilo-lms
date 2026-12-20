@@ -716,7 +716,7 @@ const canCreateThread = computed(
     forum.value &&
     0 === Number(forum.value.locked || 0) &&
     (isAllowedToEdit.value ||
-      ("open" === forumAvailabilityStatus.value && 1 === Number(forum.value.allowNewThreads || 0))),
+      (!forum.value.questionAnswer && "open" === forumAvailabilityStatus.value && 1 === Number(forum.value.allowNewThreads || 0))),
 )
 const gradingDialogTitle = computed(() => (canManage.value ? t("Grade thread") : t("Grade peers")))
 const canUseGradingDialog = computed(() => Boolean(gradingData.value?.canManage || gradingData.value?.canPeerGrade))

@@ -36,6 +36,23 @@
         />
       </button>
       <BaseAppLink
+        v-if="showHelpLink"
+        :url="helpUrl"
+        :to="null"
+        :title="t('Help')"
+        :aria-label="t('Help')"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="item-button group"
+        data-testid="topbar-help-link"
+      >
+        <BaseIcon
+          icon="help-circle"
+          zoom-trigger="group"
+          class="item-button__icon"
+        />
+      </BaseAppLink>
+      <BaseAppLink
         v-if="!isAnonymous && showTicketLink"
         :title="t('Tickets')"
         :to="ticketRoute"
@@ -115,6 +132,7 @@ import BaseAppLink from "../basecomponents/BaseAppLink.vue"
 import BaseMenu from "../basecomponents/BaseMenu.vue"
 import { useTopbarLoggedIn } from "../../composables/useTopbarLoggedIn"
 import { useTopbarTour } from "../../composables/useTopbarTour"
+import { useHelpLink } from "../../composables/useHelpLink"
 import { useI18n } from "vue-i18n"
 
 const props = defineProps({
@@ -140,4 +158,6 @@ const {
 } = useTopbarLoggedIn(props)
 
 const { tourBusy, showTourButton, startTourFromTopbar } = useTopbarTour({ isAnonymous })
+
+const { showHelpLink, helpUrl } = useHelpLink()
 </script>

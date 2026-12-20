@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
@@ -45,9 +46,7 @@ final class UserRepositoryMessageRecipientsTest extends KernelTestCase
         $settings->updateSetting('social.allow_social_tool', 'true');
     }
 
-    /**
-     * @dataProvider relationProvider
-     */
+    #[DataProvider('relationProvider')]
     public function testOnlyConfirmedFriendsAreRecipients(int $relationType, bool $isRecipient): void
     {
         $sender = $this->createUser('recipients_sender');

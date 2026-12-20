@@ -65,7 +65,7 @@ final class CasLoginFlowTest extends TestCase
 
     private function start(): array
     {
-        $router = $this->createMock(UrlGeneratorInterface::class);
+        $router = $this->createStub(UrlGeneratorInterface::class);
         $router->method('generate')->willReturnCallback(static fn (string $route, array $parameters): string => '/connect/cas/check?state='.$parameters['state']);
         $flow = new CasLoginFlow($router);
         $session = new Session(new MockArraySessionStorage());

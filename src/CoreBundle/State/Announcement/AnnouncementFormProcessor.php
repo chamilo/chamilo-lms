@@ -14,6 +14,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\AnnouncementCreatedEvent;
+use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -30,6 +32,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 use const COURSEMANAGERLOWSECURITY;
 use const ENT_HTML5;
@@ -56,6 +59,7 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         private Security $security,
         private SettingsManager $settingsManager,
         private StudentViewHelper $studentViewHelper,
+        private EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -249,6 +253,20 @@ final readonly class AnnouncementFormProcessor implements ProcessorInterface
         }
         if ($data->addToCalendar) {
             $trackingDetails[] = 'calendar';
+        }
+
+        if ($isNew) {
+            $this->eventDispatcher->dispatch(
+                new AnnouncementCreatedEvent([
+                    'announcement' => $announcement,
+                    'course' => $course,
+                    'session' => $session,
+                    'group' => $group,
+                    'recipients' => $selection,
+                    'scheduled' => $data->scheduleByDate,
+                ]),
+                Events::ANNOUNCEMENT_CREATED
+            );
         }
 
         $this->registerAnnouncementEventLog(

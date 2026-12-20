@@ -183,6 +183,76 @@ final class Test2PdfTier3CharacterizationTest extends KernelTestCase
         $this->assertSame([], getAnswers($this->courseId, 0));
     }
 
+    public function testDetailedReportCountsAllLinkedQuestionsWithoutInflatingScoresForMultipleCategories(): void
+    {
+        $quiz = $this->quiz('t2p_Report');
+        $other = $this->quiz('t2p_OtherReport');
+        $choice = $this->question('choice', 1);
+        $unsupported = $this->question('open', 5);
+        $blank = $this->question('blank', 3);
+        $foreign = $this->question('foreign', 1);
+        $this->conn->update('c_quiz_question', ['level' => 2, 'ponderation' => 2.5], ['iid' => $choice]);
+        $this->conn->update('c_quiz_question', ['level' => 3, 'ponderation' => 4.0], ['iid' => $unsupported]);
+        $this->relate($quiz, $choice, 1);
+        $this->relate($quiz, $unsupported, 2);
+        $this->relate($quiz, $blank, 3);
+        $this->relate($other, $foreign, 1);
+        $categoryA = $this->category('Grammar');
+        $categoryB = $this->category('Vocabulary');
+        $this->conn->insert('c_quiz_question_rel_category', ['question_id' => $choice, 'category_id' => $categoryA]);
+        $this->conn->insert('c_quiz_question_rel_category', ['question_id' => $choice, 'category_id' => $categoryB]);
+        $this->conn->insert('c_quiz_question_rel_category', ['question_id' => $unsupported, 'category_id' => $categoryA]);
+        $this->conn->insert('c_quiz_question_rel_category', ['question_id' => $foreign, 'category_id' => $categoryB]);
+
+        $report = test2pdf_get_report_data($quiz);
+
+        self::assertSame(3, $report['total']);
+        self::assertSame(2, $report['exported']);
+        self::assertSame(8.0, $report['score']);
+        self::assertSame(4.0, $report['exportedScore']);
+        self::assertSame([0 => 1, 2 => 1, 3 => 1], $report['levels']);
+        self::assertSame(['title' => 'Grammar', 'count' => 2], $report['categories'][$categoryA]);
+        self::assertSame(['title' => 'Vocabulary', 'count' => 1], $report['categories'][$categoryB]);
+        self::assertSame(['title' => '', 'count' => 1], $report['categories'][0]);
+        self::assertSame([$categoryA => 'Grammar', $categoryB => 'Vocabulary'], $report['questionCategories'][$choice]);
+        self::assertArrayNotHasKey($foreign, $report['questionCategories']);
+        self::assertSame(0, test2pdf_get_report_data(0)['total']);
+    }
+
+    public function testDetailedTrueFalseOptionsAreScopedToTheQuestion(): void
+    {
+        $question = $this->question('statements', 11);
+        $other = $this->question('foreign statements', 11);
+        $this->conn->insert('c_quiz_question_option', ['question_id' => $question, 'title' => 'True', 'position' => 1]);
+        $trueId = (int) $this->conn->lastInsertId();
+        $this->conn->insert('c_quiz_question_option', ['question_id' => $question, 'title' => 'False', 'position' => 2]);
+        $falseId = (int) $this->conn->lastInsertId();
+        $this->conn->insert('c_quiz_question_option', ['question_id' => $other, 'title' => 'Foreign', 'position' => 1]);
+
+        $options = test2pdf_get_question_options($question);
+        self::assertSame([$trueId, $falseId], array_map(static fn ($row) => (int) $row['iid'], $options));
+        self::assertSame(['True', 'False'], array_column($options, 'title'));
+        $answers = [
+            ['correct' => $falseId, 'position' => 1, 'answer' => 'Statement A'],
+            ['correct' => $trueId, 'position' => 2, 'answer' => 'Statement B'],
+        ];
+        self::assertSame(
+            [['label' => 'a', 'answer' => 'False'], ['label' => 'b', 'answer' => 'True']],
+            test2pdf_report_choice_answers(11, $answers, $options)
+        );
+        self::assertSame([], test2pdf_get_question_options(0));
+    }
+
+    private function category(string $title): int
+    {
+        $this->conn->insert('c_quiz_question_category', [
+            'resource_node_id' => $this->node($title),
+            'title' => $title,
+        ]);
+
+        return (int) $this->conn->lastInsertId();
+    }
+
     /**
      * Same column names (the order of the keys is not significant to any reader).
      */

@@ -16,12 +16,14 @@ use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpIvInteraction;
 use Chamilo\CourseBundle\Entity\CLpIvObjective;
 use Chamilo\CourseBundle\Entity\CLpView;
 use ChamiloSession as Session;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Exception\NotSupported;
 use Doctrine\ORM\Exception\ORMException;
 use Doctrine\ORM\QueryBuilder;
@@ -34,6 +36,37 @@ use Doctrine\ORM\QueryBuilder;
  */
 class Event
 {
+    /**
+     * Stamps the logout date (now, UTC) on the latest platform login of the user, as the learning path runtime does
+     * at every item save so that the connection time keeps growing while the learner works.
+     */
+    public static function closeLastLogin(int $userId): void
+    {
+        $em = Container::getEntityManager();
+        $rows = $em->createQueryBuilder()
+            ->select('l.loginId AS login_id')
+            ->from(TrackELogin::class, 'l')
+            ->where('l.user = :userId')
+            ->orderBy('l.loginDate', 'DESC')
+            ->addOrderBy('l.loginId', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getArrayResult();
+        if ([] === $rows) {
+            return;
+        }
+
+        $em->createQueryBuilder()
+            ->update(TrackELogin::class, 'l')
+            ->set('l.logoutDate', ':logoutDate')
+            ->where('l.loginId = :loginId')
+            ->setParameter('logoutDate', api_get_utc_datetime())
+            ->setParameter('loginId', (int) $rows[0]['login_id'])
+            ->getQuery()
+            ->execute();
+    }
+
     /**
      * Record information for login event when a user identifies himself with username & password
      * @param int $userId
@@ -852,6 +885,33 @@ class Event
         $em->flush();
 
         return true;
+    }
+
+    /**
+     * Moves to a new date the answers of an attempt that have exactly the given (UTC) date, used when the
+     * time control of a test is resumed (exercise_submit.php).
+     */
+    public static function moveExerciseAttemptDate(int $exeId, string $fromTms, string $toTms): void
+    {
+        try {
+            // The callers pass UTC dates, as the column stores them.
+            $from = new DateTime($fromTms, new DateTimeZone('UTC'));
+            $to = new DateTime($toTms, new DateTimeZone('UTC'));
+        } catch (Exception) {
+            return;
+        }
+
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(TrackEAttempt::class, 'a')
+            ->set('a.tms', ':to')
+            ->where('IDENTITY(a.trackExercise) = :exeId')
+            ->andWhere('a.tms = :from')
+            ->setParameter('to', $to, Types::DATETIME_MUTABLE)
+            ->setParameter('exeId', $exeId)
+            ->setParameter('from', $from, Types::DATETIME_MUTABLE)
+            ->getQuery()
+            ->execute()
+        ;
     }
 
     /**
@@ -2242,24 +2302,30 @@ class Event
 
         // Get the current latest course connection register. We need that
         // record to re-use the data and create a new record.
-        // TODO(db-neutral): UNIX_TIMESTAMP() difference of two datetime columns (no DQL equivalent registered)
-        $sql = "SELECT course_access_id
-                FROM $courseTrackingTable
-                WHERE
-                    user_id = $userId AND
-                    c_id = $courseId  AND
-                    session_id  = $sessionId AND
-                    counter = 0 AND
-                    (UNIX_TIMESTAMP(logout_course_date) - UNIX_TIMESTAMP(login_course_date)) = '$virtualTime'
-                ORDER BY login_course_date DESC LIMIT 0,1";
-        $result = Database::query($sql);
+        $connection = $em->getConnection();
+        $dialect = ReportSqlDialect::fromConnection($connection);
+        $courseAccessId = $connection->createQueryBuilder()
+            ->select('course_access_id')
+            ->from($courseTrackingTable)
+            ->where('user_id = :userId')
+            ->andWhere('c_id = :courseId')
+            ->andWhere('session_id = :sessionId')
+            ->andWhere('counter = 0')
+            ->andWhere($dialect->secondsBetween('login_course_date', 'logout_course_date').' = :virtualTime')
+            ->orderBy('login_course_date', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('virtualTime', $virtualTime)
+            ->executeQuery()
+            ->fetchOne()
+        ;
 
         // Ignore if we didn't find any course connection record in the last
         // hour. In this case it wouldn't be right to add a "fake" time record.
-        if (Database::num_rows($result) > 0) {
+        if (false !== $courseAccessId) {
             // Found the latest connection
-            $row = Database::fetch_row($result);
-            $courseAccessId = $row[0];
             $em->createQueryBuilder()
                 ->delete(TrackECourseAccess::class, 'a')
                 ->where('a.courseAccessId = :id')
@@ -2269,17 +2335,19 @@ class Event
             ;
             $removed = true;
         }
-        // TODO(db-neutral): UNIX_TIMESTAMP() difference of two datetime columns (no DQL equivalent registered)
-        $sql = "SELECT login_id
-                FROM $platformTrackingTable
-                WHERE
-                    login_user_id = $userId AND
-                    (UNIX_TIMESTAMP(logout_date) - UNIX_TIMESTAMP(login_date)) = '$virtualTime'
-                ORDER BY login_date DESC LIMIT 0,1";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            $row = Database::fetch_row($result);
-            $loginAccessId = $row[0];
+        $loginAccessId = $connection->createQueryBuilder()
+            ->select('login_id')
+            ->from($platformTrackingTable)
+            ->where('login_user_id = :userId')
+            ->andWhere($dialect->secondsBetween('login_date', 'logout_date').' = :virtualTime')
+            ->orderBy('login_date', 'DESC')
+            ->setMaxResults(1)
+            ->setParameter('userId', $userId)
+            ->setParameter('virtualTime', $virtualTime)
+            ->executeQuery()
+            ->fetchOne()
+        ;
+        if (false !== $loginAccessId) {
             $em->createQueryBuilder()
                 ->delete(TrackELogin::class, 'l')
                 ->where('l.loginId = :id')

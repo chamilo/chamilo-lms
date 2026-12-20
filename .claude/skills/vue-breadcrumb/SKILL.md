@@ -197,5 +197,5 @@ traps that cost real time:
 - **A tool with `breadcrumbResource` paints late.** It waits for the resource-node fetch, well
   past Playwright's 15 s default. Use `I wait up to 45 seconds for the element ... to appear`.
 
-Playwright needs `BASE_URL=http://localhost` inside the container, and the generated spec under
-`tests/playwright/.features-gen/` is tracked, so run `bddgen` and commit it too.
+Playwright needs `BASE_URL=http://localhost` inside the container. Run `bddgen` before a direct
+`playwright test` call; the generated specs under `tests/playwright/.features-gen/` are not committed.

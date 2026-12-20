@@ -27,7 +27,9 @@ use Chamilo\CoreBundle\Repository\Node\MessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UsergroupRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TrackEOnlineRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\UsergroupVoter;
+use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
 use Chamilo\CoreBundle\Service\Social\SocialMapService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -51,6 +53,9 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use UserManager;
+
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 
 #[IsGranted('ROLE_USER')]
 #[Route('/social-network')]
@@ -425,9 +430,13 @@ class SocialController extends AbstractController
             return $this->json(['success' => false, 'message' => 'Invalid JSON body'], Response::HTTP_BAD_REQUEST);
         }
 
-        $requestedUserId = isset($data['userId']) ? (int) $data['userId'] : 0;
-        $explanation = (string) ($data['explanation'] ?? '');
-        $requestType = (string) ($data['requestType'] ?? '');
+        if (!\is_string($data['explanation'] ?? null) || !\is_string($data['requestType'] ?? null)
+            || (isset($data['userId']) && !\is_int($data['userId']) && (!\is_string($data['userId']) || !ctype_digit($data['userId'])))) {
+            return $this->json(['success' => false, 'message' => 'Invalid JSON body'], Response::HTTP_BAD_REQUEST);
+        }
+        $requestedUserId = (int) ($data['userId'] ?? 0);
+        $explanation = $data['explanation'];
+        $requestType = $data['requestType'];
 
         // Non-admin users can only create requests for themselves
         if (!$this->isGranted('ROLE_ADMIN')) {
@@ -445,8 +454,19 @@ class SocialController extends AbstractController
             }
         }
 
+        if ('true' === (string) $settingsManager->getSetting('privacy.disable_gdpr')) {
+            return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+        }
+        if ($targetUserId !== $currentUser->getId() && !$this->isGranted(GdprAdministrationVoter::MANAGE_USER, $user)) {
+            return $this->json(['success' => false, 'message' => 'Access denied.'], Response::HTTP_FORBIDDEN);
+        }
+
         $baseUrl = $request->getSchemeAndHttpHost().$request->getBasePath();
-        $link = $baseUrl.'/main/admin/user_list_consent.php';
+        $link = $baseUrl.'/admin/gdpr/requests';
+
+        $safeName = htmlspecialchars($user->getFullName(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeExplanation = htmlspecialchars($explanation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $safeLink = htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
         if ('delete_account' === $requestType) {
             $fieldToUpdate = 'request_for_delete_account';
@@ -454,9 +474,9 @@ class SocialController extends AbstractController
             $emailSubject = $translator->trans('Request for account removal');
             $emailContent = \sprintf(
                 $translator->trans('User %s asked for the deletion of his/her account, explaining that "%s". You can process the request here: %s'),
-                $user->getFullName(),
-                $explanation,
-                '<a href="'.$link.'">'.$link.'</a>'
+                $safeName,
+                $safeExplanation,
+                '<a href="'.$safeLink.'">'.$safeLink.'</a>'
             );
         } elseif ('delete_legal' === $requestType) {
             $fieldToUpdate = 'request_for_legal_agreement_consent_removal';
@@ -464,9 +484,9 @@ class SocialController extends AbstractController
             $emailSubject = $translator->trans('Request for consent withdrawal on legal terms');
             $emailContent = \sprintf(
                 $translator->trans('User %s asked for the removal of his/her consent to our legal terms, explaining that "%s". You can process the request here: %s'),
-                $user->getFullName(),
-                $explanation,
-                '<a href="'.$link.'">'.$link.'</a>'
+                $safeName,
+                $safeExplanation,
+                '<a href="'.$safeLink.'">'.$safeLink.'</a>'
             );
         } else {
             return $this->json(['success' => false, 'message' => 'Invalid action type'], Response::HTTP_BAD_REQUEST);
@@ -506,7 +526,8 @@ class SocialController extends AbstractController
         CForumThreadRepository $forumThreadRepository,
         CourseRepository $courseRepository,
         SettingsManager $settingsManager,
-        RequestStack $requestStack
+        RequestStack $requestStack,
+        CourseToolAccessPolicy $toolAccessPolicy
     ): JsonResponse {
         if ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN')) {
             throw $this->createAccessDeniedException();
@@ -523,6 +544,9 @@ class SocialController extends AbstractController
         $forumNodeId = $courseRepository->find($cid)?->getResourceNode()?->getId();
 
         if (!empty($cid) && null !== $forumNodeId) {
+            if (!$this->isGranted('ROLE_ADMIN') && !$toolAccessPolicy->canAccessForum($cid, $currentUser)) {
+                return $this->json(['items' => [], 'go_to' => '']);
+            }
             $courseQuery = http_build_query(['cid' => $cid, 'sid' => 0, 'gid' => 0]);
             $threads = $forumThreadRepository->getThreadsBySubscriptions($userId, $cid);
             foreach ($threads as $thread) {
@@ -581,7 +605,8 @@ class SocialController extends AbstractController
     public function getForumLink(
         SettingsManager $settingsManager,
         CourseRepository $courseRepository,
-        RequestStack $requestStack
+        RequestStack $requestStack,
+        CourseToolAccessPolicy $toolAccessPolicy
     ): JsonResponse {
         $baseUrl = $requestStack->getCurrentRequest()->getBaseUrl();
         $cid = (int) $settingsManager->getSetting('forum.global_forums_course_id');
@@ -589,6 +614,10 @@ class SocialController extends AbstractController
         $goToLink = '';
         $forumNodeId = $courseRepository->find($cid)?->getResourceNode()?->getId();
         if (!empty($cid) && null !== $forumNodeId) {
+            $user = $this->getUser();
+            if (!$this->isGranted('ROLE_ADMIN') && !$toolAccessPolicy->canAccessForum($cid, $user instanceof User ? $user : null)) {
+                return $this->json(['go_to' => '']);
+            }
             $goToLink = $baseUrl.'/resources/forum/'.$forumNodeId.'/?'.http_build_query(
                 ['cid' => $cid, 'sid' => 0, 'gid' => 0]
             );

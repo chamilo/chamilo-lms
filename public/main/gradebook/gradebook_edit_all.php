@@ -38,8 +38,6 @@ Event::registerLog($logInfo);
 //$course_id = GradebookUtils::get_course_id_by_link_id($my_selectcat);
 $course_id = api_get_course_int_id();
 
-$table_link = Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK);
-$table_evaluation = Database::get_main_table(TABLE_MAIN_GRADEBOOK_EVALUATION);
 $tbl_forum_thread = Database::get_course_table(TABLE_FORUM_THREAD);
 $tbl_attendance = Database::get_course_table(TABLE_ATTENDANCE);
 
@@ -86,12 +84,12 @@ $table_evaluated[LINK_SURVEY] = [
     get_lang('Survey'),
 ];
 
-$submitted = isset($_POST['submitted']) ? $_POST['submitted'] : '';
-if (1 == $submitted) {
-    Display::addFlash(Display::return_message(get_lang('Weights updated successfully')));
-    if (isset($_POST['evaluation'])) {
-        $eval_log = new Evaluation();
+if (isset($_POST['submitted']) || isset($_POST['link']) || isset($_POST['evaluation'])) {
+    // The weights form is a hand-built one: it carries the session token, checked before anything is written.
+    if (!GradebookUtils::saveSubmittedWeights($my_selectcat, $_POST)) {
+        api_not_allowed(true);
     }
+    Display::addFlash(Display::return_message(get_lang('Weights updated successfully')));
 }
 
 $output = '';
@@ -108,44 +106,13 @@ $my_category = $cat->showAllCategoryInfo($my_selectcat);
 $original_total = $my_category['weight'];
 $masked_total = $parent_cat[0]->get_weight();
 
-$sql = 'SELECT * FROM '.$table_link.' WHERE category_id = '.$my_selectcat;
-$result = Database::query($sql);
-$links = Database::store_result($result, 'ASSOC');
+$links = GradebookUtils::getCategoryLinkRows($my_selectcat);
 
 foreach ($links as &$row) {
     $item_weight = $row['weight'];
-    $legacyRefId = AbstractLink::getLegacyRefIdForResourceNode((int) $row['type'], (int) $row['ref_id']);
-    $sql = 'SELECT * FROM '.GradebookUtils::get_table_type_course($row['type']).'
-            WHERE '.$table_evaluated[$row['type']][2].' = '.$legacyRefId;
-
-    $result = Database::query($sql);
-    $resource_name = Database::fetch_array($result);
-
-    if (isset($resource_name['lp_type'])) {
-        $resource_name = $resource_name[4];
-    } else {
-        switch ($row['type']) {
-            case LINK_EXERCISE:
-                $resource_name = $resource_name['title'];
-                break;
-            default:
-                $resource_name = $resource_name[3];
-                break;
-        }
-    }
+    $resource_name = GradebookUtils::getLinkResourceName((int) $row['id']);
 
     $row['resource_name'] = $resource_name;
-
-    // Update only if value changed
-    if (isset($_POST['link'][$row['id']])) {
-        $new_weight = trim($_POST['link'][$row['id']]);
-        GradebookUtils::updateLinkWeight(
-            $row['id'],
-            $resource_name,
-            $new_weight
-        );
-        $item_weight = $new_weight;
-    }
 
     $output .= '<tr><td>'.GradebookUtils::build_type_icon_tag($row['type']).'</td>
                <td> '.$resource_name.' '.
@@ -164,23 +131,9 @@ foreach ($links as &$row) {
                </td></tr>';
 }
 
-$sql = "SELECT * FROM $table_evaluation
-        WHERE category_id = $my_selectcat
-        ORDER BY title";
-$result = Database::query($sql);
-$evaluations = Database::store_result($result);
+$evaluations = GradebookUtils::getEvaluationRowsOfCategory($my_selectcat);
 foreach ($evaluations as $evaluationRow) {
     $item_weight = $evaluationRow['weight'];
-    // update only if value changed
-    if (isset($_POST['evaluation'][$evaluationRow['id']])) {
-        $new_weight = trim($_POST['evaluation'][$evaluationRow['id']]);
-        GradebookUtils::updateEvaluationWeight(
-            $evaluationRow['id'],
-            $new_weight
-        );
-        $item_weight = $new_weight;
-    }
-
     $output .= '<tr>
                 <td>'.GradebookUtils::build_type_icon_tag('evalnotempty').'</td>
                 <td>'.$evaluationRow['title'].' '.Display::label(get_lang('Score')).'</td>';
@@ -198,6 +151,7 @@ foreach ($evaluations as $evaluationRow) {
 $currentUrl = api_get_self().'?'.api_get_cidreq().'&selectcat='.$my_selectcat;
 
 $form = new FormValidator('auto_weight', 'post', $currentUrl);
+$form->protect();
 $form->addHeader(get_lang('Automatic weight'));
 $form->addLabel(
     null,
@@ -316,6 +270,7 @@ echo Display::return_message($warning_message, 'warning', false);
         </tr>
         <?php echo $output; ?>
     </table>
+    <input type="hidden" name="sec_token" value="<?php echo Security::get_existing_token(); ?>"/>
     <input type="hidden" name="submitted" value="1"/>
     <br/>
     <button class="btn btn--primary" type="submit" name="name"

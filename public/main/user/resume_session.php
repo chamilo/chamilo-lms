@@ -24,29 +24,19 @@ $tool_name = get_lang('Session overview');
 
 $allowTutors = api_get_setting('allow_tutors_to_assign_students_to_session');
 if ('true' === $allowTutors) {
-    // Database Table Definitions
-    $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-    $tbl_session_rel_class = Database::get_main_table(TABLE_MAIN_SESSION_CLASS);
-    $tbl_session_rel_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-    $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-    $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-    $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-    $tbl_session_rel_course_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-    $tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
-    $table_access_url_user = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
     $nameConvention = Container::$container->get(NameConventionHelper::class);
 
     $session = api_get_session_entity($id_session);
 
-    $action = isset($_GET['action']) ? $_GET['action'] : null;
+    $action = $_POST['action'] ?? null;
 
     $url_id = api_get_current_access_url_id();
 
-    // Every action is a GET link that changes data: legacy pages are not covered by CsrfProtectionListener.
-    // Keep the token of the session (regenerating it per request would invalidate the one of the page).
+    // Every action changes data: it is a POST form carrying the token of the session, because legacy pages are not
+    // covered by CsrfProtectionListener. Keep the token of the session (regenerating it per request would
+    // invalidate the one of the page).
     $token = Security::get_existing_token();
-    if (null !== $action && !Security::check_token('get')) {
+    if (null !== $action && !Security::check_token('post')) {
         api_not_allowed(true);
     }
 
@@ -56,70 +46,49 @@ if ('true' === $allowTutors) {
             if (!api_is_platform_admin()) {
                 api_not_allowed(true);
             }
-            $user_id = (int) $_REQUEST['user_id'];
-            $userInSession = Database::query(
-                "SELECT 1 FROM $tbl_session_rel_user WHERE session_id = $id_session AND user_id = $user_id LIMIT 1"
-            );
-            if ($user_id > 0 && Database::num_rows($userInSession) > 0) {
+            $user_id = (int) ($_POST['user_id'] ?? 0);
+            if ($user_id > 0 && SessionManager::isUserSubscribedAsStudent($id_session, $user_id)) {
                 $result = UrlManager::add_user_to_url($user_id, $url_id);
                 $user_info = api_get_user_info($user_id);
                 if ($result) {
                     Display::addFlash(
                         Display::return_message(
-                            get_lang('The user has been added').' '.api_get_person_name(
-                                $user_info['firstname'],
-                                $user_info['lastname']
+                            get_lang('The user has been added').' '.api_htmlentities(
+                                api_get_person_name($user_info['firstname'], $user_info['lastname']),
+                                ENT_QUOTES
                             ),
                             'confirm'
                         )
                     );
                 }
             }
-            break;
+            header('Location: '.api_get_self().'?id_session='.$id_session);
+            exit;
+
         case 'delete':
-            $idChecked = $_GET['idChecked'];
+            $idChecked = $_POST['idChecked'] ?? null;
             if (is_array($idChecked)) {
-                $my_temp = [];
-                foreach ($idChecked as $id) {
-                    $courseInfo = api_get_course_info($id);
-                    $realId = (int) $courseInfo['real_id'];
-                    if ($realId > 0) {
-                        $my_temp[] = $realId;
+                foreach ($idChecked as $courseCode) {
+                    $courseInfo = api_get_course_info((string) $courseCode);
+                    if (!empty($courseInfo['real_id'])) {
+                        SessionManager::unsubscribe_course_from_session($id_session, (int) $courseInfo['real_id']);
                     }
                 }
-                $idChecked = $my_temp;
-                $idChecked = implode(",", $idChecked);
-
-                $result = Database::query("DELETE FROM $tbl_session_rel_course WHERE session_id='$id_session' AND c_id IN($idChecked)");
-                $nbr_affected_rows = Database::affected_rows($result);
-
-                Database::query("DELETE FROM $tbl_session_rel_course_rel_user WHERE session_id='$id_session' AND c_id IN($idChecked)");
-                Database::query("UPDATE $tbl_session SET nbr_courses=nbr_courses-$nbr_affected_rows WHERE id='$id_session'");
             }
 
-            if (!empty($_GET['class'])) {
-                $result = Database::query("DELETE FROM $tbl_session_rel_class WHERE session_id='$id_session' AND class_id=".intval($_GET['class']));
-                $nbr_affected_rows = Database::affected_rows($result);
-                Database::query("UPDATE $tbl_session SET nbr_classes=nbr_classes-$nbr_affected_rows WHERE id='$id_session'");
+            if (!empty($_POST['user'])) {
+                SessionManager::unsubscribe_user_from_session($id_session, (int) $_POST['user']);
             }
 
-            if (!empty($_GET['user'])) {
-                $result = Database::query("DELETE FROM $tbl_session_rel_user WHERE relation_type = ".Session::STUDENT." AND session_id ='$id_session' AND user_id=".intval($_GET['user']));
-                $nbr_affected_rows = Database::affected_rows($result);
-                Database::query("UPDATE $tbl_session SET nbr_users=nbr_users-$nbr_affected_rows WHERE id='$id_session'");
-
-                $result = Database::query("DELETE FROM $tbl_session_rel_course_rel_user WHERE session_id ='$id_session' AND user_id=".intval($_GET['user']));
-                $nbr_affected_rows = Database::affected_rows($result);
-
-                Database::query("UPDATE $tbl_session_rel_course SET nbr_users=nbr_users-$nbr_affected_rows WHERE session_id ='$id_session'");
-            }
-            break;
+            Display::addFlash(Display::return_message(get_lang('Update successful')));
+            header('Location: '.api_get_self().'?id_session='.$id_session);
+            exit;
     }
     Display::display_header($tool_name);
 
     echo Display::page_header(
         Display::getMdiIcon('google-classroom', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Session')
-        ).' '.$session->getTitle()
+        ).' '.api_htmlentities($session->getTitle(), ENT_QUOTES)
     );
     echo Display::page_subheader(get_lang('General properties').$url); ?>
     <!-- General properties -->
@@ -129,7 +98,7 @@ if ('true' === $allowTutors) {
         <td>
             <?php
             foreach ($session->getGeneralCoaches() as $generalCoach) {
-                echo $nameConvention->getPersonName($generalCoach).'<br>';
+                echo api_htmlentities($nameConvention->getPersonName($generalCoach), ENT_QUOTES).'<br>';
             }
             ?>
         </td>
@@ -137,7 +106,7 @@ if ('true' === $allowTutors) {
     <?php if ($session->getCategory()) { ?>
     <tr>
         <td><?php echo get_lang('Sessions categories'); ?></td>
-        <td><?php echo $session->getCategory()->getTitle(); ?></td>
+        <td><?php echo api_htmlentities($session->getCategory()->getTitle(), ENT_QUOTES); ?></td>
     </tr>
     <?php } ?>
 
@@ -175,7 +144,7 @@ if ('true' === $allowTutors) {
         echo '<td>';
         $url_list = UrlManager::get_access_url_from_session($id_session);
         foreach ($url_list as $url_data) {
-            echo $url_data['url'].'<br />';
+            echo api_htmlentities($url_data['url'], ENT_QUOTES).'<br />';
         }
         echo '</td></tr>';
     } ?>
@@ -202,11 +171,11 @@ if ('true' === $allowTutors) {
 
             $coachSubscriptionList = $session->getSessionRelCourseRelUsersByStatus($course, Session::COURSE_COACH)
                 ->map(
-                    fn(SessionRelCourseRelUser $sessionCourseUser) => $nameConvention->getPersonName($sessionCourseUser->getUser())
+                    fn(SessionRelCourseRelUser $sessionCourseUser) => api_htmlentities($nameConvention->getPersonName($sessionCourseUser->getUser()), ENT_QUOTES)
                 );
 
             $courseLink = Display::url(
-                $course->getTitle().' ('.$course->getVisualCode().')',
+                api_htmlentities($course->getTitle().' ('.$course->getVisualCode().')', ENT_QUOTES),
                 api_get_course_url($course->getId(), $session->getId())
             );
             $coaches = $coachSubscriptionList ? implode('<br>', $coachSubscriptionList->getValues()) : get_lang('None');
@@ -241,43 +210,43 @@ if ('true' === $allowTutors) {
                 <td colspan="2">'.get_lang('No Users for this session').'</td>
             </tr>';
     } else {
-        $order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname' : ' ORDER BY lastname, firstname';
-
-        if ($multiple_url_is_on) {
-            $sql = "SELECT u.id as user_id, lastname, firstname, username, access_url_id
-                    FROM $tbl_user u
-                    INNER JOIN $tbl_session_rel_user su
-                    ON u.id = su.user_id AND su.relation_type = ".Session::STUDENT."
-                    LEFT OUTER JOIN $table_access_url_user uu ON (uu.user_id = u.id)
-                    WHERE u.active <> ".USER_SOFT_DELETED." AND su.session_id = $id_session AND (access_url_id = $url_id OR access_url_id is null )
-                    $order_clause";
-        } else {
-            $sql = "SELECT u.id as user_id, lastname, firstname, username
-                    FROM $tbl_user u
-                    INNER JOIN $tbl_session_rel_user su
-                    ON u.id = su.user_id AND su.relation_type = ".Session::STUDENT."
-                    AND su.session_id = ".$id_session." WHERE u.active <> ".USER_SOFT_DELETED.$order_clause;
-        }
-
-        $result = Database::query($sql);
-        $users = Database::store_result($result);
+        $users = SessionManager::getSessionStudentsWithAccessUrl(
+            $id_session,
+            $multiple_url_is_on ? $url_id : null,
+            api_sort_by_first_name()
+        );
         // change breadcrumb in destination page
         $orig_param = '&origin=resume_session&id_session='.$id_session;
+        $confirm = addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES));
+        $postButton = static function (string $action, string $field, int $value, string $icon, string $title, string $onSubmit = '') use ($id_session, $token): string {
+            return '<form method="post" action="'.api_get_self().'?id_session='.$id_session.'" style="display: inline"'
+                .('' !== $onSubmit ? ' onsubmit="'.$onSubmit.'"' : '').'>'
+                .'<input type="hidden" name="action" value="'.$action.'">'
+                .'<input type="hidden" name="'.$field.'" value="'.$value.'">'
+                .'<input type="hidden" name="sec_token" value="'.$token.'">'
+                .'<button type="submit" class="p-0 border-0 bg-transparent" title="'.api_htmlentities($title, ENT_QUOTES).'">'.$icon.'</button>'
+                .'</form>';
+        };
         foreach ($users as $user) {
             $user_link = '';
             if (!empty($user['user_id'])) {
                 $user_link = '<a
                     href="'.api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.intval($user['user_id']).'">'.
-                    api_htmlentities(api_get_person_name($user['firstname'], $user['lastname']), ENT_QUOTES).' ('.$user['username'].')</a>';
+                    api_htmlentities(api_get_person_name($user['firstname'], $user['lastname']), ENT_QUOTES).' ('.api_htmlentities($user['username'], ENT_QUOTES).')</a>';
             }
 
             $link_to_add_user_in_url = '';
 
             if ($multiple_url_is_on) {
-                if ($user['access_url_id'] != $url_id) {
+                if (!$user['in_url']) {
                     $user_link .= ' '.Display::getMdiIcon('alert', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Users not added to the URL'));
-                    $add = Display::getMdiIcon(ActionIcon::ADD, get_lang('Add users to an URL'));
-                    $link_to_add_user_in_url = '<a href="resume_session.php?action=add_user_to_url&id_session='.$id_session.'&user_id='.$user['user_id'].'&sec_token='.$token.'">'.$add.'</a>';
+                    $link_to_add_user_in_url = $postButton(
+                        'add_user_to_url',
+                        'user_id',
+                        $user['user_id'],
+                        Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Add users to an URL')),
+                        get_lang('Add users to an URL')
+                    );
                 }
             }
 
@@ -288,10 +257,16 @@ if ('true' === $allowTutors) {
                     <td>
                         <a href="../my_space/myStudents.php?student='.$user['user_id'].''.$orig_param.'">'.
                         Display::getMdiIcon('chart-box', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Reporting')).'</a>&nbsp;
-                        <a href="session_course_user.php?id_user='.$user['user_id'].'&id_session='.$id_session.'">'.
+                        <a href="'.api_get_path(WEB_CODE_PATH).'session/session_course_user.php?id_user='.$user['user_id'].'&id_session='.$id_session.'">'.
                         Display::getMdiIcon('book-open-page-variant', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Block user from courses in this session')).'</a>&nbsp;
-                        <a href="'.api_get_self().'?id_session='.$id_session.'&action=delete&user='.$user['user_id'].'&sec_token='.$token.'" onclick="javascript:if(!confirm(\''.get_lang('Please confirm your choice').'\')) return false;">'.
-                        Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')).'</a>
+                        '.$postButton(
+                            'delete',
+                            'user',
+                            $user['user_id'],
+                            Display::getMdiIcon(ActionIcon::DELETE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Delete')),
+                            get_lang('Delete'),
+                            "return confirm('".$confirm."');"
+                        ).'
                         '.$link_to_add_user_in_url.'
                     </td>
                     </tr>';

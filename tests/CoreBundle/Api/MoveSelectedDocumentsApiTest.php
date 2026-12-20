@@ -54,9 +54,15 @@ final class MoveSelectedDocumentsApiTest extends AbstractApiTest
 
         $reloaded = $em->find(CDocument::class, $document->getIid());
         self::assertNotNull($reloaded);
-        self::assertSame($expectedNodeId, $reloaded->getResourceNode()->getParent()?->getId());
+        $node = $reloaded->getResourceNode();
+        $parent = $node->getParent();
+        self::assertNotNull($parent);
+        self::assertSame($expectedNodeId, $parent->getId());
+        self::assertNotEmpty($parent->getPath());
+        self::assertStringStartsWith($parent->getPath(), (string) $node->getPath());
+        self::assertSame($parent->getLevel() + 1, $node->getLevel());
 
-        $link = $reloaded->getResourceNode()->getResourceLinks()->first();
+        $link = $node->getResourceLinks()->first();
         self::assertInstanceOf(ResourceLink::class, $link);
         self::assertSame($expectedLinkParentId, $link->getParent()?->getId());
     }

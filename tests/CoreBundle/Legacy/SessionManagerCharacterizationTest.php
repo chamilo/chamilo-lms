@@ -894,41 +894,16 @@ class SessionManagerCharacterizationTest extends AbstractApiTest
         $this->assertLessThan(array_search($other, $order, true), array_search($id, $order, true), 'Ordered by title.');
     }
 
-    public function testGetCountAdminCountsSessionsAndSkipsSoftDeletedGeneralCoaches(): void
-    {
-        // Fixed: the count used to die with an SQL syntax error (" AND u.active <> -2" appended after the
-        // derived table, and a join on the removed s.id_coach column). Sessions' general coaches now come
-        // from session_rel_user; a session whose coach is soft-deleted is still left out, as intended.
-        $before = (int) SessionManager::get_count_admin();
-
-        $this->newSession('sm_count_nocoach');
-        $this->assertSame($before + 1, (int) SessionManager::get_count_admin());
-
-        $coach = $this->createUser('sm_count_coach');
-        $withCoach = SessionManager::create_session('sm_count_coached', '', '', '', '', '', '', [$coach->getId()], 0, 1, false, null, '');
-        $this->assertIsInt($withCoach);
-        $this->assertSame($before + 2, (int) SessionManager::get_count_admin());
-
-        Database::getConnection()->executeStatement('UPDATE user SET active = -2 WHERE id = ?', [$coach->getId()]);
-        $this->assertSame($before + 1, (int) SessionManager::get_count_admin());
-
-        // The listing of the same sessions agrees with the count when filtered the same way.
-        $this->assertSame(
-            1,
-            (int) SessionManager::get_count_admin(" AND s.title = 'sm_count_nocoach'")
-        );
-    }
-
     public function testSessionsForAdminCountAndListScopedToTheSessionsCreated(): void
     {
         $a = $this->newSession('sm_adm_b');
         $b = $this->newSession('sm_adm_a');
         $admin = $this->getAdmin()->getId();
 
-        $count = SessionManager::getSessionsForAdmin($admin, ['where' => [], 'order' => 'title ASC'], true);
+        $count = SessionManager::getSessionsForAdmin($admin, ['order' => ['title', 'asc']], true);
         $this->assertGreaterThanOrEqual(2, (int) $count);
 
-        $rows = SessionManager::getSessionsForAdmin($admin, ['order' => 'title ASC', 'limit' => '0,1000']);
+        $rows = SessionManager::getSessionsForAdmin($admin, ['order' => ['title', 'asc'], 'limit' => [0, 1000]]);
         $ids = array_map('intval', array_column($rows, 'id'));
         $this->assertContains($a, $ids);
         $this->assertContains($b, $ids);

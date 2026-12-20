@@ -171,7 +171,7 @@ final class OAuthAuthorizationServiceTest extends TestCase
 
         return new OAuthAuthorizationService(
             $this->withoutConstructor(OAuthClientResolver::class),
-            $this->createMock(EntityManagerInterface::class),
+            $this->createStub(EntityManagerInterface::class),
             $this->withoutConstructor(AccessUrlHelper::class),
             $this->withoutConstructor(AccessUrlRepository::class),
             $this->withoutConstructor(OAuthClientConsentRepository::class),

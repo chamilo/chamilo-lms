@@ -178,16 +178,18 @@ class Link extends Model
         $courseId = null,
         $sessionId = null
     ) {
-        $tblLink = Database::get_course_table(TABLE_LINK);
-        $linkUrl = Database::escape_string($linkUrl);
-        $linkId = (int) $linkId;
         if ('' != $linkUrl) {
-            $sql = "UPDATE $tblLink SET
-                    url = '$linkUrl'
-                    WHERE iid = $linkId ";
-            $resLink = Database::query($sql);
+            Container::getEntityManager()->createQueryBuilder()
+                ->update(CLink::class, 'l')
+                ->set('l.url', ':url')
+                ->where('l.iid = :linkId')
+                ->setParameter('url', (string) $linkUrl)
+                ->setParameter('linkId', (int) $linkId)
+                ->getQuery()
+                ->execute()
+            ;
 
-            return $resLink;
+            return true;
         }
 
         return false;
@@ -263,7 +265,6 @@ class Link extends Model
         $link = $repo->find($id);
         if ($link) {
             $repo->delete($link);
-            self::delete_link_from_search_engine(api_get_course_id(), $id);
             SkillModel::deleteSkillsFromItem($id, ITEM_TYPE_LINK);
             Display::addFlash(Display::return_message(get_lang('The link has been deleted')));
 
@@ -271,36 +272,6 @@ class Link extends Model
         }
 
         return false;
-    }
-
-    /**
-     * Removes a link from search engine database.
-     *
-     * @param string $course_id Course code
-     * @param int    $link_id   Document id to delete
-     */
-    public static function delete_link_from_search_engine($course_id, $link_id)
-    {
-        // Remove from search engine if enabled.
-        if ('true' === api_get_setting('search_enabled')) {
-            $tbl_se_ref = Database::get_main_table(
-                TABLE_MAIN_SEARCH_ENGINE_REF
-            );
-            $sql = 'SELECT * FROM %s WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_LINK, $link_id);
-            $res = Database:: query($sql);
-            if (Database:: num_rows($res) > 0) {
-                $row = Database::fetch_array($res);
-                $di = new ChamiloIndexer();
-                $di->remove_document($row['search_did']);
-            }
-            $sql = 'DELETE FROM %s WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_high_level=%s LIMIT 1';
-            $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_LINK, $link_id);
-            Database:: query($sql);
-
-            // Remove terms from db.
-            delete_all_values_for_item($course_id, TOOL_DOCUMENT, $link_id);
-        }
     }
 
     /**
@@ -541,77 +512,6 @@ class Link extends Model
         $qb = $repo->getResourcesByCourse($courseEntity, $sessionEntity);
 
         return $qb->getQuery()->getResult();
-        /*
-        $tblLinkCategory = Database::get_course_table(TABLE_LINK_CATEGORY);
-        $tblItemProperty = Database::get_course_table(TABLE_ITEM_PROPERTY);
-        $courseId = (int) $courseId;
-        $courseInfo = api_get_course_info_by_id($courseId);
-
-        // Condition for the session.
-        $sessionCondition = api_get_session_condition(
-            $sessionId,
-            true,
-            $withBaseContent,
-            'linkcat.session_id'
-        );
-
-        // Getting links
-        $sql = "SELECT *, linkcat.id
-                FROM $tblLinkCategory linkcat
-                WHERE
-                    linkcat.c_id = $courseId
-                    $sessionCondition
-                ORDER BY linkcat.display_order DESC";
-
-        $result = Database::query($sql);
-        $categories = Database::store_result($result);
-
-        $sql = "SELECT *, linkcat.id
-                FROM $tblLinkCategory linkcat
-                INNER JOIN $tblItemProperty ip
-                ON (linkcat.id = ip.ref AND linkcat.c_id = ip.c_id)
-                WHERE
-                    ip.tool = '".TOOL_LINK_CATEGORY."' AND
-                    (ip.visibility = '0' OR ip.visibility = '1')
-                    $sessionCondition AND
-                    linkcat.c_id = ".$courseId."
-                ORDER BY linkcat.display_order DESC";
-
-        $result = Database::query($sql);
-
-        $categoryInItemProperty = [];
-        if (Database::num_rows($result)) {
-            while ($row = Database::fetch_assoc($result)) {
-                $categoryInItemProperty[$row['id']] = $row;
-            }
-        }
-
-        foreach ($categories as &$category) {
-            if (!isset($categoryInItemProperty[$category['id']])) {
-                api_item_property_update(
-                    $courseInfo,
-                    TOOL_LINK_CATEGORY,
-                    $category['id'],
-                    'LinkCategoryAdded',
-                    api_get_user_id()
-                );
-            }
-        }
-
-        $sql = "SELECT DISTINCT linkcat.*, visibility
-                FROM $tblLinkCategory linkcat
-                INNER JOIN $tblItemProperty ip
-                ON (linkcat.id = ip.ref AND linkcat.c_id = ip.c_id)
-                WHERE
-                    ip.tool = '".TOOL_LINK_CATEGORY."' AND
-                    (ip.visibility = '0' OR ip.visibility = '1')
-                    $sessionCondition AND
-                    linkcat.c_id = ".$courseId."
-                ORDER BY linkcat.display_order DESC
-                ";
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');*/
     }
 
     /**
@@ -1381,21 +1281,6 @@ Do you really want to delete this category and its links ?')."')) return false;\
 
             foreach ($specific_fields as $specific_field) {
                 $default_values = '';
-                if ('editlink' === $action) {
-                    $filter = [
-                        'field_id' => $specific_field['id'],
-                        'ref_id' => intval($_GET['id']),
-                        'tool_id' => '\''.TOOL_LINK.'\'',
-                    ];
-                    $values = get_specific_field_values_list($filter, ['value']);
-                    if (!empty($values)) {
-                        $arr_str_values = [];
-                        foreach ($values as $value) {
-                            $arr_str_values[] = $value['value'];
-                        }
-                        $default_values = implode(', ', $arr_str_values);
-                    }
-                }
                 $specificFieldName = (string) ($specific_field['name'] ?? '');
                 if ('' === trim($specificFieldName)) {
                     $specificFieldName = (string) ($specific_field['code'] ?? '');

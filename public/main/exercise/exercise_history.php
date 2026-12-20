@@ -72,16 +72,7 @@ echo Display::toolbarAction('toolbar', [$actions]);
     </tr>
 <?php
 
-$sql = "SELECT *, quiz_question.question, firstname, lastname
-        FROM $tblTrackAttemptQualify t, $TBL_USER,
-        $TBL_EXERCISES_QUESTION quiz_question
-        WHERE
-            quiz_question.id = question_id AND
-            user_id = author AND
-            exe_id = '".(int) $_GET['exe_id']."'
-        ORDER BY position";
-$query = Database::query($sql);
-while ($row = Database::fetch_array($query)) {
+foreach (ExerciseLib::getAttemptRevisionHistory((int) $_GET['exe_id']) as $row) {
     echo '<tr>';
     echo '<td>'.$row['question'].'</td>';
     echo '<td>'.$row['marks'].'</td>';

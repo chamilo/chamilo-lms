@@ -11,9 +11,13 @@ use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CAttendanceResultComment;
 use DateTime;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CAttendanceCalendar>
+ */
 final class CAttendanceCalendarRepository extends ResourceRepository
 {
     private EntityManagerInterface $em;
@@ -88,13 +92,13 @@ final class CAttendanceCalendarRepository extends ResourceRepository
 
         if ($startDate) {
             $qb->andWhere('c.dateTime >= :startDate')
-                ->setParameter('startDate', $startDate)
+                ->setParameter('startDate', $startDate, Types::DATETIME_MUTABLE)
             ;
         }
 
         if ($endDate) {
             $qb->andWhere('c.dateTime <= :endDate')
-                ->setParameter('endDate', $endDate)
+                ->setParameter('endDate', $endDate, Types::DATETIME_MUTABLE)
             ;
         }
 

@@ -22,4 +22,4 @@ $iduser = (int) $VDB->w_api_get_user_id();
 $cotk = 're'.uuidToken(30);
 
 $table = 'plugin_oel_tools_token';
-$VDB->update($table, ['token' => $cotk], ['id_user = ?' => $iduser]);
+$VDB->updateRows($table, ['token' => $cotk], ['id_user' => $iduser]);

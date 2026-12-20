@@ -8,6 +8,7 @@
 
 require_once __DIR__.'/../../main/inc/global.inc.php';
 require_once __DIR__.'/lib/pens.php';
+require_once __DIR__.'/lib/PENSPlugin.php';
 
 class ChamiloPens extends Plugin
 {
@@ -68,78 +69,30 @@ class ChamiloPens extends Plugin
 
     public function save()
     {
-        $table = Database::get_main_table(self::TABLE_NAME);
-        $createdAt = api_get_utc_datetime();
-
-        $cleanPensVersion = Database::escape_string((string) $this->_pens_version);
-        $cleanPackageType = Database::escape_string((string) $this->_package_type);
-        $cleanPackageTypeVersion = Database::escape_string((string) $this->_package_type_version);
-        $cleanPackageFormat = Database::escape_string((string) $this->_package_format);
-        $cleanPackageId = Database::escape_string((string) $this->_package_id);
-        $cleanClient = Database::escape_string((string) $this->_client);
-        $cleanVendorData = Database::escape_string((string) $this->_vendor_data);
-        $cleanPackageName = Database::escape_string((string) $this->_package_name);
-
-        $sql = "INSERT INTO $table (
-                    pens_version,
-                    package_type,
-                    package_type_version,
-                    package_format,
-                    package_id,
-                    client,
-                    vendor_data,
-                    package_name,
-                    created_at
-                ) VALUES (
-                    '$cleanPensVersion',
-                    '$cleanPackageType',
-                    '$cleanPackageTypeVersion',
-                    '$cleanPackageFormat',
-                    '$cleanPackageId',
-                    '$cleanClient',
-                    '$cleanVendorData',
-                    '$cleanPackageName',
-                    '$createdAt'
-                )
-                ON DUPLICATE KEY UPDATE
-                    pens_version = VALUES(pens_version),
-                    package_type = VALUES(package_type),
-                    package_type_version = VALUES(package_type_version),
-                    package_format = VALUES(package_format),
-                    client = VALUES(client),
-                    vendor_data = VALUES(vendor_data),
-                    package_name = VALUES(package_name),
-                    updated_at = '$createdAt'";
-
-        Database::query($sql);
-    }
-
-    public static function findByPackageId($packageId)
-    {
-        $table = Database::get_main_table(self::TABLE_NAME);
-        $cleanPackageId = Database::escape_string((string) $packageId);
-
-        $sql = "SELECT * FROM $table WHERE package_id = '$cleanPackageId' LIMIT 1";
-        $results = Database::query($sql);
-
-        if (1 === Database::num_rows($results)) {
-            $row = Database::fetch_assoc($results);
-
-            return new self($row);
-        }
-
-        return null;
+        PENSPlugin::savePackage([
+            'pens_version' => (string) $this->_pens_version,
+            'package_type' => (string) $this->_package_type,
+            'package_type_version' => (string) $this->_package_type_version,
+            'package_format' => (string) $this->_package_format,
+            'package_id' => (string) $this->_package_id,
+            'client' => (string) $this->_client,
+            'vendor_data' => (string) $this->_vendor_data,
+            'package_name' => (string) $this->_package_name,
+        ]);
     }
 
     public static function findAll()
     {
-        $table = Database::get_main_table(self::TABLE_NAME);
-        $sql = "SELECT * FROM $table ORDER BY created_at";
-        $results = Database::query($sql);
+        $rows = Database::getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from(Database::get_main_table(self::TABLE_NAME))
+            ->orderBy('created_at')
+            ->executeQuery()
+            ->fetchAllAssociative();
 
         $items = [];
 
-        while ($row = Database::fetch_assoc($results)) {
+        foreach ($rows as $row) {
             $items[] = new self($row);
         }
 

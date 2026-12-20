@@ -56,6 +56,10 @@ class ColorTheme
     #[ORM\Column(length: 255)]
     private ?string $slug = null;
 
+    #[Groups(['access_url_rel_color_theme:read'])]
+    #[ORM\Column(options: ['default' => false])]
+    private bool $customCssDisabled = false;
+
     /**
      * @var Collection<int, AccessUrlRelColorTheme>
      */
@@ -104,6 +108,18 @@ class ColorTheme
     public function setSlug(string $slug): static
     {
         $this->slug = $slug;
+
+        return $this;
+    }
+
+    public function isCustomCssDisabled(): bool
+    {
+        return $this->customCssDisabled;
+    }
+
+    public function setCustomCssDisabled(bool $customCssDisabled): static
+    {
+        $this->customCssDisabled = $customCssDisabled;
 
         return $this;
     }

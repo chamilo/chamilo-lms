@@ -75,7 +75,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         }
 
         $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/chat/completions');
-        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-4o-mini'));
+        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-6-luna'));
         $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? 0.7));
         $maxTokensOpt = $options['max_tokens'] ?? ($options['max_output_tokens'] ?? null);
         $maxTokens = (int) ($maxTokensOpt ?? ($cfg['max_tokens'] ?? 1000));
@@ -90,9 +90,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         $payload = [
             'model' => $model,
             'messages' => $normalizedMessages,
-            'temperature' => $temperature,
-            'max_tokens' => $maxTokens,
-        ];
+        ] + $this->chatLimits($model, $temperature, $maxTokens);
 
         // Optional overrides (safe)
         if (isset($options['top_p'])) {
@@ -175,7 +173,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         }
 
         $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/chat/completions');
-        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-4o-mini'));
+        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-6-luna'));
         $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? 0.7));
         $maxTokensOpt = $options['max_tokens'] ?? ($options['max_output_tokens'] ?? null);
         $maxTokens = (int) ($maxTokensOpt ?? ($cfg['max_tokens'] ?? 1000));
@@ -186,9 +184,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
                 ['role' => 'system', 'content' => 'You are a helpful assistant.'],
                 ['role' => 'user', 'content' => $prompt],
             ],
-            'temperature' => $temperature,
-            'max_tokens' => $maxTokens,
-        ];
+        ] + $this->chatLimits($model, $temperature, $maxTokens);
 
         try {
             $response = $this->httpClient->request('POST', $url, [
@@ -276,18 +272,21 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         if (empty($cfg)) {
             error_log('[AI][OpenAI][document_process] Missing config for type: document_process/text');
 
+            $this->deleteUploadedFile($fileId);
+
             return 'Error: OpenAI document processing configuration is missing.';
         }
 
         $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/responses');
-        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-4o'));
+        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-6-luna'));
         $maxOutputTokens = (int) ($options['max_output_tokens'] ?? ($cfg['max_output_tokens'] ?? 900));
         $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? 0.2));
 
         $payload = [
             'model' => $model,
-            'temperature' => $temperature,
-            'max_output_tokens' => $maxOutputTokens,
+            ...$this->responsesLimits($model, $temperature, $maxOutputTokens),
+            // Do not keep the prompt and the answer (which quote the course document) in the OpenAI project.
+            'store' => false,
             'input' => [
                 [
                     'role' => 'user',
@@ -351,6 +350,9 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             error_log('[AI][OpenAI][document_process] Exception: '.$e->getMessage());
 
             return 'Error: '.$e->getMessage();
+        } finally {
+            // The copy of the course document must not stay in the OpenAI project once the answer is known.
+            $this->deleteUploadedFile($fileId);
         }
     }
 
@@ -410,14 +412,15 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
 
         $prompt = trim((string) ($options['prompt'] ?? 'Describe this image for full-text search indexing. Return only concise searchable plain text. Include visible text if any.'));
         $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/responses');
-        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-4o-mini'));
+        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'gpt-6-luna'));
         $maxOutputTokens = (int) ($options['max_output_tokens'] ?? ($cfg['max_output_tokens'] ?? 500));
         $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? 0.1));
 
         $payload = [
             'model' => $model,
-            'temperature' => $temperature,
-            'max_output_tokens' => $maxOutputTokens,
+            ...$this->responsesLimits($model, $temperature, $maxOutputTokens),
+            // Do not keep the prompt and the answer (which quote the course document) in the OpenAI project.
+            'store' => false,
             'input' => [
                 [
                     'role' => 'user',
@@ -584,6 +587,8 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
 
             $formData = new FormDataPart([
                 'purpose' => 'user_data',
+                // Safety net when the delete call after processing fails (1 hour is the minimum OpenAI accepts).
+                'expires_after' => ['anchor' => 'created_at', 'seconds' => '3600'],
                 'file' => $filePart,
             ]);
 
@@ -627,6 +632,25 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             error_log('[AI][OpenAI][files] Upload exception: '.$e->getMessage());
 
             return null;
+        }
+    }
+
+    /**
+     * Delete a file uploaded with uploadFileForResponses(). Failures are only logged: the upload already carries
+     * an expiry, so the file does not stay forever.
+     */
+    private function deleteUploadedFile(string $fileId): void
+    {
+        $cfg = $this->getTypeConfig('files');
+        $url = rtrim((string) ($cfg['url'] ?? 'https://api.openai.com/v1/files'), '/').'/'.rawurlencode($fileId);
+
+        try {
+            $response = $this->httpClient->request('DELETE', $url, [
+                'headers' => $this->buildAuthHeaders(false),
+            ]);
+            $response->getStatusCode();
+        } catch (Throwable $e) {
+            error_log('[AI][OpenAI][files] Delete exception: '.$e->getMessage());
         }
     }
 
@@ -774,7 +798,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
 
             $chapterPrompt = \sprintf(
                 'Create a learning chapter in HTML for "%s" in "%s" with %d words.
-                Title: "%s". Assume the reader already knows the context.',
+                Title: "%s". Assume the reader already knows the context. Return raw HTML without Markdown code fences or a language label.',
                 $topic,
                 $language,
                 $wordsCount,
@@ -785,6 +809,8 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             if (!$chapterContent) {
                 continue;
             }
+
+            $chapterContent = LearningPathChapterHtml::normalize($chapterContent);
 
             $lpItems[] = [
                 'title' => $chapterTitle,
@@ -855,7 +881,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
 
         $cfg = $this->getTypeConfig('image');
         $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/images/generations');
-        $model = (string) ($cfg['model'] ?? 'gpt-image-1');
+        $model = (string) ($cfg['model'] ?? 'gpt-image-2.6-flare');
         $normalizedModel = strtolower(trim($model));
         $size = (string) ($cfg['size'] ?? '1024x1024');
         $requestedFormat = strtolower(trim((string) ($options['format'] ?? '')));
@@ -1258,7 +1284,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         }
 
         $url = (string) ($cfg['url'] ?? 'https://api.openai.com/v1/chat/completions');
-        $model = (string) ($cfg['model'] ?? 'gpt-4o-mini');
+        $model = (string) ($cfg['model'] ?? 'gpt-6-luna');
         $temperature = (float) ($cfg['temperature'] ?? 0.7);
 
         $isResponses = str_contains($url, '/responses');
@@ -1272,8 +1298,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
         $payload = $isResponses
             ? [
                 'model' => $model,
-                'temperature' => $temperature,
-                'max_output_tokens' => $maxOutputTokens,
+                ...$this->responsesLimits($model, $temperature, $maxOutputTokens),
                 'input' => [
                     ['role' => 'system', 'content' => $system],
                     ['role' => 'user', 'content' => $prompt],
@@ -1285,9 +1310,7 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
                     ['role' => 'system', 'content' => $system],
                     ['role' => 'user', 'content' => $prompt],
                 ],
-                'temperature' => $temperature,
-                'max_tokens' => $maxTokens,
-            ];
+            ] + $this->chatLimits($model, $temperature, $maxTokens);
 
         try {
             $response = $this->httpClient->request('POST', $url, [
@@ -1503,5 +1526,39 @@ class OpenAiProvider implements AiProviderInterface, AiImageProviderInterface, A
             'code' => isset($err['code']) && \is_string($err['code']) ? $err['code'] : null,
             'param' => isset($err['param']) && \is_string($err['param']) ? $err['param'] : null,
         ];
+    }
+
+    /**
+     * gpt-6 and later are reasoning models: they only accept the default temperature, count
+     * reasoning tokens against the output limit, and need max_completion_tokens on Chat
+     * Completions. Effort "none" keeps the whole limit for the answer, as with earlier models.
+     */
+    private function isReasoningModel(string $model): bool
+    {
+        return 1 === preg_match('/^gpt-(?:[6-9]|\d{2,})(?:[.-]|$)/', $model);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function chatLimits(string $model, float $temperature, int $maxTokens): array
+    {
+        if ($this->isReasoningModel($model)) {
+            return ['max_completion_tokens' => $maxTokens, 'reasoning_effort' => 'none'];
+        }
+
+        return ['temperature' => $temperature, 'max_tokens' => $maxTokens];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function responsesLimits(string $model, float $temperature, int $maxOutputTokens): array
+    {
+        if ($this->isReasoningModel($model)) {
+            return ['max_output_tokens' => $maxOutputTokens, 'reasoning' => ['effort' => 'none']];
+        }
+
+        return ['temperature' => $temperature, 'max_output_tokens' => $maxOutputTokens];
     }
 }

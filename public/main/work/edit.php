@@ -176,15 +176,6 @@ $defaults['qualification'] = $studentPublication->getQualification();
 
 if ($is_allowed_to_edit && !empty($item_id)) {
     // Get qualification from parent_id that will allow the validation qualification over
-    /*$sql = "SELECT qualification FROM $work_table
-            WHERE c_id = $course_id AND id ='$work_id' ";
-    $result = Database::query($sql);
-    $row = Database::fetch_array($result);
-    $qualification_over = $row['qualification'];
-    if (!empty($qualification_over) && intval($qualification_over) > 0) {
-        $form->addText('qualification', array(get_lang('Score'), " / ".$qualification_over), false, 'size="10"');
-        $form->addElement('hidden', 'qualification_over', $qualification_over);
-    }*/
 
     $form->addCheckBox(
         'send_email',

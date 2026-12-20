@@ -25,11 +25,11 @@
         class="chamilo-document-tinymce"
       >
         <BaseTinyEditor
-          id="item_content"
           v-model="item.contentFile"
           :full-page="fullPage"
           :title="t('Content')"
           :editor-config="tinyEditorConfig"
+          :allow-geogebra="!isCertificateDocument"
           editor-id="item_content"
         />
       </div>

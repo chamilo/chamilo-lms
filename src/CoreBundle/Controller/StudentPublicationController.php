@@ -909,7 +909,7 @@ class StudentPublicationController extends AbstractController
         $eligible = [];
         foreach ($students as $subscription) {
             $user = $subscription->getUser();
-            $id = $user->getId();
+            $id = (int) $user->getId();
             if (isset($submittedIds[$id]) || ([] !== $assignedIds && !isset($assignedIds[$id]))) {
                 continue;
             }

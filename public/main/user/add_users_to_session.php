@@ -37,12 +37,6 @@ if (api_is_platform_admin()) {
 $allowTutors = api_get_setting('allow_tutors_to_assign_students_to_session');
 $extra_field_list = [];
 if ('true' === $allowTutors) {
-    // Database Table Definitions
-    $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-    $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
-    $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-    $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-
     // setting the name of the tool
     $tool_name = get_lang('Subscribe users to this session');
     $add_type = 'unique';
@@ -72,8 +66,6 @@ if ('true' === $allowTutors) {
     function search_users($needle, $type)
     {
         global $id_session;
-        $tbl_user = Database::get_main_table(TABLE_MAIN_USER);
-        $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
         $xajax_response = new xajaxResponse();
         $return = '';
 
@@ -86,119 +78,26 @@ if ('true' === $allowTutors) {
 
             // xajax send utf8 datas... datas in db can be non-utf8 datas
             $charset = api_get_system_encoding();
-            $needle = Database::escape_string($needle);
             $needle = api_convert_encoding($needle, $charset, 'utf-8');
 
-            $order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname, username' : ' ORDER BY lastname, firstname, username';
-            $cond_user_id = '';
+            $accessUrlId = api_get_current_access_url_id();
+            $users = SessionManager::searchUsersToSubscribeToSession(
+                (string) $needle,
+                (string) $type,
+                (int) $id_session,
+                api_is_multiple_url_enabled() && -1 != $accessUrlId ? $accessUrlId : null,
+                api_sort_by_first_name(),
+                'single' === $type ? 11 : 0
+            );
 
-            //Only for single & multiple
-            if (in_array($type, ['single', 'multiple'])) {
-                if (!empty($id_session)) {
-                    $id_session = intval($id_session);
-                    // check id_user from session_rel_user table
-                    $sql = 'SELECT user_id FROM '.$tbl_session_rel_user.'
-                            WHERE session_id ="'.$id_session.'" AND relation_type = '.Session::STUDENT.' ';
-                    $res = Database::query($sql);
-                    $user_ids = [];
-                    if (Database::num_rows($res) > 0) {
-                        while ($row = Database::fetch_row($res)) {
-                            $user_ids[] = (int) $row[0];
-                        }
-                    }
-                    if (count($user_ids) > 0) {
-                        $cond_user_id = ' AND user.user_id NOT IN('.implode(",", $user_ids).')';
-                    }
-                }
-            }
-
-            switch ($type) {
-                case 'single':
-                    // search users where username or firstname or lastname begins likes $needle
-                    $sql = 'SELECT user.user_id, username, lastname, firstname
-                            FROM '.$tbl_user.' user
-                            WHERE user.active <> '.USER_SOFT_DELETED.' AND (username LIKE "'.$needle.'%" OR firstname LIKE "'.$needle.'%"
-                                OR lastname LIKE "'.$needle.'%") AND user.status<>6 AND user.status<>'.DRH.''.
-                                $order_clause.
-                                ' LIMIT 11';
-                    break;
-                case 'multiple':
-                    $sql = 'SELECT user.user_id, username, lastname, firstname
-                            FROM '.$tbl_user.' user
-                            WHERE user.active <> '.USER_SOFT_DELETED.' AND '.(api_sort_by_first_name() ? 'firstname' : 'lastname').'
-                            LIKE "'.$needle.'%" AND
-                            user.status<>'.DRH.' AND
-                            user.status<>6 '.$cond_user_id.
-                            $order_clause;
-                    break;
-                case 'any_session':
-                    $sql = 'SELECT DISTINCT user.user_id, username, lastname, firstname
-                            FROM '.$tbl_user.' user
-                            LEFT OUTER JOIN '.$tbl_session_rel_user.' s ON (s.user_id = user.user_id)
-                            WHERE
-                                user.active <> '.USER_SOFT_DELETED.' AND
-                                s.user_id IS NULL AND
-                                user.status <>'.DRH.' AND
-                                user.status <> 6 '.$cond_user_id.
-                            $order_clause;
-                    break;
-            }
-
-            if (api_is_multiple_url_enabled()) {
-                $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-                $access_url_id = api_get_current_access_url_id();
-                if (-1 != $access_url_id) {
-                    switch ($type) {
-                        case 'single':
-                            $sql = 'SELECT user.user_id, username, lastname, firstname
-                                    FROM '.$tbl_user.' user
-                                    INNER JOIN '.$tbl_user_rel_access_url.' url_user
-                                    ON (url_user.user_id=user.user_id)
-                                    WHERE
-                                        user.active <> '.USER_SOFT_DELETED.' AND
-                                        access_url_id = '.$access_url_id.' AND
-                                        (username LIKE "'.$needle.'%" OR firstname LIKE "'.$needle.'%" OR lastname LIKE "'.$needle.'%") AND
-                                        user.status<>6 AND
-                                        user.status<>'.DRH.' '.
-                                    $order_clause.
-                                    ' LIMIT 11';
-                            break;
-                        case 'multiple':
-                            $sql = 'SELECT user.user_id, username, lastname, firstname
-                                    FROM '.$tbl_user.' user
-                                    INNER JOIN '.$tbl_user_rel_access_url.' url_user
-                                    ON (url_user.user_id=user.user_id)
-                                    WHERE user.active <> '.USER_SOFT_DELETED.' AND access_url_id = '.$access_url_id.' AND
-                                    '.(api_sort_by_first_name() ? 'firstname' : 'lastname').' LIKE "'.$needle.'%" AND user.status<>'.DRH.' AND user.status<>6 '.$cond_user_id.
-                                    $order_clause;
-                            break;
-                        case 'any_session':
-                            $sql = 'SELECT DISTINCT user.user_id, username, lastname, firstname
-                                    FROM '.$tbl_user.' user
-                                    LEFT OUTER JOIN '.$tbl_session_rel_user.' s
-                                    ON (s.user_id = user.user_id)
-                                    INNER JOIN '.$tbl_user_rel_access_url.' url_user
-                                    ON (url_user.user_id=user.user_id)
-                                    WHERE
-                                        user.active <> '.USER_SOFT_DELETED.' AND
-                                        access_url_id = '.$access_url_id.' AND
-                                        s.user_id IS null AND
-                                        user.status<>'.DRH.' AND
-                                        user.status<>6 '.$cond_user_id.
-                            $order_clause;
-                            break;
-                    }
-                }
-            }
-
-            $rs = Database::query($sql);
             $i = 0;
             if ('single' === $type) {
-                while ($user = Database::fetch_array($rs)) {
+                foreach ($users as $user) {
                     $i++;
                     if ($i <= 10) {
                         $person_name = api_get_person_name($user['firstname'], $user['lastname']);
-                        $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session(\''.$user['user_id'].'\',\''.$person_name.' ('.$user['username'].')'.'\')">'.$person_name.' ('.$user['username'].')</a><br />';
+                        $label = $person_name.' ('.$user['username'].')';
+                        $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_session('.api_htmlentities(json_encode((string) $user['user_id']).','.json_encode($label), ENT_QUOTES).')">'.api_htmlentities($label, ENT_QUOTES).'</a><br />';
                     } else {
                         $return .= '...<br />';
                     }
@@ -207,9 +106,9 @@ if ('true' === $allowTutors) {
                 $xajax_response->addAssign('ajax_list_users_single', 'innerHTML', api_utf8_encode($return));
             } else {
                 $return .= '<select id="origin_users" name="nosessionUsersList[]" multiple="multiple" size="15" style="width:360px;">';
-                while ($user = Database::fetch_array($rs)) {
+                foreach ($users as $user) {
                     $person_name = api_get_person_name($user['firstname'], $user['lastname']);
-                    $return .= '<option value="'.$user['user_id'].'">'.$person_name.' ('.$user['username'].')</option>';
+                    $return .= '<option value="'.$user['user_id'].'">'.api_htmlentities($person_name.' ('.$user['username'].')', ENT_QUOTES).'</option>';
                 }
                 $return .= '</select>';
                 $xajax_response->addAssign('ajax_list_users_multiple', 'innerHTML', api_utf8_encode($return));
@@ -278,8 +177,12 @@ if ('true' === $allowTutors) {
         }
 
         if (1 == $form_sent) {
+            // Legacy pages are not covered by CsrfProtectionListener: the form carries the token of the session.
+            if (!Security::check_token('post')) {
+                api_not_allowed(true);
+            }
             //added a parameter to send emails when registering a user
-            SessionManager::subscribeUsersToSession($id_session, $UserList, null, true);
+            SessionManager::subscribeUsersToSession($id_session, array_map('intval', $UserList), null, true);
             header('Location: resume_session.php?id_session='.$id_session);
             exit;
         }
@@ -290,184 +193,33 @@ if ('true' === $allowTutors) {
     $nosessionUsersList = $sessionUsersList = [];
     $ajax_search = 'unique' === $add_type ? true : false;
 
-    $order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname, username' : ' ORDER BY lastname, firstname, username';
-    if ($ajax_search) {
-        $sql = "SELECT u.id as user_id, lastname, firstname, username, session_id
-                FROM $tbl_user u
-                INNER JOIN $tbl_session_rel_user
-                ON
-                    $tbl_session_rel_user.user_id = u.id AND
-                    $tbl_session_rel_user.relation_type = ".Session::STUDENT." AND
-                    $tbl_session_rel_user.session_id = ".intval($id_session)."
-                WHERE u.active <> ".USER_SOFT_DELETED." AND u.status <> ".DRH." AND u.status<>6 $order_clause";
+    $sortByFirstName = api_sort_by_first_name();
+    $access_url_id = api_get_current_access_url_id();
+    $urlFilter = api_is_multiple_url_enabled() && -1 != $access_url_id ? $access_url_id : null;
 
-        if (api_is_multiple_url_enabled()) {
-            $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $access_url_id = api_get_current_access_url_id();
-            if (-1 != $access_url_id) {
-                $sql = "SELECT u.id as user_id, lastname, firstname, username, session_id
-                        FROM $tbl_user u
-                        INNER JOIN $tbl_session_rel_user
-                        ON
-                            $tbl_session_rel_user.user_id = u.id AND
-                            $tbl_session_rel_user.relation_type = ".Session::STUDENT." AND
-                            $tbl_session_rel_user.session_id = ".intval($id_session)."
-                        INNER JOIN $tbl_user_rel_access_url url_user
-                        ON (url_user.user_id=u.user_id)
-                        WHERE u.active <> ".USER_SOFT_DELETED." AND access_url_id = $access_url_id AND u.status<>".DRH." AND u.status<>6
-                    $order_clause";
-            }
-        }
-        $result = Database::query($sql);
-        $users = Database::store_result($result);
-        foreach ($users as $user) {
+    if ($ajax_search) {
+        foreach (SessionManager::getUsersToSubscribeToSession($id_session, true, null, $urlFilter, $sortByFirstName) as $user) {
             $sessionUsersList[$user['user_id']] = $user;
         }
-        unset($users); //clean to free memory
     } else {
-        //Filter by Extra Fields
-        $use_extra_fields = false;
-        if (is_array($extra_field_list)) {
-            if (is_array($new_field_list) && count($new_field_list) > 0) {
-                $result_list = [];
-                foreach ($new_field_list as $new_field) {
-                    $varname = 'field_'.$new_field['variable'];
-                    if (UserManager::is_extra_field_available($new_field['variable'])) {
-                        if (isset($_POST[$varname]) && '0' != $_POST[$varname]) {
-                            $use_extra_fields = true;
-                            $extra_field_result[] = UserManager::get_extra_user_data_by_value(
-                                $new_field['variable'],
-                                $_POST[$varname]
-                            );
-                        }
-                    }
-                }
-            }
-        }
+        //Filter by Extra Fields: the users must satisfy all the selected fields (select fields only)
+        $final_result = UserManager::getPickerExtraFieldUserIds($_POST, false);
 
-        if ($use_extra_fields) {
-            $final_result = [];
-            if (count($extra_field_result) > 1) {
-                for ($i = 0; $i < count($extra_field_result) - 1; $i++) {
-                    if (is_array($extra_field_result[$i + 1])) {
-                        $final_result = array_intersect(
-                            $extra_field_result[$i],
-                            $extra_field_result[$i + 1]
-                        );
-                    }
-                }
-            } else {
-                $final_result = $extra_field_result[0];
-            }
-
-            $where_filter = '';
-            if (api_is_multiple_url_enabled()) {
-                if (is_array($final_result) && count($final_result) > 0) {
-                    $where_filter = " AND u.id IN  ('".implode("','", $final_result)."') ";
-                } else {
-                    //no results
-                    $where_filter = " AND u.id = -1";
-                }
-            } else {
-                if (is_array($final_result) && count($final_result) > 0) {
-                    $where_filter = " WHERE u.id IN  ('".implode("','", $final_result)."') ";
-                } else {
-                    //no results
-                    $where_filter = " WHERE u.id = -1";
-                }
-            }
-        }
-
-        if ($use_extra_fields) {
-            $sql = "SELECT u.id as user_id, lastname, firstname, username, session_id
-                    FROM $tbl_user u
-                    LEFT JOIN $tbl_session_rel_user
-                    ON $tbl_session_rel_user.user_id = u.id AND
-                    $tbl_session_rel_user.session_id = '$id_session' AND
-                    $tbl_session_rel_user.relation_type = ".Session::STUDENT."
-                    $where_filter AND u.status<>".DRH." AND u.status<>6 AND u.active <> ".USER_SOFT_DELETED."
-                    $order_clause";
-        } else {
-            $sql = "SELECT u.id as user_id, lastname, firstname, username, session_id
-                    FROM $tbl_user u
-                    LEFT JOIN $tbl_session_rel_user
-                    ON $tbl_session_rel_user.user_id = u.id AND
-                    $tbl_session_rel_user.session_id = '$id_session' AND
-                    $tbl_session_rel_user.relation_type = ".Session::STUDENT."
-                    WHERE u.status <> ".DRH." AND u.status<>6 AND u.active <> ".USER_SOFT_DELETED."
-                    $order_clause";
-        }
-
-        if (api_is_multiple_url_enabled()) {
-            $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $access_url_id = api_get_current_access_url_id();
-            if (-1 != $access_url_id) {
-                $sql = "SELECT u.id as user_id, lastname, firstname, username, session_id
-                        FROM $tbl_user u
-                        LEFT JOIN $tbl_session_rel_user
-                        ON
-                            $tbl_session_rel_user.user_id = u.id AND
-                            $tbl_session_rel_user.session_id = '$id_session' AND
-                            $tbl_session_rel_user.relation_type = ".Session::STUDENT."
-                        INNER JOIN $tbl_user_rel_access_url url_user ON (url_user.user_id=u.user_id)
-                        WHERE access_url_id = $access_url_id  $where_filter AND u.status<>".DRH." AND u.status<>6 AND u.active <> ".USER_SOFT_DELETED."
-                        $order_clause";
-            }
-        }
-
-        $result = Database::query($sql);
-        $users = Database::store_result($result, 'ASSOC');
-
-        foreach ($users as $uid => $user) {
-            if ($user['session_id'] != $id_session) {
+        foreach (SessionManager::getUsersToSubscribeToSession($id_session, false, $final_result, $urlFilter, $sortByFirstName) as $user) {
+            if (!$user['in_session']) {
                 $nosessionUsersList[$user['user_id']] = [
                     'fn' => $user['firstname'],
                     'ln' => $user['lastname'],
                     'un' => $user['username'],
                 ];
-                unset($users[$uid]);
             }
         }
-        unset($users); //clean to free memory
 
         //filling the correct users in list
-        $sql = "SELECT  user_id, lastname, firstname, username, session_id
-                FROM $tbl_user u
-                LEFT JOIN $tbl_session_rel_user
-                ON
-                    $tbl_session_rel_user.user_id = u.id AND
-                    $tbl_session_rel_user.session_id = '$id_session' AND
-                    $tbl_session_rel_user.relation_type = ".Session::STUDENT."
-                WHERE u.active <> ".USER_SOFT_DELETED." AND u.status <> ".DRH." AND u.status<>6 $order_clause";
-
-        if (api_is_multiple_url_enabled()) {
-            $tbl_user_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-            $access_url_id = api_get_current_access_url_id();
-            if (-1 != $access_url_id) {
-                $sql = "SELECT u.id as user_id, lastname, firstname, username, session_id
-                        FROM $tbl_user u
-                        LEFT JOIN $tbl_session_rel_user
-                        ON
-                            $tbl_session_rel_user.user_id = u.id AND
-                            $tbl_session_rel_user.session_id = '$id_session' AND
-                            $tbl_session_rel_user.relation_type = ".Session::STUDENT."
-                        INNER JOIN $tbl_user_rel_access_url url_user ON (url_user.user_id=u.user_id)
-                        WHERE u.active <> ".USER_SOFT_DELETED." AND access_url_id = $access_url_id AND u.status<>".DRH." AND u.status<>6
-                    $order_clause";
-            }
+        foreach (SessionManager::getUsersToSubscribeToSession($id_session, true, null, $urlFilter, $sortByFirstName) as $user) {
+            $sessionUsersList[$user['user_id']] = $user;
+            unset($nosessionUsersList[$user['user_id']]);
         }
-        $result = Database::query($sql);
-        $users = Database::store_result($result, 'ASSOC');
-        foreach ($users as $uid => $user) {
-            if ($user['session_id'] == $id_session) {
-                $sessionUsersList[$user['user_id']] = $user;
-                if (array_key_exists($user['user_id'], $nosessionUsersList)) {
-                    unset($nosessionUsersList[$user['user_id']]);
-                }
-            }
-            unset($users[$uid]);
-        }
-        unset($users); //clean to free memory
     }
 
     if ('multiple' === $add_type) {
@@ -519,6 +271,7 @@ if ('true' === $allowTutors) {
         }
     } ?>
     <input type="hidden" name="form_sent" value="1" />
+    <input type="hidden" name="sec_token" value="<?php echo Security::get_existing_token(); ?>" />
     <input type="hidden" name="add_type"  />
     <div class="row">
         <div class="span5">
@@ -551,7 +304,7 @@ if ('true' === $allowTutors) {
                       ?>
                       <option value="<?php echo $uid; ?>" <?php if (in_array($uid, $UserList)) {
                           echo 'selected="selected"';
-                      } ?>><?php echo api_get_person_name($enreg['fn'], $enreg['ln']).' ('.$enreg['un'].')'; ?></option>
+                      } ?>><?php echo api_htmlentities(api_get_person_name($enreg['fn'], $enreg['ln']).' ('.$enreg['un'].')', ENT_QUOTES); ?></option>
                   <?php
                   } ?>
                 </select>
@@ -601,7 +354,7 @@ if ('true' === $allowTutors) {
             <?php
             foreach ($sessionUsersList as $enreg) {
                 ?>
-                <option value="<?php echo $enreg['user_id']; ?>"><?php echo api_get_person_name($enreg['firstname'], $enreg['lastname']).' ('.$enreg['username'].')'; ?></option>
+                <option value="<?php echo $enreg['user_id']; ?>"><?php echo api_htmlentities(api_get_person_name($enreg['firstname'], $enreg['lastname']).' ('.$enreg['username'].')', ENT_QUOTES); ?></option>
             <?php
             }
     unset($sessionUsersList); ?>

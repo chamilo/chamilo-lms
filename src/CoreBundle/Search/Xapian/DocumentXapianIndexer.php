@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\SearchEngineRef;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Doctrine\DBAL\Connection;
@@ -18,7 +20,6 @@ use SplFileInfo;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Process\Process;
 use Throwable;
 use ZipArchive;
 
@@ -40,6 +41,7 @@ final class DocumentXapianIndexer
         SettingsManager $settingsManager,
         private readonly DocumentRawTextExtractor $rawTextExtractor,
         private readonly RequestStack $requestStack,
+        private readonly PdfTextExtractor $pdfTextExtractor,
     ) {
         $this->isEnabled = 'true' === $settingsManager->getSetting('search.search_enabled', true);
 
@@ -540,35 +542,24 @@ final class DocumentXapianIndexer
      */
     private function resolveCourseSessionAndRootNode(ResourceNode $resourceNode): array
     {
-        $courseId = null;
-        $sessionId = null;
-        $courseRootNodeId = null;
-
         foreach ($resourceNode->getResourceLinks() as $link) {
-            if (!$link instanceof ResourceLink) {
+            if (!$link instanceof ResourceLink || null !== $link->getDeletedAt()
+                || null === $link->getCourse()
+                || null !== $link->getGroup() || null !== $link->getUser() || null !== $link->getUserGroup()
+            ) {
                 continue;
             }
 
-            if (null === $courseId && $link->getCourse()) {
-                $course = $link->getCourse();
-                $courseId = $course->getId();
-
-                $courseRootNode = $course->getResourceNode();
-                if ($courseRootNode instanceof ResourceNode) {
-                    $courseRootNodeId = $courseRootNode->getId();
-                }
+            $course = $link->getCourse();
+            $session = $link->getSession();
+            if (null !== $session && !$session->hasCourse($course)) {
+                continue;
             }
 
-            if (null === $sessionId && $link->getSession()) {
-                $sessionId = $link->getSession()->getId();
-            }
-
-            if (null !== $courseId && null !== $sessionId && null !== $courseRootNodeId) {
-                break;
-            }
+            return [$course->getId(), $session?->getId(), $course->getResourceNode()?->getId()];
         }
 
-        return [$courseId, $sessionId, $courseRootNodeId];
+        return [null, null, null];
     }
 
     /**
@@ -679,7 +670,7 @@ final class DocumentXapianIndexer
         // PDF: optional hook (NO legacy, but depends on OS tool)
         // If you want pure-PHP only, just return '' here.
         if ('pdf' === $ext) {
-            $text = $this->extractPdfWithPdftotext($path);
+            $text = $this->extractPdf($path);
             if ('' !== $text) {
                 return $text;
             }
@@ -817,38 +808,24 @@ final class DocumentXapianIndexer
         return trim((string) $text);
     }
 
-    private function extractPdfWithPdftotext(string $path): string
+    private function extractPdf(string $path): string
     {
-        // Check if command exists
-        $process = new Process(['which', 'pdftotext']);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
+        $size = @filesize($path);
+        if (false === $size || $size > 30_000_000) {
             return '';
         }
 
-        $tmp = sys_get_temp_dir().'/xapian_'.uniqid('', true).'.txt';
+        $binary = @file_get_contents($path);
+        if (false === $binary) {
+            return '';
+        }
 
         try {
-            $process = new Process(['pdftotext', '-enc', 'UTF-8', $path, $tmp]);
-            $process->setTimeout(10);
-            $process->run();
-
-            if (!$process->isSuccessful() || !is_file($tmp)) {
-                return '';
-            }
-
-            $text = $this->safeReadFile($tmp, 2_000_000);
-
-            return trim($text);
-        } catch (Throwable $e) {
-            error_log('[Xapian] extractPdfWithPdftotext: failed: '.$e->getMessage());
+            return $this->pdfTextExtractor->extract($binary, 2_000_000, 1000)['text'];
+        } catch (PdfTextExtractionException $e) {
+            error_log('[Xapian] extractPdf: failed: '.$e->getMessage());
 
             return '';
-        } finally {
-            if (is_file($tmp)) {
-                @unlink($tmp);
-            }
         }
     }
 

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\StudentSuccess;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use InvalidArgumentException;
 
 /**
  * Builds the exact privacy-filtered payload that will later be sent to the AI
@@ -30,8 +31,19 @@ final readonly class StudentSuccessPayloadBuilder
         ?Session $session,
         User $student,
         string $teacherPrompt = '',
+        PayloadProfile $profile = PayloadProfile::Teacher,
     ): array {
+        if (PayloadProfile::Learner === $profile && '' !== trim($teacherPrompt)) {
+            throw new InvalidArgumentException('Learner analysis does not accept additional instructions.');
+        }
         $activity = $this->activityCollector->collect($course, $session, $student);
+        if (PayloadProfile::Learner === $profile) {
+            return LearnerActivityProjection::project(
+                $activity,
+                $this->analysisStorage->hasCourseAnalysis($course, $session),
+            );
+        }
+
         $activityResult = $this->anonymizer->sanitize($activity, $student);
         $promptResult = $this->anonymizer->sanitizeTeacherPrompt(
             $this->withCourseLanguageInstruction($teacherPrompt, $course),

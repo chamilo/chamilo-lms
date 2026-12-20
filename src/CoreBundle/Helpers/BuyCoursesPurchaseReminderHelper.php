@@ -1192,12 +1192,7 @@ final class BuyCoursesPurchaseReminderHelper
     private function tableExists(string $table): bool
     {
         try {
-            $result = $this->connection->fetchOne(
-                'SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?',
-                [$table]
-            );
-
-            return false !== $result && null !== $result;
+            return $this->connection->createSchemaManager()->tablesExist([$table]);
         } catch (Throwable) {
             return false;
         }
@@ -1206,13 +1201,17 @@ final class BuyCoursesPurchaseReminderHelper
     private function hasGlobalConfigColumn(string $column): bool
     {
         try {
-            $result = $this->connection->fetchOne(
-                'SELECT 1 FROM information_schema.columns
-                 WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?',
-                [self::TABLE_GLOBAL_CONFIG, $column]
-            );
+            $schemaManager = $this->connection->createSchemaManager();
+            if (!$schemaManager->tablesExist([self::TABLE_GLOBAL_CONFIG])) {
+                return false;
+            }
+            foreach ($schemaManager->listTableColumns(self::TABLE_GLOBAL_CONFIG) as $existing) {
+                if (0 === strcasecmp($existing->getName(), $column)) {
+                    return true;
+                }
+            }
 
-            return false !== $result && null !== $result;
+            return false;
         } catch (Throwable) {
             return false;
         }

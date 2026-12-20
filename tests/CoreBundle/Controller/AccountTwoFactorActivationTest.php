@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use OTPHP\TOTP;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\NativeClock;
@@ -75,9 +76,7 @@ class AccountTwoFactorActivationTest extends WebTestCase
         $this->assertPasswordUnchanged($before, $user, 'mfa_activation_ok');
     }
 
-    /**
-     * @dataProvider invalidPasswordSubmissions
-     */
+    #[DataProvider('invalidPasswordSubmissions')]
     public function testInvalidPasswordSubmissionPreservesCredentials(bool $globalMfa, string $newPassword, string $confirmation, bool $rotate): void
     {
         $username = 'mfa_invalid_password';
@@ -128,7 +127,8 @@ class AccountTwoFactorActivationTest extends WebTestCase
         $secret = $this->activate($client, $username);
         $user = $this->reloadUser($username);
         $user->setMfaBackupCodes('test-only-backup-codes');
-        $user->setMfaLastUsed(new DateTime());
+        // Before the activation step, so the current code is not a replay.
+        $user->setMfaLastUsed(new DateTime('-1 hour'));
         self::getContainer()->get(UserRepository::class)->updateUser($user);
         $before = $this->credentialSnapshot($user);
 
@@ -152,9 +152,7 @@ class AccountTwoFactorActivationTest extends WebTestCase
         self::assertArrayNotHasKey('error', $data);
     }
 
-    /**
-     * @dataProvider refusedDeactivationSubmissions
-     */
+    #[DataProvider('refusedDeactivationSubmissions')]
     public function testDeactivationWithInvalidInputDoesNotChangeEitherCredential(string $failure): void
     {
         $username = 'mfa_deactivate_invalid';
@@ -238,6 +236,7 @@ class AccountTwoFactorActivationTest extends WebTestCase
         $username = 'mfa_deactivate_and_password';
         $client = $this->loginAs($username);
         $secret = $this->activate($client, $username);
+        $this->forgetLastCode($username);
 
         $this->submitChange($client, $username, 'New-password-42!', 'New-password-42!', false, $this->currentCode($secret));
 
@@ -418,6 +417,17 @@ class AccountTwoFactorActivationTest extends WebTestCase
         }
 
         return $totp->now();
+    }
+
+    /**
+     * Activation consumed the code of the current period, so the same code is refused as a replay. Moving the last
+     * use back lets the next form use a current code without waiting for the next period.
+     */
+    private function forgetLastCode(string $username): void
+    {
+        $user = $this->reloadUser($username);
+        $user->setMfaLastUsed(new DateTime('-1 hour'));
+        self::getContainer()->get(UserRepository::class)->updateUser($user);
     }
 
     private function reloadUser(string $username): User

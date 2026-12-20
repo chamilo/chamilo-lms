@@ -22,9 +22,9 @@ class UserLearnPathLessonAttemptLoader extends UserLearnPathLessonBranchLoader
         $itemViewId = parent::load($incomingData);
 
         if ((bool) $incomingData['is_correct']) {
-            \Database::query("UPDATE $tblLpItemView SET score = max_score WHERE iid = $itemViewId");
+            \Database::getConnection()->executeStatement("UPDATE $tblLpItemView SET score = max_score WHERE iid = ?", [(int) $itemViewId]);
         } else {
-            \Database::query("UPDATE $tblLpItemView SET score = 0 WHERE iid = $itemViewId");
+            \Database::getConnection()->update($tblLpItemView, ['score' => 0], ['iid' => (int) $itemViewId]);
         }
 
         return $itemViewId;

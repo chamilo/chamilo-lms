@@ -24,14 +24,10 @@ if ($form->validate()) {
     $dateManual = isset($values['date_manual_on']) ? 1 : 0;
 
     $cleanedCode = api_replace_dangerous_char($values['code']);
-    $code = Database::escape_string($cleanedCode);
 
-    $sql = "SELECT * FROM justification_document WHERE code = '$code' ";
-    $result = Database::query($sql);
-    $data = Database::fetch_array($result);
     $message = Display::return_message(get_lang('This code already exists'), 'warning');
 
-    if (empty($data)) {
+    if (!$plugin->documentCodeExists($cleanedCode)) {
         $params = [
             'title' => $values['title'],
             'code' => $cleanedCode,

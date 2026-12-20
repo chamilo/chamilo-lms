@@ -1,3 +1,5 @@
+import { useSecurityStore } from "../store/securityStore"
+
 export default {
   path: "/skill",
   component: () => import("../components/layout/SimpleRouterViewLayout.vue"),
@@ -32,6 +34,13 @@ export default {
         requiresAuth: true,
         showBreadcrumb: true,
         breadcrumb: "Skills ranking",
+        breadcrumbParents: () =>
+          useSecurityStore().isAdmin
+            ? [
+                { label: "Administration", route: { name: "AdminIndex" } },
+                { label: "Skills", route: { name: "AdminSkillsSection" } },
+              ]
+            : [{ label: "Home", route: { name: "Home" } }],
       },
       component: () => import("../views/skill/SkillRanking.vue"),
     },

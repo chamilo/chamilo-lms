@@ -14,7 +14,7 @@
         class="flex items-center justify-between gap-2 rounded-lg border border-gray-25 bg-white p-4"
       >
         <div class="min-w-0">
-          <p class="text-sm text-gray-70">{{ card.label }}</p>
+          <p class="text-sm text-gray-90">{{ card.label }}</p>
           <p
             class="mt-1 text-2xl font-semibold tabular-nums"
             :class="card.color"
@@ -61,7 +61,7 @@
       <p class="text-sm text-gray-50">{{ t("Export includes up to 10000 matching scans. Dates are in UTC.") }}</p>
       <p
         v-if="error"
-        class="text-sm text-red-700"
+        class="text-sm text-danger"
         role="alert"
       >
         {{ t("An error occurred") }}
@@ -103,11 +103,12 @@
           :header="t('Status')"
         >
           <template #body="{ data }">
-            <span
-              class="inline-flex whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium"
-              :class="statusClass(data.status)"
-              >{{ statusLabel(data.status) }}</span
-            >
+            <BaseTag
+              :label="statusLabel(data.status)"
+              :type="statusType(data.status)"
+              class="whitespace-nowrap"
+              variant="light"
+            />
           </template>
         </Column>
         <Column
@@ -160,6 +161,7 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -193,9 +195,9 @@ const summaryCards = computed(() => [
     icon: "shield-check",
     color: "text-primary",
   },
-  { label: t("No threat detected"), count: summary.value?.clean, icon: "check", color: "text-green-700" },
-  { label: t("Infected"), count: summary.value?.infected, icon: "alert-circle", color: "text-red-700" },
-  { label: t("Scan error"), count: summary.value?.error, icon: "alert", color: "text-amber-700" },
+  { label: t("No threat detected"), count: summary.value?.clean, icon: "check", color: "text-success" },
+  { label: t("Infected"), count: summary.value?.infected, icon: "alert-circle", color: "text-danger" },
+  { label: t("Scan error"), count: summary.value?.error, icon: "alert", color: "text-warning" },
 ])
 let sequence = 0
 
@@ -203,12 +205,8 @@ function statusLabel(value) {
   return t(value === "clean" ? "No threat detected" : value === "infected" ? "Infected" : "Scan error")
 }
 
-function statusClass(value) {
-  return value === "clean"
-    ? "bg-green-100 text-green-700"
-    : value === "infected"
-      ? "bg-red-100 text-red-700"
-      : "bg-yellow-100 text-yellow-800"
+function statusType(value) {
+  return value === "clean" ? "success" : value === "infected" ? "danger" : "warning"
 }
 
 function sourceLabel(value) {

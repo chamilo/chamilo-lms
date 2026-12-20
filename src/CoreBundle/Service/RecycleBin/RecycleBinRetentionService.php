@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\RecycleBin;
 
+use Chamilo\CoreBundle\Helpers\RowLock;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -88,7 +89,7 @@ final readonly class RecycleBinRetentionService
                 $purged = $connection->transactional(function (Connection $connection) use ($table, $id, $cutoff): bool {
                     $record = $connection->fetchAssociative(
                         'SELECT id, course_id, user_id, session_id FROM '.$table
-                        .' WHERE id = :id AND COALESCE(restored_at, deleted_at) <= :cutoff FOR UPDATE',
+                        .' WHERE id = :id AND COALESCE(restored_at, deleted_at) <= :cutoff'.RowLock::forUpdate($connection),
                         ['id' => $id, 'cutoff' => $cutoff],
                     );
                     if (false === $record) {

@@ -3,13 +3,13 @@
     <label
       v-if="fieldLabel"
       :for="id"
-      class="text-sm font-medium text-gray-700"
+      class="form__label"
     >
       {{ fieldLabel }}
       <span
         v-if="showRequiredMarker"
         aria-hidden="true"
-        class="text-red-500"
+        class="form_required"
       >
         *
       </span>
@@ -38,10 +38,7 @@
       />
     </div>
 
-    <small
-      v-if="helpText"
-      class="form-text text-muted"
-    >
+    <small v-if="helpText">
       {{ helpText }}
     </small>
 

@@ -6,10 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourseCategory;
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUserGroup;
 use Chamilo\CoreBundle\Entity\User;
-use Doctrine\DBAL\ArrayParameterType;
-use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Types\Types;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 
 /**
  * Resolves which access URLs a ROLE_GLOBAL_ADMIN may manage, based on which URL(s) they are
@@ -33,24 +36,14 @@ final class AccessUrlScopeHelper
     private array $managedUrlIdsCache = [];
 
     public function __construct(
-        private readonly Connection $connection,
+        private readonly AccessUrlRepository $accessUrlRepository,
     ) {}
 
     public function isUnrestricted(User $user): bool
     {
         $userId = (int) $user->getId();
         if (!isset($this->unrestrictedCache[$userId])) {
-            // fetchOne() returns false (not null) when no row matches.
-            $this->unrestrictedCache[$userId] = false !== $this->connection->fetchOne(
-                'SELECT 1
-                   FROM access_url_rel_user r
-                   INNER JOIN access_url a ON a.id = r.access_url_id
-                  WHERE r.user_id = :userId
-                    AND a.parent_id IS NULL
-                  LIMIT 1',
-                ['userId' => $userId],
-                ['userId' => Types::INTEGER],
-            );
+            $this->unrestrictedCache[$userId] = $this->accessUrlRepository->isUserInRootUrl($userId);
         }
 
         return $this->unrestrictedCache[$userId];
@@ -71,24 +64,7 @@ final class AccessUrlScopeHelper
             return $this->managedUrlIdsCache[$userId] = null;
         }
 
-        $ids = array_map(
-            'intval',
-            $this->connection->fetchFirstColumn(
-                'SELECT DISTINCT descendant.id
-                   FROM access_url_rel_user r
-                   INNER JOIN access_url ancestor
-                       ON ancestor.id = r.access_url_id
-                   INNER JOIN access_url descendant
-                       ON descendant.tree_root = ancestor.tree_root
-                      AND descendant.lft >= ancestor.lft
-                      AND descendant.rgt <= ancestor.rgt
-                  WHERE r.user_id = :userId',
-                ['userId' => $userId],
-                ['userId' => Types::INTEGER],
-            ),
-        );
-
-        return $this->managedUrlIdsCache[$userId] = $ids;
+        return $this->managedUrlIdsCache[$userId] = $this->accessUrlRepository->findSubtreeIdsOfUserUrls($userId);
     }
 
     public function isUrlManaged(User $user, int $urlId): bool
@@ -100,40 +76,17 @@ final class AccessUrlScopeHelper
 
     public function isUserManaged(User $user, int $targetUserId): bool
     {
-        $managedUrlIds = $this->getManagedUrlIds($user);
-        if (null === $managedUrlIds) {
-            return true;
-        }
-
-        // fetchOne() returns false (not null) when no row matches.
-        return false !== $this->connection->fetchOne(
-            'SELECT 1
-               FROM access_url_rel_user
-              WHERE user_id = :targetUserId
-                AND access_url_id IN (:managedUrlIds)
-              LIMIT 1',
-            ['targetUserId' => $targetUserId, 'managedUrlIds' => $managedUrlIds],
-            ['targetUserId' => Types::INTEGER, 'managedUrlIds' => ArrayParameterType::INTEGER],
-        );
+        return [] !== $this->filterManagedIds($user, [$targetUserId], AccessUrlRelUser::class);
     }
 
     public function isCourseManaged(User $user, int $courseId): bool
     {
-        $managedUrlIds = $this->getManagedUrlIds($user);
-        if (null === $managedUrlIds) {
-            return true;
-        }
+        return [] !== $this->filterManagedIds($user, [$courseId], AccessUrlRelCourse::class);
+    }
 
-        // fetchOne() returns false (not null) when no row matches.
-        return false !== $this->connection->fetchOne(
-            'SELECT 1
-               FROM access_url_rel_course
-              WHERE c_id = :courseId
-                AND access_url_id IN (:managedUrlIds)
-              LIMIT 1',
-            ['courseId' => $courseId, 'managedUrlIds' => $managedUrlIds],
-            ['courseId' => Types::INTEGER, 'managedUrlIds' => ArrayParameterType::INTEGER],
-        );
+    public function isSessionManaged(User $user, int $sessionId): bool
+    {
+        return [] !== $this->filterManagedIds($user, [$sessionId], AccessUrlRelSession::class);
     }
 
     /**
@@ -147,7 +100,7 @@ final class AccessUrlScopeHelper
      */
     public function filterManagedUserIds(User $user, array $ids): array
     {
-        return $this->filterManagedIds($user, $ids, 'access_url_rel_user', 'user_id');
+        return $this->filterManagedIds($user, $ids, AccessUrlRelUser::class);
     }
 
     /**
@@ -157,7 +110,17 @@ final class AccessUrlScopeHelper
      */
     public function filterManagedCourseIds(User $user, array $ids): array
     {
-        return $this->filterManagedIds($user, $ids, 'access_url_rel_course', 'c_id');
+        return $this->filterManagedIds($user, $ids, AccessUrlRelCourse::class);
+    }
+
+    /**
+     * @param int[] $ids
+     *
+     * @return int[]
+     */
+    public function filterManagedSessionIds(User $user, array $ids): array
+    {
+        return $this->filterManagedIds($user, $ids, AccessUrlRelSession::class);
     }
 
     /**
@@ -167,7 +130,7 @@ final class AccessUrlScopeHelper
      */
     public function filterManagedUserGroupIds(User $user, array $ids): array
     {
-        return $this->filterManagedIds($user, $ids, 'access_url_rel_usergroup', 'usergroup_id');
+        return $this->filterManagedIds($user, $ids, AccessUrlRelUserGroup::class);
     }
 
     /**
@@ -177,38 +140,23 @@ final class AccessUrlScopeHelper
      */
     public function filterManagedCourseCategoryIds(User $user, array $ids): array
     {
-        return $this->filterManagedIds($user, $ids, 'access_url_rel_course_category', 'course_category_id');
+        return $this->filterManagedIds($user, $ids, AccessUrlRelCourseCategory::class);
     }
 
     /**
-     * @param int[] $ids
+     * @param int[]        $ids
+     * @param class-string $relationClass
      *
      * @return int[]
      */
-    private function filterManagedIds(User $user, array $ids, string $table, string $column): array
+    private function filterManagedIds(User $user, array $ids, string $relationClass): array
     {
         $managedUrlIds = $this->getManagedUrlIds($user);
         if (null === $managedUrlIds) {
             return $ids;
         }
-        if ([] === $ids || [] === $managedUrlIds) {
-            return [];
-        }
 
-        // $table and $column are internal constants of this class, never user input.
-        $managed = array_map(
-            'intval',
-            $this->connection->fetchFirstColumn(
-                "SELECT DISTINCT $column
-                   FROM $table
-                  WHERE $column IN (:ids)
-                    AND access_url_id IN (:managedUrlIds)",
-                ['ids' => $ids, 'managedUrlIds' => $managedUrlIds],
-                ['ids' => ArrayParameterType::INTEGER, 'managedUrlIds' => ArrayParameterType::INTEGER],
-            )
-        );
-
-        return array_values(array_filter($ids, static fn (int $id): bool => \in_array($id, $managed, true)));
+        return $this->accessUrlRepository->filterIdsInUrls($relationClass, $ids, $managedUrlIds);
     }
 
     /**
@@ -254,17 +202,7 @@ final class AccessUrlScopeHelper
             return $this->isUserManaged($actor, (int) $target->getId());
         }
 
-        return false !== $this->connection->fetchOne(
-            'SELECT 1
-               FROM access_url_rel_user actor_reg
-               INNER JOIN access_url_rel_user target_reg
-                   ON target_reg.access_url_id = actor_reg.access_url_id
-              WHERE actor_reg.user_id = :actorId
-                AND target_reg.user_id = :targetId
-              LIMIT 1',
-            ['actorId' => (int) $actor->getId(), 'targetId' => (int) $target->getId()],
-            ['actorId' => Types::INTEGER, 'targetId' => Types::INTEGER],
-        );
+        return $this->accessUrlRepository->usersShareUrl((int) $actor->getId(), (int) $target->getId());
     }
 
     /**
@@ -282,13 +220,7 @@ final class AccessUrlScopeHelper
             return [$currentUrlId];
         }
 
-        // fetchOne() returns false (not null) when no row matches.
-        $registered = false !== $this->connection->fetchOne(
-            'SELECT 1 FROM access_url_rel_user WHERE user_id = :userId AND access_url_id = :urlId LIMIT 1',
-            ['userId' => (int) $user->getId(), 'urlId' => $currentUrlId],
-            ['userId' => Types::INTEGER, 'urlId' => Types::INTEGER],
-        );
-        if (!$registered) {
+        if (!$this->accessUrlRepository->isUserInUrl((int) $user->getId(), $currentUrlId)) {
             return [$currentUrlId];
         }
 
@@ -306,19 +238,6 @@ final class AccessUrlScopeHelper
      */
     public function getDescendantUrlIds(int $urlId): array
     {
-        return array_map(
-            'intval',
-            $this->connection->fetchFirstColumn(
-                'SELECT descendant.id
-                   FROM access_url ancestor
-                   INNER JOIN access_url descendant
-                       ON descendant.tree_root = ancestor.tree_root
-                      AND descendant.lft >= ancestor.lft
-                      AND descendant.rgt <= ancestor.rgt
-                  WHERE ancestor.id = :urlId',
-                ['urlId' => $urlId],
-                ['urlId' => Types::INTEGER],
-            ),
-        );
+        return $this->accessUrlRepository->findSubtreeIds($urlId);
     }
 }

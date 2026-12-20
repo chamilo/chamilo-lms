@@ -1,4 +1,6 @@
 <script setup>
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
@@ -114,16 +116,17 @@ onMounted(loadData)
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-lg border border-danger/20 bg-danger/10 px-4 py-3 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-60 shadow-sm"
+      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}…
     </div>
@@ -137,18 +140,18 @@ onMounted(loadData)
             </h2>
             <p
               v-if="group.description"
-              class="mt-2 max-w-3xl text-sm text-gray-60"
+              class="mt-2 max-w-3xl text-sm text-gray-90"
             >
               {{ group.description }}
             </p>
           </div>
 
           <div class="grid grid-cols-2 gap-3 text-sm md:grid-cols-3">
-            <div class="rounded-xl bg-primary/10 px-4 py-3 text-primary">
+            <div class="rounded-xl bg-primary-light px-4 py-3 text-primary">
               <div class="text-2xl font-bold">{{ users.length }}</div>
               <div class="font-medium">{{ t("Members") }}</div>
             </div>
-            <div class="rounded-xl bg-primary/10 px-4 py-3 text-primary">
+            <div class="rounded-xl bg-primary-light px-4 py-3 text-primary">
               <div class="text-2xl font-bold">{{ courses.length }}</div>
               <div class="font-medium">{{ t("Courses") }}</div>
             </div>
@@ -157,18 +160,12 @@ onMounted(loadData)
       </section>
 
       <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
-        <label
-          for="usergroup-preview-search"
-          class="mb-2 block text-sm font-semibold text-gray-90"
-        >
-          {{ t("Search members or courses") }}
-        </label>
-        <input
+        <BaseInputText
           id="usergroup-preview-search"
           v-model="search"
-          type="search"
-          class="w-full rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none"
-          :placeholder="t('Search by name, email, username or course title')"
+          :help-text="t('Search by name, email, username or course title')"
+          :label="t('Search members or courses')"
+          name="search"
         />
       </section>
 
@@ -194,7 +191,7 @@ onMounted(loadData)
             <div class="font-semibold text-gray-90">
               {{ userFullName(user) || user.username }}
             </div>
-            <div class="text-sm text-gray-60">
+            <div class="text-sm text-gray-90">
               {{ user.email || t("No email") }}
             </div>
             <div class="text-sm text-gray-50 md:text-end">
@@ -205,7 +202,7 @@ onMounted(loadData)
 
         <p
           v-else
-          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-60"
+          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-90"
         >
           {{ t("No members found") }}
         </p>
@@ -244,7 +241,7 @@ onMounted(loadData)
 
         <p
           v-else
-          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-60"
+          class="rounded-xl bg-gray-15 px-4 py-3 text-sm text-gray-90"
         >
           {{ t("No courses found") }}
         </p>

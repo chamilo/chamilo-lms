@@ -12,11 +12,6 @@ use Doctrine\Persistence\ManagerRegistry;
 
 /**
  * @extends ServiceEntityRepository<AccessUrlRelColorTheme>
- *
- * @method AccessUrlRelColorTheme|null find($id, $lockMode = null, $lockVersion = null)
- * @method AccessUrlRelColorTheme|null findOneBy(array $criteria, array $orderBy = null)
- * @method AccessUrlRelColorTheme[]    findAll()
- * @method AccessUrlRelColorTheme[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
  */
 final class AccessUrlRelColorThemeRepository extends ServiceEntityRepository
 {

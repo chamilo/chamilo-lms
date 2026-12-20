@@ -8,9 +8,8 @@ function savedCSRFToken($iduser)
     $iduser = (int) $iduser;
 
     if ($iduser > 0) {
-        $sql = "SELECT token FROM plugin_oel_tools_token WHERE id_user = $iduser ";
         $VDB = new VirtualDatabase();
-        $cotk = $VDB->get_value_by_query($sql, 'token');
+        $cotk = $VDB->fetchValue('SELECT token FROM plugin_oel_tools_token WHERE id_user = :user', 'token', ['user' => $iduser]);
     }
 
     if ('-1' == $cotk || '' == $cotk || null === $cotk) {
@@ -34,8 +33,10 @@ function generateCSRFToken($iduser)
     $date = date('Ymd');
     $prefix = $date.'xx';
 
-    $sqlCleanTokens = "DELETE FROM plugin_oel_tools_token WHERE token NOT LIKE '$prefix%' AND id_user = $iduser";
-    $VDB->query($sqlCleanTokens);
+    $VDB->execute(
+        'DELETE FROM plugin_oel_tools_token WHERE token NOT LIKE :prefix AND id_user = :user',
+        ['prefix' => $prefix.'%', 'user' => $iduser]
+    );
 
     if (isset($_SESSION['csrf_token']) && '' != $_SESSION['csrf_token']) {
         $cotk = $_SESSION['csrf_token'];
@@ -45,18 +46,15 @@ function generateCSRFToken($iduser)
     }
 
     if ($iduser > 0) {
-        $sql = "SELECT token FROM plugin_oel_tools_token WHERE id_user = $iduser ";
-
-        $cotk = $VDB->get_value_by_query($sql, 'token');
+        $cotk = $VDB->fetchValue('SELECT token FROM plugin_oel_tools_token WHERE id_user = :user', 'token', ['user' => $iduser]);
 
         if ('-1' == $cotk || '' == $cotk || null === $cotk) {
             $newToken = uuidToken(28);
 
             $newToken = $date.'xx'.$newToken;
 
-            $sqlToken = "REPLACE INTO plugin_oel_tools_token (id_user, token) VALUES ($iduser, '$newToken')";
-
-            $result = $VDB->query($sqlToken);
+            // The table has no unique key on id_user: REPLACE INTO was a plain INSERT.
+            $result = $VDB->insertRow('plugin_oel_tools_token', ['id_user' => $iduser, 'token' => $newToken]);
 
             if ($result) {
                 $cotk = $newToken;

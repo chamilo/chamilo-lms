@@ -80,7 +80,7 @@ final class LtiProviderRequestSubscriberTest extends TestCase
         $accessUrl = new AccessUrl();
         (new ReflectionProperty(AccessUrl::class, 'id'))->setValue($accessUrl, 1);
 
-        $accessUrlRepository = $this->createMock(AccessUrlRepository::class);
+        $accessUrlRepository = $this->createStub(AccessUrlRepository::class);
         $accessUrlRepository->method('getFirstId')->willReturn(1);
         $accessUrlRepository->method('find')->willReturn($accessUrl);
         $accessUrlRepository->method('count')->willReturn(2);
@@ -101,7 +101,7 @@ final class LtiProviderRequestSubscriberTest extends TestCase
         );
 
         $subscriber->onKernelRequest(new RequestEvent(
-            $this->createMock(HttpKernelInterface::class),
+            $this->createStub(HttpKernelInterface::class),
             $request,
             HttpKernelInterface::MAIN_REQUEST
         ));

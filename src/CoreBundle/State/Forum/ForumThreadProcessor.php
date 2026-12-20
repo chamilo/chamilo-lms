@@ -12,7 +12,11 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
@@ -41,6 +45,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -69,6 +74,9 @@ final class ForumThreadProcessor implements ProcessorInterface
         private readonly MessageHelper $messageHelper,
         private readonly CidReqHelper $cidReqHelper,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -187,7 +195,17 @@ final class ForumThreadProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent([
+                    'post' => $post,
+                    'course' => $course,
+                    'session' => $session,
+                    'group' => $group,
+                    'new_thread' => true,
+                ]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('new-thread', 'thread', (string) $thread->getIid());
@@ -470,7 +488,8 @@ final class ForumThreadProcessor implements ProcessorInterface
         if (!$data instanceof CForumThread) {
             throw new NotFoundHttpException('Forum thread not found.');
         }
-        $this->assertThreadInCurrentContext($data);
+        // A learner of a session also subscribes to a thread of the base course shown there.
+        $this->assertThreadInCurrentContext($data, true);
 
         $forum = $data->getForum();
         if (!$forum instanceof CForum) {
@@ -595,13 +614,16 @@ final class ForumThreadProcessor implements ProcessorInterface
 
     /**
      * A thread can only be managed from the context it was created in (base course or one session).
+     * $readOnly accepts a thread of the base course shown in a session (forum.share_forums_in_sessions),
+     * for an action that does not change the thread.
      */
-    private function assertThreadInCurrentContext(CForumThread $thread): void
+    private function assertThreadInCurrentContext(CForumThread $thread, bool $readOnly = false): void
     {
         $course = $this->getCourse($this->cidReqHelper);
         $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        $includeBaseCourse = $readOnly && $this->forumSessionSharing->includesBaseCourse($session);
 
-        if (!$this->isThreadInCurrentContext($thread, $course, $session)) {
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $includeBaseCourse)) {
             throw new NotFoundHttpException('Forum thread not found.');
         }
     }
@@ -726,7 +748,7 @@ final class ForumThreadProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('The forum is locked.');
         }
 
-        if (1 !== (int) $forum->getAllowNewThreads()) {
+        if ($forum->isQuestionAnswer() || 1 !== (int) $forum->getAllowNewThreads()) {
             throw new AccessDeniedHttpException('New threads are not allowed in this forum.');
         }
     }

@@ -8,9 +8,9 @@ namespace Chamilo\Tests\CoreBundle\Service\Security;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
-use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
@@ -26,10 +26,11 @@ final class WeakPasswordAccountDisablerTest extends TestCase
 
     private function disabler(bool $allow, UserRepository $repository): WeakPasswordAccountDisabler
     {
-        $connection = $this->createMock(Connection::class);
+        $urls = $this->createStub(AccessUrlRepository::class);
         // AccessUrlScopeHelper::isUnrestricted() tests the actor's root URL first.
-        $connection->method('fetchOne')->willReturn($allow ? 1 : false);
-        $scope = new AccessUrlScopeHelper($connection);
+        $urls->method('isUserInRootUrl')->willReturn($allow);
+        $urls->method('usersShareUrl')->willReturn($allow);
+        $scope = new AccessUrlScopeHelper($urls);
 
         return new WeakPasswordAccountDisabler($scope, $repository);
     }

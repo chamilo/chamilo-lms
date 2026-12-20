@@ -41,9 +41,9 @@ final class ApnsMobilePushProviderTest extends TestCase
     public function testSupportsOnlyIosInstallations(): void
     {
         $provider = new ApnsMobilePushProvider(
-            $this->createMock(HttpClientInterface::class),
-            $this->createMock(CacheInterface::class),
-            $this->createMock(LoggerInterface::class),
+            $this->createStub(HttpClientInterface::class),
+            $this->createStub(CacheInterface::class),
+            $this->createStub(LoggerInterface::class),
         );
 
         self::assertTrue($provider->supports('ios'));
@@ -62,11 +62,11 @@ final class ApnsMobilePushProviderTest extends TestCase
         $_ENV['CHAMILO_MOBILE_APNS_BUNDLE_ID'] = 'org.chamilo.mobile';
         $_ENV['CHAMILO_MOBILE_APNS_ENVIRONMENT'] = 'sandbox';
 
-        $installation = $this->createMock(MobilePushInstallation::class);
+        $installation = $this->createStub(MobilePushInstallation::class);
         $installation->method('getToken')->willReturn('apns-device-token');
         $installation->method('getInstallationId')->willReturn('11111111-1111-4111-8111-111111111111');
 
-        $response = $this->createMock(ResponseInterface::class);
+        $response = $this->createStub(ResponseInterface::class);
         $response->method('getStatusCode')->willReturn(200);
 
         $httpClient = $this->createMock(HttpClientInterface::class);
@@ -89,13 +89,13 @@ final class ApnsMobilePushProviderTest extends TestCase
             ->willReturn($response)
         ;
 
-        $cache = $this->createMock(CacheInterface::class);
+        $cache = $this->createStub(CacheInterface::class);
         $cache->method('get')->willReturn('provider-token');
 
         $provider = new ApnsMobilePushProvider(
             $httpClient,
             $cache,
-            $this->createMock(LoggerInterface::class),
+            $this->createStub(LoggerInterface::class),
         );
         $delivery = $provider->send(
             $installation,

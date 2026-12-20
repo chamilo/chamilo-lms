@@ -7,8 +7,9 @@
         {{ form|raw }}
         {% endif %}
 
-        {% if not form and show_join_button %}
-        <div class="flex justify-center">
+        {# A student allowed to start the conference of their group has the group selector as form and the entry link below it #}
+        {% if show_join_button and enter_conference_links %}
+        <div class="flex justify-center{% if form %} mt-4{% endif %}">
             {% for link in enter_conference_links %}
             {{ link|raw }}
             {% endfor %}
@@ -164,6 +165,14 @@
                                 {% endif %}
                                 <div class="flex flex-wrap items-center gap-2">
                                     {{ meeting.action_links|raw }}
+                                    {% if analytics_base_url and meeting.analytics_eligible and meeting.status == 0 and meeting.group_id == analytics_group_id %}
+                                    <a href="{{ (analytics_base_url ~ '&meeting_id=' ~ meeting.analytics_meeting_id)|e('html_attr') }}"
+                                       class="inline-flex items-center justify-center rounded-lg p-2 text-primary hover:bg-support-2"
+                                       title="{{ 'LearningAnalytics'|get_plugin_lang('BBBPlugin')|e('html_attr') }}"
+                                       aria-label="{{ 'LearningAnalytics'|get_plugin_lang('BBBPlugin')|e('html_attr') }}">
+                                        <em class="mdi mdi-chart-line" aria-hidden="true"></em>
+                                    </a>
+                                    {% endif %}
                                 </div>
                             </div>
                         </td>

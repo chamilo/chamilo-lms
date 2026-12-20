@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Command\Concerns\WebServerUserWarningTrait;
 use Chamilo\CoreBundle\DataFixtures\DemoCoursesFixtures;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
@@ -15,17 +16,22 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Throwable;
 
 #[AsCommand(
     name: 'chamilo:install-demo-courses-on-update',
-    description: 'Install missing bundled demo courses as private courses after a Chamilo update.',
+    description: 'Install missing bundled demo courses as private courses after a Chamilo update. Run it as the web server user.',
 )]
 final class InstallDemoCoursesOnUpdateCommand extends Command
 {
+    use WebServerUserWarningTrait;
+
     public function __construct(
         private readonly DemoCoursesFixtures $demoCoursesFixtures,
         private readonly UserRepository $userRepository,
+        #[Autowire(param: 'kernel.project_dir')]
+        private readonly string $projectDir,
     ) {
         parent::__construct();
     }
@@ -33,6 +39,7 @@ final class InstallDemoCoursesOnUpdateCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
+        $this->warnIfNotWebServerUser($io, $this->projectDir, 'chamilo:install-demo-courses-on-update');
         $admin = $this->findAdministrator();
 
         if (!$admin instanceof User) {

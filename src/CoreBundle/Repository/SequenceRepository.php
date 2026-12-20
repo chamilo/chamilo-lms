@@ -17,6 +17,8 @@ use Doctrine\Persistence\ManagerRegistry;
 use SessionManager;
 
 /**
+ * @extends ServiceEntityRepository<Sequence>
+ *
  * The functions inside this class should return an instance of QueryBuilder.
  */
 class SequenceRepository extends ServiceEntityRepository

@@ -1,66 +1,79 @@
-# Ported from tests/behat/features/toolAttendance.feature. The legacy page
-# (public/main/attendance/index.php, public/main/inc/lib/attendance.lib.php)
-# is still live and its form fields/strings are unchanged.
+# Rewritten for the Vue UI. Upstream commit aa3e5cc61ea redirects the legacy pages
+# (public/main/attendance/index.php) to /resources/attendance/<node>/, so the old
+# scenarios that drove the legacy forms (attendance_add / attendance_edit /
+# attendance_delete links, attendance_id query param) no longer apply. Every scenario now
+# enters through the legacy URL, which also pins that redirect.
 #
-# - Fixed the "wait THE page to be loaded when ready" typo (missing "for") —
-#   same typo already found and fixed once in course.feature (never matched
-#   any real Behat step in the original suite either, since FeatureContext
-#   only registers "wait FOR the page...").
-# - `attendance_id=1` is NOT a safe hardcoded assumption here, unlike course
-#   ids: `CAttendance::$iid` is a single GLOBAL AUTO_INCREMENT on
-#   `c_attendance`, shared across every course on the platform (not scoped
-#   per-course the way a fresh course's own id is), so a fresh install's
-#   first-ever attendance is not guaranteed to land on id=1. Capturing the
-#   real id from attendance_add's own success redirect instead (which
-#   appends a real `attendance_id=<id>` query param) via the new "I remember
-#   the created attendance id" / "I am on the attendance page ..." steps —
-#   same pattern already used for socialGroup's created-group id.
-# - The Delete link is icon-only (no visible text/accessible name — its
-#   `title="Delete"` attribute sits on a nested <i>, not the <a> itself), so
-#   "I follow 'Delete'" is unreliable here; used the existing generic
-#   "I click the ... element" step with an href-substring CSS selector
-#   instead, which doesn't depend on accessible-name computation.
+# Coverage: create (then the first-date prompt), read (list + sheet page), edit, hide
+# (visibility toggle), delete, for each role allowed to manage attendances (admin, teacher);
+# a learner can read but gets no management UI nor API write access.
+# Each scenario creates its own uniquely titled attendance in the TEMP course (cid=3) and
+# removes it again; a "no attendance is left over" step first clears the leftovers of an
+# aborted run (all titles start with "Attendance test").
+#
+# Not covered here: adding calendar dates and taking the sheet (AttendanceCalendarList /
+# AttendanceSheetList); the legacy feature never exercised them either. Export/QR actions
+# are covered by attendanceReport5730.feature.
 Feature: Attendance tool
 
-  Background:
+  Scenario Outline: Manage attendances as <role>
     Given I am a platform administrator
+    And no attendance is left over from an earlier run
+    And I am a <role>
+    And I open the attendance list of the TEMP course
+    When I create the attendance "Attendance test <role> 1" with description "Description for attendance"
+    Then I am asked to add the first date of the attendance "Attendance test <role> 1"
+    When I go back to the attendance list
+    Then the attendance list shows "Attendance test <role> 1"
+    And the attendance "Attendance test <role> 1" has the description "Description for attendance"
+    When I open the attendance "Attendance test <role> 1"
+    And I go back to the attendance list
+    And I edit the attendance "Attendance test <role> 1" to "Attendance test <role> 1 edited" with description "Description edited"
+    Then the attendance list shows "Attendance test <role> 1 edited"
+    And the attendance "Attendance test <role> 1 edited" has the description "Description edited"
+    And the attendance list does not show "Attendance test <role> 1"
+    When I delete the attendance "Attendance test <role> 1 edited"
+    Then the attendance list does not show "Attendance test <role> 1 edited"
 
-  Scenario: Create
-    Given I am on "/main/attendance/index.php?cid=3&action=attendance_add"
-    And I wait for the page to be loaded
-    Then I fill in the following:
-      | title | Attendance 1 |
-    Then I fill in editor field "description" with "Description for attendance"
-    Then wait for the page to be loaded
-    And I press "Save"
-    And wait for the page to be loaded when ready
-    Then I should see "Add a date time"
-    And I remember the created attendance id
+    Examples:
+      | role                   |
+      | platform administrator |
+      | teacher                |
 
-  Scenario: Read
-    Given I am on "/main/attendance/index.php?cid=3"
-    And I wait for the page to be loaded
-    Then I should see "Attendance 1"
-    Then I follow "Attendance 1"
-    And I wait for the page to be loaded
-    Then I should see "The attendance sheets allow you to specify a list of dates"
+  Scenario: A hidden attendance is not offered to learners
+    Given I am a platform administrator
+    And no attendance is left over from an earlier run
+    And I open the attendance list of the TEMP course
+    When I create the attendance "Attendance test hidden 1" with description "Hidden one"
+    And I go back to the attendance list
+    Then the attendance list shows "Attendance test hidden 1"
+    Given I am a student
+    And I open the attendance list of the TEMP course
+    Then the attendance list shows "Attendance test hidden 1"
+    Given I am a platform administrator
+    And I open the attendance list of the TEMP course
+    When I hide the attendance "Attendance test hidden 1"
+    Given I am a student
+    And I open the attendance list of the TEMP course
+    Then the attendance list does not show "Attendance test hidden 1"
+    Given I am a platform administrator
+    And I open the attendance list of the TEMP course
+    When I delete the attendance "Attendance test hidden 1"
+    Then the attendance list does not show "Attendance test hidden 1"
 
-  Scenario: Update
-    Given I am on the attendance page "/main/attendance/index.php?cid=3&action=attendance_edit&attendance_id=ATTENDANCE_ID"
-    And I wait for the page to be loaded
-    Then I should see "Edit"
-    And I wait for the page to be loaded
-    When I fill in the following:
-      | title | Attendance 1 edited |
-    Then I fill in editor field "description" with "Description edited"
-    Then I press "Update"
-    And I wait for the page to be loaded
-    Then I should not see an error
-
-  Scenario: Delete
-    Given I am on "/main/attendance/index.php?cid=3&sid=0"
-    And I wait for the page to be loaded
-    Then I should see "Attendance 1 edited"
-    Then I click the "a[href*='attendance_delete']" element
-    And I wait for the page to be loaded
-    Then I should not see "Attendance 1 edited"
+  Scenario: A learner reads attendances but cannot manage them
+    Given I am a platform administrator
+    And no attendance is left over from an earlier run
+    And I open the attendance list of the TEMP course
+    When I create the attendance "Attendance test learner view 1" with description "Learner view"
+    And I go back to the attendance list
+    Given I am a student
+    And I open the attendance list of the TEMP course
+    Then the attendance list shows "Attendance test learner view 1"
+    And attendance management actions are unavailable
+    And the write API refuses an attendance created by this user
+    When I open the attendance "Attendance test learner view 1"
+    Given I am a platform administrator
+    And I open the attendance list of the TEMP course
+    When I delete the attendance "Attendance test learner view 1"
+    Then the attendance list does not show "Attendance test learner view 1"

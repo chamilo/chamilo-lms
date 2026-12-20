@@ -8,13 +8,12 @@ namespace Chamilo\Tests\CoreBundle\Security;
 
 use Chamilo\CoreBundle\Security\RememberMeLifetime;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class RememberMeLifetimeTest extends TestCase
 {
-    /**
-     * @dataProvider lifetimeCases
-     */
+    #[DataProvider('lifetimeCases')]
     public function testConfiguredLifetime(mixed $value, int $expected): void
     {
         $settings = $this->createMock(SettingsManager::class);

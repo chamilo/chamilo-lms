@@ -141,7 +141,7 @@ final readonly class AdminStatisticsMaintenanceQueryService
             .'u.created_at, u.active, access.login_date '
             .'FROM user u INNER JOIN track_e_login access ON access.login_user_id = u.id '
             .$joinUrl.' WHERE '.$where.' ORDER BY '.self::ZOMBIE_SORT_FIELDS[$sortField].' '.$sortOrder
-            .' LIMIT '.$offset.', '.$itemsPerPage;
+            .' LIMIT '.$itemsPerPage.' OFFSET '.$offset;
         $rows = $connection->executeQuery($dataSql, $sqlParameters, $sqlTypes)->fetchAllAssociative();
 
         $usersById = [];

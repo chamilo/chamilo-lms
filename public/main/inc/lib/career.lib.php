@@ -275,14 +275,16 @@ class Career extends Model
      */
     public function get_status($career_id)
     {
-        $table = Database::get_main_table(TABLE_CAREER);
-        $career_id = (int) $career_id;
-        $sql = "SELECT status FROM $table WHERE id = '$career_id'";
-        $result = Database::query($sql);
-        if (Database::num_rows($result) > 0) {
-            $data = Database::fetch_array($result);
-
-            return $data['status'];
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('c.status AS status')
+            ->from(CareerEntity::class, 'c')
+            ->where('c.id = :careerId')
+            ->setParameter('careerId', (int) $career_id)
+            ->getQuery()
+            ->getArrayResult()
+        ;
+        if ([] !== $rows) {
+            return $rows[0]['status'];
         }
 
         return false;

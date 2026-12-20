@@ -59,7 +59,6 @@ switch ($action) {
 
         $totalCourses = count($courses);
         $scoreDisplay = ScoreDisplay::instance();
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $pdfList = [];
         foreach ($studentList as $studentId) {
             $studentInfo = api_get_user_info($studentId);
@@ -73,15 +72,7 @@ switch ($action) {
                 $courseTimeSpent = Tracking::get_time_spent_on_the_course($studentId, $course->getId(), $sessionToExport);
                 $timeSpentPerCourse[$course->getId()] = $courseTimeSpent;
                 $timeSpent += $courseTimeSpent;
-                $sql = "SELECT DISTINCT count(course_access_id) as count
-                        FROM $table
-                        WHERE
-                            c_id = {$course->getId()} AND
-                            session_id = $sessionToExport AND
-                            user_id = $studentId";
-                $result = Database::query($sql);
-                $row = Database::fetch_array($result);
-                $numberVisits += $row['count'];
+                $numberVisits += Tracking::countCourseAccesses((int) $studentId, (int) $course->getId(), $sessionToExport);
                 $courseProgress = Tracking::get_avg_student_progress(
                     $studentId,
                     $course,

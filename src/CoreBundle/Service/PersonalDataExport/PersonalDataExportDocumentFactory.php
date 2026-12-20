@@ -32,6 +32,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 
 use const JSON_PRETTY_PRINT;
+use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 
@@ -98,6 +99,7 @@ final class PersonalDataExportDocumentFactory
             'tickets' => $this->asSchemaDocuments($collected['Tickets'] ?? [], 'Question', 'Subject', 'Code', null),
             'ticket_messages' => $this->asSchemaDocuments($collected['TicketMessages'] ?? [], 'Message', 'Subject', null, 'CreationDate'),
             'groups' => $collected['GroupRelations'] ?? [],
+            'learner_analyses' => $this->buildLearnerAnalyses($user),
             'course_categories' => $collected['CourseCategories'] ?? [],
             'course_votes' => $this->asRatings($collected['CourseVotes'] ?? []),
             'assignment_comments' => $this->asSchemaDocuments(
@@ -108,6 +110,17 @@ final class PersonalDataExportDocumentFactory
                 'Date'
             ),
         ];
+    }
+
+    private function buildLearnerAnalyses(User $user): array
+    {
+        $rows = $this->entityManager->getConnection()->fetchAllAssociative("SELECT a.completed_at, c.title, a.result FROM student_success_learner_analysis a INNER JOIN course c ON c.id = a.course_id WHERE a.user_id = ? AND a.status = 'completed' AND a.result IS NOT NULL ORDER BY a.completed_at DESC", [$user->getId()]);
+
+        return array_map(static fn (array $row): array => [
+            'date' => $row['completed_at'],
+            'course' => $row['title'],
+            'analysis' => json_decode($row['result'], true, 32, JSON_THROW_ON_ERROR),
+        ], $rows);
     }
 
     public function buildExportJson(User $user, ?DateTimeInterface $generatedAt = null): string

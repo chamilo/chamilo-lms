@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Controller\LegalAgreementController;
+use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Entity\Legal;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
@@ -325,34 +326,42 @@ class LegalManager
      */
     public static function get_legal_data($from, $number_of_items, $column)
     {
-        $table = Database::get_main_table(TABLE_MAIN_LEGAL);
-        $lang_table = Database::get_main_table(TABLE_MAIN_LANGUAGE);
         $from = (int) $from;
         $number_of_items = (int) $number_of_items;
-        $column = (int) $column;
 
-        $sql = "SELECT version, original_name as language, content, changes, type, FROM_UNIXTIME(date)
-                FROM $table
-                INNER JOIN $lang_table l
-                ON (language_id = l.id)
-                ORDER BY language, version ASC
-                LIMIT $from, $number_of_items ";
+        $rows = self::legalQueryBuilder()
+            ->select(
+                'l.version AS version',
+                'lang.originalName AS language',
+                'l.content AS content',
+                'l.changes AS changes',
+                'l.type AS type',
+                'l.date AS date'
+            )
+            ->innerJoin(Language::class, 'lang', 'WITH', 'l.languageId = lang.id')
+            ->orderBy('lang.originalName', 'ASC')
+            ->addOrderBy('l.version', 'ASC')
+            ->setFirstResult($from)
+            ->setMaxResults($number_of_items)
+            ->getQuery()
+            ->getArrayResult();
 
-        // TODO(db-neutral): FROM_UNIXTIME() has no DQL equivalent with the same session-timezone semantics
-        $result = Database::query($sql);
         $legals = [];
-        while ($legal = Database::fetch_array($result)) {
+        foreach ($rows as $row) {
+            // Numeric keys are kept alongside the named ones: SortableTable reads the cells by position.
+            $legal = array_values($row);
+            // Formatted in UTC in PHP (was FROM_UNIXTIME(), which used the MySQL session time zone).
+            $legal[5] = gmdate('Y-m-d H:i:s', (int) $legal[5]);
             // max 2000 chars
-            $languages[] = $legal[1];
-            if (strlen($legal[2]) > 2000) {
-                $legal[2] = substr(strip_tags($legal[2]), 0, 2000).' ... ';
+            if (strlen((string) $legal[2]) > 2000) {
+                $legal[2] = substr(strip_tags((string) $legal[2]), 0, 2000).' ... ';
             }
             if (0 == $legal[4]) {
                 $legal[4] = get_lang('HTML');
             } elseif (1 == $legal[4]) {
                 $legal[4] = get_lang('Page Link');
             }
-            $legals[] = $legal;
+            $legals[] = array_merge(array_combine(array_keys($row), $legal), $legal);
         }
 
         return $legals;

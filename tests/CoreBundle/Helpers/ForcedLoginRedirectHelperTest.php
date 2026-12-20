@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ForcedLoginRedirectHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -120,9 +121,8 @@ final class ForcedLoginRedirectHelperTest extends TestCase
 
     /**
      * These paths carry the handshake or end the session. Redirecting them loops forever.
-     *
-     * @dataProvider alwaysExemptPathProvider
      */
+    #[DataProvider('alwaysExemptPathProvider')]
     public function testProviderHandshakeAndLogoutAreAlwaysExempt(string $path): void
     {
         $helper = $this->createHelper(['keycloak' => $this->providerConfig(true)]);
@@ -263,7 +263,7 @@ final class ForcedLoginRedirectHelperTest extends TestCase
      */
     private function createHelper(array $providers): ForcedLoginRedirectHelper
     {
-        $urlGenerator = $this->createMock(UrlGeneratorInterface::class);
+        $urlGenerator = $this->createStub(UrlGeneratorInterface::class);
         $urlGenerator
             ->method('generate')
             ->willReturnCallback(
@@ -285,7 +285,7 @@ final class ForcedLoginRedirectHelperTest extends TestCase
         // empty, and the configuration resolves through "default".
         $configHelper = new AuthenticationConfigHelper(
             new ParameterBag(['authentication' => ['default' => ['oauth2' => $providers]]]),
-            new AccessUrlHelper($this->createMock(AccessUrlRepository::class), new RequestStack())
+            new AccessUrlHelper($this->createStub(AccessUrlRepository::class), new RequestStack())
         );
 
         return new ForcedLoginRedirectHelper($configHelper, $urlGenerator, new NullLogger());

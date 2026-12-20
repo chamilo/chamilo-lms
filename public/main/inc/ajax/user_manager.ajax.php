@@ -40,19 +40,56 @@ switch ($action) {
         $courseId = isset($_REQUEST['course_id']) ? (int) $_REQUEST['course_id'] : 0;
         $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
 
-        $user_info = api_get_user_info($_REQUEST['user_id']);
+        $userId = isset($_REQUEST['user_id']) ? (int) $_REQUEST['user_id'] : 0;
+        $user_info = api_get_user_info($userId);
         $isAnonymous = api_is_anonymous();
+        $currentUserId = api_get_user_id();
         // Close the session as we don't need it any further
         session_write_close();
 
-        if ($isAnonymous && $courseId) {
-            if ('false' === api_get_setting('catalog.course_catalog_published')) {
+        if (empty($user_info)) {
+            break;
+        }
+
+        // Unprivileged users may only see the users related to them, as in GET /api/users
+        if (!$isAnonymous) {
+            $authorizationChecker = Container::getAuthorizationChecker();
+            $isPrivileged = $authorizationChecker->isGranted('ROLE_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_SUPER_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_GLOBAL_ADMIN')
+                || $authorizationChecker->isGranted('ROLE_TEACHER')
+                || $authorizationChecker->isGranted('ROLE_SESSION_MANAGER');
+            $allowSendToAll = 'true' === api_get_setting('message.allow_send_message_to_all_platform_users')
+                && 1 === (int) $user_info['active'];
+
+            if (!$isPrivileged
+                && !$allowSendToAll
+                && !Container::getUserRepository()->isRelatedUser($currentUserId, $userId)
+            ) {
+                break;
+            }
+        }
+
+        // Anonymous visitors may only see the teachers (or session coaches) of a course published in the catalog
+        if ($isAnonymous) {
+            if (empty($courseId) || 'false' === api_get_setting('catalog.course_catalog_published')) {
                 break;
             }
 
             $coursesNotInCatalog = CoursesAndSessionsCatalog::getCoursesToAvoid();
 
             if (in_array($courseId, $coursesNotInCatalog)) {
+                break;
+            }
+
+            $isCourseTeacher = CourseManager::isCourseTeacher($userId, $courseId);
+
+            if (!$isCourseTeacher && $sessionId) {
+                $coachIds = array_column(CourseManager::get_coachs_from_course($sessionId, $courseId), 'user_id');
+                $isCourseTeacher = in_array($userId, array_map('intval', $coachIds), true);
+            }
+
+            if (!$isCourseTeacher) {
                 break;
             }
         }
@@ -188,6 +225,11 @@ switch ($action) {
         }
         break;
     case 'active_user':
+        // State-changing GET request (no page in the code base calls it any more): it needs the session token.
+        if (!Security::check_token('get')) {
+            echo '-1';
+            break;
+        }
         $allow = ('true' === api_get_setting('session.allow_disable_user_for_session_admin'));
         if ((api_is_platform_admin() && api_global_admin_can_edit_admin($_GET['user_id'])) ||
             (
@@ -200,11 +242,7 @@ switch ($action) {
             $status = intval($_GET['status']);
 
             if (!empty($user_id)) {
-                $user_table = Database::get_main_table(TABLE_MAIN_USER);
-                $sql = "UPDATE $user_table
-                        SET active = '".$status."'
-                        WHERE id = '".$user_id."'";
-                $result = Database::query($sql);
+                UserManager::setActiveColumn($user_id, $status);
 
                 // The permission check above already loaded this user into Doctrine with the
                 // previous status. Reload it, or the message below sees an inactive recipient

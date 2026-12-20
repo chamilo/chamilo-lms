@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import { ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
@@ -94,7 +95,7 @@ function remove() {
 </script>
 
 <template>
-  <div class="rounded-xl border border-gray-100 bg-white p-5 space-y-3">
+  <div class="rounded-xl border border-gray-20 bg-white p-5 space-y-3">
     <p class="text-sm">
       {{ t("Upload a .color file to customize chart colors in the current visual theme.") }}
       <code>palettes/pchart/default.color</code>
@@ -107,17 +108,18 @@ function remove() {
       <span v-else-if="hasCustomPalette">{{ t("Custom chart palette") }}</span>
       <span v-else>{{ t("Default chart palette") }}</span>
     </p>
-    <p
+    <BaseMessage
       v-if="!isLoading && themeDirectoryExists === false"
       role="alert"
-      class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+      type="warning"
+      variant="light"
     >
       {{
         t(
           "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette.",
         )
       }}
-    </p>
+    </BaseMessage>
     <input
       ref="fileInput"
       type="file"

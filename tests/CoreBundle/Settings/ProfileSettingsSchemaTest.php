@@ -25,13 +25,13 @@ final class ProfileSettingsSchemaTest extends TestCase
         $this->assertSame('true', $settingsBuilder->resolve([])['split_users_upload_directory']);
         $this->assertContains('split_users_upload_directory', $schema->getHiddenSettings());
 
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $repository->method('findAll')->willReturn([]);
         $schema->setRepository($repository);
-        $schema->setTranslator($this->createMock(TranslatorInterface::class));
+        $schema->setTranslator($this->createStub(TranslatorInterface::class));
 
         $addedFields = [];
-        $formBuilder = $this->createMock(FormBuilderInterface::class);
+        $formBuilder = $this->createStub(FormBuilderInterface::class);
         $formBuilder->method('all')->willReturn([]);
         $formBuilder->method('add')->willReturnCallback(
             static function ($name) use (&$addedFields, $formBuilder): FormBuilderInterface {

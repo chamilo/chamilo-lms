@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\OAuthAccessToken;
 use DateTime;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -28,7 +29,7 @@ final class OAuthAccessTokenRepository extends ServiceEntityRepository
             ->andWhere('token.revokedAt IS NULL')
             ->andWhere('token.expiresAt > :now')
             ->setParameter('hash', $hash)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setMaxResults(1)
             ->getQuery()
             ->getOneOrNullResult()
@@ -46,7 +47,7 @@ final class OAuthAccessTokenRepository extends ServiceEntityRepository
             ->update()
             ->set('token.lastUsedAt', ':now')
             ->andWhere('token.id = :id')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('id', $token->getId())
             ->getQuery()
             ->execute()
@@ -62,7 +63,7 @@ final class OAuthAccessTokenRepository extends ServiceEntityRepository
             ->set('token.revokedAt', ':now')
             ->andWhere('token.grantId = :grantId')
             ->andWhere('token.revokedAt IS NULL')
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->setParameter('grantId', $grantId)
             ->getQuery()
             ->execute()
@@ -81,7 +82,7 @@ final class OAuthAccessTokenRepository extends ServiceEntityRepository
             ->andWhere('token.expiresAt > :now')
             ->setParameter('userId', $userId)
             ->setParameter('accessUrlId', $accessUrlId)
-            ->setParameter('now', $now)
+            ->setParameter('now', $now, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->getResult()
         ;
@@ -92,7 +93,7 @@ final class OAuthAccessTokenRepository extends ServiceEntityRepository
         return (int) $this->createQueryBuilder('token')
             ->delete()
             ->andWhere('token.expiresAt < :before')
-            ->setParameter('before', $before)
+            ->setParameter('before', $before, Types::DATETIME_MUTABLE)
             ->getQuery()
             ->execute()
         ;

@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CToolIntro;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CToolIntro>
+ */
 final class CToolIntroRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)

@@ -272,7 +272,7 @@ const forumAvailabilityMessage = computed(() => {
     return t("The forum is locked.")
   }
 
-  if (!isAllowedToEdit.value && 1 !== Number(forum.value?.allowNewThreads || 0)) {
+  if (!isAllowedToEdit.value && (forum.value?.questionAnswer || 1 !== Number(forum.value?.allowNewThreads || 0))) {
     return t("New threads are not allowed in this forum.")
   }
 
@@ -281,7 +281,8 @@ const forumAvailabilityMessage = computed(() => {
 const canSubmitThread = computed(
   () =>
     isAllowedToEdit.value ||
-    ("open" === forumAvailabilityStatus.value &&
+    (!forum.value?.questionAnswer &&
+      "open" === forumAvailabilityStatus.value &&
       0 === Number(forum.value?.locked || 0) &&
       1 === Number(forum.value?.allowNewThreads || 0)),
 )

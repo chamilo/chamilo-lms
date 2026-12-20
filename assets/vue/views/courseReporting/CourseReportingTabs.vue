@@ -124,9 +124,20 @@ const routeNames = {
 const trackingTabKeys = new Set(["groups", "resources", "course", "exams", "audit"])
 const isGlobalTrackingContext = computed(() => route.query.returnTo === "global-reporting-tracking")
 
-const returnLabel = computed(() => (isGlobalTrackingContext.value ? "Exam tracking" : "Courses"))
+const isAdminSessionContext = computed(
+  () =>
+    route.query.returnTo === "admin-session-overview" &&
+    Number.isSafeInteger(Number(route.query.sid)) &&
+    Number(route.query.sid) > 0,
+)
+const returnLabel = computed(() =>
+  isAdminSessionContext.value ? "Session overview" : isGlobalTrackingContext.value ? "Exam tracking" : "Courses",
+)
 
 const returnRoute = computed(() => {
+  if (isAdminSessionContext.value) {
+    return { name: "AdminSessionOverview", query: { id_session: String(Number(route.query.sid)) } }
+  }
   if (isGlobalTrackingContext.value) {
     return {
       name: "GlobalReportingExams",

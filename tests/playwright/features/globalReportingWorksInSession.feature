@@ -14,12 +14,12 @@ Feature: Works in session report
   Scenario: Create the course of the report
     Given I am a platform administrator
     And I wait for the page to be loaded
-    And I am on "/main/admin/course_add.php"
+    And I am on "/admin/course-add"
     And I wait for the page to be loaded
     And I fill in "title" with "WISREPORT"
-    And I select "Language skills" from the ajax select "update_course_course_categories"
-    And I select "English" from "course_language"
-    When I press "submit"
+    And I select administrative course category "Language skills"
+    And I select administrative course language "English"
+    When I submit the administrative course creation form
     And wait very long for the page to be loaded
     And I am on "/admin/course-list?keyword=WISREPORT"
     And I wait for the page to be loaded
@@ -76,7 +76,7 @@ Feature: Works in session report
     Then I press "Upload file"
     And wait for the page to be loaded
     Then I attach the file "/public/favicon.ico" to the upload dropzone
-    And I press "Upload file"
+    And I press "Submit"
     And wait for the page to be loaded when ready
     # The "File uploaded successfully" toast can be gone before a slow runner checks it. The administrator scenario
     # below proves the submission: the last sent work date of the learner is filled.

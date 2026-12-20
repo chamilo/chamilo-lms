@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\PaletteFile;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PaletteFileTest extends TestCase
@@ -20,16 +21,14 @@ final class PaletteFileTest extends TestCase
         ], PaletteFile::parse("186,206,151,100\r\n0,12,255,0\n"));
     }
 
-    /**
-     * @dataProvider invalidPalettes
-     */
+    #[DataProvider('invalidPalettes')]
     public function testRejectsInvalidPaletteWithoutSilentlySkippingLines(string $input): void
     {
         $this->expectException(InvalidArgumentException::class);
         PaletteFile::parse($input);
     }
 
-    public function invalidPalettes(): iterable
+    public static function invalidPalettes(): iterable
     {
         yield 'empty' => [''];
 

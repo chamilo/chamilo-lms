@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, reactive, computed, onMounted } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -97,46 +98,47 @@ onMounted(loadReport)
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div class="rounded-3xl border border-gray-20 bg-white p-6 shadow-sm">
       <h2 class="mb-4 text-xl font-semibold">
-        {{ course.title }} <span class="text-gray-500">({{ course.code }})</span>
+        {{ course.title }} <span class="text-gray-90">({{ course.code }})</span>
       </h2>
       <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Learners") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Learners") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : metrics.learners }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Total time") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Total time") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : formatDuration(metrics.totalTimeSeconds) }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Average progress") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Average progress") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : formatPercent(metrics.avgProgress) }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Average score") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Average score") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : formatPercent(metrics.avgScore) }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Sessions") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Sessions") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : metrics.sessionsCount }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("URLs") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("URLs") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : metrics.urlsCount }}</dd>
         </div>
       </dl>
     </div>
 
-    <p class="text-sm text-gray-500">
+    <p class="text-sm text-gray-90">
       {{
         t(
           "Direct enrollment belongs to the course as a whole, not to a specific URL, so the same 'Direct' figures are repeated below for every URL this course is linked to. Sessions are the intended way to share a course across URLs with metrics that actually differ per URL.",

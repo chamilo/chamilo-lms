@@ -152,7 +152,7 @@ class Display
         Template::setVueParams($params);
         $content = Container::getTwig()->render($tpl, $params);
         $response->setContent($content);
-        $response->send();
+        Template::sendLegacyResponse($response);
         exit;
     }
 
@@ -2941,10 +2941,18 @@ HTML;
         $themeHelper = Container::$container->get(ThemeHelper::class);
 
         $themeColorsUrl = $themeHelper->getThemeAssetUrl('colors.css');
+        $customCssUrl = $themeHelper->getCustomCssUrl();
 
         $colorThemeItem = $themeColorsUrl
             ? '{ type: "stylesheet", src: "'.$themeColorsUrl.'" },'
             : '';
+        $customCssItem = '';
+        if ('' !== $customCssUrl) {
+            $encodedCustomCssUrl = json_encode($customCssUrl);
+            if (is_string($encodedCustomCssUrl)) {
+                $customCssItem = '{ type: "stylesheet", src: '.$encodedCustomCssUrl.' },';
+            }
+        }
 
         return '$.frameReady(function() {},
             "'.$frameName.'",
@@ -2953,6 +2961,7 @@ HTML;
                 { type: "script", src: "/build/legacy_framereadyloader.js" },
                 { type: "stylesheet", src: "/build/legacy_framereadyloader.css" },
                 '.$colorThemeItem.'
+                '.$customCssItem.'
             ],
             '.$jsConditionalFunction
             .');';

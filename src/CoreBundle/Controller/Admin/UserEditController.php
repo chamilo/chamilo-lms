@@ -17,6 +17,8 @@ use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use CourseManager;
 use Database;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,6 +33,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -141,6 +144,7 @@ final class UserEditController extends AbstractController
             'emailTemplateTypes' => $this->buildEmailTemplateTypes(),
             'loginAsToken' => $this->csrfTokenManager->getToken('login_as')->getValue(),
             'canLoginAs' => $this->canLoginAs($currentUser, $user),
+            'twoFactorResetUrl' => $this->canResetTwoFactor($currentUser, $user) ? $this->generateUrl('admin_user_two_factor_reset', ['id' => $userId]) : null,
             'user' => [
                 'id' => $user->getId(),
                 'firstname' => $user->getFirstname(),
@@ -432,7 +436,8 @@ final class UserEditController extends AbstractController
             (bool) $sendMail,
             $resetPassword,
             $user->getAddress(),
-            $emailTemplate
+            $emailTemplate,
+            applyTemporaryPasswordPolicy: true
         );
 
         UserManager::subscribeUserToBossList(
@@ -530,6 +535,43 @@ final class UserEditController extends AbstractController
         }
 
         return null;
+    }
+
+    #[IsGranted('ROLE_ADMIN')]
+    #[Route('/admin/user-two-factor/{id}', name: 'admin_user_two_factor_reset', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function resetTwoFactor(int $id, Request $request, TwoFactorCredentials $credentials, TwoFactorPolicy $policy): Response
+    {
+        $user = $this->userRepository->find($id);
+        if (!$user instanceof User) {
+            throw $this->createNotFoundException();
+        }
+        $actor = $this->getCurrentUser();
+        if (!$this->canResetTwoFactor($actor, $user) || null !== $this->denyIfCannotEditTargetUser($user)) {
+            throw $this->createAccessDeniedException();
+        }
+        if ($request->isMethod('POST')) {
+            if (!$this->csrfTokenManager->isTokenValid(new CsrfToken('admin_two_factor_'.$id, (string) $request->request->get('_token', '')))) {
+                throw $this->createAccessDeniedException();
+            }
+            $force = $request->request->getBoolean('force');
+            if ($force && !$policy->enabled()) {
+                throw $this->createAccessDeniedException();
+            }
+            $credentials->reset($user, $force, (int) $actor->getId());
+            $this->addFlash('success', $this->translator->trans('Two-factor authentication has been reset.'));
+
+            return $this->redirectToRoute('admin_user_two_factor_reset', ['id' => $id]);
+        }
+        $response = $this->render('@ChamiloCore/Account/two_factor_reset.html.twig', ['target' => $user, 'can_force' => $policy->enabled()]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
+    }
+
+    private function canResetTwoFactor(User $actor, User $target): bool
+    {
+        return $this->isGranted('ROLE_ADMIN') && !$this->isGranted('IS_IMPERSONATOR') && $actor->getId() !== $target->getId()
+            && (!$target->isAdmin() && !$target->isSuperAdmin() || $actor->isSuperAdmin());
     }
 
     private function getCurrentUser(): User

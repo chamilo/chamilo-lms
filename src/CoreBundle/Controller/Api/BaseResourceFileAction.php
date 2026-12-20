@@ -258,6 +258,25 @@ class BaseResourceFileAction
     }
 
     /**
+     * The parent for a new node: the body's one, checked against the current course, or else the
+     * course node. Always giving one keeps ResourceListener from falling back to an unchecked
+     * parentResourceNodeId from the query. Null only without a course context.
+     */
+    protected function resolveParentNodeInCurrentCourse(
+        CidReqHelper $cidReqHelper,
+        mixed $parentResourceNodeId,
+        EntityManagerInterface $em
+    ): ?int {
+        if (!empty($parentResourceNodeId)) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, (int) $parentResourceNodeId, $em);
+
+            return (int) $parentResourceNodeId;
+        }
+
+        return $cidReqHelper->getCourseEntity()?->getResourceNode()?->getId();
+    }
+
+    /**
      * A resource referenced by id from the body (e.g. a link category) must already live in
      * the current course, otherwise a teacher could attach their content to another course's.
      */
@@ -395,6 +414,11 @@ class BaseResourceFileAction
         return $contentData;
     }
 
+    /**
+     * @template T of object
+     *
+     * @param ResourceRepository<T> $resourceRepository
+     */
     public function handleCreateCommentRequest(
         AbstractResource $resource,
         ResourceRepository $resourceRepository,
@@ -617,6 +641,9 @@ class BaseResourceFileAction
                                 // Quota check with delta: new - old
                                 $oldBytes = 0;
                                 $existingNode = $existingDocument->getResourceNode();
+                                if ($existingNode?->hasDocumentAlternativeFormats()) {
+                                    throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                                }
                                 $existingFile = $existingNode?->getFirstResourceFile();
                                 if ($existingFile instanceof ResourceFile) {
                                     $oldBytes = (int) ($existingFile->getSize() ?? 0);
@@ -918,11 +945,17 @@ class BaseResourceFileAction
             $content = $this->sanitizeContentFileForUpdate((string) $content, $request, $resourceNode);
 
             if ($resource instanceof CDocument && $repo instanceof CDocumentRepository) {
-                $repo->updateStoredFileContent(
-                    $resource,
-                    $content,
-                    $this->resolveUpdatedContentMimeType($request, $resourceNode, $content),
-                );
+                $mime = $this->resolveUpdatedContentMimeType($request, $resourceNode, $content);
+                $file = $resourceNode->getFirstResourceFile();
+                if ('text/html' === $mime && $file instanceof ResourceFile) {
+                    if ($resourceNode->hasDocumentAlternativeFormats()) {
+                        throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                    }
+                    // The PUT processor writes sanitized HTML only after link, move and validation checks.
+                    $request->attributes->set('_chamilo_document_html', [$resource->getIid(), $file->getId(), $content]);
+                } else {
+                    $repo->updateStoredFileContent($resource, $content, $mime);
+                }
             } else {
                 $repo->updateResourceFileContent($resource, $content);
             }

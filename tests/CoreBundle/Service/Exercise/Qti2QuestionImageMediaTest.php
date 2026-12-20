@@ -114,9 +114,9 @@ final class Qti2QuestionImageMediaTest extends TestCase
     private function service(): Qti2QuestionImageMedia
     {
         return new Qti2QuestionImageMedia(
-            $this->createMock(EntityManagerInterface::class),
-            $this->createMock(ResourceNodeRepository::class),
-            new CQuizQuestionRepository($this->createMock(ManagerRegistry::class)),
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(ResourceNodeRepository::class),
+            new CQuizQuestionRepository($this->createStub(ManagerRegistry::class)),
             new RequestStack(),
         );
     }

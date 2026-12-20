@@ -18,7 +18,7 @@ use Throwable;
 
 use const ENT_QUOTES;
 
-final class GeminiProvider implements AiProviderInterface, AiImageProviderInterface, AiDocumentProviderInterface, AiVideoJobProviderInterface
+final class GeminiProvider implements AiProviderInterface, AiImageProviderInterface, AiDocumentProviderInterface, AiVideoJobProviderInterface, AiTextDocumentInputInterface
 {
     private array $providerConfig;
     private string $apiKey;
@@ -79,7 +79,7 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
             throw new RuntimeException('Gemini configuration for text processing is missing.');
         }
 
-        $this->textModel = (string) ($textCfg['model'] ?? 'gemini-2.5-flash');
+        $this->textModel = (string) ($textCfg['model'] ?? 'gemini-3.5-flash-lite');
         $this->textUrlTemplate = (string) ($textCfg['url'] ?? 'https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent');
         $this->textTemperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->textMaxOutputTokens = (int) ($textCfg['max_output_tokens'] ?? 1000);
@@ -188,6 +188,96 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
         return trim($result);
     }
 
+    /**
+     * Send a PDF inline (inline_data part) together with the prompt through generateContent.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function generateTextFromDocument(
+        string $prompt,
+        string $toolName,
+        string $filename,
+        string $mimeType,
+        string $binaryContent,
+        array $options = []
+    ): ?string {
+        $userId = $this->getUserId();
+        if (!$userId) {
+            error_log('[AI][Gemini][document_input] User not authenticated.');
+
+            return 'Error: User is not authenticated.';
+        }
+
+        $promptTrimmed = trim($prompt);
+        if ('' === $promptTrimmed) {
+            return 'Error: Empty prompt.';
+        }
+
+        if ('' === trim($filename) || '' === trim($mimeType) || '' === $binaryContent) {
+            return 'Error: Missing document payload.';
+        }
+
+        if ('application/pdf' !== strtolower(trim($mimeType))) {
+            return 'Error: Unsupported document type.';
+        }
+
+        $resolved = $this->resolveTextOptions($options);
+
+        $payload = [
+            'contents' => [
+                [
+                    'role' => 'user',
+                    'parts' => [
+                        [
+                            'inline_data' => [
+                                'mime_type' => 'application/pdf',
+                                'data' => base64_encode($binaryContent),
+                            ],
+                        ],
+                        ['text' => $promptTrimmed],
+                    ],
+                ],
+            ],
+            'generationConfig' => [
+                'temperature' => $resolved['temperature'],
+                'maxOutputTokens' => $resolved['max_output_tokens'],
+            ],
+        ];
+
+        $this->lastTextError = null;
+        $data = $this->postJson($resolved['url'], $payload);
+        if (empty($data)) {
+            return 'Error: '.($this->lastTextError ?? 'Gemini returned an empty response.');
+        }
+
+        $text = $this->extractFirstTextFromGenerateContent($data);
+        if (null === $text || '' === trim($text)) {
+            $reason = $this->extractGeminiNoTextReason($data);
+            error_log('[AI][Gemini][document_input] '.$reason);
+
+            return 'Error: '.$reason;
+        }
+
+        $usageMeta = \is_array($data['usageMetadata'] ?? null) ? $data['usageMetadata'] : [];
+        $promptTokens = (int) ($usageMeta['promptTokenCount'] ?? 0);
+        $completionTokens = (int) ($usageMeta['candidatesTokenCount'] ?? 0);
+
+        try {
+            $this->saveAiRequest(
+                userId: $userId,
+                toolName: $toolName,
+                requestText: mb_substr($promptTrimmed, 0, 900),
+                promptTokens: $promptTokens,
+                completionTokens: $completionTokens,
+                totalTokens: (int) ($usageMeta['totalTokenCount'] ?? ($promptTokens + $completionTokens))
+            );
+        } catch (Throwable $e) {
+            error_log('[AI][Gemini][document_input] Usage logging failed: '.$e->getMessage());
+        }
+
+        return trim($text);
+    }
+
     public function generateQuestions(string $topic, int $numQuestions, string $questionType, string $language): ?string
     {
         $prompt = \sprintf(
@@ -254,7 +344,7 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
 
             $chapterPrompt = \sprintf(
                 'Create a learning chapter in HTML for "%s" in "%s" with %d words.
-                Title: "%s". Assume the reader already knows the context.',
+                Title: "%s". Assume the reader already knows the context. Return raw HTML without Markdown code fences or a language label.',
                 $topic,
                 $language,
                 $wordsCount,
@@ -274,6 +364,8 @@ final class GeminiProvider implements AiProviderInterface, AiImageProviderInterf
             }
 
             $safeTitle = htmlspecialchars($chapterTitle, ENT_QUOTES, 'UTF-8');
+            $chapterContent = LearningPathChapterHtml::normalize($chapterContent);
+
             $lpItems[] = [
                 'title' => $chapterTitle,
                 'content' => "<html><head><title>{$safeTitle}</title></head><body>{$chapterContent}</body></html>",

@@ -15,6 +15,9 @@ use Chamilo\CourseBundle\Entity\CSurvey;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CSurvey>
+ */
 final class CSurveyRepository extends ResourceRepository
 {
     use NestedTreeRepositoryTrait;

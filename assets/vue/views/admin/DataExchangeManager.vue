@@ -16,7 +16,7 @@
       />
     </SectionHeader>
 
-    <p v-if="selectedThirdPartyName" class="text-h3 text-gray-600 mb-4 ms-1">
+    <p v-if="selectedThirdPartyName" class="text-h3 text-gray-90 mb-4 ms-1">
       {{ selectedThirdPartyName }}
     </p>
 
@@ -50,7 +50,7 @@
             >
               {{ user.firstname }} {{ user.lastname }}
             </span>
-            <span v-if="exchangeUsersMap[data['@id']].length > 3" class="text-xs text-gray-600">
+            <span v-if="exchangeUsersMap[data['@id']].length > 3" class="text-xs text-gray-90">
               +{{ exchangeUsersMap[data['@id']].length - 3 }} more
             </span>
           </div>

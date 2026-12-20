@@ -659,6 +659,13 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     protected Collection $courseGroupsAsTutor;
     #[ORM\Column(name: 'status', type: 'integer')]
     protected int $status;
+
+    /**
+     * Writable only by admins (see UserSerializerContextBuilder): it often identifies the user in imports
+     * and single sign-on, so users must not change their own.
+     */
+    #[Groups(['user:read', 'user:admin:write'])]
+    #[Assert\Length(max: 40)]
     #[ORM\Column(name: 'official_code', type: 'string', length: 40, nullable: true)]
     protected ?string $officialCode = null;
     #[ORM\Column(name: 'picture_uri', type: 'string', length: 255, nullable: true)]
@@ -762,6 +769,12 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     #[Groups(['user:read', 'user:write'])]
     #[ORM\Column(name: 'password_updated_at', type: 'datetime', nullable: true)]
     protected ?DateTimeInterface $passwordUpdatedAt = null;
+
+    #[ORM\Column(name: 'must_change_password', type: 'boolean', options: ['default' => false])]
+    private bool $mustChangePassword = false;
+
+    #[ORM\Column(name: 'password_temporary_expires_at', type: 'datetime', nullable: true)]
+    private ?DateTimeInterface $passwordTemporaryExpiresAt = null;
 
     /**
      * Context roles must NEVER be persisted.
@@ -2687,6 +2700,32 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
     public function setMfaLastUsed(?DateTimeInterface $mfaLastUsed): self
     {
         $this->mfaLastUsed = $mfaLastUsed;
+
+        return $this;
+    }
+
+    public function mustChangePassword(): bool
+    {
+        return $this->mustChangePassword;
+    }
+
+    public function getPasswordTemporaryExpiresAt(): ?DateTimeInterface
+    {
+        return $this->passwordTemporaryExpiresAt;
+    }
+
+    public function markTemporaryPassword(?DateTimeInterface $expiresAt): self
+    {
+        $this->mustChangePassword = true;
+        $this->passwordTemporaryExpiresAt = $expiresAt;
+
+        return $this;
+    }
+
+    public function clearTemporaryPassword(): self
+    {
+        $this->mustChangePassword = false;
+        $this->passwordTemporaryExpiresAt = null;
 
         return $this;
     }

@@ -114,7 +114,7 @@ class SessionController extends AbstractController
                     'complete_name' => UserManager::formatUserFullName($courseCoach),
                     'image' => $illustrationRepo->getIllustrationUrl($courseCoach),
                     'diploma' => $courseCoach->getDiplomas(),
-                    'openarea' => $courseCoach->getOpenarea(),
+                    'openarea' => LegacySecurity::remove_XSS((string) $courseCoach->getOpenarea(), $readerHtmlProfile),
                     'extra_fields' => $userValues->getAllValuesForAnItem(
                         $courseCoach->getId(),
                         null,
@@ -256,6 +256,8 @@ class SessionController extends AbstractController
 
         $params = [
             'session' => $session,
+            // The page is public: filter the session manager's HTML with the reader's profile.
+            'session_description' => LegacySecurity::remove_XSS((string) $session->getDescription(), $readerHtmlProfile),
             'redirect_to_session' => $redirectToSession,
             'courses' => $courses,
             'essence' => $essence,

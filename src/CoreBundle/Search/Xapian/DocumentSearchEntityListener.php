@@ -24,6 +24,7 @@ final class DocumentSearchEntityListener
     public function __construct(
         private readonly DocumentXapianIndexer $indexer,
         private readonly RequestStack $requestStack,
+        private readonly DocumentIndexingDeferral $indexingDeferral,
     ) {}
 
     public function postPersist(CDocument $document, LifecycleEventArgs $args): void
@@ -38,14 +39,16 @@ final class DocumentSearchEntityListener
             return;
         }
 
-        try {
-            $this->indexer->indexDocument($document);
-        } catch (Throwable $e) {
-            error_log(
-                '[Xapian] DocumentSearchEntityListener postPersist: indexing failed: '.
-                $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
-            );
-        }
+        $this->indexingDeferral->runOrDefer(function () use ($document): void {
+            try {
+                $this->indexer->indexDocument($document);
+            } catch (Throwable $e) {
+                error_log(
+                    '[Xapian] DocumentSearchEntityListener postPersist: indexing failed: '.
+                    $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
+                );
+            }
+        });
     }
 
     public function postUpdate(CDocument $document, LifecycleEventArgs $args): void
@@ -62,14 +65,16 @@ final class DocumentSearchEntityListener
             return;
         }
 
-        try {
-            $this->indexer->indexDocument($document);
-        } catch (Throwable $e) {
-            error_log(
-                '[Xapian] DocumentSearchEntityListener postUpdate: indexing failed: '.
-                $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
-            );
-        }
+        $this->indexingDeferral->runOrDefer(function () use ($document): void {
+            try {
+                $this->indexer->indexDocument($document);
+            } catch (Throwable $e) {
+                error_log(
+                    '[Xapian] DocumentSearchEntityListener postUpdate: indexing failed: '.
+                    $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
+                );
+            }
+        });
     }
 
     public function postRemove(CDocument $document, LifecycleEventArgs $args): void
@@ -89,14 +94,17 @@ final class DocumentSearchEntityListener
             return;
         }
 
-        try {
-            $this->indexer->deleteForResourceNodeId((int) $resourceNode->getId());
-        } catch (Throwable $e) {
-            error_log(
-                '[Xapian] DocumentSearchEntityListener '.$operation.': delete failed: '.
-                $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
-            );
-        }
+        $resourceNodeId = (int) $resourceNode->getId();
+        $this->indexingDeferral->runOrDefer(function () use ($resourceNodeId, $operation): void {
+            try {
+                $this->indexer->deleteForResourceNodeId($resourceNodeId);
+            } catch (Throwable $e) {
+                error_log(
+                    '[Xapian] DocumentSearchEntityListener '.$operation.': delete failed: '.
+                    $e->getMessage().' in '.$e->getFile().':'.$e->getLine()
+                );
+            }
+        });
     }
 
     private function shouldIndexDocumentFromRequest(): bool

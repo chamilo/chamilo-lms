@@ -13,6 +13,9 @@ use Chamilo\CourseBundle\Entity\CGroup;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ResourceRepository<CGroup>
+ */
 final class CGroupRepository extends ResourceRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -34,6 +37,16 @@ final class CGroupRepository extends ResourceRepository
         $this->addTitleQueryBuilder($title, $qb);
 
         return $qb;
+    }
+
+    /**
+     * The group with this id, only when it belongs to the given course.
+     */
+    public function findOneInCourse(int $groupId, Course $course): ?CGroup
+    {
+        $group = $this->find($groupId);
+
+        return $group instanceof CGroup && $group->isDirectChildOfCourse($course) ? $group : null;
     }
 
     public function findOneByTitle(string $name): ?CGroup

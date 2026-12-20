@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Service\Exercise;
 
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -26,9 +27,7 @@ final class ExerciseAttemptScoringServiceTest extends TestCase
         );
     }
 
-    /**
-     * @dataProvider fillBlankAnswerProvider
-     */
+    #[DataProvider('fillBlankAnswerProvider')]
     public function testFillBlankAnswerMatching(
         string $studentAnswer,
         string $correctAnswer,

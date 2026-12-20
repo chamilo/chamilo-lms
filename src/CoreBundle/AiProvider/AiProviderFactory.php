@@ -53,6 +53,7 @@ final class AiProviderFactory
         $typeSuffix = [
             'text' => '',
             'image' => 'Image',
+            'audio' => 'Audio',
             'video' => 'Video',
             'document' => 'Document',
             'document_process' => 'DocumentProcess',
@@ -62,6 +63,7 @@ final class AiProviderFactory
         $typeInterface = [
             'text' => AiProviderInterface::class,
             'image' => AiImageProviderInterface::class,
+            'audio' => AiAudioProviderInterface::class,
             'video' => AiVideoProviderInterface::class,
             'document' => AiDocumentProviderInterface::class,
             'document_process' => AiDocumentProcessProviderInterface::class,

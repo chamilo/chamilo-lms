@@ -10,6 +10,9 @@ use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AttendanceSignatureImage;
+use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -19,6 +22,7 @@ use Chamilo\CourseBundle\Entity\CAttendanceResult;
 use Chamilo\CourseBundle\Entity\CAttendanceResultComment;
 use Chamilo\CourseBundle\Entity\CAttendanceSheet;
 use Chamilo\CourseBundle\Entity\CAttendanceSheetLog;
+use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Repository\CAttendanceCalendarRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceSheetRepository;
@@ -43,6 +47,8 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+use const ENT_QUOTES;
+
 #[IsGranted('ROLE_USER')]
 #[Route('/attendance')]
 class AttendanceController extends AbstractController
@@ -56,6 +62,7 @@ class AttendanceController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly TranslatorInterface $translator,
         private readonly SettingsManager $settingsManager,
+        private readonly CourseFromRequestHelper $courseFromRequest,
     ) {}
 
     #[Route('/full-data', name: 'chamilo_core_attendance_get_full_data', methods: ['GET'])]
@@ -71,8 +78,8 @@ class AttendanceController extends AbstractController
         if (!$attendance) {
             throw $this->createNotFoundException('Attendance not found');
         }
-        // Only members of the attendance's course may read it.
-        $this->denyAccessUnlessGranted('VIEW', $attendance->getResourceNode());
+        // The full sheet includes other learners' signatures. Learners use student-dates.
+        $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
 
         $data = $this->attendanceCalendarRepository->findAttendanceWithData($attendanceId);
 
@@ -97,6 +104,7 @@ class AttendanceController extends AbstractController
         }
         // Roster + PII: teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -158,18 +166,57 @@ class AttendanceController extends AbstractController
         }
         // Teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
+
+        // Bind the requested roster to the same resource context. The resource voter above
+        // already checks course and session teachers, including coaches without a base-course role.
+        $course = $this->em->getRepository(Course::class)->find($courseId);
+        if (!$course instanceof Course) {
+            throw $this->createNotFoundException('Course not found');
+        }
+        $session = null;
+        if (null !== $sessionId) {
+            $session = $this->em->getRepository(Session::class)->find($sessionId);
+            if (!$session instanceof Session || !$session->hasCourse($course)) {
+                throw $this->createNotFoundException('Session not found in course');
+            }
+        }
+        $group = null;
+        if (null !== $groupId) {
+            $group = $this->em->getRepository(CGroup::class)->find($groupId);
+            if (!$group instanceof CGroup) {
+                throw $this->createNotFoundException('Group not found');
+            }
+        }
+        $available = $this->attendanceRepository->getResourcesByCourse($course, $session, $group, null, true, true)
+            ->andWhere('resource.iid = :attendanceId')
+            ->andWhere('resource.active <> 2')
+            ->setParameter('attendanceId', $id)
+            ->getQuery()
+            ->getResult()
+        ;
+        if ([] === $available) {
+            throw $this->createAccessDeniedException('Attendance is not available in the requested course context');
+        }
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
 
-        $students = $this->em->getRepository(User::class)->findUsersByContext($courseId, $sessionId, $groupId);
+        $userRepository = $this->em->getRepository(User::class);
+        $students = $userRepository->findUsersByContext($courseId, $sessionId, $groupId);
+        if (null !== $sessionId && null !== $groupId) {
+            // findUsersByContext prioritizes the session over the group. Keep only their intersection.
+            $groupUserIds = array_map(
+                static fn (User $user): int => $user->getId(),
+                $userRepository->findUsersByContext($courseId, null, $groupId),
+            );
+            $students = array_filter($students, static fn (User $user): bool => \in_array($user->getId(), $groupUserIds, true));
+        }
         $sheetRepo = $this->em->getRepository(CAttendanceSheet::class);
 
-        $course = $this->em->getRepository(Course::class)->find($courseId);
         $teacher = null;
 
         if ($sessionId) {
-            $session = $this->em->getRepository(Session::class)->find($sessionId);
             $rel = $session?->getCourseCoachesSubscriptions()
                 ->filter(fn ($rel) => $rel->getCourse()?->getId() === $courseId)
                 ->first()
@@ -187,6 +234,8 @@ class AttendanceController extends AbstractController
         }
 
         $showOfficialCode = $this->showOfficialCodeInAttendance();
+        $showSignatures = 'true' === $this->settingsManager->getSetting('attendance.enable_sign_attendance_sheet', true);
+        $hasSignatures = false;
 
         // Header
         $dataTable = [];
@@ -224,14 +273,13 @@ class AttendanceController extends AbstractController
                     'attendanceCalendar' => $calendar,
                 ]);
 
-                if (!$sheetEntity || null === $sheetEntity->getPresence()) {
-                    $row[] = '';
-
-                    continue;
-                }
-
-                $presence = $sheetEntity->getPresence();
-                $row[] = $stateLabels[$presence] ?? 'NP';
+                $presence = $sheetEntity?->getPresence();
+                $signature = $showSignatures && $sheetEntity
+                    ? AttendanceSignatureImage::toDataUri($sheetEntity->getSignature())
+                    : null;
+                $label = null === $presence ? '' : ($stateLabels[$presence] ?? 'NP');
+                $row[] = null === $signature ? $label : ['label' => $label, 'signature' => $signature];
+                $hasSignatures = $hasSignatures || null !== $signature;
 
                 if (CAttendanceSheet::ABSENT === $presence) {
                     $absences++;
@@ -262,25 +310,46 @@ class AttendanceController extends AbstractController
                 <tr><td><strong>Trainer:</strong></td><td>'.htmlspecialchars($teacher ?? '-').'</td></tr>
                 <tr><td><strong>Course:</strong></td><td>'.htmlspecialchars($course?->getTitleAndCode() ?? '-').'</td></tr>
                 <tr><td><strong>Date:</strong></td><td>'.date('F d, Y \a\t h:i A').'</td></tr>
-            </table>
+            </table>';
 
-            <table class="attendance">
-            <tr>';
-        foreach ($dataTable[0] as $cell) {
-            $html .= '<th>'.htmlspecialchars((string) $cell).'</th>';
-        }
-        $html .= '</tr>';
-
-        foreach (\array_slice($dataTable, 1) as $row) {
-            $html .= '<tr>';
-            foreach ($row as $cell) {
-                $class = 'NP' === $cell ? ' class="np"' : '';
-                $html .= "<td$class>".htmlspecialchars((string) $cell).'</td>';
+        // Repeat learner columns on each group of dates so signatures remain readable.
+        // Preserve the existing table layout when there are no valid signatures.
+        $fixedColumns = $showOfficialCode ? 5 : 4;
+        $dateColumns = $hasSignatures ? 4 : max(1, $totalCalendars);
+        for ($offset = 0; $offset < max(1, $totalCalendars); $offset += $dateColumns) {
+            if ($offset > 0) {
+                $html .= '<pagebreak />';
             }
-            $html .= '</tr>';
-        }
+            $html .= '<table class="attendance"><thead><tr>';
+            $header = array_merge(
+                \array_slice($dataTable[0], 0, $fixedColumns),
+                \array_slice($dataTable[0], $fixedColumns + $offset, $dateColumns),
+            );
+            foreach ($header as $cell) {
+                $html .= '<th>'.htmlspecialchars((string) $cell).'</th>';
+            }
+            $html .= '</tr></thead><tbody>';
 
-        $html .= '</table>';
+            foreach (\array_slice($dataTable, 1) as $row) {
+                $html .= '<tr>';
+                $cells = array_merge(
+                    \array_slice($row, 0, $fixedColumns),
+                    \array_slice($row, $fixedColumns + $offset, $dateColumns),
+                );
+                foreach ($cells as $cell) {
+                    $label = \is_array($cell) ? $cell['label'] : (string) $cell;
+                    $class = 'NP' === $label ? ' class="np"' : '';
+                    $html .= "<td$class>".htmlspecialchars($label);
+                    if (\is_array($cell)) {
+                        $html .= '<br /><img alt="'.htmlspecialchars($this->translator->trans('Signature')).'" src="'
+                            .htmlspecialchars($cell['signature'], ENT_QUOTES).'" style="width: 28mm; height: 10.5mm;" />';
+                    }
+                    $html .= '</td>';
+                }
+                $html .= '</tr>';
+            }
+            $html .= '</tbody></table>';
+        }
 
         try {
             $mpdf = new Mpdf([
@@ -290,10 +359,11 @@ class AttendanceController extends AbstractController
             $mpdf->WriteHTML($html);
 
             return new Response(
-                $mpdf->Output('', Destination::INLINE),
+                $mpdf->Output('', Destination::STRING_RETURN),
                 200,
                 [
                     'Content-Type' => 'application/pdf',
+                    'Cache-Control' => 'private, no-store',
                     'Content-Disposition' => 'attachment; filename="attendance-'.$id.'.pdf"',
                 ]
             );
@@ -315,6 +385,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher of the attendance's course only.
         $this->denyAccessUnlessGranted('EDIT', $attendance->getResourceNode());
+        $this->denyUnlessAttendanceInContext($attendance, $request, $courseId, $sessionId, $groupId);
 
         $calendars = $attendance->getCalendars();
         $totalCalendars = \count($calendars);
@@ -374,7 +445,7 @@ class AttendanceController extends AbstractController
             $notAttendedIndex = $showOfficialCode ? 4 : 3;
             array_splice($row, $notAttendedIndex, 0, $absences.'/'.$totalCalendars.' ('.$percentage.'%)');
 
-            $sheet->fromArray($row, null, 'A'.$rowNumber++);
+            $sheet->fromArray(SpreadsheetFormulaEscaper::escapeRow($row), null, 'A'.$rowNumber++);
         }
 
         // Output
@@ -802,6 +873,7 @@ class AttendanceController extends AbstractController
         }
         // Teacher-only: exposes every student's presence + signature for the date.
         $this->denyAccessUnlessGranted('EDIT', $calendar->getAttendance()->getResourceNode());
+        $this->denyUnlessAttendanceInContext($calendar->getAttendance(), $request, $cid, $sid, $gid);
 
         $users = $userRepository->findUsersByContext($cid, $sid, $gid);
         $presence = [];
@@ -881,6 +953,41 @@ class AttendanceController extends AbstractController
 
         $this->em->persist($log);
     }
+
+    /**
+     * The roster is read from the course, session and group named in the request, so they must be
+     * those of the attendance and those the EDIT right was granted in (cid/sid/gid): a right on the
+     * attendance gives none on another course, session or group.
+     */
+    private function denyUnlessAttendanceInContext(CAttendance $attendance, Request $request, int $courseId, ?int $sessionId, ?int $groupId): void
+    {
+        if ($courseId !== ($this->courseFromRequest->getCourseId($request) ?? 0)
+            || ($sessionId ?? 0) !== ($this->courseFromRequest->getSessionId($request) ?? 0)
+            || ($groupId ?? 0) !== ($this->courseFromRequest->getGroupId($request) ?? 0)
+        ) {
+            throw $this->createAccessDeniedException('The requested roster is not the one of the current course context');
+        }
+
+        foreach ($attendance->getResourceNode()->getResourceLinks() as $link) {
+            if ($link->getCourse()?->getId() !== $courseId) {
+                continue;
+            }
+
+            // A base course attendance is also shown in the sessions of its course.
+            $linkSessionId = $link->getSession()?->getId();
+            if (null !== $linkSessionId && $linkSessionId !== $sessionId) {
+                continue;
+            }
+
+            $linkGroupId = $link->getGroup()?->getIid();
+            if (null === $linkGroupId || $linkGroupId === $groupId) {
+                return;
+            }
+        }
+
+        throw $this->createAccessDeniedException('Attendance is not available in the requested course and session');
+    }
+
     private function showOfficialCodeInAttendance(): bool
     {
         return 'true' === $this->settingsManager->getSetting('attendance.attendance_add_official_code', true);

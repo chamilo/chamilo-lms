@@ -19,6 +19,9 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 
+/**
+ * @extends ServiceEntityRepository<Tag>
+ */
 class TagRepository extends ServiceEntityRepository
 {
     public function __construct(ManagerRegistry $registry)
@@ -34,7 +37,7 @@ class TagRepository extends ServiceEntityRepository
         $qb = $this->createQueryBuilder('t')
             ->where('t.tag LIKE :tag')
             ->andWhere('t.field = :field')
-            ->setParameter('field', $field)
+            ->setParameter('field', (int) $field->getId())
             ->setParameter('tag', "$tag%")
         ;
 
@@ -50,8 +53,8 @@ class TagRepository extends ServiceEntityRepository
             ->innerJoin('t.userRelTags', 'ut')
             ->where('t.field = :field')
             ->andWhere('ut.user = :user')
-            ->setParameter('field', $field)
-            ->setParameter('user', $user)
+            ->setParameter('field', (int) $field->getId())
+            ->setParameter('user', (int) $user->getId())
         ;
 
         return $qb->getQuery()->getResult();
@@ -68,7 +71,7 @@ class TagRepository extends ServiceEntityRepository
             ->innerJoin('t.extraFieldRelTags', 'et')
             ->where('et.itemId = :itemId')
             ->andWhere('et.field = :field')
-            ->setParameter('field', $extraField)
+            ->setParameter('field', (int) $extraField->getId())
             ->setParameter('itemId', $itemId)
         ;
 
@@ -138,13 +141,13 @@ class TagRepository extends ServiceEntityRepository
             ->createQueryBuilder('t')
             ->innerJoin(PortfolioRelTag::class, 'prt', Join::ON, 't = prt.tag')
             ->where('prt.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
         ;
 
         if ($session) {
             $qb
                 ->andWhere('prt.session = :session')
-                ->setParameter('session', $session)
+                ->setParameter('session', (int) $session->getId())
             ;
         } else {
             $qb->andWhere('prt.session IS NULL');

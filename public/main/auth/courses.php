@@ -264,8 +264,8 @@ switch ($action) {
         } else {
             $values = $_REQUEST;
             if ($allowExtraFields) {
-                $extraResult = $extraField->processExtraFieldSearch($values, $form, 'course', 'AND');
-                $conditions = $extraResult['condition'];
+                $extraResult = $extraField->processExtraFieldSearchFilters($values, $form);
+                $conditions = $extraResult['filters'];
                 $fields = $extraResult['fields'];
                 $defaults = $extraResult['defaults'];
 

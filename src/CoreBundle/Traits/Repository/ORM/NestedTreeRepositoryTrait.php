@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Traits\Repository\ORM;
 
-use Doctrine\ORM\Proxy\Proxy;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
+use Doctrine\Persistence\Proxy;
 use Exception;
 use Gedmo\Exception\InvalidArgumentException;
 use Gedmo\Exception\RuntimeException;
@@ -60,9 +60,9 @@ trait NestedTreeRepositoryTrait
     /**
      * Persists node in given position strategy.
      *
-     * @param mixed      $node
-     * @param null|mixed $child
-     * @param mixed      $position
+     * @param object      $node
+     * @param null|object $child
+     * @param mixed       $position
      */
     protected function persistAs($node, $child = null, $position = Nested::FIRST_CHILD)
     {
@@ -306,7 +306,7 @@ trait NestedTreeRepositoryTrait
                 if ($includeNode) {
                     $idField = $meta->getSingleIdentifierFieldName();
                     $qb->where('('.$qb->getDqlPart('where').') OR node.'.$idField.' = :rootNode');
-                    $qb->setParameter('rootNode', $node);
+                    $qb->setParameter('rootNode', $wrapped->getIdentifier());
                 }
             } else {
                 throw new \InvalidArgumentException('Node is not related to this repository');
@@ -810,7 +810,7 @@ trait NestedTreeRepositoryTrait
                 $em->close();
                 $em->getConnection()->rollback();
 
-                throw new RuntimeException('Transaction failed', null, $e);
+                throw new RuntimeException('Transaction failed', 0, $e);
             }
         } else {
             throw new InvalidArgumentException('Node is not related to this repository');
@@ -1114,7 +1114,7 @@ trait NestedTreeRepositoryTrait
             } elseif ($right == $left) {
                 $errors[] = "node [{$id}] has identical left and right values";
             } elseif ($parent) {
-                if ($parent instanceof Proxy && !$parent->__isInitialized__) {
+                if ($parent instanceof Proxy && !$parent->__isInitialized()) {
                     $em->refresh($parent);
                 }
                 $parentRight = $meta->getPropertyAccessor($config['right'])->getValue($parent);
@@ -1147,6 +1147,10 @@ trait NestedTreeRepositoryTrait
      * Removes single node without touching children.
      *
      * @internal
+     *
+     * @template TNode of object
+     *
+     * @param EntityWrapper<TNode> $wrapped
      */
     private function removeSingle(EntityWrapper $wrapped): void
     {

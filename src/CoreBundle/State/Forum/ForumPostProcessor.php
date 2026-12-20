@@ -12,11 +12,16 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Event\Events;
+use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\ForumParticipationSettingsHelper;
+use Chamilo\CoreBundle\Helpers\ForumSessionSharingHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
+use Chamilo\CoreBundle\Service\Forum\ForumQuestionAnswer;
 use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -43,6 +48,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_HTML5;
@@ -80,7 +86,10 @@ final class ForumPostProcessor implements ProcessorInterface
         private readonly CidReqHelper $cidReqHelper,
         private readonly GradebookLinkManager $gradebookLinkManager,
         private readonly CourseSettingPolicyManager $courseSettingPolicyManager,
+        private readonly ForumParticipationSettingsHelper $participationSettings,
         private readonly TranslatorInterface $translator,
+        private readonly ForumSessionSharingHelper $forumSessionSharing,
+        private readonly EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): JsonResponse
@@ -142,7 +151,9 @@ final class ForumPostProcessor implements ProcessorInterface
             $group,
             'The selected forum does not belong to this context.',
         );
-        if (!$this->isThreadInCurrentContext($thread, $course, $session)) {
+        // A learner replies from a session to a thread of the base course when it is shared; the reply
+        // is linked to the session, so it is only seen there.
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))) {
             throw new AccessDeniedHttpException('The selected thread does not belong to this context.');
         }
         $user = $this->security->getUser();
@@ -154,7 +165,7 @@ final class ForumPostProcessor implements ProcessorInterface
         $this->assertReplyWordMinimum($text, $forum, $thread, $user);
 
         // After the word count, so that a learner gets told what their reply misses first
-        $parentPost = $this->findParentPost($data, $forum, $thread);
+        $parentPost = $this->findParentPost($data, $forum, $thread, $course, $session);
 
         $now = new DateTime('now', new DateTimeZone('UTC'));
         $visible = !$this->requiresModeration($forum, $isTeacher);
@@ -197,7 +208,11 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         if ($visible) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $post, $user, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent(['post' => $post, 'course' => $course, 'session' => $session, 'group' => $group]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('reply-thread', 'post', (string) $post->getIid());
@@ -458,7 +473,19 @@ final class ForumPostProcessor implements ProcessorInterface
 
         $author = $data->getUser();
         if (!$wasVisible && $author instanceof User) {
-            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper);
+            $this->sendForumSubscriptionNotifications($this->entityManager, $request, $course, $session, $forum, $thread, $data, $author, $this->messageHelper, $this->cidReqHelper, $this->participationSettings);
+            $this->eventDispatcher->dispatch(
+                new ForumPostPublishedEvent([
+                    'post' => $data,
+                    'course' => $course,
+                    'session' => $session,
+                    // The approver may be on the course page, with no gid. The post's own link
+                    // still says which group can see it, and listeners must not treat that as course-wide.
+                    'group' => $this->groupVisibleWithThePost($data, $course, $session),
+                    'new_thread' => $this->isFirstPost($data, $thread),
+                ]),
+                Events::FORUM_POST_PUBLISHED
+            );
         }
 
         $this->registerForumEventLog('approve-post', 'post', (string) $data->getIid());
@@ -470,6 +497,41 @@ final class ForumPostProcessor implements ProcessorInterface
             'status' => $data->getStatus(),
             'message' => 'Post approved.',
         ]);
+    }
+
+    /**
+     * Group the approved post belongs to. A request group wins; otherwise the post's link
+     * in this course and session. A link with no group means the whole course can see it.
+     */
+    private function groupVisibleWithThePost(CForumPost $post, Course $course, ?Session $session): ?CGroup
+    {
+        $requestGroup = $this->cidReqHelper->getDoctrineGroupEntity();
+        if ($requestGroup instanceof CGroup) {
+            return $requestGroup;
+        }
+
+        $node = $post->getResourceNode();
+        if (!$node instanceof ResourceNode) {
+            return null;
+        }
+
+        $group = null;
+        foreach ($node->getResourceLinks() as $link) {
+            if (null !== $link->getDeletedAt() || (int) $link->getCourse()?->getId() !== (int) $course->getId()) {
+                continue;
+            }
+            if ($link->getSession()?->getId() !== $session?->getId()) {
+                continue;
+            }
+            if (null === $link->getGroup() && null === $link->getUser() && null === $link->getUserGroup()) {
+                return null;
+            }
+            if (null === $group && $link->getGroup() instanceof CGroup) {
+                $group = $link->getGroup();
+            }
+        }
+
+        return $group;
     }
 
     private function rejectPost(Request $request, mixed $data): JsonResponse
@@ -734,7 +796,9 @@ final class ForumPostProcessor implements ProcessorInterface
      * @return array{0: CForum, 1: CForumThread}
      */
     /**
-     * A post can only be acted on from the context (base course or one session) its thread belongs to.
+     * A post can only be acted on from the context (base course or one session) it was posted from,
+     * in a thread seen in that context: a post of the base course shown in a session, through
+     * forum.share_forums_in_sessions, is only managed from the base course.
      */
     private function getPostContext(CForumPost $post): array
     {
@@ -745,7 +809,10 @@ final class ForumPostProcessor implements ProcessorInterface
         }
 
         $course = $this->getCourse($this->cidReqHelper);
-        if (!$this->isThreadInCurrentContext($thread, $course, $this->cidReqHelper->getDoctrineSessionEntity())) {
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        if (!$this->isThreadInCurrentContext($thread, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))
+            || !$this->isPostInCurrentContext($post, $course, $session)
+        ) {
             throw new NotFoundHttpException('Forum post not found.');
         }
 
@@ -779,7 +846,7 @@ final class ForumPostProcessor implements ProcessorInterface
     /**
      * @param array<string, mixed> $data
      */
-    private function findParentPost(array $data, CForum $forum, CForumThread $thread): ?CForumPost
+    private function findParentPost(array $data, CForum $forum, CForumThread $thread, Course $course, ?Session $session): ?CForumPost
     {
         $parentPostId = (int) ($data['parentPostId'] ?? $data['postParentId'] ?? $data['post_parent_id'] ?? 0);
         if ($parentPostId <= 0) {
@@ -790,6 +857,7 @@ final class ForumPostProcessor implements ProcessorInterface
         if (!$parentPost instanceof CForumPost
             || $parentPost->getThread()?->getIid() !== $thread->getIid()
             || $parentPost->getForum()?->getIid() !== $forum->getIid()
+            || !$this->isPostInCurrentContext($parentPost, $course, $session, $this->forumSessionSharing->includesBaseCourse($session))
         ) {
             throw new NotFoundHttpException('Parent forum post not found.');
         }
@@ -989,6 +1057,13 @@ final class ForumPostProcessor implements ProcessorInterface
             throw new AccessDeniedHttpException('You are not allowed to edit this forum post.');
         }
 
+        if ($forum->isQuestionAnswer()) {
+            $this->assertForumOpenForParticipation($forum);
+            if (ForumQuestionAnswer::hasUnlocked($this->entityManager, $thread, $user)) {
+                throw new AccessDeniedHttpException('The question and answer editing window has ended.');
+            }
+        }
+
         if (1 !== (int) ($forum->getAllowEdit() ?? 0)) {
             throw new AccessDeniedHttpException('Editing posts is not allowed in this forum.');
         }
@@ -1008,6 +1083,10 @@ final class ForumPostProcessor implements ProcessorInterface
         $user = $this->security->getUser();
         if (!$user instanceof User || $post->getUser()->getId() !== $user->getId()) {
             throw new AccessDeniedHttpException('You are not allowed to delete this forum post.');
+        }
+
+        if ($forum->isQuestionAnswer()) {
+            throw new AccessDeniedHttpException('Only teachers can delete posts in a question and answer forum.');
         }
 
         if ($this->isFirstPost($post, $thread)) {

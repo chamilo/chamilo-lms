@@ -7,13 +7,13 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Repository\CGroupRepository;
-use Doctrine\ORM\EntityManager;
-use GroupManager;
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -21,29 +21,38 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * @extends Voter<'VIEW'|'EDIT'|'DELETE', CGroup>
+ * VIEW lets a user into the group space. A tool of the group needs the attribute of that tool,
+ * from viewToolAttribute().
+ *
+ * @extends Voter<string, CGroup>
  */
 class GroupVoter extends Voter
 {
     public const string VIEW = 'VIEW';
     public const string EDIT = 'EDIT';
     public const string DELETE = 'DELETE';
+    public const string VIEW_TOOL_PREFIX = 'VIEW_GROUP_TOOL_';
 
     private AccessDecisionManagerInterface $accessDecisionManager;
-    private RequestStack $requestStack;
+    private CourseGroupToolAccessHelper $groupToolAccess;
+    private CidReqHelper $cidReqHelper;
+    private CourseRepository $courseRepository;
 
     public function __construct(
-        // EntityManager $entityManager,
-        // CourseRepository $courseManager,
-        // CGroupRepository $groupManager,
-        RequestStack $requestStack,
-        AccessDecisionManagerInterface $accessDecisionManager
+        AccessDecisionManagerInterface $accessDecisionManager,
+        CourseGroupToolAccessHelper $groupToolAccess,
+        CidReqHelper $cidReqHelper,
+        CourseRepository $courseRepository
     ) {
-        // $this->entityManager = $entityManager;
-        // $this->courseManager = $courseManager;
-        // $this->groupManager = $groupManager;
         $this->accessDecisionManager = $accessDecisionManager;
-        $this->requestStack = $requestStack;
+        $this->groupToolAccess = $groupToolAccess;
+        $this->cidReqHelper = $cidReqHelper;
+        $this->courseRepository = $courseRepository;
+    }
+
+    public static function viewToolAttribute(CourseGroupTool $tool): string
+    {
+        return self::VIEW_TOOL_PREFIX.$tool->value;
     }
 
     protected function supports(string $attribute, $subject): bool
@@ -54,7 +63,8 @@ class GroupVoter extends Voter
             self::DELETE,
         ];
 
-        return $subject instanceof CGroup && \in_array($attribute, $options, true);
+        return $subject instanceof CGroup
+            && (\in_array($attribute, $options, true) || null !== self::toolFromAttribute($attribute));
     }
 
     protected function voteOnAttribute(string $attribute, $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -79,16 +89,30 @@ class GroupVoter extends Voter
         /** @var CGroup $group */
         $group = $subject;
 
-        // The group's parent is the course.
-        /** @var Course $course */
-        $course = $group->getParent();
+        // The group's own course, from the stored tree: the transient parent can be set to any course.
+        $course = $this->findCourseOfGroup($group);
 
-        if ($course->isHidden()) {
+        if (null === $course || $course->isHidden()) {
             return false;
         }
 
+        // The coaches of the course in the current session use every group tool, as the teachers do.
+        if (self::VIEW === $attribute || null !== self::toolFromAttribute($attribute)) {
+            if ($user instanceof User
+                && $this->groupToolAccess->isCoachInSession($user, $course, $this->cidReqHelper->getDoctrineSessionEntity())
+            ) {
+                return true;
+            }
+        }
+
         if (Course::REGISTERED === $course->getVisibility()) {
-            if (!$course->hasSubscriptionByUser($user)) {
+            // A student of the course in the current session has no course_rel_user row of the base course.
+            $session = $this->cidReqHelper->getDoctrineSessionEntity();
+            $isSessionStudent = $user instanceof User
+                && $session instanceof Session
+                && $session->hasUserInCourse($user, $course, Session::STUDENT);
+
+            if (!$isSessionStudent && !$course->hasSubscriptionByUser($user)) {
                 return false;
             }
         }
@@ -101,89 +125,14 @@ class GroupVoter extends Voter
         // \GroupManager::userHasAccessToBrowse($user->getId(), $group);
         $isTutor = $group->hasTutor($user);
 
+        $tool = self::toolFromAttribute($attribute);
+        if (null !== $tool) {
+            return $this->groupToolAccess->isToolOpenTo($user, $group, $tool);
+        }
+
         switch ($attribute) {
             case self::VIEW:
-                if ($isTutor) {
-                    return true;
-                }
-
-                if (!$group->getStatus()) {
-                    return false;
-                }
-
-                $userIsInGroup = $group->hasMember($user);
-
-                $requestUri = '';
-                // Check if user has access in legacy tool.
-                $request = $this->requestStack->getCurrentRequest();
-                if ($request) {
-                    $requestUri = $request->getRequestUri();
-                }
-
-                // Every tool needs BOTH of its paths listed: the legacy page and the Vue
-                // route it was migrated to. $toolStatus below defaults to TOOL_PUBLIC, so a
-                // path that matches nothing grants access — a tool listed only under /main/
-                // stops being checked at all once its callers move to /resources/. The wiki
-                // was the only one carrying both; the other five were added here for the
-                // same reason.
-                $tools = [
-                    '/main/forum/' => $group->getForumState(),
-                    '/resources/forum/' => $group->getForumState(),
-                    '/documents/' => $group->getDocState(),
-                    '/resources/document/' => $group->getDocState(),
-                    '/main/calendar/' => $group->getCalendarState(),
-                    '/resources/ccalendarevent' => $group->getCalendarState(),
-                    '/main/announcements/' => $group->getAnnouncementsState(),
-                    '/resources/announcement/' => $group->getAnnouncementsState(),
-                    '/main/work/' => $group->getWorkState(),
-                    '/resources/assignment/' => $group->getWorkState(),
-                    '/resources/wiki/' => $group->getWikiState(),
-                    '/main/wiki/' => $group->getWikiState(),
-                    /*'/main/group/group_space' => GroupManager::TOOL_PUBLIC,
-                    '/main/inc/ajax/model.ajax.php' => GroupManager::TOOL_PUBLIC,
-                    '/main/inc/ajax/announcement.ajax.php' => GroupManager::TOOL_PUBLIC,*/
-                    // '/main/chat/' => $group->getAnnouncementsState(),  ??
-                ];
-
-                $toolStatus = GroupManager::TOOL_PUBLIC;
-                foreach ($tools as $path => $status) {
-                    if (str_contains($requestUri, $path)) {
-                        $toolStatus = $status;
-
-                        break;
-                    }
-                }
-
-                switch ($toolStatus) {
-                    case GroupManager::TOOL_NOT_AVAILABLE:
-                        return false;
-
-                    case GroupManager::TOOL_PUBLIC:
-                        return true;
-
-                    case GroupManager::TOOL_PRIVATE:
-                        if ($userIsInGroup) {
-                            return true;
-                        }
-
-                        break;
-
-                    case GroupManager::TOOL_PRIVATE_BETWEEN_USERS:
-                        // Only works for announcements for now. Both the legacy path and
-                        // its Vue-migrated equivalent must be accepted here, same as the
-                        // $tools map above: real requests go through /resources/announcement/
-                        // (the Vue route) now, and comparing against /main/announcements/
-                        // alone made this branch impossible to satisfy, unconditionally
-                        // denying every group member regardless of membership.
-                        $isAnnouncementsPath = '/main/announcements/' === $path || '/resources/announcement/' === $path;
-                        if ($userIsInGroup && $isAnnouncementsPath) {
-                            return true;
-                        }
-
-                        break;
-                }
-
-                break;
+                return $this->groupToolAccess->canBrowse($user, $group);
 
             case self::EDIT:
             case self::DELETE:
@@ -196,5 +145,24 @@ class GroupVoter extends Voter
         // dump("You don't have access to this group!!");
 
         return false;
+    }
+
+    private static function toolFromAttribute(string $attribute): ?CourseGroupTool
+    {
+        if (!str_starts_with($attribute, self::VIEW_TOOL_PREFIX)) {
+            return null;
+        }
+
+        return CourseGroupTool::tryFrom(substr($attribute, \strlen(self::VIEW_TOOL_PREFIX)));
+    }
+
+    private function findCourseOfGroup(CGroup $group): ?Course
+    {
+        $courseNode = $group->getResourceNode()?->getParent();
+        if (null === $courseNode) {
+            return null;
+        }
+
+        return $this->courseRepository->findOneBy(['resourceNode' => $courseNode]);
     }
 }

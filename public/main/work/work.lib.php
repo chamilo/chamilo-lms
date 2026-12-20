@@ -2,14 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
-use Chamilo\CoreBundle\Entity\Session as SessionEntity;
-use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
-use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
@@ -23,10 +19,12 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
+use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
 use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
 use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
 use ChamiloSession as Session;
 use Doctrine\ORM\QueryBuilder;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
  *  @author Thomas, Hugues, Christophe - original version
@@ -442,7 +440,7 @@ function getUniqueStudentAttempts(
     }
 
     // One row per (user, folder): the number of such pairs is the number of unique attempts.
-    $qb->groupBy('u.id')->addGroupBy('w.publicationParent');
+    $qb->groupBy('w.user')->addGroupBy('w.publicationParent');
 
     return count($qb->getQuery()->getArrayResult());
 }
@@ -1230,31 +1228,6 @@ function getWorkListStudent(
         ->setMaxResults($limit)
     ;
 
-    /*$sql = "$select
-            FROM $workTable w
-            LEFT JOIN $workTableAssignment a
-            ON (a.publication_id = w.iid AND a.c_id = w.c_id)
-                $group_query
-                $subdirs_query
-                $active_condition
-                $condition_session
-                $where_condition
-            ";
-
-    $sql .= " ORDER BY `$column` $direction ";
-
-    if (!empty($start) && !empty($limit)) {
-        $sql .= " LIMIT $start, $limit";
-    }
-
-    $result = Database::query($sql);
-
-    if ($getCount) {
-        $row = Database::fetch_array($result);
-
-        return $row['count'];
-    }*/
-
     $works = [];
     $url = api_get_path(WEB_CODE_PATH).'work/work_list.php?'.api_get_cidreq();
     if ($isDrhOfCourse) {
@@ -1581,21 +1554,6 @@ function getWorkListTeacher(
             ->setFirstResult($start)
             ->setMaxResults($limit)
         ;
-
-        /*$sql = " $select
-                FROM $workTable w
-                LEFT JOIN $workTableAssignment a
-                ON (a.publication_id = w.iid AND a.c_id = w.c_id)
-                WHERE
-                    w.c_id = $course_id
-                    $condition_session AND
-                    $active_condition AND
-                    parent_id = 0 AND
-                    post_group_id = $groupIid
-                    $where_condition
-                ORDER BY `$column` $direction
-                LIMIT $start, $limit";
-        $result = Database::query($sql);*/
 
         if ($getCount) {
             return (int) $qb->getQuery()->getSingleScalarResult();
@@ -2127,22 +2085,6 @@ function get_work_user_list(
 
         $assignments = $qb->getQuery()->getResult();
 
-        /*$sql = " $select
-                FROM $work_table work
-                INNER JOIN $user_table u
-                ON (work.user_id = u.id)
-                WHERE
-                    work.c_id = $course_id AND
-                    $extra_conditions
-                    $whereCondition
-                    $condition_session
-                    AND u.status != ".INVITEE."
-                ORDER BY `$column` $direction";
-
-        if (!empty($start) && !empty($limit)) {
-            $sql .= " LIMIT $start, $limit";
-        }
-        $result = Database::query($sql);*/
         $works = [];
         /*if ($getCount) {
             $work = Database::fetch_assoc($result);
@@ -2514,376 +2456,6 @@ function get_work_user_list(
 
         return $works;
     }
-}
-
-/**
- * The (course id, session id) pairs where the user is a coach: course coach of the course in the session, or
- * general coach of a session (every course of it). Sessions are restricted to the current access URL when there
- * are several.
- *
- * @return array<int, array{0: int, 1: int}>
- */
-function getPendingWorkCoachContexts(int $userId): array
-{
-    $accessUrlId = 0;
-    $accessUrlUtil = Container::getAccessUrlUtil();
-    if ($accessUrlUtil->isMultiple()) {
-        $accessUrlId = (int) $accessUrlUtil->getCurrent()->getId();
-    }
-
-    $em = Container::getEntityManager();
-
-    // Course coach of a course of a session.
-    $courseCoachQb = $em->createQueryBuilder()
-        ->select('IDENTITY(scu.course) AS c_id', 'IDENTITY(scu.session) AS session_id')
-        ->from(SessionRelCourseRelUser::class, 'scu')
-        ->where('IDENTITY(scu.user) = :userId')
-        ->andWhere('scu.status = :courseCoach')
-        ->setParameter('userId', $userId)
-        ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
-    ;
-    if ($accessUrlId > 0) {
-        $courseCoachQb
-            ->innerJoin(AccessUrlRelSession::class, 'url', 'WITH', 'url.session = scu.session AND IDENTITY(url.url) = :accessUrlId')
-            ->setParameter('accessUrlId', $accessUrlId)
-        ;
-    }
-
-    // General coach of a session (every course of it).
-    $generalCoachQb = $em->createQueryBuilder()
-        ->select('IDENTITY(src.course) AS c_id', 'IDENTITY(src.session) AS session_id')
-        ->from(SessionRelUser::class, 'sru')
-        ->innerJoin(SessionRelCourse::class, 'src', 'WITH', 'src.session = sru.session')
-        ->where('IDENTITY(sru.user) = :userId')
-        ->andWhere('sru.relationType = :generalCoach')
-        ->setParameter('userId', $userId)
-        ->setParameter('generalCoach', SessionEntity::GENERAL_COACH)
-    ;
-    if ($accessUrlId > 0) {
-        $generalCoachQb
-            ->innerJoin(AccessUrlRelSession::class, 'url', 'WITH', 'url.session = sru.session AND IDENTITY(url.url) = :accessUrlId')
-            ->setParameter('accessUrlId', $accessUrlId)
-        ;
-    }
-
-    // The two sets were a SQL UNION: a (course, session) pair is listed once.
-    $contexts = [];
-    foreach ([$courseCoachQb, $generalCoachQb] as $qb) {
-        foreach ($qb->getQuery()->getArrayResult() as $row) {
-            $contexts[(int) $row['c_id'].'-'.(int) $row['session_id']] = [(int) $row['c_id'], (int) $row['session_id']];
-        }
-    }
-
-    return array_values($contexts);
-}
-
-/**
- * Returns pending assignment submissions for the global pending assignments page.
- *
- * This function is adapted to the Chamilo 2 resource model:
- * - c_student_publication does not contain c_id/session_id anymore.
- * - Course/session context comes from resource_link.
- *
- * @return int|array
- */
-function getPendingWorkList(
-    ?int $start = null,
-    ?int $limit = null,
-    ?string $column = null,
-    ?string $direction = null,
-    string $whereCondition = '',
-    bool $getCount = false,
-    ?int $courseId = null,
-    int $status = 0
-): int|array {
-    api_block_anonymous_users();
-
-    $isPlatformAdmin = api_is_platform_admin(false, true);
-    $isTeacher = api_is_teacher();
-
-    if (!$isPlatformAdmin && !$isTeacher) {
-        return $getCount ? 0 : [];
-    }
-
-    $workTable = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
-    $userTable = Database::get_main_table(TABLE_MAIN_USER);
-    $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-    $resourceNodeTable = 'resource_node';
-    $resourceLinkTable = 'resource_link';
-
-    $userId = api_get_user_id();
-    $courseId = !empty($courseId) ? (int) $courseId : null;
-    $status = (int) $status;
-
-    $direction = strtolower((string) $direction);
-    if (!in_array($direction, ['asc', 'desc'], true)) {
-        $direction = 'desc';
-    }
-
-    $orderMap = [
-        'course' => 'course.title',
-        'work_name' => 'parent.title',
-        'fullname' => 'u.lastname',
-        'firstname' => 'u.firstname',
-        'lastname' => 'u.lastname',
-        'title' => 'work.title',
-        'qualification' => 'work.qualification',
-        'sent_date' => 'work.sent_date',
-        'qualificator_id' => 'work.qualificator_id',
-    ];
-
-    $orderBy = $orderMap[$column] ?? 'work.sent_date';
-
-    $conditions = [
-        'work.parent_id IS NOT NULL',
-        'work.parent_id <> 0',
-        'work.active IN (0, 1)',
-        'u.status != '.INVITEE,
-        'rl.c_id IS NOT NULL',
-        'rl.visibility = '.ResourceLink::VISIBILITY_PUBLISHED,
-    ];
-
-    /*
-     * Access control:
-     * - Platform admin can see all pending submissions.
-     * - Teachers only see submissions from their own course/session contexts.
-     */
-    if (!$isPlatformAdmin) {
-        $teacherCourses = CourseManager::get_courses_list_by_user_id($userId, false, false, false);
-        $contextConditions = [];
-        $showAllSessionAssignmentsFromBaseCourse = 'true' === api_get_setting(
-                'session.assignment_base_course_teacher_access_to_all_session'
-            );
-
-        foreach ($teacherCourses as $teacherCourse) {
-            $teacherCourseId = (int) ($teacherCourse['real_id'] ?? $teacherCourse['id'] ?? $teacherCourse['c_id'] ?? 0);
-            $teacherSessionId = (int) ($teacherCourse['session_id'] ?? 0);
-
-            if ($teacherCourseId <= 0) {
-                continue;
-            }
-
-            if (null !== $courseId && $teacherCourseId !== $courseId) {
-                continue;
-            }
-
-            // get_courses_list_by_user_id() lists every course the user belongs to: only the ones he
-            // teaches may expose the work of their learners (a teacher can be a learner elsewhere).
-            if (!CourseManager::isCourseTeacher($userId, $teacherCourseId)) {
-                continue;
-            }
-
-            if (0 === $teacherSessionId && $showAllSessionAssignmentsFromBaseCourse) {
-                $contextConditions[] = '(rl.c_id = '.$teacherCourseId.')';
-
-                continue;
-            }
-
-            if ($teacherSessionId > 0) {
-                $contextConditions[] = '(rl.c_id = '.$teacherCourseId.' AND rl.session_id = '.$teacherSessionId.')';
-            } else {
-                $contextConditions[] = '(rl.c_id = '.$teacherCourseId.' AND rl.session_id IS NULL)';
-            }
-        }
-
-        // Session coaches: get_courses_list_by_user_id() above is called without sessions, so the courses
-        // a user only coaches inside a session are added here (course coach, general coach).
-        foreach (getPendingWorkCoachContexts($userId) as [$coachCourseId, $coachSessionId]) {
-            if (null !== $courseId && $coachCourseId !== $courseId) {
-                continue;
-            }
-
-            $contextConditions[] = '(rl.c_id = '.$coachCourseId.' AND rl.session_id = '.$coachSessionId.')';
-        }
-
-        if (empty($contextConditions)) {
-            return $getCount ? 0 : [];
-        }
-
-        $conditions[] = '('.implode(' OR ', $contextConditions).')';
-    } elseif (null !== $courseId && $courseId > 0) {
-        $conditions[] = 'rl.c_id = '.$courseId;
-    }
-
-    if (2 === $status) {
-        $conditions[] = '(work.qualificator_id IS NULL OR work.qualificator_id = 0)';
-    } elseif (3 === $status) {
-        $conditions[] = '(work.qualificator_id IS NOT NULL AND work.qualificator_id <> 0)';
-    }
-
-    if (!empty($whereCondition) && '1 = 1' !== trim($whereCondition)) {
-        $conditions[] = '('.$whereCondition.')';
-    }
-
-    $where = implode(' AND ', $conditions);
-
-    if ($getCount) {
-        $sql = "
-            SELECT COUNT(DISTINCT work.iid) AS total
-            FROM $workTable work
-            INNER JOIN $userTable u
-                ON u.id = work.user_id
-            INNER JOIN $resourceNodeTable rn
-                ON rn.id = work.resource_node_id
-            INNER JOIN $resourceLinkTable rl
-                ON rl.resource_node_id = rn.id
-            INNER JOIN $courseTable course
-                ON course.id = rl.c_id
-            LEFT JOIN $workTable parent
-                ON parent.iid = work.parent_id
-            WHERE $where
-        ";
-
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
-
-        return (int) ($row['total'] ?? 0);
-    }
-
-    $start = max(0, (int) $start);
-    $limit = max(0, (int) $limit);
-
-    $sql = "
-    SELECT DISTINCT
-        work.iid,
-        work.title,
-        work.sent_date,
-        work.qualification,
-        work.qualificator_id,
-        work.extensions,
-        work.contains_file,
-        LOWER(CONCAT(
-            SUBSTR(HEX(rn.uuid), 1, 8), '-',
-            SUBSTR(HEX(rn.uuid), 9, 4), '-',
-            SUBSTR(HEX(rn.uuid), 13, 4), '-',
-            SUBSTR(HEX(rn.uuid), 17, 4), '-',
-            SUBSTR(HEX(rn.uuid), 21)
-        )) AS resource_node_uuid,
-        parent.iid AS work_id,
-        parent.title AS work_name,
-        u.id AS user_id,
-        u.firstname,
-        u.lastname,
-        u.username,
-        course.id AS course_id,
-        course.code AS course_code,
-        course.title AS course_title,
-        rl.session_id
-    FROM $workTable work
-        INNER JOIN $userTable u
-            ON u.id = work.user_id
-        INNER JOIN $resourceNodeTable rn
-            ON rn.id = work.resource_node_id
-        INNER JOIN $resourceLinkTable rl
-            ON rl.resource_node_id = rn.id
-        INNER JOIN $courseTable course
-            ON course.id = rl.c_id
-        LEFT JOIN $workTable parent
-            ON parent.iid = work.parent_id
-        WHERE $where
-        ORDER BY $orderBy $direction
-    ";
-
-    if ($limit > 0) {
-        $sql .= " LIMIT $start, $limit";
-    }
-
-    $result = Database::query($sql);
-    $works = [];
-
-    while ($row = Database::fetch_assoc($result)) {
-        $itemId = (int) ($row['iid'] ?? 0);
-        $courseIdFromLink = (int) ($row['course_id'] ?? 0);
-        $sessionIdFromLink = (int) ($row['session_id'] ?? 0);
-        $resourceNodeUuid = trim((string) ($row['resource_node_uuid'] ?? ''));
-
-        $cidReq = api_get_cidreq_params($courseIdFromLink, $sessionIdFromLink);
-
-        $pendingReturnParams = [
-            'origin' => 'pending',
-        ];
-
-        if (null !== $courseId && $courseId > 0) {
-            $pendingReturnParams['pending_course'] = $courseId;
-        }
-
-        if ($status > 0) {
-            $pendingReturnParams['pending_status'] = $status;
-        }
-
-        $viewUrl = api_get_path(WEB_CODE_PATH)
-            .'work/view.php?id='.$itemId
-            .'&'.$cidReq
-            .'&'.http_build_query($pendingReturnParams);
-        $downloadUrl = '';
-
-        if ('' !== $resourceNodeUuid) {
-            $downloadUrl = api_get_path(WEB_PATH)
-                .'r/student_publication/student_publications/'
-                .rawurlencode($resourceNodeUuid)
-                .'/view?mode=download';
-        }
-
-        $viewIcon = Display::getMdiIcon(
-            ActionIcon::VIEW_DETAILS,
-            'ch-tool-icon',
-            null,
-            ICON_SIZE_SMALL,
-            get_lang('View')
-        );
-
-        $downloadIcon = Display::getMdiIcon(
-            ActionIcon::SAVE_FORM,
-            'ch-tool-icon',
-            null,
-            ICON_SIZE_SMALL,
-            get_lang('Download')
-        );
-
-        $actions = Display::url($viewIcon, $viewUrl);
-
-        if (!empty($row['contains_file']) && '' !== $downloadUrl) {
-            $actions .= Display::url($downloadIcon, $downloadUrl);
-        }
-
-        $qualificatorId = (int) ($row['qualificator_id'] ?? 0);
-
-        $statusLabel = 0 === $qualificatorId
-            ? Display::label(get_lang('Not reviewed'), 'warning')
-            : Display::label(get_lang('Reviewed'), 'success');
-
-        $correction = '';
-        if (!empty($row['extensions'])) {
-            $correction = Display::label(get_lang('Correction'), 'success');
-        }
-
-        $qualification = $row['qualification'] ?? null;
-        if (null === $qualification || '' === $qualification || 0.0 === (float) $qualification) {
-            $qualification = '-';
-        } else {
-            $qualification = Security::remove_XSS((string) $qualification);
-        }
-
-        $works[] = [
-            'id' => $itemId,
-            'course' => Security::remove_XSS((string) ($row['course_title'] ?? '')),
-            'work_name' => Security::remove_XSS((string) ($row['work_name'] ?? '')),
-            'fullname' => api_get_person_name(
-                (string) ($row['firstname'] ?? ''),
-                (string) ($row['lastname'] ?? '')
-            ),
-            'title' => Security::remove_XSS((string) ($row['title'] ?? '')),
-            'qualification' => $qualification,
-            'sent_date' => !empty($row['sent_date'])
-                ? api_convert_and_format_date($row['sent_date'])
-                : '',
-            'qualificator_id' => $statusLabel,
-            'correction' => $correction,
-            'actions' => '<div class="work-action">'.$actions.'</div>',
-        ];
-    }
-
-    return $works;
 }
 
 /**
@@ -4131,6 +3703,27 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
 }
 
 /**
+ * URL of the Vue page where a learner submits their work to an assignment.
+ */
+function getWorkSubmitUrl(CStudentPublication $assignment, int $courseId, int $sessionId, int $groupId): ?string
+{
+    $courseNode = api_get_course_entity($courseId)?->getResourceNode()?->getId();
+    if (!$courseNode) {
+        return null;
+    }
+
+    $query = http_build_query([
+        'cid' => $courseId,
+        'sid' => $sessionId,
+        'gid' => $groupId,
+        'allowText' => in_array($assignment->getAllowTextAssignment(), [0, 1], true) ? 1 : 0,
+        'allowFile' => in_array($assignment->getAllowTextAssignment(), [0, 2], true) ? 1 : 0,
+    ]);
+
+    return api_get_path(WEB_PATH).'resources/assignment/'.(int) $courseNode.'/'.$assignment->getIid().'/submit?'.$query;
+}
+
+/**
  * @param array $homework result of get_work_assignment_by_id()
  *
  * @return array
@@ -4509,6 +4102,16 @@ function processWorkForm(
     if (!$parentResource instanceof CStudentPublication || 'folder' !== $parentResource->getFiletype()
         || !workIsInCourseSession($parentResource->getIid(), (int) $courseId, $sessionId)
     ) {
+        return null;
+    }
+
+    // The upload pages only hide their form after the end date; refuse late submissions here too.
+    $endsOn = $parentResource->getAssignment()?->getEndsOn();
+    if (null !== $endsOn && new DateTime() > $endsOn && !api_is_allowed_to_edit()) {
+        if ($showFlashMessage) {
+            Display::addFlash(Display::return_message(get_lang('End date already passed'), 'error'));
+        }
+
         return null;
     }
 
@@ -4999,34 +4602,8 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
 
     if (empty($data)) {
         $assignment = new CStudentPublicationAssignment();
-    /*$sql = "INSERT INTO $table SET
-            c_id = $course_id ,
-            $expiryDateCondition
-            $endOnCondition
-            add_to_calendar = $agendaId,
-            enable_qualification = '$qualification',
-            publication_id = '$workId'";
-    Database::query($sql);
-    $my_last_id = Database::insert_id();
-
-    if ($my_last_id) {
-        $sql = "UPDATE $workTable SET
-                    has_properties  = $my_last_id,
-                    view_properties = 1
-                WHERE iid = $workId";
-        Database::query($sql);
-    }*/
     } else {
         $assignment = $em->getRepository(CStudentPublicationAssignment::class)->find($data['iid']);
-        /*$sql = "UPDATE $table SET
-                    $expiryDateCondition
-                    $endOnCondition
-                    add_to_calendar  = $agendaId,
-                    enable_qualification = '".$qualification."'
-                WHERE
-                    publication_id = $workId AND
-                    iid = ".$data['iid'];
-        Database::query($sql);*/
     }
 
     $assignment
@@ -5252,9 +4829,6 @@ function deleteWorkItem($item_id, Course $course)
 
             $em->flush();
 
-            /*$sql = "DELETE FROM $TSTDPUBASG
-                    WHERE c_id = $course_id AND publication_id = $item_id";
-            Database::query($sql);*/
 
             Compilatio::plagiarismDeleteDoc($course_id, $item_id);
 
@@ -5475,15 +5049,6 @@ function makeVisible($itemId, $course_info)
     }
     $studentPublication->setAccepted(1);
     $repo->update($studentPublication);
-    /*
-    $work_table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
-    $course_id = $course_info['real_id'];
-
-    $sql = "UPDATE $work_table SET accepted = 1
-            WHERE c_id = $course_id AND id = $itemId";
-    Database::query($sql);
-    api_item_property_update($course_info, 'work', $itemId, 'visible', api_get_user_id());
-    */
     return true;
 }
 
@@ -5658,16 +5223,14 @@ function getWorkUserList($courseCode, $sessionId, $groupId, $start, $limit, $sid
     } else {
         $limitString = null;
         if (!empty($start) && !empty($limit)) {
-            $start = (int) $start;
-            $limit = (int) $limit;
-            $limitString = " LIMIT $start, $limit";
+            $limitString = [(int) $start, (int) $limit];
         }
 
         $orderBy = null;
 
         if (!empty($sidx) && !empty($sord)) {
             if (in_array($sidx, ['firstname', 'lastname'])) {
-                $orderBy = "ORDER BY `$sidx` $sord";
+                $orderBy = [$sidx => $sord];
             }
         }
 
@@ -6437,6 +6000,39 @@ function workIsInCourse(int $workId, int $courseId): bool
     );
 
     return false !== $found;
+}
+
+/**
+ * Attach a correction file to a submitted work, replacing the previous correction: the file becomes a child resource
+ * (CStudentPublicationCorrection) of the work and the work keeps the correction name in its extensions column (the
+ * old url_correction/title_correction columns of c_student_publication are gone). Returns false when the work does not
+ * exist.
+ */
+function attachCorrectionToWork(int $workId, UploadedFile $file, string $title): bool
+{
+    $em = Container::getEntityManager();
+    $work = $em->getRepository(CStudentPublication::class)->find($workId);
+    if (!$work instanceof CStudentPublication || !$work->hasResourceNode()) {
+        return false;
+    }
+
+    $previous = $work->getCorrection();
+    if (null !== $previous) {
+        $em->remove($previous);
+        $em->flush();
+    }
+
+    $correction = new CStudentPublicationCorrection();
+    $correction->setTitle($title);
+    $correction->setUploadFile($file);
+    $correction->setParentResourceNode((int) $work->getResourceNode()->getId());
+    $em->persist($correction);
+
+    $work->setExtensions($title);
+    $em->persist($work);
+    $em->flush();
+
+    return true;
 }
 
 /**

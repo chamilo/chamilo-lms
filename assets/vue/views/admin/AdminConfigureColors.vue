@@ -1,4 +1,6 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { computed, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { storeToRefs } from "pinia"
@@ -46,30 +48,29 @@ function goBranding() {
 
     <div class="section-header section-header--h2">
       <div class="flex flex-wrap items-center gap-2">
-        <span
-          class="inline-flex items-center rounded-full bg-gray-50 border border-gray-200 text-gray-700 px-2.5 py-1 text-xs"
-        >
-          {{ t("Color theme (preview)") }}:
-          <strong class="ms-1">{{ selectedColorThemeTitle || "—" }}</strong>
-        </span>
-        <span
-          class="inline-flex items-center rounded-full bg-gray-50 border border-gray-200 text-gray-700 px-2.5 py-1 text-xs"
-        >
-          {{ t("Visual theme (assets)") }}:
-          <code class="ms-1">{{ effectiveSlug }}</code>
-        </span>
+        <BaseTag
+          :label="`${t('Color theme (preview)')}: ${selectedColorThemeTitle || '—'}`"
+          type="neutral"
+          variant="light"
+        />
+        <BaseTag
+          :label="`${t('Visual theme (assets)')}: ${effectiveSlug}`"
+          type="neutral"
+          variant="light"
+        />
       </div>
 
-      <div
+      <BaseMessage
         v-if="showDefaultWarning"
-        class="rounded-md border border-amber-200 bg-amber-50 text-amber-900 text-xs p-2"
+        type="warning"
+        variant="light"
       >
         {{
           t(
             "You are modifying logos for the default visual theme “chamilo”. Consider creating/using a custom visual theme to avoid overriding defaults.",
           )
         }}
-      </div>
+      </BaseMessage>
     </div>
 
     <p class="text-sm opacity-70 mb-3">
@@ -108,7 +109,7 @@ function goBranding() {
       />
       <p class="text-sm opacity-80 mb-4">
         {{ t("Logos will be applied to the current visual theme: ") }}
-        <code class="px-2 py-1 bg-gray-100 rounded">{{ effectiveSlug }}</code
+        <code class="px-2 py-1 bg-gray-15 rounded">{{ effectiveSlug }}</code
         >.
         {{ t("Switch the active theme if you want to upload logos for a different one.") }}
       </p>

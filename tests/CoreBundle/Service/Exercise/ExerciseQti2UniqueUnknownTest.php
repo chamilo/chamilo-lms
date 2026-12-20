@@ -249,13 +249,13 @@ final class ExerciseQti2UniqueUnknownTest extends KernelTestCase
      */
     private function import(string $xml): array
     {
-        $manager = $this->createMock(EntityManagerInterface::class);
+        $manager = $this->createStub(EntityManagerInterface::class);
         $manager->method('persist')->willReturnCallback(function (object $entity): void {
             $this->persisted[] = $entity;
         });
         $service = new ExerciseQti2ImportService(
             $manager,
-            new CQuizQuestionCategoryRepository($this->createMock(ManagerRegistry::class))
+            new CQuizQuestionCategoryRepository($this->createStub(ManagerRegistry::class))
         );
 
         return $service->import($this->zip($xml), new Course(), null);

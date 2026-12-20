@@ -3,15 +3,30 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\TrackEDownloads;
+use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
+use Chamilo\CourseBundle\Entity\CLpItemView;
+use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CTool;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
+use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
+use Chamilo\CoreBundle\Service\Reporting\AccessUrlReportScope;
+use Chamilo\CoreBundle\Service\Reporting\ReportSqlDialect;
+use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
@@ -19,7 +34,6 @@ use CpChart\Image as pImage;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Doctrine\ORM\QueryBuilder;
-use ExtraField as ExtraFieldModel;
 
 /**
  *  Class Tracking.
@@ -46,6 +60,32 @@ class Tracking
     private static function dbalQueryBuilder(): DbalQueryBuilder
     {
         return Container::getEntityManager()->getConnection()->createQueryBuilder();
+    }
+
+    /**
+     * Capped duration (alias "u" = track_e_login) of a login, in seconds, for the platform of the connection.
+     */
+    private static function loginDurationSql(): string
+    {
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+
+        return SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'u.login_date',
+            'u.logout_date',
+            $maxSeconds
+        );
+    }
+
+    /**
+     * track_e_login (alias "u"), restricted to the current access URL on a multi-URL platform. The caller selects.
+     */
+    private static function loginTimeQueryBuilder(): DbalQueryBuilder
+    {
+        $qb = self::dbalQueryBuilder()->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN), 'u');
+        (new AccessUrlReportScope(Container::getAccessUrlUtil()))->applyToLoginQuery($qb, 'u', 'url_users');
+
+        return $qb;
     }
 
     /**
@@ -1777,6 +1817,37 @@ class Tracking
     }
 
     /**
+     * The upper bound of an inclusive "until" date: the same date one day later (what DATE_ADD(until, INTERVAL 1 DAY)
+     * gave), so that a record ending any time on the "until" day is still counted when it is compared with "<=".
+     * A date without a time stays a date ("Y-m-d", compared as midnight); a date with a time keeps its time.
+     *
+     * @return string|null null when $until is not a date (the comparison then matches nothing, like with NULL in SQL)
+     */
+    public static function getInclusiveUntilBound(string $until): ?string
+    {
+        $until = trim($until);
+        if (1 === preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $until, $m)) {
+            if (!checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                return null;
+            }
+
+            return (new DateTimeImmutable($until, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d');
+        }
+        if (1 === preg_match('/^(\d{4})-(\d{2})-(\d{2}) \d{2}:\d{2}:\d{2}$/D', $until, $m)) {
+            if (!checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+                return null;
+            }
+
+            return (new DateTimeImmutable($until, new DateTimeZone('UTC')))->modify('+1 day')->format('Y-m-d H:i:s');
+        }
+
+        // Any other notation that PHP understands (the database was lenient too).
+        $timestamp = '' === $until ? false : strtotime($until.' UTC');
+
+        return false === $timestamp ? null : gmdate('Y-m-d H:i:s', $timestamp + 86400);
+    }
+
+    /**
      * SQL condition that keeps the track_e_login rows of the current access URL, on a platform
      * with several URLs. Rows recorded before access_url_id existed are NULL and stay visible.
      *
@@ -1813,28 +1884,14 @@ class Tracking
         $end_date = null,
         $returnAllRecords = false
     ) {
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_date', 'logout_date', $maxSeconds);
-        $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $condition_time = '';
+        $qb = self::loginTimeQueryBuilder();
 
         if (is_array($userId)) {
-            $userList = array_map('intval', $userId);
-            $userCondition = " login_user_id IN ('".implode("','", $userList)."')";
+            $qb->andWhere('u.login_user_id IN (:userIds)')
+                ->setParameter('userIds', array_map('intval', $userId), ArrayParameterType::INTEGER);
         } else {
-            $userId = (int) $userId;
-            $userCondition = " login_user_id = $userId ";
-        }
-
-        $url_condition = null;
-        $tbl_url_rel_user = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $url_table = null;
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        if ($accessUrlUtil->isMultiple()) {
-            $access_url_id = $accessUrlUtil->getCurrent()->getId();
-            $url_table = ", $tbl_url_rel_user as url_users";
-            $url_condition = " AND u.login_user_id = url_users.user_id AND url_users.access_url_id = $access_url_id"
-                .' AND '.self::getLoginAccessUrlCondition('u');
+            $qb->andWhere('u.login_user_id = :userId')
+                ->setParameter('userId', (int) $userId);
         }
 
         if (empty($timeFilter)) {
@@ -1846,52 +1903,45 @@ class Tracking
         switch ($timeFilter) {
             case 'last_7_days':
                 $newDate = new DateTime('-7 day', new DateTimeZone('UTC'));
-                $condition_time = " AND (login_date >= '{$newDate->format('Y-m-d H:i:s')}'";
-                $condition_time .= " AND logout_date <= '{$today->format('Y-m-d H:i:s')}') ";
+                $qb->andWhere('(u.login_date >= :timeStart AND u.logout_date <= :timeEnd)')
+                    ->setParameter('timeStart', $newDate->format('Y-m-d H:i:s'))
+                    ->setParameter('timeEnd', $today->format('Y-m-d H:i:s'));
                 break;
             case 'last_30_days':
                 $newDate = new DateTime('-30 days', new DateTimeZone('UTC'));
-                $condition_time = " AND (login_date >= '{$newDate->format('Y-m-d H:i:s')}'";
-                $condition_time .= "AND logout_date <= '{$today->format('Y-m-d H:i:s')}') ";
+                $qb->andWhere('(u.login_date >= :timeStart AND u.logout_date <= :timeEnd)')
+                    ->setParameter('timeStart', $newDate->format('Y-m-d H:i:s'))
+                    ->setParameter('timeEnd', $today->format('Y-m-d H:i:s'));
                 break;
             case 'wide':
                 if (!empty($start_date) && !empty($end_date)) {
-                    $start_date = Database::escape_string($start_date);
-                    $end_date = Database::escape_string($end_date);
-                    $condition_time = ' AND (
-                        (login_date >= "'.$start_date.'" AND login_date <= "'.$end_date.'") OR
-                        (logout_date >= "'.$start_date.'" AND logout_date <= "'.$end_date.'") OR
-                        (login_date <= "'.$start_date.'" AND logout_date >= "'.$end_date.'")
-                    ) ';
+                    $qb->andWhere('(
+                        (u.login_date >= :timeStart AND u.login_date <= :timeEnd) OR
+                        (u.logout_date >= :timeStart AND u.logout_date <= :timeEnd) OR
+                        (u.login_date <= :timeStart AND u.logout_date >= :timeEnd)
+                    )')
+                        ->setParameter('timeStart', (string) $start_date)
+                        ->setParameter('timeEnd', (string) $end_date);
                 }
                 break;
             case 'custom':
                 if (!empty($start_date) && !empty($end_date)) {
-                    $start_date = Database::escape_string($start_date);
-                    $end_date = Database::escape_string($end_date);
-                    $condition_time = ' AND (login_date >= "'.$start_date.'" AND logout_date <= "'.$end_date.'" ) ';
+                    $qb->andWhere('(u.login_date >= :timeStart AND u.logout_date <= :timeEnd)')
+                        ->setParameter('timeStart', (string) $start_date)
+                        ->setParameter('timeEnd', (string) $end_date);
                 }
                 break;
         }
 
         if ($returnAllRecords) {
-            $sql = "SELECT login_date, logout_date, $durationSql diff
-                    FROM $tbl_track_login u $url_table
-                    WHERE $userCondition $condition_time $url_condition
-                    ORDER BY login_date";
-            // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-            $rs = Database::query($sql);
+            $qb->select('u.login_date', 'u.logout_date', self::loginDurationSql().' AS diff')
+                ->orderBy('u.login_date');
 
-            return Database::store_result($rs, 'ASSOC');
+            return $qb->executeQuery()->fetchAllAssociative();
         }
 
-        $sql = "SELECT SUM($durationSql) diff
-    	        FROM $tbl_track_login u $url_table
-                WHERE $userCondition $condition_time $url_condition";
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-        $rs = Database::query($sql);
-        $row = Database::fetch_assoc($rs);
-        $diff = $row['diff'];
+        $qb->select('SUM('.self::loginDurationSql().') AS diff');
+        $diff = $qb->executeQuery()->fetchAssociative()['diff'];
 
         // SUM() is NULL when no row matches: no time spent, not "unknown" (-1).
         if (null === $diff) {
@@ -1915,34 +1965,14 @@ class Tracking
         $startDate = '',
         $endDate = ''
     ) {
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_date', 'logout_date', $maxSeconds);
-        $tbl_track_login = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LOGIN);
-        $tbl_url_rel_user = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-
-        $url_table = null;
-        $url_condition = null;
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        if ($accessUrlUtil->isMultiple()) {
-            $access_url_id = $accessUrlUtil->getCurrent()->getId();
-            $url_table = ", ".$tbl_url_rel_user." as url_users";
-            $url_condition = " AND u.login_user_id = url_users.user_id AND url_users.access_url_id='$access_url_id'"
-                .' AND '.self::getLoginAccessUrlCondition('u');
-        }
-
-        $condition_time = ' 1 = 1 ';
+        $qb = self::loginTimeQueryBuilder();
         if (!empty($startDate) && !empty($endDate)) {
-            $startDate = Database::escape_string($startDate);
-            $endDate = Database::escape_string($endDate);
-            $condition_time = ' (login_date >= "'.$startDate.'" AND logout_date <= "'.$endDate.'" ) ';
+            $qb->andWhere('(u.login_date >= :startDate AND u.logout_date <= :endDate)')
+                ->setParameter('startDate', (string) $startDate)
+                ->setParameter('endDate', (string) $endDate);
         }
-        $sql = "SELECT SUM($durationSql) diff
-    	        FROM $tbl_track_login u $url_table
-                WHERE $condition_time $url_condition";
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-        $rs = Database::query($sql);
-        $row = Database::fetch_assoc($rs);
-        $diff = $row['diff'];
+        $qb->select('SUM('.self::loginDurationSql().') AS diff');
+        $diff = $qb->executeQuery()->fetchAssociative()['diff'];
 
         // SUM() is NULL when no row matches: no time spent, not "unknown" (-1).
         if (null === $diff) {
@@ -2016,38 +2046,35 @@ class Tracking
             return isset($courseTime['total_time']) ? $courseTime['total_time'] : 0;
         }
 
-        $conditionUser = '';
         $sessionId = (int) $sessionId;
-        if (is_array($userId)) {
-            $userId = array_map('intval', $userId);
-            $conditionUser = " AND user_id IN (".implode(',', $userId).") ";
-        } else {
-            if (!empty($userId)) {
-                $userId = (int) $userId;
-                $conditionUser = " AND user_id = $userId ";
-            }
-        }
-
-        $maxSeconds = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-        $table = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $sql = "SELECT
-                SUM($durationSql) as nb_seconds
-                FROM $table
-                WHERE
-                    UNIX_TIMESTAMP(logout_course_date) > UNIX_TIMESTAMP(login_course_date) AND
-                    c_id = '$courseId' ";
+        $maxSeconds = SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'login_course_date',
+            'logout_course_date',
+            $maxSeconds
+        );
+        $qb = self::dbalQueryBuilder()
+            ->select('SUM('.$durationSql.') AS nb_seconds')
+            ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS))
+            ->where('logout_course_date > login_course_date')
+            ->andWhere('c_id = :courseId')
+            ->setParameter('courseId', $courseId);
 
         if (-1 != $sessionId) {
-            $sql .= "AND session_id = '$sessionId' ";
+            $qb->andWhere('session_id = :sessionId')
+                ->setParameter('sessionId', $sessionId);
         }
 
-        $sql .= $conditionUser;
+        if (is_array($userId)) {
+            $qb->andWhere('user_id IN (:userIds)')
+                ->setParameter('userIds', array_map('intval', $userId), ArrayParameterType::INTEGER);
+        } else {
+            $qb->andWhere('user_id = :userId')
+                ->setParameter('userId', (int) $userId);
+        }
 
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-
-        $rs = Database::query($sql);
-        $row = Database::fetch_array($rs);
+        $row = $qb->executeQuery()->fetchAssociative();
 
         return (int) $row['nb_seconds'];
     }
@@ -2537,14 +2564,6 @@ class Tracking
                 ->setMaxResults(1);
             $count_quiz = $qb->getQuery()->getSingleScalarResult();
 
-            /*$sql = "SELECT count(iid)
-    		        FROM $tbl_course_quiz
-    				WHERE c_id = {$course_info['real_id']} $condition_active $condition_quiz ";
-            $count_quiz = 0;
-            $countQuizResult = Database::query($sql);
-            if (!empty($countQuizResult)) {
-                $count_quiz = Database::fetch_row($countQuizResult);
-            }*/
             if (!empty($count_quiz) && !empty($student_id)) {
                 if (is_array($student_id)) {
                     $student_id = array_map('intval', $student_id);
@@ -2575,8 +2594,7 @@ class Tracking
                     )
                     ->andWhere("status IN ('', 'completed')")
                     ->andWhere('c_id = :courseId')
-                    ->setParameter('courseId', (int) $course_info['real_id'])
-                    ->orderBy('exe_date', 'DESC');
+                    ->setParameter('courseId', (int) $course_info['real_id']);
                 if (is_array($student_id)) {
                     $qbScore->andWhere('exe_user_id IN (:studentIds)')
                         ->setParameter('studentIds', $student_id, ArrayParameterType::INTEGER);
@@ -2590,7 +2608,7 @@ class Tracking
                 if (0 == $into_lp) {
                     $qbScore->andWhere('orig_lp_id = 0')->andWhere('orig_lp_item_id = 0');
                 } else {
-                    $qbScore->addSelect('orig_lp_id AS lp_id');
+                    $qbScore->addSelect('MIN(orig_lp_id) AS lp_id');
                 }
 
                 $row = $qbScore->executeQuery()->fetchAssociative();
@@ -3025,7 +3043,7 @@ class Tracking
         // Getting latest LP result for a student
         //@todo problem when a  course have more than 1500 users
         $qbLastView = self::dbalQueryBuilder()
-            ->select('MAX(view_count) AS vc', 'iid', 'progress', 'lp_id', 'user_id')
+            ->select('view_count AS vc', 'iid', 'progress', 'lp_id', 'user_id')
             ->from($lp_view_table)
             ->where('lp_id IN (:lpList)')
             ->setParameter('lpList', array_map('intval', $lp_list), ArrayParameterType::INTEGER);
@@ -3038,9 +3056,16 @@ class Tracking
                 ->setParameter('studentId', (int) $student_id);
         }
         self::andSessionCondition($qbLastView, (int) $sessionId);
-        $qbLastView->groupBy('lp_id', 'user_id');
-
-        $rowsLastLpView = $qbLastView->executeQuery()->fetchAllAssociative();
+        // The latest view of each (learning path, user): the row with the highest view_count. It is reduced here
+        // rather than with MAX() + GROUP BY, which selects iid and progress that are not in the GROUP BY (PostgreSQL refuses it).
+        $latestViews = [];
+        foreach ($qbLastView->orderBy('iid', 'ASC')->executeQuery()->fetchAllAssociative() as $viewRow) {
+            $viewKey = $viewRow['lp_id'].'-'.$viewRow['user_id'];
+            if (!isset($latestViews[$viewKey]) || (int) $viewRow['vc'] > (int) $latestViews[$viewKey]['vc']) {
+                $latestViews[$viewKey] = $viewRow;
+            }
+        }
+        $rowsLastLpView = array_values($latestViews);
         $global_result = 0;
         if (count($rowsLastLpView) > 0) {
             // Cycle through each line of the results (grouped by lp_id, user_id)
@@ -3361,11 +3386,9 @@ class Tracking
             return 0;
         }
 
-        $conditions = [];
         if (!empty($course_code)) {
             $course = api_get_course_info($course_code);
             $courseId = $course['real_id'];
-            //$conditions[] = " lp.c_id = $courseId";
         }
 
         // Get course tables names
@@ -3374,57 +3397,52 @@ class Tracking
         $lp_view_table = Database::get_course_table(TABLE_LP_VIEW);
         $lp_item_view_table = Database::get_course_table(TABLE_LP_ITEM_VIEW);
 
+        // Only the BEST attempt of each item per learner and session is counted, never every attempt.
+        $bestAttemptSql = self::dbalQueryBuilder()
+            ->select('best_iv.iid')
+            ->from($lp_item_view_table, 'best_iv')
+            ->innerJoin('best_iv', $lp_view_table, 'best_view', 'best_view.iid = best_iv.lp_view_id')
+            ->where('best_iv.lp_item_id = lp_i.iid')
+            ->andWhere('best_view.user_id = lp_view.user_id')
+            ->andWhere('(best_view.session_id = lp_view.session_id OR (best_view.session_id IS NULL AND lp_view.session_id IS NULL))')
+            ->orderBy('best_iv.score', 'DESC')
+            ->addOrderBy('best_iv.view_count', 'DESC')
+            ->addOrderBy('best_iv.iid', 'DESC')
+            ->setMaxResults(1)
+            ->getSQL();
+
+        $qb = self::dbalQueryBuilder()
+            ->select('SUM(lp_iv.score) AS sum_score', 'SUM(lp_i.max_score) AS sum_max_score')
+            ->from($lp_table, 'lp')
+            ->innerJoin('lp', $lp_item_table, 'lp_i', 'lp.iid = lp_i.lp_id')
+            ->innerJoin('lp', $lp_view_table, 'lp_view', 'lp_view.lp_id = lp_i.lp_id')
+            ->innerJoin('lp_i', $lp_item_view_table, 'lp_iv', 'lp_i.iid = lp_iv.lp_item_id AND lp_iv.lp_view_id = lp_view.iid')
+            ->where("(lp_i.item_type = 'sco' OR lp_i.item_type = :quizType)")
+            ->setParameter('quizType', TOOL_QUIZ)
+            ->andWhere('lp_iv.iid = ('.$bestAttemptSql.')');
+
         // Compose a filter based on optional learning paths list given
         if (!empty($lp_ids) && count($lp_ids) > 0) {
-            $conditions[] = ' lp.iid IN ('.implode(',', $lp_ids).') ';
+            $qb->andWhere('lp.iid IN (:lpIds)')
+                ->setParameter('lpIds', array_map('intval', $lp_ids), ArrayParameterType::INTEGER);
         }
 
         // Compose a filter based on optional session id
         $sessionId = (int) $sessionId;
         if (!empty($sessionId)) {
-            $conditions[] = " lp_view.session_id = $sessionId ";
+            $qb->andWhere('lp_view.session_id = :sessionId')
+                ->setParameter('sessionId', $sessionId);
         }
 
         if (is_array($student_id)) {
-            $student_id = array_map('intval', $student_id);
-            $conditions[] = " lp_view.user_id IN (".implode(',', $student_id).") ";
+            $qb->andWhere('lp_view.user_id IN (:studentIds)')
+                ->setParameter('studentIds', array_map('intval', $student_id), ArrayParameterType::INTEGER);
         } else {
-            $student_id = (int) $student_id;
-            $conditions[] = " lp_view.user_id = $student_id ";
+            $qb->andWhere('lp_view.user_id = :studentId')
+                ->setParameter('studentId', (int) $student_id);
         }
 
-        $conditionsToString = implode(' AND ', $conditions);
-        // TODO(db-neutral): null-safe equality (<=>) and LIMIT inside the correlated subquery
-        $sql = "SELECT
-                    SUM(lp_iv.score) sum_score,
-                    SUM(lp_i.max_score) sum_max_score
-                FROM $lp_table as lp
-                INNER JOIN $lp_item_table as lp_i
-                ON lp.iid = lp_i.lp_id
-                INNER JOIN $lp_view_table as lp_view
-                ON lp_view.lp_id = lp_i.lp_id
-                INNER JOIN $lp_item_view_table as lp_iv
-                ON
-                    lp_i.iid = lp_iv.lp_item_id AND
-                    lp_iv.lp_view_id = lp_view.iid
-                WHERE (lp_i.item_type='sco' OR lp_i.item_type='".TOOL_QUIZ."') AND
-                $conditionsToString AND
-                lp_iv.iid = (
-                    -- only the BEST attempt of each item per learner and session is counted, never every attempt
-                    SELECT best_iv.iid
-                    FROM $lp_item_view_table AS best_iv
-                    INNER JOIN $lp_view_table AS best_view
-                    ON best_view.iid = best_iv.lp_view_id
-                    WHERE
-                        best_iv.lp_item_id = lp_i.iid AND
-                        best_view.user_id = lp_view.user_id AND
-                        best_view.session_id <=> lp_view.session_id
-                    ORDER BY best_iv.score DESC, best_iv.view_count DESC, best_iv.iid DESC
-                    LIMIT 1
-                )
-        ";
-        $result = Database::query($sql);
-        $row = Database::fetch_assoc($result);
+        $row = $qb->executeQuery()->fetchAssociative();
 
         if (empty($row['sum_max_score'])) {
             return 0;
@@ -4079,10 +4097,10 @@ class Tracking
             ->innerJoin(
                 'session',
                 $tblSessionRelUser,
-                'session_user',
-                'session.id = session_user.session_id'
-                .' AND session_user.user_id = :coachId'
-                .' AND session_user.relation_type = :generalCoach'
+                'session_general_coach',
+                'session.id = session_general_coach.session_id'
+                .' AND session_general_coach.user_id = :coachId'
+                .' AND session_general_coach.relation_type = :generalCoach'
             )
             ->innerJoin('session_course', $tbl_course, 'course', 'course.id = session_course.c_id')
             ->setParameter('coachId', $coach_id)
@@ -4122,19 +4140,28 @@ class Tracking
     }
 
     /**
-     * Get sessions coached by user.
+     * Allowlist of the sort columns of get_sessions_coached_by_user(): logical name => SQL column.
+     */
+    private const COACHED_SESSIONS_ORDER_COLUMNS = [
+        'title' => 's.title',
+        'access_start_date' => 's.access_start_date',
+    ];
+
+    /**
+     * Get sessions coached by user, as general coach or as course coach, on the current access URL.
      *
      * @param int    $coach_id
-     * @param int    $start
-     * @param int    $limit
+     * @param int    $start            Offset of the page; used with $limit and ignored by a count
+     * @param int    $limit            Page size (0: no page)
      * @param bool   $getCount
      * @param string $keyword
      * @param string $description
-     * @param string $orderByName
-     * @param string $orderByDirection
-     * @param array  $options
+     * @param string $orderByName      title or access_start_date (anything else is ignored)
+     * @param string $orderByDirection asc or desc (asc by default)
+     * @param array  $options          extra_filters (ExtraFieldFilter[]) and group_operator (AND|OR); no SQL
+     *                                 (where, extra, order or limit throw an InvalidArgumentException)
      *
-     * @return mixed
+     * @return array|int sessions keyed by id (id, title, access dates, status), or the count
      */
     public static function get_sessions_coached_by_user(
         $coach_id,
@@ -4147,107 +4174,84 @@ class Tracking
         $orderByDirection = '',
         $options = []
     ) {
-        // table definition
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tbl_session_rel_access_url = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-
         $coach_id = (int) $coach_id;
 
-        $select = ' SELECT * FROM ';
-        if ($getCount) {
-            $select = ' SELECT count(DISTINCT id) as count FROM ';
+        foreach (['where', 'extra', 'order', 'limit'] as $key) {
+            if (!empty($options[$key])) {
+                throw new InvalidArgumentException('The option "'.$key.'" is not supported: use extra_filters and group_operator.');
+            }
+        }
+        $filters = array_values((array) ($options['extra_filters'] ?? []));
+        foreach ($filters as $filter) {
+            if (!$filter instanceof ExtraFieldFilter) {
+                throw new InvalidArgumentException('extra_filters must be a list of ExtraFieldFilter.');
+            }
+        }
+        $groupOperator = 'OR' === strtoupper((string) ($options['group_operator'] ?? 'AND')) ? 'OR' : 'AND';
+
+        // The sessions of the coach, as general coach and as course coach: two queries merged here.
+        $generalCoachIds = self::dbalQueryBuilder()
+            ->select('DISTINCT sru.session_id')
+            ->from(Database::get_main_table(TABLE_MAIN_SESSION_USER), 'sru')
+            ->where('sru.user_id = :coachId')
+            ->andWhere('sru.relation_type = :generalCoach')
+            ->setParameter('coachId', $coach_id)
+            ->setParameter('generalCoach', SessionEntity::GENERAL_COACH)
+            ->executeQuery()
+            ->fetchFirstColumn();
+        $courseCoachIds = self::dbalQueryBuilder()
+            ->select('DISTINCT scu.session_id')
+            ->from(Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER), 'scu')
+            ->where('scu.user_id = :coachId')
+            ->andWhere('scu.status = :courseCoach')
+            ->setParameter('coachId', $coach_id)
+            ->setParameter('courseCoach', SessionEntity::COURSE_COACH)
+            ->executeQuery()
+            ->fetchFirstColumn();
+        $coachedIds = array_values(array_unique(array_map('intval', array_merge($generalCoachIds, $courseCoachIds))));
+        if ([] === $coachedIds) {
+            return $getCount ? 0 : [];
         }
 
-        $limitCondition = null;
-        if (!empty($limit)) {
-            $limitCondition = " LIMIT ".(int) $start.", ".(int) $limit;
-        }
+        $qb = self::dbalQueryBuilder()
+            ->from(Database::get_main_table(TABLE_MAIN_SESSION), 's')
+            ->innerJoin('s', Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION), 'session_rel_url', 's.id = session_rel_url.session_id')
+            ->where('session_rel_url.access_url_id = :accessUrlId')
+            ->andWhere('s.id IN (:coachedIds)')
+            ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
+            ->setParameter('coachedIds', $coachedIds, ArrayParameterType::INTEGER);
 
-        $keywordCondition = null;
         if (!empty($keyword)) {
-            $keyword = Database::escape_string($keyword);
-            $keywordCondition = " AND (title LIKE '%$keyword%' ) ";
-
+            $qb->setParameter('keyword', '%'.$keyword.'%');
             if (!empty($description)) {
-                $description = Database::escape_string($description);
-                $keywordCondition = " AND (title LIKE '%$keyword%' OR description LIKE '%$description%' ) ";
+                $qb->setParameter('description', '%'.$description.'%');
+                $qb->andWhere('(s.title LIKE :keyword OR s.description LIKE :description)');
+            } else {
+                $qb->andWhere('s.title LIKE :keyword');
             }
         }
 
-        $extraFieldModel = new ExtraFieldModel('session');
-        $conditions = $extraFieldModel->parseConditions($options);
-        $sqlInjectJoins = $conditions['inject_joins'];
-        $extraFieldsConditions = $conditions['where'];
-        $sqlInjectWhere = $conditions['inject_where'];
-        $injectExtraFields = $conditions['inject_extra_fields'];
+        // The rules of the extra fields: INNER JOINs on the values, so the session is repeated once per value row
+        // (the GROUP BY and the COUNT DISTINCT below make them one).
+        ExtraFieldFilterApplier::applyJoins($qb, 's', $filters, $groupOperator, 'csx');
 
-        $access_url_id = api_get_current_access_url_id();
-
-        $orderBy = '';
-        if (!empty($orderByName)) {
-            if (in_array($orderByName, ['title', 'access_start_date'])) {
-                $orderByDirection = in_array(strtolower($orderByDirection), ['asc', 'desc']) ? $orderByDirection : 'asc';
-                $orderByName = Database::escape_string($orderByName);
-                $orderBy .= " ORDER BY `$orderByName` $orderByDirection";
-            }
-        }
-
-        // TODO(db-neutral): UNION in a derived table and SQL fragments built by ExtraField::parseConditions()
-        $sql = "
-            $select
-            (
-                SELECT DISTINCT
-                    s.id,
-                    title,
-                    $injectExtraFields
-                    s.access_start_date,
-                    s.access_end_date
-                FROM $tbl_session s
-                INNER JOIN $tbl_session_rel_access_url session_rel_url
-                ON (s.id = session_rel_url.session_id)
-                $sqlInjectJoins
-                INNER JOIN $tblSessionRelUser sru ON s.id = sru.session_id
-                WHERE
-                    (sru.user_id = $coach_id AND sru.relation_type = ".SessionEntity::GENERAL_COACH.") AND
-                    access_url_id = $access_url_id
-                    $keywordCondition
-                    $extraFieldsConditions
-                    $sqlInjectWhere
-            UNION
-                SELECT DISTINCT
-                    s.id,
-                    s.title,
-                    $injectExtraFields
-                    s.access_start_date,
-                    s.access_end_date
-                FROM $tbl_session as s
-                INNER JOIN $tbl_session_course_user as session_course_user
-                ON
-                    s.id = session_course_user.session_id AND
-                    session_course_user.user_id = $coach_id AND
-                    session_course_user.status = ".SessionEntity::COURSE_COACH."
-                INNER JOIN $tbl_session_rel_access_url session_rel_url
-                ON (s.id = session_rel_url.session_id)
-                $sqlInjectJoins
-                WHERE
-                    access_url_id = $access_url_id
-                    $keywordCondition
-                    $extraFieldsConditions
-                    $sqlInjectWhere
-            ) as sessions $orderBy $limitCondition
-            ";
-
-        $rs = Database::query($sql);
         if ($getCount) {
-            $row = Database::fetch_array($rs);
+            return (int) $qb->select('COUNT(DISTINCT s.id)')->executeQuery()->fetchOne();
+        }
 
-            return $row['count'];
+        $qb->select('s.id', 's.title', 's.access_start_date', 's.access_end_date')->groupBy('s.id');
+        if (isset(self::COACHED_SESSIONS_ORDER_COLUMNS[$orderByName])) {
+            $direction = 'DESC' === strtoupper((string) $orderByDirection) ? 'DESC' : 'ASC';
+            $qb->orderBy(self::COACHED_SESSIONS_ORDER_COLUMNS[$orderByName], $direction)->addOrderBy('s.id', 'ASC');
+        } else {
+            $qb->orderBy('s.id', 'ASC');
+        }
+        if ((int) $limit > 0) {
+            $qb->setFirstResult(max(0, (int) $start))->setMaxResults((int) $limit);
         }
 
         $sessions = [];
-        while ($row = Database::fetch_array($rs)) {
+        foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
             if ('0000-00-00 00:00:00' === $row['access_start_date']) {
                 $row['access_start_date'] = null;
             }
@@ -4570,6 +4574,117 @@ class Tracking
     }
 
     /**
+     * Visibility (ResourceLink::VISIBILITY_*) of the quiz tool of a course for the exams report
+     * (tracking/exams.php), or null when the course has no quiz tool. With $global only the tool of the base
+     * course counts; otherwise, in a session, the tool of that session comes first. A tool without a
+     * visibility link counts as published.
+     */
+    public static function getQuizToolVisibility(int $courseId, int $sessionId, bool $global): ?int
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('COALESCE(rl.visibility, :published) AS visibility')
+            ->from(CTool::class, 'ct')
+            ->leftJoin(
+                ResourceLink::class,
+                'rl',
+                'WITH',
+                'rl.resourceNode = ct.resourceNode'
+                .' AND rl.course = ct.course'
+                .' AND (((rl.session IS NULL OR IDENTITY(rl.session) = 0) AND (ct.session IS NULL OR IDENTITY(ct.session) = 0))'
+                .' OR rl.session = ct.session)'
+                .' AND rl.user IS NULL AND rl.userGroup IS NULL AND rl.group IS NULL AND rl.deletedAt IS NULL'
+            )
+            ->where('IDENTITY(ct.course) = :courseId')
+            ->andWhere('ct.title = :title')
+            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('title', 'quiz')
+            ->setMaxResults(1);
+
+        if ($global) {
+            $qb->andWhere('(ct.session IS NULL OR IDENTITY(ct.session) = 0)');
+        } elseif ($sessionId > 0) {
+            $qb->addSelect('CASE WHEN IDENTITY(ct.session) = :sessionId THEN 1 ELSE 0 END AS HIDDEN sessionRank')
+                ->setParameter('sessionId', $sessionId)
+                ->addOrderBy('sessionRank', 'DESC');
+        }
+        $qb->addOrderBy('ct.iid', 'ASC');
+
+        $rows = $qb->getQuery()->getArrayResult();
+
+        return empty($rows) ? null : (int) $rows[0]['visibility'];
+    }
+
+    /**
+     * Number of attempts of a user at an exercise (tracking/exams.php). Like api_get_session_condition(), session 0
+     * also counts the attempts without session.
+     */
+    public static function countExerciseAttempts(int $courseId, int $exerciseId, int $userId, int $sessionId): int
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('COUNT(te.exeId)')
+            ->from(TrackEExercise::class, 'te')
+            ->where('IDENTITY(te.course) = :courseId')
+            ->andWhere('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('IDENTITY(te.user) = :userId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('userId', $userId);
+        SessionConditionHelper::applyToOrm($qb, $sessionId, false, 'te.session');
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
+     * Score and maximum score of the best attempt of a user at an exercise in a session (tracking/exams.php), or
+     * null without attempt. Session 0 means the attempts made outside any session, stored without session, exactly
+     * as countExerciseAttempts() counts them.
+     *
+     * @return array{score: float, max_score: float}|null
+     */
+    public static function getBestExerciseAttempt(int $courseId, int $exerciseId, int $userId, int $sessionId): ?array
+    {
+        $qb = Database::getManager()->createQueryBuilder()
+            ->select('te.score AS score', 'te.maxScore AS max_score')
+            ->from(TrackEExercise::class, 'te')
+            ->where('IDENTITY(te.course) = :courseId')
+            ->andWhere('IDENTITY(te.quiz) = :exerciseId')
+            ->andWhere('IDENTITY(te.user) = :userId')
+            ->orderBy('te.score', 'DESC')
+            ->addOrderBy('te.exeId', 'ASC')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('exerciseId', $exerciseId)
+            ->setParameter('userId', $userId)
+            ->setMaxResults(1);
+        SessionConditionHelper::applyToOrm($qb, $sessionId, false, 'te.session');
+        $rows = $qb->getQuery()->getArrayResult();
+
+        if (empty($rows)) {
+            return null;
+        }
+
+        return ['score' => (float) $rows[0]['score'], 'max_score' => (float) $rows[0]['max_score']];
+    }
+
+    /**
+     * Number of course accesses (visits) of a user in a course and session (my_space/myStudents.php PDF export).
+     */
+    public static function countCourseAccesses(int $userId, int $courseId, int $sessionId): int
+    {
+        return (int) Database::getManager()->createQueryBuilder()
+            ->select('COUNT(ca.courseAccessId)')
+            ->from(TrackECourseAccess::class, 'ca')
+            ->where('ca.cId = :courseId')
+            ->andWhere('ca.sessionId = :sessionId')
+            ->andWhere('IDENTITY(ca.user) = :userId')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('userId', $userId)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
      * Get course list inside a session from a student.
      *
      * @param int $user_id   Student id
@@ -4581,18 +4696,19 @@ class Tracking
     {
         $user_id = (int) $user_id;
         $sessionId = (int) $sessionId;
-        $tbl_session_course_user = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $courseTable = Database::get_main_table(TABLE_MAIN_COURSE);
-
-        $sql = "SELECT c.code
-                FROM $tbl_session_course_user sc
-                INNER JOIN $courseTable c ON (c.id = sc.c_id)
-                WHERE
-                    sc.user_id = $user_id AND
-                    sc.session_id = $sessionId";
-        $result = Database::query($sql);
+        $rows = Database::getManager()->createQueryBuilder()
+            ->select('c.code AS code')
+            ->from(SessionRelCourseRelUser::class, 'sc')
+            ->innerJoin('sc.course', 'c')
+            ->where('sc.user = :userId')
+            ->andWhere('sc.session = :sessionId')
+            ->orderBy('sc.id', 'ASC')
+            ->setParameter('userId', $user_id)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getArrayResult();
         $courses = [];
-        while ($row = Database::fetch_array($result)) {
+        foreach ($rows as $row) {
             $courses[$row['code']] = $row['code'];
         }
 
@@ -4780,7 +4896,7 @@ class Tracking
         $session_id = intval($session_id);
         $qb = self::dbalQueryBuilder()
             ->select(
-                't.resource_link_id AS lid',
+                'MIN(t.resource_link_id) AS lid',
                 'n.path AS npath',
                 'n.title AS ntitle',
                 'n.uuid AS uuid',
@@ -4796,7 +4912,7 @@ class Tracking
             $qb->andWhere('l.session_id = :sessionId')
                 ->setParameter('sessionId', $session_id);
         }
-        $qb->groupBy('nid')->orderBy('count_down', 'DESC');
+        $qb->groupBy('n.id')->orderBy('count_down', 'DESC');
         // A limit of 0 (the default) means "without limit".
         if ((int) $limit > 0) {
             $qb->setMaxResults((int) $limit);
@@ -6713,14 +6829,42 @@ class Tracking
     }
 
     /**
+     * Columns of the exercise progress grid that a grid rule can filter on (grid column => SQL column).
+     */
+    private const EXERCISE_PROGRESS_FILTER_COLUMNS = [
+        'session' => 's.title',
+        'quiz_title' => 'q.title',
+        'username' => 'u.username',
+        'lastname' => 'u.lastname',
+        'firstname' => 'u.firstname',
+        'time' => 'ta.tms',
+        'question_id' => 'ta.question_id',
+        'question' => 'qq.question',
+        'description' => 'qq.description',
+        'answer' => 'ta.answer',
+    ];
+
+    /**
+     * Columns of the exercise progress grid that can be sorted: the filter ones, plus the exercise id.
+     */
+    private const EXERCISE_PROGRESS_ORDER_COLUMNS = self::EXERCISE_PROGRESS_FILTER_COLUMNS + [
+        'exercise_id' => 'q.iid',
+    ];
+
+    /**
      * Get the progress of a exercise.
      *
      * @param int    $sessionId  The session ID (session.id)
      * @param int    $courseId   The course ID (course.id)
-     * @param int    $exerciseId The quiz ID (c_quiz.id)
+     * @param int    $exerciseId The quiz ID (c_quiz.iid)
      * @param string $date_from
      * @param string $date_to
-     * @param array  $options    An array of options you can pass to the query (limit, where and order)
+     * @param array  $options    Structured grid options, no SQL: filters (GridFilter[]), group_operator (AND/OR),
+     *                           search_filter (GridFilter), order ([column, direction]) and limit ([start, count]):
+     *                           the rules and the order apply to each course (see GridReportOptionsApplier), the
+     *                           courses are merged in that order and the limit cuts the merged rows. A non-empty string in
+     *                           where, order or limit throws InvalidArgumentException, so does a rule on a column
+     *                           that is not one of the grid.
      *
      * @return array An array with the data of exercise(s) progress
      */
@@ -6732,220 +6876,162 @@ class Tracking
         $date_to = null,
         $options = []
     ) {
-        $sessionId = intval($sessionId);
-        $courseId = intval($courseId);
-        $exerciseId = intval($exerciseId);
-        $date_from = Database::escape_string($date_from);
-        $date_to = Database::escape_string($date_to);
-        /*
-         * This method gets the data by blocks, as previous attempts at one single
-         * query made it take ages. The logic of query division is described below
-         */
-        // Get tables names
-        $tuser = Database::get_main_table(TABLE_MAIN_USER);
-        $tquiz = Database::get_course_table(TABLE_QUIZ_TEST);
-        $tquiz_answer = Database::get_course_table(TABLE_QUIZ_ANSWER);
-        $tquiz_question = Database::get_course_table(TABLE_QUIZ_QUESTION);
-        $tquiz_rel_question = Database::get_course_table(TABLE_QUIZ_TEST_QUESTION);
-        $ttrack_exercises = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-        $ttrack_attempt = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
+        $sessionId = (int) $sessionId;
+        $courseId = (int) $courseId;
+        $exerciseId = (int) $exerciseId;
+        $date_from = (string) $date_from;
+        $date_to = (string) $date_to;
 
         $sessions = [];
         $courses = [];
         // if session ID is defined but course ID is empty, get all the courses
         // from that session
         if (!empty($sessionId) && empty($courseId)) {
-            // $courses is an array of course int id as index and course details hash as value
-            $courses = SessionManager::get_course_list_by_session_id($sessionId);
+            foreach (array_keys(SessionManager::get_course_list_by_session_id($sessionId)) as $sessionCourseId) {
+                $courses[] = (int) $sessionCourseId;
+            }
             $sessions[$sessionId] = api_get_session_info($sessionId);
         } elseif (empty($sessionId) && !empty($courseId)) {
             // if, to the contrary, course is defined but not sessions, get the sessions that include this course
-            // $sessions is an array like: [0] => ('id' => 3, 'title' => 'Session 35'), [1] => () etc;
-            $course = api_get_course_info_by_id($courseId);
-            $sessionsTemp = SessionManager::get_session_by_course($courseId);
-            $courses[$courseId] = $course;
-            foreach ($sessionsTemp as $sessionItem) {
-                $sessions[$sessionItem['id']] = $sessionItem;
+            $courses[] = $courseId;
+            foreach (SessionManager::get_session_by_course($courseId) as $sessionItem) {
+                $sessions[(int) $sessionItem['id']] = $sessionItem;
             }
         } elseif (!empty($courseId) && !empty($sessionId)) {
-            //none is empty
-            $course = api_get_course_info_by_id($courseId);
-            $courses[$courseId] = [$course['code']];
-            $courses[$courseId]['code'] = $course['code'];
+            $courses[] = $courseId;
             $sessions[$sessionId] = api_get_session_info($sessionId);
         } else {
             //both are empty, not enough data, return an empty array
             return [];
         }
-        // Now we have two arrays of courses and sessions with enough data to proceed
         // If no course could be found, we shouldn't return anything.
         // Course sessions can be empty (then we only return the pure-course-context results)
-        if (count($courses) < 1) {
+        if ([] === $courses) {
             return [];
         }
 
+        $connection = Database::getManager()->getConnection();
+        $sessionIds = array_map('intval', array_keys($sessions));
+        $quizzes = [];
         $data = [];
-        // The following loop is less expensive than what it seems:
-        // - if a course was defined, then we only loop through sessions
-        // - if a session was defined, then we only loop through courses
-        // - if a session and a course were defined, then we only loop once
-        foreach ($courses as $courseIdx => $courseData) {
-            $where = '';
-            $whereParams = [];
-            $whereSessionParams = '';
-            if (count($sessions > 0)) {
-                foreach ($sessions as $sessionIdx => $sessionData) {
-                    if (!empty($sessionIdx)) {
-                        $whereSessionParams .= $sessionIdx.',';
-                    }
-                }
-                $whereSessionParams = substr($whereSessionParams, 0, -1);
+        foreach ($courses as $courseIdx) {
+            $qb = $connection->createQueryBuilder()
+                ->select(
+                    'te.session_id',
+                    'ta.id AS attempt_id',
+                    'te.exe_user_id AS user_id',
+                    'te.exe_id AS exercise_attempt_id',
+                    'ta.question_id',
+                    'ta.answer AS answer_id',
+                    'ta.tms AS time',
+                    'te.exe_exo_id AS quiz_id',
+                    'q.title AS quiz_title',
+                    'qq.question',
+                    'qq.description',
+                    's.title AS session',
+                    'u.username',
+                    'u.lastname',
+                    'u.firstname'
+                )
+                ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES), 'te')
+                ->innerJoin('te', Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT), 'ta', 'ta.exe_id = te.exe_id')
+                ->innerJoin('te', Database::get_course_table(TABLE_QUIZ_TEST), 'q', 'q.iid = te.exe_exo_id')
+                ->innerJoin('q', Database::get_course_table(TABLE_QUIZ_TEST_QUESTION), 'rq', 'rq.quiz_id = q.iid AND rq.question_id = ta.question_id')
+                ->innerJoin('rq', Database::get_course_table(TABLE_QUIZ_QUESTION), 'qq', 'qq.iid = rq.question_id')
+                ->leftJoin('te', Database::get_main_table(TABLE_MAIN_SESSION), 's', 's.id = te.session_id')
+                ->leftJoin('te', Database::get_main_table(TABLE_MAIN_USER), 'u', 'u.id = te.exe_user_id AND u.active <> :softDeleted')
+                ->where('te.c_id = :courseId')
+                ->setParameter('courseId', $courseIdx)
+                ->setParameter('softDeleted', USER_SOFT_DELETED);
+            if ([] !== $sessionIds) {
+                $qb->andWhere('te.session_id IN (:sessionIds)')
+                    ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER);
             }
-
             if (!empty($exerciseId)) {
-                $exerciseId = intval($exerciseId);
-                $where .= ' AND q.iid = %d ';
-                $whereParams[] = $exerciseId;
+                $qb->andWhere('q.iid = :exerciseId')->setParameter('exerciseId', $exerciseId);
             }
-
-            /*
-             * This feature has been disabled for now, to avoid having to
-             * join two very large tables
-            //2 = show all questions (wrong and correct answered)
-            if ($answer != 2) {
-                $answer = intval($answer);
-                //$where .= ' AND qa.correct = %d';
-                //$whereParams[] = $answer;
+            if ('' !== $date_from && '' !== $date_to) {
+                $qb->andWhere('te.start_date BETWEEN :dateFrom AND :dateTo')
+                    ->setParameter('dateFrom', $date_from.' 00:00:00')
+                    ->setParameter('dateTo', $date_to.' 23:59:59');
             }
-            */
-
-            $limit = '';
-            if (!empty($options['limit'])) {
-                $limit = " LIMIT ".$options['limit'];
+            // The page is cut once the courses are merged, not in each course
+            $courseOptions = (array) $options;
+            if (\is_array($courseOptions['limit'] ?? null)) {
+                unset($courseOptions['limit']);
             }
+            GridReportOptionsApplier::apply(
+                $qb,
+                $courseOptions,
+                self::EXERCISE_PROGRESS_FILTER_COLUMNS,
+                self::EXERCISE_PROGRESS_ORDER_COLUMNS,
+                'quiz_title'
+            );
 
-            if (!empty($options['where'])) {
-                $where .= ' AND '.Database::escape_string($options['where']);
-            }
-
-            $order = '';
-            if (!empty($options['order'])) {
-                $order = " ORDER BY ".$options['order'];
-            }
-
-            if (!empty($date_to) && !empty($date_from)) {
-                $where .= sprintf(" AND (te.start_date BETWEEN '%s 00:00:00' AND '%s 23:59:59')", $date_from, $date_to);
-            }
-
-            // TODO(db-neutral): CONCAT and the free-form $options['where'|'order'|'limit'] fragments passed by callers
-            $sql = "SELECT
-                te.session_id,
-                ta.id as attempt_id,
-                te.exe_user_id as user_id,
-                te.exe_id as exercise_attempt_id,
-                ta.question_id,
-                ta.answer as answer_id,
-                ta.tms as time,
-                te.exe_exo_id as quiz_id,
-                CONCAT ('c', q.c_id, '_e', q.iid) as exercise_id,
-                q.title as quiz_title,
-                qq.description as description
-                FROM $ttrack_exercises te
-                INNER JOIN $ttrack_attempt ta
-                ON ta.exe_id = te.exe_id
-                INNER JOIN $tquiz q
-                ON q.iid = te.exe_exo_id
-                INNER JOIN $tquiz_rel_question rq
-                ON rq.quiz_id = q.iid AND rq.c_id = q.c_id
-                INNER JOIN $tquiz_question qq
-                ON
-                    qq.iid = rq.question_id AND
-                    qq.c_id = rq.c_id AND
-                    qq.position = rq.question_order AND
-                    ta.question_id = rq.question_id
-                WHERE
-                    te.c_id = $courseIdx ".(empty($whereSessionParams) ? '' : "AND te.session_id IN ($whereSessionParams)")."
-                    AND q.c_id = $courseIdx
-                    $where $order $limit";
-            $sql_query = vsprintf($sql, $whereParams);
-
-            // Now browse through the results and get the data
-            $rs = Database::query($sql_query);
-            $userIds = [];
-            $questionIds = [];
+            $courseEntity = api_get_course_entity($courseIdx);
+            $rows = [];
             $answerIds = [];
-            while ($row = Database::fetch_array($rs)) {
-                //only show if exercise is visible
-                if (api_get_item_visibility($courseData, 'quiz', $row['exercise_id'])) {
-                    $userIds[$row['user_id']] = $row['user_id'];
-                    $questionIds[$row['question_id']] = $row['question_id'];
-                    $answerIds[$row['question_id']][$row['answer_id']] = $row['answer_id'];
-                    $row['session'] = $sessions[$row['session_id']];
-                    $data[] = $row;
+            foreach ($qb->executeQuery()->fetchAllAssociative() as $row) {
+                // Only show if the exercise is visible in the context of the attempt
+                $quizKey = $row['quiz_id'].'_'.$row['session_id'];
+                if (!isset($quizzes[$quizKey])) {
+                    $quiz = null !== $courseEntity ? Container::getQuizRepository()->find((int) $row['quiz_id']) : null;
+                    $sessionEntity = (int) $row['session_id'] > 0 ? api_get_session_entity((int) $row['session_id']) : null;
+                    $quizzes[$quizKey] = null !== $quiz && $quiz->isVisible($courseEntity, $sessionEntity);
+                }
+                if (!$quizzes[$quizKey]) {
+                    continue;
+                }
+                $row['exercise_id'] = 'c'.$courseIdx.'_e'.$row['quiz_id'];
+                $rows[] = $row;
+                if (ctype_digit((string) $row['answer_id'])) {
+                    $answerIds[(int) $row['answer_id']] = (int) $row['answer_id'];
                 }
             }
-            // Now fill questions data. Query all questions and answers for this test to avoid
-            $sqlQuestions = "SELECT tq.c_id, tq.iid as question_id, tq.question, tqa.iid,
-                            tqa.answer, tqa.correct, tq.position, tqa.iid as answer_id
-                            FROM $tquiz_question tq, $tquiz_answer tqa
-                            WHERE
-                                tqa.question_id = tq.iid AND
-                                tqa.c_id = tq.c_id AND
-                                tq.c_id = $courseIdx AND
-                                tq.iid IN (".implode(',', $questionIds).")";
 
-            $resQuestions = Database::query($sqlQuestions);
-            $answer = [];
-            $question = [];
-            while ($rowQuestion = Database::fetch_assoc($resQuestions)) {
-                $questionId = $rowQuestion['question_id'];
-                $answerId = $rowQuestion['answer_id'];
-                $answer[$questionId][$answerId] = [
-                    'position' => $rowQuestion['position'],
-                    'question' => $rowQuestion['question'],
-                    'answer' => $rowQuestion['answer'],
-                    'correct' => $rowQuestion['correct'],
-                ];
-                $question[$questionId]['question'] = $rowQuestion['question'];
+            // The answer chosen (the attempt stores the id of the answer) and whether it is the right one
+            $answers = [];
+            if ([] !== $answerIds) {
+                $answerRows = $connection->createQueryBuilder()
+                    ->select('qa.iid', 'qa.question_id', 'qa.answer', 'qa.correct')
+                    ->from(Database::get_course_table(TABLE_QUIZ_ANSWER), 'qa')
+                    ->where('qa.iid IN (:answerIds)')
+                    ->setParameter('answerIds', array_values($answerIds), ArrayParameterType::INTEGER)
+                    ->executeQuery()
+                    ->fetchAllAssociative();
+                foreach ($answerRows as $answerRow) {
+                    $answers[$answerRow['question_id']][$answerRow['iid']] = $answerRow;
+                }
             }
 
-            // Now fill users data
-            $sqlUsers = "SELECT id as user_id, username, lastname, firstname
-                         FROM $tuser
-                         WHERE active <> ".USER_SOFT_DELETED." AND id IN (".implode(',', $userIds).")";
-            $resUsers = Database::query($sqlUsers);
-            while ($rowUser = Database::fetch_assoc($resUsers)) {
-                $users[$rowUser['user_id']] = $rowUser;
+            foreach ($rows as $row) {
+                $answerRow = $answers[$row['question_id']][$row['answer_id']] ?? null;
+                $row['answer'] = $answerRow['answer'] ?? null;
+                $row['correct'] = (empty($answerRow['correct']) ? get_lang('No') : get_lang('Yes'));
+                $row['session'] = $row['session'] ?? '';
+                $data[] = $row;
             }
+        }
 
-            foreach ($data as $id => $row) {
-                $rowQuestId = $row['question_id'];
-                $rowAnsId = $row['answer_id'];
-                $data[$id]['session'] = $sessions[$row['session_id']]['title'];
-                $data[$id]['firstname'] = $users[$row['user_id']]['firstname'];
-                $data[$id]['lastname'] = $users[$row['user_id']]['lastname'];
-                $data[$id]['username'] = $users[$row['user_id']]['username'];
-                $data[$id]['answer'] = $answer[$rowQuestId][$rowAnsId]['answer'];
-                $data[$id]['correct'] = (0 == $answer[$rowQuestId][$rowAnsId]['correct'] ? get_lang('No') : get_lang('Yes'));
-                $data[$id]['question'] = $question[$rowQuestId]['question'];
-                $data[$id]['question_id'] = $rowQuestId;
-                $data[$id]['description'] = $row['description'];
-            }
+        $options = (array) $options;
+        if (\is_array($options['order'] ?? null) && \count($courses) > 1) {
+            // Each course came sorted by the database: merge them in the requested order (the sort is stable)
+            $column = (string) ($options['order'][0] ?? '');
+            $column = isset(self::EXERCISE_PROGRESS_ORDER_COLUMNS[$column]) ? $column : 'quiz_title';
+            $key = ['exercise_id' => 'quiz_id', 'answer' => 'answer_id'][$column] ?? $column;
+            $sign = 'DESC' === strtoupper((string) ($options['order'][1] ?? '')) ? -1 : 1;
+            usort($data, static function (array $a, array $b) use ($key, $sign): int {
+                $left = (string) ($a[$key] ?? '');
+                $right = (string) ($b[$key] ?? '');
+                $result = is_numeric($left) && is_numeric($right)
+                    ? (float) $left <=> (float) $right
+                    : strcmp(mb_strtolower($left), mb_strtolower($right));
 
-            /*
-            The minimum expected array structure at the end is:
-            attempt_id,
-            session title,
-            exercise_id,
-            quiz_title,
-            username,
-            lastname,
-            firstname,
-            time,
-            question_id,
-            question,
-            answer,
-            */
+                return $sign * $result;
+            });
+        }
+        if (\is_array($options['limit'] ?? null)) {
+            $data = \array_slice($data, max(0, (int) ($options['limit'][0] ?? 0)), max(0, (int) ($options['limit'][1] ?? 0)));
         }
 
         return $data;
@@ -7337,7 +7423,7 @@ class Tracking
     {
         $tblTrackCourseAccess = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
         $qb = self::dbalQueryBuilder()
-            ->select('COUNT(DISTINCT (DATE(login_course_date))) AS c')
+            ->select('COUNT(DISTINCT ('.ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection())->dateFormat('login_course_date', '%Y-%m-%d').')) AS c')
             ->from($tblTrackCourseAccess)
             ->where('c_id = :courseId')
             ->andWhere('user_id = :userId')
@@ -7731,31 +7817,6 @@ class Tracking
         }
 
         // 11. Notebook
-        /*$sql = "SELECT notebook_id FROM $TBL_NOTEBOOK
-                WHERE
-                    user_id = $user_id AND
-                    session_id = $origin_session_id AND
-                    course = '$origin_course_code' AND
-                    c_id = $course_id";
-        if ($debug) {
-            var_dump($sql);
-        }
-        $res = Database::query($sql);
-        while ($row = Database::fetch_assoc($res)) {
-            $id = $row['notebook_id'];
-            if ($update_database) {
-                $sql = "UPDATE $TBL_NOTEBOOK
-                        SET session_id = $new_session_id
-                        WHERE c_id = $course_id AND notebook_id = $id";
-                if ($debug) {
-                    var_dump($sql);
-                }
-                $res = Database::query($sql);
-                if ($debug) {
-                    var_dump($res);
-                }
-            }
-        }*/
 
         if ($update_database) {
             echo Display::return_message(get_lang('Stats moved.'));
@@ -8366,27 +8427,26 @@ class Tracking
         $tblLpView = Database::get_course_table(TABLE_LP_VIEW);
         $tblLpItem = Database::get_course_table(TABLE_LP_ITEM);
         $tblLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);
+        $qb = self::dbalQueryBuilder()
+            ->select('liv.start_time')
+            ->from($tblLpItemView, 'liv')
+            ->innerJoin('liv', $tblLpView, 'lv', 'lv.iid = liv.lp_view_id')
+            ->innerJoin('liv', $tblLpItem, 'li', 'li.iid = liv.lp_item_id')
+            ->where('lv.user_id = :userId')
+            ->andWhere('lv.c_id = :courseId')
+            ->andWhere('li.item_type = :finalType')
+            ->andWhere("liv.status = 'completed'")
+            ->setParameter('userId', $userId)
+            ->setParameter('courseId', $courseId)
+            ->setParameter('finalType', TOOL_LP_FINAL_ITEM)
+            ->orderBy('liv.start_time', 'DESC')
+            ->setMaxResults(1);
         // Outside a session the column is NULL (nullable FK), legacy rows may hold 0.
-        $sessionCondition = api_get_session_condition($sessionId, true, false, 'lv.session_id');
+        SessionConditionHelper::applyToDbal($qb, $sessionId, false, 'lv.session_id');
 
-        // TODO(db-neutral): FROM_UNIXTIME
-        $sql = "SELECT FROM_UNIXTIME(liv.start_time) as start_date
-                FROM $tblLpItemView liv
-                INNER JOIN
-                    $tblLpView lv ON lv.iid = liv.lp_view_id
-                INNER JOIN
-                    $tblLpItem li ON li.iid = liv.lp_item_id
-                WHERE
-                    lv.user_id = $userId AND
-                    lv.c_id = $courseId AND
-                    li.item_type = '".TOOL_LP_FINAL_ITEM."' AND
-                    liv.status = 'completed'
-                    $sessionCondition
-                ORDER BY start_date DESC
-                LIMIT 1";
-
-        $rs = Database::query($sql);
-        $lpFinalDate = Database::result($rs, 0, 0);
+        $startTime = $qb->executeQuery()->fetchOne();
+        // The Unix time is rendered in UTC here: FROM_UNIXTIME used the time zone of the database session.
+        $lpFinalDate = false === $startTime || null === $startTime ? null : gmdate('Y-m-d H:i:s', (int) $startTime);
 
         if (empty($lpFinalDate)) {
             return false;
@@ -8452,34 +8512,33 @@ class Tracking
     ): int {
         $maxSeconds = null !== $maxTimeSpent
             ? max(0, $maxTimeSpent) * 3600
-            : \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
-        $durationSql = \Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit::sqlForSeconds('login_course_date', 'logout_course_date', $maxSeconds);
-        $tableTrackLogin = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $tableUrlRelUser = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-        $tableUrl = null;
-        $urlCondition = null;
-        $conditionTime = ' 1 = 1 ';
-        $accessUrlUtil = Container::getAccessUrlUtil();
-        if ($accessUrlUtil->isMultiple()) {
-            $accessUrlId = $accessUrlUtil->getCurrent()->getId();
-            $tableUrl = ", ".$tableUrlRelUser." as url_users";
-            $urlCondition = " AND u.user_id = url_users.user_id AND access_url_id = $accessUrlId";
+            : SessionTimeLimit::secondsForMinutes((int) api_get_setting('tracking.max_time_spent_per_session_threshold'));
+        $durationSql = SessionTimeLimit::sqlForSecondsWithDialect(
+            ReportSqlDialect::fromConnection(Container::getEntityManager()->getConnection()),
+            'u.login_course_date',
+            'u.logout_course_date',
+            $maxSeconds
+        );
+        $qb = self::dbalQueryBuilder()
+            ->select('SUM('.$durationSql.') AS diff')
+            ->from(Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS), 'u');
+        $urlId = (new AccessUrlReportScope(Container::getAccessUrlUtil()))->getScopeUrlId();
+        if (null !== $urlId) {
+            $qb->innerJoin('u', Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER), 'url_users', 'u.user_id = url_users.user_id')
+                ->andWhere('url_users.access_url_id = :urlId')
+                ->setParameter('urlId', $urlId);
         }
         if (!empty($dateFrom) && !empty($dateUntil)) {
-            $dateFrom = Database::escape_string($dateFrom);
-            $dateUntil = Database::escape_string($dateUntil);
-            $conditionTime = " (login_course_date >= '$dateFrom' AND logout_course_date <= '$dateUntil' ) ";
+            $qb->andWhere('(u.login_course_date >= :dateFrom AND u.logout_course_date <= :dateUntil)')
+                ->setParameter('dateFrom', $dateFrom)
+                ->setParameter('dateUntil', $dateUntil);
         }
-        // TODO(db-neutral): SessionTimeLimit::sqlForSeconds() SQL fragment (LEAST/GREATEST/TIMESTAMPDIFF) spliced into the query
-        $sql = "SELECT SUM($durationSql) diff
-                FROM $tableTrackLogin u $tableUrl
-                WHERE $conditionTime $urlCondition";
-        $rs = Database::query($sql);
-        $row = $rs ? Database::fetch_assoc($rs) : null;
+        $row = $qb->executeQuery()->fetchAssociative();
         $seconds = (int) ($row['diff'] ?? 0);
 
         return intdiv(max(0, $seconds), 3600);
     }
+
     public static function countSessionsPerStudent(int $userId): int
     {
         $tblSessionUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
@@ -8503,4 +8562,117 @@ class Tracking
         return array_values(array_unique($userIdList));
     }
 
+    /**
+     * The learning paths listed by the "current courses" report of a course: the ones published in the base course
+     * (or in the session), and, when there are none, the ones that have tracking views of the context.
+     *
+     * @return array<int, array{iid: int, title: string}>
+     */
+    public static function getReportLearningPaths(int $courseId, int $sessionId = 0): array
+    {
+        $em = Container::getEntityManager();
+        $qb = $em->createQueryBuilder()
+            ->select('lp.iid AS iid', 'lp.title AS title')
+            ->from(CLp::class, 'lp')
+            ->where(
+                'EXISTS (SELECT 1 FROM '.ResourceLink::class.' rl WHERE rl.resourceNode = lp.resourceNode'
+                .' AND rl.deletedAt IS NULL AND IDENTITY(rl.course) = :courseId AND '
+                .(0 === $sessionId ? 'rl.session IS NULL' : 'IDENTITY(rl.session) = :sessionId').')'
+            )
+            ->orderBy('lp.iid')
+            ->setParameter('courseId', $courseId);
+        if (0 !== $sessionId) {
+            $qb->setParameter('sessionId', $sessionId);
+        }
+        $rows = $qb->getQuery()->getArrayResult();
+        if ([] !== $rows) {
+            return $rows;
+        }
+
+        return $em->createQueryBuilder()
+            ->select('DISTINCT lp.iid AS iid', 'lp.title AS title')
+            ->from(CLpView::class, 'v')
+            ->innerJoin('v.lp', 'lp')
+            ->where('IDENTITY(v.course) = :courseId')
+            ->andWhere('(IDENTITY(v.session) = :sessionId OR v.session IS NULL)')
+            ->orderBy('lp.iid')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Per (learning path, user): the best progress of the views and the time spent in all their items.
+     *
+     * @param int[] $lpIds
+     * @param int[] $userIds
+     *
+     * @return array<int, array{lp_id: int, user_id: int, progress: int, total_time: int}>
+     */
+    public static function getReportLearningPathUserStats(int $courseId, int $sessionId, array $lpIds, array $userIds): array
+    {
+        if ([] === $lpIds || [] === $userIds) {
+            return [];
+        }
+
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select(
+                'IDENTITY(v.lp) AS lp_id',
+                'IDENTITY(v.user) AS user_id',
+                'COALESCE(MAX(v.progress), 0) AS progress',
+                'COALESCE(SUM(iv.totalTime), 0) AS total_time'
+            )
+            ->from(CLpView::class, 'v')
+            ->leftJoin(CLpItemView::class, 'iv', 'WITH', 'iv.view = v')
+            ->where('IDENTITY(v.course) = :courseId')
+            ->andWhere('(IDENTITY(v.session) = :sessionId OR v.session IS NULL)')
+            ->andWhere('IDENTITY(v.lp) IN (:lpIds)')
+            ->andWhere('IDENTITY(v.user) IN (:userIds)')
+            ->groupBy('v.lp')
+            ->addGroupBy('v.user')
+            ->orderBy('v.lp')
+            ->addOrderBy('v.user')
+            ->setParameter('courseId', $courseId)
+            ->setParameter('sessionId', $sessionId)
+            ->setParameter('lpIds', array_map('intval', $lpIds))
+            ->setParameter('userIds', array_map('intval', $userIds))
+            ->getQuery()
+            ->getArrayResult();
+
+        return array_map(
+            static fn (array $row): array => [
+                'lp_id' => (int) $row['lp_id'],
+                'user_id' => (int) $row['user_id'],
+                'progress' => (int) $row['progress'],
+                'total_time' => (int) $row['total_time'],
+            ],
+            $rows
+        );
+    }
+
+    /**
+     * How many items of each type a learning path has.
+     *
+     * @return array<string, int>
+     */
+    public static function getLearningPathItemTypeCounts(int $lpId): array
+    {
+        $rows = Container::getEntityManager()->createQueryBuilder()
+            ->select('i.itemType AS item_type', 'COUNT(i.iid) AS nb')
+            ->from(CLpItem::class, 'i')
+            ->where('IDENTITY(i.lp) = :lpId')
+            ->groupBy('i.itemType')
+            ->orderBy('i.itemType')
+            ->setParameter('lpId', $lpId)
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = [];
+        foreach ($rows as $row) {
+            $counts[(string) $row['item_type']] = (int) $row['nb'];
+        }
+
+        return $counts;
+    }
 }

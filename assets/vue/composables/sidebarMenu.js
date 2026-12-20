@@ -34,6 +34,8 @@ const KNOWN_MENU_TABS = [
   "search",
   "question_manager",
   "extra_menu_from_webservice",
+  "pending_assignments",
+  "pending_corrections",
 ]
 
 // Topbar keys (new + legacy alias)
@@ -469,6 +471,28 @@ export function useSidebarMenu() {
     return items.filter(Boolean)
   })
 
+  // Reports across all the courses a user corrects. Off by default: each one has its own key in
+  // display.show_tabs, and the role check matches what the report's endpoint accepts.
+  const pendingItems = computed(() => {
+    const items = []
+
+    if (isMenuTabEnabled("pending_assignments") && securityStore.isGranted("ROLE_TEACHER")) {
+      items.push({
+        label: t("Pending assignments"),
+        route: { name: "AssignmentPendingList" },
+      })
+    }
+
+    if (isMenuTabEnabled("pending_corrections") && isPrivilegedUser) {
+      items.push({
+        label: t("Pending corrections"),
+        route: { name: "ExercisePendingAttempts", query: { status: 6 } },
+      })
+    }
+
+    return items
+  })
+
   const menuItemMyCourse = computed(() => {
     const items = []
 
@@ -482,6 +506,7 @@ export function useSidebarMenu() {
           label: t("My sessions"),
           route: { name: "MySessions" },
         },
+        ...pendingItems.value,
       ]
 
       if (!enrolledStore.isInitialized) {
@@ -511,6 +536,8 @@ export function useSidebarMenu() {
           route: { name: "MySessions" },
         })
       }
+
+      courseItems.push(...pendingItems.value)
 
       if (courseItems.length > 0) {
         items.push({
@@ -659,17 +686,27 @@ export function useSidebarMenu() {
       }
     }
 
-    if (
-      isMenuTabEnabled("videoconference") &&
-      platformConfigStore.plugins?.bbb?.show_global_conference_link &&
-      platformConfigStore.plugins?.bbb?.listingURL
-    ) {
-      const conferenceItems = [
-        {
+    if (isMenuTabEnabled("videoconference")) {
+      const conferenceItems = []
+      const bbb = platformConfigStore.plugins?.bbb
+      const teams = platformConfigStore.plugins?.teams
+
+      if (bbb?.show_global_conference_link && bbb?.listingURL) {
+        conferenceItems.push({
           label: t("Conference Room"),
-          url: platformConfigStore.plugins.bbb.listingURL,
-        },
-      ]
+          url: bbb.listingURL,
+        })
+      }
+
+      if (teams?.enabled && (teams.personalEnabled || teams.globalEnabled)) {
+        conferenceItems.push({
+          label: t("Microsoft Teams"),
+          route: {
+            name: "TeamsHubList",
+            query: { scope: teams.personalEnabled ? "personal" : "global" },
+          },
+        })
+      }
 
       if (conferenceItems.length > 0) {
         items.push(

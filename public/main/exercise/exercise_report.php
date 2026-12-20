@@ -55,9 +55,7 @@ $is_allowedToEdit = api_is_allowed_to_edit(null, true) ||
     api_is_session_admin();
 $is_tutor = api_is_allowed_to_edit(true);
 
-$TBL_TRACK_EXERCISES = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
 $TBL_TRACK_ATTEMPT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
-$TBL_LP_ITEM_VIEW = Database::get_course_table(TABLE_LP_ITEM_VIEW);
 $allowCoachFeedbackExercises = 'true' === api_get_setting('allow_coach_feedback_exercises');
 $course_id = api_get_course_int_id();
 $exercise_id = isset($_REQUEST['exerciseId']) ? (int) $_REQUEST['exerciseId'] : (isset($_GET['id']) ? (int) $_GET['id'] : 0);
@@ -353,13 +351,8 @@ if (isset($_REQUEST['comments']) &&
     }
 
     if (!$useEvaluationPlugin) {
-        $qry = 'SELECT DISTINCT question_id, marks
-                FROM '.$TBL_TRACK_ATTEMPT.' WHERE exe_id = '.$id.'
-                GROUP BY question_id';
-        $res = Database::query($qry);
         $tot = 0;
-        while ($row = Database::fetch_assoc($res)) {
-            $marks = $row['marks'];
+        foreach (ExerciseLib::getFirstAttemptMarksPerQuestion((int) $id) as $marks) {
             if (!$objExerciseTmp->propagate_neg && $marks < 0) {
                 continue;
             }
@@ -371,10 +364,7 @@ if (isset($_REQUEST['comments']) &&
 
     $totalScore = (float) $tot;
 
-    $sql = "UPDATE $TBL_TRACK_EXERCISES
-            SET score = '".$totalScore."'
-            WHERE exe_id = ".$id;
-    Database::query($sql);
+    ExerciseLib::updateAttemptScore((int) $id, $totalScore);
 
     if (isset($_POST['send_notification'])) {
         //@todo move this somewhere else
@@ -459,7 +449,7 @@ if (isset($_REQUEST['comments']) &&
             /** @var CLp $lp */
             $lp = $lpRepo->find($lpId);
         }
-        $statusCondition = '';
+        $lpItemViewStatus = null;
         $item = new learnpathItem($lpItemId);
         if ($item) {
             $prereqId = $item->get_prereq_string();
@@ -484,18 +474,14 @@ if (isset($_REQUEST['comments']) &&
             }
 
             if ($passed) {
-                $statusCondition = ', status = "completed" ';
+                $lpItemViewStatus = 'completed';
             } else {
-                $statusCondition = ', status = "failed" ';
+                $lpItemViewStatus = 'failed';
             }
             Display::addFlash(Display::return_message(get_lang('Learning path updated')));
         }
 
-        $sql = "UPDATE $TBL_LP_ITEM_VIEW
-                SET score = '".(float) $tot."'
-                $statusCondition
-                WHERE iid = $lp_item_view_id";
-        Database::query($sql);
+        ExerciseLib::updateLpItemViewScore((int) $lp_item_view_id, (float) $tot, $lpItemViewStatus);
 
         header('Location: '.api_get_path(WEB_CODE_PATH).'exercise/exercise_show.php?id='.$id.'&student='.$student_id.'&'.api_get_cidreq());
         exit;
@@ -628,9 +614,7 @@ if (($is_allowedToEdit || $is_tutor || api_is_coach()) &&
     if (!$exerciseTokenIsValid) {
         api_not_allowed(true);
     }
-    $sql = "UPDATE $TBL_TRACK_EXERCISES SET status = ''
-            WHERE exe_id = $exe_id AND status = 'incomplete' AND c_id = ".(int) $course_id;
-    Database::query($sql);
+    ExerciseLib::closeIncompleteAttempt($exe_id, (int) $course_id);
 }
 
 Display::display_header($nameTools);

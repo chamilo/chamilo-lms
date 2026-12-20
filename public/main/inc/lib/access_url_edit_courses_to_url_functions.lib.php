@@ -1,5 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
+
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Framework\Container;
 /**
  * Definition of the Accessurleditcoursestourl class.
  */
@@ -29,7 +32,6 @@ class Accessurleditcoursestourl
      */
     public function search_courses($needle, $id)
     {
-        $tbl_course = Database::get_main_table(TABLE_MAIN_COURSE);
         $xajax_response = new xajaxResponse();
         $return = '';
 
@@ -37,17 +39,22 @@ class Accessurleditcoursestourl
             // xajax send utf8 datas... datas in db can be non-utf8 datas
             $charset = api_get_system_encoding();
             $needle = api_convert_encoding($needle, $charset, 'utf-8');
-            $needle = Database::escape_string($needle);
-            // search courses where username or firstname or lastname begins likes $needle
-            $sql = 'SELECT code, title FROM '.$tbl_course.' u '.
-                   ' WHERE (title LIKE "'.$needle.'%" '.
-                   ' OR code LIKE "'.$needle.'%" '.
-                   ' ) AND deleted_at IS NULL '.
-                   ' ORDER BY title, code '.
-                   ' LIMIT 11';
-            $rs = Database::query($sql);
+            // search courses where title or code begins like $needle
+            $prefix = addcslashes(mb_strtolower($needle), '%_\\').'%';
+            $rs = Container::getEntityManager()->createQueryBuilder()
+                ->select('c.code AS code', 'c.title AS title')
+                ->from(Course::class, 'c')
+                ->where('(LOWER(c.title) LIKE :prefix OR LOWER(c.code) LIKE :prefix)')
+                ->andWhere('c.deletedAt IS NULL')
+                ->orderBy('c.title', 'ASC')
+                ->addOrderBy('c.code', 'ASC')
+                ->setMaxResults(11)
+                ->setParameter('prefix', $prefix)
+                ->getQuery()
+                ->getArrayResult()
+            ;
             $i = 0;
-            while ($course = Database::fetch_array($rs)) {
+            foreach ($rs as $course) {
                 $i++;
                 if ($i <= 10) {
                     $return .= '<a href="javascript: void(0);" onclick="javascript: add_user_to_url(\''.addslashes($course['code']).'\',\''.addslashes($course['title']).' ('.addslashes($course['code']).')'.'\')">'.$course['title'].' ('.$course['code'].')</a><br />';

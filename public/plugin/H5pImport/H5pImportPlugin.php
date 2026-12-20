@@ -3,15 +3,18 @@
 declare(strict_types=1);
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\PluginBundle\H5pImport\Entity\H5pImport;
 use Chamilo\PluginBundle\H5pImport\Entity\H5pImportLibrary;
 use Chamilo\PluginBundle\H5pImport\Entity\H5pImportResults;
+use Chamilo\PluginBundle\H5pImport\H5pImporter\H5pPackageTools;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Doctrine\ORM\Tools\ToolsException;
+use League\Flysystem\FilesystemOperator;
 use Symfony\Component\Filesystem\Filesystem;
 
 /**
@@ -317,19 +320,17 @@ class H5pImportPlugin extends Plugin
         }
     }
 
-    // TODO(db-neutral): not migrated, no characterization test (uninstall-time filesystem cleanup)
-    private function removeH5pDirectories(): void
+    /**
+     * Chamilo 2 keeps no H5P content in the course directory: the packages and libraries live under the "H5pImport"
+     * prefix of the plugins filesystem (H5pPackageTools), and are extracted in a workspace of the cache. Both belong to
+     * the plugin alone, so both go; the files of the courses and of the other plugins are not touched.
+     */
+    private function removeH5pDirectories(?FilesystemOperator $pluginsFileSystem = null, ?string $temporaryPath = null): void
     {
-        $fs = new Filesystem();
-        $table = Database::get_main_table(TABLE_MAIN_COURSE);
-        $sql = "SELECT id FROM $table ORDER BY id";
-        $res = Database::query($sql);
+        $pluginsFileSystem ??= Container::getPluginsFileSystem();
+        $temporaryPath ??= Container::getCacheDir().'plugins/H5pImport';
 
-        while ($row = Database::fetch_assoc($res)) {
-            $courseInfo = api_get_course_info_by_id($row['id']);
-            if (!empty($courseInfo['course_sys_path'])) {
-                $fs->remove($courseInfo['course_sys_path'].'/h5p');
-            }
-        }
+        $pluginsFileSystem->deleteDirectory(H5pPackageTools::getPersistentStorageRootPrefix());
+        (new Filesystem())->remove($temporaryPath);
     }
 }

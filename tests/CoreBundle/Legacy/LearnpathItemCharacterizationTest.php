@@ -15,6 +15,7 @@ use Database;
 use Doctrine\DBAL\Connection;
 use learnpath;
 use learnpathItem;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -445,9 +446,7 @@ final class LearnpathItemCharacterizationTest extends KernelTestCase
         $this->assertTrue($item->status_is(['comp.*']), 'entries are used as regular-expression fragments');
     }
 
-    /**
-     * @dataProvider restartAllowedProvider
-     */
+    #[DataProvider('restartAllowedProvider')]
     public function testIsRestartAllowedDependsOnPreventReinitAndTheDatabaseStatus(int $prevent, string $status, int $expected): void
     {
         $s = $this->scene('document', 1, ['status' => $status]);

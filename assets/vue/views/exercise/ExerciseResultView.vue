@@ -148,8 +148,19 @@
             <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
               <div class="flex items-center justify-between gap-3">
                 <div>
-                  <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    {{ t("Score") }}
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                      {{ t("Score") }}
+                    </div>
+                    <span
+                      v-if="attempt.aiAssisted"
+                      :aria-label="t('AI-assisted')"
+                      :title="t('AI-assisted')"
+                      class="inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-10 px-2 py-[2px] text-xs text-gray-700"
+                    >
+                      <span aria-hidden="true">🤖</span>
+                      <span class="font-semibold">{{ t("AI-assisted") }}</span>
+                    </span>
                   </div>
                   <div
                     v-if="visibility.showTotalScore"
@@ -465,6 +476,11 @@
                     class="exercise-result-html text-sm text-gray-700"
                     dir="auto"
                     v-html="displayTranslatedHtml(question.description)"
+                  />
+                  <ScratchProjectPreview
+                    v-if="question.answer.kind === 'free_answer' && !shouldAutoPrint()"
+                    :url="scratchExampleUrls[question.id]"
+                    example
                   />
                 </div>
               </div>
@@ -1765,6 +1781,11 @@
                   <div class="whitespace-pre-wrap text-sm text-gray-800">
                     {{ question.answer.studentAnswer || t("No answer") }}
                   </div>
+                  <ScratchProjectPreview
+                    v-if="!shouldAutoPrint()"
+                    :url="question.answer.studentAnswer"
+                    class="mt-2"
+                  />
                 </div>
 
                 <div
@@ -2082,11 +2103,14 @@ import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
+import { markInlineTextImages } from "../../utils/inlineTextImages"
 import {
   isPendingCorrectionsOrigin,
   pendingCorrectionsReturnQuery,
 } from "../../utils/exercisePendingCorrectionNavigation"
 import ExerciseTeacherAudioRecorder from "./components/ExerciseTeacherAudioRecorder.vue"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
+import { findScratchExampleUrl } from "../../utils/scratchProject"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
@@ -2102,6 +2126,13 @@ const attempt = ref({})
 const visibility = ref({})
 const certificate = ref({})
 const questions = ref([])
+const scratchExampleUrls = computed(() =>
+  Object.fromEntries(
+    questions.value
+      .filter((question) => question.answer?.kind === "free_answer")
+      .map((question) => [question.id, findScratchExampleUrl(displayTranslatedHtml(question.description))]),
+  ),
+)
 const categoryScores = ref([])
 const ranking = ref([])
 const finalActions = ref({})
@@ -2375,6 +2406,7 @@ async function loadResult() {
     errorMessage.value = t("Could not load exercise result")
   } finally {
     isLoading.value = false
+    nextTick(() => markInlineTextImages(".exercise-result-html img"))
   }
 }
 
@@ -2735,6 +2767,7 @@ function initializeCorrectionForms() {
     forms[question.id] = {
       marks: Number(question.score ?? question.answer?.marks ?? 0),
       teacherComment: question.answer?.teacherComment || "",
+      aiAssisted: false,
       audioFile: null,
       sendNotification: false,
       notificationContent: "",
@@ -2864,6 +2897,7 @@ async function generateAiCorrection(question) {
     exeId: String(attemptId),
     questionId: String(questionId),
     courseId: String(courseId),
+    defer_disclosure: "1",
   })
 
   if (state.provider) {
@@ -2932,6 +2966,10 @@ function applyAiCorrectionSuggestion(question) {
   if (aiForm.feedback) {
     correctionForm.teacherComment = aiForm.feedback
   }
+
+  if (aiForm.score !== null || aiForm.feedback) {
+    correctionForm.aiAssisted = true
+  }
 }
 
 function correctionScoreInputId(question) {
@@ -2984,6 +3022,7 @@ async function saveManualCorrection(question, final = true) {
         questionId,
         marks: Number(form.marks || 0),
         teacherComment: form.teacherComment || "",
+        aiAssisted: form.aiAssisted === true,
         final,
         sendNotification: final && Boolean(form.sendNotification),
         notificationContent: form.notificationContent || form.teacherComment || "",
@@ -3182,6 +3221,12 @@ watch(
 .exercise-result-html :deep(img) {
   max-width: 100%;
   height: auto;
+}
+
+.exercise-result-html :deep(img[data-inline-text-image]) {
+  display: inline;
+  margin: 0;
+  vertical-align: middle;
 }
 
 .exercise-result-html :deep(.tiny-content) {

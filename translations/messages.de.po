@@ -44747,3 +44747,78 @@ msgstr "Kurs"
 msgid "You have been enrolled in %s"
 msgstr "Sie wurden in %s eingeschrieben"
 
+
+msgid "All answers to this question have a score."
+msgstr "Alle Antworten auf diese Frage haben eine Punktzahl."
+
+msgid "Attempt ID"
+msgstr "Versuchs-ID"
+
+msgid "Attempt moved to recycle bin"
+msgstr "Versuch in den Papierkorb verschoben"
+
+msgid "Attempt restored"
+msgstr "Versuch wiederhergestellt"
+
+msgid "Could not load recycle bin"
+msgstr "Der Papierkorb konnte nicht geladen werden"
+
+msgid "Could not load the answers to grade"
+msgstr "Die zu bewertenden Antworten konnten nicht geladen werden"
+
+msgid "Could not restore attempt"
+msgstr "Der Versuch konnte nicht wiederhergestellt werden"
+
+msgid "Deleted at"
+msgstr "Gelöscht am"
+
+msgid "Deleted exercise attempts can be restored with their saved answers."
+msgstr "Gelöschte Übungsversuche können mit ihren gespeicherten Antworten wiederhergestellt werden."
+
+msgid "Full review"
+msgstr "Vollständige Korrektur"
+
+msgid "Grade by question"
+msgstr "Nach Frage bewerten"
+
+msgid "Hot Potatoes"
+msgstr "Hot Potatoes"
+
+msgid "No answer to this question yet."
+msgstr "Noch keine Antwort auf diese Frage."
+
+msgid "Not scored yet"
+msgstr "Noch nicht bewertet"
+
+msgid "Only answers not scored yet"
+msgstr "Nur noch nicht bewertete Antworten"
+
+msgid "Open the full review to see this answer."
+msgstr "Öffnen Sie die vollständige Korrektur, um diese Antwort zu sehen."
+
+msgid "Recycle bin"
+msgstr "Papierkorb"
+
+msgid "Restore this exercise attempt?"
+msgstr "Diesen Übungsversuch wiederherstellen?"
+
+msgid "Save score"
+msgstr "Punktzahl speichern"
+
+msgid "Score saved"
+msgstr "Punktzahl gespeichert"
+
+msgid "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review."
+msgstr "Hier gespeicherte Punktzahlen aktualisieren nur die Antwort und die Gesamtpunktzahl des Versuchs. Die Lernenden werden nicht benachrichtigt, und die Versuche bleiben ausstehend, bis Sie die vollständige Korrektur bestätigen."
+
+msgid "Submission date"
+msgstr "Abgabedatum"
+
+msgid "Submitted on"
+msgstr "Eingereicht am"
+
+msgid "This exercise has no question to grade manually."
+msgstr "Diese Übung enthält keine manuell zu bewertende Frage."
+
+msgid "This exercise is locked by gradebook."
+msgstr "Diese Übung ist durch das Notenbuch gesperrt."

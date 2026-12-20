@@ -44,7 +44,7 @@ When("I create a learner with that course selected in the add-user form", async 
   await page.locator(".p-multiselect-overlay").getByText(courseLabel, { exact: true }).click()
   await page.keyboard.press("Escape")
   const pending = page.waitForResponse((r) => r.url().includes("/admin/user-add-action") && r.request().method() === "POST")
-  await page.getByRole("button", { name: "Add", exact: true }).click()
+  await page.locator("button", { hasText: /^\s*Add\s*$/ }).click()
   const response = await pending
   expect(response.ok(), await response.text()).toBeTruthy()
   const result = await response.json()

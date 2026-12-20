@@ -9,8 +9,10 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -46,7 +48,7 @@ final class UserMergeHelper
      * column that references user is neither moved by a rule nor listed here, so a new table forces a decision.
      *  - credentials and sessions (moving them would hand the identity of one person to another account):
      *    user_auth_source, oauth_*, reset_password_request, push_subscription, mobile_push_installation,
-     *    user_api_key;
+     *    user_api_key, user_two_factor_requirement;
      *  - private conversations, preferences and templates of the merged account: ai_tutor_conversation,
      *    support_bot_conversation, block, templates, extra_field_saved_search;
      *  - subscriptions to notification events: notification_event_rel_user.
@@ -62,6 +64,7 @@ final class UserMergeHelper
         'push_subscription.user_id',
         'mobile_push_installation.user_id',
         'user_api_key.user_id',
+        'user_two_factor_requirement.user_id',
         'ai_tutor_conversation.user_id',
         'support_bot_conversation.user_id',
         'block.user_id',
@@ -475,13 +478,21 @@ final class UserMergeHelper
             ['sourceId' => $sourceId, 'targetId' => $targetId]
         );
 
-        $conn->executeStatement(
-            'DELETE s FROM user_rel_user s
+        // The ids are read first: a DELETE cannot select from the table it deletes from on every database.
+        $duplicateIds = $conn->fetchFirstColumn(
+            'SELECT s.id FROM user_rel_user s
              INNER JOIN user_rel_user t
                 ON t.user_id = s.user_id AND t.relation_type = s.relation_type AND t.friend_user_id = :targetId
              WHERE s.friend_user_id = :sourceId',
             ['sourceId' => $sourceId, 'targetId' => $targetId]
         );
+        if ([] !== $duplicateIds) {
+            $conn->executeStatement(
+                'DELETE FROM user_rel_user WHERE id IN (:ids)',
+                ['ids' => array_map('intval', $duplicateIds)],
+                ['ids' => ArrayParameterType::INTEGER]
+            );
+        }
 
         $conn->executeStatement(
             'UPDATE user_rel_user SET friend_user_id = :targetId WHERE friend_user_id = :sourceId',
@@ -510,13 +521,23 @@ final class UserMergeHelper
             $pairs[] = "t.{$mc} <=> s.{$mc}";
         }
 
-        $conn->executeStatement(
-            "UPDATE {$table} s
+        if ($conn->getDatabasePlatform() instanceof MySQLPlatform) {
+            $sql = "UPDATE {$table} s
              LEFT JOIN {$table} t ON ".implode(' AND ', $pairs)."
              SET s.{$userField} = :targetId
-             WHERE s.{$userField} = :sourceId AND t.{$userField} IS NULL",
-            ['sourceId' => $sourceId, 'targetId' => $targetId]
-        );
+             WHERE s.{$userField} = :sourceId AND t.{$userField} IS NULL";
+        } else {
+            // The standard form: no UPDATE ... JOIN and no <=>, and the same rows (no target row matches the source row).
+            $standardPairs = ["t.{$userField} = :targetId"];
+            foreach ($matchColumns as $mc) {
+                $standardPairs[] = "t.{$mc} IS NOT DISTINCT FROM {$table}.{$mc}";
+            }
+            $sql = "UPDATE {$table}
+             SET {$userField} = :targetId
+             WHERE {$userField} = :sourceId
+               AND NOT EXISTS (SELECT 1 FROM {$table} t WHERE ".implode(' AND ', $standardPairs).')';
+        }
+        $conn->executeStatement($sql, ['sourceId' => $sourceId, 'targetId' => $targetId]);
 
         if ($deleteConflicts) {
             $conn->executeStatement(
@@ -637,7 +658,8 @@ final class UserMergeHelper
 
         $selectExpr = [];
         foreach ($insertCols as $c) {
-            $selectExpr[] = ($c === $itemCol) ? (':targetId AS '.$itemCol) : ($alias.'.'.$c);
+            // The id is an int: written as a literal, a parameter in a SELECT list has no type on PostgreSQL.
+            $selectExpr[] = ($c === $itemCol) ? ($targetId.' AS '.$itemCol) : ($alias.'.'.$c);
         }
         $selectSql = implode(', ', $selectExpr);
 
@@ -664,10 +686,9 @@ final class UserMergeHelper
 
         $deleted = $conn->executeStatement(
             "
-            DELETE {$alias} FROM {$table} {$alias}
-            INNER JOIN extra_field f ON f.id = {$alias}.{$fieldCol}
-            WHERE f.item_type = :userType
-              AND {$alias}.{$itemCol} = :sourceId
+            DELETE FROM {$table}
+            WHERE {$fieldCol} IN (SELECT f.id FROM extra_field f WHERE f.item_type = :userType)
+              AND {$itemCol} = :sourceId
             ",
             [
                 'sourceId' => $sourceId,
@@ -710,7 +731,8 @@ final class UserMergeHelper
 
         $selectExpr = [];
         foreach ($insertCols as $c) {
-            $selectExpr[] = ($c === $itemCol) ? (':targetId AS '.$itemCol) : ($alias.'.'.$c);
+            // The id is an int: written as a literal, a parameter in a SELECT list has no type on PostgreSQL.
+            $selectExpr[] = ($c === $itemCol) ? ($targetId.' AS '.$itemCol) : ($alias.'.'.$c);
         }
         $selectSql = implode(', ', $selectExpr);
 
@@ -738,10 +760,9 @@ final class UserMergeHelper
 
         $deleted = $conn->executeStatement(
             "
-            DELETE {$alias} FROM {$table} {$alias}
-            INNER JOIN extra_field f ON f.id = {$alias}.{$fieldCol}
-            WHERE f.item_type = :userType
-              AND {$alias}.{$itemCol} = :sourceId
+            DELETE FROM {$table}
+            WHERE {$fieldCol} IN (SELECT f.id FROM extra_field f WHERE f.item_type = :userType)
+              AND {$itemCol} = :sourceId
             ",
             [
                 'sourceId' => $sourceId,
@@ -769,14 +790,13 @@ final class UserMergeHelper
             "
             UPDATE user
             SET active = :softDeleted,
-                username = LEFT(CONCAT('merged_', id, '_into_', :targetId), 50),
-                email = LEFT(CONCAT('merged_', id, '_into_', :targetId, '@invalid.local'), 190)
+                username = LEFT(CONCAT('merged_', id, '_into_', {$targetId}), 50),
+                email = LEFT(CONCAT('merged_', id, '_into_', {$targetId}, '@invalid.local'), 190)
             WHERE id = :sourceId
             ",
             [
                 'softDeleted' => User::SOFT_DELETED,
                 'sourceId' => $sourceId,
-                'targetId' => $targetId,
             ]
         );
 
@@ -968,6 +988,7 @@ final class UserMergeHelper
             ['table' => 'ticket_ticket', 'field' => 'sys_insert_user_id'],
             ['table' => 'ticket_ticket', 'field' => 'sys_lastedit_user_id'],
             ['table' => 'ai_requests', 'field' => 'user_id'],
+            ['table' => 'student_success_learner_analysis', 'field' => 'user_id'],
             ['table' => 'welfare_report', 'field' => 'target_user_id'],
         ];
     }
@@ -992,16 +1013,26 @@ final class UserMergeHelper
      */
     private function mergeSurveyAnswers(Connection $conn, int $sourceId, int $targetId): void
     {
-        $affected = $conn->executeStatement(
-            'UPDATE c_survey_answer a
+        if ($conn->getDatabasePlatform() instanceof MySQLPlatform) {
+            $sql = 'UPDATE c_survey_answer a
              SET a.user = :targetId
              WHERE a.user = :sourceId
                AND NOT EXISTS (
                    SELECT 1 FROM (SELECT survey_id FROM c_survey_answer WHERE user = :targetId) t
                    WHERE t.survey_id <=> a.survey_id
-               )',
-            ['targetId' => (string) $targetId, 'sourceId' => (string) $sourceId]
-        );
+               )';
+        } else {
+            // No UPDATE alias, no <=>, and "user" is a reserved word: the standard form of the same statement.
+            $user = $conn->quoteIdentifier('user');
+            $sql = 'UPDATE c_survey_answer
+             SET '.$user.' = :targetId
+             WHERE '.$user.' = :sourceId
+               AND NOT EXISTS (
+                   SELECT 1 FROM c_survey_answer t
+                   WHERE t.'.$user.' = :targetId AND t.survey_id IS NOT DISTINCT FROM c_survey_answer.survey_id
+               )';
+        }
+        $affected = $conn->executeStatement($sql, ['targetId' => (string) $targetId, 'sourceId' => (string) $sourceId]);
         $this->log(LogLevel::ERROR, 'Merged c_survey_answer.user.', ['affected' => $affected]);
     }
 
@@ -1010,6 +1041,7 @@ final class UserMergeHelper
         return [
             ['table' => 'notification', 'field' => 'dest_user_id'],
             ['table' => 'message_tag', 'field' => 'user_id'],
+            ['table' => 'student_success_learner_notice', 'field' => 'user_id'],
         ];
     }
 

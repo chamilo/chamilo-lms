@@ -6,12 +6,21 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\ConferenceMeeting;
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CourseBundle\Entity\CGroup;
+use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
+ * @extends ServiceEntityRepository<ConferenceMeeting>
+ *
  * Repository for the ConferenceMeeting entity.
  */
 class ConferenceMeetingRepository extends ServiceEntityRepository
@@ -116,7 +125,7 @@ class ConferenceMeetingRepository extends ServiceEntityRepository
             ->set('m.status', 0)
             ->set('m.closedAt', ':closedAt')
             ->where('m.id = :id')
-            ->setParameter('closedAt', $closedAt)
+            ->setParameter('closedAt', DateTimeImmutable::createFromInterface($closedAt), Types::DATETIME_IMMUTABLE)
             ->setParameter('id', $id)
             ->getQuery()
             ->execute()
@@ -149,6 +158,93 @@ class ConferenceMeetingRepository extends ServiceEntityRepository
             ->setParameter('start', $start->format('Y-m-d 00:00:00'))
             ->setParameter('end', $end->format('Y-m-d 23:59:59'))
             ->orderBy('m.createdAt', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    public function findTeamsMeeting(int $id): ?ConferenceMeeting
+    {
+        $meeting = $this->findOneBy([
+            'id' => $id,
+            'serviceProvider' => 'teams',
+        ]);
+
+        return $meeting instanceof ConferenceMeeting ? $meeting : null;
+    }
+
+    /**
+     * @return ConferenceMeeting[]
+     */
+    public function findTeamsForCourseContext(
+        AccessUrl $accessUrl,
+        Course $course,
+        ?Session $session,
+        ?CGroup $group,
+    ): array {
+        $qb = $this->createQueryBuilder('m')
+            ->where('m.serviceProvider = :provider')
+            ->andWhere('m.accessUrl = :accessUrl')
+            ->andWhere('m.course = :course')
+            ->setParameter('provider', 'teams')
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
+            ->setParameter('course', (int) $course->getId())
+        ;
+
+        if ($session instanceof Session) {
+            $qb->andWhere('m.session = :session')->setParameter('session', (int) $session->getId());
+        } else {
+            $qb->andWhere('m.session IS NULL');
+        }
+
+        if ($group instanceof CGroup) {
+            $qb->andWhere('m.group = :group')->setParameter('group', (int) $group->getIid());
+        } else {
+            $qb->andWhere('m.group IS NULL');
+        }
+
+        return $qb
+            ->orderBy('m.startAt', 'DESC')
+            ->addOrderBy('m.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * @return ConferenceMeeting[]
+     */
+    public function findTeamsPersonal(AccessUrl $accessUrl, User $user): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.serviceProvider = :provider')
+            ->andWhere('m.accessUrl = :accessUrl')
+            ->andWhere('m.course IS NULL')
+            ->andWhere('m.user = :user')
+            ->setParameter('provider', 'teams')
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
+            ->setParameter('user', (int) $user->getId())
+            ->orderBy('m.startAt', 'DESC')
+            ->addOrderBy('m.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * @return ConferenceMeeting[]
+     */
+    public function findTeamsGlobal(AccessUrl $accessUrl): array
+    {
+        return $this->createQueryBuilder('m')
+            ->where('m.serviceProvider = :provider')
+            ->andWhere('m.accessUrl = :accessUrl')
+            ->andWhere('m.course IS NULL')
+            ->andWhere('m.user IS NULL')
+            ->setParameter('provider', 'teams')
+            ->setParameter('accessUrl', (int) $accessUrl->getId())
+            ->orderBy('m.startAt', 'DESC')
+            ->addOrderBy('m.createdAt', 'DESC')
             ->getQuery()
             ->getResult()
         ;

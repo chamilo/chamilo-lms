@@ -65,12 +65,13 @@ Feature: Session management tool
     Given I am a platform administrator
 
   Scenario: Create a session category
-    Given I am on "/main/session/session_category_add.php"
+    Given I am on "/admin/session-category-add"
     And I wait for the page to be loaded
     When I fill in the following:
-      | name | category_1 |
-    And I press "Add category"
+      | title | category_1 |
+    And I press "Save"
     And I wait for the page to be loaded
+    And I am on "/admin/session-categories?keyword=category_1"
     Then I should see "category_1"
     And I should not see an error
 
@@ -195,10 +196,10 @@ Feature: Session management tool
     And I should not see an error
 
   Scenario: Delete session category
-    Given I am on "/main/session/session_category_list.php"
+    Given I am on "/admin/session-categories?keyword=category_1"
     And I wait for the page to be loaded
-    When I click the "i.mdi-delete" element
-    And I confirm the popup
+    When I click the ".mdi-delete" icon in the row for "category_1"
+    And I press "Yes"
     And I wait for the page to be loaded
     Then I should not see "category_1"
     And I should not see an error

@@ -121,19 +121,9 @@ foreach ($CollectionPages as &$row) {
     if (3 != $typeNode) {
         $baseResumeAll .= '<li>&nbsp;'.$row['title'].'</li>';
 
-        $baseHtml = '';
-        $baseCss = '';
-
-        $sql = 'SELECT base_html,base_css ';
-        $sql .= ' FROM plugin_oel_tools_teachdoc ';
-        $sql .= " WHERE id = $idPageG";
-
-        $resultOne = $VDB->query_to_array($sql);
-
-        foreach ($resultOne as $row) {
-            $baseHtml = $row['base_html'];
-            $baseCss = $row['base_css'];
-        }
+        $pageBase = get_oel_tools_page_base($idPageG);
+        $baseHtml = $pageBase['base_html'];
+        $baseCss = $pageBase['base_css'];
         $baseHtml = getSrcForPrint($baseHtml);
         $baseHtml = str_replace('(img/classique', '(../../img/classique', $baseHtml);
         if (1 == $eppn) {

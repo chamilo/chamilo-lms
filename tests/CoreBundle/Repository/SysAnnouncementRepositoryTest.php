@@ -6,9 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Entity\AnnouncementRelGroup;
 use Chamilo\CoreBundle\Entity\Career;
 use Chamilo\CoreBundle\Entity\Promotion;
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SysAnnouncement;
+use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -130,5 +135,56 @@ class SysAnnouncementRepositoryTest extends WebTestCase
         // Test with promotions.
         $items = $repo->getAnnouncements($user, $this->getAccessUrl(), '');
         $this->assertCount(1, $items);
+    }
+    public function testGroupAndCareerRestrictionsAreIntersected(): void
+    {
+        self::bootKernel();
+        $em = $this->getEntityManager();
+        $db = $em->getConnection();
+        $repo = self::getContainer()->get(SysAnnouncementRepository::class);
+        $db->beginTransaction();
+
+        try {
+            $portal = $this->getAccessUrl();
+            $admin = $this->getAdmin();
+            $member = $this->createUser('qa08a_member_'.bin2hex(random_bytes(4)), role: 'ROLE_STUDENT');
+            $pending = $this->createUser('qa08a_pending_'.bin2hex(random_bytes(4)), role: 'ROLE_STUDENT');
+            $group = (new Usergroup())->setTitle('QA08A audience')->setDescription('QA')->setCreator($admin)->addAccessUrl($portal);
+            $group->addUsers((new UsergroupRelUser())->setUser($member)->setRelationType(0));
+            $group->addUsers((new UsergroupRelUser())->setUser($pending)->setRelationType(Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION));
+            $em->persist($group);
+            $announcement = (new SysAnnouncement())->setTitle('QA08A restricted')->setContent('<p>Restricted</p>')
+                ->setUrl($portal)->setLang('')->setRoles(['ROLE_ANONYMOUS', 'ROLE_STUDENT'])
+                ->setDateStart(new DateTime('-1 day'))->setDateEnd(new DateTime('+1 day'))
+            ;
+            $em->persist($announcement);
+            $em->flush();
+            $em->persist((new AnnouncementRelGroup())->setAnnouncementId($announcement->getId())->setGroupId($group->getId()));
+            $em->flush();
+            self::assertTrue($repo->matchesAudience($announcement, $member));
+            self::assertFalse($repo->matchesAudience($announcement, $pending));
+            self::assertFalse($repo->matchesAudience($announcement, $admin));
+            self::assertFalse($repo->matchesAudience($announcement, (new User())->setRoles(['ROLE_ANONYMOUS'])));
+            self::assertContains($announcement->getId(), array_column($repo->getAnnouncements($member, $portal, ''), 'id'));
+            self::assertNotContains($announcement->getId(), array_column($repo->getAnnouncements($pending, $portal, ''), 'id'));
+            $career = (new Career())->setTitle('QA08A career');
+            $promotion = (new Promotion())->setTitle('QA08A promotion')->setDescription('QA')->setCareer($career);
+            $em->persist($career);
+            $em->persist($promotion);
+            $announcement->setCareer($career)->setPromotion($promotion);
+            $em->flush();
+            self::assertFalse($repo->matchesAudience($announcement, $member));
+            $session = $this->createSession('QA08A audience session');
+            $session->setPromotion($promotion)->addUserInSession(Session::STUDENT, $member)->addUserInSession(Session::STUDENT, $pending);
+            $em->flush();
+            self::assertTrue($repo->matchesAudience($announcement, $member));
+            self::assertFalse($repo->matchesAudience($announcement, $pending));
+            // The same constraints are used by the mass mailing recipient query.
+            $qb = $em->createQueryBuilder()->select('u.id')->from(User::class, 'u');
+            $repo->restrictAudience($qb, $announcement);
+            self::assertSame([(int) $member->getId()], array_map('intval', $qb->getQuery()->getSingleColumnResult()));
+        } finally {
+            $db->rollBack();
+        }
     }
 }

@@ -140,6 +140,12 @@ switch ($action) {
 
         if ($isTeacher || $isPlatformAdmin) {
             if (!empty($_GET['session_id'])) {
+                // The session may be outside the teacher's authority.
+                if (!$isPlatformAdmin) {
+                    echo json_encode([]);
+                    break;
+                }
+
                 //if session is defined, lets find only courses of this session
                 $courseList = SessionManager::get_course_list_by_session_id(
                     $_GET['session_id'],
@@ -314,77 +320,6 @@ switch ($action) {
 
             echo json_encode($json);
         }
-        break;
-    case 'search_survey_by_course':
-        // Close the session as we don't need it any further
-        session_write_close();
-
-        if ($isPlatformAdmin) {
-            $survey = Database::get_course_table(TABLE_SURVEY);
-
-            $sql = "SELECT survey_id as id, title, anonymous
-                    FROM $survey
-                    WHERE
-                      c_id = %d AND
-                      session_id = %d AND
-                      title LIKE '%s'";
-
-            $sql_query = sprintf(
-                $sql,
-                (int) $_GET['course_id'],
-                (int) $_GET['session_id'],
-                '%'.Database::escape_string($_GET['q']).'%'
-            );
-            $result = Database::query($sql_query);
-            while ($survey = Database::fetch_assoc($result)) {
-                $survey['title'] .= (1 == $survey['anonymous']) ? ' ('.get_lang('Anonymous').')' : '';
-                $data[] = [
-                    'id' => $survey['id'],
-                    'text' => strip_tags(html_entity_decode($survey['title'])),
-                ];
-            }
-            if (!empty($data)) {
-                echo json_encode($data);
-            } else {
-                echo json_encode([]);
-            }
-        }
-        break;
-    case 'display_sessions_courses':
-        if (!$isPlatformAdmin && !api_is_session_admin() && !api_is_teacher()) {
-            echo json_encode([]);
-            break;
-        }
-        // Close the session as we don't need it any further
-        session_write_close();
-
-        $sessionId = (int) $_GET['session'];
-        $userTable = Database::get_main_table(TABLE_MAIN_USER);
-        $coursesData = SessionManager::get_course_list_by_session_id($sessionId);
-
-        $courses = [];
-
-        foreach ($coursesData as $courseId => $course) {
-            $coachData = SessionManager::getCoachesByCourseSession($sessionId, $courseId);
-            $coachName = '';
-            if (!empty($coachData)) {
-                $userResult = Database::select('lastname,firstname', $userTable, [
-                    'where' => [
-                        'user_id = ?' => $coachData[0],
-                    ],
-                ], 'first');
-
-                $coachName = api_get_person_name($userResult['firstname'], $userResult['lastname']);
-            }
-
-            $courses[] = [
-                'id' => $courseId,
-                'name' => $course['title'],
-                'coachName' => $coachName,
-            ];
-        }
-
-        echo json_encode($courses);
         break;
     case 'course_logout':
         $logoutInfo = [

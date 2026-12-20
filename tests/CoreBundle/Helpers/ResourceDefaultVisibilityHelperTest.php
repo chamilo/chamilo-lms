@@ -98,12 +98,12 @@ final class ResourceDefaultVisibilityHelperTest extends TestCase
      */
     private function helper(array $platformSettings, array $courseSettings): ResourceDefaultVisibilityHelper
     {
-        $settingsManager = $this->createMock(SettingsManager::class);
+        $settingsManager = $this->createStub(SettingsManager::class);
         $settingsManager->method('getSetting')->willReturnCallback(
             static fn (string $name): ?string => $platformSettings[$name] ?? null
         );
 
-        $repository = $this->createMock(CCourseSettingRepository::class);
+        $repository = $this->createStub(CCourseSettingRepository::class);
         $repository->method('findOneBy')->willReturnCallback(
             static function (array $criteria) use ($courseSettings): ?CCourseSetting {
                 if (self::COURSE_ID !== $criteria['cId'] || !isset($courseSettings[$criteria['variable']])) {
@@ -123,7 +123,7 @@ final class ResourceDefaultVisibilityHelperTest extends TestCase
 
     private function course(): Course
     {
-        $course = $this->createMock(Course::class);
+        $course = $this->createStub(Course::class);
         $course->method('getId')->willReturn(self::COURSE_ID);
 
         return $course;

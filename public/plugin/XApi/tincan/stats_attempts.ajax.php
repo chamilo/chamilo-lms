@@ -36,7 +36,7 @@ $toolLaunch = $em->find(
 
 $student = api_get_user_entity($request->request->getInt('student'));
 
-if (!$toolLaunch || !$student) {
+if (!$toolLaunch || !$student || !XApiPlugin::matchesCurrentContext($toolLaunch)) {
     echo Display::return_message(
         get_lang('You are not allowed to see this page. Either your connection has expired or you are trying to access a page for which you do not have the sufficient privileges.'),
         'error'

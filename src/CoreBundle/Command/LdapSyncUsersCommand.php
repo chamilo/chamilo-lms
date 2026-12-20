@@ -18,6 +18,8 @@ use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use DateTime;
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -384,17 +386,9 @@ class LdapSyncUsersCommand extends Command
      */
     private function applyLdapFields(User $user, Entry $entry, array $dataCorrespondence, bool $isNew = true, bool $synchUserRoleOnUpdate = true): void
     {
-        $fieldsMap = [
-            'firstname' => 'setFirstname',
-            'lastname' => 'setLastname',
-            'email' => 'setEmail',
-            'active' => 'setActive',
-            'role' => 'setRoles',
-            'locale' => 'setLocale',
-            'phone' => 'setPhone',
-        ];
+        $fields = ['firstname', 'lastname', 'email', 'active', 'role', 'locale', 'phone'];
 
-        foreach ($fieldsMap as $key => $setter) {
+        foreach ($fields as $key) {
             if (!isset($dataCorrespondence[$key])) {
                 continue;
             }
@@ -406,14 +400,43 @@ class LdapSyncUsersCommand extends Command
                 $value = ($entry->getAttribute($attrConfig) ?? [])[0] ?? '';
             }
 
-            if ('active' === $key) {
-                $user->{$setter}((int) $value);
-            } elseif ('role' === $key) {
-                if ($isNew || $synchUserRoleOnUpdate) {
-                    $user->{$setter}([$value]);
-                }
-            } else {
-                $user->{$setter}($value);
+            switch ($key) {
+                case 'firstname':
+                    $user->setFirstname($value);
+
+                    break;
+
+                case 'lastname':
+                    $user->setLastname($value);
+
+                    break;
+
+                case 'email':
+                    $user->setEmail($value);
+
+                    break;
+
+                case 'active':
+                    $user->setActive((int) $value);
+
+                    break;
+
+                case 'role':
+                    if ($isNew || $synchUserRoleOnUpdate) {
+                        $user->setRoles([$value]);
+                    }
+
+                    break;
+
+                case 'locale':
+                    $user->setLocale($value);
+
+                    break;
+
+                case 'phone':
+                    $user->setPhone($value);
+
+                    break;
             }
         }
     }
@@ -460,7 +483,8 @@ class LdapSyncUsersCommand extends Command
                  FROM track_e_default
                  WHERE default_event_type = 'user_disable' AND default_value_type = 'user_id'
                  GROUP BY default_value
-                 HAVING MAX(default_date) < DATE_SUB(NOW(), INTERVAL 3 YEAR)"
+                 HAVING MAX(default_date) < :limit",
+                ['limit' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('-3 years')->format('Y-m-d H:i:s')]
             )
             ->fetchFirstColumn()
         ;

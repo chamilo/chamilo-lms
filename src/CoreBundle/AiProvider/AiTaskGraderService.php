@@ -10,11 +10,12 @@ use Chamilo\CoreBundle\Entity\AiRequests;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\AiRequestsRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
+use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Process\Process;
 use Throwable;
 use ZipArchive;
 
@@ -33,6 +34,7 @@ final class AiTaskGraderService
         private readonly AiProviderFactory $aiProviderFactory,
         private readonly AiRequestsRepository $aiRequestsRepository,
         private readonly ResourceNodeRepository $resourceNodeRepository,
+        private readonly PdfTextExtractor $pdfTextExtractor,
         #[Autowire('%kernel.environment%')]
         private readonly string $kernelEnvironment = 'prod',
         #[Autowire('%kernel.debug%')]
@@ -223,7 +225,7 @@ final class AiTaskGraderService
                     // Do not hard-fail: some systems prepend BOM/whitespace.
                 }
 
-                // Optional local sanity check: does pdftotext extract anything?
+                // Optional local sanity check: does the local parser extract anything?
                 if ($this->isDebugEnabled()) {
                     $pdfCheck = $this->debugPdfSanityCheck($bytes);
                     $this->dbg('PDF sanity check', $pdfCheck);
@@ -263,7 +265,6 @@ final class AiTaskGraderService
                     $fileText = $this->extractPdfText($bytes);
                     $this->dbg('PDF extracted (text mode)', [
                         'extractedLen' => mb_strlen($fileText),
-                        'pdftotextAvailable' => $this->commandExists('pdftotext'),
                     ]);
 
                     if ('' === trim($fileText) && '' === trim($studentText)) {
@@ -858,40 +859,10 @@ final class AiTaskGraderService
             return '';
         }
 
-        if (!$this->commandExists('pdftotext')) {
-            return '';
-        }
-
-        $tmp = tempnam(sys_get_temp_dir(), 'chamilo_ai_pdf_');
-        if (false === $tmp || '' === $tmp) {
-            return '';
-        }
-
-        $tmpPdf = $tmp.'.pdf';
-        @rename($tmp, $tmpPdf);
-
         try {
-            $written = @file_put_contents($tmpPdf, $pdfBytes);
-            if (!\is_int($written) || $written <= 0) {
-                return '';
-            }
-
-            $text = $this->runToStdout(['pdftotext', '-enc', 'UTF-8', $tmpPdf, '-'], 12);
-            $text = trim((string) $text);
-
-            if ('' === $text) {
-                return '';
-            }
-
-            // Normalize whitespace a bit
-            $text = preg_replace("/[ \t]+\n/", "\n", $text);
-            $text = preg_replace("/\n{3,}/", "\n\n", (string) $text);
-
-            return trim((string) $text);
-        } catch (Throwable) {
+            return $this->pdfTextExtractor->extract($pdfBytes, 200000)['text'];
+        } catch (PdfTextExtractionException) {
             return '';
-        } finally {
-            @unlink($tmpPdf);
         }
     }
 
@@ -995,89 +966,24 @@ final class AiTaskGraderService
     }
 
     /**
-     * Local sanity checks to confirm the bytes represent a readable PDF with extractable text.
+     * Local sanity check to confirm the bytes represent a readable PDF with extractable text.
      *
      * @return array<string,mixed>
      */
     private function debugPdfSanityCheck(string $pdfBytes): array
     {
-        $tmp = tempnam(sys_get_temp_dir(), 'chamilo_ai_pdf_');
-        if (false === $tmp || '' === $tmp) {
-            return [
-                'sanityCheck' => 'failed',
-                'reason' => 'tempnam failed',
-            ];
-        }
-
-        $tmpPdf = $tmp.'.pdf';
-        @rename($tmp, $tmpPdf);
+        $result = [
+            'sanityCheck' => 'ok',
+            'pdfBytes' => \strlen($pdfBytes),
+            'hasPdfSignature' => $this->looksLikePdfBytes($pdfBytes),
+        ];
 
         try {
-            $written = @file_put_contents($tmpPdf, $pdfBytes);
-            if (!\is_int($written) || $written <= 0) {
-                return [
-                    'sanityCheck' => 'failed',
-                    'reason' => 'file_put_contents failed',
-                ];
-            }
-
-            $result = [
-                'sanityCheck' => 'ok',
-                'tmpPdfBytes' => $written,
-                'hasPdfSignature' => $this->looksLikePdfBytes($pdfBytes),
-                'pdftotextAvailable' => $this->commandExists('pdftotext'),
-                'pdfinfoAvailable' => $this->commandExists('pdfinfo'),
-            ];
-
-            if ($result['pdfinfoAvailable']) {
-                $info = $this->runToStdout(['pdfinfo', $tmpPdf], 8);
-                $pages = null;
-                if (preg_match('/^Pages:\s+(\d+)/mi', $info, $m)) {
-                    $pages = (int) $m[1];
-                }
-                $result['pdfPages'] = $pages;
-            }
-
-            if ($result['pdftotextAvailable']) {
-                $text = $this->runToStdout(['pdftotext', '-enc', 'UTF-8', $tmpPdf, '-'], 12);
-                $result['pdftotextLen'] = mb_strlen(trim((string) $text));
-            }
-
-            return $result;
-        } catch (Throwable $e) {
-            return [
-                'sanityCheck' => 'failed',
-                'error' => $e->getMessage(),
-            ];
-        } finally {
-            @unlink($tmpPdf);
-        }
-    }
-
-    private function commandExists(string $cmd): bool
-    {
-        $p = new Process(['which', $cmd]);
-        $p->setTimeout(3);
-        $p->run();
-
-        return $p->isSuccessful() && '' !== trim((string) $p->getOutput());
-    }
-
-    private function runToStdout(array $cmd, int $timeoutSeconds): string
-    {
-        $process = new Process($cmd);
-        $process->setTimeout($timeoutSeconds);
-        $process->run();
-
-        if (!$process->isSuccessful()) {
-            $this->dbg('Command failed', [
-                'cmd' => implode(' ', $cmd),
-                'error' => $process->getErrorOutput(),
-            ]);
-
-            return '';
+            $result['extractedLen'] = mb_strlen($this->pdfTextExtractor->extract($pdfBytes, 200000)['text']);
+        } catch (PdfTextExtractionException $e) {
+            $result['extractionFailure'] = $e->reason;
         }
 
-        return (string) $process->getOutput();
+        return $result;
     }
 }

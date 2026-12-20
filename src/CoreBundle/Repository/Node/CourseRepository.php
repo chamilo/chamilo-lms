@@ -6,7 +6,6 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository\Node;
 
-use Chamilo\CoreBundle\Doctrine\Filter\DeletedCourseFilter;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
@@ -20,6 +19,7 @@ use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
@@ -37,6 +37,8 @@ use Throwable;
  */
 class CourseRepository extends ResourceRepository
 {
+    private const string DELETED_CODE_PREFIX = '_DELETED_';
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Course::class);
@@ -44,14 +46,15 @@ class CourseRepository extends ResourceRepository
 
     /**
      * Deletes a course but keeps its row, so that its id is never given to another course and the
-     * logs that still point to it (track_e_default, ...) never attach to a new course.
+     * logs that still point to it (track_e_default, ...) never attach to a new course. Only the id
+     * is reserved: the code is released so that a new course can use it again.
      *
      * The course goes through the normal ORM removal, so every cascade still runs exactly as for a
      * hard delete: ORM cascades and entity listeners, and the database ON DELETE CASCADE / SET NULL
      * of the tables that point to the course (subscriptions, URL links, resource node and content,
-     * gradebook, ...). In the same transaction, the row is then written back with the same id, code
-     * and title, without resource node, and with deleted_at set. DeletedCourseFilter hides it from
-     * the ORM, and the code stays reserved.
+     * gradebook, ...). In the same transaction, the row is then written back with the same id and
+     * title, a placeholder code, without resource node, and with deleted_at set. DeletedCourseFilter
+     * hides it from the ORM.
      */
     public function deleteCourse(Course $course): void
     {
@@ -64,6 +67,10 @@ class CourseRepository extends ResourceRepository
             throw new RuntimeException('Course '.$courseId.' not found.');
         }
 
+        // The code column is unique and not nullable: a placeholder frees the real code. The leading
+        // underscore cannot come out of the code slug, so it never collides with a real course.
+        $row['code'] = self::DELETED_CODE_PREFIX.$courseId;
+        $row['visual_code'] = null;
         $row['resource_node_id'] = null;
         $row['deleted_at'] = gmdate('Y-m-d H:i:s');
 
@@ -85,20 +92,6 @@ class CourseRepository extends ResourceRepository
         $em->clear();
     }
 
-    /**
-     * Same as findBy(), but deleted courses are included. Used by the UniqueEntity constraints on
-     * the code and visual code, which must stay reserved after a course is deleted.
-     *
-     * @return Course[]
-     */
-    public function findByIncludingDeleted(array $criteria): array
-    {
-        return DeletedCourseFilter::withDeletedCourses(
-            $this->getEntityManager(),
-            fn (): array => $this->findBy($criteria)
-        );
-    }
-
     public function findOneByCode(string $code): ?Course
     {
         return $this->findOneBy([
@@ -117,14 +110,13 @@ class CourseRepository extends ResourceRepository
 
         $qb
             ->select('courseRelUser')
-            ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser')
-            // ->innerJoin('c.users', 'courseRelUser')
+            ->from(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('courseRelUser.course', 'c')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('courseRelUser.user = :user')
             ->andWhere('accessUrlRelCourse.url = :url')
-            ->setParameter('user', $user)
-            ->setParameter('url', $url)
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('url', (int) $url->getId())
         ;
 
         $query = $qb->getQuery();
@@ -146,13 +138,13 @@ class CourseRepository extends ResourceRepository
 
         $qb->select('DISTINCT c.id, c.title, c.code')
             ->from(Course::class, 'c')
-            ->innerJoin(CourseRelUser::class, 'courseRelUser')
+            ->innerJoin('c.users', 'courseRelUser')
             ->innerJoin('c.urls', 'accessUrlRelCourse')
             ->where('accessUrlRelCourse.url = :url')
             ->andWhere('courseRelUser.user = :user')
             ->andWhere('courseRelUser.status = :status')
-            ->setParameter('user', $user)
-            ->setParameter('url', $url)
+            ->setParameter('user', (int) $user->getId())
+            ->setParameter('url', (int) $url->getId())
             ->setParameter('status', $status)
         ;
 
@@ -327,9 +319,6 @@ class CourseRepository extends ResourceRepository
         return $queryBuilder;
     }
 
-    /**
-     * Deleted courses are included: their code stays reserved.
-     */
     public function courseCodeExists(string $code): bool
     {
         $qb = $this->createQueryBuilder('c')
@@ -339,10 +328,7 @@ class CourseRepository extends ResourceRepository
             ->getQuery()
         ;
 
-        return DeletedCourseFilter::withDeletedCourses(
-            $this->getEntityManager(),
-            static fn (): bool => (int) $qb->getSingleScalarResult() > 0
-        );
+        return (int) $qb->getSingleScalarResult() > 0;
     }
 
     public function findCourseAsArray($id)
@@ -559,13 +545,53 @@ class CourseRepository extends ResourceRepository
     public function getCoursesByAccessUrl(AccessUrl $url): array
     {
         return $this->createQueryBuilder('c')
+            ->addSelect('cat')
             ->innerJoin('c.urls', 'u')
+            ->leftJoin('c.categories', 'cat')
             ->where('u.url = :url')
-            ->setParameter('url', $url)
+            ->setParameter('url', (int) $url->getId())
             ->orderBy('c.title', 'ASC')
             ->getQuery()
             ->getResult()
         ;
+    }
+
+    /**
+     * Courses of the access URL (of every URL when null) whose title or code contains the keyword, optionally only
+     * those of one category.
+     *
+     * @return Course[]
+     */
+    public function findByAccessUrlAndKeyword(?AccessUrl $url, string $keyword = '', ?string $categoryCode = null): array
+    {
+        $qb = $this->createQueryBuilder('c')
+            ->orderBy('c.title', 'ASC')
+        ;
+
+        if (null !== $url) {
+            $qb->innerJoin('c.urls', 'u')
+                ->andWhere('u.url = :url')
+                ->setParameter('url', (int) $url->getId())
+            ;
+        }
+
+        if ('' !== $keyword) {
+            $qb->andWhere($qb->expr()->orX(
+                $qb->expr()->like('c.title', ':keyword'),
+                $qb->expr()->like('c.code', ':keyword')
+            ))
+                ->setParameter('keyword', '%'.$keyword.'%')
+            ;
+        }
+
+        if (null !== $categoryCode) {
+            $qb->innerJoin('c.categories', 'cat')
+                ->andWhere('cat.code = :categoryCode')
+                ->setParameter('categoryCode', $categoryCode)
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
     }
 
     public function getUsersByCourse(Course $course): array
@@ -577,7 +603,7 @@ class CourseRepository extends ResourceRepository
             ->from(User::class, 'user')
             ->innerJoin(CourseRelUser::class, 'courseRelUser', Join::ON, 'courseRelUser.user = user.id')
             ->where('courseRelUser.course = :course')
-            ->setParameter('course', $course)
+            ->setParameter('course', (int) $course->getId())
             ->orderBy('user.lastname', 'ASC')
             ->addOrderBy('user.firstname', 'ASC')
         ;
@@ -585,5 +611,57 @@ class CourseRepository extends ResourceRepository
         $query = $qb->getQuery();
 
         return $query->getResult();
+    }
+
+    /**
+     * Courses (not deleted) with the sessions they are used in, for the special documents export.
+     * With $sessionIds the result is limited to those sessions and to the courses they contain
+     * (what a session administrator manages); null means every course and every session.
+     *
+     * @param list<int>|null $sessionIds
+     *
+     * @return array<int, array{id: int, title: string, code: string, directory: string, sessions: array<int, string>}>
+     */
+    public function getCoursesWithSessionsForExport(?array $sessionIds = null): array
+    {
+        if (null !== $sessionIds && [] === $sessionIds) {
+            return [];
+        }
+
+        $qb = $this->getEntityManager()->createQueryBuilder()
+            ->select('c.id AS courseId', 'c.title AS courseTitle', 'c.code AS courseCode', 'c.directory AS courseDirectory')
+            ->addSelect('s.id AS sessionId', 's.title AS sessionTitle')
+            ->from(Course::class, 'c')
+            ->leftJoin(SessionRelCourse::class, 'src', Join::ON, 'src.course = c')
+            ->leftJoin('src.session', 's')
+            ->where('c.deletedAt IS NULL')
+            ->orderBy('c.title', 'ASC')
+            ->addOrderBy('c.id', 'ASC')
+            ->addOrderBy('s.title', 'ASC')
+        ;
+
+        if (null !== $sessionIds) {
+            $qb
+                ->andWhere('s.id IN (:sessionIds)')
+                ->setParameter('sessionIds', $sessionIds, ArrayParameterType::INTEGER)
+            ;
+        }
+
+        $courses = [];
+        foreach ($qb->getQuery()->getArrayResult() as $row) {
+            $courseId = (int) $row['courseId'];
+            $courses[$courseId] ??= [
+                'id' => $courseId,
+                'title' => (string) $row['courseTitle'],
+                'code' => (string) $row['courseCode'],
+                'directory' => (string) ($row['courseDirectory'] ?? ''),
+                'sessions' => [],
+            ];
+            if (null !== $row['sessionId']) {
+                $courses[$courseId]['sessions'][(int) $row['sessionId']] = (string) $row['sessionTitle'];
+            }
+        }
+
+        return $courses;
     }
 }

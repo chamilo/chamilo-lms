@@ -253,6 +253,7 @@ final class LearningPathChamiloBackupExportService
                 case 'readout_text':
                 case 'final_item':
                 case 'video':
+                case CLpItem::TYPE_MANUAL_VALIDATION:
                     $documents[$resourceId] = $resourceId;
 
                     break;
@@ -634,7 +635,7 @@ final class LearningPathChamiloBackupExportService
         }
 
         foreach ($resourceNode->getResourceFiles() as $resourceFile) {
-            if (!$resourceFile instanceof ResourceFile) {
+            if (!$resourceFile instanceof ResourceFile || $resourceFile->isDocumentAlternativeFormat()) {
                 continue;
             }
 

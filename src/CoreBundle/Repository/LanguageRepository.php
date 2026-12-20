@@ -67,7 +67,7 @@ class LanguageRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array<string,string> [isocode => original_name]
+     * @return array<string,null|string> [isocode => original_name]
      */
     public function getAllAvailableToArray(
         bool $onlyActive = true,
@@ -105,12 +105,12 @@ class LanguageRepository extends ServiceEntityRepository
 
     public function getPlatformDefaultIso(): ?string
     {
-        $iso = trim($this->settingsManager->getSetting('language.platform_language', true));
+        $iso = trim((string) $this->settingsManager->getSetting('language.platform_language', true));
         if ('' !== $iso) {
             return $iso;
         }
 
-        $englishName = trim($this->settingsManager->getSetting('language.platformLanguage'));
+        $englishName = trim((string) $this->settingsManager->getSetting('language.platformLanguage'));
         if ('' === $englishName) {
             return null;
         }
@@ -124,7 +124,7 @@ class LanguageRepository extends ServiceEntityRepository
      * Convenience for forms: ordered by englishName, labels = original_name,
      * and includes platform default ISO if it is not active.
      *
-     * @return array<string,string> [isocode => original_name]
+     * @return array<string,null|string> [isocode => original_name]
      */
     public function getAllForSelectIncludePlatformDefault(): array
     {

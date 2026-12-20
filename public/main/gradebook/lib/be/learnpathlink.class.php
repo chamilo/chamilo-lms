@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
 
@@ -103,21 +104,24 @@ class LearnpathLink extends AbstractLink
             $sessionId = api_get_session_id();
         }
 
-        // TODO(db-neutral): SQL fragment built by api_get_session_condition()
-        $sql = "SELECT * FROM $tbl_stats
-                WHERE c_id = ".$this->getCourseId()."
-                  AND lp_id = ".$this->get_ref_id();
+        $qb = Database::getManager()->getConnection()->createQueryBuilder()
+            ->select('*')
+            ->from($tbl_stats)
+            ->where('c_id = :course_id')
+            ->andWhere('lp_id = :lp_id')
+            ->setParameter('course_id', $this->getCourseId())
+            ->setParameter('lp_id', (int) $this->get_ref_id());
         // Session attempts only: a base-course attempt must not count inside a session.
-        $sql .= api_get_session_condition($sessionId);
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId);
 
         if (isset($studentId)) {
-            $sql .= ' AND user_id = '.(int) $studentId;
+            $qb->andWhere('user_id = :user_id')->setParameter('user_id', (int) $studentId);
         }
 
         // The latest attempt is the one shown in the gradebook.
-        $sql .= ' ORDER BY view_count DESC, iid DESC';
+        $qb->orderBy('view_count', 'DESC')->addOrderBy('iid', 'DESC');
 
-        $scores = Database::query($sql);
+        $scores = $qb->executeQuery();
         // for 1 student
         if (isset($studentId)) {
             if ($data = Database::fetch_assoc($scores)) {

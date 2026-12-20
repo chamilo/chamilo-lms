@@ -1,12 +1,16 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-    <div class="md:col-span-2 p-3 rounded-lg border border-blue-100 bg-blue-50 text-blue-900 text-xs mb-2">
+    <BaseMessage
+      type="info"
+      variant="light"
+      class="md:col-span-2 mb-2"
+    >
       {{ t("You are editing logos for visual theme") }} <code>{{ slug }}</code
       >.
-    </div>
+    </BaseMessage>
 
     <!-- Header logo -->
-    <div class="p-6 rounded-2xl shadow-sm border border-gray-100 bg-white space-y-6">
+    <div class="p-6 rounded-2xl shadow-sm border border-gray-20 bg-white space-y-6">
       <div>
         <h5 class="font-semibold text-base">{{ t("Header logo") }}</h5>
         <p class="text-xs opacity-70 mt-1">
@@ -16,7 +20,7 @@
         </p>
       </div>
 
-      <section class="rounded-xl border border-gray-100 bg-gray-20 p-4">
+      <section class="rounded-xl border border-gray-20 bg-gray-20 p-4">
         <div class="text-[11px] font-medium uppercase tracking-wide opacity-70 mb-3">
           {{ t("Effective preview") }}
         </div>
@@ -49,7 +53,7 @@
              v-show sits on a wrapper because Tailwind is configured with important: "flex" would win over display: none. -->
         <div v-show="isSvgEnabled || headerSvgExists === true">
           <div class="flex items-center justify-between gap-3">
-            <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+            <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
               >SVG</span
             >
             <img
@@ -79,7 +83,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+          <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
             >PNG</span
           >
           <img
@@ -141,7 +145,7 @@
     </div>
 
     <!-- Email logo -->
-    <div class="p-6 rounded-2xl shadow-sm border border-gray-100 bg-white space-y-6">
+    <div class="p-6 rounded-2xl shadow-sm border border-gray-20 bg-white space-y-6">
       <div>
         <h5 class="font-semibold text-base">{{ t("Email logo") }}</h5>
         <p class="text-xs opacity-70 mt-1">
@@ -153,7 +157,7 @@
         </p>
       </div>
 
-      <section class="rounded-xl border border-gray-100 bg-gray-20 p-4">
+      <section class="rounded-xl border border-gray-20 bg-gray-20 p-4">
         <div class="text-[11px] font-medium uppercase tracking-wide opacity-70 mb-3">
           {{ t("Effective preview") }}
         </div>
@@ -183,7 +187,7 @@
 
         <div v-show="isSvgEnabled || emailSvgExists === true">
           <div class="flex items-center justify-between gap-3">
-            <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+            <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
               >SVG</span
             >
             <img
@@ -213,7 +217,7 @@
         </div>
 
         <div class="flex items-center justify-between gap-3">
-          <span class="inline-flex items-center rounded-full border border-gray-200 px-2 py-0.5 text-[11px] uppercase"
+          <span class="inline-flex items-center rounded-full border border-gray-25 px-2 py-0.5 text-[11px] uppercase"
             >PNG</span
           >
           <img
@@ -277,6 +281,7 @@
 </template>
 
 <script setup>
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import { ref, computed, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDivider from "../basecomponents/BaseDivider.vue"

@@ -37,7 +37,7 @@ final class HotPotatoesEntrypointsTest extends TestCase
 
     public function testOrdinaryDocumentHasNoHotPotatoesEntrypoints(): void
     {
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getResourceNode')->willReturn(null);
 
         self::assertSame([], HotPotatoesEntrypoints::forDocument($document));
@@ -48,13 +48,13 @@ final class HotPotatoesEntrypointsTest extends TestCase
      */
     private function documentWithEntries(array $entrypoints): CDocument
     {
-        $file = $this->createMock(ResourceFile::class);
+        $file = $this->createStub(ResourceFile::class);
         $file->method('getMetadata')->willReturn([
             'chamilo_hotpotatoes' => ['version' => 1, 'entrypoints' => $entrypoints],
         ]);
-        $node = $this->createMock(ResourceNode::class);
+        $node = $this->createStub(ResourceNode::class);
         $node->method('getResourceFiles')->willReturn(new ArrayCollection([$file]));
-        $document = $this->createMock(CDocument::class);
+        $document = $this->createStub(CDocument::class);
         $document->method('getResourceNode')->willReturn($node);
 
         return $document;

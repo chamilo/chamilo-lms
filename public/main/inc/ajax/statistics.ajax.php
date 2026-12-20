@@ -143,24 +143,15 @@ switch ($action) {
                 }
                 $courseListInString = implode(', ', $courseTitleList);
 
-                $table = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-                $urlTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-                $sql = "SELECT
-                            count(DISTINCT su.user_id) count
-                            FROM $table su
-                            INNER JOIN $urlTable au
-                            ON (su.user_id = au.user_id)
-                            WHERE
-                                access_url_id = ".$url->getId()." AND
-                                su.relation_type = ".Session::STUDENT." AND
-                                su.registered_at >= '$start' AND
-                                su.registered_at <= '$end' AND
-                                su.session_id = '$sessionId' ";
-                $result = Database::query($sql);
-                $result = Database::fetch_array($result);
+                $count = Statistics::countSessionStudentsRegisteredBetween(
+                    (int) $sessionId,
+                    (int) $url->getId(),
+                    $start,
+                    $end
+                );
 
                 $row['course'] = $courseListInString;
-                $row['count'] = $result['count'];
+                $row['count'] = $count;
                 $list[] = $row;
             }
         }
@@ -388,25 +379,17 @@ switch ($action) {
                     );
 
                 $userIdList = array_column($users, 'user_id');
-                $userIdListToString = implode("', '", $userIdList);
 
                 $all = [];
                 $total = count($users);
                 $usersFound = 0;
                 $extraFieldOption = new ExtraFieldOption('user');
                 foreach ($extraField['options'] as $item) {
-                    $value = Database::escape_string($item['option_value']);
-                    $count = 0;
-                    $sql = "SELECT count(id) count
-                            FROM $extraFieldValueUser->table_field_values
-                            WHERE
-                            value = '$value' AND
-                            item_id IN ('$userIdListToString') AND
-                            field_id = ".$extraField['id'];
-                    $query = Database::query($sql);
-                    $result = Database::fetch_array($query);
-
-                    $count = $result['count'];
+                    $count = Statistics::countExtraFieldValues(
+                        (int) $extraField['id'],
+                        $userIdList,
+                        (string) $item['option_value']
+                    );
                     $usersFound += $count;
 
                     $option = $extraFieldOption->get($item['id']);
@@ -462,23 +445,16 @@ switch ($action) {
                 );
 
                 $userIdList = array_column($users, 'user_id');
-                $userIdListToString = implode("', '", $userIdList);
 
                 $all = [];
                 $total = count($users);
                 $usersFound = 0;
                 foreach ($extraField['options'] as $item) {
-                    $value = Database::escape_string($item['option_value']);
-                    $count = 0;
-                    $sql = "SELECT count(id) count
-                            FROM $extraFieldValueUser->table_field_values
-                            WHERE
-                            value = '$value' AND
-                            item_id IN ('$userIdListToString') AND
-                            field_id = ".$extraField['id'];
-                    $query = Database::query($sql);
-                    $result = Database::fetch_array($query);
-                    $count = $result['count'];
+                    $count = Statistics::countExtraFieldValues(
+                        (int) $extraField['id'],
+                        $userIdList,
+                        (string) $item['option_value']
+                    );
                     $usersFound += $count;
                     $item['display_text'] = get_lang(str_replace('2', '', $item['display_text']));
                     $all[$item['display_text']] = $count;
@@ -504,17 +480,10 @@ switch ($action) {
                 );
 
                 $userIdList = array_column($users, 'user_id');
-                $userIdListToString = implode("', '", $userIdList);
 
                 $all = [];
                 $total = count($users);
 
-                $sql = "SELECT value
-                        FROM $extraFieldValueUser->table_field_values
-                        WHERE
-                        item_id IN ('$userIdListToString') AND
-                        field_id = ".$extraField['id'];
-                $query = Database::query($sql);
                 $usersFound = 0;
                 $now = new DateTime();
                 $all = [
@@ -524,10 +493,10 @@ switch ($action) {
                     '26-30' => 0,
                 ];
 
-                while ($row = Database::fetch_array($query)) {
+                foreach (Statistics::getExtraFieldValues((int) $extraField['id'], $userIdList) as $birthValue) {
                     $usersFound++;
-                    if (!empty($row['value'])) {
-                        $date1 = new DateTime($row['value']);
+                    if (!empty($birthValue)) {
+                        $date1 = new DateTime($birthValue);
                         $interval = $now->diff($date1);
                         if ($interval) {
                             $years = $interval->y;
@@ -565,22 +534,15 @@ switch ($action) {
                 );
 
                 $userIdList = array_column($users, 'user_id');
-                $userIdListToString = implode("', '", $userIdList);
                 $usersFound = 0;
 
                 $total = count($users);
                 foreach ($extraField['options'] as $item) {
-                    $value = Database::escape_string($item['option_value']);
-                    $count = 0;
-                    $sql = "SELECT count(id) count
-                            FROM $extraFieldValueUser->table_field_values
-                            WHERE
-                            value = '$value' AND
-                            item_id IN ('$userIdListToString') AND
-                            field_id = ".$extraField['id'];
-                    $query = Database::query($sql);
-                    $result = Database::fetch_array($query);
-                    $count = $result['count'];
+                    $count = Statistics::countExtraFieldValues(
+                        (int) $extraField['id'],
+                        $userIdList,
+                        (string) $item['option_value']
+                    );
                     $all[$item['display_text']] = $count;
                     $usersFound += $count;
                 }
@@ -606,19 +568,10 @@ switch ($action) {
                 );
 
                 $userIdList = array_column($users, 'user_id');
-                $userIdListToString = implode("', '", $userIdList);
 
                 $all = [];
                 $total = count($users);
-                $sql = "SELECT count(id) count
-                        FROM $extraFieldValueUser->table_field_values
-                        WHERE
-                        value = 1 AND
-                        item_id IN ('$userIdListToString') AND
-                        field_id = ".$extraField['id'];
-                $query = Database::query($sql);
-                $result = Database::fetch_array($query);
-                $count = $result['count'];
+                $count = Statistics::countExtraFieldValues((int) $extraField['id'], $userIdList, 1);
 
                 $all[get_lang('Yes')] = $count;
                 $all[get_lang('No')] = $total - $count;
@@ -697,76 +650,53 @@ switch ($action) {
             break;
         }
 
-        $startDate = Database::escape_string($startDate);
-        $endDate = Database::escape_string($endDate);
         $statusId = (int) $_REQUEST['status'];
-        $table = Database::get_main_table(TABLE_MAIN_SESSION);
-
-        $statusCondition = '';
-        if (!empty($statusId)) {
-            $statusCondition .= " AND status = $statusId ";
-        }
-        // Only the sessions of the current URL (the date block above is regex-checked, so safe to interpolate).
-        if (api_is_multiple_url_enabled()) {
-            $statusCondition .= ' AND id IN (SELECT session_id FROM '.Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION)
-                .' WHERE access_url_id = '.api_get_current_access_url_id().') ';
-        }
+        // Only the sessions of the current URL.
+        $sessionRows = Statistics::getSessionsByDisplayDates(
+            $startDate,
+            $endDate,
+            $statusId,
+            api_is_multiple_url_enabled() ? (int) api_get_current_access_url_id() : null
+        );
 
         switch ($filter) {
             case 'category':
-                $sql = "SELECT count(id) count, session_category_id FROM $table
-                        WHERE
-                            (display_start_date BETWEEN '$startDate' AND '$endDate' OR
-                            display_end_date BETWEEN '$startDate' AND '$endDate')
-                            $statusCondition
-                        GROUP BY session_category_id
-                    ";
-
-                $result = Database::query($sql);
+                $perCategory = [];
+                foreach ($sessionRows as $sessionRow) {
+                    $key = $sessionRow['category_id'] ?? 0;
+                    $perCategory[$key] = ($perCategory[$key] ?? 0) + 1;
+                }
+                ksort($perCategory);
                 $all = [];
-                while ($row = Database::fetch_array($result)) {
-                    $categoryData = SessionManager::get_session_category($row['session_category_id']);
+                foreach ($perCategory as $categoryId => $count) {
+                    $categoryData = SessionManager::get_session_category($categoryId);
                     $label = get_lang('Without category');
                     if ($categoryData) {
                         $label = $categoryData['title'];
                     }
-                    $all[$label] = $row['count'];
+                    $all[$label] = $count;
                 }
 
                 $table = Statistics::buildJsChartData($all, '');
                 $table = $table['table'];
                 break;
             case 'status':
-                $sql = "SELECT count(id) count, status FROM $table
-                        WHERE
-                            (
-                                display_start_date BETWEEN '$startDate' AND '$endDate' OR
-                                display_end_date BETWEEN '$startDate' AND '$endDate'
-                            )
-                            $statusCondition
-                        GROUP BY status
-                    ";
-                $result = Database::query($sql);
+                $perStatus = [];
+                foreach ($sessionRows as $sessionRow) {
+                    $perStatus[$sessionRow['status']] = ($perStatus[$sessionRow['status']] ?? 0) + 1;
+                }
+                ksort($perStatus);
                 $all = [];
-                while ($row = Database::fetch_array($result)) {
-                    $row['status'] = SessionManager::getStatusLabel($row['status']);
-                    $all[$row['status']] = $row['count'];
+                foreach ($perStatus as $status => $count) {
+                    $all[SessionManager::getStatusLabel($status)] = $count;
                 }
                 $table = Statistics::buildJsChartData($all, '');
                 $table = $table['table'];
 
                 break;
             case 'language':
-                $sql = "SELECT id FROM $table
-                        WHERE
-                            (display_start_date BETWEEN '$startDate' AND '$endDate' OR
-                            display_end_date BETWEEN '$startDate' AND '$endDate')
-                            $statusCondition
-                    ";
-
-                $result = Database::query($sql);
                 $all = [];
-                while ($row = Database::fetch_array($result)) {
+                foreach ($sessionRows as $row) {
                     $courses = SessionManager::getCoursesInSession($row['id']);
                     $language = get_lang('Nothing');
                     if (!empty($courses)) {
@@ -787,19 +717,10 @@ switch ($action) {
                 $table = $table['table'];
                 break;
             case 'course_in_session':
-                $sql = "SELECT id FROM $table
-                        WHERE
-                            (display_start_date BETWEEN '$startDate' AND '$endDate' OR
-                            display_end_date BETWEEN '$startDate' AND '$endDate')
-                            $statusCondition
-                    ";
-
-                $result = Database::query($sql);
-
                 $all = [];
                 $courseSessions = [];
                 $total = 0;
-                while ($row = Database::fetch_array($result)) {
+                foreach ($sessionRows as $row) {
                     $courseList = SessionManager::getCoursesInSession($row['id']);
                     foreach ($courseList as $courseId) {
                         if (!isset($courseSessions[$courseId])) {

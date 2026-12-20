@@ -43,6 +43,7 @@ use Chamilo\CoreBundle\Entity\ResourceShowCourseResourcesInSessionInterface;
 use Chamilo\CoreBundle\Filter\CidFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
 use Chamilo\CoreBundle\State\DocumentCollectionStateProvider;
+use Chamilo\CoreBundle\State\DocumentUpdateProcessor;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -61,7 +62,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             validationContext: [
                 'groups' => ['media_object_create', 'document:write'],
             ],
-            deserialize: false
+            deserialize: false,
+            processor: DocumentUpdateProcessor::class,
         ),
         new Patch(
             uriTemplate: '/documents/{iid}/toggle_visibility',

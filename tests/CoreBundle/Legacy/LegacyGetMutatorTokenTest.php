@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -59,9 +60,7 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertStringContainsString("name: 'admin_session_announcements_run', methods: ['POST']", $controller);
     }
 
-    /**
-     * @dataProvider gradebookAdminPageActions
-     */
+    #[DataProvider('gradebookAdminPageActions')]
     public function testGradebookPageGetActionsNeedTheToken(string $marker, string $mutator): void
     {
         $this->assertTokenBefore('public/main/gradebook/gradebook.php', 'if ('.$marker.')', $mutator, 700);
@@ -117,11 +116,30 @@ final class LegacyGetMutatorTokenTest extends TestCase
     public function testResultDeletionsNeedTheTokenAndTheirLinksCarryIt(): void
     {
         $file = 'public/main/gradebook/gradebook_view_result.php';
-        $this->assertTokenBefore($file, "case 'delete_attempt':", 'DELETE FROM', 900);
+        $this->assertTokenBefore($file, "case 'delete_attempt':", 'Result::deleteAttempt(', 900);
         $this->assertTokenBefore($file, "if (isset(\$_GET['resultdelete']))", '->delete()', 700);
         $table = 'public/main/gradebook/lib/fe/resulttable.class.php';
         $this->assertContainsToken($table, "\$url.'&action=delete_attempt");
         $this->assertContainsToken($table, "?resultdelete='");
+    }
+
+    public function testCronEntryPointsRejectHttpBeforeExecutingJobs(): void
+    {
+        $scheduled = $this->source('public/main/cron/scheduled_announcement.php');
+        $runner = $this->source('public/main/cron/run.php');
+
+        foreach ([$scheduled, $runner] as $source) {
+            $guard = strpos($source, "if ('cli' !== \\PHP_SAPI)");
+            $bootstrap = strpos($source, 'require_once');
+            self::assertNotFalse($guard);
+            self::assertNotFalse($bootstrap);
+            self::assertLessThan($bootstrap, $guard);
+            self::assertStringContainsString('http_response_code(403);', substr($source, $guard, 100));
+            self::assertStringContainsString('exit;', substr($source, $guard, 100));
+        }
+
+        self::assertStringContainsString('app:send-notifications', $runner);
+        self::assertStringContainsString('exit(1);', $runner);
     }
 
     public function testTheCronEntryPointsDoNotGoThroughTheWebRunAction(): void

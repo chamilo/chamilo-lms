@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CourseBundle\Entity\CTool;
+use Doctrine\DBAL\ArrayParameterType;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
 
@@ -154,9 +155,11 @@ class Mobidico extends Plugin
              * Delete by relation, not only by title, because some rows can have a
              * translated or suffixed title while still pointing to the Mobidico CTool.
              */
-            $deletedRows = $connection->executeStatement(
+            // The ids are selected first and deleted by id: a multi-table DELETE ... JOIN is MySQL-only, and a
+            // subquery on the table being deleted from is refused by MySQL.
+            $shortcutIds = $connection->fetchFirstColumn(
                 <<<'SQL'
-DELETE s
+SELECT s.id
 FROM c_shortcut s
 LEFT JOIN c_tool ct ON ct.resource_node_id = s.shortcut_node_id
 LEFT JOIN tool t ON t.id = ct.tool_id
@@ -165,6 +168,14 @@ WHERE LOWER(TRIM(s.title)) LIKE 'mobidico%'
    OR LOWER(TRIM(t.title)) = 'mobidico'
 SQL
             );
+            $deletedRows = 0;
+            foreach (array_chunk(array_map('intval', array_unique($shortcutIds)), 500) as $chunk) {
+                $deletedRows += (int) $connection->executeStatement(
+                    'DELETE FROM c_shortcut WHERE id IN (:ids)',
+                    ['ids' => $chunk],
+                    ['ids' => ArrayParameterType::INTEGER]
+                );
+            }
 
             if ($deletedRows > 0) {
                 error_log('[Mobidico] Removed '.$deletedRows.' invalid course-tool shortcut(s).');

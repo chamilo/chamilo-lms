@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Command;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\ExtraFieldFlagSql;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
@@ -28,6 +29,9 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use UserManager;
+
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
 
 #[AsCommand(
     name: 'app:process-user-data-requests',
@@ -99,7 +103,7 @@ class ProcessUserDataRequestsCommand extends Command
             FROM user AS u
             INNER JOIN extra_field_values AS v ON u.id = v.item_id
             WHERE (v.field_id IN (:deleteLegal, :deleteAccount))
-            AND v.field_value = 1
+            AND '.ExtraFieldFlagSql::isOne($this->connection, 'v.field_value').'
             AND u.active <> :userSoftDeleted
             AND v.updated_at < :dateToString
         ';
@@ -143,27 +147,26 @@ class ProcessUserDataRequestsCommand extends Command
         $fromAddress = $this->mailHelper->getPlatformFromAddress();
 
         $rootweb = $this->settingsManager->getSetting('platform.institution_url');
-        $link = $rootweb.'/main/admin/user_list_consent.php';
+        $link = $rootweb.'/admin/gdpr/requests';
         $subject = $this->translator->trans('A user is waiting for an action about his/her personal data request');
         $email = $this->settingsManager->getSetting('profile.data_protection_officer_email');
         $message = '';
 
         foreach ($users as $user) {
             $userId = $user['id'];
-            $userInfo = $this->connection->fetchAssociative('SELECT * FROM user WHERE id = ?', [$userId]);
-            $userInfo['complete_name'] = $userInfo['firstname'].' '.$userInfo['lastname'];
-            $userInfo['complete_name_with_username'] = $userInfo['complete_name'].' ('.$userInfo['username'].')';
-
+            $userInfo = $this->connection->fetchAssociative('SELECT firstname, lastname, username FROM user WHERE id = ?', [$userId]);
             if (!$userInfo) {
                 continue;
             }
+            $userInfo['complete_name'] = $userInfo['firstname'].' '.$userInfo['lastname'];
+            $userInfo['complete_name_with_username'] = $userInfo['complete_name'].' ('.$userInfo['username'].')';
 
             $content = \sprintf(
                 $this->translator->trans(
                     'The user %s is waiting for an action about his/her personal data request. To manage personal data requests you can follow this link: %s',
                 ),
-                $userInfo['complete_name'],
-                $link
+                htmlspecialchars($userInfo['complete_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($link, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')
             );
 
             if ($email) {

@@ -56,6 +56,7 @@ class IndexController extends BaseController
     #[Route('/resources/wiki/{vueRouting}', name: 'resources_wiki_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/resources/course-progress/{vueRouting}', name: 'resources_course_progress_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/resources/course-settings/{vueRouting}', name: 'resources_course_settings_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
+    #[Route('/resources/student-success/me', name: 'resources_student_success_learner', methods: ['GET'])]
     #[Route('/resources/course-reporting/', name: 'resources_course_reporting_vue_entrypoint', methods: ['GET'])]
     #[Route('/resources/course-reporting/{vueRouting}', name: 'resources_course_reporting_vue_nested_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
     #[Route('/reporting', name: 'global_reporting_vue_entrypoint', methods: ['GET'])]
@@ -101,8 +102,8 @@ class IndexController extends BaseController
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
-    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
-    public function registration(Request $request, PageHelper $pageHelper): Response
+    #[Route('/register', name: 'custom_register', options: ['expose' => true], methods: ['GET'])]
+    public function register(Request $request, PageHelper $pageHelper): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
             $customPageResponse = $pageHelper->getCustomPageResponse(
@@ -114,7 +115,17 @@ class IndexController extends BaseController
             }
         }
 
-        $target = $request->getBasePath().'/main/auth/registration.php';
+        $response = $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
+        // The address can carry an invitation token: never leak it through the Referer header.
+        $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
+
+        return $response;
+    }
+
+    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
+    public function registration(Request $request): Response
+    {
+        $target = $request->getBasePath().'/register';
         $queryString = $request->getQueryString();
         if (null !== $queryString && '' !== $queryString) {
             $target .= '?'.$queryString;
@@ -152,7 +163,20 @@ class IndexController extends BaseController
             }
         }
 
-        return $this->redirect($request->getBasePath().'/main/auth/lostPassword.php');
+        if ('false' === api_get_setting('allow_lostpassword')) {
+            return new Response(get_lang('You are not allowed to see this page.'), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        if (null !== $this->getUser()) {
+            return $this->redirect($request->getBasePath().'/');
+        }
+
+        $customPasswordReminderLink = trim((string) api_get_setting('profile.pass_reminder_custom_link'));
+        if ('' !== $customPasswordReminderLink && $this->isSafePasswordReminderCustomLink($customPasswordReminderLink)) {
+            return $this->redirect($customPasswordReminderLink);
+        }
+
+        return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
     /**
@@ -204,5 +228,25 @@ class IndexController extends BaseController
 
         // Keep a plain text response to avoid breaking existing callers.
         return new Response($next);
+    }
+
+    private function isSafePasswordReminderCustomLink(string $url): bool
+    {
+        $url = trim($url);
+
+        if ('' === $url || preg_match('/[\r\n]/', $url)) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return !str_starts_with($url, '//');
+        }
+
+        $parts = parse_url($url);
+        if (false === $parts || empty($parts['scheme']) || empty($parts['host'])) {
+            return false;
+        }
+
+        return \in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true);
     }
 }

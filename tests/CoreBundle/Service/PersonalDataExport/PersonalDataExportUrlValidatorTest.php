@@ -9,15 +9,15 @@ namespace Chamilo\Tests\CoreBundle\Service\PersonalDataExport;
 use Chamilo\CoreBundle\Service\PersonalDataExport\DnsHostResolver;
 use Chamilo\CoreBundle\Service\PersonalDataExport\PersonalDataExportUrlValidator;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PersonalDataExportUrlValidatorTest extends TestCase
 {
     /**
-     * @dataProvider blockedUrlProvider
-     *
      * @param list<string> $resolvedIps
      */
+    #[DataProvider('blockedUrlProvider')]
     public function testItRejectsDisallowedDestinations(string $url, array $resolvedIps = []): void
     {
         $validator = new PersonalDataExportUrlValidator($this->resolver($resolvedIps));

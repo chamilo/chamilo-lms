@@ -6,11 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authenticator\OAuth2;
 
+use Chamilo\CoreBundle\Controller\SecurityController;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginRedirectResolver;
+use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -41,7 +44,7 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
     /**
      * Session key holding a login that still has to pass the TOTP step.
      *
-     * @see \Chamilo\CoreBundle\Controller\SecurityController::loginTwoFactor()
+     * @see SecurityController::loginTwoFactor()
      */
     public const string PENDING_2FA_SESSION_KEY = '_chamilo_oauth2_pending_2fa';
 
@@ -61,6 +64,8 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
     private ?TokenStorageInterface $tokenStorage = null;
 
     private LoginRedirectResolver $loginRedirectResolver;
+
+    protected FederatedIdentityHelper $federatedIdentityHelper;
 
     public function __construct(
         protected readonly ClientRegistry $clientRegistry,
@@ -85,6 +90,12 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
     public function setLoginRedirectResolver(LoginRedirectResolver $loginRedirectResolver): void
     {
         $this->loginRedirectResolver = $loginRedirectResolver;
+    }
+
+    #[Required]
+    public function setFederatedIdentityHelper(FederatedIdentityHelper $federatedIdentityHelper): void
+    {
+        $this->federatedIdentityHelper = $federatedIdentityHelper;
     }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
@@ -120,6 +131,9 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
         $targetUrl = $this->router->generate('index');
 
         $user = $token->getUser();
+        if ($user instanceof User) {
+            $token->setAttribute(TwoFactorPolicy::SSO, $user->getId());
+        }
         if ($user instanceof User && $this->requiresTotpStep($user)) {
             // The provider vouches for the identity only: users who turned on 2FA must
             // still enter their TOTP code. Until then the session stays anonymous.

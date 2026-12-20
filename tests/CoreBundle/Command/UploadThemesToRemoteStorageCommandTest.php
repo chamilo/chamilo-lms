@@ -105,7 +105,7 @@ class UploadThemesToRemoteStorageCommandTest extends TestCase
      */
     public function testSurvivesAnAdapterThatClosesTheStreamItself(): void
     {
-        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem = $this->createStub(FilesystemOperator::class);
         $filesystem->method('fileExists')->willReturn(false);
         $filesystem
             ->method('writeStream')

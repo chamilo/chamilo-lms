@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -52,9 +53,7 @@ class UserListActionControllerTest extends WebTestCase
         $this->assertNotNull($this->reload($globalAdmin));
     }
 
-    /**
-     * @dataProvider singleActionProvider
-     */
+    #[DataProvider('singleActionProvider')]
     public function testAdminSingleActionsAreDeniedOnGlobalAdministrators(string $action): void
     {
         $client = static::createClient();

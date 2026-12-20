@@ -294,12 +294,24 @@ class Database
     }
 
     /**
+     * Adds the page limit of the connection's platform to a SELECT statement (LIMIT .. OFFSET .. on MySQL, PostgreSQL
+     * and SQLite) in place of the MySQL-only "LIMIT offset, count" written by hand.
+     *
+     * Use it for a statement that is built as a string; with a query builder call setFirstResult()/setMaxResults().
+     * A $count of 0 returns no row, like LIMIT n,0 did.
+     */
+    public static function addLimit(string $sql, int $count, int $offset = 0): string
+    {
+        return self::getConnection()->getDatabasePlatform()->modifyLimitQuery($sql, max(0, $count), max(0, $offset));
+    }
+
+    /**
      * Database insert.
      *
      * @throws \Doctrine\DBAL\Exception
      * @throws Exception
      */
-    public static function insert(string $table_name, array $attributes, bool $show_query = false, array $options = []): bool|int
+    public static function insert(string $table_name, array $attributes, bool $show_query = false): bool|int
     {
         if (empty($attributes) || empty($table_name)) {
             return false;
@@ -308,8 +320,7 @@ class Database
         $params = array_keys($attributes);
 
         if (!empty($params)) {
-            $prefix = (!empty($options['ignore'])) ? 'INSERT IGNORE INTO' : 'INSERT INTO';
-            $sql = $prefix.' '.$table_name.' ('.implode(',', $params).')
+            $sql = 'INSERT INTO '.$table_name.' ('.implode(',', $params).')
                 VALUES (:'.implode(', :', $params).')';
 
             if ($show_query) {
@@ -332,6 +343,115 @@ class Database
         }
 
         return false;
+    }
+
+    /**
+     * Database-neutral replacement for "INSERT IGNORE": inserts the row only when no row with the same values in
+     * $uniqueColumns exists yet. The existence check is a bound SELECT; the table's unique index (when it has one)
+     * stays the safety net, so a concurrent insert that wins the race is reported as "already present" as well.
+     *
+     * When the connection is inside a transaction the insert runs in a savepoint, because on PostgreSQL a failed
+     * statement would otherwise abort the caller's whole transaction.
+     *
+     * A NULL in one of the $uniqueColumns values never counts as a duplicate (in SQL NULL = NULL is not true and
+     * unique indexes accept several NULLs), so the row is always inserted, like INSERT IGNORE did.
+     *
+     * Any other database error goes through self::handleError(), as Database::query() does.
+     *
+     * @param string               $table         Table name (plain identifier)
+     * @param array<string, mixed> $values        Column => value (int, string, bool, float, null, DateTimeInterface)
+     * @param string[]             $uniqueColumns Columns (keys of $values) identifying an existing row
+     *
+     * @return bool true when a row was inserted, false when it was already present (or on a handled error)
+     */
+    public static function insertIfAbsent(string $table, array $values, array $uniqueColumns): bool
+    {
+        if (empty($values) || empty($uniqueColumns)) {
+            throw new InvalidArgumentException('insertIfAbsent() needs values and unique columns.');
+        }
+        foreach (array_merge([$table], array_keys($values)) as $identifier) {
+            if (!is_string($identifier) || !preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier)) {
+                throw new InvalidArgumentException('Invalid SQL identifier given to insertIfAbsent().');
+            }
+        }
+        foreach ($uniqueColumns as $column) {
+            if (!array_key_exists($column, $values)) {
+                throw new InvalidArgumentException('Unique column "'.$column.'" is not part of the values.');
+            }
+        }
+
+        $connection = self::getManager()->getConnection();
+        $infer = static function ($value): int|string {
+            return match (true) {
+                null === $value => \Doctrine\DBAL\ParameterType::NULL,
+                is_int($value) => \Doctrine\DBAL\ParameterType::INTEGER,
+                is_bool($value) => \Doctrine\DBAL\ParameterType::BOOLEAN,
+                default => \Doctrine\DBAL\ParameterType::STRING,
+            };
+        };
+        $normalize = static function ($value) {
+            return $value instanceof \DateTimeInterface ? $value->format('Y-m-d H:i:s') : $value;
+        };
+
+        $hasNullKey = false;
+        foreach ($uniqueColumns as $column) {
+            if (null === $values[$column]) {
+                $hasNullKey = true;
+            }
+        }
+
+        $savepoint = null;
+        try {
+            if (!$hasNullKey) {
+                $select = $connection->createQueryBuilder()
+                    ->select('1')
+                    ->from($connection->quoteIdentifier($table))
+                    ->setMaxResults(1);
+                foreach ($uniqueColumns as $i => $column) {
+                    $select->andWhere($connection->quoteIdentifier($column).' = :u'.$i)
+                        ->setParameter('u'.$i, $normalize($values[$column]), $infer($values[$column]));
+                }
+                if (false !== $select->executeQuery()->fetchOne()) {
+                    return false;
+                }
+            }
+
+            $insert = $connection->createQueryBuilder()->insert($connection->quoteIdentifier($table));
+            $i = 0;
+            foreach ($values as $column => $value) {
+                $insert->setValue($connection->quoteIdentifier($column), ':v'.$i)
+                    ->setParameter('v'.$i, $normalize($value), $infer($value));
+                $i++;
+            }
+
+            if ($connection->isTransactionActive()) {
+                $savepoint = 'chamilo_insert_if_absent';
+                $connection->createSavepoint($savepoint);
+            }
+            $insert->executeStatement();
+            if (null !== $savepoint) {
+                $connection->releaseSavepoint($savepoint);
+            }
+
+            return true;
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+            // A concurrent insert won the race: the row is present.
+            if (null !== $savepoint) {
+                $connection->rollbackSavepoint($savepoint);
+            }
+
+            return false;
+        } catch (Exception $e) {
+            if (null !== $savepoint) {
+                try {
+                    $connection->rollbackSavepoint($savepoint);
+                } catch (Exception) {
+                }
+            }
+            self::handleError($e);
+
+            return false;
+        }
     }
 
     /**
@@ -528,6 +648,7 @@ class Database
                             $element = explode(' ', $element);
                             $element = array_filter($element);
                             $element = array_values($element);
+                            $quotedColumn = self::getConnection()->quoteIdentifier($element[0]);
 
                             if (!empty($element[1])) {
                                 $element[1] = strtolower($element[1]);
@@ -535,10 +656,10 @@ class Database
                                 if (in_array($element[1], ['desc', 'asc'])) {
                                     $order = $element[1];
                                 }
-                                $temp_value[] = ' `'.$element[0].'` '.$order.' ';
+                                $temp_value[] = ' '.$quotedColumn.' '.$order.' ';
                             } else {
                                 //by default DESC
-                                $temp_value[] = ' `'.$element[0].'` DESC ';
+                                $temp_value[] = ' '.$quotedColumn.' DESC ';
                             }
                         }
                         if (!empty($temp_value)) {
@@ -549,10 +670,11 @@ class Database
                 case 'limit':
                     $limit_array = explode(',', $condition_data);
                     if (!empty($limit_array)) {
+                        // "offset, count" (or only "count"), written with the limit syntax of the platform.
                         if (count($limit_array) > 1) {
-                            $return_value .= ' LIMIT '.intval($limit_array[0]).' , '.intval($limit_array[1]);
+                            $return_value .= self::addLimit('', (int) $limit_array[1], (int) $limit_array[0]);
                         } else {
-                            $return_value .= ' LIMIT '.intval($limit_array[0]);
+                            $return_value .= self::addLimit('', (int) $limit_array[0]);
                         }
                     }
                     break;

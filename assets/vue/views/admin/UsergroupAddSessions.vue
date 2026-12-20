@@ -1,4 +1,6 @@
 <script setup>
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, computed, onMounted } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -97,31 +99,32 @@ onMounted(() => {
 
     <div
       v-if="groupTitle"
-      class="text-xl font-semibold text-gray-700"
+      class="text-xl font-semibold text-gray-90"
     >
       {{ t("Subscribe class to sessions") }}: {{ groupTitle }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="bg-red-100 text-red-700 rounded px-4 py-2"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div class="flex flex-col gap-1">
-      <label class="text-sm text-gray-600">{{ t("Search") }}</label>
-      <input
+    <div class="max-w-md">
+      <BaseInputText
+        id="usergroup-session-keyword"
         v-model="keyword"
-        type="text"
-        :placeholder="t('Search by title')"
-        class="border border-gray-300 rounded px-3 py-1.5 text-sm w-64"
+        :help-text="t('Search by title')"
+        :label="t('Search')"
+        name="keyword"
       />
     </div>
 
     <div
       v-if="isLoading"
-      class="text-gray-500 text-sm"
+      class="text-gray-90 text-sm"
     >
       {{ t("Loading") }}...
     </div>
@@ -130,74 +133,72 @@ onMounted(() => {
       class="flex flex-col md:flex-row gap-6 items-start"
     >
       <div class="flex-1 flex flex-col gap-2">
-        <div class="font-medium text-gray-700">{{ t("Sessions not subscribed") }}</div>
-        <div class="border border-gray-200 rounded overflow-y-auto h-80 bg-white">
-          <ul class="divide-y divide-gray-100">
+        <div class="font-medium text-gray-90">{{ t("Sessions not subscribed") }}</div>
+        <div class="border border-gray-25 rounded overflow-y-auto h-80 bg-white">
+          <ul class="divide-y divide-gray-20">
             <li
               v-for="session in sessionsNotInGroup"
               :key="session.id"
-              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer"
+              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-10 cursor-pointer"
               @dblclick="moveToGroup(session)"
             >
               <span>{{ session.label }}</span>
-              <button
-                type="button"
-                class="text-green-600 hover:text-green-800"
-                :title="t('Add')"
+              <BaseButton
+                :label="t('Add')"
+                icon="chevron-right"
+                only-icon
+                size="small"
+                type="success-text"
                 @click="moveToGroup(session)"
-              >
-                <span class="mdi mdi-chevron-right rtl:rotate-180" />
-              </button>
+              />
             </li>
           </ul>
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-gray-90">
           {{ t("{0} sessions", [sessionsNotInGroup.length]) }}
         </div>
       </div>
 
       <div class="flex flex-col items-center justify-center gap-4 mt-8">
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full bg-green-100 hover:bg-green-200 shadow flex items-center justify-center"
-          :title="t('Add all')"
+        <BaseButton
+          :label="t('Add all')"
+          icon="chevron-double-right"
+          only-icon
+          type="success"
           @click="moveAllToGroup"
-        >
-          <span class="mdi mdi-chevron-double-right rtl:rotate-180 text-green-700" />
-        </button>
-        <button
-          type="button"
-          class="w-10 h-10 rounded-full bg-red-100 hover:bg-red-200 shadow flex items-center justify-center"
-          :title="t('Remove all')"
+        />
+        <BaseButton
+          :label="t('Remove all')"
+          icon="chevron-double-left"
+          only-icon
+          type="danger"
           @click="moveAllFromGroup"
-        >
-          <span class="mdi mdi-chevron-double-left rtl:rotate-180 text-red-700" />
-        </button>
+        />
       </div>
 
       <div class="flex-1 flex flex-col gap-2">
-        <div class="font-medium text-gray-700">{{ t("Sessions in group") }}</div>
-        <div class="border border-gray-200 rounded overflow-y-auto h-80 bg-white">
-          <ul class="divide-y divide-gray-100">
+        <div class="font-medium text-gray-90">{{ t("Sessions in group") }}</div>
+        <div class="border border-gray-25 rounded overflow-y-auto h-80 bg-white">
+          <ul class="divide-y divide-gray-20">
             <li
               v-for="session in sessionsInGroup"
               :key="session.id"
-              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-50 cursor-pointer"
+              class="flex items-center justify-between px-3 py-1.5 text-sm hover:bg-gray-10 cursor-pointer"
               @dblclick="moveFromGroup(session)"
             >
-              <button
-                type="button"
-                class="text-red-500 hover:text-red-700"
-                :title="t('Remove')"
+              <BaseButton
+                :label="t('Remove')"
+                icon="chevron-left"
+                only-icon
+                size="small"
+                type="danger-text"
                 @click="moveFromGroup(session)"
-              >
-                <span class="mdi mdi-chevron-left rtl:rotate-180" />
-              </button>
+              />
               <span>{{ session.label }}</span>
             </li>
           </ul>
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-gray-90">
           {{ t("{0} sessions", [sessionsInGroup.length]) }}
         </div>
       </div>

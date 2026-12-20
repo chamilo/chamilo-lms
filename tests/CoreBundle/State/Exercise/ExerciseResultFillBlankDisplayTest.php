@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\State\Exercise;
 
 use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeResultProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -18,9 +19,7 @@ use ReflectionMethod;
  */
 final class ExerciseResultFillBlankDisplayTest extends TestCase
 {
-    /**
-     * @dataProvider answerProvider
-     */
+    #[DataProvider('answerProvider')]
     public function testTheAnswerIsShownWithoutItsFormattingTags(string $method, string $saved, string $expected): void
     {
         $provider = (new ReflectionClass(ExerciseRuntimeResultProvider::class))->newInstanceWithoutConstructor();

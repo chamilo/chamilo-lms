@@ -12,10 +12,13 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Exception;
 use RuntimeException;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Mime\Part\DataPart;
+use Symfony\Component\Mime\Part\Multipart\FormDataPart;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Throwable;
 
-class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterface
+class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterface, AiDocumentProcessProviderInterface
 {
     private array $providerConfig;
     private string $apiUrl;
@@ -51,7 +54,7 @@ class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterfa
         }
 
         $this->apiUrl = (string) ($textCfg['url'] ?? 'https://api.deepseek.com/chat/completions');
-        $this->model = (string) ($textCfg['model'] ?? 'deepseek-chat');
+        $this->model = (string) ($textCfg['model'] ?? 'deepseek-flash');
         $this->temperature = (float) ($textCfg['temperature'] ?? 0.7);
         $this->maxTokens = (int) ($textCfg['max_tokens'] ?? 1000);
     }
@@ -211,7 +214,7 @@ class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterfa
 
             $chapterPrompt = \sprintf(
                 'Create a learning chapter in HTML for "%s" in "%s" with %d words.
-                Title: "%s". Assume the reader already knows the context.',
+                Title: "%s". Assume the reader already knows the context. Return raw HTML without Markdown code fences or a language label.',
                 $topic,
                 $language,
                 $wordsCount,
@@ -222,6 +225,8 @@ class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterfa
             if (!$chapterContent) {
                 continue;
             }
+
+            $chapterContent = LearningPathChapterHtml::normalize($chapterContent);
 
             $lpItems[] = [
                 'title' => $chapterTitle,
@@ -280,6 +285,172 @@ class DeepSeekProvider implements AiProviderInterface, AiDocumentProviderInterfa
     {
         // Document is text-like for DeepSeek
         return $this->requestDeepSeek($prompt, $toolName);
+    }
+
+    /**
+     * Process a PDF: upload it to /files (rich_layout_recognition), then reference the file_id in a chat completion.
+     *
+     * @param array<string,mixed> $options
+     */
+    public function processDocument(
+        string $prompt,
+        string $toolName,
+        string $filename,
+        string $mimeType,
+        string $binaryContent,
+        array $options = []
+    ): ?string {
+        $userId = $this->getUserId();
+        if (!$userId) {
+            error_log('[AI][DeepSeek][document_process] User not authenticated.');
+
+            return 'Error: User is not authenticated.';
+        }
+
+        $promptTrimmed = trim($prompt);
+        if ('' === $promptTrimmed) {
+            return 'Error: Empty prompt.';
+        }
+
+        if ('' === trim($filename) || '' === trim($mimeType) || '' === $binaryContent) {
+            return 'Error: Missing document payload.';
+        }
+
+        if ('application/pdf' !== strtolower(trim($mimeType))) {
+            return 'Error: Unsupported document type.';
+        }
+
+        $cfg = $this->providerConfig['document_process'] ?? [];
+        if (!\is_array($cfg)) {
+            $cfg = [];
+        }
+
+        $model = (string) ($options['model'] ?? ($cfg['model'] ?? 'deepseek-flash'));
+        $temperature = (float) ($options['temperature'] ?? ($cfg['temperature'] ?? $this->temperature));
+        $maxTokens = (int) ($options['max_tokens'] ?? ($options['max_output_tokens'] ?? ($cfg['max_tokens'] ?? ($cfg['max_output_tokens'] ?? $this->maxTokens))));
+        if ($maxTokens <= 0) {
+            $maxTokens = $this->maxTokens > 0 ? $this->maxTokens : 1000;
+        }
+        $url = (string) ($cfg['url'] ?? $this->apiUrl);
+
+        $fileId = $this->uploadDocumentFile($filename, $mimeType, $binaryContent);
+        if (null === $fileId) {
+            return 'Error: Failed to upload document for processing.';
+        }
+
+        try {
+            $response = $this->httpClient->request('POST', $url, [
+                'headers' => [
+                    'Authorization' => 'Bearer '.$this->apiKey,
+                    'Content-Type' => 'application/json',
+                ],
+                'json' => [
+                    'model' => $model,
+                    'messages' => [
+                        [
+                            'role' => 'user',
+                            'content' => [
+                                ['type' => 'file', 'file_id' => $fileId],
+                                ['type' => 'text', 'text' => $promptTrimmed],
+                            ],
+                        ],
+                    ],
+                    'temperature' => $temperature,
+                    'max_tokens' => $maxTokens,
+                ],
+                'timeout' => 150.0,
+            ]);
+
+            $raw = (string) $response->getContent(false);
+            $data = json_decode($raw, true);
+
+            if (!\is_array($data)) {
+                error_log('[AI][DeepSeek][document_process] Invalid JSON response: '.mb_substr($raw, 0, 1200));
+
+                return 'Error: Invalid JSON response from DeepSeek.';
+            }
+
+            if (isset($data['error'])) {
+                $msg = \is_array($data['error']) ? ($data['error']['message'] ?? null) : $data['error'];
+                $msg = \is_string($msg) && '' !== trim($msg) ? trim($msg) : 'DeepSeek returned an error response.';
+                error_log('[AI][DeepSeek][document_process] Error response: '.$msg);
+
+                return 'Error: '.$msg;
+            }
+
+            $generated = $data['choices'][0]['message']['content'] ?? null;
+            if (!\is_string($generated) || '' === trim($generated)) {
+                error_log('[AI][DeepSeek][document_process] Empty content returned.');
+
+                return 'Error: Empty response from DeepSeek.';
+            }
+
+            $this->saveAiRequest(
+                $userId,
+                $toolName,
+                mb_substr($promptTrimmed, 0, 900),
+                'deepseek',
+                (int) ($data['usage']['prompt_tokens'] ?? 0),
+                (int) ($data['usage']['completion_tokens'] ?? 0),
+                (int) ($data['usage']['total_tokens'] ?? 0)
+            );
+
+            return trim($generated);
+        } catch (Throwable $e) {
+            error_log('[AI][DeepSeek][document_process] Exception: '.$e->getMessage());
+
+            return 'Error: '.$e->getMessage();
+        }
+    }
+
+    private function uploadDocumentFile(string $filename, string $mimeType, string $binaryContent): ?string
+    {
+        try {
+            $formData = new FormDataPart([
+                'purpose' => 'rich_layout_recognition',
+                'file' => new DataPart($binaryContent, $filename, $mimeType),
+            ]);
+
+            $response = $this->httpClient->request('POST', 'https://api.deepseek.com/files', [
+                'headers' => array_merge(
+                    ['Authorization' => 'Bearer '.$this->apiKey],
+                    $formData->getPreparedHeaders()->toArray(),
+                    ['Accept' => 'application/json']
+                ),
+                'body' => $formData->bodyToIterable(),
+                // Parsing can take up to 120 seconds.
+                'timeout' => 150.0,
+            ]);
+
+            $raw = (string) $response->getContent(false);
+            $data = json_decode($raw, true);
+
+            if (!\is_array($data)) {
+                error_log('[AI][DeepSeek][files] Invalid JSON response: '.mb_substr($raw, 0, 1200));
+
+                return null;
+            }
+
+            if (isset($data['error'])) {
+                $msg = \is_array($data['error']) ? ($data['error']['message'] ?? null) : $data['error'];
+                error_log('[AI][DeepSeek][files] Error response: '.(\is_string($msg) ? trim($msg) : 'unknown error'));
+
+                return null;
+            }
+
+            $fileId = $data['id'] ?? null;
+            if (!\is_string($fileId) || '' === trim($fileId)) {
+                error_log('[AI][DeepSeek][files] Missing file id in response.');
+
+                return null;
+            }
+
+            return $fileId;
+        } catch (Throwable $e) {
+            error_log('[AI][DeepSeek][files] Upload exception: '.$e->getMessage());
+
+            return null;
+        }
     }
 
     private function requestDeepSeek(string $prompt, string $toolName): ?string

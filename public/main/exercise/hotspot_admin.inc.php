@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuiz;
@@ -176,7 +177,7 @@ if ($submitAnswers || $buttonBack) {
                 ]);
 
                 if ($rel) {
-                    $rel->setDestination(json_encode($destination));
+                    DelineationThresholds::saveToRelation($rel, DelineationThresholds::fromPost($_POST), $destination);
                     $em->flush();
                 }
             }
@@ -376,7 +377,7 @@ if ($submitAnswers || $buttonBack) {
                 ]);
 
                 if ($rel) {
-                    $rel->setDestination(json_encode($destination));
+                    DelineationThresholds::saveToRelation($rel, DelineationThresholds::fromPost($_POST), $destination);
                     $em->flush();
                 }
             }
@@ -472,6 +473,25 @@ if (isset($modifyAnswers)) {
                 $select_question[$i] = $destination_items[3];
                 $url[$i] = $destination_items[4];
             }
+        }
+    }
+
+    if (HOT_SPOT_DELINEATION == $answerType) {
+        // Pass thresholds: the values posted by the previous submit (add/remove area buttons) win, else the stored ones.
+        if (is_array($_POST['threadhold1'] ?? null) && is_array($_POST['threadhold2'] ?? null) && is_array($_POST['threadhold3'] ?? null)) {
+            $threadhold1 = $_POST['threadhold1'];
+            $threadhold2 = $_POST['threadhold2'];
+            $threadhold3 = $_POST['threadhold3'];
+        } else {
+            $storedThresholds = DelineationThresholds::fromRelation(
+                Database::getManager()->getRepository(CQuizRelQuestion::class)->findOneBy([
+                    'question' => $objQuestion->iid,
+                    'quiz' => (int) $exerciseId,
+                ])
+            );
+            $threadhold1 = [DelineationThresholds::DELINEATION_POSITION => $storedThresholds?->minOverlap ?? ''];
+            $threadhold2 = [DelineationThresholds::DELINEATION_POSITION => $storedThresholds?->maxExcess ?? ''];
+            $threadhold3 = [DelineationThresholds::DELINEATION_POSITION => $storedThresholds?->maxMissing ?? ''];
         }
     }
 
@@ -733,28 +753,19 @@ if (isset($modifyAnswers)) {
 
                         //-------- IF it is a delineation
                         if ('delineation' == $_SESSION['tmp_answers']['hotspot_type'][$i]) {
-                            $option1 = $option2 = $option3 = '';
-                            for ($k = 1; $k <= 100; $k++) {
-                                $selected1 = $selected2 = $selected3 = '';
-                                if (isset($threadhold1[$i])) {
-                                    if ($k == $threadhold1[$i]) {
-                                        $selected1 = 'selected="selected"';
-                                    }
+                            // An empty choice means "not set": it is only stored as 0 when the teacher picks 0.
+                            $thresholdOptions = [];
+                            foreach ([1 => $threadhold1, 2 => $threadhold2, 3 => $threadhold3] as $n => $thresholdValues) {
+                                $current = $thresholdValues[$i] ?? '';
+                                $current = is_scalar($current) ? (string) $current : '';
+                                $thresholdOptions[$n] = '<option value=""'.('' === $current ? ' selected="selected"' : '').'>-</option>';
+                                for ($k = 0; $k <= 100; $k++) {
+                                    $thresholdOptions[$n] .= '<option value="'.$k.'"'
+                                        .((string) $k === $current ? ' selected="selected"' : '').'>'.$k.' %</option>';
                                 }
-                                if (isset($threadhold2[$i])) {
-                                    if ($k == $threadhold2[$i]) {
-                                        $selected2 = 'selected="selected"';
-                                    }
-                                }
-                                if (isset($threadhold3[$i])) {
-                                    if ($k == $threadhold3[$i]) {
-                                        $selected3 = 'selected="selected"';
-                                    }
-                                }
-                                $option1 .= '<option '.$selected1.' >'.$k.' % </option>';
-                                $option2 .= '<option '.$selected2.' >'.$k.' % </option>';
-                                $option3 .= '<option '.$selected3.'>'.$k.' %</option>';
-                            } ?>
+                            }
+                            [$option1, $option2, $option3] = [$thresholdOptions[1], $thresholdOptions[2], $thresholdOptions[3]];
+                            ?>
                             <tr>
                             <td>
                                 <span class="fa fa-square fa-2x" aria-hidden="true"

@@ -36,6 +36,7 @@ import wiki from "./wiki"
 import courseProgress from "./courseProgress"
 import courseSettings from "./courseSettings"
 import courseReporting from "./courseReporting"
+import studentSuccess from "./studentSuccess"
 import globalReporting from "./globalReporting"
 import courseUser from "./courseUser"
 import courseSession from "./courseSession"
@@ -47,6 +48,7 @@ import glossary from "./glossary"
 import attendance from "./attendance"
 import lpRoutes from "./lp"
 import toolboxRoutes from "./toolbox"
+import teamsRoutes from "./teams"
 import dropboxRoutes from "./dropbox"
 import blogRoutes from "./blog"
 import blogAdminRoute from "./blogAdmin"
@@ -74,6 +76,7 @@ import securityService from "../services/securityService"
 import globalReportingService from "../services/globalReportingService"
 import { customVueTemplateEnabled } from "../config/env"
 import { resolveCourseIdFromRoute } from "../utils/courseContext"
+import { getLpExerciseFrameContext, readLpExerciseParentContext } from "../utils/lpExerciseEmbedding"
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -444,6 +447,29 @@ const router = createRouter({
       },
     },
     {
+      path: "/lost-password",
+      name: "LostPassword",
+      component: () => import("../views/auth/LostPassword.vue"),
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
+      path: "/register",
+      name: "Register",
+      component: () => import("../views/auth/RegisterForm.vue"),
+      // Normal layout (logo and top bar); an embedding page can ask for none with ?hide_headers.
+      beforeEnter: (to) => {
+        to.meta.hideGlobalUi = undefined !== to.query.hide_headers
+        to.meta.emptyLayout = undefined !== to.query.hide_headers
+      },
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
       path: "/faq",
       name: "Faq",
       component: Faq,
@@ -486,6 +512,32 @@ const router = createRouter({
       },
     },
     {
+      path: "/ai/document-recommendations",
+      name: "AiDocumentRecommendationHistory",
+      // Symfony renders the page; Vue provides the shared course layout and breadcrumb.
+      component: { render: () => null },
+      meta: {
+        requiresAuth: true,
+        requiresCourseContext: true,
+        showBreadcrumb: true,
+        preserveLegacyContent: true,
+        breadcrumb: "AI recommendations and change history",
+      },
+    },
+    {
+      path: "/ai/document-recommendations/:id",
+      name: "AiDocumentRecommendationReview",
+      // Symfony renders the page; Vue provides the shared course layout and breadcrumb.
+      component: { render: () => null },
+      meta: {
+        requiresAuth: true,
+        requiresCourseContext: true,
+        showBreadcrumb: true,
+        preserveLegacyContent: true,
+        breadcrumb: "Review AI document changes",
+      },
+    },
+    {
       path: "/courses",
       component: MyCoursesLayout,
       children: [
@@ -494,6 +546,16 @@ const router = createRouter({
           name: "MyCourses",
           component: MyCourseList,
           meta: { requiresAuth: true },
+        },
+        {
+          path: "assignments/pending",
+          name: "AssignmentPendingList",
+          component: () => import("../views/assignments/AssignmentPendingList.vue"),
+          meta: {
+            requiresAuth: true,
+            showBreadcrumb: true,
+            breadcrumb: "Pending assignments",
+          },
         },
         {
           path: "exercise/pending-attempts",
@@ -582,6 +644,18 @@ const router = createRouter({
     },
     fileManagerRoutes,
     ...portfolio,
+    {
+      path: "/social/request-linking",
+      name: "RequestStudentLinking",
+      component: () => import("../views/social/RequestStudentLinking.vue"),
+      meta: {
+        requiresAuth: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Request linking to student",
+        breadcrumbParents: [{ label: "Home", route: { name: "Home" } }],
+      },
+    },
     socialNetworkRoutes,
     catalogue,
     adminRoutes,
@@ -600,6 +674,7 @@ const router = createRouter({
     courseProgress,
     courseSettings,
     courseReporting,
+    studentSuccess,
     globalReporting,
     courseUser,
     courseSession,
@@ -611,6 +686,7 @@ const router = createRouter({
     attendance,
     lpRoutes,
     toolboxRoutes,
+    ...teamsRoutes,
     dropboxRoutes,
     blogRoutes,
     blogAdminRoute,
@@ -695,6 +771,10 @@ router.onError(() => {
 // Guards — in lifecycle order: beforeEach → beforeResolve → afterEach
 // ---------------------------------------------------------------------------
 
+// A fresh session check already resolves the contextual roles. Keep that
+// response for this navigation only; never trust roles from the parent frame.
+const lpExerciseSessionChecks = new WeakMap()
+
 router.beforeEach(async (to, from, next) => {
   startRouteLoading()
 
@@ -741,7 +821,7 @@ router.beforeEach(async (to, from, next) => {
   if (mustBeLogged && !securityStore.isLoading) {
     // force:true - a protected route needs a real answer from the server,
     // not the client's not-yet-hydrated guess (see securityStore.checkSession).
-    await securityStore.checkSession(
+    const response = await securityStore.checkSession(
       {
         cid,
         sid: parseInt(to.query?.sid ?? 0) || 0,
@@ -749,6 +829,14 @@ router.beforeEach(async (to, from, next) => {
       },
       { force: true },
     )
+
+    if (
+      response?.isAuthenticated &&
+      Array.isArray(response.contextRoles) &&
+      getLpExerciseFrameContext(to.fullPath, window)
+    ) {
+      lpExerciseSessionChecks.set(to, response.contextRoles)
+    }
   }
 
   // If user must be logged but is not, send to login
@@ -874,7 +962,20 @@ router.beforeResolve(async (to) => {
     return
   }
 
-  await cidReqStore.setCourseAndSessionById(cid, sid)
+  const freshRoles = lpExerciseSessionChecks.get(to)
+  lpExerciseSessionChecks.delete(to)
+
+  if (freshRoles) {
+    securityStore.setContextRoles(freshRoles)
+  }
+
+  // Course and session resources plus course settings are already available in
+  // the native LP parent. Reuse them only after fresh server authentication,
+  // with the exact same context and user; otherwise keep the normal requests.
+  const snapshot = freshRoles && readLpExerciseParentContext(to.fullPath, window, securityStore.user)
+  if (!snapshot || !cidReqStore.restoreLpExerciseContext(snapshot, cid, sid)) {
+    await cidReqStore.setCourseAndSessionById(cid, sid)
+  }
 
   // Skip the backend round-trip when navigating between tools of the same course.
   const courseContextKey = `${cid}:${sid}:${gid}`
@@ -888,7 +989,7 @@ router.beforeResolve(async (to) => {
   // The backend (CourseAccessResolver) is the single source of truth for the
   // ROLE_CURRENT_COURSE_* roles; replace the contextual roles with its result.
   try {
-    const roles = await securityService.getCourseContextRoles({ cid, sid, gid })
+    const roles = freshRoles ?? (await securityService.getCourseContextRoles({ cid, sid, gid }))
 
     securityStore.setContextRoles(roles)
   } catch (error) {

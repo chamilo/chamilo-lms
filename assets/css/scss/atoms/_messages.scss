@@ -82,7 +82,33 @@
   }
 
   &-text {
-    @apply text-body-2 font-normal;
+    @apply min-w-0 grow text-body-2 font-normal;
+  }
+
+  &-title {
+    @apply mb-1 font-semibold;
+  }
+
+  // Light tint (BaseMessage variant="light"). The text stays gray-90: the theme colours are not
+  // readable as text on their own light tint.
+  &.p-message-light {
+    @apply border text-gray-90;
+
+    &.p-message-info {
+      @apply bg-info-light border-info-border;
+    }
+
+    &.p-message-success {
+      @apply bg-success-light border-success-border;
+    }
+
+    &.p-message-warn {
+      @apply bg-warning-light border-warning-border;
+    }
+
+    &.p-message-error {
+      @apply bg-danger-light border-danger-border;
+    }
   }
 
   &-enter-from {

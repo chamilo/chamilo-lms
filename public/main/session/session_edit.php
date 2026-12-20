@@ -15,11 +15,28 @@ require_once __DIR__.'/../inc/global.inc.php';
 // setting the section (for the tabs)
 $this_section = SECTION_PLATFORM_ADMIN;
 
-$id = (int) $_GET['id'];
+$id = (int) ($_GET['id'] ?? 0);
 $currentView = $_GET['view'] ?? 'general';
 
 $session = api_get_session_entity($id);
+if (!$session instanceof Session) {
+    api_not_allowed(true);
+}
 SessionManager::protectSession($session);
+
+// Keep the original editor for unsupported extra-field configurations and legacy-only roles.
+if (\in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
+    && '1' !== ($_GET['legacy'] ?? '')
+    && (api_is_platform_admin() || api_is_session_admin())
+    && SessionManager::canManageSessionId($id)
+) {
+    $query = ['id_session' => $id];
+    if ('catalogue_access' === $currentView) {
+        $query['view'] = 'catalogue_access';
+    }
+    header('Location: /admin/session-edit?'.http_build_query($query));
+    exit;
+}
 
 $tool_name = get_lang('Edit this session');
 
@@ -38,13 +55,15 @@ if (false != $categoriesList) {
     }
 }
 
+$legacyEditor = '1' === ($_GET['legacy'] ?? '') ? '&legacy=1' : '';
+
 $tabs = [
     'general' => [
-        'url' => 'session_edit.php?id='.$id,
+        'url' => 'session_edit.php?id='.$id.$legacyEditor,
         'content' => get_lang('Edit this session'),
     ],
     'catalogue_access' => [
-        'url' => 'session_edit.php?id='.$id.'&view=catalogue_access',
+        'url' => 'session_edit.php?id='.$id.'&view=catalogue_access'.$legacyEditor,
         'content' => get_lang('Catalogue access'),
     ],
 ];
@@ -72,7 +91,7 @@ if ('catalogue_access' === $currentView) {
     $formCatalogue = new FormValidator(
         'form_catalogue_access',
         'post',
-        api_get_self().'?id='.$id.'&view=catalogue_access'
+        api_get_self().'?id='.$id.'&view=catalogue_access'.$legacyEditor
     );
 
     $formCatalogue->addElement('header', $session->getTitle());
@@ -119,10 +138,15 @@ if ('catalogue_access' === $currentView) {
 
     if ($formCatalogue->validate()) {
         $data = $formCatalogue->getSubmitValues();
-        $newGroups = $data['selected_usergroups'] ?? [];
+        $newGroups = array_values(array_unique(array_map('intval', $data['selected_usergroups'] ?? [])));
+        if (array_diff($newGroups, array_keys($groups))) {
+            api_not_allowed(true);
+        }
 
         foreach ($existing as $old) {
-            $em->remove($old);
+            if (!$old->getUsergroup() || isset($groups[$old->getUsergroup()->getId()])) {
+                $em->remove($old);
+            }
         }
         $em->flush();
 
@@ -140,7 +164,7 @@ if ('catalogue_access' === $currentView) {
         $em->flush();
 
         Display::addFlash(Display::return_message(get_lang('Saved.'), 'confirmation'));
-        header('Location: '.api_get_self().'?id='.$id.'&view=catalogue_access');
+        header('Location: '.api_get_self().'?id='.$id.'&view=catalogue_access'.$legacyEditor);
         exit();
     }
     $formCatalogue->display();
@@ -149,6 +173,7 @@ if ('catalogue_access' === $currentView) {
     $formAction .= http_build_query([
         'page' => Security::remove_XSS($_GET['page'] ?? ''),
         'id' => $id,
+        'legacy' => $_GET['legacy'] ?? '',
     ]);
 
     $form = new FormValidator('edit_session', 'post', $formAction);

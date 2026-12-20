@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Service\Admin\AdminQuestionBankManager;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -23,9 +24,7 @@ final class AdminQuestionBankManagerTest extends KernelTestCase
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider handlerPayloads
-     */
+    #[DataProvider('handlerPayloads')]
     public function testEventHandlersAreRemoved(string $payload): void
     {
         $item = $this->loadQuestion('Question '.$payload);
@@ -46,9 +45,7 @@ final class AdminQuestionBankManagerTest extends KernelTestCase
         ];
     }
 
-    /**
-     * @dataProvider scriptUrlPayloads
-     */
+    #[DataProvider('scriptUrlPayloads')]
     public function testScriptUrlsAreRemoved(string $payload): void
     {
         $item = $this->loadQuestion('Question '.$payload);

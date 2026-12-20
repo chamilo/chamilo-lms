@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref } from "vue"
 import { useI18n } from "vue-i18n"
 import usergroupAdminService from "../../services/usergroupAdminService"
@@ -57,26 +58,27 @@ async function handleSubmit() {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded bg-green-100 px-4 py-2 text-green-800 text-sm"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="importErrors.length"
-      class="rounded bg-red-50 border border-red-200 px-4 py-3"
+      type="danger"
+      variant="light"
+      :title="t('The following errors occurred during import:')"
     >
-      <p class="text-sm font-medium text-red-700 mb-2">
-        {{ t("The following errors occurred during import:") }}
-      </p>
-      <ul class="list-disc list-inside text-sm text-red-600 space-y-1">
+      <ul class="list-disc list-inside space-y-1">
         <li
           v-for="(err, index) in importErrors"
           :key="index"
@@ -84,7 +86,7 @@ async function handleSubmit() {
           {{ t("Line") }} {{ err.line }}: {{ err.error }}
         </li>
       </ul>
-    </div>
+    </BaseMessage>
 
     <form
       class="flex flex-col gap-4"
@@ -92,10 +94,10 @@ async function handleSubmit() {
     >
       <div class="flex flex-col gap-1">
         <label
-          class="text-sm font-medium text-gray-700"
+          class="text-sm font-medium text-gray-90"
           for="import_file"
         >
-          {{ t("CSV file") }} <span class="text-red-500">*</span>
+          {{ t("CSV file") }} <span class="form_required">*</span>
         </label>
         <input
           id="import_file"
@@ -103,7 +105,7 @@ async function handleSubmit() {
           name="import_file"
           type="file"
           accept=".csv"
-          class="border border-gray-300 rounded px-3 py-1.5 text-sm"
+          class="border border-gray-25 rounded px-3 py-1.5 text-sm"
         />
       </div>
 
@@ -125,16 +127,16 @@ async function handleSubmit() {
     </form>
 
     <!-- CSV format info box -->
-    <div class="rounded-lg border border-blue-200 bg-blue-50 px-6 py-4 flex flex-col gap-3">
-      <h3 class="text-sm font-semibold text-blue-800">
-        {{ t("The CSV file must look like this") }}
-      </h3>
-      <pre class="rounded bg-white border border-blue-100 px-4 py-3 text-xs text-gray-700 overflow-x-auto">
+    <BaseMessage
+      type="info"
+      variant="light"
+      :title="t('The CSV file must look like this')"
+    >
+      <pre class="my-2 rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">
 title,description,users
 "My Class","Description here","user1,user2"
-"Another Class",,</pre
-      >
-      <p class="text-xs text-blue-700">
+"Another Class",,</pre>
+      <p class="text-caption">
         <strong>{{ t("title") }}</strong>
         {{ t("is required.") }}
         {{ t("description") }}
@@ -142,6 +144,6 @@ title,description,users
         {{ t("users") }}
         {{ t("are optional.") }}
       </p>
-    </div>
+    </BaseMessage>
   </div>
 </template>

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 require_once __DIR__.'/../../main/inc/global.inc.php';
 require_once __DIR__.'/src/DashboardPlugin.php';
+require_once __DIR__.'/dashboard_queries.php';
 
 api_protect_admin_script(true);
 
@@ -19,54 +20,6 @@ if (!$plugin->isEnabled()) {
 }
 
 $connection = Database::getManager()->getConnection();
-
-function dashboard_table_exists(object $connection, string $table): bool
-{
-    try {
-        return false !== $connection->fetchOne('SHOW TABLES LIKE ?', [$table]);
-    } catch (Throwable $exception) {
-        error_log('[Dashboard] Unable to check table '.$table.': '.$exception->getMessage());
-
-        return false;
-    }
-}
-
-function dashboard_count_table(object $connection, string $table, string $where = ''): int
-{
-    if (!dashboard_table_exists($connection, $table)) {
-        return 0;
-    }
-
-    try {
-        $sql = 'SELECT COUNT(*) FROM `'.$table.'`';
-        if ('' !== $where) {
-            $sql .= ' WHERE '.$where;
-        }
-
-        return (int) $connection->fetchOne($sql);
-    } catch (Throwable $exception) {
-        error_log('[Dashboard] Unable to count '.$table.': '.$exception->getMessage());
-
-        return 0;
-    }
-}
-
-function dashboard_fetch_rows(object $connection, string $table, string $columns, string $orderColumn, int $limit = 5): array
-{
-    if (!dashboard_table_exists($connection, $table)) {
-        return [];
-    }
-
-    try {
-        $sql = 'SELECT '.$columns.' FROM `'.$table.'` ORDER BY `'.$orderColumn.'` DESC LIMIT '.(int) $limit;
-
-        return $connection->fetchAllAssociative($sql);
-    } catch (Throwable $exception) {
-        error_log('[Dashboard] Unable to fetch rows from '.$table.': '.$exception->getMessage());
-
-        return [];
-    }
-}
 
 function dashboard_format_number(int $value): string
 {
@@ -261,7 +214,7 @@ function dashboard_rows_table(string $title, array $headers, array $rows, callab
 }
 
 $totalUsers = dashboard_count_table($connection, 'user');
-$activeUsers = dashboard_count_table($connection, 'user', '`active` = 1');
+$activeUsers = dashboard_count_table($connection, 'user', 'active = 1');
 $inactiveUsers = max(0, $totalUsers - $activeUsers);
 $totalCourses = dashboard_count_table($connection, 'course');
 $totalSessions = dashboard_count_table($connection, 'session');
@@ -273,19 +226,19 @@ $totalAssets = dashboard_count_table($connection, 'asset');
 $recentUsers = dashboard_fetch_rows(
     $connection,
     'user',
-    '`id`, `username`, `firstname`, `lastname`, `email`, `active`, `status`',
+    ['id', 'username', 'firstname', 'lastname', 'email', 'active', 'status'],
     'id'
 );
 $recentCourses = dashboard_fetch_rows(
     $connection,
     'course',
-    '`id`, `title`, `code`',
+    ['id', 'title', 'code'],
     'id'
 );
 $recentSessions = dashboard_fetch_rows(
     $connection,
     'session',
-    '`id`, `title`, `status`',
+    ['id', 'title', 'status'],
     'id'
 );
 

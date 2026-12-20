@@ -30,7 +30,7 @@
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>
@@ -41,6 +41,9 @@
       :class="{ 'p-error': isInvalid }"
       v-text="errorText"
     />
+    <small v-if="helpText">
+      {{ helpText }}
+    </small>
   </div>
 </template>
 
@@ -118,6 +121,10 @@ const props = defineProps({
     type: Boolean,
     required: false,
     default: false,
+  },
+  helpText: {
+    type: String,
+    default: "",
   },
 })
 const emit = defineEmits(["update:modelValue"])

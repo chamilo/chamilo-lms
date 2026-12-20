@@ -15,11 +15,11 @@ final class MobilePushNotificationTest extends TestCase
 {
     public function testBuildsTitleSenderAndPlainTextPreviewFromMessage(): void
     {
-        $sender = $this->createMock(User::class);
+        $sender = $this->createStub(User::class);
         $sender->method('getFullName')->willReturn('Ada Lovelace');
         $sender->method('getUsername')->willReturn('ada');
 
-        $message = $this->createMock(Message::class);
+        $message = $this->createStub(Message::class);
         $message->method('getId')->willReturn(42);
         $message->method('getTitle')->willReturn('Project &amp; review');
         $message->method('getContent')->willReturn('<p>Hello <strong>team</strong>.</p><p>Second line.</p>');
@@ -35,11 +35,11 @@ final class MobilePushNotificationTest extends TestCase
 
     public function testUsesSafeFallbacksAndTruncatesLongContent(): void
     {
-        $sender = $this->createMock(User::class);
+        $sender = $this->createStub(User::class);
         $sender->method('getFullName')->willReturn('');
         $sender->method('getUsername')->willReturn('teacher');
 
-        $message = $this->createMock(Message::class);
+        $message = $this->createStub(Message::class);
         $message->method('getId')->willReturn(7);
         $message->method('getTitle')->willReturn('   ');
         $message->method('getContent')->willReturn('<div>'.str_repeat('Long message ', 40).'</div>');
@@ -55,7 +55,7 @@ final class MobilePushNotificationTest extends TestCase
 
     public function testReturnsNullForAnUnpersistedMessage(): void
     {
-        $message = $this->createMock(Message::class);
+        $message = $this->createStub(Message::class);
         $message->method('getId')->willReturn(null);
 
         self::assertNull(MobilePushNotification::fromMessage($message));

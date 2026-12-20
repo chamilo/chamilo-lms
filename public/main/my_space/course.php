@@ -34,10 +34,6 @@ if (isset($_GET['id_session']) && '' != $_GET['id_session']) {
     $interbreadcrumb[] = ['url' => '/reporting/sessions', 'name' => get_lang('Course sessions')];
 }
 
-if (isset($_GET['user_id']) && '' != $_GET['user_id'] && isset($_GET['type']) && 'coach' == $_GET['type']) {
-    $interbreadcrumb[] = ['url' => 'coaches.php', 'name' => get_lang('Tutors')];
-}
-
 if (isset($_GET['user_id']) && '' != $_GET['user_id'] && isset($_GET['type']) && 'student' == $_GET['type']) {
     $interbreadcrumb[] = ['url' => 'student.php', 'name' => get_lang('Learners')];
 }

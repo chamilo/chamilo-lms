@@ -124,13 +124,15 @@
           </div>
 
           <div class="space-y-3 p-4">
-            <p
-              v-if="item.answer.kind === 'free_answer'"
-              class="whitespace-pre-line text-sm text-gray-90"
-              dir="auto"
-            >
-              {{ item.answer.text || t("No answer") }}
-            </p>
+            <template v-if="item.answer.kind === 'free_answer'">
+              <p
+                class="whitespace-pre-line text-sm text-gray-90"
+                dir="auto"
+              >
+                {{ item.answer.text || t("No answer") }}
+              </p>
+              <ScratchProjectPreview :url="item.answer.text" />
+            </template>
             <template v-else-if="item.answer.files.length > 0">
               <div
                 v-for="file in item.answer.files"
@@ -250,6 +252,7 @@ import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useNotification } from "../../composables/notification"
 import exerciseService from "../../services/exerciseService"
+import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
 
 const ITEMS_PER_PAGE = 20
 

@@ -70,6 +70,14 @@ final class ExerciseAiAikenGenerator
     public array $documentProviders = [];
 
     /**
+     * The PDF processing method each document provider uses first (document_api, text_api or local_parser).
+     *
+     * @var array<string, string>
+     */
+    #[Groups(['exercise_ai_aiken_generator:read'])]
+    public array $documentProviderMethods = [];
+
+    /**
      * @var array<int, array{value: string, label: string}>
      */
     #[Groups(['exercise_ai_aiken_generator:read'])]

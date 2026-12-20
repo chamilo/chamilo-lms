@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Message;
+use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\MessageRepository;
 use Chamilo\Tests\AbstractApiTest;
@@ -136,5 +137,56 @@ class MessageApiTest extends AbstractApiTest
         $this->assertStringNotContainsString('onerror', $content);
         $this->assertStringNotContainsString('stealCookies', $content);
         $this->assertStringContainsString('<em>text</em>', $content);
+    }
+
+    /**
+     * A user put in copy of a message received it: it is in their inbox and counts as unread, as for the
+     * main receiver. The query is the one of the inbox and of the unread badge of the messages page.
+     */
+    public function testCcReceiverFindsTheMessageInTheInbox(): void
+    {
+        $sender = $this->createUser('cc_inbox_sender');
+        $toReceiver = $this->createUser('cc_inbox_to');
+        $ccReceiver = $this->createUser('cc_inbox_cc');
+
+        $message = (new Message())
+            ->setTitle('Message with a copy')
+            ->setContent('<p>Hello</p>')
+            ->setMsgType(Message::MESSAGE_TYPE_INBOX)
+            ->setSender($sender)
+            ->addReceiverTo($toReceiver)
+            ->addReceiverCc($ccReceiver)
+        ;
+        static::getContainer()->get(MessageRepository::class)->update($message);
+
+        foreach ([$toReceiver, $ccReceiver] as $receiver) {
+            $username = $receiver->getUsername();
+            $token = $this->getUserToken(['username' => $username, 'password' => $username], true);
+            $query = [
+                'order[sendDate]' => 'desc',
+                'receivers.receiver' => '/api/users/'.$receiver->getId(),
+                'receivers.receiverType' => [MessageRelUser::TYPE_TO, MessageRelUser::TYPE_CC],
+                'exists[receivers.deletedAt]' => 'false',
+                'msgType' => Message::MESSAGE_TYPE_INBOX,
+                'status' => 0,
+            ];
+
+            $inbox = $this->createClientWithCredentials($token)
+                ->request('GET', '/api/messages', ['query' => $query])
+                ->toArray()
+            ;
+            $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+            $this->assertSame(
+                ['/api/messages/'.$message->getId()],
+                array_column($inbox['hydra:member'], '@id'),
+                $username.' must find the message in their inbox'
+            );
+
+            $unread = $this->createClientWithCredentials($token)
+                ->request('GET', '/api/messages', ['query' => $query + ['receivers.read' => 'false']])
+                ->toArray()
+            ;
+            $this->assertSame(1, $unread['hydra:totalItems'], $username.' must count the message as unread');
+        }
     }
 }

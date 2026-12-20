@@ -15,7 +15,9 @@ use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ResourceDefaultVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -25,6 +27,8 @@ use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestionCategory;
 use ChamiloSession as Session;
+use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 
 
@@ -1172,39 +1176,37 @@ class Exercise
      */
     public function getRandomList($adminView = false)
     {
-        $quizRelQuestion = Database::get_course_table(TABLE_QUIZ_TEST_QUESTION);
-        $question = Database::get_course_table(TABLE_QUIZ_QUESTION);
         $random = isset($this->random) && !empty($this->random) ? $this->random : 0;
 
-        // Random with limit
-        $randomLimit = " ORDER BY RAND() LIMIT $random";
-
-        // Random with no limit
-        if (-1 == $random) {
-            $randomLimit = ' ORDER BY RAND() ';
-        }
+        $qb = $this->quizQuestionsQueryBuilder((int) $this->getId())
+            ->select('IDENTITY(e.question) AS question_id');
 
         // Admin see the list in default order
         if (true === $adminView) {
             // If viewing it as admin for edition, don't show it randomly, use title + id
-            $randomLimit = 'ORDER BY e.question_order';
+            $rows = $qb->orderBy('e.questionOrder')->getQuery()->getArrayResult();
+
+            return array_map(static fn (array $row): int => (int) $row['question_id'], $rows);
         }
 
-        // TODO(db-neutral): ORDER BY RAND() has no DQL/DBAL equivalent
-        $sql = "SELECT e.question_id
-                FROM $quizRelQuestion e
-                INNER JOIN $question q
-                ON (e.question_id= q.iid)
-                WHERE
-                    e.quiz_id = '".$this->getId()."'
-                    $randomLimit ";
-        $result = Database::query($sql);
-        $questionList = [];
-        while ($row = Database::fetch_object($result)) {
-            $questionList[] = $row->question_id;
+        // Random with limit: nothing is selected when the number is 0 (or any other negative number than -1).
+        if (0 === (int) $random || (int) $random < -1) {
+            return [];
         }
 
-        return $questionList;
+        // The candidates are read without any order and picked at random here, so the database needs no RAND().
+        $questionList = array_map(
+            static fn (array $row): int => (int) $row['question_id'],
+            $qb->getQuery()->getArrayResult()
+        );
+        shuffle($questionList);
+
+        // Random with no limit (-1): every question, in random order.
+        if (-1 === (int) $random) {
+            return $questionList;
+        }
+
+        return array_slice($questionList, 0, (int) $random);
     }
 
     /**
@@ -2867,47 +2869,42 @@ class Exercise
     public function cleanResults($cleanLpTests = false, $cleanResultBeforeDate = null)
     {
         $sessionId = api_get_session_id();
-        $table_track_e_exercises = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-
-        $sql_where = '  AND
-                        orig_lp_id = 0 AND
-                        orig_lp_item_id = 0';
-
-        // if we want to delete results from LP too
-        if ($cleanLpTests) {
-            $sql_where = '';
-        }
 
         // if we want to delete attempts before date $cleanResultBeforeDate
         // $cleanResultBeforeDate must be a valid UTC-0 date yyyy-mm-dd
-        if (!empty($cleanResultBeforeDate)) {
-            $cleanResultBeforeDate = Database::escape_string($cleanResultBeforeDate);
-            if (api_is_valid_date($cleanResultBeforeDate)) {
-                $sql_where .= "  AND exe_date <= '$cleanResultBeforeDate' ";
-            } else {
-                return 0;
-            }
+        if (!empty($cleanResultBeforeDate) && !api_is_valid_date($cleanResultBeforeDate)) {
+            return 0;
         }
 
-        $sessionCondition = api_get_session_condition($sessionId);
-        // TODO(db-neutral): the session condition is an SQL fragment built by api_get_session_condition()
-        $sql = "SELECT exe_id
-                FROM $table_track_e_exercises
-                WHERE
-                    c_id = ".api_get_course_int_id().' AND
-                    exe_exo_id = '.$this->getId()."
-                    $sessionCondition
-                    $sql_where";
+        // The attempts of this quiz in the current course and session context; the ones of learning paths are only
+        // included when we want to delete results from LP too.
+        $applyConditions = function (QueryBuilder $qb) use ($sessionId, $cleanLpTests, $cleanResultBeforeDate): QueryBuilder {
+            $qb->where('IDENTITY(t.course) = :courseId')
+                ->andWhere('IDENTITY(t.quiz) = :quizId')
+                ->setParameter('courseId', (int) api_get_course_int_id())
+                ->setParameter('quizId', (int) $this->getId());
+            SessionConditionHelper::applyToOrm($qb, (int) $sessionId, false, 't.session');
+            if (!$cleanLpTests) {
+                $qb->andWhere('t.origLpId = 0')->andWhere('t.origLpItemId = 0');
+            }
+            if (!empty($cleanResultBeforeDate)) {
+                $qb->andWhere('t.exeDate <= :beforeDate')->setParameter('beforeDate', $cleanResultBeforeDate);
+            }
 
-        $result = Database::query($sql);
-        $exe_list = Database::store_result($result);
+            return $qb;
+        };
+
+        $em = Container::getEntityManager();
+        $exe_list = $applyConditions($em->createQueryBuilder()->select('t.exeId AS exe_id')->from(TrackEExercise::class, 't'))
+            ->getQuery()
+            ->getArrayResult();
 
         // deleting TRACK_E_ATTEMPT table
         // check if exe in learning path or not
         $i = 0;
-        if (is_array($exe_list) && count($exe_list) > 0) {
+        if (count($exe_list) > 0) {
             foreach ($exe_list as $item) {
-                Container::getEntityManager()->createQueryBuilder()
+                $em->createQueryBuilder()
                     ->delete(TrackEAttempt::class, 'a')
                     ->where('IDENTITY(a.trackExercise) = :exeId')
                     ->setParameter('exeId', (int) $item['exe_id'])
@@ -2918,12 +2915,9 @@ class Exercise
         }
 
         // delete TRACK_E_EXERCISES table
-        // TODO(db-neutral): the session condition is an SQL fragment built by api_get_session_condition()
-        $sql = "DELETE FROM $table_track_e_exercises
-                WHERE
-                  c_id = ".api_get_course_int_id().' AND
-                  exe_exo_id = '.$this->getId()." $sql_where $sessionCondition";
-        Database::query($sql);
+        $applyConditions($em->createQueryBuilder()->delete(TrackEExercise::class, 't'))
+            ->getQuery()
+            ->execute();
 
         $this->generateStats($this->getId(), api_get_course_info(), $sessionId);
 
@@ -3026,29 +3020,35 @@ class Exercise
         $lp_item_view_id = 0,
         $status = 'incomplete'
     ) {
-        $track_exercises = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
         $lp_id = (int) $lp_id;
         $lp_item_id = (int) $lp_item_id;
         $lp_item_view_id = (int) $lp_item_view_id;
 
-        $sessionCondition = api_get_session_condition(api_get_session_id());
-        $condition = " WHERE exe_exo_id 	= ".$this->getId()." AND
-					   exe_user_id 			= '".api_get_user_id()."' AND
-					   c_id                 = ".api_get_course_int_id()." AND
-					   status 				= '".Database::escape_string($status)."' AND
-					   orig_lp_id 			= $lp_id AND
-					   orig_lp_item_id 		= $lp_item_id AND
-                       orig_lp_item_view_id =  $lp_item_view_id
-					   ";
+        $qb = Container::getEntityManager()->createQueryBuilder()
+            ->select(self::legacyRowSelect(TrackEExercise::class, 't'))
+            ->from(TrackEExercise::class, 't')
+            ->where('IDENTITY(t.quiz) = :quizId')
+            ->andWhere('IDENTITY(t.user) = :userId')
+            ->andWhere('IDENTITY(t.course) = :courseId')
+            ->andWhere('t.status = :status')
+            ->andWhere('t.origLpId = :lpId')
+            ->andWhere('t.origLpItemId = :lpItemId')
+            ->andWhere('t.origLpItemViewId = :lpItemViewId')
+            ->setParameter('quizId', (int) $this->getId())
+            ->setParameter('userId', (int) api_get_user_id())
+            ->setParameter('courseId', (int) api_get_course_int_id())
+            ->setParameter('status', (string) $status)
+            ->setParameter('lpId', $lp_id)
+            ->setParameter('lpItemId', $lp_item_id)
+            ->setParameter('lpItemViewId', $lp_item_view_id)
+            ->setMaxResults(1);
+        SessionConditionHelper::applyToOrm($qb, (int) api_get_session_id(), false, 't.session');
 
-        // TODO(db-neutral): the session condition is an SQL fragment built by api_get_session_condition()
-        $sql_track = " SELECT * FROM  $track_exercises $condition $sessionCondition LIMIT 1 ";
-
-        $result = Database::query($sql_track);
+        $row = $qb->getQuery()->getArrayResult()[0] ?? null;
         $new_array = [];
-        if (Database::num_rows($result) > 0) {
-            $new_array = Database::fetch_assoc($result);
-            $new_array['num_exe'] = Database::num_rows($result);
+        if (null !== $row) {
+            $new_array = self::legacyRowNormalize(TrackEExercise::class, $row);
+            $new_array['num_exe'] = 1;
         }
 
         return $new_array;
@@ -3515,7 +3515,7 @@ class Exercise
      * @param bool   $showHotSpotDelineationTable
      * @param int    $questionDuration                          seconds
      *
-     * @return string html code
+     * @return array|false the answer data, or false when the question cannot be read
      *
      * @todo    reduce parameters of this function
      */
@@ -3567,9 +3567,9 @@ class Exercise
         $overlap_color = 0;
         $missing_color = 0;
         $excess_color = 0;
-        $threadhold1 = 0;
-        $threadhold2 = 0;
-        $threadhold3 = 0;
+        $threadhold1 = null;
+        $threadhold2 = null;
+        $threadhold3 = null;
         $arrques = null;
         $arrans = null;
         $studentChoice = null;
@@ -3578,7 +3578,6 @@ class Exercise
         $calculatedStatus = '';
         $questionId = (int) $questionId;
         $exeId = (int) $exeId;
-        $TBL_TRACK_ATTEMPT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ATTEMPT);
         $studentChoiceDegree = null;
         $listCorrectAnswers = [];
 
@@ -4319,13 +4318,7 @@ class Exercise
                             }
 
                             if ($from_database) {
-                                // TODO(db-neutral): left raw, dead code (unreachable branch), not pinned by any test
-                                $sql = "SELECT answer FROM $TBL_TRACK_ATTEMPT
-                                        WHERE
-                                            exe_id = $exeId AND
-                                            question_id = $questionId ";
-                                $result = Database::query($sql);
-                                $str = Database::result($result, 0, 'answer');
+                                $str = $this->getTrackedAttemptRows($exeId, $questionId)[0]['answer'] ?? null;
                                 api_preg_match_all('#\[([^[]*)\]#', $str, $arr);
                                 $str = str_replace('\r\n', '', $str);
                                 $choice = $arr[1];
@@ -4723,7 +4716,7 @@ class Exercise
                                     );
                                 }
                             }
-                            $matching[$answerAutoId] = $choice[$answerAutoId];
+                            $matching[$answerAutoId] = $choice[$answerAutoId] ?? 0;
                         }
                         $matchingCorrectAnswers[$questionId]['form_values']['count_options'] = count($choice);
                     }
@@ -4825,17 +4818,19 @@ class Exercise
                     // for hotspot with delineation
                     if ($from_database) {
                         // getting the user answer
-                        $TBL_TRACK_HOTSPOT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_HOTSPOT);
-                        // TODO(db-neutral): left raw, the delineation answer is only shown in the result HTML, not pinned by a test
-                        $query = "SELECT hotspot_correct, hotspot_coordinate
-                                    FROM $TBL_TRACK_HOTSPOT
-                                    WHERE
-                                        hotspot_exe_id = $exeId AND
-                                        hotspot_question_id= $questionId AND
-                                        hotspot_answer_id = '1'";
-                        // By default we take 1 because it's a delineation
-                        $resq = Database::query($query);
-                        $row = Database::fetch_assoc($resq);
+                        // Answer id 1 is taken because it's a delineation
+                        $row = Container::getEntityManager()->createQueryBuilder()
+                            ->select('h.hotspotCorrect AS hotspot_correct', 'h.hotspotCoordinate AS hotspot_coordinate')
+                            ->from(TrackEHotspot::class, 'h')
+                            ->where('h.hotspotExeId = :exeId')
+                            ->andWhere('h.hotspotQuestionId = :questionId')
+                            ->andWhere('h.hotspotAnswerId = 1')
+                            ->orderBy('h.hotspotId', 'ASC')
+                            ->setMaxResults(1)
+                            ->setParameter('exeId', (int) $exeId)
+                            ->setParameter('questionId', (int) $questionId)
+                            ->getQuery()
+                            ->getArrayResult()[0] ?? false;
 
                         if ($row && isset($row['hotspot_correct'], $row['hotspot_coordinate'])) {
                             $choice = $row['hotspot_correct'];
@@ -4870,180 +4865,6 @@ class Exercise
                     $_SESSION['hotspot_coord'][$questionId][1] = $delineation_cord;
                     $_SESSION['hotspot_dest'][$questionId][1] = $answer_delineation_destination;
 
-                    break;
-                case FILL_IN_BLANKS_COMBINATION:
-                        $answerFromDatabase = '';
-                        if ($from_database) {
-                            // TODO(db-neutral): left raw, dead code (unreachable branch), not pinned by any test
-                            $sql = "SELECT answer
-                            FROM $TBL_TRACK_ATTEMPT
-                            WHERE exe_id = $exeId AND question_id = $questionId";
-                            $result = Database::query($sql);
-                            $answerFromDatabase = Database::result($result, 0, 'answer');
-                        }
-
-                        // Teacher definition and weights
-                        $info = FillBlanks::getAnswerInfo($answer);
-                        $listCorrectAnswers = $info; // keep words, weighting, switchable
-                        $switchableAnswerSet = $info['switchable'];
-                        $answerWeighting = $info['weighting'];
-
-                        // Student choices
-                        if ($from_database && $answerFromDatabase !== '') {
-                            $studentInfo = FillBlanks::getAnswerInfo($answerFromDatabase, true);
-                            $choice = $studentInfo['student_answer'] ?? [];
-                        }
-
-                        // Evaluate each blank and fill student_answer/student_score only
-                        if (!$switchableAnswerSet) {
-                            // Fixed positions
-                            $count = count($info['words']);
-                            for ($i = 0; $i < $count; $i++) {
-                                $studentAnswer = isset($choice[$i]) ? $choice[$i] : '';
-                                if (!$from_database) {
-                                    $studentAnswer = FillBlanks::clearStudentAnswer($studentAnswer);
-                                }
-                                $correctAnswer = $info['words'][$i];
-
-                                // Resolve menu placeholders when present (for display)
-                                $studentAnswerToShow = $studentAnswer;
-                                $type = FillBlanks::getFillTheBlankAnswerType($correctAnswer);
-                                if (FillBlanks::FILL_THE_BLANK_MENU == $type && $studentAnswer !== '') {
-                                    $menu = FillBlanks::getFillTheBlankMenuAnswers($correctAnswer, false);
-                                    foreach ($menu as $opt) {
-                                        if (sha1($opt) === $studentAnswer) {
-                                            $studentAnswerToShow = $opt;
-                                            break;
-                                        }
-                                    }
-                                }
-
-                                $ok = FillBlanks::isStudentAnswerGood($studentAnswer, $correctAnswer, $from_database, $fillBlanksCaseInsensitive);
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
-                                $listCorrectAnswers['student_score'][$i]  = $ok ? 1 : 0;
-                            }
-                        } else {
-                            // Switchable answers: any student entry can match any teacher word once
-                            $studentTemp = (array) ($choice ?? []);
-                            $teacherTemp = $info['words'];
-
-                            $count = max(count($studentTemp), count($teacherTemp));
-                            for ($i = 0; $i < $count; $i++) {
-                                $studentAnswer = isset($studentTemp[$i]) ? trim($studentTemp[$i]) : '';
-                                $studentAnswerToShow = $studentAnswer;
-
-                                if ($studentAnswer !== '') {
-                                    if (!$from_database) {
-                                        $studentAnswer = FillBlanks::clearStudentAnswer($studentAnswer);
-                                    }
-                                    $found = false;
-                                    foreach ($teacherTemp as $j => $correctAnswer) {
-                                        if ($found) {
-                                            continue;
-                                        }
-                                        if (FillBlanks::isStudentAnswerGood($studentAnswer, $correctAnswer, $from_database, $fillBlanksCaseInsensitive)) {
-                                            // consume this teacher slot
-                                            $teacherTemp[$j] = '';
-                                            $found = true;
-                                        }
-                                    }
-
-                                    // Resolve menu placeholder for display
-                                    if ($studentAnswerToShow !== '') {
-                                        $type = FillBlanks::getFillTheBlankAnswerType($correctAnswer ?? '');
-                                        if (FillBlanks::FILL_THE_BLANK_MENU == $type) {
-                                            $menu = FillBlanks::getFillTheBlankMenuAnswers($correctAnswer, false);
-                                            foreach ($menu as $opt) {
-                                                if (sha1($opt) === $studentAnswer) {
-                                                    $studentAnswerToShow = $opt;
-                                                    break;
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
-                                    $listCorrectAnswers['student_score'][$i]  = $found ? 1 : 0;
-                                } else {
-                                    $listCorrectAnswers['student_answer'][$i] = '';
-                                    $listCorrectAnswers['student_score'][$i]  = 0;
-                                }
-                            }
-                        }
-
-                        // Build the annotated answer string for display
-                        $answer = FillBlanks::getAnswerInStudentAttempt($listCorrectAnswers);
-                    break;
-                case HOT_SPOT_COMBINATION:
-                        if ($from_database) {
-                            $TBL_TRACK_HOTSPOT = Database::get_main_table(TABLE_STATISTIC_TRACK_E_HOTSPOT);
-                            // Try by auto id
-                            // TODO(db-neutral): left raw, dead code (unreachable branch), not pinned by any test
-                            $sql = "SELECT hotspot_correct
-                                FROM $TBL_TRACK_HOTSPOT
-                                WHERE hotspot_exe_id = $exeId
-                                  AND hotspot_question_id = $questionId
-                                  AND hotspot_answer_id = $answerAutoId
-                                ORDER BY hotspot_id ASC";
-                            $result = Database::query($sql);
-                            if (Database::num_rows($result)) {
-                                $studentChoice = (int) Database::result($result, 0, 'hotspot_correct');
-                                $choice[$answerAutoId] = $studentChoice ? 1 : 0;
-                            } else {
-                                // Fallback to legacy ids
-                                $studentChoice = 0;
-                                if (!empty($answerIid)) {
-                                    // TODO(db-neutral): left raw, dead code (unreachable branch), not pinned by any test
-                                    $sql = "SELECT hotspot_correct
-                                        FROM $TBL_TRACK_HOTSPOT
-                                        WHERE hotspot_exe_id = $exeId
-                                          AND hotspot_question_id = $questionId
-                                          AND hotspot_answer_id = $answerIid
-                                        ORDER BY hotspot_id ASC";
-                                    $result = Database::query($sql);
-                                    if (Database::num_rows($result)) {
-                                        $studentChoice = (int) Database::result($result, 0, 'hotspot_correct');
-                                    }
-                                }
-                                $choice[$answerAutoId] = $studentChoice ? 1 : 0;
-                                $choice[$answerIid]    = $choice[$answerAutoId];
-                            }
-                        } else {
-                            // Validate coordinate inside the expected shape and mark $choice
-                            if (!isset($choice[$answerAutoId]) && !isset($choice[$answerIid])) {
-                                $choice[$answerAutoId] = 0;
-                                $choice[$answerIid]    = 0;
-                                $studentChoice = 0;
-                            } else {
-                                $studentChoicePoint = $choice[$answerAutoId] ?? $choice[$answerIid] ?? '';
-                                $isValid = false;
-
-                                if (!empty($studentChoicePoint)) {
-                                    $hotspotType = $objAnswerTmp->selectHotspotType($answerId);
-                                    $hotspotCoordinates = $objAnswerTmp->selectHotspotCoordinates($answerId);
-                                    $choicePoint = Geometry::decodePoint($studentChoicePoint);
-
-                                    switch ($hotspotType) {
-                                        case 'square':
-                                            $props = Geometry::decodeSquare($hotspotCoordinates);
-                                            $isValid = Geometry::pointIsInSquare($props, $choicePoint);
-                                            break;
-                                        case 'circle':
-                                            $props = Geometry::decodeEllipse($hotspotCoordinates);
-                                            $isValid = Geometry::pointIsInEllipse($props, $choicePoint);
-                                            break;
-                                        case 'poly':
-                                            $props = Geometry::decodePolygon($hotspotCoordinates);
-                                            $isValid = Geometry::pointIsInPolygon($props, $choicePoint);
-                                            break;
-                                    }
-                                }
-
-                                $choice[$answerAutoId] = $isValid ? 1 : 0;
-                                $choice[$answerIid]    = $choice[$answerAutoId];
-                                $studentChoice         = $choice[$answerAutoId];
-                            }
-                        }
                     break;
                 case ANNOTATION:
                     if ($from_database) {
@@ -5292,16 +5113,14 @@ class Exercise
                                     }
                                 }
 
-                                // Checking the destination parameters parsing the "@@"
-                                $destination_items = explode('@@', $answerDestination);
-                                $threadhold_total = $destination_items[0];
-                                $threadhold_items = explode(';', $threadhold_total);
-                                $threadhold1 = $threadhold_items[0]; // overlap
-                                $threadhold2 = $threadhold_items[1]; // excess
-                                $threadhold3 = $threadhold_items[2]; // missing
+                                // The pass thresholds are stored with the question-quiz relation; without them there is no verdict
+                                $delineationThresholds = $this->getDelineationThresholds((int) $questionId);
+                                $threadhold1 = $delineationThresholds?->minOverlap;
+                                $threadhold2 = $delineationThresholds?->maxExcess;
+                                $threadhold3 = $delineationThresholds?->maxMissing;
 
                                 // if is delineation
-                                if (1 === $answerId) {
+                                if (1 === $answerId && null !== $delineationThresholds) {
                                     //setting colors
                                     if ($final_overlap >= $threadhold1) {
                                         $overlap_color = true;
@@ -5684,15 +5503,13 @@ class Exercise
                                     }
                                 }
 
-                                // Checking the destination parameters parsing the "@@"
-                                $destination_items = explode('@@', $answerDestination);
-                                $threadhold_total = $destination_items[0];
-                                $threadhold_items = explode(';', $threadhold_total);
-                                $threadhold1 = $threadhold_items[0]; // overlap
-                                $threadhold2 = $threadhold_items[1]; // excess
-                                $threadhold3 = $threadhold_items[2]; //missing
+                                // The pass thresholds are stored with the question-quiz relation; without them there is no verdict
+                                $delineationThresholds = $this->getDelineationThresholds((int) $questionId);
+                                $threadhold1 = $delineationThresholds?->minOverlap;
+                                $threadhold2 = $delineationThresholds?->maxExcess;
+                                $threadhold3 = $delineationThresholds?->maxMissing;
                                 // if is delineation
-                                if (1 === $answerId) {
+                                if (1 === $answerId && null !== $delineationThresholds) {
                                     //setting colors
                                     if ($final_overlap >= $threadhold1) {
                                         $overlap_color = true;
@@ -5817,6 +5634,18 @@ class Exercise
             error_log('-- End answer loop --');
         }
 
+        if (MATCHING === $answerType && \Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion::MARKER === $objQuestionTmp->extra) {
+            $choices = $from_database
+                ? array_column($this->getTrackedAttemptRows($exeId, $questionId), 'answer', 'position')
+                : (array) $choice;
+            $questionScore = \Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion::score(
+                $this->getQuestionAnswerRows($questionId),
+                $choices,
+                (float) $questionWeighting
+            );
+            $totalScore = $questionScore;
+        }
+
         $final_answer = true;
 
         foreach ($real_answers as $my_answer) {
@@ -5936,20 +5765,20 @@ class Exercise
                                 </tr>
                                 <tr class="row_even">
                                     <td><b>'.get_lang('Overlapping area').'</b></td>
-                                    <td>'.get_lang('Minimum').' '.$threadhold1.'</td>
-                                    <td class="text-end '.($overlap_color ? 'text-success' : 'text-error').'">'
+                                    <td>'.get_lang('Minimum').' '.(null === $threadhold1 ? '-' : $threadhold1).'</td>
+                                    <td class="text-end '.(null === $threadhold1 ? '' : ($overlap_color ? 'text-success' : 'text-error')).'">'
                                     .$overlap.'</td>
                                 </tr>
                                 <tr>
                                     <td><b>'.get_lang('Excessive area').'</b></td>
-                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.$threadhold2.'</td>
-                                    <td class="text-end '.($excess_color ? 'text-success' : 'text-error').'">'
+                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.(null === $threadhold2 ? '-' : $threadhold2).'</td>
+                                    <td class="text-end '.(null === $threadhold1 ? '' : ($excess_color ? 'text-success' : 'text-error')).'">'
                                     .$excess.'</td>
                                 </tr>
                                 <tr class="row_even">
                                     <td><b>'.get_lang('Missing area').'</b></td>
-                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.$threadhold3.'</td>
-                                    <td class="text-end '.($missing_color ? 'text-success' : 'text-error').'">'
+                                    <td>'.get_lang('max. 20 characters, e.g. <i>INNOV21</i>').' '.(null === $threadhold3 ? '-' : $threadhold3).'</td>
+                                    <td class="text-end '.(null === $threadhold1 ? '' : ($missing_color ? 'text-success' : 'text-error')).'">'
                                     .$missing.'</td>
                                 </tr>
                             </table>';
@@ -5963,7 +5792,9 @@ class Exercise
                                     <p style="text-align:center">';
                         $message .= '<p>'.get_lang('Your delineation :').'</p>';
                         $message .= $table_resume;
-                        $message .= '<br />'.get_lang('Your result is :').' '.$result_comment.'<br />';
+                        if (null !== $threadhold1) {
+                            $message .= '<br />'.get_lang('Your result is :').' '.$result_comment.'<br />';
+                        }
                         if ($organs_at_risk_hit > 0) {
                             $message .= '<p><b>'.get_lang('One (or more) area at risk has been hit').'</b></p>';
                         }
@@ -7431,6 +7262,39 @@ class Exercise
     }
 
     /**
+     * Feedback type of a test (question_create.php), null when it does not exist.
+     */
+    public static function getFeedbackTypeById(int $exerciseId): ?string
+    {
+        $feedbackType = Container::getEntityManager()->createQueryBuilder()
+            ->select('q.feedbackType')
+            ->from(CQuiz::class, 'q')
+            ->where('q.iid = :exerciseId')
+            ->setParameter('exerciseId', $exerciseId)
+            ->getQuery()
+            ->getOneOrNullResult(Query::HYDRATE_SINGLE_SCALAR)
+        ;
+
+        return null === $feedbackType ? null : (string) $feedbackType;
+    }
+
+    /**
+     * Stores the categories (comma separated ids) the user can no longer go back to in an attempt.
+     */
+    public function setBlockedCategories(int $exeId, string $blockedCategories): void
+    {
+        Container::getEntityManager()->createQueryBuilder()
+            ->update(TrackEExercise::class, 't')
+            ->set('t.blockedCategories', ':blocked')
+            ->where('t.exeId = :exeId')
+            ->setParameter('blocked', $blockedCategories)
+            ->setParameter('exeId', $exeId)
+            ->getQuery()
+            ->execute()
+        ;
+    }
+
+    /**
      * @param int $exe_id
      *
      * @return array
@@ -8409,15 +8273,15 @@ class Exercise
     }
 
     /**
-     * Answers of a question: iid, answer, correct and ponderation. $condition is a fixed DQL condition on the
+     * Answers of a question: iid, answer, correct, ponderation and position. $condition is a fixed DQL condition on the
      * correct column of the "a" alias chosen by the caller (never user input).
      *
-     * @return array<int, array{iid: int, answer: string, correct: int|null, ponderation: float}>
+     * @return array<int, array{iid: int, answer: string, correct: int|null, ponderation: float, position: int}>
      */
     private function getQuestionAnswerRows(int $questionId, ?string $condition = null, string $orderBy = 'a.iid'): array
     {
         $qb = Container::getEntityManager()->createQueryBuilder()
-            ->select('a.iid AS iid', 'a.answer AS answer', 'a.correct AS correct', 'a.ponderation AS ponderation')
+            ->select('a.iid AS iid', 'a.answer AS answer', 'a.correct AS correct', 'a.ponderation AS ponderation', 'a.position AS position')
             ->from(CQuizAnswer::class, 'a')
             ->where('IDENTITY(a.question) = :questionId')
             ->orderBy($orderBy)
@@ -9032,14 +8896,17 @@ class Exercise
 
         $length = (int) $length;
 
-        $rows = $this->quizQuestionsQueryBuilder((int) $this->getId())
+        $qb = $this->quizQuestionsQueryBuilder((int) $this->getId())
             ->select('IDENTITY(e.question) AS question_id')
             ->distinct()
             ->orderBy('e.questionOrder', 'ASC')
             ->setFirstResult($start)
-            ->setMaxResults($length)
-            ->getQuery()
-            ->getArrayResult();
+            ->setMaxResults($length);
+        if (!Container::getEntityManager()->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            // SELECT DISTINCT only sorts on selected columns (PostgreSQL).
+            $qb->addSelect('e.questionOrder AS question_order');
+        }
+        $rows = $qb->getQuery()->getArrayResult();
         $questionList = [];
         foreach ($rows as $object) {
             $questionList[] = $object['question_id'];
@@ -9098,24 +8965,25 @@ class Exercise
             $studentIdList = array_column($studentList, 'user_id');
         }
 
-        $sessionCondition = api_get_session_condition($sessionId);
         $rows = [];
         if (false == $this->exercise_was_added_in_lp) {
-            $tblStats = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
-            // TODO(db-neutral): the session condition is an SQL fragment built by api_get_session_condition()
-            $sql = "SELECT exe_user_id, score, max_score FROM $tblStats
-                        WHERE
-                            exe_exo_id = $exerciseId AND
-                            orig_lp_id = 0 AND
-                            orig_lp_item_id = 0 AND
-                            status <> 'incomplete' AND
-                            c_id = $courseId
-                            $sessionCondition
-                        ORDER BY exe_id DESC";
-            $result = Database::query($sql);
-            while ($data = Database::fetch_assoc($result)) {
-                $rows[] = $data;
-            }
+            $qb = Container::getEntityManager()->createQueryBuilder()
+                ->select(
+                    'IDENTITY(t.user) AS exe_user_id',
+                    't.score AS score',
+                    't.maxScore AS max_score'
+                )
+                ->from(TrackEExercise::class, 't')
+                ->where('IDENTITY(t.quiz) = :exerciseId')
+                ->andWhere('t.origLpId = 0')
+                ->andWhere('t.origLpItemId = 0')
+                ->andWhere("t.status <> 'incomplete'")
+                ->andWhere('IDENTITY(t.course) = :courseId')
+                ->orderBy('t.exeId', 'DESC')
+                ->setParameter('exerciseId', (int) $exerciseId)
+                ->setParameter('courseId', (int) $courseId);
+            SessionConditionHelper::applyToOrm($qb, (int) $sessionId, false, 't.session');
+            $rows = $qb->getQuery()->getArrayResult();
         } else {
             $lpId = null;
             if (!empty($this->lpList)) {
@@ -9277,7 +9145,6 @@ class Exercise
         $allowDelete = self::allowAction('delete');
         $allowClean = self::allowAction('clean_results');
 
-        $TBL_TRACK_EXERCISES = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
 
         $categoryId = (int) $categoryId;
         $keyword = Database::escape_string($keyword);
@@ -9791,21 +9658,22 @@ class Exercise
                         $currentRow['title'] = $exercise->getUnformattedTitle();
                     }
 
-                    $sessionCondition = api_get_session_condition(api_get_session_id());
-                    // TODO(db-neutral): the session condition is an SQL fragment built by api_get_session_condition()
-                    $sql = "SELECT * FROM $TBL_TRACK_EXERCISES
-                        WHERE
-                            exe_exo_id = ".$exerciseId." AND
-                            exe_user_id = $userId AND
-                            c_id = ".api_get_course_int_id()." AND
-                            status <> 'incomplete' AND
-                            orig_lp_id = 0 AND
-                            orig_lp_item_id = 0
-                            $sessionCondition
-                        ORDER BY exe_id DESC";
-
-                    $qryres = Database::query($sql);
-                    $num = Database::num_rows($qryres);
+                    $attemptsQb = Container::getEntityManager()->createQueryBuilder()
+                        ->select('t.score AS score', 't.maxScore AS max_score')
+                        ->from(TrackEExercise::class, 't')
+                        ->where('IDENTITY(t.quiz) = :exerciseId')
+                        ->andWhere('IDENTITY(t.user) = :userId')
+                        ->andWhere('IDENTITY(t.course) = :courseId')
+                        ->andWhere("t.status <> 'incomplete'")
+                        ->andWhere('t.origLpId = 0')
+                        ->andWhere('t.origLpItemId = 0')
+                        ->orderBy('t.exeId', 'DESC')
+                        ->setParameter('exerciseId', (int) $exerciseId)
+                        ->setParameter('userId', (int) $userId)
+                        ->setParameter('courseId', (int) api_get_course_int_id());
+                    SessionConditionHelper::applyToOrm($attemptsQb, (int) api_get_session_id(), false, 't.session');
+                    $attemptRows = $attemptsQb->getQuery()->getArrayResult();
+                    $num = count($attemptRows);
 
                     $my_result_disabled = $exerciseEntity->getResultsDisabled();
                     $attempt_text = '-';
@@ -9823,7 +9691,7 @@ class Exercise
                                 true
                             )) {
                                 if ($num > 0) {
-                                    $row_track = Database::fetch_array($qryres);
+                                    $row_track = $attemptRows[0];
                                     $attempt_text = get_lang('Latest attempt').' : ';
                                     $attempt_text .= ExerciseLib::show_score($row_track['score'], $row_track['max_score']);
                                 } else {
@@ -9878,7 +9746,7 @@ class Exercise
                             true
                         )) {
                             if ($num > 0) {
-                                $row_track = Database::fetch_array($qryres);
+                                $row_track = $attemptRows[0];
                                 $attempt_text = get_lang('Latest attempt').' : ';
                                 $attempt_text .= ExerciseLib::show_score($row_track['score'], $row_track['max_score']);
                             } else {
@@ -9966,8 +9834,6 @@ class Exercise
 
             if ($is_allowedToEdit) {
                 $formActions = [];
-                $formActions['visible'] = get_lang('Activate');
-                $formActions['invisible'] = get_lang('Deactivate');
                 $formActions['delete'] = get_lang('Delete');
                 $table->set_form_actions($formActions);
             }
@@ -10068,6 +9934,19 @@ class Exercise
     }
 
     /**
+     * Pass thresholds of a delineation question in this exercise, null when the teacher has not set them.
+     */
+    public function getDelineationThresholds(int $questionId): ?DelineationThresholds
+    {
+        $relation = Database::getManager()->getRepository(CQuizRelQuestion::class)->findOneBy([
+            'quiz' => (int) $this->getId(),
+            'question' => $questionId,
+        ]);
+
+        return DelineationThresholds::fromRelation($relation);
+    }
+
+    /**
      * @param int   $questionId
      * @param bool  $show_results
      * @param array $question_result
@@ -10090,22 +9969,14 @@ class Exercise
         $threadhold3 = $question_result['extra']['threadhold3'];
 
         if ($show_results) {
-            if ($overlap_color) {
-                $overlap_color = 'green';
-            } else {
-                $overlap_color = 'red';
-            }
-
-            if ($missing_color) {
-                $missing_color = 'green';
-            } else {
-                $missing_color = 'red';
-            }
-            if ($excess_color) {
-                $excess_color = 'green';
-            } else {
-                $excess_color = 'red';
-            }
+            // Without thresholds there is no verdict: the figures are shown without green/red colours
+            $thresholdsSet = null !== $threadhold1 && null !== $threadhold2 && null !== $threadhold3;
+            $overlap_color = $thresholdsSet ? ($overlap_color ? 'green' : 'red') : 'inherit';
+            $missing_color = $thresholdsSet ? ($missing_color ? 'green' : 'red') : 'inherit';
+            $excess_color = $thresholdsSet ? ($excess_color ? 'green' : 'red') : 'inherit';
+            $threadhold1 = $thresholdsSet ? $threadhold1 : '-';
+            $threadhold2 = $thresholdsSet ? $threadhold2 : '-';
+            $threadhold3 = $thresholdsSet ? $threadhold3 : '-';
 
             if (!is_numeric($final_overlap)) {
                 $final_overlap = 0;
@@ -10183,11 +10054,6 @@ class Exercise
             echo $message;*/
 
             // Showing the score
-            /*$queryfree = "SELECT marks FROM $TBL_TRACK_ATTEMPT
-                          WHERE exe_id = $id AND question_id =  $questionId";
-            $resfree = Database::query($queryfree);
-            $questionScore = Database::result($resfree, 0, 'marks');
-            $totalScore += $questionScore;*/
             $relPath = api_get_path(REL_CODE_PATH);
             $hotspotCidReqQueryParams = json_encode(
                 api_get_cidreq_params(

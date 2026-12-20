@@ -5,7 +5,6 @@
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
-use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
@@ -720,159 +719,6 @@ abstract class Question
     }
 
     /**
-     * @param int  $exerciseId
-     * @param bool $addQs
-     * @param bool $rmQs
-     */
-    public function search_engine_edit(
-        $exerciseId,
-        $addQs = false,
-        $rmQs = false
-    ) {
-        // Chamilo 2 uses Symfony-based indexing. Legacy indexer (course_code) is not compatible.
-        if (class_exists(XapianIndexService::class)) {
-            return;
-        }
-        // update search engine and its values table if enabled
-        if (!empty($exerciseId) && 'true' == api_get_setting('search_enabled') &&
-            extension_loaded('xapian')
-        ) {
-            $course_id = api_get_course_id();
-            // get search_did
-            $tbl_se_ref = Database::get_main_table(TABLE_MAIN_SEARCH_ENGINE_REF);
-            if ($addQs || $rmQs) {
-                //there's only one row per question on normal db and one document per question on search engine db
-                $sql = 'SELECT * FROM %s
-                    WHERE course_code=\'%s\' AND tool_id=\'%s\' AND ref_id_second_level=%s LIMIT 1';
-                $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_QUIZ, $this->id);
-            } else {
-                $sql = 'SELECT * FROM %s
-                    WHERE course_code=\'%s\' AND tool_id=\'%s\'
-                    AND ref_id_high_level=%s AND ref_id_second_level=%s LIMIT 1';
-                $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_QUIZ, $exerciseId, $this->id);
-            }
-            $res = Database::query($sql);
-
-            if (Database::num_rows($res) > 0 || $addQs) {
-                $di = new ChamiloIndexer();
-                if ($addQs) {
-                    $question_exercises = [(int) $exerciseId];
-                } else {
-                    $question_exercises = [];
-                }
-                isset($_POST['language']) ? $lang = Database::escape_string($_POST['language']) : $lang = 'english';
-                $di->connectDb(null, null, $lang);
-
-                // retrieve others exercise ids
-                $se_ref = Database::fetch_array($res);
-                $se_doc = $di->get_document((int) $se_ref['search_did']);
-                if (false !== $se_doc) {
-                    if (false !== ($se_doc_data = $di->get_document_data($se_doc))) {
-                        $se_doc_data = UnserializeApi::unserialize(
-                            'not_allowed_classes',
-                            $se_doc_data
-                        );
-                        if (isset($se_doc_data[SE_DATA]['type']) &&
-                            SE_DOCTYPE_EXERCISE_QUESTION == $se_doc_data[SE_DATA]['type']
-                        ) {
-                            if (isset($se_doc_data[SE_DATA]['exercise_ids']) &&
-                                is_array($se_doc_data[SE_DATA]['exercise_ids'])
-                            ) {
-                                foreach ($se_doc_data[SE_DATA]['exercise_ids'] as $old_value) {
-                                    if (!in_array($old_value, $question_exercises)) {
-                                        $question_exercises[] = $old_value;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if ($rmQs) {
-                    while (false !== ($key = array_search($exerciseId, $question_exercises))) {
-                        unset($question_exercises[$key]);
-                    }
-                }
-
-                // build the chunk to index
-                $ic_slide = new IndexableChunk();
-                $ic_slide->addValue('title', $this->question);
-                $ic_slide->addCourseId($course_id);
-                $ic_slide->addToolId(TOOL_QUIZ);
-                $xapian_data = [
-                    SE_COURSE_ID => $course_id,
-                    SE_TOOL_ID => TOOL_QUIZ,
-                    SE_DATA => [
-                        'type' => SE_DOCTYPE_EXERCISE_QUESTION,
-                        'exercise_ids' => $question_exercises,
-                        'question_id' => (int) $this->id,
-                    ],
-                    SE_USER => (int) api_get_user_id(),
-                ];
-                $ic_slide->xapian_data = serialize($xapian_data);
-                $ic_slide->addValue('content', $this->description);
-
-                //TODO: index answers, see also form validation on question_admin.inc.php
-
-                $di->remove_document($se_ref['search_did']);
-                $di->addChunk($ic_slide);
-
-                //index and return search engine document id
-                if (!empty($question_exercises)) { // if empty there is nothing to index
-                    $did = $di->index();
-                    unset($di);
-                }
-                if ($did || $rmQs) {
-                    // save it to db
-                    if ($addQs || $rmQs) {
-                        $sql = "DELETE FROM %s
-                            WHERE course_code = '%s' AND tool_id = '%s' AND ref_id_second_level = '%s'";
-                        $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_QUIZ, $this->id);
-                    } else {
-                        $sql = "DELETE FROM %S
-                            WHERE
-                                course_code = '%s'
-                                AND tool_id = '%s'
-                                AND tool_id = '%s'
-                                AND ref_id_high_level = '%s'
-                                AND ref_id_second_level = '%s'";
-                        $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_QUIZ, $exerciseId, $this->id);
-                    }
-                    Database::query($sql);
-                    if ($rmQs) {
-                        if (!empty($question_exercises)) {
-                            $sql = "INSERT INTO %s (
-                                    id, course_code, tool_id, ref_id_high_level, ref_id_second_level, search_did
-                                )
-                                VALUES (
-                                    NULL, '%s', '%s', %s, %s, %s
-                                )";
-                            $sql = sprintf(
-                                $sql,
-                                $tbl_se_ref,
-                                $course_id,
-                                TOOL_QUIZ,
-                                array_shift($question_exercises),
-                                $this->id,
-                                $did
-                            );
-                            Database::query($sql);
-                        }
-                    } else {
-                        $sql = "INSERT INTO %s (
-                                id, course_code, tool_id, ref_id_high_level, ref_id_second_level, search_did
-                            )
-                            VALUES (
-                                NULL , '%s', '%s', %s, %s, %s
-                            )";
-                        $sql = sprintf($sql, $tbl_se_ref, $course_id, TOOL_QUIZ, $exerciseId, $this->id, $did);
-                        Database::query($sql);
-                    }
-                }
-            }
-        }
-    }
-
-    /**
      * adds an exercise into the exercise list.
      *
      * @author Olivier Brouckaert
@@ -901,11 +747,6 @@ abstract class Question
                 ->setParameter('quizId', $exerciseId)
                 ->setParameter('questionOrder', $count)
                 ->executeStatement();
-
-            // we do not want to reindex if we had just saved adnd indexed the question
-            if (!$fromSave) {
-                $this->search_engine_edit($exerciseId, true);
-            }
         }
     }
 

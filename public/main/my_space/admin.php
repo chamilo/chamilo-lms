@@ -27,15 +27,11 @@ $tbl_session_course = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
 $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
 
 if (isset($_POST['export'])) {
-    $order_clause = api_is_western_name_order(PERSON_NAME_DATA_EXPORT) ? ' ORDER BY firstname, lastname' : ' ORDER BY lastname, firstname';
+    $firstNameFirst = api_is_western_name_order(PERSON_NAME_DATA_EXPORT);
 } else {
-    $order_clause = api_sort_by_first_name() ? ' ORDER BY firstname, lastname' : ' ORDER BY lastname, firstname';
+    $firstNameFirst = api_sort_by_first_name();
 }
-$sql = "SELECT user.id AS user_id, lastname, firstname, email
-        FROM $tbl_user user
-        WHERE user.roles LIKE '%ROLE_ADMIN%'
-           OR user.roles LIKE '%ROLE_GLOBAL_ADMIN%'".$order_clause;
-$result_admins = Database::query($sql);
+$admins_list = UserManager::getAdministratorRows((bool) $firstNameFirst);
 
 if (api_is_western_name_order()) {
     echo '<table class="table table-hover table-striped data_table">
@@ -60,33 +56,13 @@ if (api_is_western_name_order(PERSON_NAME_DATA_EXPORT)) {
 }
 $header[] = get_lang('E-mail');
 
-if (Database::num_rows($result_admins) > 0) {
-    while ($admins = Database::fetch_array($result_admins)) {
+if (!empty($admins_list)) {
+    echo MySpace::renderAdministratorRows($admins_list, api_is_western_name_order());
+    foreach ($admins_list as $admins) {
         $user_id = $admins["user_id"];
         $lastname = $admins["lastname"];
         $firstname = $admins["firstname"];
         $email = $admins["email"];
-
-        if (0 == $i % 2) {
-            $css_class = "row_odd";
-            if (0 == $i % 20 && 0 != $i) {
-                if (api_is_western_name_order()) {
-                    echo '<tr><th>'.get_lang('First name').'</th><th>'.get_lang('Last name').'</th><th>'.get_lang('E-mail').'</th></tr>';
-                } else {
-                    echo '<tr><th>'.get_lang('Last name').'</th><th>'.get_lang('First name').'</th><th>'.get_lang('E-mail').'</th></tr>';
-                }
-            }
-        } else {
-            $css_class = "row_even";
-        }
-
-        $i++;
-
-        if (api_is_western_name_order()) {
-            echo "<tr class=".$css_class."><td>$firstname</td><td>$lastname</td><td><a href='mailto:".$email."'>$email</a></td></tr>";
-        } else {
-            echo "<tr class=".$css_class."><td>$lastname</td><td>$firstname</td><td><a href='mailto:".$email."'>$email</a></td></tr>";
-        }
 
         if (api_is_western_name_order(PERSON_NAME_DATA_EXPORT)) {
             $data[$user_id]["firstname"] = $firstname;

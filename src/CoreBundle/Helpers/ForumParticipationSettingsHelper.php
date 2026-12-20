@@ -91,6 +91,19 @@ final readonly class ForumParticipationSettingsHelper
         return \in_array($value, ['true', 'false'], true) ? $value : '';
     }
 
+    /**
+     * Evaluate the same policy for the platform default and an explicit course choice.
+     * Collection access rules use these three values without loading every course.
+     */
+    public function areRepliesHiddenForCourseChoice(?string $courseValue): bool
+    {
+        $value = $this->canBeModifiedInCourse()
+            ? self::normalizeCourseValue(self::REPLIES_AFTER_PARTICIPATION, $courseValue)
+            : '';
+
+        return 'true' === $this->getEffectiveValue(self::REPLIES_AFTER_PARTICIPATION, '' === $value ? null : $value);
+    }
+
     private function getValue(string $setting, Course $course): string
     {
         $courseValue = null;
@@ -99,6 +112,11 @@ final readonly class ForumParticipationSettingsHelper
             $courseValue = '' !== $value ? $value : null;
         }
 
+        return $this->getEffectiveValue($setting, $courseValue);
+    }
+
+    private function getEffectiveValue(string $setting, ?string $courseValue): string
+    {
         $platformValue = $this->settingsManager->getSetting('forum.'.$setting, true);
         $effective = null !== $this->courseSettingPolicyManager
             ? $this->courseSettingPolicyManager->effectiveValue($setting, $courseValue, $platformValue, 'forum')

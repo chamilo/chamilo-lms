@@ -151,6 +151,34 @@
                   />
                 </div>
 
+                <div
+                  v-if="configuration.audioProviders.length > 0"
+                  class="flex flex-col gap-2"
+                >
+                  <BaseCheckbox
+                    id="lp-ai-add-audio"
+                    v-model="form.addAudio"
+                    name="add_audio"
+                    :disabled="isGenerating"
+                    :label="t('Generate audio narration for each page')"
+                  />
+                  <template v-if="form.addAudio">
+                    <BaseSelect
+                      id="lp-ai-audio-provider"
+                      v-model="form.audioProvider"
+                      name="audio_provider"
+                      :disabled="isGenerating"
+                      :label="t('Audio provider')"
+                      :options="configuration.audioProviders"
+                      option-label="label"
+                      option-value="value"
+                    />
+                    <p class="text-sm text-gray-50">
+                      {{ t("Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider.") }}
+                    </p>
+                  </template>
+                </div>
+
                 <BaseSelect
                   v-if="configuration.providers.length > 1"
                   id="lp-ai-provider"
@@ -258,7 +286,7 @@ import lpService from "../../services/lpService"
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const { showErrorNotification } = useNotification()
+const { showErrorNotification, showWarningNotification } = useNotification()
 
 const loading = ref(true)
 const loadError = ref(false)
@@ -270,6 +298,7 @@ const configuration = reactive({
   enabled: false,
   language: "en",
   providers: [],
+  audioProviders: [],
 })
 
 const form = reactive({
@@ -277,6 +306,8 @@ const form = reactive({
   items: 3,
   words: 180,
   addTests: false,
+  addAudio: false,
+  audioProvider: "",
   questions: 2,
   provider: "",
 })
@@ -321,6 +352,8 @@ async function loadConfiguration() {
     configuration.enabled = Boolean(data?.enabled)
     configuration.language = String(data?.language || "en")
     configuration.providers = Array.isArray(data?.providers) ? data.providers : []
+    configuration.audioProviders = Array.isArray(data?.audioProviders) ? data.audioProviders : []
+    form.audioProvider = String(configuration.audioProviders[0]?.value || "")
 
     if (configuration.providers.length > 0) {
       form.provider = String(configuration.providers[0].value || "")
@@ -350,6 +383,15 @@ async function generate() {
     return
   }
 
+  if (
+    form.addAudio &&
+    (form.items > 5 || !configuration.audioProviders.some((provider) => provider.value === form.audioProvider))
+  ) {
+    showErrorNotification(t("Select an audio provider and a maximum of five pages."))
+    return
+  }
+
+  const audioProvider = form.addAudio ? form.audioProvider : null
   isGenerating.value = true
 
   try {
@@ -369,11 +411,22 @@ async function generate() {
 
     const saved = await lpService.saveAiLearningPath(contextParams.value, {
       lpData: generated.data,
+      audioProvider,
     })
 
     const lpId = Number(saved?.id ?? 0)
     if (lpId <= 0) {
       throw new Error(t("Invalid server response"))
+    }
+
+    if (Number(saved?.audioFailed || 0) > 0) {
+      showWarningNotification(
+        t("The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}.", [
+          saved.audioGenerated || 0,
+          saved.audioFailed,
+        ]),
+        { persistent: true },
+      )
     }
 
     await router.push({

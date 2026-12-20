@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
@@ -27,9 +28,8 @@ final class ExerciseAttemptScoringExactCombinationTest extends TestCase
     /**
      * @param list<int> $correctFlags one per answer, in position order
      * @param list<int> $ticked       positions (1-based) the learner ticked
-     *
-     * @dataProvider exactCombinationProvider
      */
+    #[DataProvider('exactCombinationProvider')]
     public function testExactCombinationScore(array $correctFlags, array $ticked, float $expected): void
     {
         $question = $this->question(self::MULTIPLE_ANSWER_COMBINATION);

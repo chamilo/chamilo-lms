@@ -18,6 +18,9 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 $sessionId = isset($_GET['id_session']) ? (int) $_GET['id_session'] : 0;
 $session = api_get_session_entity($sessionId);
+if (!$session instanceof Session) {
+    api_not_allowed(true);
+}
 SessionManager::protectSession($session);
 
 $courseCode = isset($_GET['course_code']) ? trim((string) $_GET['course_code']) : '';
@@ -26,9 +29,6 @@ $courseInfo = api_get_course_info($courseCode);
 if (empty($courseInfo)) {
     api_not_allowed(true);
 }
-
-$userTable = Database::get_main_table(TABLE_MAIN_USER);
-$sessionRelCourseRelUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
 
 $courseId = (int) $courseInfo['real_id'];
 $courseTitle = (string) $courseInfo['title'];
@@ -52,6 +52,23 @@ $page = isset($_GET['page']) ? basename((string) $_GET['page']) : 'session_cours
 
 if (!in_array($page, $allowedPages, true)) {
     $page = 'session_course_list.php';
+}
+
+// Keep the original flow for non-administrative roles and for a different portal's session.
+if ((api_is_platform_admin() || api_is_session_admin()) && $session->getUrls()->exists(
+    static fn ($key, $relation): bool => $relation->getUrl()?->getId() === (int) api_get_current_access_url_id()
+)) {
+    if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $query = ['id_session' => $sessionId, 'course_id' => $courseId];
+    if ('session_course_list.php' === $page) {
+        $query['from'] = 'course-list';
+    }
+    header('Location: /admin/session-course-edit?'.http_build_query($query));
+    exit;
 }
 
 $returnUrl = $page.'?id_session='.$sessionId;
@@ -84,19 +101,13 @@ foreach ($rooms as $room) {
     $roomOptions[$room->getId()] = $room->getBranch()->getTitle().' — '.$room->getTitle();
 }
 
-$currentTutorIds = [];
-$sql = "SELECT user_id
-        FROM $sessionRelCourseRelUserTable
-        WHERE session_id = $sessionId
-          AND c_id = $courseId
-          AND status = ".Session::COURSE_COACH;
-$result = Database::query($sql);
-
-while ($row = Database::fetch_array($result)) {
-    $currentTutorIds[] = (int) $row['user_id'];
-}
+$currentTutorIds = array_map('intval', SessionManager::getCoachesByCourseSession($sessionId, $courseId));
 
 if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
+    // Legacy pages are not covered by CsrfProtectionListener: the form carries the session token (protect()).
+    if (!hash_equals(Security::get_existing_token(), (string) ($_POST['protect_token'] ?? ''))) {
+        api_not_allowed(true);
+    }
     $roomId = isset($_POST['room_id']) ? (int) $_POST['room_id'] : 0;
     $room = null;
 
@@ -150,27 +161,10 @@ if (isset($_POST['formSent']) && (int) $_POST['formSent'] === 1) {
     exit;
 }
 
-$orderClause = api_sort_by_first_name()
-    ? ' ORDER BY firstname, lastname, username'
-    : ' ORDER BY lastname, firstname, username';
-
-if (api_is_multiple_url_enabled()) {
-    $accessUrlRelUserTable = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_USER);
-    $sql = "SELECT u.id AS user_id, u.lastname, u.firstname, u.username
-            FROM $userTable u
-            INNER JOIN $accessUrlRelUserTable a ON u.id = a.user_id
-            WHERE u.status = 1
-              AND u.active = 1
-              AND a.access_url_id = $accessUrlId".$orderClause;
-} else {
-    $sql = "SELECT id AS user_id, lastname, firstname, username
-            FROM $userTable
-            WHERE status = 1
-              AND active = 1".$orderClause;
-}
-
-$result = Database::query($sql);
-$tutors = Database::store_result($result);
+$tutors = UserManager::getActiveTeacherRowsForTutorSelection(
+    (bool) api_sort_by_first_name(),
+    api_is_multiple_url_enabled() ? (int) $accessUrlId : null
+);
 
 if (!api_is_platform_admin() && api_is_teacher()) {
     $userInfo = api_get_user_info();
@@ -190,6 +184,7 @@ $form = new FormValidator(
     'post',
     api_get_self().'?id_session='.$sessionId.'&course_code='.urlencode($courseCode).'&page='.urlencode($page)
 );
+$form->protect();
 $form->addSelect('room_id', get_lang('Room'), $roomOptions, ['class' => 'w-full']);
 $tutorSelect = $form->addSelect(
     'id_coach',

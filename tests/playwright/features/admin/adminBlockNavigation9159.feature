@@ -52,9 +52,8 @@ Feature: Administration block navigation and breadcrumbs
     Then the page path should not start with "/admin/security"
     And I should not see the ".block-admin-security" element
 
-  # Legacy admin tools preserve their own PHP breadcrumbs. The new section
-  # ancestor must be present without changing the tool's form or data URL.
-  Scenario Outline: Legacy admin tools link back to the owning block
+  # Legacy and migrated admin tools retain the owning section breadcrumb.
+  Scenario Outline: Admin tools link back to the owning block
     Given I am a platform administrator
     When I am on "<path>"
     And I wait for the element ".app-breadcrumb" to appear
@@ -63,9 +62,15 @@ Feature: Administration block navigation and breadcrumbs
     Examples:
       | path | section |
       | /main/admin/course_export.php | /admin/courses |
-      | /main/admin/user_export.php | /admin/users |
+      | /admin/course-export | /admin/courses |
       | /main/admin/languages.php | /admin/platform |
       | /main/mail_template/list.php | /admin/platform |
+      | /main/admin/settings.php?category=Plugins | /admin/platform |
+      | /main/admin/settings.php?category=Regions | /admin/platform |
+      | /main/admin/settings.php?category=Templates | /admin/platform |
+      | /main/admin/specific_fields.php | /admin/platform |
+      | /admin/system-templates/create | /admin/platform |
+      | /admin/mail-templates/create | /admin/platform |
       | /main/admin/reports_catalog.php | /admin/analytics |
       | /main/admin/activities_audit.php | /admin/security |
 
@@ -81,7 +86,7 @@ Feature: Administration block navigation and breadcrumbs
       | /main/admin/extra_fields.php?type=course | /admin/courses |
       | /main/admin/extra_fields.php?type=session | /admin/sessions |
 
-  Scenario: A legacy administration breadcrumb opens the section landing page
+  Scenario: A redirected administration breadcrumb opens the section landing page
     Given I am a platform administrator
     When I am on "/main/admin/course_export.php"
     And I wait for the element ".app-breadcrumb a[href$='/admin/courses']" to appear
@@ -118,3 +123,20 @@ Feature: Administration block navigation and breadcrumbs
     When I am on "/resources/ccalendarevent?type=global&admin_origin=platform"
     And I wait for the element ".app-breadcrumb" to appear
     Then I should see the ".app-breadcrumb a[href='/admin/platform']" element
+
+  @lot07f
+  Scenario Outline: Migrated platform tools open from their owning administration block
+    Given I am a platform administrator
+    When I am on "/admin/platform"
+    And I wait for the element ".block-admin-platform <link> a[href='<path>']" to appear
+    And I click the ".block-admin-platform <link> a[href='<path>']" element
+    And I wait for the element "<target>" to appear
+    And I click the ".app-breadcrumb a[href='/admin/platform']" element
+    Then I wait for the element ".block-admin-platform <link> a[href='<path>']" to appear
+
+    Examples:
+      | link | path | target |
+      | .item-plugin-list | /admin/manage-plugins | [data-testid='plugin-administration'] |
+      | .item-region-list | /admin/plugin-regions | [data-testid='plugin-regions-administration'] |
+      | .item-system-template-admin | /admin/system-templates | [data-testid='system-template-administration'] |
+      | .item-mail-template | /admin/mail-templates | [data-testid='mail-template-administration'] |

@@ -17,8 +17,13 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\ToolIcon;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\ConditionOptionsAdapter;
+use Chamilo\CoreBundle\Helpers\GridFilter;
+use Chamilo\CoreBundle\Helpers\GridFilterApplier;
+use Chamilo\CoreBundle\Helpers\SessionConditionHelper;
 use Chamilo\CoreBundle\Service\StandardizationService;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Query\QueryBuilder as DbalQueryBuilder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 
@@ -43,6 +48,38 @@ class UserGroupModel extends Model
         'visibility',
         'updated_at',
         'created_at',
+    ];
+
+    /**
+     * Columns of the usergroup table a jqGrid search rule may filter on (logical name => SQL column of alias "u").
+     */
+    private const GRID_COLUMNS = [
+        'id' => 'u.id',
+        'title' => 'u.title',
+        'description' => 'u.description',
+        'group_type' => 'u.group_type',
+        'author_id' => 'u.author_id',
+        'url' => 'u.url',
+        'visibility' => 'u.visibility',
+        'created_at' => 'u.created_at',
+        'updated_at' => 'u.updated_at',
+        'u.id' => 'u.id',
+        'u.title' => 'u.title',
+        'u.description' => 'u.description',
+        'u.group_type' => 'u.group_type',
+        'u.author_id' => 'u.author_id',
+        'u.url' => 'u.url',
+        'u.visibility' => 'u.visibility',
+        'u.created_at' => 'u.created_at',
+        'u.updated_at' => 'u.updated_at',
+    ];
+
+    /**
+     * Columns of the user table getUserListByUserGroup() may be ordered by.
+     */
+    private const USER_ORDER_COLUMNS = [
+        'id', 'username', 'firstname', 'lastname', 'email', 'official_code', 'status', 'active', 'phone',
+        'created_at', 'last_login',
     ];
 
     public $useMultipleUrl = false;
@@ -242,56 +279,81 @@ class UserGroupModel extends Model
     }
 
     /**
-     * @param string $extraWhereCondition
+     * @param GridFilter|GridFilter[]|null $filters        jqGrid search rules, joined by $groupOperator
+     * @param string                       $groupOperator  AND or OR
+     * @param GridFilter|null              $searchFilter   the single search rule of the grid, always AND-ed with the rest
      *
      * @return int
      */
-    public function get_count($extraWhereCondition = '')
+    public function get_count($filters = null, string $groupOperator = 'AND', ?GridFilter $searchFilter = null)
     {
-        $authorCondition = '';
-        $extraCondition = '' === trim((string) $extraWhereCondition) ? '' : " AND $extraWhereCondition";
-
-        if ($this->allowTeachers()) {
-            if (!api_is_platform_admin()) {
-                $userId = api_get_user_id();
-                $authorCondition = " AND author_id = $userId";
-            }
-        }
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('COUNT(u.id) AS count')
+            ->from($this->table, 'u')
+        ;
 
         if ($this->getUseMultipleUrl()) {
-            $urlId = api_get_current_access_url_id();
-            $sql = "SELECT count(u.id) as count
-                    FROM $this->table u
-                    INNER JOIN $this->access_url_rel_usergroup a
-                    ON (u.id = a.usergroup_id)
-                    WHERE access_url_id = $urlId $authorCondition
-                    $extraCondition
-            ";
-
-            // TODO(db-neutral): get_count() receives a free-form SQL condition from its callers
-            $result = Database::query($sql);
-            if (Database::num_rows($result)) {
-                $row = Database::fetch_array($result);
-
-                return $row['count'];
-            }
-        } else {
-            $sql = "SELECT count(a.id) as count
-                    FROM {$this->table} a
-                    WHERE 1 = 1
-                    $authorCondition
-                    $extraCondition
-            ";
-            // TODO(db-neutral): get_count() receives a free-form SQL condition from its callers
-            $result = Database::query($sql);
-            if (Database::num_rows($result)) {
-                $row = Database::fetch_array($result);
-
-                return $row['count'];
-            }
+            $qb
+                ->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'u.id = a.usergroup_id')
+                ->andWhere('a.access_url_id = :urlId')
+                ->setParameter('urlId', (int) api_get_current_access_url_id())
+            ;
         }
 
-        return 0;
+        $this->restrictToTheAuthorWhenTeachersManageClasses($qb);
+        $this->applyGridFilters($qb, $filters, $groupOperator, $searchFilter);
+
+        $row = $qb->executeQuery()->fetchAssociative();
+
+        return false !== $row ? $row['count'] : 0;
+    }
+
+    /**
+     * Teachers allowed to manage classes only see their own groups (platform administrators see them all).
+     */
+    private function restrictToTheAuthorWhenTeachersManageClasses(DbalQueryBuilder $qb): void
+    {
+        if ($this->allowTeachers() && !api_is_platform_admin()) {
+            $qb->andWhere('u.author_id = :authorId')->setParameter('authorId', (int) api_get_user_id());
+        }
+    }
+
+    /**
+     * Applies the search rules of a jqGrid request, with the matching semantics of getWhereClause() in
+     * model.ajax.php (LIKE wildcards typed by the user stay wildcards). The result is: searchFilter AND (filters
+     * joined by the group operator). Values are bound, columns come from the allowlist.
+     *
+     * @param GridFilter|GridFilter[]|string|null $filters
+     */
+    private function applyGridFilters(
+        DbalQueryBuilder $qb,
+        $filters,
+        string $groupOperator,
+        ?GridFilter $searchFilter
+    ): void {
+        if (\is_string($filters) && '' !== trim($filters)) {
+            throw new InvalidArgumentException('Free-form SQL conditions are not accepted: pass GridFilter objects.');
+        }
+        $groupOperator = 'OR' === strtoupper($groupOperator) ? 'OR' : 'AND';
+        if (null !== $searchFilter) {
+            GridFilterApplier::apply($qb, $searchFilter, self::GRID_COLUMNS, 'grid_search');
+        }
+        if ($filters instanceof GridFilter) {
+            $filters = [$filters];
+        }
+        if (!\is_array($filters)) {
+            return;
+        }
+        $predicates = [];
+        foreach (array_values($filters) as $index => $filter) {
+            $predicate = GridFilterApplier::predicate($qb, $filter, self::GRID_COLUMNS, 'grid_rule_'.$index);
+            if (null !== $predicate) {
+                $predicates[] = $predicate;
+            }
+        }
+        if ([] !== $predicates) {
+            $qb->andWhere('('.implode(' '.$groupOperator.' ', $predicates).')');
+        }
     }
 
     /**
@@ -381,49 +443,6 @@ class UserGroupModel extends Model
         $html .= Display::grid_html('usergroups');
 
         return $html;
-    }
-
-    /**
-     * Displays the title + grid.
-     */
-    public function displayToolBarUserGroupUsers()
-    {
-        // action links
-        echo '<div class="actions">';
-        $courseInfo = api_get_course_info();
-        if (empty($courseInfo)) {
-            echo '<a href="../admin/usergroups.php">'.
-                Display::getMdiIcon(
-                    ActionIcon::BACK,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    get_lang('Back to').' '.get_lang('Administration')
-                ).
-                '</a>';
-        } else {
-            echo Display::url(
-                Display::getMdiIcon(
-                    ActionIcon::BACK,
-                    'ch-tool-icon',
-                    null,
-                    ICON_SIZE_MEDIUM,
-                    get_lang('Back to').' '.get_lang('Administration')
-                ),
-                api_get_path(WEB_CODE_PATH).'user/class.php?'.api_get_cidreq()
-            );
-        }
-
-        echo '</div>';
-        echo Display::grid_html('usergroups');
-    }
-
-    /**
-     * Get HTML grid.
-     */
-    public function display_teacher_view()
-    {
-        echo Display::grid_html('usergroups');
     }
 
     /**
@@ -528,123 +547,85 @@ class UserGroupModel extends Model
         $getCount = false,
         $withClasses = false
     ) {
-        $data = [];
-        $sqlClasses = '';
-        $whereClasess = '';
-        $resultClasess = null;
-        $counts = 0;
-        $select = 'DISTINCT u.*';
-        if ($getCount) {
-            $select = 'count(u.id) as count';
-        }
+        $connection = Container::getEntityManager()->getConnection();
+        $select = $getCount ? 'COUNT(u.id) AS count' : 'u.*';
 
         if (
             true == $withClasses &&
             isset($options['session_id']) &&
             0 != (int) $options['session_id']
         ) {
-            $sessionId = (int) $options['session_id'];
-            $courseId = (int) $options['course_id'];
-            unset($options['session_id']);
-            $whereClasess = " WHERE ur.session_id = $sessionId AND sc.c_id = $courseId ";
-        } else {
-            $withClasses = false;
+            // Classes subscribed to the session that contains the course: the where/order/limit options, the
+            // type and the group type filter are not applied to this query (as it always was).
+            $qb = $connection->createQueryBuilder()
+                ->select($select)
+                ->from($this->usergroup_rel_session_table, 'ur')
+                ->innerJoin('ur', $this->usergroup_table, 'u', 'u.id = ur.usergroup_id')
+                ->innerJoin('ur', $connection->quoteIdentifier($this->session_table), 's', 's.id = ur.session_id')
+                ->where('ur.session_id = :sessionId')
+                ->andWhere('sc.c_id = :courseId')
+                ->setParameter('sessionId', (int) $options['session_id'])
+                ->setParameter('courseId', (int) $options['course_id'])
+            ;
+            if ($this->getUseMultipleUrl()) {
+                $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
+            }
+            $qb->innerJoin('s', $this->session_rel_course_table, 'sc', 's.id = sc.session_id');
+            if (!$getCount) {
+                $qb->distinct();
+            }
+            $rows = $qb->executeQuery()->fetchAllAssociative();
+
+            return $getCount ? (int) ($rows[0]['count'] ?? 0) : $rows;
         }
 
+        $qb = $connection->createQueryBuilder()
+            ->select($select)
+            ->from($this->usergroup_rel_course_table, 'usergroup')
+            ->innerJoin('usergroup', $this->table, 'u', 'u.id = usergroup.usergroup_id')
+            ->innerJoin('usergroup', $this->table_course, 'c', 'usergroup.course_id = c.id')
+        ;
         if ($this->getUseMultipleUrl()) {
-            if (true != $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->usergroup_rel_course_table} usergroup
-                    INNER JOIN {$this->table} u
-                    ON (u.id = usergroup.usergroup_id)
-                    INNER JOIN {$this->table_course} c
-                    ON (usergroup.course_id = c.id)
-                    INNER JOIN {$this->access_url_rel_usergroup} a
-                    ON (a.usergroup_id = u.id)
-                   ";
-            } else {
-                $sqlClasses = "SELECT".
-                    " $select ".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " INNER JOIN {$this->usergroup_table} u ON  u.id = ur.usergroup_id ".
-                    " INNER JOIN `{$this->session_table}` s ON  s.id = ur.session_id".
-                    " INNER JOIN {$this->access_url_rel_usergroup} a ON (a.usergroup_id = u.id) ".
-                    " INNER JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
-            }
-        } else {
-            if (true != $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->usergroup_rel_course_table} usergroup
-                    INNER JOIN {$this->table} u
-                    ON (u.id = usergroup.usergroup_id)
-                    INNER JOIN {$this->table_course} c
-                    ON (usergroup.course_id = c.id)
-                   ";
-            } else {
-                $sqlClasses = "SELECT".
-                    " $select ".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " INNER JOIN {$this->usergroup_table} u ON  u.id = ur.usergroup_id ".
-                    " INNER JOIN `{$this->session_table}` s ON  s.id = ur.session_id".
-                    " INNER JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
+            $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
+        }
+        if (!$getCount) {
+            $qb->distinct();
+        }
+        $this->applyGroupOptions($qb, $options, [
+            'usergroup.course_id' => 'usergroup.course_id',
+            'course_id' => 'usergroup.course_id',
+            'group_type' => 'u.group_type',
+            'title' => 'u.title',
+            'access_url_id' => 'a.access_url_id',
+        ], $type);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+
+        return $getCount ? (int) ($rows[0]['count'] ?? 0) : $rows;
+    }
+
+    /**
+     * Applies the where/order/limit options (Database::parse_conditions() format, restricted: see
+     * ConditionOptionsAdapter), the group type and the access URL to a group listing query. Other option keys
+     * (course_id, session_id) are ignored here, as they always were.
+     *
+     * @param array<int|string, string> $columns allowlist of the option columns
+     */
+    private function applyGroupOptions(DbalQueryBuilder $qb, array $options, array $columns, $type): void
+    {
+        $conditions = [];
+        foreach ($options as $key => $value) {
+            if (\in_array(strtolower((string) $key), ['where', 'order', 'limit'], true)) {
+                $conditions[$key] = $value;
             }
         }
+        (new ConditionOptionsAdapter())->apply($qb, $conditions, $columns, 'group_opt');
+
         if (-1 != $type) {
-            $type = (int) $type;
-            $options['where']['AND group_type = ? '] = $type;
+            $qb->andWhere('u.group_type = :groupType')->setParameter('groupType', (int) $type);
         }
         if ($this->getUseMultipleUrl()) {
-            $urlId = api_get_current_access_url_id();
-            $options['where']['AND access_url_id = ? '] = $urlId;
+            $qb->andWhere('a.access_url_id = :accessUrlId')->setParameter('accessUrlId', (int) api_get_current_access_url_id());
         }
-
-        $conditions = Database::parse_conditions($options);
-        if (true == $withClasses) {
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $resultClasess = Database::query($sqlClasses);
-        } else {
-            $sql .= $conditions;
-
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $result = Database::query($sql);
-        }
-
-        if ($getCount) {
-            if (!empty($result)) {
-                if (Database::num_rows($result)) {
-                    $row = Database::fetch_array($result);
-                    $counts += $row['count'];
-                }
-            }
-            if (!empty($sqlClasses)) {
-                if (Database::num_rows($resultClasess)) {
-                    $row = Database::fetch_array($resultClasess);
-                    $counts += $row['count'];
-                }
-            }
-
-            return $counts;
-        }
-        if (!empty($result)) {
-            if (Database::num_rows($result) > 0) {
-                while ($row = Database::fetch_assoc($result)) {
-                    $data[] = $row;
-                }
-            }
-        }
-        if (!empty($sqlClasses)) {
-            if (Database::num_rows($resultClasess) > 0) {
-                while ($row = Database::fetch_assoc($resultClasess)) {
-                    $data[] = $row;
-                }
-            }
-        }
-
-        return $data;
     }
 
     /**
@@ -661,10 +642,6 @@ class UserGroupModel extends Model
         $getCount = false,
         $withClasses = false
     ) {
-        $data = [];
-        $sqlClasses = '';
-        $whereClasess = '';
-        $resultClasess = null;
         $course_id = null;
         if (isset($options['course_id'])) {
             $course_id = (int) $options['course_id'];
@@ -675,121 +652,60 @@ class UserGroupModel extends Model
             return false;
         }
 
-        $select = 'DISTINCT u.*';
-        if ($getCount) {
-            $select = 'count(u.id) as count';
-        }
+        $connection = Container::getEntityManager()->getConnection();
+        $select = $getCount ? 'COUNT(u.id) AS count' : 'u.*';
 
         if (
             true == $withClasses &&
             isset($options['session_id']) &&
             0 != (int) $options['session_id']
         ) {
-            $sessionId = (int) $options['session_id'];
-            unset($options['session_id']);
-            $whereClasess = " WHERE ur.session_id != $sessionId ";
-        } else {
-            $withClasses = false;
+            // Classes subscribed to other sessions: the where/order/limit options and the type are not applied.
+            $qb = $connection->createQueryBuilder()
+                ->select($select)
+                ->from($this->usergroup_rel_session_table, 'ur')
+                ->leftJoin('ur', $this->usergroup_table, 'u', 'u.id = ur.usergroup_id')
+            ;
+            if ($this->getUseMultipleUrl()) {
+                $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
+            }
+            $qb
+                ->leftJoin('ur', $connection->quoteIdentifier($this->session_table), 's', 's.id = ur.session_id')
+                ->leftJoin('s', $this->session_rel_course_table, 'sc', 's.id = sc.session_id')
+                ->where('ur.session_id <> :sessionId')
+                ->setParameter('sessionId', (int) $options['session_id'])
+            ;
+            if (!$getCount) {
+                $qb->distinct();
+            }
+            $rows = $qb->executeQuery()->fetchAllAssociative();
+
+            return $getCount ? ($rows[0]['count'] ?? 0) : $rows;
         }
 
+        $qb = $connection->createQueryBuilder()
+            ->select($select)
+            ->from($this->table, 'u')
+        ;
         if ($this->getUseMultipleUrl()) {
-            if (false == $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->table} u
-                    INNER JOIN {$this->access_url_rel_usergroup} a
-                    ON (a.usergroup_id = u.id)
-                    LEFT OUTER JOIN {$this->usergroup_rel_course_table} urc
-                    ON (u.id = urc.usergroup_id AND course_id = $course_id)
-            ";
-            } else {
-                $sqlClasses = " SELECT".
-                    " $select".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " LEFT OUTER  JOIN {$this->usergroup_table} u ON u.id = ur.usergroup_id".
-                    " INNER JOIN {$this->access_url_rel_usergroup} a ON (a.usergroup_id = u.id) ".
-                    " LEFT JOIN `{$this->session_table}` s ON s.id = ur.session_id".
-                    " LEFT JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
-            }
-        } else {
-            if (false == $withClasses) {
-                $sql = "SELECT $select
-                    FROM {$this->table} u
-                    LEFT OUTER JOIN {$this->usergroup_rel_course_table} urc
-                    ON (u.id = urc.usergroup_id AND course_id = $course_id)
-            ";
-            } else {
-                $sqlClasses = " SELECT".
-                    " $select".
-                    " FROM".
-                    " {$this->usergroup_rel_session_table} ur".
-                    " LEFT OUTER  JOIN {$this->usergroup_table} u ON u.id = ur.usergroup_id".
-                    " LEFT JOIN `{$this->session_table}` s ON s.id = ur.session_id".
-                    " LEFT JOIN {$this->session_rel_course_table} sc ON s.id = sc.session_id ".
-                    " $whereClasess ";
-            }
+            $qb->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'a.usergroup_id = u.id');
         }
-
-        if (-1 != $type) {
-            $type = (int) $type;
-            $options['where']['AND group_type = ? '] = $type;
+        $qb
+            ->leftJoin('u', $this->usergroup_rel_course_table, 'urc', 'u.id = urc.usergroup_id AND urc.course_id = :courseId')
+            ->setParameter('courseId', $course_id)
+        ;
+        if (!$getCount) {
+            $qb->distinct();
         }
-        if ($this->getUseMultipleUrl()) {
-            $urlId = api_get_current_access_url_id();
-            $options['where']['AND access_url_id = ? '] = $urlId;
-        }
+        $this->applyGroupOptions($qb, $options, [
+            'course_id' => 'urc.course_id',
+            'group_type' => 'u.group_type',
+            'title' => 'u.title',
+            'access_url_id' => 'a.access_url_id',
+        ], $type);
+        $rows = $qb->executeQuery()->fetchAllAssociative();
 
-        /*if ($this->allowTeachers()) {
-            if (!api_is_platform_admin()) {
-                $userId = api_get_user_id();
-                $options['where']['AND author_id = ? '] = $userId;
-            }
-        }*/
-
-        $conditions = Database::parse_conditions($options);
-
-        if (true == $withClasses) {
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $resultClasess = Database::query($sqlClasses);
-        } else {
-            $sql .= $conditions;
-            // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-            $result = Database::query($sql);
-        }
-
-        if ($getCount) {
-            if (!empty($result)) {
-                // TODO(db-neutral): free-form WHERE options parsed by Database::parse_conditions() (callers pass SQL fragments)
-                $result = Database::query($sql);
-                $array = Database::fetch_assoc($result);
-
-                return $array['count'];
-            }
-            if (!empty($sqlClasses)) {
-                if (Database::num_rows($resultClasess)) {
-                    $row = Database::fetch_array($resultClasess);
-
-                    return $row['count'];
-                }
-            }
-        }
-        if (!empty($result)) {
-            if (Database::num_rows($result) > 0) {
-                while ($row = Database::fetch_assoc($result)) {
-                    $data[] = $row;
-                }
-            }
-        }
-        if (!empty($sqlClasses)) {
-            if (Database::num_rows($resultClasess) > 0) {
-                while ($row = Database::fetch_assoc($resultClasess)) {
-                    $data[] = $row;
-                }
-            }
-        }
-
-        return $data;
+        return $getCount ? ($rows[0]['count'] ?? 0) : $rows;
     }
 
     /**
@@ -869,7 +785,7 @@ class UserGroupModel extends Model
 
                 if (0 === $relation) {
                     $relationConditionArray[] =
-                        ' (relation_type = '.GROUP_USER_PERMISSION_READER.' OR relation_type = 2 OR relation_type IS NULL OR relation_type = \'\') ';
+                        ' (relation_type = '.GROUP_USER_PERMISSION_READER.' OR relation_type = 2 OR relation_type IS NULL) ';
                 } else {
                     $relationConditionArray[] = " relation_type = $relation ";
                 }
@@ -917,7 +833,7 @@ class UserGroupModel extends Model
             // Default reader role: include canonical (0) + legacy (2) + null / empty
             $conditions = [
                 'where' => [
-                    'usergroup_id = ? AND (relation_type = ? OR relation_type = 2 OR relation_type IS NULL OR relation_type = \'\') ' => [
+                    'usergroup_id = ? AND (relation_type = ? OR relation_type = 2 OR relation_type IS NULL) ' => [
                         $id,
                         GROUP_USER_PERMISSION_READER,
                     ],
@@ -976,7 +892,12 @@ class UserGroupModel extends Model
         }
 
         if (null !== $filterByType) {
-            $where['where'][' AND g.group_type = ?'] = (int) $filterByType;
+            if (0 === (int) $filterByType) {
+                // Database::select() writes a falsy value as '' and PostgreSQL has no integer = '': the 0 is written out.
+                $where['where'][' AND g.group_type = 0'] = [];
+            } else {
+                $where['where'][' AND g.group_type = ?'] = (int) $filterByType;
+            }
         }
 
         $results = Database::select(
@@ -1279,6 +1200,35 @@ class UserGroupModel extends Model
     }
 
     /**
+     * Tells whether a class is subscribed to the session when one is given, to the course otherwise
+     * (access check of the usergroup users listing opened from a course).
+     */
+    public function isSubscribedToCourseContext(int $usergroupId, int $courseId, int $sessionId): bool
+    {
+        $qb = Container::getEntityManager()->createQueryBuilder();
+        if ($sessionId > 0) {
+            $qb->select('ugs.id')
+                ->from(UsergroupRelSession::class, 'ugs')
+                ->where('IDENTITY(ugs.usergroup) = :usergroupId')
+                ->andWhere('IDENTITY(ugs.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId)
+            ;
+        } else {
+            $qb->select('ugc.id')
+                ->from(UsergroupRelCourse::class, 'ugc')
+                ->where('IDENTITY(ugc.usergroup) = :usergroupId')
+                ->andWhere('IDENTITY(ugc.course) = :courseId')
+                ->setParameter('courseId', $courseId)
+            ;
+        }
+
+        return [] !== $qb->setParameter('usergroupId', $usergroupId)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
      * Checks whether a user still belongs to another class subscribed to the same course.
      */
     private function userBelongsToAnotherUsergroupInCourse(int $userId, int $courseId, int $excludedUsergroupId): bool
@@ -1423,7 +1373,7 @@ class UserGroupModel extends Model
                         Database::delete(
                             $this->usergroup_rel_user_table,
                             [
-                                'usergroup_id = ? AND user_id = ? AND (relation_type = "0" OR relation_type = "2" OR relation_type IS NULL OR relation_type = "")' => [
+                                'usergroup_id = ? AND user_id = ? AND (relation_type IN (0, 2) OR relation_type IS NULL)' => [
                                     $usergroup_id,
                                     $user_id,
                                 ],
@@ -1447,7 +1397,7 @@ class UserGroupModel extends Model
                     Database::delete(
                         $this->usergroup_rel_user_table,
                         [
-                            'usergroup_id = ? AND user_id = ? AND (relation_type = "0" OR relation_type = "2" OR relation_type IS NULL OR relation_type = "")' => [
+                            'usergroup_id = ? AND user_id = ? AND (relation_type IN (0, 2) OR relation_type IS NULL)' => [
                                 $usergroup_id,
                                 $user_id,
                             ],
@@ -1589,45 +1539,54 @@ class UserGroupModel extends Model
     }
 
     /**
-     * @param int    $sidx
-     * @param int    $sord
-     * @param int    $start
-     * @param int    $limit
-     * @param string $extraWhereCondition
+     * @param int                          $sidx
+     * @param int                          $sord
+     * @param int                          $start
+     * @param int                          $limit
+     * @param GridFilter|GridFilter[]|null $filters       jqGrid search rules, joined by $groupOperator
+     * @param string                       $groupOperator AND or OR
+     * @param GridFilter|null              $searchFilter  the single search rule of the grid, AND-ed with the rest
      *
      * @return array
      */
-    public function getUsergroupsPagination($sidx, $sord, $start, $limit, $extraWhereCondition = '')
-    {
+    public function getUsergroupsPagination(
+        $sidx,
+        $sord,
+        $start,
+        $limit,
+        $filters = null,
+        string $groupOperator = 'AND',
+        ?GridFilter $searchFilter = null
+    ) {
         $sord = in_array(strtolower($sord), ['asc', 'desc']) ? $sord : 'desc';
 
         $start = (int) $start;
         $limit = (int) $limit;
 
-        $sqlFrom = "{$this->table} u ";
-        $sqlWhere = '1 = 1 ';
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('u.*')
+            ->distinct()
+            ->from($this->table, 'u')
+        ;
 
         if ($this->getUseMultipleUrl()) {
-            $urlId = api_get_current_access_url_id();
-            $sqlFrom .= " INNER JOIN {$this->access_url_rel_usergroup} a ON (u.id = a.usergroup_id) ";
-            $sqlWhere .= " AND a.access_url_id = $urlId ";
+            $qb
+                ->innerJoin('u', $this->access_url_rel_usergroup, 'a', 'u.id = a.usergroup_id')
+                ->andWhere('a.access_url_id = :urlId')
+                ->setParameter('urlId', (int) api_get_current_access_url_id())
+            ;
         }
 
-        if ($this->allowTeachers()) {
-            if (!api_is_platform_admin()) {
-                $userId = api_get_user_id();
-                $sqlWhere .= " AND author_id = $userId ";
-            }
-        }
+        $this->restrictToTheAuthorWhenTeachersManageClasses($qb);
+        $this->applyGridFilters($qb, $filters, $groupOperator, $searchFilter);
 
-        if ($extraWhereCondition) {
-            $sqlWhere .= " AND $extraWhereCondition ";
-        }
-
-        $result = Database::store_result(
-            // TODO(db-neutral): free-form $extraWhereCondition SQL fragment from the jqGrid caller
-            Database::query("SELECT DISTINCT u.* FROM $sqlFrom WHERE $sqlWhere ORDER BY title ".('DESC' === strtoupper((string) $sord) ? 'DESC' : 'ASC')." LIMIT $start, $limit")
-        );
+        $result = $qb
+            ->orderBy('u.title', 'DESC' === strtoupper((string) $sord) ? 'DESC' : 'ASC')
+            ->setFirstResult($start)
+            ->setMaxResults($limit)
+            ->executeQuery()
+            ->fetchAllAssociative()
+        ;
 
         $new_result = [];
         if (!empty($result)) {
@@ -2029,20 +1988,51 @@ class UserGroupModel extends Model
      */
     public function getUserListByUserGroup($id, $orderBy = '')
     {
-        $id = (int) $id;
-        $sql = "SELECT u.* FROM $this->table_user u
-                INNER JOIN $this->usergroup_rel_user_table c
-                ON c.user_id = u.id
-                WHERE u.active <> ".USER_SOFT_DELETED." AND c.usergroup_id = $id"
+        $connection = Container::getEntityManager()->getConnection();
+        $qb = $connection->createQueryBuilder()
+            ->select('u.*')
+            ->from($connection->quoteIdentifier($this->table_user), 'u')
+            ->innerJoin('u', $this->usergroup_rel_user_table, 'c', 'c.user_id = u.id')
+            ->where('u.active <> :softDeleted')
+            ->andWhere('c.usergroup_id = :groupId')
+            ->setParameter('softDeleted', USER_SOFT_DELETED)
+            ->setParameter('groupId', (int) $id)
         ;
-        if (!empty($orderBy)) {
-            $orderBy = Database::escape_string($orderBy);
-            $sql .= " ORDER BY $orderBy ";
+        // Only allowlisted columns may order the list; anything else falls back to the id.
+        $order = $this->parseUserOrder((string) $orderBy);
+        if ([] === $order) {
+            $order = ['u.id' => 'ASC'];
         }
-        // TODO(db-neutral): SELECT u.* of the wide user table with a free-form ORDER BY from the caller
-        $result = Database::query($sql);
+        foreach ($order as $column => $direction) {
+            $qb->addOrderBy($column, $direction);
+        }
 
-        return Database::store_result($result);
+        return $qb->executeQuery()->fetchAllAssociative();
+    }
+
+    /**
+     * Parses "col [ASC|DESC], u.col2 DESC" against the user order allowlist.
+     *
+     * @return array<string, string> SQL column => direction, empty when the string is empty or not allowed
+     */
+    private function parseUserOrder(string $orderBy): array
+    {
+        $order = [];
+        foreach (explode(',', $orderBy) as $element) {
+            $bits = array_values(array_filter(explode(' ', trim($element)), static fn (string $bit): bool => '' !== $bit));
+            $column = isset($bits[0]) ? preg_replace('/^u\./', '', $bits[0]) : '';
+            $direction = isset($bits[1]) ? strtoupper($bits[1]) : 'ASC';
+            if ('' === $column
+                || \count($bits) > 2
+                || !\in_array($column, self::USER_ORDER_COLUMNS, true)
+                || !\in_array($direction, ['ASC', 'DESC'], true)
+            ) {
+                return [];
+            }
+            $order['u.'.$column] = $direction;
+        }
+
+        return $order;
     }
 
     /**
@@ -2557,11 +2547,8 @@ class UserGroupModel extends Model
 
                     // A reader has role 0 like "no relation": look for the row itself.
                     if (!$this->usergroupRelUserExists($group_id, $user_id)) {
-                        $sql = "INSERT INTO $table_url_rel_group
-		               			SET
-		               			    user_id = $user_id ,
-		               			    usergroup_id = $group_id ,
-		               			    relation_type = $relation_type ";
+                        $sql = "INSERT INTO $table_url_rel_group (user_id, usergroup_id, relation_type)
+		               			VALUES ($user_id, $group_id, $relation_type)";
 
                         // usergroup_rel_user is UNIQUE(usergroup_id, user_id): a concurrent request that
                         // inserted the same pair after the check above is a no-op, not an error.
@@ -3422,41 +3409,39 @@ class UserGroupModel extends Model
 
     public function getGroupsByLp($lpId, $courseId, $sessionId)
     {
-        $lpId = (int) $lpId;
-        $courseId = (int) $courseId;
-        $sessionId = (int) $sessionId;
-        $sessionCondition = api_get_session_condition($sessionId, true);
-        $table = Database::get_course_table(TABLE_LP_REL_USERGROUP);
-        $sql = "SELECT usergroup_id FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    lp_id = $lpId
-                    $sessionCondition
-                    ";
-        // TODO(db-neutral): SQL fragment built by api_get_session_condition()
-        $result = Database::query($sql);
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('rl.usergroup_id')
+            ->from('resource_link', 'rl')
+            ->innerJoin('rl', 'c_lp', 'lp', 'lp.resource_node_id = rl.resource_node_id')
+            ->where('lp.iid = :lpId')
+            ->andWhere('rl.c_id = :courseId')
+            ->andWhere('rl.usergroup_id IS NOT NULL')
+            ->andWhere('rl.deleted_at IS NULL')
+            ->setParameter('courseId', (int) $courseId)
+            ->setParameter('lpId', (int) $lpId)
+        ;
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'rl.session_id');
 
-        return Database::store_result($result, 'ASSOC');
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     public function getGroupsByLpCategory($categoryId, $courseId, $sessionId)
     {
-        $categoryId = (int) $categoryId;
-        $courseId = (int) $courseId;
-        $sessionId = (int) $sessionId;
-        $sessionCondition = api_get_session_condition($sessionId, true);
+        // The classes subscribed to a category are the links of its resource node to a usergroup.
+        $qb = Container::getEntityManager()->getConnection()->createQueryBuilder()
+            ->select('rl.usergroup_id')
+            ->from('resource_link', 'rl')
+            ->innerJoin('rl', 'c_lp_category', 'c', 'c.resource_node_id = rl.resource_node_id')
+            ->where('c.iid = :categoryId')
+            ->andWhere('rl.c_id = :courseId')
+            ->andWhere('rl.usergroup_id IS NOT NULL')
+            ->andWhere('rl.deleted_at IS NULL')
+            ->setParameter('categoryId', (int) $categoryId)
+            ->setParameter('courseId', (int) $courseId)
+        ;
+        SessionConditionHelper::applyToDbal($qb, (int) $sessionId, false, 'rl.session_id');
 
-        $table = Database::get_course_table(TABLE_LP_CATEGORY_REL_USERGROUP);
-        $sql = "SELECT usergroup_id FROM $table
-                WHERE
-                    c_id = $courseId AND
-                    lp_category_id = $categoryId
-                    $sessionCondition
-                ";
-        // TODO(db-neutral): SQL fragment built by api_get_session_condition()
-        $result = Database::query($sql);
-
-        return Database::store_result($result, 'ASSOC');
+        return $qb->executeQuery()->fetchAllAssociative();
     }
 
     public function getUsersInAndOutOfCourse(int $usergroupId, int $courseId): array

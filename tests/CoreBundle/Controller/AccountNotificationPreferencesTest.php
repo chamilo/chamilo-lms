@@ -12,15 +12,14 @@ use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Service\User\ProfileNotificationPreferences;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class AccountNotificationPreferencesTest extends WebTestCase
 {
     use ChamiloTestTrait;
 
-    /**
-     * @dataProvider roles
-     */
+    #[DataProvider('roles')]
     public function testProfilePreferencesRespectVisibilityAndPersistForCurrentUser(string $role): void
     {
         $client = self::createClient();

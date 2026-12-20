@@ -755,7 +755,8 @@ class CourseUserListExtraFieldsTest extends AbstractApiTest
         // is read from the table so that a new user column does not make this test stale.
         $user = array_values(array_diff(
             array_map(
-                static fn ($column): string => $column->getName(),
+                // Oracle names the columns of its catalog in upper case.
+                static fn ($column): string => strtolower($column->getName()),
                 $this->getEntityManager()->getConnection()->createSchemaManager()->introspectTable('user')->getColumns(),
             ),
             ['id', 'resource_node_id'],

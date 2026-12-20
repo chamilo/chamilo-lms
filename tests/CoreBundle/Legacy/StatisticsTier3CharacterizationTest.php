@@ -15,6 +15,7 @@ use Database;
 use DateTime;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use ReflectionMethod;
 use Statistics;
 use Symfony\Component\HttpFoundation\Request;

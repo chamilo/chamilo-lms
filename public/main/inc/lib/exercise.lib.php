@@ -3988,9 +3988,9 @@ EOT;
         ;
         self::restrictToSession($qb, $sessionId, 'IDENTITY(e.session)', 'e.session');
 
-        // The aggregates of the raw query came back as floats (NULL without any attempt).
+        // The aggregates of the raw query came back as floats (NULL without any attempt; Oracle gives that NULL as '').
         return array_map(
-            static fn ($value) => null === $value ? null : (float) $value,
+            static fn ($value) => (null === $value || '' === $value) ? null : (float) $value,
             $qb->getQuery()->getArrayResult()[0] ?? []
         );
     }

@@ -142,10 +142,10 @@ Feature: Users management as admin
   Scenario: Required add-user fields are visibly marked
     Given I am on "/admin/user-add"
     And wait very long for the page to be loaded
-    Then I should see the "label[for='firstname'] .text-red-500" element
-    And I should see the "label[for='lastname'] .text-red-500" element
-    And I should see the "label[for='username'] .text-red-500" element
-    And I should see the "label[for='roles'] .text-red-500" element
+    Then I should see the "label[for='firstname'] .form_required" element
+    And I should see the "label[for='lastname'] .form_required" element
+    And I should see the "label[for='username'] .form_required" element
+    And I should see the "label[for='roles'] .form_required" element
 
   Scenario: Create a user with only basic info
     And I am on "/admin/user-add"

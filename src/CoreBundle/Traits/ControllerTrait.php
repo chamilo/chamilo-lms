@@ -164,7 +164,14 @@ trait ControllerTrait
      */
     protected function echoBuffer($stream, int $start, int $length): void
     {
-        fseek($stream, $start);
+        if (stream_get_meta_data($stream)['seekable']) {
+            fseek($stream, $start);
+        } else {
+            // Streams of remote storages (S3, Google Cloud...) cannot seek: read up to the start of the range
+            while ($start > 0 && !feof($stream)) {
+                $start -= \strlen((string) fread($stream, min(1024 * 8, $start)));
+            }
+        }
 
         $bytesSent = 0;
 

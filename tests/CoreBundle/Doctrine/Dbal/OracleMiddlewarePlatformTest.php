@@ -49,6 +49,18 @@ final class OracleMiddlewarePlatformTest extends TestCase
         self::assertStringContainsString('A_TABLE_SEQ.NEXTVAL INTO :NEW.ID', $trigger, 'The id that is not given still comes from the sequence.');
     }
 
+    public function testAFragmentThatIsNotASelectGetsTheRowLimitingClauseInsteadOfLosingTheLimit(): void
+    {
+        $platform = new Oracle12cPlatform();
+
+        // Database::addLimit('', 2, 1): the fragment that the legacy code appends to its own statement.
+        self::assertSame(' OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY', $platform->modifyLimitQuery('', 2, 1));
+        self::assertSame(' OFFSET 0 ROWS FETCH NEXT 2 ROWS ONLY', $platform->modifyLimitQuery('', 2));
+        self::assertSame('', $platform->modifyLimitQuery('', null, 0));
+        // DBAL still wraps a whole SELECT, which the ORM builds.
+        self::assertStringStartsWith('SELECT a.* FROM (SELECT id FROM t) a WHERE ROWNUM <= 2', $platform->modifyLimitQuery('SELECT id FROM t', 2));
+    }
+
     public function testMySqlKeepsItsOwnPlatform(): void
     {
         $driver = (new OracleMiddleware())->wrap(new MySqlDriver());

@@ -32,18 +32,19 @@ use Throwable;
 final class OracleMiddleware implements Middleware
 {
     /**
-     * NLS_SORT is XWEST_EUROPEAN_AI (a case and accent insensitive collation, as MySQL's), not GENERIC_M_AI, which
-     * ignores the spaces and the punctuation (so 'a b' = 'ab' and 'ad-min' = 'admin', a username lookup that matches
-     * another user), and not BINARY_AI or BINARY_CI: with NLS_COMP=LINGUISTIC those two make Oracle return nothing for
-     * "x LIKE :bound OR EXISTS (correlated subquery)", a wrong result without any error (checked on Oracle 26ai Free; a
-     * literal pattern or another sort gives the right rows).
+     * NLS_SORT is GENERIC_BASELETTER: it ignores the case and the accents like MySQL's utf8mb4_unicode_ci and orders the
+     * digits before the letters ('a1' before 'ab'), which the *WEST_EUROPEAN sorts do not. It keeps the spaces and the
+     * punctuation significant when two values are compared ('a b' <> 'ab'), which GENERIC_M_AI and FRENCH_M_AI do not
+     * (a username lookup would match another user). Only the order of strings that start with a punctuation mark
+     * differs from MySQL. BINARY_AI and BINARY_CI are not used: with NLS_COMP=LINGUISTIC they make Oracle return nothing
+     * for "x LIKE :bound OR EXISTS (correlated subquery)", a wrong result without any error (Oracle 26ai Free).
      */
     public const SESSION_SQL = "ALTER SESSION SET NLS_DATE_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
         ." NLS_TIME_FORMAT = 'HH24:MI:SS'"
         ." NLS_TIMESTAMP_FORMAT = 'YYYY-MM-DD HH24:MI:SS'"
         ." NLS_TIMESTAMP_TZ_FORMAT = 'YYYY-MM-DD HH24:MI:SS TZH:TZM'"
         ." NLS_NUMERIC_CHARACTERS = '.,'"
-        .' NLS_COMP = LINGUISTIC NLS_SORT = XWEST_EUROPEAN_AI';
+        .' NLS_COMP = LINGUISTIC NLS_SORT = GENERIC_BASELETTER';
 
     /**
      * The name of the sequence of the identity column of a table (the one the ORM generator asks for as well).

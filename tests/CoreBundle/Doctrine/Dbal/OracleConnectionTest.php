@@ -28,8 +28,9 @@ final class OracleConnectionTest extends TestCase
         $sql = OracleMiddleware::SESSION_SQL;
 
         $this->assertStringContainsString('NLS_COMP = LINGUISTIC', $sql, 'Comparisons ignore the case like utf8mb4_unicode_ci.');
-        $this->assertStringContainsString('NLS_SORT = XWEST_EUROPEAN_AI', $sql);
+        $this->assertStringContainsString('NLS_SORT = GENERIC_BASELETTER', $sql);
         $this->assertStringNotContainsString('GENERIC_M', $sql, 'A GENERIC_M sort ignores the spaces and the punctuation: \'a b\' = \'ab\'.');
+        $this->assertStringNotContainsString('WEST_EUROPEAN', $sql, 'A WEST_EUROPEAN sort orders the letters before the digits, unlike MySQL.');
         $this->assertStringNotContainsString(
             'NLS_SORT = BINARY',
             $sql,

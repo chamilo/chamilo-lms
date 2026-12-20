@@ -151,7 +151,7 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|<>|!=|\'\'|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|<>|!=|\'\'|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|timestampdiff|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
@@ -166,6 +166,8 @@ final class SqlServerSqlRewriter
         }
         if (!$oracle) {
             $tokens = self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG');
+        } else {
+            $tokens = self::rewriteTimestampDiffSeconds($tokens);
         }
         $tokens = self::dedupeOrderBy($tokens);
         $tokens = self::addLikeEscape($tokens);
@@ -1928,6 +1930,61 @@ final class SqlServerSqlRewriter
         }
 
         return $result;
+    }
+
+    /**
+     * Oracle has no TIMESTAMPDIFF: TIMESTAMPDIFF(SECOND, a, b) is the number of seconds from a to b, a DATE minus a DATE
+     * being a number of days (the cast drops the fraction of a second of a TIMESTAMP). Other units are left alone.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function rewriteTimestampDiffSeconds(array $tokens): array
+    {
+        for ($i = 0, $count = \count($tokens); $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'TIMESTAMPDIFF' !== strtoupper($tokens[$i][1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+
+            $depth = 0;
+            $arguments = [''];
+            for ($k = $open; $k < $count; ++$k) {
+                $text = $tokens[$k][1];
+                if ('(' === $text && 'quoted' !== $tokens[$k][0] && 'string' !== $tokens[$k][0]) {
+                    ++$depth;
+                    if (1 === $depth) {
+                        continue;
+                    }
+                } elseif (')' === $text && 'quoted' !== $tokens[$k][0] && 'string' !== $tokens[$k][0]) {
+                    --$depth;
+                    if (0 === $depth) {
+                        break;
+                    }
+                } elseif (',' === $text && 1 === $depth) {
+                    $arguments[] = '';
+
+                    continue;
+                }
+                $arguments[\count($arguments) - 1] .= $text;
+            }
+            if ($k >= $count || 3 !== \count($arguments) || 'SECOND' !== strtoupper(trim($arguments[0]))) {
+                continue;
+            }
+
+            $from = trim($arguments[1]);
+            $to = trim($arguments[2]);
+            $tokens[$i] = ['word', 'ROUND((CAST('.$to.' AS DATE) - CAST('.$from.' AS DATE)) * 86400)'];
+            for ($m = $i + 1; $m <= $k; ++$m) {
+                $tokens[$m] = ['space', ''];
+            }
+        }
+
+        return $tokens;
     }
 
     /**

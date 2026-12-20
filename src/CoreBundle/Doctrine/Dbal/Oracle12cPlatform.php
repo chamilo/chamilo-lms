@@ -21,6 +21,23 @@ final class Oracle12cPlatform extends OraclePlatform
     }
 
     /**
+     * DBAL wraps a SELECT in a ROWNUM query and leaves anything else as it is, so the limit that Database::addLimit('', ..)
+     * asks for, a fragment to append to a statement written by hand, was dropped. Oracle 12.1 and newer has the clause.
+     *
+     * @param string   $query
+     * @param int|null $limit
+     * @param int      $offset
+     */
+    protected function doModifyLimitQuery($query, $limit, $offset): string
+    {
+        if (1 === preg_match('/^\s*SELECT/i', $query) || (null === $limit && $offset <= 0)) {
+            return parent::doModifyLimitQuery($query, $limit, $offset);
+        }
+
+        return $query.' OFFSET '.max(0, $offset).' ROWS'.(null === $limit ? '' : ' FETCH NEXT '.$limit.' ROWS ONLY');
+    }
+
+    /**
      * DBAL's trigger keeps the sequence ahead of an id that is inserted by hand by calling NEXTVAL until it reaches that
      * id: a fixture row with an id of a billion made one insert run for hours. The catch up is bounded; a row with an
      * id further away than that leaves the sequence where it is.

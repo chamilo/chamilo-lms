@@ -822,4 +822,20 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertStringContainsString("DATE '2020-01-01'", $select);
         self::assertStringNotContainsString('"DATE"', $select);
     }
+
+    public function testOracleComputesTheSecondsBetweenTwoDatesWhereMySqlHasTimestampDiff(): void
+    {
+        [$sql] = SqlServerSqlRewriter::rewriteForOracleWithSwaps(
+            'SELECT SUM(LEAST(GREATEST(TIMESTAMPDIFF(SECOND, login_date, COALESCE(logout_date, login_date)), 0), 600)) FROM t WHERE id = ?'
+        );
+        self::assertStringContainsString(
+            'ROUND((CAST(COALESCE(logout_date, login_date) AS DATE) - CAST(login_date AS DATE)) * 86400)',
+            $sql,
+            'A DATE minus a DATE is a number of days.'
+        );
+        self::assertStringNotContainsString('TIMESTAMPDIFF', $sql);
+
+        [$days] = SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT TIMESTAMPDIFF(DAY, a, b) FROM t');
+        self::assertStringContainsString('TIMESTAMPDIFF(DAY, a, b)', $days, 'Only the unit of seconds is translated.');
+    }
 }

@@ -578,12 +578,37 @@ Canonical MDI icons per action (pick the `ChamiloIcons.js` key that maps to each
 - Visible/invisible: `mdi-eye` / `mdi-eye-off`
 - Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
 
-### Status badges
+### Colours
 
-- Planned/info: `bg-blue-100 text-blue-700`
-- Active/success: `bg-green-100 text-green-700`
-- Finished/neutral: `bg-gray-100 text-gray-700`
-- Error/cancelled: `bg-red-100 text-red-700`
+`tailwind.config.js` replaces Tailwind's default palette with the theme palette
+(`var/themes/chamilo3/colors.css`), which an administrator can change. A class of the default
+palette (`bg-red-50`, `text-gray-600`, `border-amber-200`) produces **no CSS at all**, without any
+error. Use only the theme colours:
+
+- Theme colours: `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`
+  (`error` is the same colour), and the grays of the config: `gray-5`, `10`, `15`, `20`, `25`, `30`,
+  `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
+- Tints: each theme colour has only two, `X-light` (background) and `X-border` (border), e.g.
+  `bg-danger-light border-danger-border`. Text on a tint is `text-gray-90`, never the colour itself
+  (it does not reach 4.5:1 contrast on its tint).
+- No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
+- A veil behind a dialog or a panel is `bg-overlay`.
+- Secondary text (help, metadata, counters) is `text-gray-90` in a smaller size (`text-caption`):
+  the size makes the hierarchy, not a lighter gray. Disabled text is `text-gray-50`.
+- A style that repeats (labels, required marker, field spacing) goes in the central SCSS
+  (`assets/css/scss/atoms/`), not in utilities repeated in each component.
+
+`yarn check:tailwind-classes` lists the colour classes outside the palette and the opacity
+modifiers. It is a manual command on purpose; do not wire it into CI.
+
+### Notices and statuses
+
+- A notice inside a page (error, result, help box) → `BaseMessage` with `variant="light"`.
+- A status or a short label in a list → `BaseTag` with `variant="light"` (PrimeVue `Tag`; `Badge`
+  is a counter on another element).
+- Never build them as a `<div>`/`<span>` with colour classes. A helper that picks the colour returns
+  a `type` (`success`, `info`, `warning`, `danger`, `neutral`…), never a class name. See the
+  `use-base-components` skill for their props.
 
 ### Delete confirmations
 
@@ -635,9 +660,13 @@ the DOM, because the server already translated it.
 ### Forms
 
 Use `Base*` form components, not native `<input>`/`<select>`/`<textarea>` — see the
-`use-base-components` skill for the mapping and each component's API. Group fields with
-`flex gap-4 items-end`. Only fall back to a native element when a third-party slot requires one
-(e.g. multi-value checkbox arrays bound to a `v-model` array).
+`use-base-components` skill for the mapping and each component's API. Only fall back to a native
+element when a third-party slot requires one.
+
+Each field already has its bottom margin (`.field` `mb-5`, `.field-checkbox` `mb-4`, none on the
+last child), so a container of fields has **no vertical gap**: a column of fields is a plain
+`<div>`, and a grid or a row of fields uses `gap-x-4`. An element without its own margin between
+fields (a `BaseMessage`, a `Fieldset`) gets `mb-4`/`mb-5`.
 
 ### SPA navigation — prefer router-links over plain links
 

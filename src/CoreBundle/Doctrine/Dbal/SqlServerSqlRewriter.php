@@ -818,7 +818,16 @@ final class SqlServerSqlRewriter
         $tables = [];
         foreach ($tokens as $i => $token) {
             $keyword = 'word' === $token[0] ? strtoupper($token[1]) : '';
-            if ('FROM' !== $keyword && 'JOIN' !== $keyword) {
+            if ('UPDATE' === $keyword) {
+                // "UPDATE table SET ...", not "FOR UPDATE" or "ON UPDATE CASCADE".
+                $before = $i - 1;
+                while ($before >= 0 && \in_array($tokens[$before][0], ['space', 'comment'], true)) {
+                    --$before;
+                }
+                if ($before >= 0 && \in_array(strtoupper($tokens[$before][1]), ['FOR', 'ON', 'DO'], true)) {
+                    continue;
+                }
+            } elseif ('FROM' !== $keyword && 'JOIN' !== $keyword) {
                 continue;
             }
             $at = self::significantAfter($tokens, $i);
@@ -1476,6 +1485,28 @@ final class SqlServerSqlRewriter
     }
 
     /**
+     * Whether the statement names a column alias with the given word ("created_at AS date"): the word then stands for
+     * that alias wherever it appears, and is left to the alias handling.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function declaresAlias(array $tokens, string $word): bool
+    {
+        $previous = '';
+        foreach ($tokens as [$type, $text]) {
+            if ('space' === $type || 'comment' === $type) {
+                continue;
+            }
+            if ('AS' === $previous && 'word' === $type && strtoupper($text) === $word) {
+                return true;
+            }
+            $previous = strtoupper($text);
+        }
+
+        return false;
+    }
+
+    /**
      * @param list<array{0: string, 1: string, 2?: int}> $tokens
      *
      * @return list<array{0: string, 1: string, 2?: int}>
@@ -1533,6 +1564,19 @@ final class SqlServerSqlRewriter
                     $nextWord = self::nextSignificant($tokens, $index);
                     if ('ON' !== strtoupper($nextWord[1] ?? '')) {
                         $tokens[$index] = ['quoted', '"COMMENT"'];
+                        $previous = 'QUOTED';
+
+                        continue;
+                    }
+                }
+
+                // DATE is reserved on Oracle and the name of a column (legal.date), created quoted: "DATE". Only where it
+                // is a column: in a list, after SET or WHERE, before a comparison; not CAST(x AS DATE) nor DATE '2020-01-01'.
+                if ($oracle && 'DATE' === $upper && !self::declaresAlias($tokens, 'DATE') && \in_array($previous, ['(', ',', 'SET', 'WHERE', 'AND', 'OR', 'BY', 'SELECT', 'ON'], true)) {
+                    $nextToken = self::nextSignificant($tokens, $index);
+                    $nextText = strtoupper($nextToken[1] ?? '');
+                    if (\in_array($nextText, [',', ')', '=', '<', '>', '<=', '>=', '<>', '!=', 'IS', 'LIKE', 'BETWEEN', 'IN', 'ASC', 'DESC', 'FROM'], true)) {
+                        $tokens[$index] = ['quoted', '"DATE"'];
                         $previous = 'QUOTED';
 
                         continue;
@@ -2374,6 +2418,16 @@ final class SqlServerSqlRewriter
                 $changed = true;
             }
         }
+        // The name of each select item that is a plain column (t.col or col): an unqualified ORDER BY on that name is the
+        // item of the select list, which is grouped under its qualified name (the unqualified one can be ambiguous).
+        $columnNames = [];
+        foreach ($expressions as $expression) {
+            $sig = self::significant($expression);
+            $count = \count($sig);
+            if ((1 === $count && 'word' === $sig[0][0]) || (3 === $count && 'word' === $sig[0][0] && '.' === $sig[1][1] && \in_array($sig[2][0], ['word', 'quoted'], true))) {
+                $columnNames[strtolower(trim($sig[$count - 1][1], '[]"`'))] = true;
+            }
+        }
         foreach ($orderItems as $item) {
             $sig = self::significant($item);
             $expression = self::firstSignificant($item, \count($sig));
@@ -2381,7 +2435,7 @@ final class SqlServerSqlRewriter
                 $expression = self::firstSignificant($item, \count($sig) - 1);
                 array_pop($sig);
             }
-            if (1 === \count($sig) && ('number' === $sig[0][0] || isset($aliases[strtolower(trim($sig[0][1], '[]"`'))]))) {
+            if (1 === \count($sig) && ('number' === $sig[0][0] || isset($aliases[strtolower(trim($sig[0][1], '[]"`'))]) || isset($columnNames[strtolower(trim($sig[0][1], '[]"`'))]))) {
                 continue;
             }
             if (self::isGroupable($expression, $oracle, $tables) && !isset($known[self::normalize($expression)])) {

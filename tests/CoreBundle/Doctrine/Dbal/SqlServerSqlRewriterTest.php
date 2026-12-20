@@ -360,6 +360,34 @@ final class SqlServerSqlRewriterTest extends TestCase
         }
     }
 
+    public function testOracleComparesAClobOfAnUpdateAndGroupsByTheQualifiedColumnOfAnOrderBy(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns([
+            'c_lp_item' => [['IID', false], ['PREREQUISITE', true]],
+            'ticket' => [['ID', false], ['SUBJECT', false], ['MESSAGE', true], ['SYS_LASTEDIT_DATETIME', false]],
+            'category' => [['ID', false], ['SYS_LASTEDIT_DATETIME', false]],
+        ]);
+
+        try {
+            self::assertSame(
+                'UPDATE c_lp_item SET prerequisite = ? WHERE DBMS_LOB.COMPARE(UPPER(prerequisite), UPPER(?)) = 0',
+                self::oracleSql('UPDATE c_lp_item SET prerequisite = ? WHERE prerequisite = ?')[0],
+                'The table of an UPDATE tells which columns are CLOB.',
+            );
+            self::assertSame(
+                'SELECT 1 FROM c_lp_item i WHERE i.iid = ? FOR UPDATE',
+                self::oracleSql('SELECT 1 FROM c_lp_item i WHERE i.iid = ? FOR UPDATE')[0],
+                'A FOR UPDATE is not the table of an UPDATE.',
+            );
+
+            $sql = self::oracleSql('SELECT DISTINCT t.*, c.id AS category_id FROM ticket t LEFT JOIN category c ON c.id = t.id ORDER BY sys_lastedit_datetime DESC')[0];
+            self::assertStringContainsString('GROUP BY t."ID", t."SUBJECT", t."SYS_LASTEDIT_DATETIME", c.id', $sql);
+            self::assertStringNotContainsString(', sys_lastedit_datetime ORDER', $sql, 'The unqualified name of the ORDER BY, ambiguous between the two tables, is not added to the GROUP BY.');
+        } finally {
+            SqlServerSqlRewriter::setOracleTableColumns([]);
+        }
+    }
+
     public function testOracleReadsWhatIsAClobFromTheTableOfTheColumn(): void
     {
         SqlServerSqlRewriter::setOracleTableColumns([
@@ -782,5 +810,16 @@ final class SqlServerSqlRewriterTest extends TestCase
 
         $sqlServer = new SqlSrvDriver();
         self::assertNotSame($sqlServer, $middleware->wrap($sqlServer));
+    }
+
+    public function testOracleQuotesDateWhereItIsAColumnAndNotWhereItIsAType(): void
+    {
+        [$insert] = SqlServerSqlRewriter::rewriteForOracleWithSwaps('INSERT INTO legal (date, content) VALUES (?, ?)');
+        self::assertSame('INSERT INTO legal ("DATE", content) VALUES (?, ?)', $insert);
+
+        [$select] = SqlServerSqlRewriter::rewriteForOracleWithSwaps("SELECT CAST(x AS DATE), DATE '2020-01-01' FROM t");
+        self::assertStringContainsString('CAST(x AS DATE)', $select);
+        self::assertStringContainsString("DATE '2020-01-01'", $select);
+        self::assertStringNotContainsString('"DATE"', $select);
     }
 }

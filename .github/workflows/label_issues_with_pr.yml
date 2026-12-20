@@ -74,7 +74,7 @@ jobs:
                           await github.rest.issues.createLabel({
                               ...repo,
                               name: label,
-                              color: '0e8a16',
+                              color: 'bbffa4',
                               description: 'An open pull request addresses this issue. It may be incomplete.',
                           });
                       }

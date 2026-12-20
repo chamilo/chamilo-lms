@@ -56,6 +56,17 @@ final class OracleConnectionTest extends TestCase
         self::assertSame('USER_SEQ', $fake->asked, 'The table that is reserved on Oracle is rewritten, its sequence is not.');
     }
 
+    public function testQuotingAlwaysQuotesAndOnlyDoublesTheQuote(): void
+    {
+        [$connection] = $this->connection();
+
+        // Database::escape_string() strips the first and the last character of what quote() returns.
+        self::assertSame("'988'", $connection->quote(988), 'The OCI8 driver leaves an integer unquoted.');
+        self::assertSame("'12.5'", $connection->quote(12.5));
+        self::assertSame("'it''s'", $connection->quote("it's"));
+        self::assertSame("'a\\b'", $connection->quote('a\b'), 'A backslash is not an escape on Oracle.');
+    }
+
     public function testANamedSequenceIsLeftAlone(): void
     {
         [$connection, $fake] = $this->connection();

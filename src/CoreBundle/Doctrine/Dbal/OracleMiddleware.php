@@ -17,6 +17,7 @@ use Doctrine\DBAL\Driver\Middleware\AbstractConnectionMiddleware;
 use Doctrine\DBAL\Driver\Middleware\AbstractDriverMiddleware;
 use Doctrine\DBAL\Driver\Result;
 use Doctrine\DBAL\Driver\Statement;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use SensitiveParameter;
 use Throwable;
@@ -112,6 +113,19 @@ final class OracleMiddleware implements Middleware
                     public function query(string $sql): Result
                     {
                         return new BufferedRowCountResult(new OracleResult(parent::query(SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0])));
+                    }
+
+                    /**
+                     * The OCI8 driver leaves a number unquoted and escapes a backslash, a newline and a NUL with a backslash,
+                     * which Oracle does not read as an escape. The legacy code (Database::escape_string()) takes the quotes
+                     * off the ends of what this returns: the text is always quoted, and only the quote is doubled.
+                     *
+                     * @param mixed $value
+                     * @param mixed $type
+                     */
+                    public function quote($value, $type = ParameterType::STRING)
+                    {
+                        return "'".str_replace("'", "''", (string) $value)."'";
                     }
 
                     public function exec(string $sql): int

@@ -17,7 +17,7 @@
       <h1 class="text-xl font-semibold text-gray-90">
         {{ t("AI Aiken generator") }}
       </h1>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{ t("Generate an Aiken quiz from a topic or from one course document.") }}
       </p>
     </section>
@@ -25,7 +25,7 @@
     <div
       v-if="errorMessage"
       ref="errorAlert"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
       role="alert"
       tabindex="-1"
     >
@@ -35,7 +35,7 @@
     <div
       v-if="successMessage"
       ref="successAlert"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
+      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-success"
       role="status"
       tabindex="-1"
     >
@@ -75,14 +75,14 @@
 
     <div
       v-if="isLoadingConfig"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}...
     </div>
 
     <div
       v-else-if="!config.enabled"
-      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-gray-90"
     >
       {{ t(config.message || "No AI text providers configured.") }}
     </div>
@@ -113,7 +113,7 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t("Generate from topic") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-600">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Use a topic prompt to generate a new Aiken questionnaire.") }}
           </p>
         </div>
@@ -160,7 +160,7 @@
           />
           <div
             v-else-if="textProviderOptions.length === 1"
-            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-700 md:col-span-2"
+            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-90 md:col-span-2"
           >
             <span class="font-semibold">{{ t("AI provider") }}:</span>
             {{ textProviderOptions[0].label }}
@@ -187,12 +187,12 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t("Generate from document") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-600">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Select one course document and generate questions based only on its contents.") }}
           </p>
           <p
             v-if="config.documentProviderMethods?.[selectedDocumentProvider()] === 'local_parser'"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             {{
               t(
@@ -244,7 +244,7 @@
           />
           <div
             v-else-if="documentProviderOptions.length === 1"
-            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-700 md:col-span-2"
+            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-90 md:col-span-2"
           >
             <span class="font-semibold">{{ t("AI provider") }}:</span>
             {{ documentProviderOptions[0].label }}
@@ -257,7 +257,7 @@
               <h3 class="text-base font-semibold text-gray-90">
                 {{ t("Select a document") }}
               </h3>
-              <p class="text-sm text-gray-600">
+              <p class="text-sm text-gray-90">
                 {{ t("Only supported documents will be listed here.") }}
               </p>
             </div>
@@ -271,7 +271,7 @@
 
           <div
             v-if="filteredDocuments.length === 0"
-            class="rounded-xl border border-dashed border-gray-30 bg-white p-6 text-center text-sm text-gray-600"
+            class="rounded-xl border border-dashed border-gray-30 bg-white p-6 text-center text-sm text-gray-90"
           >
             {{ t("No documents available.") }}
           </div>
@@ -296,7 +296,7 @@
                 <span class="block truncate text-sm font-semibold text-gray-90">
                   {{ documentItem.title || documentItem.filename }}
                 </span>
-                <span class="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
+                <span class="mt-1 flex flex-wrap gap-2 text-xs text-gray-90">
                   <span>{{ String(documentItem.extension || '').toUpperCase() }}</span>
                   <span v-if="documentItem.filename">{{ documentItem.filename }}</span>
                 </span>
@@ -326,7 +326,7 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t("Generated Aiken content") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-600">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Review the generated content before importing it as a new exercise.") }}
           </p>
         </div>

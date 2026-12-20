@@ -47,21 +47,21 @@
       <h1 class="text-xl font-semibold text-gray-90">
         {{ pageTitle }}
       </h1>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{ pageDescription }}
       </p>
     </section>
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
+      class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
     >
       {{ infoMessage }}
     </div>
@@ -110,7 +110,7 @@
       <div class="grid gap-4 md:grid-cols-2">
         <div class="space-y-2">
           <label
-            class="text-sm font-medium text-gray-700"
+            class="text-sm font-medium text-gray-90"
             for="exercise-category-csv-file"
           >
             {{ t("CSV file") }}
@@ -123,7 +123,7 @@
             type="file"
             @change="selectImportFile"
           />
-          <p class="text-xs text-gray-600">
+          <p class="text-xs text-gray-90">
             {{ t("Select a CSV file containing title and description columns.") }}
           </p>
         </div>
@@ -163,7 +163,7 @@
             </div>
             <div
               v-if="displayText(data.description)"
-              class="text-xs text-gray-600"
+              class="text-xs text-gray-90"
             >
               {{ displayText(data.description) }}
             </div>
@@ -173,7 +173,7 @@
 
       <Column :header="usageHeader">
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.usageCount || 0 }}</span>
+          <span class="font-semibold text-gray-90">{{ data.usageCount || 0 }}</span>
         </template>
       </Column>
 

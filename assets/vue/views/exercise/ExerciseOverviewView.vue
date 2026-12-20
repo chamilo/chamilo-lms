@@ -36,14 +36,14 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
@@ -64,11 +64,11 @@
             </div>
             <div
               v-if="hasHtmlContent(overview.description)"
-              class="exercise-overview-html max-w-4xl text-sm text-gray-700"
+              class="exercise-overview-html max-w-4xl text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(overview.description)"
             />
-            <div class="flex flex-wrap gap-3 text-xs font-medium text-gray-700">
+            <div class="flex flex-wrap gap-3 text-xs font-medium text-gray-90">
               <span>{{ t("Questions") }}: {{ overview.questionCount || 0 }}</span>
               <span>{{ t("Total score") }}: {{ formatScore(overview.maxScore) }}</span>
               <span v-if="overview.oneQuestionPerPage">{{ t("One question per page") }}</span>
@@ -81,7 +81,7 @@
             </span>
             <span
               v-if="!overview.visible"
-              class="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700"
+              class="rounded-full bg-gray-10 px-3 py-1 text-xs font-semibold text-gray-90"
             >
               {{ t("Hidden") }}
             </span>
@@ -124,7 +124,7 @@
 
         <div
           v-if="!overview.accessConditions.userIdentifierPresent"
-          class="space-y-3 rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm"
+          class="space-y-3 rounded-xl border border-warning-border bg-warning-light p-4 text-sm"
         >
           <p class="font-medium text-warning">
             {{ t("Your {0} is required to start this test.", [overview.accessConditions.userIdentifierLabel]) }}
@@ -293,7 +293,7 @@
                   v-if="data.showValidationStatus"
                   :class="[
                     'rounded-full px-2 py-0.5 text-xs font-semibold',
-                    data.revised ? 'bg-success/10 text-success' : 'bg-info/10 text-info',
+                    data.revised ? 'bg-success-light text-success' : 'bg-info-light text-info',
                   ]"
                 >
                   {{ data.revised ? t("Validated") : t("Not validated") }}
@@ -661,13 +661,13 @@ function overviewAlertClass(type) {
   switch (type) {
     case "danger":
     case "error":
-      return "rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm font-medium text-danger"
+      return "rounded-xl border border-danger-border bg-danger-light p-4 text-sm font-medium text-danger"
     case "warning":
-      return "rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm font-medium text-warning"
+      return "rounded-xl border border-warning-border bg-warning-light p-4 text-sm font-medium text-warning"
     case "success":
-      return "rounded-xl border border-success/30 bg-success/10 p-4 text-sm font-medium text-success"
+      return "rounded-xl border border-success-border bg-success-light p-4 text-sm font-medium text-success"
     default:
-      return "rounded-xl border border-info/30 bg-info/10 p-4 text-sm font-medium text-info"
+      return "rounded-xl border border-info-border bg-info-light p-4 text-sm font-medium text-info"
   }
 }
 
@@ -708,11 +708,11 @@ function availabilityLabel(status) {
 function availabilityBadgeClass(status) {
   switch (status) {
     case "not_started":
-      return "bg-blue-100 text-blue-700"
+      return "bg-info-light text-gray-90"
     case "closed":
-      return "bg-gray-100 text-gray-700"
+      return "bg-gray-10 text-gray-90"
     default:
-      return "bg-green-100 text-green-700"
+      return "bg-success-light text-gray-90"
   }
 }
 

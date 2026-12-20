@@ -46,14 +46,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
@@ -78,7 +78,7 @@
             />
             <div
               v-show="isDescriptionVisible"
-              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              class="exercise-runtime-html mt-2 text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
@@ -86,51 +86,51 @@
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
-          <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
+          <span class="rounded-full bg-gray-10 px-2 py-1 text-gray-90">
             {{ t("Questions") }}: {{ questionCount }}
           </span>
-          <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
+          <span class="rounded-full bg-gray-10 px-2 py-1 text-gray-90">
             {{ t("Total score") }}: {{ totalScore }}
           </span>
           <span
             v-if="settings.duration"
-            class="rounded-full bg-blue-100 px-2 py-1 text-blue-700"
+            class="rounded-full bg-info-light px-2 py-1 text-gray-90"
           >
             {{ t("Duration") }}: {{ t("{0} min", [settings.duration]) }}
           </span>
           <span
             v-if="settings.maxAttempt"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
+            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
           >
             {{ t("Attempts") }}: {{ settings.maxAttempt }}
           </span>
           <span
             v-if="settings.oneQuestionPerPage"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
+            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
           >
             {{ t("One question per page") }}
           </span>
           <span
             v-if="settings.randomQuestions"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
+            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
           >
             {{ t("Random questions") }}: {{ settings.randomQuestions }}
           </span>
           <span
             v-if="settings.randomAnswers"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
+            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
           >
             {{ t("Random answers") }}
           </span>
           <span
             v-if="settings.preventBackwards"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
+            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
           >
             {{ t("Prevent moving backwards") }}
           </span>
           <span
             v-if="settings.showPreviousButton === false"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
+            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
           >
             {{ t("Previous button hidden") }}
           </span>
@@ -139,14 +139,14 @@
 
       <div
         v-if="!hasRuntimeQuestions"
-        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
       >
         {{ t("This exercise has no questions.") }}
       </div>
 
       <div
         v-else-if="showLegacyRuntimeFallback"
-        class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
+        class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="space-y-2">
@@ -180,7 +180,7 @@
         class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div class="space-y-1 text-sm text-gray-700">
+          <div class="space-y-1 text-sm text-gray-90">
             <div class="font-semibold text-gray-90">
               {{ activeAttempt ? t("Attempt started") : t("Attempt") }}
             </div>
@@ -219,7 +219,7 @@
             </div>
             <div
               v-if="answerSaveMessage"
-              class="text-green-700"
+              class="text-success"
             >
               {{ answerSaveMessage }}
             </div>
@@ -277,7 +277,7 @@
           </h2>
           <p
             v-if="isReviewAnswersEnabled"
-            class="text-sm text-gray-700"
+            class="text-sm text-gray-90"
           >
             {{ t("Review selected questions") }}
           </p>
@@ -293,8 +293,8 @@
           <label
             v-for="question in reviewQuestionList"
             :key="`review-question-${question.id}`"
-            class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-700"
-            :class="question.isAnswered ? 'bg-white' : 'border-danger/30 bg-danger/10 text-danger'"
+            class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
+            :class="question.isAnswered ? 'bg-white' : 'border-danger-border bg-danger-light text-danger'"
           >
             <input
               v-if="isReviewAnswersEnabled"
@@ -311,7 +311,7 @@
               </span>
               <span
                 v-if="!question.isAnswered"
-                class="mt-1 inline-block rounded bg-danger/10 px-2 py-0.5 text-xs text-danger"
+                class="mt-1 inline-block rounded bg-danger-light px-2 py-0.5 text-xs text-danger"
               >
                 {{ t("Questions without answer") }}
               </span>
@@ -383,7 +383,7 @@
             />
             <div
               v-if="currentRuntimePage.pageBreak.description"
-              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              class="exercise-runtime-html mt-2 text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(currentRuntimePage.pageBreak.description)"
             />
@@ -391,9 +391,9 @@
 
           <div
             v-if="currentRuntimePage?.media"
-            class="rounded-lg border border-dashed border-gray-40 bg-gray-10 p-4"
+            class="rounded-lg border border-dashed border-gray-25 bg-gray-10 p-4"
           >
-            <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Media question") }}
             </div>
             <h2
@@ -404,7 +404,7 @@
             />
             <div
               v-if="currentRuntimePage.media.description || currentRuntimePage.media.content?.description"
-              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              class="exercise-runtime-html mt-2 text-sm text-gray-90"
               dir="auto"
               v-html="
                 displayTranslatedHtml(
@@ -422,7 +422,7 @@
         >
           <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div class="space-y-1">
-              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-90">
                 {{ questionNumberLabel(question, index)
                 }}<template v-if="!settings.hideQuestionType"> · {{ t(question.typeLabel) }}</template>
               </div>
@@ -434,7 +434,7 @@
               />
               <div
                 v-if="question.description && !isReadingQuestion(question)"
-                class="exercise-runtime-html text-body-1 text-gray-700"
+                class="exercise-runtime-html text-body-1 text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.description)"
               />
@@ -456,13 +456,13 @@
               />
               <span
                 v-if="settings.showQuestionMaxScore !== false"
-                class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700"
+                class="rounded-full bg-gray-10 px-2 py-1 text-xs font-semibold text-gray-90"
               >
                 {{ t("Maximum score") }}: {{ question.score }}
               </span>
               <span
                 v-if="savedQuestionIds.has(Number(question.id))"
-                class="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700"
+                class="rounded-full bg-success-light px-2 py-1 text-xs font-semibold text-gray-90"
               >
                 {{ t("Draft saved") }}
               </span>
@@ -471,7 +471,7 @@
 
           <div
             v-if="questionFeedbackReportSuccessQuestionId === Number(question.id)"
-            class="mb-4 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success"
+            class="mb-4 rounded-lg border border-success-border bg-success-light px-3 py-2 text-sm text-success"
           >
             {{ t("Your report was sent to the teacher.") }}
           </div>
@@ -488,7 +488,7 @@
                 v-if="isReadingQuestion(question) && question.reading?.text"
                 class="space-y-3"
               >
-                <div class="rounded-lg border border-gray-20 p-3 text-sm text-gray-700">
+                <div class="rounded-lg border border-gray-20 p-3 text-sm text-gray-90">
                   {{ t("Reading speed") }}: {{ formatReadingSpeed(question.reading.speed) }}
                 </div>
                 <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-10 p-4">
@@ -504,7 +504,7 @@
                     />
                   </div>
                   <div
-                    class="exercise-reading-text exercise-runtime-html text-gray-800"
+                    class="exercise-reading-text exercise-runtime-html text-gray-90"
                     dir="auto"
                     v-html="readingDisplayHtml(question)"
                   />
@@ -565,7 +565,7 @@
                 class="overflow-x-auto rounded-lg border border-gray-20"
               >
                 <table class="min-w-full divide-y divide-gray-20 text-sm">
-                  <thead class="bg-gray-10 text-start text-xs font-semibold uppercase tracking-wide text-gray-600">
+                  <thead class="bg-gray-10 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                     <tr>
                       <th class="w-full px-4 py-3">
                         {{ t("Statement") }}
@@ -644,7 +644,7 @@
                     <label
                       v-for="option in trueFalseChoiceOptions(question)"
                       :key="`${choice.id}-${option.value}`"
-                      class="inline-flex items-center gap-2 text-sm text-gray-700"
+                      class="inline-flex items-center gap-2 text-sm text-gray-90"
                     >
                       <input
                         v-model="answers[question.id].trueFalse[choice.id]"
@@ -661,7 +661,7 @@
 
             <div
               v-else-if="isFillBlanksQuestion(question)"
-              class="rounded-lg border border-gray-20 p-4 text-gray-800"
+              class="rounded-lg border border-gray-20 p-4 text-gray-90"
             >
               <ExerciseFillBlanksRuntime
                 v-model="answers[question.id].blanks"
@@ -684,7 +684,7 @@
             >
               <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
                 <div class="space-y-3">
-                  <div class="text-sm font-semibold text-gray-80">
+                  <div class="text-sm font-semibold text-gray-90">
                     {{ t("Drop each option on the matching answer") }}
                   </div>
 
@@ -696,7 +696,7 @@
                     @drop.prevent="onMatchingDrop(question, prompt.id)"
                   >
                     <div
-                      class="exercise-runtime-html min-w-0 text-gray-900"
+                      class="exercise-runtime-html min-w-0 text-gray-90"
                       dir="auto"
                       v-html="displayTranslatedHtml(prompt.answer)"
                     />
@@ -706,8 +706,8 @@
                       class="min-h-[3.25rem] rounded-lg border border-dashed px-3 py-2 text-start text-sm transition"
                       :class="
                         selectedMatchingOptionId(question, prompt.id)
-                          ? 'border-primary bg-primary/5 text-gray-900'
-                          : 'border-gray-30 bg-gray-15 text-gray-500 hover:border-primary hover:bg-primary/5'
+                          ? 'border-primary bg-primary-light text-gray-90'
+                          : 'border-gray-30 bg-gray-15 text-gray-90 hover:border-primary hover:bg-primary-light'
                       "
                       @click="assignSelectedMatchingOption(question, prompt.id)"
                     >
@@ -739,7 +739,7 @@
                 </div>
 
                 <aside class="space-y-3 rounded-lg border border-gray-20 bg-gray-15 p-3">
-                  <div class="text-sm font-semibold text-gray-80">
+                  <div class="text-sm font-semibold text-gray-90">
                     {{ t("Options") }}
                   </div>
 
@@ -763,13 +763,13 @@
                     />
                     <span
                       v-if="isMatchingOptionAssigned(question, option.id)"
-                      class="mt-1 block text-xs text-gray-500"
+                      class="mt-1 block text-xs text-gray-90"
                     >
                       {{ t("Already matched") }}
                     </span>
                   </button>
 
-                  <p class="text-xs text-gray-500">
+                  <p class="text-xs text-gray-90">
                     {{ t("You can drag an option to an answer, or select an option and then click a target box.") }}
                   </p>
                 </aside>
@@ -811,7 +811,7 @@
               v-else-if="isDraggableQuestion(question)"
               class="space-y-3"
             >
-              <div class="rounded-lg border border-gray-20 bg-gray-15 p-3 text-sm text-gray-700">
+              <div class="rounded-lg border border-gray-20 bg-gray-15 p-3 text-sm text-gray-90">
                 {{ t("Put the items in the correct order.") }}
               </div>
 
@@ -831,7 +831,7 @@
                   >
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-primary"
                       >
                         {{ index + 1 }}
                       </span>
@@ -845,7 +845,7 @@
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === 0"
                         @click="moveDraggableItem(question, index, index - 1)"
                       >
@@ -853,7 +853,7 @@
                       </button>
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === draggableAnswerItems(question).length - 1"
                         @click="moveDraggableItem(question, index, index + 1)"
                       >
@@ -880,7 +880,7 @@
                   <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-primary"
                       >
                         {{ index + 1 }}
                       </span>
@@ -894,7 +894,7 @@
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === 0"
                         @click="moveDraggableItem(question, index, index - 1)"
                       >
@@ -902,7 +902,7 @@
                       </button>
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === draggableAnswerItems(question).length - 1"
                         @click="moveDraggableItem(question, index, index + 1)"
                       >
@@ -913,7 +913,7 @@
                 </li>
               </ol>
 
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-gray-90">
                 {{
                   isDraggableHorizontal(question)
                     ? t("You can drag items left or right, or use the move buttons to change the order.")
@@ -943,7 +943,7 @@
             >
               <div
                 v-if="currentCalculatedVariation(question).text"
-                class="exercise-runtime-html rounded-lg border border-gray-20 p-3 text-sm text-gray-800"
+                class="exercise-runtime-html rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(currentCalculatedVariation(question).text)"
               />
@@ -961,7 +961,7 @@
             >
               <p
                 v-if="scratchExampleUrls[question.id]"
-                class="text-sm text-gray-700"
+                class="text-sm text-gray-90"
               >
                 {{ t("Share your project on Scratch and paste its public project URL as your answer.") }}
               </p>
@@ -981,20 +981,20 @@
               class="space-y-2"
             >
               <input
-                class="block w-full text-sm text-gray-700"
+                class="block w-full text-sm text-gray-90"
                 :name="`question_${question.id}_file`"
                 type="file"
                 @change="onUploadAnswerFileChange(question, $event)"
               />
               <div
                 v-if="answers[question.id]?.uploadFileName"
-                class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
+                class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
               >
                 {{ t("Selected files") }}: {{ answers[question.id].uploadFileName }}
               </div>
               <div
                 v-if="answers[question.id]?.uploadedFiles?.length"
-                class="space-y-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                class="space-y-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
               >
                 <div class="font-semibold">{{ t("Upload file") }}</div>
                 <div
@@ -1020,7 +1020,7 @@
               class="space-y-3"
             >
               <div class="rounded-lg border border-gray-20 bg-gray-10 p-3">
-                <div class="mb-2 text-sm font-semibold text-gray-800">
+                <div class="mb-2 text-sm font-semibold text-gray-90">
                   {{ t("Record answer") }}
                 </div>
                 <AudioRecorder
@@ -1062,11 +1062,11 @@
               </div>
 
               <div class="space-y-2 rounded-lg border border-gray-20 bg-white p-3">
-                <div class="text-sm font-semibold text-gray-800">
+                <div class="text-sm font-semibold text-gray-90">
                   {{ t("Or upload an audio file") }}
                 </div>
                 <input
-                  class="block w-full text-sm text-gray-700"
+                  class="block w-full text-sm text-gray-90"
                   :name="`question_${question.id}_audio`"
                   :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
                   type="file"
@@ -1084,13 +1084,13 @@
 
               <div
                 v-if="answers[question.id]?.oralFileName"
-                class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
+                class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
               >
                 {{ t("Selected audio") }}: {{ answers[question.id].oralFileName }}
               </div>
               <div
                 v-if="answers[question.id]?.uploadedFiles?.length"
-                class="space-y-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                class="space-y-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
               >
                 <div class="font-semibold">{{ t("Uploaded audio") }}</div>
                 <div
@@ -1115,7 +1115,7 @@
               v-else-if="isOnlyofficeQuestion(question)"
               class="space-y-3"
             >
-              <div class="rounded-lg border border-info/30 bg-support-1 p-4 text-sm text-support-4">
+              <div class="rounded-lg border border-info-border bg-support-1 p-4 text-sm text-support-4">
                 <div class="mb-2 font-semibold text-gray-90">
                   {{ t("Office document") }}
                 </div>
@@ -1158,7 +1158,7 @@
                 </div>
                 <p
                   v-if="answers[question.id]?.onlyofficePreparing"
-                  class="mt-3 text-xs text-gray-600"
+                  class="mt-3 text-xs text-gray-90"
                 >
                   {{ t("Preparing Office document") }}
                 </p>
@@ -1184,7 +1184,7 @@
 
               <div
                 v-if="onlyofficeAttemptFiles(question).length"
-                class="space-y-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                class="space-y-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
               >
                 <div class="font-semibold">{{ t("Submitted document") }}</div>
                 <div
@@ -1241,7 +1241,7 @@
                     <span
                       v-for="(textAnnotation, textIndex) in annotationTexts(question)"
                       :key="`${question.id}-annotation-text-${textIndex}`"
-                      class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 px-2 py-1 text-xs font-semibold text-primary shadow"
+                      class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded bg-white px-2 py-1 text-xs font-semibold text-primary shadow"
                       :style="annotationPointStyle(question, textAnnotation)"
                     >
                       {{ textAnnotation.text }}
@@ -1250,7 +1250,7 @@
                 </div>
                 <div
                   v-else
-                  class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
+                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
                 >
                   {{ t("No annotation image available") }}
                 </div>
@@ -1264,8 +1264,8 @@
                       class="rounded border px-3 py-2 text-sm font-semibold"
                       :class="
                         answers[question.id]?.annotationMode === 'path'
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-gray-30 text-gray-700'
+                          ? 'border-primary bg-primary-light text-primary'
+                          : 'border-gray-30 text-gray-90'
                       "
                       type="button"
                       @click="setAnnotationMode(question, 'path')"
@@ -1276,8 +1276,8 @@
                       class="rounded border px-3 py-2 text-sm font-semibold"
                       :class="
                         answers[question.id]?.annotationMode === 'text'
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-gray-30 text-gray-700'
+                          ? 'border-primary bg-primary-light text-primary'
+                          : 'border-gray-30 text-gray-90'
                       "
                       type="button"
                       @click="setAnnotationMode(question, 'text')"
@@ -1290,7 +1290,7 @@
                     v-if="answers[question.id]?.annotationMode === 'text'"
                     class="space-y-2"
                   >
-                    <label class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <label class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                       {{ t("Text to place") }}
                     </label>
                     <input
@@ -1299,34 +1299,34 @@
                       :name="`question_${question.id}_annotation_text`"
                       type="text"
                     />
-                    <p class="text-xs text-gray-500">
+                    <p class="text-xs text-gray-90">
                       {{ t("Click the image to place the text annotation.") }}
                     </p>
                   </div>
                   <p
                     v-else
-                    class="text-xs text-gray-500"
+                    class="text-xs text-gray-90"
                   >
                     {{ t("Click the image to add path points. Use Start new path to separate paths.") }}
                   </p>
 
                   <div class="flex flex-wrap gap-2">
                     <button
-                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-10"
+                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
                       type="button"
                       @click="startNewAnnotationPath(question)"
                     >
                       {{ t("Start new path") }}
                     </button>
                     <button
-                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-10"
+                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
                       type="button"
                       @click="undoAnnotation(question)"
                     >
                       {{ t("Undo") }}
                     </button>
                     <button
-                      class="rounded border border-danger/30 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
+                      class="rounded border border-danger-border px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
                       type="button"
                       @click="clearAnnotation(question)"
                     >
@@ -1334,7 +1334,7 @@
                     </button>
                   </div>
 
-                  <div class="space-y-2 text-xs text-gray-700">
+                  <div class="space-y-2 text-xs text-gray-90">
                     <div class="font-semibold text-gray-90">
                       {{ t("Current annotations") }}
                     </div>
@@ -1369,7 +1369,7 @@
                     >
                       <polygon
                         v-if="hotspotPlacedPoints(question).length >= 3"
-                        class="fill-primary/20 stroke-primary"
+                        class="fill-primary-light stroke-primary"
                         :points="hotspotDelineationSvgPoints(question)"
                         stroke-linejoin="round"
                         stroke-width="3"
@@ -1400,7 +1400,7 @@
                 </div>
                 <div
                   v-else
-                  class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
+                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
                 >
                   {{ t("No hotspot image available") }}
                 </div>
@@ -1410,7 +1410,7 @@
                     <div class="text-sm font-semibold text-gray-90">
                       {{ t("Delineation") }}
                     </div>
-                    <div class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4">
+                    <div class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4">
                       {{ t("Click the image to draw the delineation polygon.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
@@ -1418,21 +1418,21 @@
                     </div>
                     <div class="flex flex-wrap gap-2">
                       <button
-                        class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-10"
+                        class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
                         type="button"
                         @click="undoHotspotDelineation(question)"
                       >
                         {{ t("Undo") }}
                       </button>
                       <button
-                        class="rounded border border-danger/30 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
+                        class="rounded border border-danger-border px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
                         type="button"
                         @click="clearHotspotDelineation(question)"
                       >
                         {{ t("Clear") }}
                       </button>
                     </div>
-                    <div class="text-xs text-gray-70">
+                    <div class="text-xs text-gray-90">
                       {{ t("Points") }}: {{ hotspotPlacedPoints(question).length }}
                     </div>
                   </template>
@@ -1447,8 +1447,8 @@
                         class="w-full rounded-lg border px-3 py-2 text-start text-sm transition hover:bg-gray-10"
                         :class="
                           Number(answers[question.id].selectedHotspotAnswerId) === Number(zone.id)
-                            ? 'border-primary bg-primary/5 text-primary'
-                            : 'border-gray-20 text-gray-700'
+                            ? 'border-primary bg-primary-light text-primary'
+                            : 'border-gray-20 text-gray-90'
                         "
                         type="button"
                         @click="selectHotspotZone(question, zone.id)"
@@ -1475,7 +1475,7 @@
                         </div>
                       </button>
                     </div>
-                    <div class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4">
+                    <div class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4">
                       {{ t("Select an answer, then click on the image to mark it.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
@@ -1492,13 +1492,13 @@
             >
               <div
                 v-if="question.content?.description || question.description"
-                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-800"
+                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.content?.description || question.description)"
               />
               <div
                 v-else
-                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90"
               >
                 {{ t("Media question") }}
               </div>
@@ -1510,13 +1510,13 @@
             >
               <div
                 v-if="question.content?.description || question.description"
-                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-800"
+                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.content?.description || question.description)"
               />
               <div
                 v-else
-                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90"
               >
                 {{ t("Page break") }}
               </div>
@@ -1524,7 +1524,7 @@
 
             <div
               v-else
-              class="rounded-lg border border-yellow-100 bg-yellow-50 p-3 text-sm text-yellow-800"
+              class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-gray-90"
             >
               {{ t("This question type cannot be displayed in this player.") }}
             </div>
@@ -1532,7 +1532,7 @@
 
           <div
             v-if="showReviewLaterOption(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
-            class="mt-4 rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
+            class="mt-4 rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
           >
             <label class="flex items-center gap-2">
               <input
@@ -1601,7 +1601,7 @@
               <div
                 v-for="(entry, entryIndex) in feedbackEntries(directFeedbackForQuestion(question))"
                 :key="`${question.id}-feedback-${entryIndex}`"
-                class="rounded border border-gray-20 bg-white/80 p-3"
+                class="rounded border border-gray-20 bg-white p-3"
               >
                 <div
                   v-if="entry.answer"
@@ -1611,7 +1611,7 @@
                 />
                 <div
                   v-if="entry.comment"
-                  class="exercise-runtime-html mt-1 text-gray-700"
+                  class="exercise-runtime-html mt-1 text-gray-90"
                   dir="auto"
                   v-html="displayTranslatedHtml(entry.comment)"
                 />
@@ -1625,7 +1625,7 @@
 
         <div
           v-if="requiresSavedAnswerConfirmation"
-          class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
+          class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
         >
           <label class="flex items-start gap-3">
             <input
@@ -1731,7 +1731,7 @@
 
       <section
         v-if="canManage && isPreviewFinished"
-        class="space-y-4 rounded-xl border border-success/30 bg-success/10 p-5 text-sm text-gray-700 shadow-sm"
+        class="space-y-4 rounded-xl border border-success-border bg-success-light p-5 text-sm text-gray-90 shadow-sm"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">
@@ -1772,7 +1772,7 @@
       header-icon="alert-circle"
     >
       <div class="space-y-4">
-        <p class="text-sm text-gray-700">
+        <p class="text-sm text-gray-90">
           {{ t("Describe the error or problem you found. Your report will be sent to the teacher.") }}
         </p>
 
@@ -1786,7 +1786,7 @@
 
         <div
           v-if="questionFeedbackReportError"
-          class="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+          class="rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
         >
           {{ questionFeedbackReportError }}
         </div>
@@ -1848,7 +1848,7 @@
             />
             <div
               v-if="entry.comment"
-              class="exercise-runtime-html mt-1 text-gray-700"
+              class="exercise-runtime-html mt-1 text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(entry.comment)"
             />
@@ -1875,7 +1875,7 @@
       :title="displayText(categoryReminder?.categoryTitle, t('Question category'))"
       header-icon="alert-circle-outline"
     >
-      <div class="space-y-4 text-sm text-gray-700">
+      <div class="space-y-4 text-sm text-gray-90">
         <p>
           {{
             t(
@@ -1918,7 +1918,7 @@
               </span>
               <span
                 v-if="!savedQuestionIds.has(Number(question.id))"
-                class="mt-1 inline-block rounded bg-danger/10 px-2 py-0.5 text-xs text-danger"
+                class="mt-1 inline-block rounded bg-danger-light px-2 py-0.5 text-xs text-danger"
               >
                 {{ t("Questions without answer") }}
               </span>
@@ -1977,7 +1977,7 @@
       :title="t('Recording help')"
       header-icon="microphone"
     >
-      <p class="text-sm text-gray-800">
+      <p class="text-sm text-gray-90">
         {{
           t(
             "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on “Stop recording” then select “End exercise”. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.",
@@ -3708,14 +3708,14 @@ function feedbackStatusClass(feedback) {
   const status = feedback?.status || ""
 
   if (status === "correct") {
-    return "border-success/30 bg-success/10 text-success"
+    return "border-success-border bg-success-light text-success"
   }
 
   if (status === "partial" || status === "pending") {
-    return "border-warning/30 bg-warning/10 text-warning"
+    return "border-warning-border bg-warning-light text-warning"
   }
 
-  return "border-danger/30 bg-danger/10 text-danger"
+  return "border-danger-border bg-danger-light text-danger"
 }
 
 function formatScore(value) {
@@ -3825,14 +3825,14 @@ function matchingOptionButtonClass(question, optionId) {
   const isAssigned = isMatchingOptionAssigned(question, safeOptionId)
 
   if (isSelected) {
-    return "border-primary bg-primary/10 text-primary"
+    return "border-primary bg-primary-light text-primary"
   }
 
   if (isAssigned) {
-    return "border-gray-25 bg-white text-gray-500 opacity-70 hover:border-primary"
+    return "border-gray-25 bg-white text-gray-90 opacity-70 hover:border-primary"
   }
 
-  return "border-gray-30 bg-white text-gray-900 hover:border-primary hover:bg-primary/5"
+  return "border-gray-30 bg-white text-gray-90 hover:border-primary hover:bg-primary-light"
 }
 
 function selectMatchingOption(question, optionId) {

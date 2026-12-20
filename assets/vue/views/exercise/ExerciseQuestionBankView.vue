@@ -17,21 +17,21 @@
       <h1 class="text-xl font-semibold text-gray-90">
         {{ t("Recycle existing questions") }}
       </h1>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{ isGlobalMode ? t("Manage all questions") : t("Add question to test") }}
       </p>
     </section>
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
+      class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
     >
       {{ infoMessage }}
     </div>
@@ -137,7 +137,7 @@
     </form>
 
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 shadow-sm">
-      <div class="space-y-1 text-sm text-gray-700">
+      <div class="space-y-1 text-sm text-gray-90">
         <div>{{ t("Questions") }}: {{ totalItems }}</div>
         <div v-if="!isGlobalMode" id="question-bank-exercise-count">
           {{ t("Questions in test") }}: {{ exerciseQuestionCount }}
@@ -157,7 +157,7 @@
         />
       </div>
       <div v-else class="flex flex-wrap items-center gap-2">
-        <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
+        <span class="text-sm text-gray-90">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
         <BaseButton
           :disabled="0 === selectedQuestionIds.length || isSaving || isLoading"
           :label="t('Assign scores')"
@@ -168,10 +168,10 @@
       </div>
     </div>
 
-    <p class="text-sm text-gray-600">
+    <p class="text-sm text-gray-90">
       {{ t("Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score.") }}
     </p>
-    <p v-if="isGlobalMode" class="text-sm text-gray-600">
+    <p v-if="isGlobalMode" class="text-sm text-gray-90">
       {{ t("Only unused single-answer questions owned by this context can receive bulk scores.") }}
     </p>
 
@@ -316,13 +316,13 @@
             </div>
             <div
               v-if="displayText(data.description)"
-              class="text-xs text-gray-600"
+              class="text-xs text-gray-90"
             >
               {{ displayText(data.description) }}
             </div>
-            <p v-if="data.alreadyInExercise" class="text-xs font-semibold text-gray-600">{{ t("Already in test") }}</p>
+            <p v-if="data.alreadyInExercise" class="text-xs font-semibold text-gray-90">{{ t("Already in test") }}</p>
             <template v-for="field in questionFields" :key="field.id">
-              <p v-if="data.fieldValues?.[field.id]" class="break-words text-xs text-gray-600">
+              <p v-if="data.fieldValues?.[field.id]" class="break-words text-xs text-gray-90">
                 <span class="font-semibold">{{ field.label }}:</span> {{ formatFieldValue(field, data.fieldValues[field.id]) }}
               </p>
             </template>
@@ -344,7 +344,7 @@
               @error="useFallbackIcon"
             />
           </div>
-          <div class="mt-1 text-center text-xs text-gray-600">
+          <div class="mt-1 text-center text-xs text-gray-90">
             {{ translatedQuestionTypeLabel(data.typeLabel) }}
           </div>
         </template>
@@ -363,7 +363,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.difficulty }}</span>
+          <span class="font-semibold text-gray-90">{{ data.difficulty }}</span>
         </template>
       </Column>
 

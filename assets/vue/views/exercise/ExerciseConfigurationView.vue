@@ -28,21 +28,21 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-gray-90"
     >
       {{ successMessage }}
     </div>
@@ -58,7 +58,7 @@
 
       <div
         v-if="!isEditMode && settings.showBuyCoursesUpgradeCta"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"
+        class="rounded-xl border border-info-border bg-info-light p-4 text-sm text-gray-90"
       >
         {{ t("Tired of writing questions?") }}
         <a
@@ -82,7 +82,7 @@
       />
 
       <button
-        class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-dark"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-gradient"
         type="button"
         @click="showAdvancedSettings = !showAdvancedSettings"
       >
@@ -241,7 +241,7 @@
 
             <div
               v-if="hasCategoryMatrixWarning"
-              class="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800"
+              class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-gray-90"
             >
               {{ t("Make sure you have enough questions in your categories.") }}
             </div>
@@ -272,7 +272,7 @@
                     <td class="px-3 py-2 font-medium text-gray-90">
                       {{ row.categoryId === 0 ? t("No category") : row.title }}
                     </td>
-                    <td class="px-3 py-2 text-gray-70">{{ row.availableQuestions }}</td>
+                    <td class="px-3 py-2 text-gray-90">{{ row.availableQuestions }}</td>
                     <td class="px-3 py-2">
                       <BaseInputNumber
                         :id="`exercise-category-matrix-${row.categoryId}`"
@@ -693,7 +693,7 @@
           >
             <div class="space-y-1">
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Classification") }}</h3>
-              <p class="text-xs text-gray-600">
+              <p class="text-xs text-gray-90">
                 {{ t("Use these fields to classify the exercise independently from its display options.") }}
               </p>
             </div>
@@ -721,7 +721,7 @@
                   :options="languageOptions"
                   :hide-when-single-language="false"
                 />
-                <p class="text-xs text-gray-600">
+                <p class="text-xs text-gray-90">
                   {{
                     t(
                       "Identifies the language of this exercise as resource metadata. It does not enable search indexing by itself.",
@@ -770,7 +770,7 @@
               type="primary-text"
               @click="showMetadata = !showMetadata"
             />
-            <p class="text-xs text-gray-600">
+            <p class="text-xs text-gray-90">
               {{
                 t(
                   "Metadata contains skills and additional fields configured for exercises. It is optional and remains hidden until opened.",

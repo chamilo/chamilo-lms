@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-3">
-    <p class="text-sm text-gray-70">{{ t("Choose a group, then select words. Select a marked word again to clear it.") }}</p>
-    <p class="text-sm text-gray-70">{{ t("Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero.") }}</p>
+    <p class="text-sm text-gray-90">{{ t("Choose a group, then select words. Select a marked word again to clear it.") }}</p>
+    <p class="text-sm text-gray-90">{{ t("Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero.") }}</p>
     <div class="flex flex-wrap gap-2" role="group" :aria-label="t('Word groups')">
       <button
         v-for="(group, index) in groups"
@@ -45,7 +45,7 @@
         {{ word.text }}
         <span
           v-if="wordGroup(word.id)"
-          class="block text-xs text-gray-70"
+          class="block text-xs text-gray-90"
         >{{ wordGroup(word.id).label }}</span>
       </button>
     </div>

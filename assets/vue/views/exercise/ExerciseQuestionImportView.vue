@@ -5,7 +5,7 @@
         <h2 class="text-h2 font-semibold text-gray-90">
           {{ t(title || defaultTitle) }}
         </h2>
-        <p class="mt-1 text-body-2 text-gray-60">
+        <p class="mt-1 text-body-2 text-gray-90">
           {{ t(descriptionText) }}
         </p>
       </div>
@@ -19,14 +19,14 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-gray-90"
     >
       <p class="font-semibold">{{ successMessage }}</p>
       <p
@@ -151,14 +151,14 @@
       </div>
     </form>
 
-    <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700">
+    <div class="rounded-xl border border-info-border bg-info-light p-4 text-sm text-gray-90">
       <p class="font-semibold">{{ t(sampleTitle) }}</p>
-      <pre class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-4 text-xs text-gray-800">{{ sample }}</pre>
+      <pre class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-4 text-xs text-gray-90">{{ sample }}</pre>
     </div>
 
     <div
       v-if="rowErrors.length > 0"
-      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-gray-90"
     >
       <p class="font-semibold">{{ t("Import warnings") }}</p>
       <ul class="mt-2 list-disc space-y-1 ps-5">

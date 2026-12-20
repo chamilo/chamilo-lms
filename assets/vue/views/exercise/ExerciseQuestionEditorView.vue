@@ -13,14 +13,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
@@ -38,21 +38,21 @@
       <div class="mt-4 space-y-3">
         <div
           v-if="isLoadingFeedbackReports"
-          class="text-sm text-gray-700"
+          class="text-sm text-gray-90"
         >
           {{ t("Loading") }}
         </div>
 
         <div
           v-else-if="feedbackReportsError"
-          class="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
+          class="rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
         >
           {{ feedbackReportsError }}
         </div>
 
         <div
           v-else-if="feedbackReportsLoaded && feedbackReports.length === 0"
-          class="text-sm text-gray-700"
+          class="text-sm text-gray-90"
         >
           {{ t("No learner reports have been submitted for this question.") }}
         </div>
@@ -68,7 +68,7 @@
                 <div class="font-semibold text-gray-90">
                   {{ report.userName || t("Learner") }}
                 </div>
-                <div class="text-xs text-gray-600">
+                <div class="text-xs text-gray-90">
                   {{ formatFeedbackReportTime(report.feedbackTime) }}
                   <span v-if="report.exerciseTitle"> · {{ report.exerciseTitle }}</span>
                 </div>
@@ -85,7 +85,7 @@
               />
             </div>
 
-            <p class="mt-3 whitespace-pre-wrap text-sm text-gray-800">
+            <p class="mt-3 whitespace-pre-wrap text-sm text-gray-90">
               {{ report.feedback }}
             </p>
           </article>
@@ -108,14 +108,14 @@
 
         <div
           v-if="summaryText"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm font-medium text-support-4"
+          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm font-medium text-support-4"
         >
           {{ summaryText }}
         </div>
 
         <div
           v-if="isReadOnlyFromLearningPath"
-          class="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-800"
+          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm font-medium text-gray-90"
         >
           {{ t(learningPathReadOnlyMessage) }}
         </div>
@@ -134,7 +134,7 @@
       >
         <div class="space-y-4">
           <section class="space-y-3">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-70">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Question settings") }}
             </h2>
 
@@ -214,7 +214,7 @@
             v-if="allowQuestionFeedback"
             class="space-y-3"
           >
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-70">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Feedback") }}
             </h2>
             <BaseTextArea
@@ -243,7 +243,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ structuralQuestionTitle }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ structuralQuestionHelp }}
           </p>
         </div>
@@ -283,7 +283,7 @@
         >
           <div class="space-y-1">
             <h3 class="text-sm font-semibold text-gray-90">{{ t("Attached questions") }}</h3>
-            <p class="text-xs text-gray-600">
+            <p class="text-xs text-gray-90">
               {{ t("Only questions attached to this media question inside the current exercise are listed here.") }}
             </p>
           </div>
@@ -301,7 +301,7 @@
                 <p class="font-medium text-gray-90">
                   {{ question.position }}. {{ question.title || t("Untitled") }}
                 </p>
-                <p class="text-xs text-gray-600">{{ t(question.typeLabel || "Question") }}</p>
+                <p class="text-xs text-gray-90">{{ t(question.typeLabel || "Question") }}</p>
               </div>
 
               <BaseButton
@@ -317,7 +317,7 @@
 
           <p
             v-else
-            class="text-sm text-gray-600"
+            class="text-sm text-gray-90"
           >
             {{ t("No questions are attached to this media question in the current exercise.") }}
           </p>
@@ -336,12 +336,12 @@
           :min="0"
           :step="0.1"
         />
-        <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
+        <p class="self-end pb-2 text-sm text-gray-90 md:col-span-2">
           {{ manualCorrectionHelpText }}
         </p>
         <p
           v-if="isOpenQuestion"
-          class="text-sm text-gray-70 md:col-span-3"
+          class="text-sm text-gray-90 md:col-span-3"
         >
           {{
             t(
@@ -357,7 +357,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Office document") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Upload the Office document template that learners will edit with OnlyOffice.") }}
           </p>
         </div>
@@ -371,7 +371,7 @@
 
         <div
           v-if="form.onlyofficeTemplateName"
-          class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3 text-sm text-gray-80"
+          class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3 text-sm text-gray-90"
         >
           <p class="font-semibold">{{ t("Current Office document") }}</p>
           <a
@@ -398,7 +398,7 @@
           />
         </div>
 
-        <div class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+        <div class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-gray-90">
           {{ t("This question is corrected manually after the learner submits the edited document.") }}
         </div>
       </section>
@@ -409,7 +409,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ hotspotEditorTitle }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Upload image (jpg, png or gif) to apply hotspots.") }}
           </p>
         </div>
@@ -417,7 +417,7 @@
         <div class="grid gap-4 md:grid-cols-3">
           <div
             v-if="!isHotspotCombinationQuestion"
-            class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4 md:col-span-3"
+            class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4 md:col-span-3"
           >
             {{ t("Total score is calculated as the sum of hotspot scores.") }}
             <span class="font-semibold">{{ formatScore(hotspotTotalScore) }}</span>
@@ -447,7 +447,7 @@
         >
           <p
             v-if="form.hotspotImageName"
-            class="text-sm font-semibold text-gray-80"
+            class="text-sm font-semibold text-gray-90"
           >
             {{ form.hotspotImageName }}
           </p>
@@ -576,14 +576,14 @@
             </svg>
           </div>
 
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Select a hotspot row, choose its shape, then draw over the image. For polygons, click each point and finish the polygon, or double-click to finish.") }}
           </p>
         </div>
 
         <section
           v-if="showHotspotDelineationScenario"
-          class="space-y-3 rounded-lg border border-info/30 bg-support-1 px-4 py-3"
+          class="space-y-3 rounded-lg border border-info-border bg-support-1 px-4 py-3"
         >
           <h3 class="text-sm font-semibold uppercase tracking-wide text-support-4">
             {{ t("Adaptive behavior (success/failure)") }}
@@ -619,7 +619,7 @@
             />
           </div>
 
-          <div class="rounded-lg border border-info/20 bg-white p-3 text-sm text-gray-80">
+          <div class="rounded-lg border border-info-border bg-white p-3 text-sm text-gray-90">
             <div class="mb-2 font-semibold text-gray-90">
               {{ t("Dependency tree") }}
             </div>
@@ -712,7 +712,7 @@
                 <tr
                   v-for="(item, index) in form.hotspotItems"
                   :key="item.localId"
-                  :class="index === currentHotspotIndex ? 'bg-primary/5' : ''"
+                  :class="index === currentHotspotIndex ? 'bg-primary-light' : ''"
                 >
                   <td class="border border-gray-20 px-2 py-2 align-top">{{ index + 1 }}</td>
                   <td class="border border-gray-20 px-2 py-2 align-top">
@@ -756,7 +756,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}: 0
                     </div>
@@ -776,7 +776,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </div>
@@ -796,7 +796,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </div>
@@ -816,7 +816,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </div>
@@ -863,7 +863,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Annotation") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Upload image (jpg, png or gif) to apply hotspots.") }}
           </p>
         </div>
@@ -891,7 +891,7 @@
           />
           <p
             v-if="form.annotationImageName"
-            class="text-sm text-gray-70"
+            class="text-sm text-gray-90"
           >
             {{ form.annotationImageName }}
           </p>
@@ -912,14 +912,14 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Calculated answer") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Please type your text below and use square brackets [...] to define one or more blanks.") }}
           </p>
         </div>
 
         <div
           v-if="isEditMode && !form.calculatedRanges.length"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4"
+          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4"
         >
           {{ t("The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged.") }}
         </div>
@@ -933,7 +933,7 @@
           @update:model-value="syncCalculatedRanges"
         />
 
-        <div class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4">
+        <div class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4">
           {{ t("If you want only integer values write both limits without decimals") }}
         </div>
 
@@ -954,7 +954,7 @@
               <tr
                 v-for="(range, index) in form.calculatedRanges"
                 :key="`calculated-range-${range.token}-${index}`"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3">
                   <code class="rounded bg-gray-15 px-2 py-1 text-gray-90">{{ range.token }}</code>
@@ -977,7 +977,7 @@
                     @blur="refreshCalculatedRandom(range)"
                   />
                 </td>
-                <td class="border-t border-gray-20 px-3 py-3 text-gray-80">
+                <td class="border-t border-gray-20 px-3 py-3 text-gray-90">
                   {{ t("Range value") }}: {{ range.random }}
                 </td>
               </tr>
@@ -1014,7 +1014,7 @@
         </div>
 
         <a
-          class="inline-flex w-fit items-center rounded-lg border border-info/30 bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-primary/10"
+          class="inline-flex w-fit items-center rounded-lg border border-info-border bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-primary-light"
           href="/main/exercise/evalmathnotation.php"
           rel="noopener noreferrer"
           target="_blank"
@@ -1037,17 +1037,17 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Fill in blanks") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Use the selected markers to define blanks. Example: The capital of Peru is [Lima].") }}
           </p>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{
               t(
                 "To turn a blank into a dropdown menu, separate the choices with a single |, the first one being the correct answer. Example: The capital of Peru is [Lima|Paris|Bogota].",
               )
             }}
           </p>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("To allow several correct answers, separate them with ||. Example: 1||one||uno.") }}
           </p>
         </div>
@@ -1116,7 +1116,7 @@
             type="secondary"
             @click="syncFillBlankItems"
           />
-          <span class="text-sm text-gray-70">
+          <span class="text-sm text-gray-90">
             {{ formatTranslatedText("Detected blanks: {0}", [form.fillBlankItems.length]) }}
           </span>
         </div>
@@ -1143,7 +1143,7 @@
               <tr
                 v-for="(blank, index) in form.fillBlankItems"
                 :key="`blank-${index}`"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1182,7 +1182,7 @@
 
         <div
           v-else
-          class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800"
+          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-gray-90"
         >
           {{ t("Please define at least one blank with the selected marker") }}
         </div>
@@ -1194,7 +1194,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Answer list") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Enter the dropdown options, one answer by line. Then mark the expected answers below, like the legacy tool.") }}
           </p>
         </div>
@@ -1213,7 +1213,7 @@
             type="secondary"
             @click="syncDropdownAnswersFromList"
           />
-          <span class="text-sm text-gray-70">
+          <span class="text-sm text-gray-90">
             {{ formatTranslatedText("Options: {0}", [dropdownOptionCount]) }}
           </span>
         </div>
@@ -1230,7 +1230,7 @@
             :min="0"
             :step="0.1"
           />
-          <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
+          <p class="self-end pb-2 text-sm text-gray-90 md:col-span-2">
             {{ t('This dropdown combination question uses one global score, like legacy.') }}
           </p>
         </div>
@@ -1304,7 +1304,7 @@
 
         <div
           v-else
-          class="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning"
+          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-warning"
         >
           {{ t("Please enter at least two dropdown options.") }}
         </div>
@@ -1315,7 +1315,7 @@
         class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
       >
         <h2 class="text-xl font-semibold text-gray-90">{{ t("Select words") }}</h2>
-        <p class="text-sm text-gray-70">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
         <div class="space-y-1">
           <label for="exercise-word-groups">{{ t("Word groups") }}</label>
           <textarea
@@ -1376,7 +1376,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Match them") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Create destination options first, then link each item to the correct option.") }}
           </p>
         </div>
@@ -1401,7 +1401,7 @@
               <tr
                 v-for="(pair, index) in form.matchingPairs"
                 :key="pair.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1463,7 +1463,7 @@
               <tr
                 v-for="(option, index) in form.matchingOptions"
                 :key="option.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ getMatchingOptionLabel(index + 1) }}
@@ -1494,7 +1494,7 @@
             :min="0"
             :step="0.1"
           />
-          <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
+          <p class="self-end pb-2 text-sm text-gray-90 md:col-span-2">
             {{ t('This matching combination question uses one global score, like legacy.') }}
           </p>
         </div>
@@ -1531,7 +1531,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Sequence ordering") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Create the steps and choose the expected position for each one, like legacy Draggable.") }}
           </p>
         </div>
@@ -1561,7 +1561,7 @@
               <tr
                 v-for="(item, index) in form.draggableItems"
                 :key="item.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1635,7 +1635,7 @@
 
       <section
         v-if="showUniqueAnswerAdaptiveScenario"
-        class="space-y-3 rounded-lg border border-info/30 bg-support-1 px-4 py-3"
+        class="space-y-3 rounded-lg border border-info-border bg-support-1 px-4 py-3"
       >
         <h3 class="text-sm font-semibold uppercase tracking-wide text-support-4">
           {{ t("Adaptive behavior (success/failure)") }}
@@ -1671,7 +1671,7 @@
           />
         </div>
 
-        <div class="rounded-lg border border-info/20 bg-white p-3 text-sm text-gray-80">
+        <div class="rounded-lg border border-info-border bg-white p-3 text-sm text-gray-90">
           <div class="mb-2 font-semibold text-gray-90">
             {{ t("Dependency tree") }}
           </div>
@@ -1776,7 +1776,7 @@
 
         <div
           v-if="isUniqueAnswerImage"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4"
+          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4"
         >
           <p>
             {{ t("Images will be resized (up or down) to 200x150 pixels. For a better rendering of the question, we recommend you upload only images of this size.") }}
@@ -1845,7 +1845,7 @@
 
         <div
           v-if="isDegreeCertaintyQuestion"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4"
+          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4"
         >
           {{ t("Learners will choose True or False and then select their degree of certainty during the attempt. The editor stores the same Correct/Wrong scores and certainty levels as legacy.") }}
         </div>
@@ -1876,7 +1876,7 @@
               <tr
                 v-for="(answer, index) in form.answers"
                 :key="answer.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-4 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1983,7 +1983,7 @@
         />
       </div>
 
-      <p class="text-sm text-gray-70">* {{ t("Required field") }}</p>
+      <p class="text-sm text-gray-90">* {{ t("Required field") }}</p>
     </form>
   </section>
 </template>

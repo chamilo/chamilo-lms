@@ -51,24 +51,24 @@
             <h1 class="text-2xl font-semibold text-gray-90">
               {{ displayText(title, t("Report by question")) }}
             </h1>
-            <p class="text-sm font-semibold text-gray-700">
+            <p class="text-sm font-semibold text-gray-90">
               {{ t("Answer distribution") }}
             </p>
             <div
               v-if="description"
-              class="exercise-report-by-question-html text-sm text-gray-700"
+              class="exercise-report-by-question-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
+            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
               {{ t("Questions") }}: {{ summary.totalQuestions || 0 }}
             </span>
-            <span class="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success">
+            <span class="rounded-full bg-success-light px-3 py-1 text-sm font-semibold text-success">
               {{ t("Configured answers") }}: {{ summary.totalAnswers || 0 }}
             </span>
-            <span class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning">
+            <span class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
               {{ t("Selection") }}: {{ summary.totalSelections || 0 }}
             </span>
           </div>
@@ -78,28 +78,28 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="summary.specialCountingQuestions"
-      class="rounded-xl border border-info/30 bg-info/10 p-4 text-sm text-info"
+      class="rounded-xl border border-info-border bg-info-light p-4 text-sm text-info"
     >
       {{ t("Detailed answer counting for some question types is not available in the migrated report yet.") }}
     </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}...
     </div>
 
     <div
       v-else-if="questions.length === 0 && !errorMessage"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("No report by question data found") }}
     </div>
@@ -116,12 +116,12 @@
               <h2 class="text-lg font-semibold text-gray-90">
                 {{ displayText(question.title, "-") }}
               </h2>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-gray-90">
                 #{{ question.questionId }} · {{ t(question.typeLabel || "Question") }} · {{ t("Score") }}:
                 {{ formatNumber(question.maxScore) }}
               </p>
             </div>
-            <span class="w-fit rounded-full bg-gray-15 px-3 py-1 text-sm font-semibold text-gray-700">
+            <span class="w-fit rounded-full bg-gray-15 px-3 py-1 text-sm font-semibold text-gray-90">
               {{ t("Selection") }}: {{ question.totalSelections || 0 }}
             </span>
           </div>
@@ -129,7 +129,7 @@
 
         <div
           v-if="question.usesSpecialCounting && !question.countingAvailable"
-          class="border-t border-gray-20 bg-info/5 px-4 py-3 text-sm text-info"
+          class="border-t border-gray-20 bg-info-light px-4 py-3 text-sm text-info"
         >
           {{ t("Detailed answer counting for this question type is not available in the migrated report yet.") }}
         </div>
@@ -150,7 +150,7 @@
                 <div class="font-semibold text-gray-90">
                   {{ displayText(data.answer, "-") }}
                 </div>
-                <div class="text-xs text-gray-500">
+                <div class="text-xs text-gray-90">
                   #{{ data.answerId }} · {{ t("Score") }}: {{ formatNumber(data.score) }}
                 </div>
               </div>
@@ -166,8 +166,8 @@
                 class="rounded-full px-2 py-1 text-xs font-semibold"
                 :class="
                   !question.usesSpecialCounting && data.correct
-                    ? 'bg-success/10 text-success'
-                    : 'bg-gray-15 text-gray-700'
+                    ? 'bg-success-light text-success'
+                    : 'bg-gray-15 text-gray-90'
                 "
               >
                 {{ question.usesSpecialCounting ? "—" : data.correct ? t("Yes") : t("No") }}

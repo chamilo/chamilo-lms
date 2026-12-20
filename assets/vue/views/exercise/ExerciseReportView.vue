@@ -159,10 +159,10 @@
 
     <form
       v-if="isCleanFormVisible"
-      class="flex flex-wrap items-end gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4 shadow-sm"
+      class="flex flex-wrap items-end gap-3 rounded-xl border border-danger-border bg-danger-light p-4 shadow-sm"
       @submit.prevent="confirmCleanBeforeDate"
     >
-      <label class="flex flex-col gap-1 text-sm font-semibold text-gray-700">
+      <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
         {{ t("Before date") }}
         <input
           v-model="cleanBeforeDateValue"
@@ -214,7 +214,7 @@
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-700">
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-90">
           <label class="inline-flex items-center gap-2">
             <input
               v-model="exportForm.extraData"
@@ -257,18 +257,18 @@
             </h1>
             <div
               v-if="description"
-              class="exercise-report-html text-sm text-gray-700"
+              class="exercise-report-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
+            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
               {{ t("Attempts") }}: {{ attempts.length }}
             </span>
             <span
               v-if="pendingCorrectionCount > 0"
-              class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning"
+              class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning"
             >
               {{ t("Pending corrections") }}: {{ pendingCorrectionCount }}
             </span>
@@ -336,21 +336,21 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
 
     <div
       v-if="successMessage"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
+      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-success"
     >
       {{ successMessage }}
     </div>
 
     <div
       v-if="lockedByGradebook"
-      class="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning"
+      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-warning"
     >
       {{ t("This exercise is locked by gradebook. Attempt cleanup actions are disabled.") }}
     </div>
@@ -371,7 +371,7 @@
           @click="loadRecycleBin"
         />
       </header>
-      <p class="text-sm text-gray-60">
+      <p class="text-sm text-gray-90">
         {{ t("Deleted exercise attempts can be restored with their saved answers.") }}
       </p>
       <BaseTable
@@ -430,7 +430,7 @@
           <div class="font-semibold text-gray-90">{{ displayText(data.firstName, "-") }}</div>
           <div
             v-if="showUsername"
-            class="text-xs text-gray-500"
+            class="text-xs text-gray-90"
           >
             {{ data.username }}
           </div>
@@ -602,7 +602,7 @@
     <p
       v-if="hasPartialAttemptScore"
       id="exercise-partial-score-footnote"
-      class="text-xs text-gray-600"
+      class="text-xs text-gray-90"
     >
       * {{ t("Partial score: some answers have not been reviewed yet.") }}
     </p>
@@ -1212,14 +1212,14 @@ async function deleteAttempt(attempt) {
 
 function statusClass(status) {
   if (status === "pending_correction") {
-    return "bg-warning/10 text-warning"
+    return "bg-warning-light text-warning"
   }
 
   if (status === "incomplete") {
-    return "bg-danger/10 text-danger"
+    return "bg-danger-light text-danger"
   }
 
-  return "bg-success/10 text-success"
+  return "bg-success-light text-success"
 }
 
 function formatNumber(value) {

@@ -5,7 +5,7 @@
         <h1 class="text-2xl font-semibold text-gray-90">
           {{ t("Exercises global report") }}
         </h1>
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-gray-90">
           {{ t("Select a course and export the global exercise results report as CSV.") }}
         </p>
       </div>
@@ -41,7 +41,7 @@
 
       <div class="mt-6 flex flex-wrap justify-end gap-2">
         <button
-          class="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-60"
+          class="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-gradient focus:outline-none focus:ring-2 focus:ring-primary-border disabled:cursor-not-allowed disabled:opacity-60"
           :disabled="isLoading || Number(selectedCourseId || 0) <= 0"
           type="submit"
         >
@@ -53,7 +53,7 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
     >
       {{ errorMessage }}
     </div>
@@ -77,7 +77,7 @@ const errorMessage = ref("")
 const selectedCourseId = ref(getCourseIdFromRoute())
 const courseOptions = ref([])
 const actionUrls = ref({})
-const iconActionClass = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-20 bg-white text-primary shadow-sm transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/30"
+const iconActionClass = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-20 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
 
 const courseSelectOptions = computed(() => [
   { label: t("Select a course"), value: 0 },

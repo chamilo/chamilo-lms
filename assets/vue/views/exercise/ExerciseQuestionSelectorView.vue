@@ -51,14 +51,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
 
     <div
       v-if="errorMessage || actionErrorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage || actionErrorMessage }}
     </div>
@@ -70,7 +70,7 @@
             <h1 class="text-xl font-semibold text-gray-90">
               {{ displayText(title, t("Questions")) }}
             </h1>
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-gray-90">
               {{
                 isReadOnlyFromLearningPath
                   ? t("This exercise is read-only because it is included in a learning path.")
@@ -105,12 +105,12 @@
 
         <div
           v-if="isReadOnlyFromLearningPath"
-          class="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-800"
+          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm font-medium text-gray-90"
         >
           {{ t(learningPathReadOnlyMessage) }}
         </div>
 
-        <div class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm font-medium text-support-4">
+        <div class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm font-medium text-support-4">
           {{ summaryText }}
         </div>
 
@@ -164,11 +164,11 @@
             type="danger"
             @click="confirmDeleteSelectedQuestions"
           />
-          <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
+          <span class="text-sm text-gray-90">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
         </div>
         <div
           v-if="0 === questions.length"
-          class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800"
+          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-gray-90"
         >
           {{ t("Questions list (there is no question so far).") }}
         </div>
@@ -228,7 +228,7 @@
                   </td>
                   <td class="px-3 py-3 align-middle">
                     <button
-                      class="cursor-move text-gray-70 hover:text-primary"
+                      class="cursor-move text-gray-90 hover:text-primary"
                       :title="t('Drag to reorder')"
                       type="button"
                       @click.stop
@@ -249,12 +249,12 @@
                       </div>
                       <div
                         v-if="question.delineationThresholdsMissing"
-                        class="rounded border border-yellow-200 bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800"
+                        class="rounded border border-warning-border bg-warning-light px-2 py-1 text-xs font-medium text-gray-90"
                         data-test="delineation-thresholds-warning"
                       >
                         {{ t("Thresholds need to be set for the question validation to work.") }}
                       </div>
-                      <div class="text-xs text-gray-500">
+                      <div class="text-xs text-gray-90">
                         {{ t("Click to preview") }}
                       </div>
                     </div>
@@ -359,14 +359,14 @@
                             v-html="displayTranslatedHtml(question.title)"
                           />
                         </div>
-                        <div class="text-sm font-semibold text-gray-70">
+                        <div class="text-sm font-semibold text-gray-90">
                           {{ t("Score") }}: {{ formatScore(question.score) }}
                         </div>
                       </div>
 
                       <div
                         v-if="hasHtmlContent(question.description)"
-                        class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-80"
+                        class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-90"
                         dir="auto"
                         v-html="displayTranslatedHtml(question.description)"
                       />
@@ -377,7 +377,7 @@
                       >
                         <p
                           v-if="question.annotation?.imageName"
-                          class="text-sm font-semibold text-gray-80"
+                          class="text-sm font-semibold text-gray-90"
                         >
                           {{ question.annotation.imageName }}
                         </p>
@@ -394,7 +394,7 @@
                       >
                         <p
                           v-if="question.hotspot?.imageName"
-                          class="text-sm font-semibold text-gray-80"
+                          class="text-sm font-semibold text-gray-90"
                         >
                           {{ question.hotspot.imageName }}
                         </p>
@@ -457,23 +457,23 @@
                         class="space-y-3"
                       >
                         <div
-                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-80"
+                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-90"
                           dir="auto"
                           v-html="displayTranslatedHtml(question.fillBlanks.text)"
                         />
                         <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-80">
+                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-90">
                             {{ t("Blanks") }}: {{ question.fillBlanks.items?.length || 0 }}
                           </span>
                           <span
                             v-if="question.fillBlanks.switchable"
-                            class="rounded-full bg-blue-50 px-2 py-1 text-blue-800"
+                            class="rounded-full bg-info-light px-2 py-1 text-gray-90"
                           >
                             {{ t("Switchable blanks") }}
                           </span>
                           <span
                             v-if="question.fillBlanks.caseInsensitive"
-                            class="rounded-full bg-blue-50 px-2 py-1 text-blue-800"
+                            class="rounded-full bg-info-light px-2 py-1 text-gray-90"
                           >
                             {{ t("Case insensitive") }}
                           </span>
@@ -512,7 +512,7 @@
                         </div>
                         <div
                           v-if="hasHtmlContent(question.fillBlanks.comment)"
-                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-80"
+                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-90"
                           dir="auto"
                           v-html="displayTranslatedHtml(question.fillBlanks.comment)"
                         />
@@ -529,7 +529,7 @@
                           <span
                             v-for="option in question.matching.options"
                             :key="`${question.id}-matching-option-${option.position}`"
-                            class="rounded-full bg-gray-15 px-2 py-1 text-gray-80"
+                            class="rounded-full bg-gray-15 px-2 py-1 text-gray-90"
                           >
                             {{ option.label }}: {{ displayText(option.answer, t("Option")) }}
                           </span>
@@ -599,7 +599,7 @@
                         class="space-y-3"
                       >
                         <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-80">
+                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-90">
                             {{ t("Orientation") }}:
                             {{ question.draggable.orientation === "v" ? t("Vertical") : t("Horizontal") }}
                           </span>
@@ -666,7 +666,7 @@
                               <td class="border border-gray-20 px-2 py-2 align-top">
                                 <span
                                   v-if="isTrueFalseQuestionType(question.type)"
-                                  class="rounded-full bg-gray-15 px-2 py-1 text-xs font-semibold text-gray-80"
+                                  class="rounded-full bg-gray-15 px-2 py-1 text-xs font-semibold text-gray-90"
                                 >
                                   {{ trueFalseChoiceLabel(answer) }}
                                 </span>
@@ -968,7 +968,7 @@ function isQuestionTypeDisabled(questionType) {
 
 function questionTypeCardClass(questionType) {
   return [
-    "group inline-flex h-20 w-20 items-center justify-center rounded-md border-2 border-transparent text-center transition hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/30",
+    "group inline-flex h-20 w-20 items-center justify-center rounded-md border-2 border-transparent text-center transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border",
     isQuestionTypeDisabled(questionType) ? "pointer-events-none opacity-50" : "",
   ]
 }

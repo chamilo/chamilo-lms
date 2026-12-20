@@ -51,24 +51,24 @@
             <h1 class="text-2xl font-semibold text-gray-90">
               {{ displayText(title, t("Question statistics")) }}
             </h1>
-            <p class="text-sm font-semibold text-gray-700">
+            <p class="text-sm font-semibold text-gray-90">
               {{ t("Question statistics") }}
             </p>
             <div
               v-if="description"
-              class="exercise-question-stats-html text-sm text-gray-700"
+              class="exercise-question-stats-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
+            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
               {{ t("Questions") }}: {{ summary.totalQuestions || 0 }}
             </span>
-            <span class="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success">
+            <span class="rounded-full bg-success-light px-3 py-1 text-sm font-semibold text-success">
               {{ t("Answered") }}: {{ summary.totalAnswered || 0 }}
             </span>
-            <span class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning">
+            <span class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
               {{ t("Wrong answer") }}: {{ summary.totalWrong || 0 }}
             </span>
           </div>
@@ -78,7 +78,7 @@
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
     >
       {{ errorMessage }}
     </div>
@@ -100,7 +100,7 @@
             <div class="font-semibold text-gray-90">
               {{ displayText(data.title, "-") }}
             </div>
-            <div class="text-xs text-gray-500">#{{ data.questionId }} · {{ t(data.typeLabel || "Question") }}</div>
+            <div class="text-xs text-gray-90">#{{ data.questionId }} · {{ t(data.typeLabel || "Question") }}</div>
           </div>
         </template>
       </Column>

@@ -1,7 +1,7 @@
 <template>
   <div
     ref="container"
-    class="exercise-runtime-html text-gray-800"
+    class="exercise-runtime-html text-gray-90"
     dir="auto"
     v-html="renderedHtml"
   />

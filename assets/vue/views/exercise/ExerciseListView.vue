@@ -106,7 +106,7 @@
 
     <div
       v-if="canManage && activeSearch && !isSearchVisible"
-      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm"
+      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm"
     >
       <span>{{ t("Showing results for: {0}", [activeSearch]) }}</span>
       <BaseButton
@@ -172,14 +172,14 @@
 
     <div
       v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-gray-90"
     >
       {{ successMessage }}
     </div>
 
     <div
       v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
     >
       {{ errorMessage }}
     </div>
@@ -230,33 +230,33 @@
               </div>
               <p
                 v-if="displayText(data.description)"
-                class="mt-1 text-xs text-gray-500"
+                class="mt-1 text-xs text-gray-90"
               >
                 {{ displayText(data.description) }}
               </p>
               <div class="mt-2 flex flex-wrap gap-2 text-xs">
                 <span
                   v-if="!data.visible"
-                  class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
+                  class="rounded-full bg-gray-10 px-2 py-0.5 text-gray-90"
                 >
                   {{ t("Hidden") }}
                 </span>
                 <span
                   v-if="data.isLinkedToLearningPath"
-                  class="rounded-full bg-yellow-100 px-2 py-0.5 text-yellow-800"
+                  class="rounded-full bg-warning-light px-2 py-0.5 text-gray-90"
                   :title="t(data.learningPathReadOnlyMessage)"
                 >
                   {{ t("Learning path") }}
                 </span>
                 <span
                   v-if="data.duration"
-                  class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
+                  class="rounded-full bg-info-light px-2 py-0.5 text-gray-90"
                 >
                   {{ t("Duration") }}: {{ formatDuration(data.duration) }}
                 </span>
                 <span
                   v-if="data.maxAttempt"
-                  class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
+                  class="rounded-full bg-gray-10 px-2 py-0.5 text-gray-90"
                 >
                   {{ t("Attempts") }}: {{ data.maxAttempt }}
                 </span>
@@ -278,13 +278,13 @@
 
         <Column :header="t('Dates')">
           <template #body="{ data }">
-            <div class="space-y-1 text-xs text-gray-600">
+            <div class="space-y-1 text-xs text-gray-90">
               <div>
-                <span class="font-semibold text-gray-700">{{ t("Available from") }}:</span>
+                <span class="font-semibold text-gray-90">{{ t("Available from") }}:</span>
                 {{ formatDate(data.startTime) }}
               </div>
               <div>
-                <span class="font-semibold text-gray-700">{{ t("Until") }}:</span>
+                <span class="font-semibold text-gray-90">{{ t("Until") }}:</span>
                 {{ formatDate(data.endTime) }}
               </div>
             </div>
@@ -307,7 +307,7 @@
           sortable
         >
           <template #body="{ data }">
-            <span class="font-semibold text-gray-800">{{ data.questionCount ?? 0 }}</span>
+            <span class="font-semibold text-gray-90">{{ data.questionCount ?? 0 }}</span>
           </template>
         </Column>
 
@@ -318,7 +318,7 @@
           sortable
         >
           <template #body="{ data }">
-            <span class="font-semibold text-gray-800">{{ data.attemptCount ?? 0 }}</span>
+            <span class="font-semibold text-gray-90">{{ data.attemptCount ?? 0 }}</span>
           </template>
         </Column>
 
@@ -523,7 +523,7 @@
             @click="confirmBulkAction"
           />
         </div>
-        <span class="whitespace-nowrap text-sm text-gray-600">
+        <span class="whitespace-nowrap text-sm text-gray-90">
           {{ t("Selected exercises") }}: {{ selectedExercises.length }}
         </span>
       </div>
@@ -535,7 +535,7 @@
     >
       <div
         v-if="isLoading"
-        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600 shadow-sm"
+        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
       >
         {{ t("Loading") }}
       </div>
@@ -1005,11 +1005,11 @@ function availabilityLabel(status) {
 function availabilityBadgeClass(status) {
   switch (status) {
     case "not_started":
-      return "bg-blue-100 text-blue-700"
+      return "bg-info-light text-gray-90"
     case "closed":
-      return "bg-gray-100 text-gray-700"
+      return "bg-gray-10 text-gray-90"
     default:
-      return "bg-green-100 text-green-700"
+      return "bg-success-light text-gray-90"
   }
 }
 

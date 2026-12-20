@@ -7,8 +7,10 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use AppPlugin;
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Plugin;
 use Chamilo\CoreBundle\Repository\PluginRepository;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Throwable;
 
 /**
@@ -151,6 +153,8 @@ final class PluginAdministrationCatalogHelper
 
     public function __construct(
         private readonly PluginRepository $plugins,
+        #[Autowire('%kernel.project_dir%/public/plugin')]
+        private readonly string $pluginDirectory,
     ) {}
 
     /**
@@ -255,6 +259,42 @@ final class PluginAdministrationCatalogHelper
     public function getRegionDescription(string $region): string
     {
         return get_lang(self::REGION_DESCRIPTIONS[$region] ?? 'Displayed in the selected plugin region.');
+    }
+
+    /**
+     * @return iterable<\Plugin>
+     */
+    public function activeCoursePlugins(AccessUrl $url): iterable
+    {
+        foreach ($this->plugins->getInstalledPlugins() as $entity) {
+            $name = $entity->getTitle();
+            if (!$entity->getConfigurationsByAccessUrl($url)?->isActive()
+                || !preg_match('/^[a-zA-Z0-9_-]+$/D', $name)
+            ) {
+                continue;
+            }
+
+            $info = [];
+            foreach (array_unique([$name, strtolower($name), ucfirst(strtolower($name))]) as $directory) {
+                $file = $this->pluginDirectory.'/'.$directory.'/plugin.php';
+                if (is_file($file)) {
+                    $info = $this->readPluginInfo($file, $name);
+
+                    break;
+                }
+            }
+            $class = $info['plugin_class'] ?? null;
+            if (!\is_string($class) || !is_subclass_of($class, \Plugin::class) || !\is_callable([$class, 'create'])) {
+                continue;
+            }
+
+            $plugin = $class::create();
+            if ($plugin instanceof \Plugin && !empty($plugin->isCoursePlugin)
+                && 0 === strcasecmp($name, $plugin->get_name())
+            ) {
+                yield $plugin;
+            }
+        }
     }
 
     private function getPluginPath(string $pluginName): string

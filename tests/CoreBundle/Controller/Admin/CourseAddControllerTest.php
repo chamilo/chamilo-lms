@@ -14,11 +14,20 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldRelTag;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
+use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\GradeComponents;
 use Chamilo\CoreBundle\Entity\GradeModel;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CCalendarEvent;
+use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CLink;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
+use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -112,6 +121,72 @@ final class CourseAddControllerTest extends WebTestCase
         self::assertInstanceOf(ExtraFieldValues::class, $radioValue);
         self::assertSame('1', $radioValue->getFieldValue());
         self::assertGreaterThan(0, (int) $em->getConnection()->fetchOne('SELECT COUNT(*) FROM c_course_setting WHERE c_id = ?', [$course->getId()]));
+        self::assertSame([], $this->courseResources($em, CQuiz::class, $course));
+    }
+
+    public function testExamplesArePublishedInTheNewCourseWithTheirDependencies(): void
+    {
+        $client = self::createClient();
+        $this->configureCreation();
+        $client->loginUser($this->getAdmin());
+        $client->request('GET', '/admin/course-add-data');
+        self::assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR);
+        $this->post($client, 'QADEMO'.strtoupper(bin2hex(random_bytes(5))), [
+            'course_language' => $data['defaultLanguage'],
+            'exemplary_content' => '1',
+        ]);
+        self::assertResponseStatusCodeSame(201);
+        $id = json_decode((string) $client->getResponse()->getContent(), true, 512, JSON_THROW_ON_ERROR)['courseId'];
+        $em = self::getContainer()->get(EntityManagerInterface::class);
+        $em->clear();
+        $course = $em->find(Course::class, $id);
+        self::assertInstanceOf(Course::class, $course);
+
+        $events = $this->courseResources($em, CCalendarEvent::class, $course);
+        self::assertCount(1, $events);
+        self::assertCount(1, $events[0]->getResourceNode()->getResourceLinks());
+        self::assertCount(2, $this->courseResources($em, CLink::class, $course));
+        self::assertCount(1, $this->courseResources($em, CAnnouncement::class, $course));
+
+        $quizzes = $this->courseResources($em, CQuiz::class, $course);
+        self::assertCount(1, $quizzes);
+        $relations = $em->getRepository(CQuizRelQuestion::class)->findBy(['quiz' => $quizzes[0]]);
+        self::assertCount(1, $relations);
+        $question = $relations[0]->getQuestion();
+        self::assertSame(2, (int) $question->getType());
+        self::assertSame(10.0, (float) $question->getPonderation());
+        $answers = $em->getRepository(CQuizAnswer::class)->findBy(['question' => $question], ['position' => 'ASC']);
+        self::assertSame([0, 0, 1, 1], array_map(static fn (CQuizAnswer $answer) => $answer->getCorrect(), $answers));
+        self::assertSame([-5.0, -5.0, 5.0, 5.0], array_map(static fn (CQuizAnswer $answer) => $answer->getPonderation(), $answers));
+        $links = $em->getRepository(GradebookLink::class)->findBy(['course' => $course, 'resourceNode' => $quizzes[0]->getResourceNode()]);
+        self::assertCount(1, $links);
+        self::assertSame(1, $links[0]->getType());
+        self::assertSame($course, $links[0]->getCategory()->getParent()?->getCourse());
+
+        $forums = $this->courseResources($em, CForum::class, $course);
+        self::assertCount(1, $forums);
+        self::assertNotNull($forums[0]->getForumCategory());
+        self::assertSame(1, $forums[0]->getForumThreads());
+        self::assertSame(1, $forums[0]->getForumPosts());
+        $post = $forums[0]->getForumLastPost();
+        self::assertNotNull($post);
+        self::assertSame($post, $post->getThread()?->getThreadLastPost());
+
+        $files = [];
+        foreach ($this->courseResources($em, CDocument::class, $course) as $document) {
+            if ('file' !== $document->getFiletype()) {
+                continue;
+            }
+            $node = $document->getResourceNode();
+            self::assertNotNull($node->getFirstResourceFile());
+            self::assertNotNull($node->getParent());
+            self::assertSame($node->getParent(), $node->getResourceLinks()->first()->getParent()?->getResourceNode());
+            $files[] = $document->getTitle();
+        }
+        self::assertContains('doubts.png', $files);
+        self::assertContains('ListeningComprehension.mp3', $files);
+        self::assertNotContains('default.html', $files);
     }
 
     public function testGeneratedCodeAndDuplicateRejectionDoNotRegisterTwice(): void
@@ -341,6 +416,26 @@ final class CourseAddControllerTest extends WebTestCase
             $this->post($client, 'QADENIED'.$suffix.$index, []);
             self::assertResponseStatusCodeSame(403);
         }
+    }
+
+    /**
+     * @template T of object
+     *
+     * @param class-string<T> $class
+     *
+     * @return list<T>
+     */
+    private function courseResources(EntityManagerInterface $em, string $class, Course $course): array
+    {
+        return $em->getRepository($class)->createQueryBuilder('item')
+            ->innerJoin('item.resourceNode', 'node')
+            ->innerJoin('node.resourceLinks', 'link')
+            ->where('link.course = :course')
+            ->andWhere('link.session IS NULL AND link.group IS NULL AND link.deletedAt IS NULL')
+            ->setParameter('course', $course)
+            ->getQuery()
+            ->getResult()
+        ;
     }
 
     private function configureCreation(): void

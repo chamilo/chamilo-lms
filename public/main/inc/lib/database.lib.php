@@ -320,8 +320,10 @@ class Database
         $params = array_keys($attributes);
 
         if (!empty($params)) {
+            // Positional placeholders: a column named like a reserved word (comment, level, ...) is not a valid bind
+            // variable name on Oracle (ORA-01745).
             $sql = 'INSERT INTO '.$table_name.' ('.implode(',', $params).')
-                VALUES (:'.implode(', :', $params).')';
+                VALUES ('.implode(', ', array_fill(0, \count($params), '?')).')';
 
             if ($show_query) {
                 var_dump($sql);
@@ -331,7 +333,7 @@ class Database
             try {
                 self::getConnection()
                     ->prepare($sql)
-                    ->executeQuery($attributes)
+                    ->executeQuery(array_values($attributes))
                 ;
             } catch (Exception $e) {
                 self::handleError($e);
@@ -480,7 +482,8 @@ class Database
                 if ($showQuery) {
                     echo $key.': '.$value.PHP_EOL;
                 }
-                $updateSql .= "$key = :$key ";
+                // Positional: a column named like a reserved word (comment) is not a valid bind variable name on Oracle.
+                $updateSql .= "$key = ? ";
                 if ($count < count($attributes)) {
                     $updateSql .= ', ';
                 }
@@ -494,7 +497,7 @@ class Database
 
                 try {
                     $statement = self::getManager()->getConnection()->prepare($sql);
-                    $result = $statement->executeQuery($attributes);
+                    $result = $statement->executeQuery(array_values($attributes));
                 } catch (Exception $e) {
                     self::handleError($e);
 

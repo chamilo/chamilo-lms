@@ -4590,7 +4590,7 @@ class Tracking
     public static function getQuizToolVisibility(int $courseId, int $sessionId, bool $global): ?int
     {
         $qb = Database::getManager()->createQueryBuilder()
-            ->select('COALESCE(rl.visibility, :published) AS visibility')
+            ->select('COALESCE(rl.visibility, '.ResourceLink::VISIBILITY_PUBLISHED.') AS visibility')
             ->from(CTool::class, 'ct')
             ->leftJoin(
                 ResourceLink::class,
@@ -4604,7 +4604,6 @@ class Tracking
             )
             ->where('IDENTITY(ct.course) = :courseId')
             ->andWhere('ct.title = :title')
-            ->setParameter('published', ResourceLink::VISIBILITY_PUBLISHED)
             ->setParameter('courseId', $courseId)
             ->setParameter('title', 'quiz')
             ->setMaxResults(1);

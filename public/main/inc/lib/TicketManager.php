@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ValidationTokenHelper;
 use Chamilo\CourseBundle\Entity\CLp;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Types\Types;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 /**
@@ -1846,7 +1847,8 @@ class TicketManager
             ->setParameter('newStatus', self::STATUS_NEW)
             ->setParameter('forwarded', self::STATUS_FORWARDED)
             ->setParameter('userId', (int) $userId)
-            ->setParameter('now', $now)
+            // A date, not its text: DATE_DIFF() is TRUNC(:now) - TRUNC(column) on Oracle, which does not take a string.
+            ->setParameter('now', new DateTime($now, new DateTimeZone('UTC')), Types::DATETIME_MUTABLE)
             ->setParameter('accessUrlId', $accessUrlId)
             ->getQuery()
             ->execute()

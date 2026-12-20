@@ -614,7 +614,9 @@ class Database
                                 $clean_values[] = $item;
                             }
                         } else {
-                            $value_array = $value_array ? self::escape_string($value_array) : null;
+                            // 0 and '0' are values, not an empty one: "session_id = ''" only matches the 0 on MySQL, which turns
+                            // the '' into a 0; on Oracle the '' is NULL, and nothing matches.
+                            $value_array = ($value_array || 0 === $value_array || '0' === $value_array) ? self::escape_string($value_array) : null;
                             $clean_values = [$value_array];
                         }
 

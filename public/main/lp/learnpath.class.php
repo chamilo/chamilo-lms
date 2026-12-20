@@ -2350,9 +2350,9 @@ class learnpath
             ->select('COUNT(i.iid)')
             ->from(CLpItem::class, 'i')
             ->where('IDENTITY(i.lp) = :lpId')
-            ->andWhere('i.audio NOT IN (:emptyAudio)')
+            // Literals: a bound '' is NULL on Oracle, and a NULL in a NOT IN list makes it never true.
+            ->andWhere("i.audio NOT IN ('', '0')")
             ->setParameter('lpId', $lpId)
-            ->setParameter('emptyAudio', ['', '0'])
             ->getQuery()
             ->getSingleScalarResult()
         ;

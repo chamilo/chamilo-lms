@@ -1831,6 +1831,10 @@ class TicketManager
         $now = api_get_utc_datetime();
         $userId = api_get_user_id();
         $accessUrlId = (int) Container::getAccessUrlUtil()->getCurrent()->getId();
+        // More than 7 days between the dates (DATE_DIFF) is a last edit before the midnight that starts the day 7 days
+        // ago: a plain comparison, which every database takes (Oracle's TRUNC() does not take a bound text).
+        $nowDate = new DateTime($now, new DateTimeZone('UTC'));
+        $cutoff = (clone $nowDate)->setTime(0, 0)->modify('-7 days');
 
         Container::getEntityManager()->createQueryBuilder()
             ->update(Ticket::class, 'ticket')
@@ -1838,7 +1842,7 @@ class TicketManager
             ->set('ticket.lastEditUserId', ':userId')
             ->set('ticket.lastEditDateTime', ':now')
             ->set('ticket.endDate', ':now')
-            ->where('DATE_DIFF(:now, ticket.lastEditDateTime) > 7')
+            ->where('ticket.lastEditDateTime < :cutoff')
             ->andWhere('IDENTITY(ticket.status) <> :closed')
             ->andWhere('IDENTITY(ticket.status) <> :newStatus')
             ->andWhere('IDENTITY(ticket.status) <> :forwarded')
@@ -1847,8 +1851,8 @@ class TicketManager
             ->setParameter('newStatus', self::STATUS_NEW)
             ->setParameter('forwarded', self::STATUS_FORWARDED)
             ->setParameter('userId', (int) $userId)
-            // A date, not its text: DATE_DIFF() is TRUNC(:now) - TRUNC(column) on Oracle, which does not take a string.
-            ->setParameter('now', new DateTime($now, new DateTimeZone('UTC')), Types::DATETIME_MUTABLE)
+            ->setParameter('now', $nowDate, Types::DATETIME_MUTABLE)
+            ->setParameter('cutoff', $cutoff, Types::DATETIME_MUTABLE)
             ->setParameter('accessUrlId', $accessUrlId)
             ->getQuery()
             ->execute()

@@ -3026,7 +3026,8 @@ HOTSPOT;
             $qb->andWhere('g.iid = :toolbarGroup')->setParameter('toolbarGroup', (int) $conditions['group_id']);
         }
         if (!empty($conditions['finished_only'])) {
-            $qb->andWhere('te.status = :finishedStatus')->setParameter('finishedStatus', '');
+            // A literal: a bound '' is NULL on Oracle, which no comparison matches (the rewriter reads a literal one).
+            $qb->andWhere("te.status = ''");
         }
         if (!empty($conditions['exe_date_after'])) {
             $qb->andWhere('te.exe_date > :exeDateAfter')->setParameter('exeDateAfter', (string) $conditions['exe_date_after']);

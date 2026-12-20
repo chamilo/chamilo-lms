@@ -151,14 +151,14 @@ final class SqlServerSqlRewriter
         if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
             return [$sql, []];
         }
-        if ($oracle && 1 !== preg_match('/`|"|<>|!=|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
+        if ($oracle && 1 !== preg_match('/`|"|<>|!=|\'\'|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
             return [$sql, []];
         }
 
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptNotEqualToString(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))))));
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))))))));
         }
         $tokens = self::rewriteDateFormat(self::rewriteDateFunction($tokens, $oracle), $oracle);
         if (!$oracle) {
@@ -246,6 +246,86 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * "x IN ('', 'a')" and "x NOT IN ('', 'a')": the empty string of the list is a NULL on Oracle, which no value is ever
+     * "in". The list is written as the NULL test with the other values: "(x IS NULL OR x IN ('a'))" and
+     * "(x IS NOT NULL AND x NOT IN ('a'))".
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptEmptyStringInLists(array $tokens): array
+    {
+        if (1 !== preg_match("/''/", implode('', array_column($tokens, 1)))) {
+            return $tokens;
+        }
+
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            if ('word' !== $tokens[$i][0] || 'IN' !== strtoupper($tokens[$i][1])) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            $close = null !== $open && '(' === $tokens[$open][1] ? self::inListEnd($tokens, $open) : null;
+            $values = [];
+            $hasEmpty = false;
+            if (null !== $close) {
+                for ($j = $open + 1; $j < $close; ++$j) {
+                    [$type, $text] = $tokens[$j];
+                    if (\in_array($type, ['space', 'comment'], true) || ',' === $text) {
+                        continue;
+                    }
+                    if ('string' === $type && "''" === $text) {
+                        $hasEmpty = true;
+                    } else {
+                        $values[] = $text;
+                    }
+                }
+            }
+            if (!$hasEmpty) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            // The column that is tested, and the NOT before IN, are what the output ends with.
+            $spaces = [];
+            while ([] !== $out && \in_array($out[array_key_last($out)][0], ['space', 'comment'], true)) {
+                array_unshift($spaces, array_pop($out));
+            }
+            $negated = false;
+            if ([] !== $out && 'word' === $out[array_key_last($out)][0] && 'NOT' === strtoupper($out[array_key_last($out)][1])) {
+                $negated = true;
+                array_pop($out);
+                while ([] !== $out && \in_array($out[array_key_last($out)][0], ['space', 'comment'], true)) {
+                    array_pop($out);
+                }
+            }
+            $refStart = self::referenceStart($out);
+            if (null === $refStart) {
+                array_push($out, ...$spaces);
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+            $reference = implode('', array_column(\array_slice($out, $refStart), 1));
+            array_splice($out, $refStart);
+            $list = implode(', ', $values);
+            if ($negated) {
+                $out[] = ['word', '('.$reference.' IS NOT NULL'.([] === $values ? '' : ' AND '.$reference.' NOT IN ('.$list.')').')'];
+            } else {
+                $out[] = ['word', '('.$reference.' IS NULL'.([] === $values ? '' : ' OR '.$reference.' IN ('.$list.')').')'];
+            }
+            $i = $close;
+        }
+
+        return $out;
     }
 
     /**

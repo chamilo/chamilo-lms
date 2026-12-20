@@ -470,6 +470,22 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame(['SELECT 1 FROM t WHERE a = ?', []], SqlServerSqlRewriter::expandRepeatedNamedParameters('SELECT 1 FROM t WHERE a = ?'));
     }
 
+    public function testOracleReadsTheEmptyStringOfAnInListAsTheNullTest(): void
+    {
+        $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];
+
+        self::assertSame(
+            "SELECT 1 FROM t e WHERE e.quiz = ? AND (e.status IS NULL OR e.status IN ('completed')) AND x = 1",
+            $oracle("SELECT 1 FROM t e WHERE e.quiz = ? AND e.status IN ('', 'completed') AND x = 1"),
+        );
+        self::assertSame(
+            "SELECT 1 FROM t WHERE (status IS NOT NULL AND status NOT IN ('incomplete')) OR z IN (1, 2)",
+            $oracle("SELECT 1 FROM t WHERE status NOT IN ('', 'incomplete') OR z IN (1, 2)"),
+        );
+        self::assertSame('SELECT 1 FROM t WHERE (status IS NULL)', $oracle("SELECT 1 FROM t WHERE status IN ('')"));
+        self::assertSame("SELECT 1 FROM t WHERE status IN ('a', 'b')", $oracle("SELECT 1 FROM t WHERE status IN ('a', 'b')"), 'A list without the empty string is left alone.');
+    }
+
     public function testALimitOnASelectDistinctOrdersByTheFirstColumn(): void
     {
         self::assertSame(

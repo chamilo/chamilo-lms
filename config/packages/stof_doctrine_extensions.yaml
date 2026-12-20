@@ -3,6 +3,8 @@
 stof_doctrine_extensions:
     default_locale: "%locale%"
     translation_fallback: true
+    class:
+        loggable: Chamilo\CoreBundle\Doctrine\Orm\ResourceHistoryLoggableListener
     orm:
         default:
             loggable: true

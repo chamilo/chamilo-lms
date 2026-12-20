@@ -14,7 +14,9 @@ use Chamilo\CoreBundle\Service\Ai\AiDocumentRecommendationPreview;
 use Chamilo\CoreBundle\Service\Ai\AiDocumentRecommendationService;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
+use LogicException;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -129,8 +131,14 @@ final class AiDocumentRecommendationController extends AbstractController
         } catch (InvalidArgumentException $exception) {
             throw new ConflictHttpException('The document is no longer eligible for AI editing.', $exception);
         }
-        $expected = 'applied' === $record->getStatus() && null !== $record->getProposedHtml()
-            ? hash('sha256', $record->getProposedHtml())
+
+        try {
+            [$original, $proposed] = $record->readPreview($file);
+        } catch (LogicException|RuntimeException $exception) {
+            throw new ConflictHttpException('The recommendation history is unavailable.', $exception);
+        }
+        $expected = 'applied' === $record->getStatus() && null !== $proposed
+            ? hash('sha256', $proposed)
             : $record->getOriginalSha256();
         $stale = !hash_equals($expected, hash('sha256', $current));
 
@@ -141,8 +149,10 @@ final class AiDocumentRecommendationController extends AbstractController
             'enabled' => $enabled,
             'stale' => $stale,
             'errors' => array_unique($request->getSession()->getFlashBag()->get('ai_document_recommendation_error')),
-            'comparison' => null !== $record->getOriginalHtml() && null !== $record->getProposedHtml()
-                ? $this->preview->compare($record->getOriginalHtml(), $record->getProposedHtml())
+            'originalHtml' => $original,
+            'proposedHtml' => $proposed,
+            'comparison' => null !== $original && null !== $proposed
+                ? $this->preview->compare($original, $proposed)
                 : null,
         ]);
     }

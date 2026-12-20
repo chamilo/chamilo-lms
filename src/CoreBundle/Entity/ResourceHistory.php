@@ -28,8 +28,8 @@ class ResourceHistory
     private ResourceFile $file;
 
     #[Gedmo\Versioned]
-    #[ORM\Column(type: 'integer')]
-    private int $revision;
+    #[ORM\Column(type: 'integer', nullable: true)]
+    private ?int $revision;
 
     #[Gedmo\Versioned]
     #[ORM\Column(length: 64)]
@@ -54,7 +54,7 @@ class ResourceHistory
     #[ORM\Column(type: 'text')]
     private string $payload;
 
-    public function __construct(ResourceFile $file, int $nodeId, int $revision, string $scopeHash, string $operation, string $content, ?int $actorId)
+    public function __construct(ResourceFile $file, int $nodeId, ?int $revision, string $scopeHash, string $operation, string $content, ?int $actorId)
     {
         $this->file = $file;
         $this->nodeId = $nodeId;
@@ -73,9 +73,17 @@ class ResourceHistory
         return $this->id;
     }
 
-    public function getRevision(): int
+    public function getRevision(): ?int
     {
         return $this->revision;
+    }
+
+    /**
+     * Private snapshots are outside the sequence of changes to the live file.
+     */
+    public function isSnapshotFor(string $scope, string $operation): bool
+    {
+        return null === $this->revision && $this->operation === $operation && hash_equals($this->scopeHash, $scope);
     }
 
     public function getChecksum(): string

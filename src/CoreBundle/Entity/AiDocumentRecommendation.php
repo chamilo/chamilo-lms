@@ -65,11 +65,13 @@ class AiDocumentRecommendation
     #[ORM\Column(type: 'json')]
     private array $selectedRecommendations = [];
 
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $originalHtml = null;
+    #[ORM\ManyToOne(targetEntity: ResourceHistory::class, cascade: ['persist'])]
+    #[ORM\JoinColumn(name: 'original_history_id', nullable: true, onDelete: 'SET NULL')]
+    private ?ResourceHistory $originalHistory = null;
 
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $proposedHtml = null;
+    #[ORM\ManyToOne(targetEntity: ResourceHistory::class, cascade: ['persist'])]
+    #[ORM\JoinColumn(name: 'proposed_history_id', nullable: true, onDelete: 'SET NULL')]
+    private ?ResourceHistory $proposedHistory = null;
 
     #[ORM\Column(type: 'datetime_immutable')]
     private DateTimeImmutable $createdAt;
@@ -162,14 +164,24 @@ class AiDocumentRecommendation
         return $this->selectedRecommendations;
     }
 
-    public function getOriginalHtml(): ?string
+    /**
+     * Called after the tool has authorized the record and resolved its current file.
+     *
+     * @return array{?string, ?string}
+     */
+    public function readPreview(ResourceFile $file): array
     {
-        return $this->originalHtml;
-    }
+        if (null === $this->originalHistory && null === $this->proposedHistory && null === $this->appliedAt) {
+            return [null, null];
+        }
+        $scope = $this->snapshotScope($file);
+        if (!$this->originalHistory?->isSnapshotFor($scope, 'ai_original')
+            || !$this->proposedHistory?->isSnapshotFor($scope, 'ai_proposed')
+            || !hash_equals($this->originalSha256, $this->originalHistory->getChecksum())) {
+            throw new LogicException('Invalid recommendation history.');
+        }
 
-    public function getProposedHtml(): ?string
-    {
-        return $this->proposedHtml;
+        return [$this->originalHistory->read($file), $this->proposedHistory->read($file)];
     }
 
     public function getCreatedAt(): DateTimeImmutable
@@ -197,7 +209,7 @@ class AiDocumentRecommendation
         return match (true) {
             null !== $this->restoredAt => 'restored',
             null !== $this->appliedAt => 'applied',
-            null !== $this->proposedHtml => 'preview',
+            null !== $this->proposedHistory => 'preview',
             default => 'recommended',
         };
     }
@@ -205,13 +217,15 @@ class AiDocumentRecommendation
     /**
      * @param list<string> $selected
      */
-    public function setPreview(string $original, string $proposed, array $selected): void
+    public function setPreview(ResourceFile $file, string $original, string $proposed, array $selected): void
     {
-        if (null !== $this->appliedAt || !hash_equals($this->originalSha256, hash('sha256', $original))) {
+        if (null !== $this->appliedAt || !hash_equals($this->originalSha256, hash('sha256', $original)) || $original === $proposed) {
             throw new LogicException('The analysis no longer matches this document.');
         }
-        $this->originalHtml = $original;
-        $this->proposedHtml = $proposed;
+        $scope = $this->snapshotScope($file);
+        $nodeId = (int) $file->getResourceNode()->getId();
+        $this->originalHistory ??= new ResourceHistory($file, $nodeId, null, $scope, 'ai_original', $original, null);
+        $this->proposedHistory = new ResourceHistory($file, $nodeId, null, $scope, 'ai_proposed', $proposed, $this->author->getId());
         $this->selectedRecommendations = $selected;
     }
 
@@ -229,5 +243,22 @@ class AiDocumentRecommendation
             throw new LogicException('Only an applied revision can be restored.');
         }
         $this->restoredAt = new DateTimeImmutable();
+    }
+
+    /**
+     * Bind private previews to the authorized recommendation, independently of live file revisions.
+     * Keep the encoding in sync with the V310 history backfill.
+     */
+    private function snapshotScope(ResourceFile $file): string
+    {
+        if (null === $this->id || $file->getId() !== $this->resourceFileId || null === $file->getResourceNode()?->getId()
+            || $file->getResourceNode()->getId() !== $this->document->getResourceNode()?->getId()) {
+            throw new LogicException('The recommendation belongs to another resource.');
+        }
+
+        return hash('sha256', implode(':', [
+            'ai-v1', $this->id, $this->course->getId(), $this->session?->getId() ?? 0,
+            $this->author->getId(), $this->document->getIid(), $this->resourceFileId,
+        ]));
     }
 }

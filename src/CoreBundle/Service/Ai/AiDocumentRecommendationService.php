@@ -299,23 +299,24 @@ PROMPT, ['recommendations' => $selected, 'html' => $original], 12000);
         if ($proposed === $original) {
             throw new InvalidArgumentException('The AI did not propose any document changes.');
         }
-        // The provider call is outside a database transaction. Recheck the analysis
-        // and the file after it returns; optimistic versioning protects the preview row.
-        $this->em->refresh($record);
-        if ($version !== $record->getVersion() || null !== $record->getAppliedAt()) {
-            throw new ConflictHttpException('The recommendation has changed. Reload the page.');
-        }
-        $file = $this->assertRecordAccess($record, $course, $session, $user);
-        $this->assertHash($record->getOriginalSha256(), $this->readHtml($record->getDocument(), $file));
-        $record->setPreview($original, $proposed, $selected);
-        $this->em->flush();
+        // Never hold locks during provider I/O. Use the same node-first lock order as apply.
+        $this->em->wrapInTransaction(function () use ($record, $course, $session, $user, $version, $original, $proposed, $selected): void {
+            $this->em->refresh($record->getDocument()->getResourceNode(), LockMode::PESSIMISTIC_WRITE);
+            $this->em->refresh($record, LockMode::PESSIMISTIC_WRITE);
+            if ($version !== $record->getVersion() || null !== $record->getAppliedAt()) {
+                throw new ConflictHttpException('The recommendation has changed. Reload the page.');
+            }
+            $file = $this->assertRecordAccess($record, $course, $session, $user);
+            $this->em->refresh($file, LockMode::PESSIMISTIC_WRITE);
+            $this->assertHash($record->getOriginalSha256(), $this->readHtml($record->getDocument(), $file));
+            $record->setPreview($file, $original, $proposed, $selected);
+        });
     }
 
     public function apply(AiDocumentRecommendation $record, Course $course, ?Session $session, User $user, int $version, bool $restore = false): void
     {
         $file = $this->assertRecordAccess($record, $course, $session, $user);
-        $original = $record->getOriginalHtml();
-        $proposed = $record->getProposedHtml();
+        [$original, $proposed] = $record->readPreview($file);
         if (null === $original || null === $proposed || $version !== $record->getVersion()
             || ($restore ? 'applied' : 'preview') !== $record->getStatus()) {
             throw new ConflictHttpException('The recommendation has changed. Reload the page.');
@@ -332,6 +333,10 @@ PROMPT, ['recommendations' => $selected, 'html' => $original], 12000);
                 throw new ConflictHttpException('The recommendation has changed. Reload the page.');
             }
             $file = $this->assertRecordAccess($record, $course, $session, $user);
+            [$lockedOriginal, $lockedProposal] = $record->readPreview($file);
+            if ($newHtml !== ($restore ? $lockedOriginal : $lockedProposal)) {
+                throw new ConflictHttpException('The recommendation has changed. Reload the page.');
+            }
             $this->courseHelper->assertCanStoreDocumentBytes($course, max(0, \strlen($newHtml) - (int) $file->getSize()));
             if ($restore) {
                 $record->markRestored();

@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Service\Resource;
 
+use Chamilo\CoreBundle\Entity\AiDocumentRecommendation;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceHistory;
 use Chamilo\CoreBundle\Service\Document\CourseDocumentContentService;
@@ -68,6 +70,78 @@ final class ResourceHistoryTest extends KernelTestCase
         self::assertCount(4, $this->revisions($file));
     }
 
+    public function testPrivatePreviewSurvivesReloadWithoutChangingThePublishedSequence(): void
+    {
+        [$document, $file, $course] = $this->document();
+        $record = new AiDocumentRecommendation(
+            $document,
+            $course,
+            null,
+            $this->getAdmin(),
+            bin2hex(random_bytes(16)),
+            'content_analyser',
+            'test',
+            (int) $file->getId(),
+            hash('sha256', '<p>A</p>'),
+            ['Improve'],
+        );
+        $this->em->persist($record);
+        $this->em->flush();
+        $record->setPreview($file, '<p>A</p>', '<p>B</p>', ['Improve']);
+        $this->em->flush();
+        $id = $record->getId();
+        $this->em->clear();
+
+        $record = $this->em->find(AiDocumentRecommendation::class, $id);
+        self::assertInstanceOf(AiDocumentRecommendation::class, $record);
+        $document = $record->getDocument();
+        $file = $document->getResourceNode()->getFirstResourceFile();
+        self::assertSame('preview', $record->getStatus());
+        self::assertSame(['<p>A</p>', '<p>B</p>'], $record->readPreview($file));
+        self::assertSame('<p>A</p>', $this->writer->readContent($document));
+        $private = $this->revisions($file);
+        self::assertCount(2, $private);
+        foreach ($private as $snapshot) {
+            self::assertNull($snapshot->getRevision());
+            self::assertNotNull($this->em->getRepository(LogEntry::class)->findOneBy([
+                'objectClass' => ResourceHistory::class,
+                'objectId' => (string) $snapshot->getId(),
+                'action' => 'create',
+            ]));
+        }
+
+        $this->writer->writeContent($document, '<p>B</p>', $record->getOriginalSha256(), $record->markApplied(...));
+        $this->writer->writeContent($document, '<p>A</p>', hash('sha256', '<p>B</p>'), $record->markRestored(...));
+        $numbers = array_map(static fn (ResourceHistory $row): ?int => $row->getRevision(), $this->revisions($file));
+        self::assertSame([1, 2, 3], array_values(array_filter($numbers)));
+        self::assertSame('restored', $record->getStatus());
+        $this->expectException(ConflictHttpException::class);
+        self::getContainer()->get(ResourceHistoryService::class)->read($file, (int) $private[1]->getId());
+    }
+
+    public function testEachWriteLinksItsOwnAuditEntryAfterReload(): void
+    {
+        [$document, $file] = $this->document();
+        $this->writer->writeContent($document, '<p>B</p>');
+        $this->writer->writeContent($document, '<p>A</p>');
+        $this->writer->writeEditorContent($document, '<p>C</p>', function (): void {
+            $this->em->flush();
+        });
+        $rows = $this->revisions($file);
+        self::assertCount(4, $rows);
+        $this->em->clear();
+        foreach ($rows as $row) {
+            $entries = $this->em->getRepository(LogEntry::class)->findBy([
+                'objectClass' => ResourceHistory::class,
+                'objectId' => (string) $row->getId(),
+                'action' => 'create',
+            ]);
+            self::assertCount(1, $entries);
+            self::assertSame($row->getChecksum(), $entries[0]->getData()['checksum']);
+            self::assertSame($row->getRevision(), $entries[0]->getData()['revision']);
+        }
+    }
+
     public function testHistoryIsScopedToOneFile(): void
     {
         [$document, $file] = $this->document();
@@ -115,7 +189,7 @@ final class ResourceHistoryTest extends KernelTestCase
     }
 
     /**
-     * @return array{CDocument, ResourceFile}
+     * @return array{CDocument, ResourceFile, Course}
      */
     private function document(): array
     {
@@ -136,7 +210,7 @@ final class ResourceHistoryTest extends KernelTestCase
         $file = $document->getResourceNode()->getFirstResourceFile();
         self::assertInstanceOf(ResourceFile::class, $file);
 
-        return [$document, $file];
+        return [$document, $file, $course];
     }
 
     /**

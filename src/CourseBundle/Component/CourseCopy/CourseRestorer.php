@@ -105,14 +105,12 @@ use const ENT_HTML5;
 use const ENT_QUOTES;
 use const FILEINFO_MIME_TYPE;
 use const FILTER_VALIDATE_BOOLEAN;
-use const FILTER_VALIDATE_INT;
 use const GLOB_ONLYDIR;
 use const JSON_PARTIAL_OUTPUT_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 use const PATHINFO_EXTENSION;
 use const PHP_URL_PATH;
-use const SORT_NUMERIC;
 
 /**
  * Class CourseRestorer.
@@ -132,22 +130,26 @@ class CourseRestorer
 
     /**
      * The course-object.
+     *
+     * @var object
      */
-    public object $course;
+    public $course;
 
-    /**
-     * @var array<string, mixed>|null
-     */
-    public ?array $destination_course_info = null;
+    /** @var array<string, mixed>|null */
+    public $destination_course_info;
 
     /**
      * What to do with files with same name (FILE_SKIP, FILE_RENAME, FILE_OVERWRITE).
+     *
+     * @var int
      */
-    public int $file_option;
+    public $file_option;
 
-    public bool $set_tools_invisible_by_default;
+    /** @var bool */
+    public $set_tools_invisible_by_default;
 
-    public array $skip_content;
+    /** @var array */
+    public $skip_content;
 
     // Track if documents were already restored during this restore run.
     private bool $documentsRestored = false;
@@ -162,7 +164,7 @@ class CourseRestorer
      *
      * @var string[]
      */
-    public array $tools_to_restore = [
+    public $tools_to_restore = [
         'documents',
         'announcements',
         'attendance',
@@ -193,25 +195,32 @@ class CourseRestorer
      *
      * @var array<string, mixed>
      */
-    public array $tool_copy_settings = [];
+    public $tool_copy_settings = [];
 
     /**
      * If true adds the text "copy" in the title of an item (only for LPs right now).
+     *
+     * @var bool
      */
-    public bool $add_text_in_items = false;
+    public $add_text_in_items = false;
 
-    public ?int $destination_course_id = null;
+    /** @var int|null */
+    public $destination_course_id;
     public bool $copySessionContent = false;
 
     /**
      * Optional course origin id (legacy).
+     *
+     * @var int|string|null
      */
-    private int|string|null $course_origin_id = null;
+    private $course_origin_id;
 
     /**
      * First teacher (owner) used for forums/posts.
+     *
+     * @var int
      */
-    private int $first_teacher_id = 0;
+    private $first_teacher_id = 0;
 
     private array $htmlFoldersByCourseDir = [];
 
@@ -280,8 +289,8 @@ class CourseRestorer
     }
 
     /**
-     * Tell that the content was just built from a course of this platform, so the files of attachments can be read from
-     * the source resources.
+     * Tell that the content was just built from a course of this platform, so files are read from the source
+     * resources and never from a backup.
      *
      * Security: never call this for an imported backup. Its ids are not trusted, and could point to the attachments of
      * any course.
@@ -811,7 +820,8 @@ class CourseRestorer
             return '';
         };
 
-        $backupRoot = $resolveImportRoot();
+        // A direct copy must not use the files of a backup left on the server by an unfinished import
+        $backupRoot = $this->directCopy ? '' : $resolveImportRoot();
         $copyMode = '' === $backupRoot;
         $srcRoot = $copyMode ? null : ($backupRoot.'/');
 
@@ -8912,10 +8922,14 @@ class CourseRestorer
     public function restore_assets(): void
     {
         if ($this->course->has_resources(RESOURCE_ASSET)) {
-            $resources = $this->course->resources;
+            // Arrays describe attachments, which are restored with their announcement or event
+            $assets = array_filter($this->course->resources[RESOURCE_ASSET], 'is_object');
+            if ([] === $assets) {
+                return;
+            }
             $path = api_get_path(SYS_COURSE_PATH).$this->course->destination_path.'/';
 
-            foreach ($resources[RESOURCE_ASSET] as $asset) {
+            foreach ($assets as $asset) {
                 // Security: the asset path comes from the backup, so a tampered archive
                 // controls it. Confine the destination to the sub-trees the exporter fills
                 // and neutralize an executable extension, to prevent an arbitrary file

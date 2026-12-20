@@ -1042,6 +1042,7 @@ class CourseHelper
                 $cb = new CourseBuilder('', $originCourse);
                 $course = $cb->build(0, $originCourse['code']);
                 $cr = new CourseRestorer($course);
+                $cr->setDirectCopy();
                 $cr->set_file_option();
                 $cr->restore($courseCode);
             } catch (Exception $e) {

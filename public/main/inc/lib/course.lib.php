@@ -4693,6 +4693,7 @@ class CourseManager
                 $baseCourse = $cb->build(0, $source_course_code, true);
 
                 $baseRestorer = new CourseRestorer($baseCourse);
+                $baseRestorer->setDirectCopy();
                 $baseRestorer->copySessionContent = false;
                 $baseRestorer->skip_content = $params;
 
@@ -4713,6 +4714,7 @@ class CourseManager
                 $sessionCourse = $cb->build($source_session_id, $source_course_code, false);
 
                 $sessionRestorer = new CourseRestorer($sessionCourse);
+                $sessionRestorer->setDirectCopy();
                 $sessionRestorer->copySessionContent = true;
                 $sessionRestorer->skip_content = $params;
 
@@ -6930,6 +6932,7 @@ class CourseManager
             $course = $cb->build();
 
             $cr = new CourseRestorer($course);
+            $cr->setDirectCopy();
             $cr->set_file_option();
             $cr->restore($courseCode);
         } catch (\Throwable $e) {

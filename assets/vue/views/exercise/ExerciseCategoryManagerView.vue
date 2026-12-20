@@ -52,19 +52,21 @@
       </p>
     </section>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="infoMessage"
-      class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
+      type="info"
+      variant="light"
     >
       {{ infoMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-if="isFormVisible"
@@ -213,6 +215,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"

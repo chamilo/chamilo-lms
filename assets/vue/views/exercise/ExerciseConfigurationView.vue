@@ -33,19 +33,21 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-gray-90"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-if="!isLoading"
@@ -56,9 +58,10 @@
         {{ isEditMode ? t("Edit test") : t("Create a new test") }}
       </h1>
 
-      <div
+      <BaseMessage
         v-if="!isEditMode && settings.showBuyCoursesUpgradeCta"
-        class="rounded-xl border border-info-border bg-info-light p-4 text-sm text-gray-90"
+        type="info"
+        variant="light"
       >
         {{ t("Tired of writing questions?") }}
         <a
@@ -68,7 +71,7 @@
           {{ t("Upgrade your plan") }}
         </a>
         {{ t("to a pro plan to get help from an AI to generate quality questions for you.") }}
-      </div>
+      </BaseMessage>
 
       <div class="border-b border-gray-20" />
 
@@ -239,12 +242,13 @@
               <p class="text-xs text-gray-50">{{ t("-1 = All questions will be selected.") }}</p>
             </div>
 
-            <div
+            <BaseMessage
               v-if="hasCategoryMatrixWarning"
-              class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-gray-90"
+              type="warning"
+              variant="light"
             >
               {{ t("Make sure you have enough questions in your categories.") }}
-            </div>
+            </BaseMessage>
 
             <div
               v-if="form.categoryMatrix.length"
@@ -914,6 +918,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"

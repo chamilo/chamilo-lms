@@ -21,12 +21,13 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-if="!isLoading"
@@ -94,6 +95,7 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import exerciseService from "../../services/exerciseService"
 

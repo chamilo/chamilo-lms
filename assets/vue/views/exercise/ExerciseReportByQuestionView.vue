@@ -62,33 +62,41 @@
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Questions") }}: {{ summary.totalQuestions || 0 }}
-            </span>
-            <span class="rounded-full bg-success-light px-3 py-1 text-sm font-semibold text-success">
-              {{ t("Configured answers") }}: {{ summary.totalAnswers || 0 }}
-            </span>
-            <span class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
-              {{ t("Selection") }}: {{ summary.totalSelections || 0 }}
-            </span>
+            <BaseTag
+              :label="`${t('Questions')}: ${summary.totalQuestions || 0}`"
+              type="info"
+              variant="light"
+            />
+            <BaseTag
+              :label="`${t('Configured answers')}: ${summary.totalAnswers || 0}`"
+              type="success"
+              variant="light"
+            />
+            <BaseTag
+              :label="`${t('Selection')}: ${summary.totalSelections || 0}`"
+              type="warning"
+              variant="light"
+            />
           </div>
         </div>
       </div>
     </header>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="summary.specialCountingQuestions"
-      class="rounded-xl border border-info-border bg-info-light p-4 text-sm text-info"
+      type="info"
+      variant="light"
     >
       {{ t("Detailed answer counting for some question types is not available in the migrated report yet.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
@@ -121,18 +129,22 @@
                 {{ formatNumber(question.maxScore) }}
               </p>
             </div>
-            <span class="w-fit rounded-full bg-gray-15 px-3 py-1 text-sm font-semibold text-gray-90">
-              {{ t("Selection") }}: {{ question.totalSelections || 0 }}
-            </span>
+            <BaseTag
+              class="w-fit"
+              :label="`${t('Selection')}: ${question.totalSelections || 0}`"
+              type="neutral"
+              variant="light"
+            />
           </div>
         </div>
 
-        <div
+        <BaseMessage
           v-if="question.usesSpecialCounting && !question.countingAvailable"
-          class="border-t border-gray-20 bg-info-light px-4 py-3 text-sm text-info"
+          type="info"
+          variant="light"
         >
           {{ t("Detailed answer counting for this question type is not available in the migrated report yet.") }}
-        </div>
+        </BaseMessage>
 
         <BaseTable
           :text-for-empty="t('No answer distribution found')"
@@ -162,16 +174,11 @@
             sortable
           >
             <template #body="{ data }">
-              <span
-                class="rounded-full px-2 py-1 text-xs font-semibold"
-                :class="
-                  !question.usesSpecialCounting && data.correct
-                    ? 'bg-success-light text-success'
-                    : 'bg-gray-15 text-gray-90'
-                "
-              >
-                {{ question.usesSpecialCounting ? "—" : data.correct ? t("Yes") : t("No") }}
-              </span>
+              <BaseTag
+                :label="question.usesSpecialCounting ? '—' : data.correct ? t('Yes') : t('No')"
+                :type="!question.usesSpecialCounting && data.correct ? 'success' : 'neutral'"
+                variant="light"
+              />
             </template>
           </Column>
           <Column
@@ -206,7 +213,9 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 

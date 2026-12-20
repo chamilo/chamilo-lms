@@ -45,26 +45,29 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="correctionError"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ correctionError }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="correctionMessage"
-      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-success"
+      type="success"
+      variant="light"
     >
       {{ correctionMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-if="!isLoading && !errorMessage">
       <header class="overflow-hidden rounded-xl border border-gray-20 bg-white shadow-sm">
@@ -82,17 +85,13 @@
               />
             </div>
 
-            <div
+            <BaseTag
               v-if="visibility.showTotalScore && attempt.passed !== null && attempt.passed !== undefined"
-              class="inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
-              :class="attempt.passed ? 'bg-success-light text-success' : 'bg-danger-light text-danger'"
-            >
-              <span
-                class="mdi"
-                :class="attempt.passed ? 'mdi-check-circle' : 'mdi-alert-circle'"
-              />
-              {{ attempt.passed ? t("Passed") : t("Failed") }}
-            </div>
+              :icon="attempt.passed ? 'mdi mdi-check-circle' : 'mdi mdi-alert-circle'"
+              :label="attempt.passed ? t('Passed') : t('Failed')"
+              :type="attempt.passed ? 'success' : 'danger'"
+              variant="light"
+            />
           </div>
 
           <div
@@ -124,12 +123,18 @@
             </div>
           </div>
 
-          <div
+          <BaseMessage
             v-if="attempt.textWhenFinished"
-            class="exercise-result-html mt-4 rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
-            dir="auto"
-            v-html="displayTranslatedHtml(attempt.textWhenFinished)"
-          />
+            class="mt-4"
+            type="info"
+            variant="light"
+          >
+            <div
+              class="exercise-result-html"
+              dir="auto"
+              v-html="displayTranslatedHtml(attempt.textWhenFinished)"
+            />
+          </BaseMessage>
 
           <div class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
@@ -152,15 +157,13 @@
                     <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                       {{ t("Score") }}
                     </div>
-                    <span
+                    <BaseTag
                       v-if="attempt.aiAssisted"
-                      :aria-label="t('AI-assisted')"
-                      :title="t('AI-assisted')"
-                      class="inline-flex items-center gap-1 rounded-full border border-gray-25 bg-gray-10 px-2 py-[2px] text-xs text-gray-90"
-                    >
-                      <span aria-hidden="true">🤖</span>
-                      <span class="font-semibold">{{ t("AI-assisted") }}</span>
-                    </span>
+                      :label="t('AI-assisted')"
+                      icon="mdi mdi-robot-outline"
+                      type="neutral"
+                      variant="light"
+                    />
                   </div>
                   <div
                     v-if="visibility.showTotalScore"
@@ -242,16 +245,20 @@
             * {{ t("Partial score: some answers have not been reviewed yet.") }}
           </p>
 
-          <div
+          <BaseMessage
             v-if="!visibility.showCorrections"
-            class="mt-4 rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+            class="mt-4"
+            type="warning"
+            variant="light"
           >
             {{ t("Corrections are hidden according to the exercise result settings.") }}
-          </div>
+          </BaseMessage>
 
-          <div
+          <BaseMessage
             v-if="progressiveAdaptiveResult.achievedLevel"
-            class="mt-4 rounded-lg border border-info-border bg-support-1 p-4 text-sm text-support-4"
+            class="mt-4"
+            type="info"
+            variant="light"
           >
             <div class="flex items-center gap-2 font-semibold">
               <BaseIcon
@@ -263,7 +270,7 @@
             <div class="mt-2">
               {{ t("Achieved level") }}: <strong>{{ progressiveAdaptiveResult.achievedLevel }}</strong>
             </div>
-          </div>
+          </BaseMessage>
         </div>
       </header>
 
@@ -321,12 +328,13 @@
         </div>
       </section>
 
-      <div
+      <BaseMessage
         v-if="visibility.showRadar"
-        class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
+        type="info"
+        variant="light"
       >
         {{ t("This exercise uses the radar/spiderweb result mode. The chart is not available on this page.") }}
-      </div>
+      </BaseMessage>
 
       <div
         v-if="visibility.showRanking"
@@ -404,12 +412,13 @@
         </div>
       </div>
 
-      <div
+      <BaseMessage
         v-if="!questions.length && visibility.showQuestionDetails === false"
-        class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
+        type="info"
+        variant="light"
       >
         {{ t("Question details are hidden according to the exercise result settings.") }}
-      </div>
+      </BaseMessage>
 
       <div
         v-else
@@ -480,30 +489,28 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2 md:justify-end">
-                <span
+                <BaseTag
                   v-if="visibility.showQuestionScore && question.score !== null && question.maxScore !== null"
-                  class="rounded-full border px-3 py-1 text-xs font-semibold"
-                  :class="questionScoreClass(question)"
-                >
-                  {{ t("Score") }}: {{ formatNumber(question.score) }} / {{ formatNumber(question.maxScore) }}
-                </span>
-                <span
+                  :label="`${t('Score')}: ${formatNumber(question.score)} / ${formatNumber(question.maxScore)}`"
+                  :type="questionScoreType(question)"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="
                     visibility.showQuestionScore &&
                     !visibility.hideQuestionStatusLabel &&
                     questionResultBadgeLabel(question)
                   "
-                  class="rounded-full px-3 py-1 text-xs font-semibold"
-                  :class="questionResultBadgeClass(question)"
-                >
-                  {{ questionResultBadgeLabel(question) }}
-                </span>
-                <span
+                  :label="questionResultBadgeLabel(question)"
+                  :type="questionResultBadgeType(question)"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="question.pendingCorrection"
-                  class="rounded-full bg-warning-light px-3 py-1 text-xs font-semibold text-warning"
-                >
-                  {{ t("Pending correction") }}
-                </span>
+                  :label="t('Pending correction')"
+                  type="warning"
+                  variant="light"
+                />
               </div>
             </div>
           </div>
@@ -529,18 +536,18 @@
                     />
                   </div>
                   <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                    <span
+                    <BaseTag
                       v-if="visibility.showStudentAnswers !== false && choice.selected"
-                      class="rounded-full bg-info-light px-2 py-1 text-info"
-                    >
-                      {{ t("Your answer") }}
-                    </span>
-                    <span
+                      :label="t('Your answer')"
+                      type="info"
+                      variant="light"
+                    />
+                    <BaseTag
                       v-if="choice.correct"
-                      class="rounded-full bg-success-light px-2 py-1 text-success"
-                    >
-                      {{ t("Correct answer") }}
-                    </span>
+                      :label="t('Correct answer')"
+                      type="success"
+                      variant="light"
+                    />
                   </div>
                 </div>
                 <div
@@ -571,25 +578,24 @@
                   />
                 </div>
                 <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-                  <span
+                  <BaseTag
                     v-if="visibility.showStudentAnswers !== false"
-                    class="rounded-full bg-info-light px-2 py-1 text-info"
-                  >
-                    {{ t("Your answer") }}: {{ translateOptionTitle(choice.selectedOptionLabel) || t("No answer") }}
-                  </span>
-                  <span
+                    :label="`${t('Your answer')}: ${translateOptionTitle(choice.selectedOptionLabel) || t('No answer')}`"
+                    type="info"
+                    variant="light"
+                  />
+                  <BaseTag
                     v-if="choice.selectedDegreeLabel"
-                    class="rounded-full bg-support-1 px-2 py-1 text-support-4"
-                  >
-                    {{ t("Degree of certainty that my answer will be considered correct") }}:
-                    {{ choice.selectedDegreeLabel }}
-                  </span>
-                  <span
+                    :label="`${t('Degree of certainty that my answer will be considered correct')}: ${choice.selectedDegreeLabel}`"
+                    type="neutral"
+                    variant="light"
+                  />
+                  <BaseTag
                     v-if="choice.correctOptionLabel"
-                    class="rounded-full bg-success-light px-2 py-1 text-success"
-                  >
-                    {{ t("Correct answer") }}: {{ translateOptionTitle(choice.correctOptionLabel) }}
-                  </span>
+                    :label="`${t('Correct answer')}: ${translateOptionTitle(choice.correctOptionLabel)}`"
+                    type="success"
+                    variant="light"
+                  />
                 </div>
                 <div
                   v-if="choice.comment"
@@ -987,16 +993,18 @@
                   </div>
                 </div>
 
-                <div
+                <BaseMessage
                   v-if="question.pendingCorrection"
-                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
-                </div>
+                </BaseMessage>
 
-                <div
+                <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
-                  class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+                  type="info"
+                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1008,7 +1016,7 @@
                     controls
                     :src="question.answer.teacherAudioUrl"
                   />
-                </div>
+                </BaseMessage>
 
                 <div
                   v-if="question.canCorrect && correctionForms[question.id]"
@@ -1083,24 +1091,25 @@
                       {{ aiCorrectionForms[question.id].providerHint }}
                     </div>
 
-                    <div
+                    <BaseMessage
                       v-if="aiCorrectionForms[question.id].error"
-                      class="mt-3 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
+                      class="mt-3"
+                      type="danger"
+                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
-                    </div>
+                    </BaseMessage>
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
                       class="mt-3 space-y-2"
                     >
-                      <div
+                      <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
-                        class="inline-flex items-center gap-2 rounded-full border border-info-border bg-white px-3 py-1 text-xs font-semibold text-info"
-                      >
-                        {{ t("Suggested score") }}: {{ aiCorrectionForms[question.id].score }} /
-                        {{ formatNumber(question.maxScore || 0) }}
-                      </div>
+                        :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
+                        type="info"
+                        variant="light"
+                      />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
                         :id="aiCorrectionFeedbackInputId(question)"
@@ -1159,20 +1168,24 @@
                         type="primary-text"
                       />
                     </div>
-                    <div
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      class="mt-2 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
                       role="alert"
+                      class="mt-2"
+                      type="danger"
+                      variant="light"
                     >
                       {{ correctionError }}
-                    </div>
-                    <div
+                    </BaseMessage>
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      class="mt-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
                       role="status"
+                      class="mt-2"
+                      type="success"
+                      variant="light"
                     >
                       {{ correctionMessage }}
-                    </div>
+                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -1264,16 +1277,18 @@
                   />
                 </div>
 
-                <div
+                <BaseMessage
                   v-if="question.pendingCorrection"
-                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
-                </div>
+                </BaseMessage>
 
-                <div
+                <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
-                  class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+                  type="info"
+                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1285,7 +1300,7 @@
                     controls
                     :src="question.answer.teacherAudioUrl"
                   />
-                </div>
+                </BaseMessage>
 
                 <div
                   v-if="question.canCorrect && correctionForms[question.id]"
@@ -1360,24 +1375,25 @@
                       {{ aiCorrectionForms[question.id].providerHint }}
                     </div>
 
-                    <div
+                    <BaseMessage
                       v-if="aiCorrectionForms[question.id].error"
-                      class="mt-3 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
+                      class="mt-3"
+                      type="danger"
+                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
-                    </div>
+                    </BaseMessage>
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
                       class="mt-3 space-y-2"
                     >
-                      <div
+                      <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
-                        class="inline-flex items-center gap-2 rounded-full border border-info-border bg-white px-3 py-1 text-xs font-semibold text-info"
-                      >
-                        {{ t("Suggested score") }}: {{ aiCorrectionForms[question.id].score }} /
-                        {{ formatNumber(question.maxScore || 0) }}
-                      </div>
+                        :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
+                        type="info"
+                        variant="light"
+                      />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
                         :id="aiCorrectionFeedbackInputId(question)"
@@ -1436,20 +1452,24 @@
                         type="primary-text"
                       />
                     </div>
-                    <div
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      class="mt-2 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
                       role="alert"
+                      class="mt-2"
+                      type="danger"
+                      variant="light"
                     >
                       {{ correctionError }}
-                    </div>
-                    <div
+                    </BaseMessage>
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      class="mt-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
                       role="status"
+                      class="mt-2"
+                      type="success"
+                      variant="light"
                     >
                       {{ correctionMessage }}
-                    </div>
+                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -1531,16 +1551,18 @@
                   </div>
                 </div>
 
-                <div
+                <BaseMessage
                   v-if="question.pendingCorrection"
-                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
-                </div>
+                </BaseMessage>
 
-                <div
+                <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
-                  class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+                  type="info"
+                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1552,7 +1574,7 @@
                     controls
                     :src="question.answer.teacherAudioUrl"
                   />
-                </div>
+                </BaseMessage>
 
                 <div
                   v-if="question.canCorrect && correctionForms[question.id]"
@@ -1627,24 +1649,25 @@
                       {{ aiCorrectionForms[question.id].providerHint }}
                     </div>
 
-                    <div
+                    <BaseMessage
                       v-if="aiCorrectionForms[question.id].error"
-                      class="mt-3 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
+                      class="mt-3"
+                      type="danger"
+                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
-                    </div>
+                    </BaseMessage>
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
                       class="mt-3 space-y-2"
                     >
-                      <div
+                      <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
-                        class="inline-flex items-center gap-2 rounded-full border border-info-border bg-white px-3 py-1 text-xs font-semibold text-info"
-                      >
-                        {{ t("Suggested score") }}: {{ aiCorrectionForms[question.id].score }} /
-                        {{ formatNumber(question.maxScore || 0) }}
-                      </div>
+                        :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
+                        type="info"
+                        variant="light"
+                      />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
                         :id="aiCorrectionFeedbackInputId(question)"
@@ -1703,20 +1726,24 @@
                         type="primary-text"
                       />
                     </div>
-                    <div
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      class="mt-2 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
                       role="alert"
+                      class="mt-2"
+                      type="danger"
+                      variant="light"
                     >
                       {{ correctionError }}
-                    </div>
-                    <div
+                    </BaseMessage>
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      class="mt-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
                       role="status"
+                      class="mt-2"
+                      type="success"
+                      variant="light"
                     >
                       {{ correctionMessage }}
-                    </div>
+                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -1782,16 +1809,18 @@
                   />
                 </div>
 
-                <div
+                <BaseMessage
                   v-if="question.pendingCorrection"
-                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
-                </div>
+                </BaseMessage>
 
-                <div
+                <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
-                  class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+                  type="info"
+                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1803,7 +1832,7 @@
                     controls
                     :src="question.answer.teacherAudioUrl"
                   />
-                </div>
+                </BaseMessage>
 
                 <div
                   v-if="question.canCorrect && correctionForms[question.id]"
@@ -1878,24 +1907,25 @@
                       {{ aiCorrectionForms[question.id].providerHint }}
                     </div>
 
-                    <div
+                    <BaseMessage
                       v-if="aiCorrectionForms[question.id].error"
-                      class="mt-3 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
+                      class="mt-3"
+                      type="danger"
+                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
-                    </div>
+                    </BaseMessage>
 
                     <div
                       v-if="aiCorrectionForms[question.id].feedback"
                       class="mt-3 space-y-2"
                     >
-                      <div
+                      <BaseTag
                         v-if="aiCorrectionForms[question.id].score !== null"
-                        class="inline-flex items-center gap-2 rounded-full border border-info-border bg-white px-3 py-1 text-xs font-semibold text-info"
-                      >
-                        {{ t("Suggested score") }}: {{ aiCorrectionForms[question.id].score }} /
-                        {{ formatNumber(question.maxScore || 0) }}
-                      </div>
+                        :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
+                        type="info"
+                        variant="light"
+                      />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
                         :id="aiCorrectionFeedbackInputId(question)"
@@ -1954,20 +1984,24 @@
                         type="primary-text"
                       />
                     </div>
-                    <div
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      class="mt-2 rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
                       role="alert"
+                      class="mt-2"
+                      type="danger"
+                      variant="light"
                     >
                       {{ correctionError }}
-                    </div>
-                    <div
+                    </BaseMessage>
+                    <BaseMessage
                       v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      class="mt-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
                       role="status"
+                      class="mt-2"
+                      type="success"
+                      variant="light"
                     >
                       {{ correctionMessage }}
-                    </div>
+                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -2000,17 +2034,25 @@
             </template>
 
             <template v-else>
-              <div class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning">
+              <BaseMessage
+                type="warning"
+                variant="light"
+              >
                 {{ t("This question type cannot be reviewed on this page.") }}
-              </div>
+              </BaseMessage>
             </template>
 
-            <div
+            <BaseMessage
               v-if="question.feedback"
-              class="exercise-result-html rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
-              dir="auto"
-              v-html="displayTranslatedHtml(question.feedback)"
-            />
+              type="info"
+              variant="light"
+            >
+              <div
+                class="exercise-result-html"
+                dir="auto"
+                v-html="displayTranslatedHtml(question.feedback)"
+              />
+            </BaseMessage>
           </div>
         </article>
       </div>
@@ -2094,6 +2136,8 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
@@ -2559,24 +2603,24 @@ function questionStatusIconClass(question) {
   return "mdi-help-circle-outline text-primary"
 }
 
-function questionScoreClass(question) {
+function questionScoreType(question) {
   if (question.pendingCorrection) {
-    return "border-warning-border bg-warning-light text-warning"
+    return "warning"
   }
 
   if (question.isCorrect === true) {
-    return "border-success-border bg-success-light text-success"
+    return "success"
   }
 
   if (hasPartialManualScore(question)) {
-    return "border-warning-border bg-warning-light text-warning"
+    return "warning"
   }
 
   if (question.isCorrect === false) {
-    return "border-danger-border bg-danger-light text-danger"
+    return "danger"
   }
 
-  return "border-gray-20 bg-white text-gray-90"
+  return "neutral"
 }
 
 function questionResultBadgeLabel(question) {
@@ -2599,20 +2643,20 @@ function questionResultBadgeLabel(question) {
   return ""
 }
 
-function questionResultBadgeClass(question) {
+function questionResultBadgeType(question) {
   if (question.isCorrect === true) {
-    return "bg-success-light text-success"
+    return "success"
   }
 
   if (hasPartialManualScore(question)) {
-    return "bg-warning-light text-warning"
+    return "warning"
   }
 
   if (question.isCorrect === false) {
-    return "bg-danger-light text-danger"
+    return "danger"
   }
 
-  return "bg-gray-20 text-gray-90"
+  return "neutral"
 }
 
 function choiceClass(choice) {

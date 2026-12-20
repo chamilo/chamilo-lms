@@ -263,15 +263,17 @@
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Attempts") }}: {{ attempts.length }}
-            </span>
-            <span
+            <BaseTag
+              :label="`${t('Attempts')}: ${attempts.length}`"
+              type="info"
+              variant="light"
+            />
+            <BaseTag
               v-if="pendingCorrectionCount > 0"
-              class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning"
-            >
-              {{ t("Pending corrections") }}: {{ pendingCorrectionCount }}
-            </span>
+              :label="`${t('Pending corrections')}: ${pendingCorrectionCount}`"
+              type="warning"
+              variant="light"
+            />
           </div>
         </div>
       </div>
@@ -334,26 +336,29 @@
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-success"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="lockedByGradebook"
-      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-warning"
+      type="warning"
+      variant="light"
     >
       {{ t("This exercise is locked by gradebook. Attempt cleanup actions are disabled.") }}
-    </div>
+    </BaseMessage>
 
     <section
       v-if="recycleBinVisible"
@@ -512,12 +517,11 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            class="rounded-full px-3 py-1 text-xs font-semibold"
-            :class="statusClass(data.status)"
-          >
-            {{ t(data.statusLabel || "Completed") }}
-          </span>
+          <BaseTag
+            :label="t(data.statusLabel || 'Completed')"
+            :type="statusType(data.status)"
+            variant="light"
+          />
         </template>
       </Column>
       <Column
@@ -616,8 +620,10 @@ import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useConfirmation } from "../../composables/useConfirmation"
 import exerciseService from "../../services/exerciseService"
@@ -1210,16 +1216,16 @@ async function deleteAttempt(attempt) {
   }
 }
 
-function statusClass(status) {
+function statusType(status) {
   if (status === "pending_correction") {
-    return "bg-warning-light text-warning"
+    return "warning"
   }
 
   if (status === "incomplete") {
-    return "bg-danger-light text-danger"
+    return "danger"
   }
 
-  return "bg-success-light text-success"
+  return "success"
 }
 
 function formatNumber(value) {

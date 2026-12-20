@@ -18,12 +18,13 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <details
       v-if="!isLoading && isEditMode"
@@ -43,12 +44,13 @@
           {{ t("Loading") }}
         </div>
 
-        <div
+        <BaseMessage
           v-else-if="feedbackReportsError"
-          class="rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
+          type="danger"
+          variant="light"
         >
           {{ feedbackReportsError }}
-        </div>
+        </BaseMessage>
 
         <div
           v-else-if="feedbackReportsLoaded && feedbackReports.length === 0"
@@ -106,19 +108,25 @@
           {{ editorTitle }}
         </h1>
 
-        <div
+        <BaseMessage
           v-if="summaryText"
-          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm font-medium text-support-4"
+          type="info"
+          variant="light"
         >
-          {{ summaryText }}
-        </div>
+          <div class="font-medium">
+            {{ summaryText }}
+          </div>
+        </BaseMessage>
 
-        <div
+        <BaseMessage
           v-if="isReadOnlyFromLearningPath"
-          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm font-medium text-gray-90"
+          type="warning"
+          variant="light"
         >
-          {{ t(learningPathReadOnlyMessage) }}
-        </div>
+          <div class="font-medium">
+            {{ t(learningPathReadOnlyMessage) }}
+          </div>
+        </BaseMessage>
 
         <BaseInputText
           id="exercise-question-title"
@@ -398,9 +406,12 @@
           />
         </div>
 
-        <div class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-gray-90">
+        <BaseMessage
+          type="warning"
+          variant="light"
+        >
           {{ t("This question is corrected manually after the learner submits the edited document.") }}
-        </div>
+        </BaseMessage>
       </section>
 
       <section
@@ -415,13 +426,15 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-3">
-          <div
+          <BaseMessage
             v-if="!isHotspotCombinationQuestion"
-            class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4 md:col-span-3"
+            class="md:col-span-3"
+            type="info"
+            variant="light"
           >
             {{ t("Total score is calculated as the sum of hotspot scores.") }}
             <span class="font-semibold">{{ formatScore(hotspotTotalScore) }}</span>
-          </div>
+          </BaseMessage>
           <BaseInputNumber
             v-else
             id="exercise-hotspot-global-score"
@@ -917,12 +930,13 @@
           </p>
         </div>
 
-        <div
+        <BaseMessage
           v-if="isEditMode && !form.calculatedRanges.length"
-          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4"
+          type="info"
+          variant="light"
         >
           {{ t("The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged.") }}
-        </div>
+        </BaseMessage>
 
         <BaseTinyEditor
           editor-id="exercise-calculated-text"
@@ -933,9 +947,12 @@
           @update:model-value="syncCalculatedRanges"
         />
 
-        <div class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4">
+        <BaseMessage
+          type="info"
+          variant="light"
+        >
           {{ t("If you want only integer values write both limits without decimals") }}
-        </div>
+        </BaseMessage>
 
         <div
           v-if="form.calculatedRanges.length"
@@ -1180,12 +1197,13 @@
           </table>
         </div>
 
-        <div
+        <BaseMessage
           v-else
-          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-gray-90"
+          type="warning"
+          variant="light"
         >
           {{ t("Please define at least one blank with the selected marker") }}
-        </div>
+        </BaseMessage>
       </section>
 
       <section
@@ -1302,12 +1320,13 @@
           </table>
         </div>
 
-        <div
+        <BaseMessage
           v-else
-          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-warning"
+          type="warning"
+          variant="light"
         >
           {{ t("Please enter at least two dropdown options.") }}
-        </div>
+        </BaseMessage>
       </section>
 
       <section
@@ -1774,9 +1793,10 @@
         <h2 class="text-2xl font-semibold text-gray-90">{{ t("Answers") }}</h2>
         <div class="border-b border-gray-20" />
 
-        <div
+        <BaseMessage
           v-if="isUniqueAnswerImage"
-          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4"
+          type="info"
+          variant="light"
         >
           <p>
             {{ t("Images will be resized (up or down) to 200x150 pixels. For a better rendering of the question, we recommend you upload only images of this size.") }}
@@ -1787,7 +1807,7 @@
           >
             {{ t("Add image with zoom") }}
           </p>
-        </div>
+        </BaseMessage>
 
         <div
           v-if="usesGlobalScore"
@@ -1843,12 +1863,13 @@
           />
         </div>
 
-        <div
+        <BaseMessage
           v-if="isDegreeCertaintyQuestion"
-          class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm text-support-4"
+          type="info"
+          variant="light"
         >
           {{ t("Learners will choose True or False and then select their degree of certainty during the attempt. The editor stores the same Correct/Wrong scores and certainty levels as legacy.") }}
-        </div>
+        </BaseMessage>
 
         <div class="overflow-x-auto rounded-lg border border-gray-20 bg-white shadow-sm">
           <table class="min-w-full border-collapse text-sm">
@@ -2001,6 +2022,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"

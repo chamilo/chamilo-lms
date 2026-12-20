@@ -22,22 +22,24 @@
       </p>
     </section>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
       ref="errorAlert"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
       role="alert"
       tabindex="-1"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
       ref="successAlert"
-      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-success"
       role="status"
       tabindex="-1"
+      type="success"
+      variant="light"
     >
       <p class="font-semibold">{{ successMessage }}</p>
       <p
@@ -71,7 +73,7 @@
           }"
         />
       </div>
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoadingConfig"
@@ -80,12 +82,13 @@
       {{ t("Loading") }}...
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="!config.enabled"
-      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-gray-90"
+      type="warning"
+      variant="light"
     >
       {{ t(config.message || "No AI text providers configured.") }}
-    </div>
+    </BaseMessage>
 
     <template v-else>
       <div class="rounded-xl border border-gray-20 bg-white p-2 shadow-sm">
@@ -390,6 +393,7 @@ import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"

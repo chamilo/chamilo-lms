@@ -34,19 +34,21 @@
       </div>
     </header>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="lockedByGradebook"
-      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-warning"
+      type="warning"
+      variant="light"
     >
       {{ t("This exercise is locked by gradebook.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="!isLoading && questions.length === 0 && !errorMessage"
@@ -115,12 +117,12 @@
                 >
               </p>
             </div>
-            <span
-              class="w-fit rounded-full px-3 py-1 text-xs font-semibold"
-              :class="item.scored ? 'bg-success-light text-success' : 'bg-warning-light text-warning'"
-            >
-              {{ item.scored ? t("Scored") : t("Not scored yet") }}
-            </span>
+            <BaseTag
+              class="w-fit"
+              :label="item.scored ? t('Scored') : t('Not scored yet')"
+              :type="item.scored ? 'success' : 'warning'"
+              variant="light"
+            />
           </div>
 
           <div class="space-y-3 p-4">
@@ -248,7 +250,9 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useNotification } from "../../composables/notification"
 import exerciseService from "../../services/exerciseService"

@@ -170,19 +170,21 @@
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-gray-90"
+      type="success"
+      variant="light"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-if="canManage">
       <BaseTable
@@ -235,31 +237,31 @@
                 {{ displayText(data.description) }}
               </p>
               <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                <span
+                <BaseTag
                   v-if="!data.visible"
-                  class="rounded-full bg-gray-10 px-2 py-0.5 text-gray-90"
-                >
-                  {{ t("Hidden") }}
-                </span>
-                <span
+                  :label="t('Hidden')"
+                  type="neutral"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="data.isLinkedToLearningPath"
-                  class="rounded-full bg-warning-light px-2 py-0.5 text-gray-90"
                   :title="t(data.learningPathReadOnlyMessage)"
-                >
-                  {{ t("Learning path") }}
-                </span>
-                <span
+                  :label="t('Learning path')"
+                  type="warning"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="data.duration"
-                  class="rounded-full bg-info-light px-2 py-0.5 text-gray-90"
-                >
-                  {{ t("Duration") }}: {{ formatDuration(data.duration) }}
-                </span>
-                <span
+                  :label="`${t('Duration')}: ${formatDuration(data.duration)}`"
+                  type="info"
+                  variant="light"
+                />
+                <BaseTag
                   v-if="data.maxAttempt"
-                  class="rounded-full bg-gray-10 px-2 py-0.5 text-gray-90"
-                >
-                  {{ t("Attempts") }}: {{ data.maxAttempt }}
-                </span>
+                  :label="`${t('Attempts')}: ${data.maxAttempt}`"
+                  type="neutral"
+                  variant="light"
+                />
               </div>
             </div>
           </template>
@@ -293,11 +295,11 @@
 
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
-              :class="['rounded-full px-2 py-1 text-xs font-semibold', availabilityBadgeClass(data.availabilityStatus)]"
-            >
-              {{ availabilityLabel(data.availabilityStatus) }}
-            </span>
+            <BaseTag
+              :label="availabilityLabel(data.availabilityStatus)"
+              :type="availabilityTagType(data.availabilityStatus)"
+              variant="light"
+            />
           </template>
         </Column>
 
@@ -608,8 +610,10 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
@@ -1002,14 +1006,14 @@ function availabilityLabel(status) {
   }
 }
 
-function availabilityBadgeClass(status) {
+function availabilityTagType(status) {
   switch (status) {
     case "not_started":
-      return "bg-info-light text-gray-90"
+      return "info"
     case "closed":
-      return "bg-gray-10 text-gray-90"
+      return "neutral"
     default:
-      return "bg-success-light text-gray-90"
+      return "success"
   }
 }
 

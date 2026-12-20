@@ -71,15 +71,21 @@
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Attempts") }}: {{ summary.totalAttempts || 0 }}
-            </span>
-            <span class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
-              {{ t("Ongoing attempts") }}: {{ summary.ongoingAttempts || 0 }}
-            </span>
-            <span class="rounded-full bg-success-light px-3 py-1 text-sm font-semibold text-success">
-              {{ t("Completed attempts") }}: {{ summary.completedAttempts || 0 }}
-            </span>
+            <BaseTag
+              :label="`${t('Attempts')}: ${summary.totalAttempts || 0}`"
+              type="info"
+              variant="light"
+            />
+            <BaseTag
+              :label="`${t('Ongoing attempts')}: ${summary.ongoingAttempts || 0}`"
+              type="warning"
+              variant="light"
+            />
+            <BaseTag
+              :label="`${t('Completed attempts')}: ${summary.completedAttempts || 0}`"
+              type="success"
+              variant="light"
+            />
           </div>
         </div>
       </div>
@@ -126,12 +132,13 @@
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseTable
       :is-loading="isLoading"
@@ -223,12 +230,11 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            class="rounded-full px-3 py-1 text-xs font-semibold"
-            :class="statusClass(data.status)"
-          >
-            {{ t(data.statusLabel || "Completed") }}
-          </span>
+          <BaseTag
+            :label="t(data.statusLabel || 'Completed')"
+            :type="statusType(data.status)"
+            variant="light"
+          />
         </template>
       </Column>
     </BaseTable>
@@ -241,8 +247,10 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 
@@ -396,12 +404,12 @@ function restartAutoRefresh() {
   }, AUTO_REFRESH_DELAY)
 }
 
-function statusClass(status) {
+function statusType(status) {
   if (status === "incomplete") {
-    return "bg-warning-light text-warning"
+    return "warning"
   }
 
-  return "bg-success-light text-success"
+  return "success"
 }
 
 function formatNumber(value) {

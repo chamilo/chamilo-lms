@@ -62,26 +62,33 @@
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Questions") }}: {{ summary.totalQuestions || 0 }}
-            </span>
-            <span class="rounded-full bg-success-light px-3 py-1 text-sm font-semibold text-success">
-              {{ t("Answered") }}: {{ summary.totalAnswered || 0 }}
-            </span>
-            <span class="rounded-full bg-warning-light px-3 py-1 text-sm font-semibold text-warning">
-              {{ t("Wrong answer") }}: {{ summary.totalWrong || 0 }}
-            </span>
+            <BaseTag
+              :label="`${t('Questions')}: ${summary.totalQuestions || 0}`"
+              type="info"
+              variant="light"
+            />
+            <BaseTag
+              :label="`${t('Answered')}: ${summary.totalAnswered || 0}`"
+              type="success"
+              variant="light"
+            />
+            <BaseTag
+              :label="`${t('Wrong answer')}: ${summary.totalWrong || 0}`"
+              type="warning"
+              variant="light"
+            />
           </div>
         </div>
       </div>
     </header>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseTable
       :is-loading="isLoading"
@@ -186,7 +193,9 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 

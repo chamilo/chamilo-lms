@@ -17,16 +17,18 @@
       />
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-gray-90"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded-xl border border-success-border bg-success-light p-4 text-sm text-gray-90"
+      type="success"
+      variant="light"
     >
       <p class="font-semibold">{{ successMessage }}</p>
       <p
@@ -72,7 +74,7 @@
           }"
         />
       </div>
-    </div>
+    </BaseMessage>
 
     <form
       class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
@@ -151,14 +153,18 @@
       </div>
     </form>
 
-    <div class="rounded-xl border border-info-border bg-info-light p-4 text-sm text-gray-90">
+    <BaseMessage
+      type="info"
+      variant="light"
+    >
       <p class="font-semibold">{{ t(sampleTitle) }}</p>
       <pre class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-4 text-xs text-gray-90">{{ sample }}</pre>
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="rowErrors.length > 0"
-      class="rounded-xl border border-warning-border bg-warning-light p-4 text-sm text-gray-90"
+      type="warning"
+      variant="light"
     >
       <p class="font-semibold">{{ t("Import warnings") }}</p>
       <ul class="mt-2 list-disc space-y-1 ps-5">
@@ -169,7 +175,7 @@
           {{ rowError }}
         </li>
       </ul>
-    </div>
+    </BaseMessage>
   </section>
 </template>
 
@@ -181,6 +187,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import exerciseService from "../../services/exerciseService"
 
 const props = defineProps({

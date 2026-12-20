@@ -34,12 +34,13 @@
       </div>
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
@@ -76,34 +77,37 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <span :class="['rounded-full px-3 py-1 text-xs font-semibold', availabilityBadgeClass(overview.availabilityStatus)]">
-              {{ availabilityLabel(overview.availabilityStatus) }}
-            </span>
-            <span
+            <BaseTag
+              :label="availabilityLabel(overview.availabilityStatus)"
+              :type="availabilityTagType(overview.availabilityStatus)"
+              variant="light"
+            />
+            <BaseTag
               v-if="!overview.visible"
-              class="rounded-full bg-gray-10 px-3 py-1 text-xs font-semibold text-gray-90"
-            >
-              {{ t("Hidden") }}
-            </span>
+              :label="t('Hidden')"
+              type="neutral"
+              variant="light"
+            />
           </div>
         </div>
       </article>
 
-      <div
+      <BaseMessage
         v-if="overview.notice"
-        :class="overviewAlertClass('info')"
+        type="info"
       >
         {{ t(overview.notice) }}
-      </div>
+      </BaseMessage>
 
       <section
         v-if="overview.accessConditions"
         id="exercise-access-conditions"
         class="space-y-3"
       >
-        <div
+        <BaseMessage
           v-if="!overview.accessConditions.timeRequirementMet"
-          :class="overviewAlertClass('warning')"
+          type="warning"
+          variant="light"
         >
           <p>
             {{
@@ -120,86 +124,76 @@
               ])
             }}
           </p>
-        </div>
+        </BaseMessage>
 
-        <div
+        <BaseMessage
           v-if="!overview.accessConditions.userIdentifierPresent"
-          class="space-y-3 rounded-xl border border-warning-border bg-warning-light p-4 text-sm"
+          type="warning"
+          variant="card"
         >
-          <p class="font-medium text-warning">
-            {{ t("Your {0} is required to start this test.", [overview.accessConditions.userIdentifierLabel]) }}
-          </p>
-          <template v-if="overview.accessConditions.allowUserIdentifierOptOut && !userIdentifierAccepted">
-            <p
-              v-if="overview.accessConditions.userIdentifierOptOutPrompt"
-              class="text-gray-90"
-            >
-              {{ overview.accessConditions.userIdentifierOptOutPrompt }}
+          <div class="space-y-3">
+            <p class="font-medium">
+              {{ t("Your {0} is required to start this test.", [overview.accessConditions.userIdentifierLabel]) }}
             </p>
-            <div class="flex flex-wrap gap-2">
-              <BaseButton
-                :label="t('Yes')"
-                icon="check"
-                size="normal"
-                type="primary"
-                @click="userIdentifierAccepted = true"
+            <template v-if="overview.accessConditions.allowUserIdentifierOptOut && !userIdentifierAccepted">
+              <p
+                v-if="overview.accessConditions.userIdentifierOptOutPrompt"
+                class="text-gray-90"
+              >
+                {{ overview.accessConditions.userIdentifierOptOutPrompt }}
+              </p>
+              <div class="flex flex-wrap gap-2">
+                <BaseButton
+                  :disabled="isSavingUserIdentifier"
+                  :label="t('No')"
+                  icon="close"
+                  size="normal"
+                  type="tertiary-alternative"
+                  @click="saveUserIdentifier(USER_IDENTIFIER_OPT_OUT_VALUE)"
+                />
+                <BaseButton
+                  :label="t('Yes')"
+                  icon="check"
+                  size="normal"
+                  type="tertiary"
+                  @click="userIdentifierAccepted = true"
+                />
+              </div>
+            </template>
+            <div
+              v-else
+              class="flex flex-wrap items-start gap-x-4 gap-y-2"
+            >
+              <BaseInputTextWithVuelidate
+                id="exercise-user-identifier"
+                v-model="userIdentifier"
+                :help-text="t('Digits only')"
+                :label="overview.accessConditions.userIdentifierLabel"
+                :vuelidate-property="userIdentifierValidation.userIdentifier"
+                inputmode="numeric"
+                name="user_identifier"
+                @keyup.enter="saveUserIdentifier(userIdentifier.trim())"
               />
               <BaseButton
                 :disabled="isSavingUserIdentifier"
-                :label="t('No')"
-                icon="close"
+                :label="t('Save')"
+                icon="save"
                 size="normal"
-                type="tertiary-alternative"
-                @click="saveUserIdentifier(USER_IDENTIFIER_OPT_OUT_VALUE)"
+                type="tertiary"
+                @click="saveUserIdentifier(userIdentifier.trim())"
               />
             </div>
-          </template>
-          <div
-            v-else
-            class="flex flex-wrap items-end gap-2"
-          >
-            <div class="flex flex-col gap-1">
-              <label
-                class="font-medium text-gray-90"
-                for="exercise-user-identifier"
-              >
-                {{ overview.accessConditions.userIdentifierLabel }}
-              </label>
-              <input
-                id="exercise-user-identifier"
-                v-model.trim="userIdentifier"
-                :placeholder="t('Digits only')"
-                class="rounded-md border border-gray-25 px-3 py-2"
-                inputmode="numeric"
-                pattern="[0-9]*"
-                type="text"
-                @keyup.enter="saveUserIdentifier(userIdentifier)"
-              />
-            </div>
-            <BaseButton
-              :disabled="isSavingUserIdentifier"
-              :label="t('Save')"
-              icon="save"
-              size="normal"
-              type="primary"
-              @click="saveUserIdentifier(userIdentifier)"
-            />
           </div>
-          <p
-            v-if="userIdentifierError"
-            class="font-medium text-danger"
-          >
-            {{ userIdentifierError }}
-          </p>
-        </div>
+        </BaseMessage>
       </section>
 
-      <div
+      <BaseMessage
         v-if="overview.maxAttempt > 0"
-        :class="overviewAlertClass(overview.attemptLimitReached ? 'danger' : 'info')"
+        :type="overview.attemptLimitReached ? 'danger' : 'info'"
+        variant="light"
       >
         {{ t("Attempts") }}: {{ overview.currentUserAttemptCount || 0 }} / {{ overview.maxAttempt || 0 }}
-      </div>
+      </BaseMessage>
 
       <div
         v-if="overview.canStart"
@@ -289,15 +283,12 @@
                   size="small"
                   type="tertiary-alternative"
                 />
-                <span
+                <BaseTag
                   v-if="data.showValidationStatus"
-                  :class="[
-                    'rounded-full px-2 py-0.5 text-xs font-semibold',
-                    data.revised ? 'bg-success-light text-success' : 'bg-info-light text-info',
-                  ]"
-                >
-                  {{ data.revised ? t("Validated") : t("Not validated") }}
-                </span>
+                  :label="data.revised ? t('Validated') : t('Not validated')"
+                  :type="data.revised ? 'success' : 'info'"
+                  variant="light"
+                />
               </div>
             </template>
           </Column>
@@ -312,16 +303,23 @@ import { computed, onMounted, onUpdated, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -335,8 +333,17 @@ const browserCheckMessage = ref("")
 const errorMessage = ref("")
 const USER_IDENTIFIER_OPT_OUT_VALUE = "NONE"
 const userIdentifier = ref("")
+const userIdentifierValidation = useVuelidate(
+  {
+    userIdentifier: {
+      digits: helpers.withMessage(t("Please enter at least 3 digits."), (value) =>
+        /^\d{3,}$/.test((value || "").trim()),
+      ),
+    },
+  },
+  { userIdentifier },
+)
 const userIdentifierAccepted = ref(false)
-const userIdentifierError = ref("")
 const isSavingUserIdentifier = ref(false)
 const overview = reactive({
   exerciseId: 0,
@@ -588,28 +595,27 @@ async function startAndOpenPlayer() {
 }
 
 async function saveUserIdentifier(value) {
-  if (value !== USER_IDENTIFIER_OPT_OUT_VALUE && !/^\d{3,}$/.test(value || "")) {
-    userIdentifierError.value = t("Please enter at least 3 digits.")
-
+  // The opt-out value is not typed by the user: only the typed identifier is validated.
+  if (value !== USER_IDENTIFIER_OPT_OUT_VALUE && !(await userIdentifierValidation.value.$validate())) {
     return
   }
 
   isSavingUserIdentifier.value = true
-  userIdentifierError.value = ""
 
   try {
     const response = await exerciseService.saveExerciseUserIdentifier(value, getContextParams(), getExerciseId())
     if (!response?.success) {
-      userIdentifierError.value = t("The value could not be saved.")
+      showErrorNotification(t("The value could not be saved."))
 
       return
     }
 
     userIdentifier.value = ""
+    userIdentifierValidation.value.$reset()
     await loadOverview()
   } catch (error) {
     console.error("Error saving the user identifier required by the exercise", error)
-    userIdentifierError.value = t("The value could not be saved.")
+    showErrorNotification(t("The value could not be saved."))
   } finally {
     isSavingUserIdentifier.value = false
   }
@@ -657,19 +663,6 @@ async function loadOverview() {
 }
 
 
-function overviewAlertClass(type) {
-  switch (type) {
-    case "danger":
-    case "error":
-      return "rounded-xl border border-danger-border bg-danger-light p-4 text-sm font-medium text-danger"
-    case "warning":
-      return "rounded-xl border border-warning-border bg-warning-light p-4 text-sm font-medium text-warning"
-    case "success":
-      return "rounded-xl border border-success-border bg-success-light p-4 text-sm font-medium text-success"
-    default:
-      return "rounded-xl border border-info-border bg-info-light p-4 text-sm font-medium text-info"
-  }
-}
 
 function formatDate(date) {
   if (!date) {
@@ -705,14 +698,14 @@ function availabilityLabel(status) {
   }
 }
 
-function availabilityBadgeClass(status) {
+function availabilityTagType(status) {
   switch (status) {
     case "not_started":
-      return "bg-info-light text-gray-90"
+      return "info"
     case "closed":
-      return "bg-gray-10 text-gray-90"
+      return "neutral"
     default:
-      return "bg-success-light text-gray-90"
+      return "success"
   }
 }
 

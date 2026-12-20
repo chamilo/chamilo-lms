@@ -56,12 +56,13 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage || actionErrorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage || actionErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-if="!isLoading && !errorMessage">
       <section class="space-y-3">
@@ -103,16 +104,24 @@
           </div>
         </div>
 
-        <div
+        <BaseMessage
           v-if="isReadOnlyFromLearningPath"
-          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm font-medium text-gray-90"
+          type="warning"
+          variant="light"
         >
-          {{ t(learningPathReadOnlyMessage) }}
-        </div>
+          <div class="font-medium">
+            {{ t(learningPathReadOnlyMessage) }}
+          </div>
+        </BaseMessage>
 
-        <div class="rounded-lg border border-info-border bg-support-1 px-4 py-3 text-sm font-medium text-support-4">
-          {{ summaryText }}
-        </div>
+        <BaseMessage
+          type="info"
+          variant="light"
+        >
+          <div class="font-medium">
+            {{ summaryText }}
+          </div>
+        </BaseMessage>
 
         <div class="rounded-xl border border-gray-20 bg-white px-3 py-3 shadow-sm">
           <div class="flex flex-wrap items-center gap-3">
@@ -166,12 +175,13 @@
           />
           <span class="text-sm text-gray-90">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
         </div>
-        <div
+        <BaseMessage
           v-if="0 === questions.length"
-          class="rounded-lg border border-warning-border bg-warning-light px-4 py-3 text-sm text-gray-90"
+          type="warning"
+          variant="light"
         >
           {{ t("Questions list (there is no question so far).") }}
-        </div>
+        </BaseMessage>
 
         <div
           v-else
@@ -247,13 +257,16 @@
                       <div class="font-semibold text-gray-90">
                         {{ displayText(question.title, t("Untitled")) }}
                       </div>
-                      <div
+                      <BaseMessage
                         v-if="question.delineationThresholdsMissing"
-                        class="rounded border border-warning-border bg-warning-light px-2 py-1 text-xs font-medium text-gray-90"
                         data-test="delineation-thresholds-warning"
+                        type="warning"
+                        variant="light"
                       >
-                        {{ t("Thresholds need to be set for the question validation to work.") }}
-                      </div>
+                        <div class="font-medium">
+                          {{ t("Thresholds need to be set for the question validation to work.") }}
+                        </div>
+                      </BaseMessage>
                       <div class="text-xs text-gray-90">
                         {{ t("Click to preview") }}
                       </div>
@@ -462,21 +475,23 @@
                           v-html="displayTranslatedHtml(question.fillBlanks.text)"
                         />
                         <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-90">
-                            {{ t("Blanks") }}: {{ question.fillBlanks.items?.length || 0 }}
-                          </span>
-                          <span
+                          <BaseTag
+                            :label="`${t('Blanks')}: ${question.fillBlanks.items?.length || 0}`"
+                            type="neutral"
+                            variant="light"
+                          />
+                          <BaseTag
                             v-if="question.fillBlanks.switchable"
-                            class="rounded-full bg-info-light px-2 py-1 text-gray-90"
-                          >
-                            {{ t("Switchable blanks") }}
-                          </span>
-                          <span
+                            :label="t('Switchable blanks')"
+                            type="info"
+                            variant="light"
+                          />
+                          <BaseTag
                             v-if="question.fillBlanks.caseInsensitive"
-                            class="rounded-full bg-info-light px-2 py-1 text-gray-90"
-                          >
-                            {{ t("Case insensitive") }}
-                          </span>
+                            :label="t('Case insensitive')"
+                            type="info"
+                            variant="light"
+                          />
                         </div>
                         <div
                           v-if="Array.isArray(question.fillBlanks.items) && question.fillBlanks.items.length"
@@ -526,13 +541,13 @@
                           v-if="Array.isArray(question.matching.options) && question.matching.options.length"
                           class="flex flex-wrap gap-2 text-xs font-semibold"
                         >
-                          <span
+                          <BaseTag
                             v-for="option in question.matching.options"
                             :key="`${question.id}-matching-option-${option.position}`"
-                            class="rounded-full bg-gray-15 px-2 py-1 text-gray-90"
-                          >
-                            {{ option.label }}: {{ displayText(option.answer, t("Option")) }}
-                          </span>
+                            :label="`${option.label}: ${displayText(option.answer, t('Option'))}`"
+                            type="neutral"
+                            variant="light"
+                          />
                         </div>
 
                         <div
@@ -599,10 +614,11 @@
                         class="space-y-3"
                       >
                         <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-90">
-                            {{ t("Orientation") }}:
-                            {{ question.draggable.orientation === "v" ? t("Vertical") : t("Horizontal") }}
-                          </span>
+                          <BaseTag
+                            :label="`${t('Orientation')}: ${question.draggable.orientation === 'v' ? t('Vertical') : t('Horizontal')}`"
+                            type="neutral"
+                            variant="light"
+                          />
                         </div>
 
                         <div
@@ -664,12 +680,12 @@
                               :key="`${question.id}-${answer.position}`"
                             >
                               <td class="border border-gray-20 px-2 py-2 align-top">
-                                <span
+                                <BaseTag
                                   v-if="isTrueFalseQuestionType(question.type)"
-                                  class="rounded-full bg-gray-15 px-2 py-1 text-xs font-semibold text-gray-90"
-                                >
-                                  {{ trueFalseChoiceLabel(answer) }}
-                                </span>
+                                  :label="trueFalseChoiceLabel(answer)"
+                                  type="neutral"
+                                  variant="light"
+                                />
                                 <input
                                   v-else
                                   :checked="answer.correct"
@@ -717,6 +733,8 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import exerciseService from "../../services/exerciseService"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"

@@ -51,12 +51,13 @@
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-xl border border-danger-border bg-danger-light p-4 text-sm text-danger"
+      type="danger"
+      variant="light"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-if="!isLoading && !errorMessage">
       <header class="space-y-3 rounded-xl border border-gray-20 bg-white p-5 shadow-sm">
@@ -86,54 +87,58 @@
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
-          <span class="rounded-full bg-gray-10 px-2 py-1 text-gray-90">
-            {{ t("Questions") }}: {{ questionCount }}
-          </span>
-          <span class="rounded-full bg-gray-10 px-2 py-1 text-gray-90">
-            {{ t("Total score") }}: {{ totalScore }}
-          </span>
-          <span
+          <BaseTag
+            :label="`${t('Questions')}: ${questionCount}`"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
+            :label="`${t('Total score')}: ${totalScore}`"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.duration"
-            class="rounded-full bg-info-light px-2 py-1 text-gray-90"
-          >
-            {{ t("Duration") }}: {{ t("{0} min", [settings.duration]) }}
-          </span>
-          <span
+            :label="`${t('Duration')}: ${t('{0} min', [settings.duration])}`"
+            type="info"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.maxAttempt"
-            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
-          >
-            {{ t("Attempts") }}: {{ settings.maxAttempt }}
-          </span>
-          <span
+            :label="`${t('Attempts')}: ${settings.maxAttempt}`"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.oneQuestionPerPage"
-            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
-          >
-            {{ t("One question per page") }}
-          </span>
-          <span
+            :label="t('One question per page')"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.randomQuestions"
-            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
-          >
-            {{ t("Random questions") }}: {{ settings.randomQuestions }}
-          </span>
-          <span
+            :label="`${t('Random questions')}: ${settings.randomQuestions}`"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.randomAnswers"
-            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
-          >
-            {{ t("Random answers") }}
-          </span>
-          <span
+            :label="t('Random answers')"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.preventBackwards"
-            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
-          >
-            {{ t("Prevent moving backwards") }}
-          </span>
-          <span
+            :label="t('Prevent moving backwards')"
+            type="neutral"
+            variant="light"
+          />
+          <BaseTag
             v-if="settings.showPreviousButton === false"
-            class="rounded-full bg-gray-10 px-2 py-1 text-gray-90"
-          >
-            {{ t("Previous button hidden") }}
-          </span>
+            :label="t('Previous button hidden')"
+            type="neutral"
+            variant="light"
+          />
         </div>
       </header>
 
@@ -144,9 +149,10 @@
         {{ t("This exercise has no questions.") }}
       </div>
 
-      <div
+      <BaseMessage
         v-else-if="showLegacyRuntimeFallback"
-        class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
+        type="info"
+        variant="light"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="space-y-2">
@@ -173,7 +179,7 @@
             type="primary"
           />
         </div>
-      </div>
+      </BaseMessage>
 
       <div
         v-else
@@ -210,12 +216,6 @@
               class="text-support-4"
             >
               {{ attemptMessage }}
-            </div>
-            <div
-              v-if="attemptError"
-              class="text-danger"
-            >
-              {{ attemptError }}
             </div>
             <div
               v-if="answerSaveMessage"
@@ -309,12 +309,13 @@
               <span class="block font-semibold text-gray-90">
                 {{ question.position }}. {{ displayText(question.title, t("Untitled")) }}
               </span>
-              <span
+              <BaseTag
                 v-if="!question.isAnswered"
-                class="mt-1 inline-block rounded bg-danger-light px-2 py-0.5 text-xs text-danger"
-              >
-                {{ t("Questions without answer") }}
-              </span>
+                class="mt-1"
+                :label="t('Questions without answer')"
+                type="danger"
+                variant="light"
+              />
             </span>
           </label>
         </div>
@@ -454,18 +455,18 @@
                 type="primary-text"
                 @click="openQuestionFeedbackReport(question)"
               />
-              <span
+              <BaseTag
                 v-if="settings.showQuestionMaxScore !== false"
-                class="rounded-full bg-gray-10 px-2 py-1 text-xs font-semibold text-gray-90"
-              >
-                {{ t("Maximum score") }}: {{ question.score }}
-              </span>
-              <span
+                :label="`${t('Maximum score')}: ${question.score}`"
+                type="neutral"
+                variant="light"
+              />
+              <BaseTag
                 v-if="savedQuestionIds.has(Number(question.id))"
-                class="rounded-full bg-success-light px-2 py-1 text-xs font-semibold text-gray-90"
-              >
-                {{ t("Draft saved") }}
-              </span>
+                :label="t('Draft saved')"
+                type="success"
+                variant="light"
+              />
             </div>
           </div>
 
@@ -986,33 +987,37 @@
                 type="file"
                 @change="onUploadAnswerFileChange(question, $event)"
               />
-              <div
+              <BaseMessage
                 v-if="answers[question.id]?.uploadFileName"
-                class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+                type="info"
+                variant="light"
               >
                 {{ t("Selected files") }}: {{ answers[question.id].uploadFileName }}
-              </div>
-              <div
+              </BaseMessage>
+              <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
-                class="space-y-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
+                type="success"
+                variant="light"
               >
-                <div class="font-semibold">{{ t("Upload file") }}</div>
-                <div
-                  v-for="file in answers[question.id].uploadedFiles"
-                  :key="file.id || file.name"
-                >
-                  <a
-                    v-if="file.url"
-                    class="text-primary underline"
-                    :href="file.url"
-                    target="_blank"
-                    rel="noopener"
+                <div class="space-y-2">
+                  <div class="font-semibold">{{ t("Upload file") }}</div>
+                  <div
+                    v-for="file in answers[question.id].uploadedFiles"
+                    :key="file.id || file.name"
                   >
-                    {{ file.name || t("Upload file") }}
-                  </a>
-                  <span v-else>{{ file.name || t("Upload file") }}</span>
+                    <a
+                      v-if="file.url"
+                      class="text-primary underline"
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {{ file.name || t("Upload file") }}
+                    </a>
+                    <span v-else>{{ file.name || t("Upload file") }}</span>
+                  </div>
                 </div>
-              </div>
+              </BaseMessage>
             </div>
 
             <div
@@ -1082,40 +1087,47 @@
                 :src="answers[question.id].oralPreviewUrl"
               />
 
-              <div
+              <BaseMessage
                 v-if="answers[question.id]?.oralFileName"
-                class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
+                type="info"
+                variant="light"
               >
                 {{ t("Selected audio") }}: {{ answers[question.id].oralFileName }}
-              </div>
-              <div
+              </BaseMessage>
+              <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
-                class="space-y-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
+                type="success"
+                variant="light"
               >
-                <div class="font-semibold">{{ t("Uploaded audio") }}</div>
-                <div
-                  v-for="file in answers[question.id].uploadedFiles"
-                  :key="file.id || file.name"
-                >
-                  <a
-                    v-if="file.url"
-                    class="text-primary underline"
-                    :href="file.url"
-                    target="_blank"
-                    rel="noopener"
+                <div class="space-y-2">
+                  <div class="font-semibold">{{ t("Uploaded audio") }}</div>
+                  <div
+                    v-for="file in answers[question.id].uploadedFiles"
+                    :key="file.id || file.name"
                   >
-                    {{ file.name || t("Uploaded audio") }}
-                  </a>
-                  <span v-else>{{ file.name || t("Uploaded audio") }}</span>
+                    <a
+                      v-if="file.url"
+                      class="text-primary underline"
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {{ file.name || t("Uploaded audio") }}
+                    </a>
+                    <span v-else>{{ file.name || t("Uploaded audio") }}</span>
+                  </div>
                 </div>
-              </div>
+              </BaseMessage>
             </div>
 
             <div
               v-else-if="isOnlyofficeQuestion(question)"
               class="space-y-3"
             >
-              <div class="rounded-lg border border-info-border bg-support-1 p-4 text-sm text-support-4">
+              <BaseMessage
+                type="info"
+                variant="light"
+              >
                 <div class="mb-2 font-semibold text-gray-90">
                   {{ t("Office document") }}
                 </div>
@@ -1168,7 +1180,7 @@
                 >
                   {{ answers[question.id].onlyofficeError }}
                 </p>
-              </div>
+              </BaseMessage>
 
               <div
                 v-if="onlyofficeEditorUrl(question)"
@@ -1182,27 +1194,30 @@
                 />
               </div>
 
-              <div
+              <BaseMessage
                 v-if="onlyofficeAttemptFiles(question).length"
-                class="space-y-2 rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
+                type="success"
+                variant="light"
               >
-                <div class="font-semibold">{{ t("Submitted document") }}</div>
-                <div
-                  v-for="file in onlyofficeAttemptFiles(question)"
-                  :key="file.id || file.name"
-                >
-                  <a
-                    v-if="file.url"
-                    class="text-primary underline"
-                    :href="file.url"
-                    target="_blank"
-                    rel="noopener"
+                <div class="space-y-2">
+                  <div class="font-semibold">{{ t("Submitted document") }}</div>
+                  <div
+                    v-for="file in onlyofficeAttemptFiles(question)"
+                    :key="file.id || file.name"
                   >
-                    {{ file.name || t("Office document") }}
-                  </a>
-                  <span v-else>{{ file.name || t("Office document") }}</span>
+                    <a
+                      v-if="file.url"
+                      class="text-primary underline"
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {{ file.name || t("Office document") }}
+                    </a>
+                    <span v-else>{{ file.name || t("Office document") }}</span>
+                  </div>
                 </div>
-              </div>
+              </BaseMessage>
             </div>
 
             <div
@@ -1248,12 +1263,13 @@
                     </span>
                   </div>
                 </div>
-                <div
+                <BaseMessage
                   v-else
-                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("No annotation image available") }}
-                </div>
+                </BaseMessage>
 
                 <aside class="space-y-3 rounded-lg border border-gray-20 bg-white p-3">
                   <div class="text-sm font-semibold text-gray-90">
@@ -1398,24 +1414,28 @@
                     </button>
                   </div>
                 </div>
-                <div
+                <BaseMessage
                   v-else
-                  class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-warning"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("No hotspot image available") }}
-                </div>
+                </BaseMessage>
 
                 <aside class="space-y-3 rounded-lg border border-gray-20 bg-white p-3">
                   <template v-if="isHotspotDelineationQuestion(question)">
                     <div class="text-sm font-semibold text-gray-90">
                       {{ t("Delineation") }}
                     </div>
-                    <div class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4">
+                    <BaseMessage
+                      type="info"
+                      variant="light"
+                    >
                       {{ t("Click the image to draw the delineation polygon.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
                       </span>
-                    </div>
+                    </BaseMessage>
                     <div class="flex flex-wrap gap-2">
                       <button
                         class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
@@ -1475,12 +1495,15 @@
                         </div>
                       </button>
                     </div>
-                    <div class="rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4">
+                    <BaseMessage
+                      type="info"
+                      variant="light"
+                    >
                       {{ t("Select an answer, then click on the image to mark it.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
                       </span>
-                    </div>
+                    </BaseMessage>
                   </template>
                 </aside>
               </div>
@@ -1522,12 +1545,13 @@
               </div>
             </div>
 
-            <div
+            <BaseMessage
               v-else
-              class="rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-gray-90"
+              type="warning"
+              variant="light"
             >
               {{ t("This question type cannot be displayed in this player.") }}
-            </div>
+            </BaseMessage>
           </div>
 
           <div
@@ -1784,12 +1808,13 @@
           rows="5"
         />
 
-        <div
+        <BaseMessage
           v-if="questionFeedbackReportError"
-          class="rounded-lg border border-danger-border bg-danger-light p-3 text-sm text-danger"
+          type="danger"
+          variant="light"
         >
           {{ questionFeedbackReportError }}
-        </div>
+        </BaseMessage>
       </div>
 
       <template #footer>
@@ -1916,12 +1941,13 @@
               <span class="block font-semibold text-gray-90">
                 {{ question.position }}. {{ displayText(question.title, t("Untitled")) }}
               </span>
-              <span
+              <BaseTag
                 v-if="!savedQuestionIds.has(Number(question.id))"
-                class="mt-1 inline-block rounded bg-danger-light px-2 py-0.5 text-xs text-danger"
-              >
-                {{ t("Questions without answer") }}
-              </span>
+                class="mt-1"
+                :label="t('Questions without answer')"
+                type="danger"
+                variant="light"
+              />
             </span>
           </label>
         </div>
@@ -2026,7 +2052,9 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
@@ -2037,8 +2065,10 @@ import { findScratchExampleUrl } from "../../utils/scratchProject"
 import exerciseService from "../../services/exerciseService"
 import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -2064,7 +2094,6 @@ const activeAttempt = ref(null)
 const currentQuestionIndex = ref(0)
 const isStartingAttempt = ref(false)
 const attemptMessage = ref("")
-const attemptError = ref("")
 const isSavingAnswer = ref(false)
 const answerSaveError = ref("")
 const answerSaveMessage = ref("")
@@ -3221,13 +3250,12 @@ async function loadRuntime() {
 async function startAttempt() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    attemptError.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isStartingAttempt.value = true
   attemptMessage.value = ""
-  attemptError.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -3272,10 +3300,10 @@ async function startAttempt() {
 
     canSubmit.value = false
     usesLegacySubmit.value = true === response.usesLegacyRuntime
-    attemptError.value = response.message || t("Could not start the attempt")
+    showErrorNotification(response.message || t("Could not start the attempt"))
   } catch (error) {
     console.error("Error starting exercise attempt", error)
-    attemptError.value = t("Could not start the attempt")
+    showErrorNotification(t("Could not start the attempt"))
   } finally {
     isStartingAttempt.value = false
   }

@@ -39,11 +39,11 @@
     >
       {{ t("Loading...") }}
     </p>
-    <Message
+    <BaseMessage
       v-if="errorMessage"
-      severity="error"
-      :closable="false"
-      >{{ errorMessage }}</Message
+      type="danger"
+      variant="light"
+      >{{ errorMessage }}</BaseMessage
     >
     <div
       v-if="data"
@@ -54,10 +54,10 @@
         :tabs="tabs"
         :selected-tab="catalogueView ? 1 : 0"
       />
-      <Message
+      <BaseMessage
         v-if="data.shared && !catalogueView"
-        severity="warn"
-        :closable="false"
+        type="warning"
+        variant="light"
       >
         {{ t("This course is shared by several portals. General changes affect the shared course.") }}
         <div
@@ -66,7 +66,7 @@
         >
           {{ url }}
         </div>
-      </Message>
+      </BaseMessage>
       <template v-if="!catalogueView">
         <form
           class="flex flex-col gap-6"
@@ -160,13 +160,13 @@
                 :disabled="!data.canPropagate && !form.add_teachers_to_sessions_courses"
               />
             </div>
-            <Message
+            <BaseMessage
               v-if="!data.canPropagate"
-              severity="warn"
-              :closable="false"
+              type="warning"
+              variant="light"
             >
               {{ t("Some sessions belong to another portal. Automatic tutor updates are unavailable.") }}
-            </Message>
+            </BaseMessage>
           </Fieldset>
           <Fieldset :legend="t('Course access')">
             <div class="flex flex-col gap-4">
@@ -255,13 +255,13 @@
               </div>
               <div class="min-w-0 rounded-lg border border-gray-25 bg-white p-3">
                 <div class="mb-3 font-semibold text-gray-90">{{ t("Preview") }}</div>
-                <Message
+                <BaseMessage
                   v-if="removePicture"
-                  severity="warn"
-                  :closable="false"
+                  type="warning"
+                  variant="light"
                 >
                   {{ t("Pending") }} · {{ t("Delete picture") }}
-                </Message>
+                </BaseMessage>
                 <img
                   v-else
                   :src="stagedPreview || pictureUrl"
@@ -420,23 +420,23 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveCatalogue"
       >
-        <Message
-          severity="info"
-          :closable="false"
+        <BaseMessage
+          type="info"
+          variant="light"
         >
           {{
             t(
               "Select classes for which this course will be visible for subscription in the catalogue. Subscription rules still apply apart from it being visible in the catalogue.",
             )
           }}
-        </Message>
-        <Message
+        </BaseMessage>
+        <BaseMessage
           v-if="!data.canEditCatalogue"
-          severity="warn"
-          :closable="false"
+          type="warning"
+          variant="light"
         >
           {{ t("Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed.") }}
-        </Message>
+        </BaseMessage>
         <div v-if="!data.canEditCatalogue">
           <strong>{{ t("User groups") }}</strong>
           <ul
@@ -491,7 +491,6 @@ import Uppy from "@uppy/core"
 import { Dashboard } from "@uppy/vue"
 import ImageEditor from "@uppy/image-editor"
 import Fieldset from "primevue/fieldset"
-import Message from "primevue/message"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
@@ -499,6 +498,7 @@ import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.v
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseRouteTabs from "../../components/basecomponents/BaseRouteTabs.vue"

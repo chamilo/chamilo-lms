@@ -18,21 +18,22 @@
         <p class="text-sm text-gray-90">{{ t("Ended") }}: {{ formatDate(item.session.endDate) }}</p>
       </div>
 
-      <Button
-        class="p-button-sm p-button-outlined"
-        icon="mdi mdi-clock"
-        :label="t('Extend one week')"
+      <BaseButton
         :disabled="actionLoading"
+        :label="t('Extend one week')"
+        icon="clock"
+        size="small"
+        type="secondary"
         @click="extend(item)"
       />
     </div>
 
     <div class="flex justify-center mt-4">
-      <Button
+      <BaseButton
         v-if="!loading && hasMore"
-        class="p-button-text"
-        icon="mdi mdi-chevron-down"
         :label="t('Load more')"
+        icon="arrow-down"
+        type="primary-text"
         @click="loadMore"
       />
     </div>
@@ -42,7 +43,7 @@
 <script setup>
 import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
-import Button from "primevue/button"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import courseService from "../../services/courseService"
 import { useNotification } from "../../composables/notification"
 

@@ -56,13 +56,13 @@
         v-if="hasMore"
         class="mt-4 text-center"
       >
-        <button
-          class="btn btn--primary"
-          @click="loadMore"
+        <BaseButton
           :disabled="loading"
-        >
-          {{ t("Load more") }}
-        </button>
+          :label="t('Load more')"
+          icon="arrow-down"
+          type="primary"
+          @click="loadMore"
+        />
       </div>
     </div>
   </div>
@@ -71,6 +71,7 @@
 <script setup>
 import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import courseService from "../../services/courseService"
 
 const { t } = useI18n()

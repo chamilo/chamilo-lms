@@ -1,21 +1,21 @@
 <template>
   <div class="space-y-4">
-    <h1 class="text-2xl font-bold text-gray-800">
+    <h1 class="text-2xl font-bold text-gray-90">
       {{ t("Restartable courses") }}
     </h1>
 
     <div
       v-for="item in list"
       :key="`${item.user.id}-${item.session.id}-${item.course.id}`"
-      class="p-4 bg-white rounded-xl shadow border flex justify-between items-center"
+      class="p-4 bg-white rounded-xl shadow border border-gray-25 flex justify-between items-center"
     >
       <div>
         <p class="text-base font-medium">
           <span class="font-semibold">{{ item.user.name }}</span>
-          &mdash; <span class="text-gray-700">{{ item.course.title }}</span> &mdash;
-          <span class="text-gray-500">{{ item.session.title }}</span>
+          &mdash; <span class="text-gray-90">{{ item.course.title }}</span> &mdash;
+          <span class="text-gray-90">{{ item.session.title }}</span>
         </p>
-        <p class="text-sm text-gray-400">{{ t("Ended") }}: {{ formatDate(item.session.endDate) }}</p>
+        <p class="text-sm text-gray-90">{{ t("Ended") }}: {{ formatDate(item.session.endDate) }}</p>
       </div>
 
       <Button

@@ -4,14 +4,14 @@
 
     <div
       v-if="loading && certificates.length === 0"
-      class="text-gray-500"
+      class="text-gray-90"
     >
       {{ t("Loading") }}...
     </div>
 
     <div v-else>
       <table class="w-full text-start border-collapse">
-        <thead class="bg-gray-100">
+        <thead class="bg-gray-20">
           <tr>
             <th class="p-2">{{ t("User") }}</th>
             <th class="p-2">{{ t("Course") }}</th>
@@ -24,7 +24,7 @@
           <tr
             v-for="cert in certificates"
             :key="cert.id"
-            class="border-b"
+            class="border-b border-gray-25"
           >
             <td class="p-2">{{ cert.user.name }}</td>
             <td class="p-2">{{ cert.course.title }}</td>
@@ -42,7 +42,7 @@
               </BaseAppLink>
               <span
                 v-else
-                class="text-gray-400 cursor-not-allowed"
+                class="text-gray-50 cursor-not-allowed"
                 title="Certificate not accessible."
               >
                 <i class="mdi mdi-download" />

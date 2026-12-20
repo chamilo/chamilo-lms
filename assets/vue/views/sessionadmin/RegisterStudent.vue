@@ -2,15 +2,15 @@
   <div class="p-6 space-y-6">
     <Card>
       <template #header>
-        <div class="relative w-full rounded-t-xl bg-gray-100 overflow-hidden">
+        <div class="relative w-full rounded-t-xl bg-gray-20 overflow-hidden">
           <div
             v-if="isFetching"
-            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-200"
+            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-25"
             aria-hidden="true"
           />
           <div
             v-else-if="hasRealBanner && !imgLoaded"
-            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-200"
+            class="w-full h-36 sm:h-44 md:h-52 lg:h-60 animate-pulse bg-gray-25"
             aria-hidden="true"
           />
           <img
@@ -31,7 +31,7 @@
 
       <template #title>
         <h2 class="text-2xl font-semibold text-gray-90">{{ course.title }}</h2>
-        <p class="text-sm text-gray-50">{{ course.code }}</p>
+        <p class="text-sm text-gray-90">{{ course.code }}</p>
         <hr class="mt-4 border-gray-20" />
       </template>
 
@@ -51,7 +51,7 @@
               v-html="displayTranslatedHtml(item.title)"
             ></h4>
             <div
-              class="text-gray-50"
+              class="text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(item.content)"
             ></div>
@@ -100,7 +100,7 @@
 
       <p
         v-if="platformSessionAdminAccessAllUrls"
-        class="text-gray-600 text-sm"
+        class="text-gray-90 text-sm"
       >
         {{
           t(
@@ -110,7 +110,7 @@
       </p>
       <div
         v-if="matches.length"
-        class="mt-6 border-t pt-4"
+        class="mt-6 border-t border-gray-25 pt-4"
       >
         <h4 class="font-medium text-gray-90">{{ t("Matching students") }} ({{ matches.length }})</h4>
         <table class="min-w-full text-sm mt-4 border border-gray-25 rounded">
@@ -142,17 +142,18 @@
                 {{ user.username }}
               </td>
               <td class="px-4 py-2">
-                <span
-                  :class="user.isActive ? 'text-success' : 'text-danger'"
-                  class="font-semibold"
-                >
-                  {{ user.isActive ? t("Active") : t("Inactive") }}
-                </span>
+                <BaseTag
+                  :label="user.isActive ? t('Active') : t('Inactive')"
+                  :type="user.isActive ? 'success' : 'danger'"
+                  variant="light"
+                />
               </td>
               <td class="px-4 py-2">
-                <span :class="user.hasLocalAccess ? 'text-green-600' : 'text-yellow-600'">
-                  {{ user.hasLocalAccess ? t("Local user") : t("External user") }}
-                </span>
+                <BaseTag
+                  :label="user.hasLocalAccess ? t('Local user') : t('External user')"
+                  :type="user.hasLocalAccess ? 'success' : 'warning'"
+                  variant="light"
+                />
               </td>
               <td
                 v-if="tempPasswordEnabled"
@@ -275,6 +276,7 @@ import Card from "primevue/card"
 import InputText from "primevue/inputtext"
 import Button from "primevue/button"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import Dialog from "primevue/dialog"
 import Message from "primevue/message"
 import Checkbox from "primevue/checkbox"

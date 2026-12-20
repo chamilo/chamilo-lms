@@ -4,7 +4,7 @@
 
     <div
       v-if="loading"
-      class="text-gray-500"
+      class="text-gray-90"
     >
       {{ t("Loading") }}...
     </div>
@@ -13,7 +13,7 @@
       v-else
       class="w-full text-start border-collapse"
     >
-      <thead class="bg-gray-100">
+      <thead class="bg-gray-20">
         <tr>
           <th class="p-2">{{ t("User") }}</th>
           <th class="p-2">{{ t("Course") }}</th>
@@ -25,7 +25,7 @@
         <tr
           v-for="item in incomplete"
           :key="`${item.user.id}-${item.course.id}-${item.session.id}`"
-          class="border-b"
+          class="border-b border-gray-25"
         >
           <td class="p-2">{{ item.user.name }}</td>
           <td class="p-2">{{ item.course.title }}</td>
@@ -37,7 +37,7 @@
 
     <div
       v-if="incomplete.length === 0"
-      class="mt-4 text-gray-500"
+      class="mt-4 text-gray-90"
     >
       {{ t("No data available") }}
     </div>

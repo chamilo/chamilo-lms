@@ -411,7 +411,7 @@ class DownloadAllDocumentsAction
         $fileName = $currentPath.$resourceFile->getOriginalName();
 
         try {
-            $stream = $this->resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+            $stream = $this->resourceNodeRepository->getResourceNodeFileSeekableStream($node, $resourceFile);
 
             if (!\is_resource($stream)) {
                 error_log('[Documents] Invalid file stream for resource node '.$node->getId().' and file '.$fileName);

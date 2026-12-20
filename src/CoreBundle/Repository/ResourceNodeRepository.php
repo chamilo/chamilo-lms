@@ -19,6 +19,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Parameter;
 use Gedmo\Tree\Entity\Repository\MaterializedPathRepository;
 use League\Flysystem\FilesystemOperator;
+use RuntimeException;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
@@ -101,6 +102,33 @@ class ResourceNodeRepository extends MaterializedPathRepository
             return $this->getFileSystem()->readStream($fileName);
         } catch (Throwable $exception) {
             throw new FileNotFoundException(null, 0, $exception, $resourceNode->getTitle());
+        }
+    }
+
+    /**
+     * Same as getResourceNodeFileStream(), for code that needs to go back in the stream, such as ZipStream. Streams of
+     * remote storages (S3, Google Cloud...) cannot: their content is copied to a temporary stream.
+     *
+     * @return resource|null
+     */
+    public function getResourceNodeFileSeekableStream(ResourceNode $resourceNode, ResourceFile $resourceFile)
+    {
+        $stream = $this->getResourceNodeFileStream($resourceNode, $resourceFile);
+        if (!\is_resource($stream) || stream_get_meta_data($stream)['seekable']) {
+            return $stream;
+        }
+
+        try {
+            // Kept in memory up to 2 MB, then in a temporary file
+            $copy = fopen('php://temp', 'w+');
+            if (false === $copy || false === stream_copy_to_stream($stream, $copy)) {
+                throw new RuntimeException('The file could not be copied from the storage.');
+            }
+            rewind($copy);
+
+            return $copy;
+        } finally {
+            fclose($stream);
         }
     }
 

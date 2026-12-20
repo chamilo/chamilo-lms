@@ -603,7 +603,9 @@ modifiers. It is a manual command on purpose; do not wire it into CI.
 
 ### Notices and statuses
 
-- A notice inside a page (error, result, help box) → `BaseMessage` with `variant="light"`.
+- A notice inside a page (error, result, help box) → `BaseMessage` with the default `filled` variant
+  (solid theme colour). A notice that also holds a question, buttons or a field → `variant="card"` (Figma "Alerts": white card with a
+  shadow; its buttons are `tertiary-alternative` then `tertiary`).
 - A status or a short label in a list → `BaseTag` with `variant="light"` (PrimeVue `Tag`; `Badge`
   is a counter on another element).
 - Never build them as a `<div>`/`<span>` with colour classes. A helper that picks the colour returns

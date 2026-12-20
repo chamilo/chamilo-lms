@@ -698,8 +698,8 @@ generic PrimeVue one — this project has more of them than any single skill sec
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
-<BaseMessage v-if="errorMessage" type="danger" variant="light">{{ errorMessage }}</BaseMessage>
-<BaseMessage type="info" variant="light" :title="t('The CSV file must look like this')">
+<BaseMessage v-if="errorMessage" type="danger">{{ errorMessage }}</BaseMessage>
+<BaseMessage type="info" :title="t('The CSV file must look like this')">
   <pre>…</pre>
 </BaseMessage>
 
@@ -708,12 +708,14 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 **Props:** `type` — `success`, `info`, `warning`, `danger` (`BaseTag` also takes `primary`,
 `secondary` and `neutral`); `variant` — `filled` (default, solid theme colour) or `light` (light
-tint, `X-border` border, `gray-90` text); `BaseMessage` also takes `title`, `BaseTag` takes
+tint, `X-border` border, `gray-90` text); `BaseMessage` also takes `card` (Figma "Alerts": white card with a
+shadow, no border nor icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
+question, buttons or a field; `BaseMessage` also takes `title`, `BaseTag` takes
 `label` (required) and `icon`. Content of a message goes in the **default slot**.
 
 **When to use them:** a notice inside a page (errors, results, help boxes) → `BaseMessage`; a
 status or a short label in a list → `BaseTag` (PrimeVue `Tag`, not `Badge`, which is a counter
-on another element). Use `variant="light"` for notices and statuses inside content. **Do not**
+on another element). Use the default `filled` for a notice (`BaseMessage`) and `variant="light"` for a status (`BaseTag`). **Do not**
 build them as a `<div>`/`<span>` with colour utilities: the styles live in `_messages.scss` and
 `_tags.scss`. For a helper that picks the colour, return a `type`, never a class name.
 

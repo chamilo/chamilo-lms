@@ -111,6 +111,16 @@
     }
   }
 
+  // Card (BaseMessage variant="card", Figma "Alerts"): white card with a shadow, no border nor icon.
+  // For a notice that holds a question, buttons or a field; its actions use the tertiary buttons.
+  &.p-message-card {
+    @apply rounded-lg bg-white text-gray-90 shadow-md;
+
+    .p-message-content {
+      @apply items-start p-5;
+    }
+  }
+
   &-enter-from {
     @apply opacity-0;
   }

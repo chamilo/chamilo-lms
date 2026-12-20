@@ -945,6 +945,7 @@ final class SqlServerSqlRewriter
         }
 
         $items = [];
+        $starColumns = [];
         $expanded = false;
         foreach ($selectItems as $item) {
             $sig = self::significant($item);
@@ -964,11 +965,17 @@ final class SqlServerSqlRewriter
                 if (isset($written[strtolower(str_replace('"', '', $reference))])) {
                     continue;
                 }
+                // Two stars with a column of the same name ("user.*, course.*"): MySQL gives the row the value of the later
+                // one, and a derived table cannot have the name twice.
+                if (isset($starColumns[strtolower($column)])) {
+                    $items[$starColumns[strtolower($column)]] = null;
+                }
+                $starColumns[strtolower($column)] = \count($items);
                 $items[] = $clob ? ' TO_CLOB(MIN(DBMS_LOB.SUBSTR('.$reference.', 4000, 1))) AS "'.$column.'"' : ' '.$reference;
             }
         }
 
-        return $expanded ? $items : null;
+        return $expanded ? array_values(array_filter($items, static fn (?string $item): bool => null !== $item)) : null;
     }
 
     /**
@@ -1142,7 +1149,21 @@ final class SqlServerSqlRewriter
                     if (null !== $end) {
                         $operand = \array_slice($tokens, $i, $end - $i + 1);
 
-                        if (null !== $orderDepth && $depth === $orderDepth) {
+                        $aggregate = false;
+                        for ($k = \count($out) - 1; $k >= 0 && \in_array($out[$k][0], ['space', 'comment'], true); --$k) {
+                        }
+                        if ($k >= 1 && '(' === $out[$k][1] && 'word' === $out[$k - 1][0]) {
+                            $function = strtoupper($out[$k - 1][1]);
+                            // MIN and MAX of a CLOB are not defined; COALESCE and NVL of a CLOB with the text of the
+                            // other argument are a type conflict: both read the first 4000 characters.
+                            if (\in_array($function, ['MIN', 'MAX'], true)) {
+                                $aggregate = ')' === (self::nextSignificant($tokens, $end)[1] ?? '');
+                            } elseif (\in_array($function, ['COALESCE', 'NVL', 'IFNULL'], true)) {
+                                $aggregate = ',' === (self::nextSignificant($tokens, $end)[1] ?? '');
+                            }
+                        }
+
+                        if ($aggregate || (null !== $orderDepth && $depth === $orderDepth)) {
                             $out[] = ['word', 'DBMS_LOB.SUBSTR('];
                             array_push($out, ...$operand);
                             $out[] = ['word', ', 4000, 1)'];

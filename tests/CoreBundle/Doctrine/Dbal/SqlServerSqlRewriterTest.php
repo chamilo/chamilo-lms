@@ -470,6 +470,33 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame(['SELECT 1 FROM t WHERE a = ?', []], SqlServerSqlRewriter::expandRepeatedNamedParameters('SELECT 1 FROM t WHERE a = ?'));
     }
 
+    public function testOracleReadsTheFirstCharactersOfAClobInAMinMaxOrCoalesce(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns([
+            'extra_field_values' => [['ID', false], ['ITEM_ID', false], ['FIELD_VALUE', true]],
+            'user' => [['ID', false], ['EMAIL', false]],
+            'course' => [['ID', false], ['TITLE', false], ['DESCRIPTION', true]],
+        ]);
+
+        try {
+            self::assertSame(
+                'SELECT u.id FROM "USER" u ORDER BY (SELECT MIN(DBMS_LOB.SUBSTR(xs.field_value, 4000, 1)) FROM extra_field_values xs WHERE xs.item_id = u.id) DESC',
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT u.id FROM user u ORDER BY (SELECT MIN(xs.field_value) FROM extra_field_values xs WHERE xs.item_id = u.id) DESC')[0],
+            );
+            self::assertSame(
+                "SELECT TRIM(COALESCE(DBMS_LOB.SUBSTR(e.field_value, 4000, 1), '')) AS v FROM extra_field_values e",
+                SqlServerSqlRewriter::rewriteForOracleWithSwaps("SELECT TRIM(COALESCE(e.field_value, '')) AS v FROM extra_field_values e")[0],
+            );
+            // Two stars with the same column: the row has the value of the later one (MySQL), and the name once.
+            $sql = SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT DISTINCT user.*, course.* FROM user user INNER JOIN course course ON course.id = user.id')[0];
+            self::assertSame(1, substr_count(explode(' FROM ', $sql)[0], '"ID"'), $sql);
+            self::assertStringContainsString('course."ID"', $sql);
+            self::assertStringNotContainsString('"USER"."ID"', $sql);
+        } finally {
+            SqlServerSqlRewriter::setOracleTableColumns([]);
+        }
+    }
+
     public function testOracleReadsTheEmptyStringOfAnInListAsTheNullTest(): void
     {
         $oracle = static fn (string $sql): string => SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0];

@@ -440,7 +440,8 @@
               <BaseButton
                 v-if="data.isHR || data.isAdmin || data.isStudentBoss"
                 :label="t('Assign users')"
-                :to-url="`/main/admin/dashboard_add_users_to_user.php?user=${data.id}`"
+                :route="{ name: 'AdminHrmUsers', params: { userId: data.id } }"
+                :disabled="data.active !== 1"
                 icon="assign-users"
                 only-icon
                 size="small"
@@ -449,7 +450,8 @@
               <BaseButton
                 v-if="data.isHR || data.isAdmin"
                 :label="t('Assign courses')"
-                :to-url="`/main/admin/dashboard_add_courses_to_user.php?user=${data.id}`"
+                :route="{ name: 'AdminHrmCourses', params: { userId: data.id } }"
+                :disabled="data.active !== 1"
                 icon="courses"
                 only-icon
                 size="small"

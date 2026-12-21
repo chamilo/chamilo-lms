@@ -50,7 +50,7 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
         }
 
         if (!$this->security->isGranted(TrackEExerciseVoter::VIEW, $trackExercise)) {
-            throw new Exception('Not allowed');
+            throw new AccessDeniedException('Not allowed');
         }
 
         $course = $trackExercise->getCourse();
@@ -63,12 +63,15 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
 
         ob_start();
 
-        $categoryList = $this->displayQuestionListByAttempt(
-            $objExercise,
-            $trackExercise
-        );
-
-        ob_end_clean();
+        try {
+            $categoryList = $this->displayQuestionListByAttempt(
+                $objExercise,
+                $trackExercise
+            );
+        } finally {
+            // Also when access is refused: an open buffer would leak the legacy output into the error response.
+            ob_end_clean();
+        }
 
         $stats = self::getStatsTableByAttempt($objExercise, $trackExercise, $categoryList);
 
@@ -353,9 +356,8 @@ class CategorizedExerciseResultStateProvider implements ProviderInterface
             return [];
         }
 
-        $hide = (int) $exercise->getPageConfigurationAttribute('hide_category_table');
-
-        if (1 === $hide) {
+        // The exercise configuration stores the flag as 'on', as TestCategory reads it.
+        if (api_is_flag_enabled($exercise->getPageConfigurationAttribute('hide_category_table'))) {
             return [];
         }
 

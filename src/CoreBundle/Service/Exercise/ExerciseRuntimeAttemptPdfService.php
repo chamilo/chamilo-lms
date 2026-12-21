@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Exercise;
 
 use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseRuntimeResult;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -97,7 +98,7 @@ final readonly class ExerciseRuntimeAttemptPdfService
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),
-        ]);
+        ], SafeMpdfHttpClient::container());
         $pdf->SetTitle($this->text($result->title));
         $pdf->WriteHTML($html);
 

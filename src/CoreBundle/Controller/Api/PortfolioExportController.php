@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Portfolio;
 use Chamilo\CoreBundle\Entity\PortfolioComment;
@@ -69,7 +70,7 @@ final class PortfolioExportController extends AbstractController
             'tempDir' => sys_get_temp_dir(),
             'mode' => 'utf-8',
             'format' => 'A4',
-        ]);
+        ], SafeMpdfHttpClient::container());
         $pdf->WriteHTML($html);
         $content = $pdf->Output('', Destination::STRING_RETURN);
         $filename = $this->exportBaseName($owner, $course).'.pdf';

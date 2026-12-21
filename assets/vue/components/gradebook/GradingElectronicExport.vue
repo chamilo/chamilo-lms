@@ -57,14 +57,6 @@
     </div>
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="preview"
       class="space-y-4"
     >
@@ -110,6 +102,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCalendar from "../basecomponents/BaseCalendar.vue"
@@ -119,6 +112,7 @@ import BaseTable from "../basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 
 const labels = ref({ title: "", courseId: "", previewHelp: t("Preview") })
@@ -126,7 +120,6 @@ const previewOnly = ref(true)
 const dateRange = ref([new Date(), new Date()])
 const externalCourseId = ref("")
 const isRunning = ref(false)
-const errorMessage = ref("")
 const preview = ref(null)
 
 const canSubmit = computed(
@@ -152,7 +145,6 @@ function toDay(value) {
 
 async function generate(format) {
   isRunning.value = true
-  errorMessage.value = ""
   preview.value = null
 
   try {
@@ -170,7 +162,7 @@ async function generate(format) {
       preview.value = result
     }
   } catch (error) {
-    errorMessage.value = error?.message || t("An error occurred")
+    showErrorNotification(error?.message || t("An error occurred"))
   } finally {
     isRunning.value = false
   }
@@ -182,7 +174,7 @@ onMounted(async () => {
     labels.value = defaults.labels
     externalCourseId.value = defaults.course
   } catch {
-    errorMessage.value = t("An error occurred")
+    showErrorNotification(t("An error occurred"))
   }
 })
 </script>

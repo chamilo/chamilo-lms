@@ -1,21 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -486,6 +470,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
@@ -498,6 +483,7 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -510,8 +496,6 @@ const officialCode = ref("")
 const isLoading = ref(false)
 const isRunningAction = ref(false)
 const currentAction = ref("")
-const errorMessage = ref("")
-const infoMessage = ref("")
 const isNotificationDialogVisible = ref(false)
 const isPreviewDialogVisible = ref(false)
 const isExpiryDialogVisible = ref(false)
@@ -669,12 +653,11 @@ function getContextParams() {
 
 async function loadCertificates() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     certificates.value = await gradebookService.getCertificates(getContextParams())
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -687,8 +670,6 @@ async function runAction(action, userId = null, extra = {}) {
 
   isRunningAction.value = true
   currentAction.value = action
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const result = await gradebookService.runCertificateAction(
@@ -703,11 +684,16 @@ async function runAction(action, userId = null, extra = {}) {
       },
       getContextParams(),
     )
-    infoMessage.value =
-      action === "generate_all" ? t("Certificates generated: {count}", { count: result.affected }) : t("Success")
+    showSuccessNotification(
+      action === "generate_all" ? t("Certificates generated: {count}", { count: result.affected }) : t("Success"),
+    )
     await loadCertificates()
+
+    return true
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
+
+    return false
   } finally {
     isRunningAction.value = false
     currentAction.value = ""
@@ -725,17 +711,16 @@ async function retryAnchorConfirmation() {
   if (!id || !/^0x[0-9a-fA-F]{64}$/.test(retryAnchorHash.value)) return
   isAnchorRetryVisible.value = false
   isRunningAction.value = true
-  errorMessage.value = ""
   try {
     await gradebookService.runCertificateCredentialAction({
       certificateId: id,
       action: "confirm_anchor",
       txHash: retryAnchorHash.value,
     })
-    infoMessage.value = t("Sepolia transaction confirmed and verified")
+    showSuccessNotification(t("Sepolia transaction confirmed and verified"))
     await loadCertificates()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isRunningAction.value = false
   }
@@ -765,8 +750,6 @@ async function runCredentialAction(certificateId, action, certificate) {
   let submittedTxHash = null
   isRunningAction.value = true
   currentAction.value = `credential_${action}`
-  errorMessage.value = ""
-  infoMessage.value = ""
   try {
     if (action === "anchor") {
       if (!window.ethereum?.request) {
@@ -803,17 +786,18 @@ async function runCredentialAction(certificateId, action, certificate) {
         )
       }
       await gradebookService.runCertificateCredentialAction({ certificateId, action: "confirm_anchor", txHash })
-      infoMessage.value = t("Sepolia transaction confirmed and verified")
+      showSuccessNotification(t("Sepolia transaction confirmed and verified"))
     } else {
       await gradebookService.runCertificateCredentialAction({ certificateId, action })
-      infoMessage.value = action === "issue" ? t("Signed credential issued") : t("Credential revoked")
+      showSuccessNotification(action === "issue" ? t("Signed credential issued") : t("Credential revoked"))
     }
     await loadCertificates()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    let message = getErrorMessage(error)
     if (action === "anchor" && submittedTxHash) {
-      errorMessage.value += ` ${t("Transaction hash")}: ${submittedTxHash}. ${t("Use Confirm existing Sepolia transaction later.")}`
+      message += ` ${t("Transaction hash")}: ${submittedTxHash}. ${t("Use Confirm existing Sepolia transaction later.")}`
     }
+    showErrorNotification(message)
   } finally {
     isRunningAction.value = false
     currentAction.value = ""
@@ -828,11 +812,10 @@ function openCertificatePreview(row) {
   const url = String(row?.certificate?.viewUrl || "").trim()
 
   if (!isSafeCertificatePreviewUrl(url)) {
-    errorMessage.value = t("An error occurred")
+    showErrorNotification(t("An error occurred"))
     return
   }
 
-  errorMessage.value = ""
   previewUrl.value = url
   previewLearnerName.value = String(row?.user?.fullName || "").trim()
   previewCacheKey.value = Date.now()
@@ -849,8 +832,7 @@ async function sendNotifications() {
     return
   }
 
-  await runAction("notify_all")
-  if (!errorMessage.value) {
+  if (await runAction("notify_all")) {
     isNotificationDialogVisible.value = false
   }
 }
@@ -931,10 +913,10 @@ async function saveExpiryDate() {
     return
   }
 
-  await runAction("set_expiry_date", row.user.id, {
+  const saved = await runAction("set_expiry_date", row.user.id, {
     expiryDate: formatDateOnlyForSubmit(expiryDateForm.value),
   })
-  if (!errorMessage.value) {
+  if (saved) {
     isExpiryDialogVisible.value = false
   }
 }

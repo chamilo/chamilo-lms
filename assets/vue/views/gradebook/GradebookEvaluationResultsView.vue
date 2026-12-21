@@ -1,22 +1,6 @@
 <template>
   <section class="space-y-6">
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
       role="status"
@@ -408,6 +392,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -422,14 +407,13 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
 const data = ref(null)
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const scores = reactive({})
 const attemptDialogVisible = ref(false)
 const importDialogVisible = ref(false)
@@ -546,7 +530,6 @@ function syncScores() {
 
 async function loadResults() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     data.value = await gradebookService.getEvaluationResults(getFetchParams())
@@ -557,7 +540,7 @@ async function loadResults() {
   } catch (error) {
     console.error("Error loading Gradebook evaluation results", error)
     data.value = null
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -569,8 +552,6 @@ async function runResultAction(payload) {
   }
 
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await gradebookService.runEvaluationResultAction(
@@ -582,12 +563,12 @@ async function runResultAction(payload) {
       getContextParams(),
     )
     await loadResults()
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
 
     return true
   } catch (error) {
     console.error("Error updating Gradebook evaluation results", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
 
     return false
   } finally {
@@ -638,8 +619,6 @@ function openImportDialog() {
   importFile.value = null
   importOverwrite.value = false
   importIgnoreErrors.value = false
-  errorMessage.value = ""
-  infoMessage.value = ""
   importDialogVisible.value = true
 }
 
@@ -653,8 +632,6 @@ async function importResults() {
   }
 
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const formData = new FormData()
@@ -668,10 +645,10 @@ async function importResults() {
     importDialogVisible.value = false
     importFile.value = null
     await loadResults()
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
   } catch (error) {
     console.error("Error importing Gradebook evaluation results", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSaving.value = false
   }

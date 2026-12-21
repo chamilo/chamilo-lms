@@ -1,21 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
     <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -185,6 +169,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
@@ -194,13 +179,12 @@ import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const report = ref(null)
 const isLoading = ref(false)
 const isSavingComment = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const page = ref(1)
 const itemsPerPage = ref(20)
 const search = ref("")
@@ -315,13 +299,12 @@ function buildSkillsRoute(userId) {
 
 async function loadReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await gradebookService.getReport(getContextParams())
   } catch (error) {
     console.error("Failed to load Gradebook students report:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }
@@ -366,8 +349,6 @@ async function saveComment() {
   }
 
   isSavingComment.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await gradebookService.saveComment(
@@ -385,10 +366,10 @@ async function saveComment() {
       sourceRow.comment = response.comment || ""
     }
     commentDialogVisible.value = false
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
   } catch (error) {
     console.error("Failed to save Gradebook learner comment:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isSavingComment.value = false
   }

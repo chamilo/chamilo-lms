@@ -3,22 +3,6 @@
     <SectionHeader :title="t('Assessments')" />
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
       role="status"
@@ -1195,6 +1179,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import FloatLabel from "primevue/floatlabel"
 import MultiSelect from "primevue/multiselect"
@@ -1216,6 +1201,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
+const { showErrorNotification, showInfoNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -1228,8 +1214,6 @@ const isSavingCategory = ref(false)
 const isLoadingAdvancedSettings = ref(false)
 const advancedSettings = ref(null)
 const advancedSkillOptions = ref([])
-const errorMessage = ref("")
-const infoMessage = ref("")
 const selectedItems = ref([])
 const bulkAction = ref("")
 const isRunningBulkAction = ref(false)
@@ -1747,7 +1731,7 @@ async function loadAdvancedSettings(syncForm = false, skillQuery = "") {
     }
   } catch (error) {
     console.error("Error loading Gradebook advanced settings", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoadingAdvancedSettings.value = false
   }
@@ -1780,7 +1764,7 @@ async function initializeGradebook() {
     await loadOverview(false)
   } catch (error) {
     console.error("Error initializing Gradebook", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isInitializing.value = false
   }
@@ -1814,7 +1798,6 @@ async function syncAchievementsIfNeeded() {
 
 async function loadOverview(allowInitialize = true) {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     overview.value = await gradebookService.getOverview(getContextParams())
@@ -1833,7 +1816,7 @@ async function loadOverview(allowInitialize = true) {
   } catch (error) {
     console.error("Error loading Gradebook overview", error)
     overview.value = null
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -1875,19 +1858,17 @@ async function runBulkAction() {
   const selected = [...selectedItems.value]
   const action = bulkAction.value
   isRunningBulkAction.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     for (const item of selected) {
       await runBulkActionForItem(item, action)
     }
 
-    infoMessage.value = "deleted" === action ? t("Deleted") : t("The visibility has been changed.")
+    showSuccessNotification("deleted" === action ? t("Deleted") : t("The visibility has been changed."))
     await loadOverview(false)
   } catch (error) {
     console.error("Error applying Gradebook bulk action", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     selectedItems.value = []
     bulkAction.value = ""
@@ -2009,8 +1990,6 @@ async function saveCategory() {
   }
 
   isSavingCategory.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const action = editingCategoryId.value ? "update" : "create"
@@ -2049,11 +2028,11 @@ async function saveCategory() {
     )
 
     isCategoryDialogVisible.value = false
-    infoMessage.value = t("Category saved")
+    showSuccessNotification(t("Category saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error saving Gradebook category", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingCategory.value = false
   }
@@ -2074,11 +2053,11 @@ async function toggleCategoryVisibility(category) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Visibility of category changed")
+    showSuccessNotification(t("Visibility of category changed"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook category visibility", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2096,11 +2075,11 @@ async function toggleCategoryLock(category) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Category saved")
+    showSuccessNotification(t("Category saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook category lock", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2117,7 +2096,6 @@ function confirmDeleteCategory(category) {
 
 async function deleteCategory(category) {
   isSavingCategory.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runCategoryAction(
@@ -2128,11 +2106,11 @@ async function deleteCategory(category) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Category deleted")
+    showSuccessNotification(t("Category deleted"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error deleting Gradebook category", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingCategory.value = false
   }
@@ -2173,7 +2151,6 @@ async function moveCategory() {
   }
 
   isSavingCategory.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runCategoryAction(
@@ -2187,11 +2164,11 @@ async function moveCategory() {
     )
     isMoveDialogVisible.value = false
     movingCategory.value = null
-    infoMessage.value = t("Category saved")
+    showSuccessNotification(t("Category saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error moving Gradebook category", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingCategory.value = false
   }
@@ -2247,15 +2224,13 @@ async function openLtiEvaluationFromQuery() {
   }
 
   isLoadingLtiOptions.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const data = await gradebookService.getLtiOptions(getContextParams(false))
     ltiToolOptions.value = Array.isArray(data?.tools) ? data.tools : []
 
     if (!ltiToolOptions.value.length) {
-      infoMessage.value = t("No data available")
+      showInfoNotification(t("No data available"))
 
       return
     }
@@ -2268,7 +2243,7 @@ async function openLtiEvaluationFromQuery() {
     isEvaluationDialogVisible.value = true
   } catch (error) {
     console.error("Error loading LTI tools for Gradebook", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoadingLtiOptions.value = false
   }
@@ -2309,8 +2284,6 @@ async function saveEvaluation() {
   }
 
   isSavingEvaluation.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await gradebookService.runEvaluationAction(
@@ -2341,11 +2314,11 @@ async function saveEvaluation() {
       return
     }
 
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error saving Gradebook evaluation", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingEvaluation.value = false
   }
@@ -2366,11 +2339,11 @@ async function toggleEvaluationVisibility(evaluation) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("The visibility has been changed.")
+    showSuccessNotification(t("The visibility has been changed."))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook evaluation visibility", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2388,11 +2361,11 @@ async function toggleEvaluationLock(evaluation) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook evaluation lock", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2409,7 +2382,6 @@ function confirmDeleteEvaluation(evaluation) {
 
 async function deleteEvaluation(evaluation) {
   isSavingEvaluation.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runEvaluationAction(
@@ -2420,11 +2392,11 @@ async function deleteEvaluation(evaluation) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error deleting Gradebook evaluation", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingEvaluation.value = false
   }
@@ -2446,7 +2418,6 @@ async function moveEvaluation() {
   }
 
   isSavingEvaluation.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runEvaluationAction(
@@ -2460,11 +2431,11 @@ async function moveEvaluation() {
     )
     isMoveEvaluationDialogVisible.value = false
     movingEvaluation.value = null
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error moving Gradebook evaluation", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingEvaluation.value = false
   }
@@ -2482,7 +2453,6 @@ function resetLinkForm() {
 
 async function loadLinkOptions(linkId = null) {
   isLoadingLinkOptions.value = true
-  errorMessage.value = ""
 
   try {
     const params = {
@@ -2498,7 +2468,7 @@ async function loadLinkOptions(linkId = null) {
     return linkOptions.value
   } catch (error) {
     console.error("Error loading Gradebook online activity options", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
 
     return null
   } finally {
@@ -2559,8 +2529,6 @@ async function saveLink() {
   }
 
   isSavingLink.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const isCreate = !editingLinkId.value
@@ -2589,11 +2557,11 @@ async function saveLink() {
     isLinkDialogVisible.value = false
     editingLinkId.value = null
     linkOptions.value = null
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error saving Gradebook online activity", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingLink.value = false
   }
@@ -2614,11 +2582,11 @@ async function toggleLinkVisibility(link) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("The visibility has been changed.")
+    showSuccessNotification(t("The visibility has been changed."))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook online activity visibility", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2635,7 +2603,6 @@ function confirmDeleteLink(link) {
 
 async function deleteLink(link) {
   isSavingLink.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runLinkAction(
@@ -2646,11 +2613,11 @@ async function deleteLink(link) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error deleting Gradebook online activity", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingLink.value = false
   }
@@ -2672,7 +2639,6 @@ async function moveLink() {
   }
 
   isSavingLink.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runLinkAction(
@@ -2686,11 +2652,11 @@ async function moveLink() {
     )
     isMoveLinkDialogVisible.value = false
     movingLink.value = null
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error moving Gradebook online activity", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingLink.value = false
   }

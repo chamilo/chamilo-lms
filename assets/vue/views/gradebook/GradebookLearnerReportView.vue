@@ -41,20 +41,6 @@
     </div>
 
     <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
       v-if="isLoading && !report"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
     >
@@ -216,6 +202,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
@@ -224,13 +211,12 @@ import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const report = ref(null)
 const isLoading = ref(false)
 const isSavingComment = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const commentDialogVisible = ref(false)
 const commentForm = ref("")
 
@@ -320,13 +306,12 @@ function formatNumber(value) {
 
 async function loadReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await gradebookService.getLearnerReport(getContextParams())
   } catch (error) {
     console.error("Failed to load Gradebook learner report:", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -343,8 +328,6 @@ async function saveComment() {
   }
 
   isSavingComment.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await gradebookService.saveComment(
@@ -358,10 +341,10 @@ async function saveComment() {
     )
     report.value.comment = response.comment || ""
     commentDialogVisible.value = false
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
   } catch (error) {
     console.error("Failed to save Gradebook learner comment:", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingComment.value = false
   }

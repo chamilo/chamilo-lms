@@ -1,22 +1,6 @@
 <template>
   <section class="space-y-6">
     <div
-      v-if="infoMessage"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
     >
       <h1 class="text-xl font-semibold text-gray-90">
@@ -259,6 +243,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -267,6 +252,7 @@ import transcriptService from "../../services/transcriptService"
 import { useConfirmation } from "../../composables/useConfirmation"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -274,8 +260,6 @@ const overview = ref(null)
 const isLoading = ref(false)
 const isIssuing = ref(false)
 const isSavingSignature = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const signatureInput = ref(null)
 
 const targetUserId = computed(() => Number(route.query.userId) || null)
@@ -285,13 +269,12 @@ const officialTranscripts = computed(() => overview.value?.officialTranscripts |
 
 async function loadOverview() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     overview.value = await transcriptService.getOverview(targetUserId.value)
   } catch (error) {
     overview.value = null
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -308,15 +291,13 @@ function confirmIssue() {
 
 async function issue() {
   isIssuing.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await transcriptService.issue(overview.value.user.id)
     await loadOverview()
-    infoMessage.value = t("Official transcript issued")
+    showSuccessNotification(t("Official transcript issued"))
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isIssuing.value = false
   }
@@ -330,48 +311,42 @@ function confirmRevoke(officialTranscript) {
 }
 
 async function revoke(transcriptId) {
-  errorMessage.value = ""
-  infoMessage.value = ""
-
   try {
     await transcriptService.revoke(transcriptId)
     await loadOverview()
-    infoMessage.value = t("Official transcript revoked")
+    showSuccessNotification(t("Official transcript revoked"))
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   }
 }
 
 async function uploadSignature() {
   const file = signatureInput.value?.files?.[0]
   if (!file) {
-    errorMessage.value = t("Select a PNG or JPEG image first.")
+    showWarningNotification(t("Select a PNG or JPEG image first."))
 
     return
   }
 
   isSavingSignature.value = true
-  errorMessage.value = ""
 
   try {
     const { signatureImage } = await transcriptService.uploadSignatureImage(file)
     overview.value.signatureImage = signatureImage
     signatureInput.value.value = ""
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isSavingSignature.value = false
   }
 }
 
 async function deleteSignature() {
-  errorMessage.value = ""
-
   try {
     await transcriptService.deleteSignatureImage()
     overview.value.signatureImage = null
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   }
 }
 

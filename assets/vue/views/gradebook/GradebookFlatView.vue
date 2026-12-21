@@ -1,13 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -285,6 +277,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -293,13 +286,13 @@ import GradebookDistributionChart from "../../components/gradebook/GradebookDist
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 
 const report = ref(null)
 const graph = ref(null)
 const isLoading = ref(false)
 const isGraphLoading = ref(false)
-const errorMessage = ref("")
 const graphErrorMessage = ref("")
 const page = ref(1)
 const itemsPerPage = ref(20)
@@ -424,7 +417,6 @@ function buildLearnerRoute(userId) {
 
 async function loadReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await gradebookService.getReport(getContextParams())
@@ -436,7 +428,7 @@ async function loadReport() {
     }
   } catch (error) {
     console.error("Failed to load Gradebook list view:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }

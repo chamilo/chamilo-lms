@@ -1,20 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton :label="t('Back')" :route="learnerRoute" icon="back" only-icon size="normal" type="primary-text" />
       <BaseButton
@@ -79,17 +64,17 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const skills = ref(null)
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 
 const learnerRoute = computed(() => ({
   name: "GradebookLearnerReport",
@@ -119,11 +104,10 @@ function contextParams() {
 
 async function loadSkills() {
   isLoading.value = true
-  errorMessage.value = ""
   try {
     skills.value = await gradebookService.getLearnerSkills(contextParams())
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available")
+    showErrorNotification(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available"))
   } finally {
     isLoading.value = false
   }
@@ -131,17 +115,15 @@ async function loadSkills() {
 
 async function toggleSkill(skill) {
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
   try {
     await gradebookService.toggleLearnerSkill(
       { userId: Number(route.params.userId), skillId: Number(skill.id), submittedCsrfToken: skills.value?.csrfToken || "" },
       contextParams(),
     )
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadSkills()
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available")
+    showErrorNotification(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available"))
   } finally {
     isSaving.value = false
   }

@@ -1,21 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -154,7 +138,6 @@
       <div class="space-y-4">
         <p>{{ t("Are you sure you want to send this notification?") }}</p>
         <p class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</p>
-
         <div v-if="selectionIncludesExpiring">
           <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
             {{ t("Expiring notice") }}
@@ -199,6 +182,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
@@ -207,14 +191,13 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const expirations = ref(null)
 const isLoading = ref(false)
 const isSendingNotification = ref(false)
 const isSendConfirmDialogVisible = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const daysAhead = ref(30)
 const selectedItems = ref([])
 const messagePreviews = ref({ expired: "", expiring: "" })
@@ -262,7 +245,6 @@ function getContextParams() {
 
 async function loadExpirations() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     expirations.value = await gradebookService.getCertificateExpirations(getContextParams())
@@ -270,7 +252,7 @@ async function loadExpirations() {
     selectedItems.value = []
     await loadMessagePreviews()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -297,7 +279,7 @@ async function loadMessagePreviews() {
   } catch (error) {
     // Non-fatal: the list itself already loaded. The confirmation dialog just won't
     // have a preview to show if this fails.
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   }
 }
 
@@ -315,8 +297,6 @@ async function sendNotifications() {
   }
 
   isSendingNotification.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await gradebookService.runCertificateAction(
@@ -328,11 +308,11 @@ async function sendNotifications() {
       },
       getContextParams(),
     )
-    infoMessage.value = t("Success")
+    showSuccessNotification(t("Success"))
     isSendConfirmDialogVisible.value = false
     await loadExpirations()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isSendingNotification.value = false
   }

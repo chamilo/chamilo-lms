@@ -17,14 +17,6 @@
     </div>
 
     <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-lg border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
       role="status"
@@ -195,18 +187,19 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
 const payload = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 const scope = computed(() => String(route.params.scope || ""))
 const categorySubtitle = computed(() => {
@@ -256,7 +249,6 @@ function getContextParams() {
 
 async function loadData() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     if (scope.value === "flat") {
@@ -285,7 +277,7 @@ async function loadData() {
   } catch (error) {
     console.error("Failed to load Gradebook print view", error)
     payload.value = null
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }

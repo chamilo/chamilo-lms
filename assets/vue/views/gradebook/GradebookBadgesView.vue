@@ -1,13 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -90,6 +82,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BadgeExportVersions from "../../components/skill/BadgeExportVersions.vue"
@@ -98,12 +91,12 @@ import gradebookService from "../../services/gradebookService"
 import { useSecurityStore } from "../../store/securityStore"
 
 const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const securityStore = useSecurityStore()
 const badges = ref(null)
 const isLoading = ref(false)
 const isIssuing = ref(false)
-const errorMessage = ref("")
 
 const showOpenBadge3Panel = computed(() => {
   const learnerId = Number(badges.value?.learner?.id || 0)
@@ -135,7 +128,6 @@ function getQueryValue(value) {
 
 async function loadBadges() {
   isLoading.value = true
-  errorMessage.value = ""
   try {
     badges.value = await gradebookService.getBadges({
       cid: getQueryValue(route.query.cid),
@@ -145,8 +137,9 @@ async function loadBadges() {
       userId: Number(route.params.userId || 0) || undefined,
     })
   } catch (error) {
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available"),
+    )
   } finally {
     isLoading.value = false
   }
@@ -222,11 +215,10 @@ async function downloadHostedAssertions() {
 
 async function issueBadges() {
   if (!badges.value?.assertions?.length) {
-    errorMessage.value = t("No data available")
+    showWarningNotification(t("No data available"))
     return
   }
   isIssuing.value = true
-  errorMessage.value = ""
   try {
     if (badges.value.backpackScriptUrl) {
       try {
@@ -242,7 +234,7 @@ async function issueBadges() {
     }
     await downloadHostedAssertions()
   } catch (error) {
-    errorMessage.value = error?.message || t("No data available")
+    showErrorNotification(error?.message || t("No data available"))
   } finally {
     isIssuing.value = false
   }

@@ -62,7 +62,7 @@
       >
         {{ t("Tired of writing questions?") }}
         <a
-          class="font-semibold text-primary underline"
+          class="font-semibold underline"
           href="/resources/courses/new"
         >
           {{ t("Upgrade your plan") }}

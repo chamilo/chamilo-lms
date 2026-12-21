@@ -655,14 +655,14 @@
                 <div class="mt-2 grid gap-2 text-sm md:grid-cols-2">
                   <div
                     v-if="visibility.showStudentAnswers !== false"
-                    class="rounded bg-info-light p-2 text-info"
+                    class="rounded bg-info-light p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Your answer") }}:</span>
                     {{ displayText(prompt.selectedOptionAnswer, t("No answer")) }}
                   </div>
                   <div
                     v-if="prompt.correctOptionAnswer"
-                    class="rounded bg-success-light p-2 text-success"
+                    class="rounded bg-success-light p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Correct answer") }}:</span>
                     {{ displayText(prompt.correctOptionAnswer) }}
@@ -702,7 +702,7 @@
                     >
                       <span
                         v-if="question.answer.orientation === 'h'"
-                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-semibold text-primary"
+                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-light text-xs font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -752,7 +752,7 @@
                     >
                       <span
                         v-if="question.answer.orientation === 'h'"
-                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-light text-xs font-semibold text-success"
+                        class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success-light text-xs font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -786,14 +786,14 @@
                 <div class="grid gap-2 md:grid-cols-2">
                   <div
                     v-if="visibility.showStudentAnswers !== false"
-                    class="rounded bg-info-light p-2 text-info"
+                    class="rounded bg-info-light p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Your answer") }}:</span>
                     {{ question.answer.studentAnswer || t("No answer") }}
                   </div>
                   <div
                     v-if="question.answer.expectedAnswer"
-                    class="rounded bg-success-light p-2 text-success"
+                    class="rounded bg-success-light p-2 text-gray-90"
                   >
                     <span class="font-semibold">{{ t("Correct answer") }}:</span>
                     {{ question.answer.expectedAnswer }}
@@ -880,16 +880,16 @@
                     v-if="question.answer.delineation && question.answer.studentPoints?.length"
                     class="mt-2 flex flex-wrap gap-2 text-xs"
                   >
-                    <span class="rounded bg-primary-light px-2 py-1 text-primary">{{ t("Learner delineation") }}</span>
+                    <span class="rounded bg-primary-light px-2 py-1 text-gray-90">{{ t("Learner delineation") }}</span>
                     <span
                       v-if="hasResultHotspotZoneType(question, 'delineation')"
-                      class="rounded bg-success-light px-2 py-1 text-success"
+                      class="rounded bg-success-light px-2 py-1 text-gray-90"
                     >
                       {{ t("Expected delineation") }}
                     </span>
                     <span
                       v-if="hasResultHotspotZoneType(question, 'oar')"
-                      class="rounded bg-danger-light px-2 py-1 text-danger"
+                      class="rounded bg-danger-light px-2 py-1 text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </span>
@@ -898,7 +898,7 @@
 
                 <div
                   v-if="question.answer.zones?.length"
-                  class="rounded-lg border border-success-border bg-success-light p-3 text-sm text-success"
+                  class="rounded-lg border border-success-border bg-success-light p-3 text-sm text-gray-90"
                 >
                   <div class="mb-2 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Expected zones") }}

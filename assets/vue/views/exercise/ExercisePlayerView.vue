@@ -292,7 +292,7 @@
             v-for="question in reviewQuestionList"
             :key="`review-question-${question.id}`"
             class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
-            :class="question.isAnswered ? 'bg-white' : 'border-danger-border bg-danger-light text-danger'"
+            :class="question.isAnswered ? 'bg-white' : 'border-danger-border bg-danger-light text-gray-90'"
           >
             <input
               v-if="isReviewAnswersEnabled"
@@ -470,7 +470,7 @@
 
           <div
             v-if="questionFeedbackReportSuccessQuestionId === Number(question.id)"
-            class="mb-4 rounded-lg border border-success-border bg-success-light px-3 py-2 text-sm text-success"
+            class="mb-4 rounded-lg border border-success-border bg-success-light px-3 py-2 text-sm text-gray-90"
           >
             {{ t("Your report was sent to the teacher.") }}
           </div>
@@ -830,7 +830,7 @@
                   >
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-primary"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -879,7 +879,7 @@
                   <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-primary"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -1003,7 +1003,7 @@
                   >
                     <a
                       v-if="file.url"
-                      class="text-primary underline"
+                      class="underline"
                       :href="file.url"
                       target="_blank"
                       rel="noopener"
@@ -1101,7 +1101,7 @@
                   >
                     <a
                       v-if="file.url"
-                      class="text-primary underline"
+                      class="underline"
                       :href="file.url"
                       target="_blank"
                       rel="noopener"
@@ -1119,7 +1119,7 @@
               class="space-y-3"
             >
               <BaseMessage type="info">
-                <div class="mb-2 font-semibold text-gray-90">
+                <div class="mb-2 font-semibold">
                   {{ t("Office document") }}
                 </div>
                 <p
@@ -1161,13 +1161,13 @@
                 </div>
                 <p
                   v-if="answers[question.id]?.onlyofficePreparing"
-                  class="mt-3 text-xs text-gray-90"
+                  class="mt-3 text-xs"
                 >
                   {{ t("Preparing Office document") }}
                 </p>
                 <p
                   v-if="answers[question.id]?.onlyofficeError"
-                  class="mt-3 text-xs text-danger"
+                  class="mt-3 text-xs font-semibold"
                 >
                   {{ answers[question.id].onlyofficeError }}
                 </p>
@@ -1197,7 +1197,7 @@
                   >
                     <a
                       v-if="file.url"
-                      class="text-primary underline"
+                      class="underline"
                       :href="file.url"
                       target="_blank"
                       rel="noopener"
@@ -1269,7 +1269,7 @@
                       class="rounded border px-3 py-2 text-sm font-semibold"
                       :class="
                         answers[question.id]?.annotationMode === 'path'
-                          ? 'border-primary bg-primary-light text-primary'
+                          ? 'border-primary bg-primary-light text-gray-90'
                           : 'border-gray-30 text-gray-90'
                       "
                       type="button"
@@ -1281,7 +1281,7 @@
                       class="rounded border px-3 py-2 text-sm font-semibold"
                       :class="
                         answers[question.id]?.annotationMode === 'text'
-                          ? 'border-primary bg-primary-light text-primary'
+                          ? 'border-primary bg-primary-light text-gray-90'
                           : 'border-gray-30 text-gray-90'
                       "
                       type="button"
@@ -1452,7 +1452,7 @@
                         class="w-full rounded-lg border px-3 py-2 text-start text-sm transition hover:bg-gray-10"
                         :class="
                           Number(answers[question.id].selectedHotspotAnswerId) === Number(zone.id)
-                            ? 'border-primary bg-primary-light text-primary'
+                            ? 'border-primary bg-primary-light text-gray-90'
                             : 'border-gray-20 text-gray-90'
                         "
                         type="button"
@@ -3716,14 +3716,14 @@ function feedbackStatusClass(feedback) {
   const status = feedback?.status || ""
 
   if (status === "correct") {
-    return "border-success-border bg-success-light text-success"
+    return "border-success-border bg-success-light text-gray-90"
   }
 
   if (status === "partial" || status === "pending") {
-    return "border-warning-border bg-warning-light text-warning"
+    return "border-warning-border bg-warning-light text-gray-90"
   }
 
-  return "border-danger-border bg-danger-light text-danger"
+  return "border-danger-border bg-danger-light text-gray-90"
 }
 
 function formatScore(value) {
@@ -3833,7 +3833,7 @@ function matchingOptionButtonClass(question, optionId) {
   const isAssigned = isMatchingOptionAssigned(question, safeOptionId)
 
   if (isSelected) {
-    return "border-primary bg-primary-light text-primary"
+    return "border-primary bg-primary-light text-gray-90"
   }
 
   if (isAssigned) {

@@ -10159,8 +10159,28 @@ class Exercise
         $userId = (int) api_get_user_id();
         $viewId = (int) $viewId;
 
+        $lpId = (int) $lp->get_id();
+        $sessionId = api_get_session_id();
         $em = Container::getEntityManager();
-        $row_dates = $em->createQueryBuilder()
+
+        $lpItem = $em->createQueryBuilder()
+            ->select('lpi.path')
+            ->from(CLpItem::class, 'lpi')
+            ->where('lpi.iid = :itemId')
+            ->andWhere('IDENTITY(lpi.lp) = :lpId')
+            ->andWhere('lpi.itemType = :itemType')
+            ->setParameter('itemId', $safe_item_id)
+            ->setParameter('lpId', $lpId)
+            ->setParameter('itemType', 'quiz')
+            ->getQuery()
+            ->getOneOrNullResult();
+
+        if (empty($lpItem)) {
+            return false;
+        }
+        $expectedQuizId = (int) $lpItem['path'];
+
+        $qb = $em->createQueryBuilder()
             ->select(
                 'IDENTITY(t.quiz) AS exe_exo_id',
                 't.score AS score',
@@ -10170,10 +10190,27 @@ class Exercise
             ->from(TrackEExercise::class, 't')
             ->where('t.exeId = :exeId')
             ->andWhere('IDENTITY(t.user) = :userId')
+            ->andWhere('IDENTITY(t.course) = :courseId')
+            ->andWhere('IDENTITY(t.quiz) = :quizId')
+            ->andWhere('t.origLpId = :lpId')
+            ->andWhere('t.origLpItemId = :lpItemId')
+            ->andWhere('t.status <> :incomplete')
             ->setParameter('exeId', $safe_exe_id)
             ->setParameter('userId', $userId)
-            ->getQuery()
-            ->getArrayResult()[0] ?? null;
+            ->setParameter('courseId', (int) $course_id)
+            ->setParameter('quizId', $expectedQuizId)
+            ->setParameter('lpId', $lpId)
+            ->setParameter('lpItemId', $safe_item_id)
+            ->setParameter('incomplete', 'incomplete');
+
+        if ($sessionId > 0) {
+            $qb->andWhere('IDENTITY(t.session) = :sessionId')
+                ->setParameter('sessionId', $sessionId);
+        } else {
+            $qb->andWhere('t.session IS NULL');
+        }
+
+        $row_dates = $qb->getQuery()->getArrayResult()[0] ?? null;
 
         if (empty($row_dates)) {
             return false;
@@ -10182,15 +10219,6 @@ class Exercise
         $duration = (int) $row_dates['exe_duration'];
         $score = (float) $row_dates['score'];
         $max_score = (float) $row_dates['max_score'];
-
-        $em->createQueryBuilder()
-            ->update(CLpItem::class, 'lpi')
-            ->set('lpi.maxScore', ':maxScore')
-            ->where('lpi.iid = :itemId')
-            ->setParameter('maxScore', $max_score)
-            ->setParameter('itemId', $safe_item_id)
-            ->getQuery()
-            ->execute();
 
         $lp_item_view_id = $em->createQueryBuilder()
             ->select('liv.iid')

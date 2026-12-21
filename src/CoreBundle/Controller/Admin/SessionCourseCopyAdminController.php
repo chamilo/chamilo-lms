@@ -168,6 +168,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
                 return $this->reply(['error' => 'Confirm replacement of destination assessments before copying.'], 409);
             }
             $restorer = new CourseRestorer($course);
+            $restorer->setDirectCopy();
             $restorer->set_file_option(FILE_RENAME);
             $restorer->setDebug(false);
             $writeStarted = true;

@@ -178,6 +178,7 @@ final class CourseCopyProcessor implements ProcessorInterface
 
         try {
             $restorer = new CourseRestorer($legacyCourse);
+            $restorer->setDirectCopy();
             if (!\defined('FILE_RENAME')) {
                 \define('FILE_RENAME', 2);
             }

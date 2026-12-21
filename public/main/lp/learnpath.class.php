@@ -7679,6 +7679,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         //Course restorer
         $course_restorer = new CourseRestorer($course);
+        $course_restorer->setDirectCopy();
         $course_restorer->set_add_text_in_items(true);
         $course_restorer->set_tool_copy_settings(
             ['learnpaths' => ['reset_dates' => true]]

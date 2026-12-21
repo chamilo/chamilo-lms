@@ -638,6 +638,7 @@ class CourseHelper
                 $cb = new CourseBuilder($complete ? 'complete' : '', $originCourse);
                 $course = $complete ? $cb->build() : $cb->build(0, $originCourse['code']);
                 $cr = new CourseRestorer($course);
+                $cr->setDirectCopy();
                 $cr->set_file_option();
                 $cr->restore($courseCode);
             } catch (Exception $e) {

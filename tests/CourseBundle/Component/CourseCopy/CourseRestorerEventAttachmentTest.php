@@ -145,7 +145,7 @@ final class CourseRestorerEventAttachmentTest extends KernelTestCase
                 public array &$sources
             ) {}
 
-            public function addFileFromLocalPath(object $attachment, string $path): void
+            public function addFileFromPath(object $attachment, string $fileName, string $path): void
             {
                 $this->sources[] = $path;
             }

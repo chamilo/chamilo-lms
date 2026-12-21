@@ -473,6 +473,7 @@ class CourseMaintenanceController extends AbstractCourseMaintenanceController
             }
 
             $restorer = new CourseRestorer($legacyCourse);
+            $restorer->setDirectCopy();
             $restorer->set_file_option($this->mapSameNameOption($sameFileNameOption));
 
             if (method_exists($restorer, 'setDebug')) {

@@ -17,6 +17,47 @@
       />
     </div>
 
+    <BaseMessage
+      v-if="createdExerciseId"
+      type="success"
+      variant="card"
+    >
+      <div class="space-y-3">
+        <div>
+          <p
+            v-if="importedQuestionCount > 0"
+            class="font-medium"
+          >
+            {{ t("Imported questions") }}: {{ importedQuestionCount }}
+          </p>
+          <p v-if="skippedQuestionCount > 0">{{ t("Skipped questions") }}: {{ skippedQuestionCount }}</p>
+          <p v-if="learningPathMessage">{{ t(learningPathMessage) }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <BaseButton
+            :label="t('Configure')"
+            :route="{
+              name: 'ExerciseEdit',
+              params: { ...route.params, exerciseId: createdExerciseId },
+              query: getContextParams(),
+            }"
+            icon="settings"
+            type="tertiary-alternative"
+          />
+          <BaseButton
+            :label="t('Edit questions')"
+            :route="{
+              name: 'ExerciseQuestions',
+              params: { ...route.params, exerciseId: createdExerciseId },
+              query: getContextParams(),
+            }"
+            icon="edit"
+            type="tertiary"
+          />
+        </div>
+      </div>
+    </BaseMessage>
+
     <form
       class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
       @submit.prevent="submitImport"
@@ -256,6 +297,7 @@ async function loadImportData() {
 async function submitImport() {
   isLoading.value = true
   rowErrors.value = []
+  createdExerciseId.value = null
 
   const formData = new FormData()
   formData.append("file", selectedFile.value)

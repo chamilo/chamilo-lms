@@ -2494,3 +2494,45 @@ msgstr ""
 
 msgid "Remove users from URLs with a CSV file"
 msgstr ""
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr ""
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr ""
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr ""
+
+msgid "Import report"
+msgstr ""
+
+msgid "Multiple access URL"
+msgstr ""
+
+msgid "Line %s: empty fields."
+msgstr ""
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr ""
+
+msgid "Line %s: missing username or URL."
+msgstr ""
+
+msgid "Line %s: no relation found between user and URL."
+msgstr ""
+
+msgid "Line %s: URL '%s' not found."
+msgstr ""
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr ""
+
+msgid "Line %s: user '%s' not found."
+msgstr ""
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr ""
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr ""

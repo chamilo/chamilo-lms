@@ -2545,3 +2545,45 @@ msgstr "Assign users to URLs from CSV"
 
 msgid "Remove users from URLs with a CSV file"
 msgstr "Remove users from URLs with a CSV file"
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "Are you sure you want to remove users from URLs in batch?"
+
+msgid "Import report"
+msgstr "Import report"
+
+msgid "Multiple access URL"
+msgstr "Multiple access URL"
+
+msgid "Line %s: empty fields."
+msgstr "Line %s: empty fields."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "Line %s: invalid format. Two columns expected."
+
+msgid "Line %s: missing username or URL."
+msgstr "Line %s: missing username or URL."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "Line %s: no relation found between user and URL."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "Line %s: URL '%s' not found."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "Line %s: user '%s' is already assigned to '%s'."
+
+msgid "Line %s: user '%s' not found."
+msgstr "Line %s: user '%s' not found."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "Line %s: user '%s' removed from '%s'."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "Line %s: user '%s' successfully assigned to '%s'."

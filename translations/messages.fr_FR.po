@@ -47065,3 +47065,45 @@ msgstr "Cet exercice n'a aucune question à noter manuellement."
 
 msgid "This exercise is locked by gradebook."
 msgstr "Cet exercice est verrouillé par le carnet de notes."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Importez un fichier CSV de deux colonnes : username et url. Chaque url doit commencer par https:// et se terminer par /. Les affectations existantes ne seront pas supprimées."
+
+msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Importez un fichier CSV de deux colonnes : username et url. Chaque url doit commencer par https:// et se terminer par /. Seules les affectations existantes seront supprimées."
+
+msgid "Are you sure you want to remove users from URLs in batch?"
+msgstr "Êtes-vous sûr de vouloir retirer ces utilisateurs des URLs par lot ?"
+
+msgid "Import report"
+msgstr "Rapport d'import"
+
+msgid "Multiple access URL"
+msgstr "URL multiples"
+
+msgid "Line %s: empty fields."
+msgstr "Ligne %s : champs vides."
+
+msgid "Line %s: invalid format. Two columns expected."
+msgstr "Ligne %s : format invalide. Deux colonnes attendues."
+
+msgid "Line %s: missing username or URL."
+msgstr "Ligne %s : identifiant ou URL manquant."
+
+msgid "Line %s: no relation found between user and URL."
+msgstr "Ligne %s : aucune affectation trouvée entre l'utilisateur et l'URL."
+
+msgid "Line %s: URL '%s' not found."
+msgstr "Ligne %s : URL '%s' introuvable."
+
+msgid "Line %s: user '%s' is already assigned to '%s'."
+msgstr "Ligne %s : l'utilisateur '%s' est déjà affecté à '%s'."
+
+msgid "Line %s: user '%s' not found."
+msgstr "Ligne %s : utilisateur '%s' introuvable."
+
+msgid "Line %s: user '%s' removed from '%s'."
+msgstr "Ligne %s : utilisateur '%s' retiré de '%s'."
+
+msgid "Line %s: user '%s' successfully assigned to '%s'."
+msgstr "Ligne %s : utilisateur '%s' affecté à '%s'."

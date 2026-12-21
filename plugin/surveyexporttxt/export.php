@@ -9,10 +9,17 @@ api_protect_course_script(true);
 api_protect_teacher_script();
 
 $surveyId = isset($_GET['survey']) ? (int) $_GET['survey'] : 0;
-$surveyData = SurveyManager::get_survey($surveyId);
+$surveyData = SurveyManager::get_survey($surveyId, 0, api_get_course_id());
 $courseId = api_get_course_int_id();
 
 if (empty($surveyData)) {
+    api_not_allowed(true);
+}
+
+$currentSessionId = api_get_session_id();
+$surveySessionId = isset($surveyData['session_id']) ? (int) $surveyData['session_id'] : 0;
+$allowBaseInSession = 'true' === api_get_setting('show_surveys_base_in_sessions');
+if ($surveySessionId !== $currentSessionId && !($currentSessionId > 0 && 0 === $surveySessionId && $allowBaseInSession)) {
     api_not_allowed(true);
 }
 

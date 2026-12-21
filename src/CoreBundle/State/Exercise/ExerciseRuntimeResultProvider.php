@@ -1800,6 +1800,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             return [
                 'kind' => 'free_answer',
                 'studentAnswer' => '',
+                'studentAnswerHtml' => '',
                 'teacherComment' => null,
                 'marks' => 0.0,
             ];
@@ -1809,7 +1810,9 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         return [
             'kind' => 'free_answer',
+            // Raw, for the Scratch project URL
             'studentAnswer' => $showStudentAnswers ? $row->getAnswer() : '',
+            'studentAnswerHtml' => $showStudentAnswers ? $this->freeAnswerHtml((string) $row->getAnswer()) : '',
             'teacherComment' => true === ($visibility['showFeedback'] ?? false) && '' !== $row->getTeacherComment() ? $row->getTeacherComment() : null,
             'teacherAudioUrl' => $this->getTeacherAudioUrl($row, $visibility),
             'marks' => (float) $row->getMarks(),
@@ -2014,6 +2017,23 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         ];
 
         return '/plugin/Onlyoffice/editor.php?'.http_build_query($query);
+    }
+
+    /**
+     * The answer as HTML to show: the editor's HTML is filtered, as the legacy page saved it unfiltered;
+     * a plain text answer (a Scratch URL, or one typed in the plain field) keeps its line breaks.
+     */
+    private function freeAnswerHtml(string $answer): string
+    {
+        if ('' === $answer) {
+            return '';
+        }
+
+        if ($answer === strip_tags($answer)) {
+            return nl2br(htmlspecialchars($answer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
+        return (string) LegacySecurity::remove_XSS($answer, STUDENT);
     }
 
     /**

@@ -909,14 +909,21 @@
               >
                 {{ t("Share your project on Scratch and paste its public project URL as your answer.") }}
               </p>
-              <textarea
+              <!-- A Scratch answer is a project URL, so it stays plain text -->
+              <template v-if="scratchExampleUrls[question.id]">
+                <textarea
+                  v-model="answers[question.id].text"
+                  class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
+                  :name="`question_${question.id}_text`"
+                />
+                <ScratchProjectPreview :url="answers[question.id].text" />
+              </template>
+              <BaseTinyEditor
+                v-else
                 v-model="answers[question.id].text"
-                class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
-                :name="`question_${question.id}_text`"
-              />
-              <ScratchProjectPreview
-                v-if="scratchExampleUrls[question.id]"
-                :url="answers[question.id].text"
+                :editor-id="`question_${question.id}_text`"
+                :full-page="false"
+                :title="t('Your answer')"
               />
             </div>
 

@@ -283,6 +283,45 @@ if (!is_object($objExercise)) {
 
     exit;
 }
+// Validate learning-path triple before counting or creating attempts.
+if ($learnpath_id > 0 || $learnpath_item_id > 0 || $learnpath_item_view_id > 0) {
+    $validLpTriple = false;
+    $resolvedExerciseId = (int) $objExercise->iId;
+    $currentUid = (int) api_get_user_id();
+    if ($learnpath_id > 0 && $learnpath_item_id > 0 && $learnpath_item_view_id > 0 && $resolvedExerciseId > 0 && $currentUid > 0) {
+        $tblLpItem = Database::get_course_table(TABLE_LP_ITEM);
+        $tblLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);
+        $tblLpView = Database::get_course_table(TABLE_LP_VIEW);
+        $sqlLpCheck = "SELECT iv.iid
+            FROM $tblLpItemView iv
+            INNER JOIN $tblLpView v ON v.iid = iv.lp_view_id
+            INNER JOIN $tblLpItem i ON i.iid = iv.lp_item_id
+            WHERE iv.iid = ".(int) $learnpath_item_view_id."
+              AND iv.lp_item_id = ".(int) $learnpath_item_id."
+              AND v.lp_id = ".(int) $learnpath_id."
+              AND v.user_id = $currentUid
+              AND i.lp_id = ".(int) $learnpath_id."
+              AND i.item_type = 'quiz'
+              AND i.path = '$resolvedExerciseId'
+            LIMIT 1";
+        $resLpCheck = Database::query($sqlLpCheck);
+        if ($resLpCheck && Database::num_rows($resLpCheck) > 0) {
+            $validLpTriple = true;
+        }
+    }
+    if (!$validLpTriple) {
+        $learnpath_id = 0;
+        $learnpath_item_id = 0;
+        $learnpath_item_view_id = 0;
+        Session::erase('learnpath_id');
+        Session::erase('lp_id');
+        Session::erase('learnpath_item_id');
+        Session::erase('lp_item_id');
+        Session::erase('learnpath_item_view_id');
+        Session::erase('lp_item_view_id');
+    }
+}
+
 
 $plugin = Positioning::create();
 if ($plugin->isEnabled()) {

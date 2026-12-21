@@ -4259,5 +4259,7 @@
     "Course tracking details": "Szczeg\u00f3\u0142y \u015bledzenia kursu",
     "Learner details in course": "Szczeg\u00f3\u0142y studenta w kursie",
     "Start test": "Rozpocznij test",
-    "Proceed with the test": "Przyst\u0105p do testu"
+    "Proceed with the test": "Przyst\u0105p do testu",
+    "Assign users to URLs from CSV": "Przypisz u\u017cytkownik\u00f3w do URL-i z CSV",
+    "Remove users from URLs with a CSV file": "Usu\u0144 u\u017cytkownik\u00f3w z URL-i za pomoc\u0105 pliku CSV"
 }

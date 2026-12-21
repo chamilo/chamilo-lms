@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detalii urm\u0103rire curs",
     "Learner details in course": "Detaliile studentului in acest curs",
     "Start test": "Incepeti proba",
-    "Proceed with the test": "Continuati cu exercitiu"
+    "Proceed with the test": "Continuati cu exercitiu",
+    "Assign users to URLs from CSV": "Atribui\u021bi utilizatori la URL-uri din CSV",
+    "Remove users from URLs with a CSV file": "Elimina\u021bi utilizatorii din URL-uri cu un fi\u0219ier CSV"
 }

@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detail pelacakan kursus",
     "Learner details in course": "Detail peserta didik dalam mata kuliah",
     "Start test": "Mulai tes",
-    "Proceed with the test": "Lanjutkan dengan tes"
+    "Proceed with the test": "Lanjutkan dengan tes",
+    "Assign users to URLs from CSV": "Tetapkan pengguna ke URL dari CSV",
+    "Remove users from URLs with a CSV file": "Hapus pengguna dari URL dengan file CSV"
 }

@@ -4259,5 +4259,7 @@
     "Course tracking details": "N\u00e1greiniligar uppl\u00fdsingar um n\u00e1mskei\u00f0",
     "Learner details in course": "L\u00e6rlingapartar \u00ed kursi",
     "Start test": "Byrja royndina",
-    "Proceed with the test": "Halt \u00e1fram vi\u00f0 royndini"
+    "Proceed with the test": "Halt \u00e1fram vi\u00f0 royndini",
+    "Assign users to URLs from CSV": "Nevn br\u00fakarar til URL-ar fr\u00e1 CSV",
+    "Remove users from URLs with a CSV file": "Tak br\u00fakarar \u00fat av URL-um vi\u00f0 ein CSV-f\u00edlu"
 }

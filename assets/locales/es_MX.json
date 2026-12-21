@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detalles de seguimiento del curso",
     "Learner details in course": "Detalles del aprendiz en el curso",
     "Start test": "Iniciar prueba",
-    "Proceed with the test": "Proceder con la prueba"
+    "Proceed with the test": "Proceder con la prueba",
+    "Assign users to URLs from CSV": "Asignar usuarios a URLs desde CSV",
+    "Remove users from URLs with a CSV file": "Remover usuarios de URLs con un archivo CSV"
 }

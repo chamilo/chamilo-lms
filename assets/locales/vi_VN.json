@@ -4259,5 +4259,7 @@
     "Course tracking details": "Chi ti\u1ebft theo d\u00f5i kh\u00f3a h\u1ecdc",
     "Learner details in course": "Chi ti\u1ebft h\u1ecdc vi\u00ean trong kh\u00f3a h\u1ecdc",
     "Start test": "B\u1eaft \u0111\u1ea7u b\u00e0i ki\u1ec3m tra",
-    "Proceed with the test": "Ti\u1ebfn h\u00e0nh b\u00e0i ki\u1ec3m tra"
+    "Proceed with the test": "Ti\u1ebfn h\u00e0nh b\u00e0i ki\u1ec3m tra",
+    "Assign users to URLs from CSV": "G\u00e1n ng\u01b0\u1eddi d\u00f9ng cho URL t\u1eeb CSV",
+    "Remove users from URLs with a CSV file": "X\u00f3a ng\u01b0\u1eddi d\u00f9ng kh\u1ecfi URL b\u1eb1ng t\u1ec7p CSV"
 }

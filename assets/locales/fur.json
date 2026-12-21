@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detais dal segnament dal cors",
     "Learner details in course": "D\u00e9tails dal aprendizant tal cors",
     "Start test": "Inzie test",
-    "Proceed with the test": "Continua col test"
+    "Proceed with the test": "Continua col test",
+    "Assign users to URLs from CSV": "Asignie utents ai URL dal CSV",
+    "Remove users from URLs with a CSV file": "Gav\u00e2 utents des URL cun un file CSV"
 }

@@ -4259,5 +4259,7 @@
     "Course tracking details": "Ikastaro-jarraipenaren xehetasunak",
     "Learner details in course": "Ikaslearen xehetasunak ikastaroan",
     "Start test": "Hasi azterketa",
-    "Proceed with the test": "Ekin azterketari"
+    "Proceed with the test": "Ekin azterketari",
+    "Assign users to URLs from CSV": "Erabiltzaileak URL-ei CSV-tik esleitzeko",
+    "Remove users from URLs with a CSV file": "Erabiltzaileak URL-etatik CSV fitxategi batekin kentzea"
 }

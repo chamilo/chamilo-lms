@@ -4259,5 +4259,7 @@
     "Course tracking details": "\u00c0w\u1ecdn \u00e0l\u00e0y\u00e9 \u00ect\u1ecdpa \u1eb9\u0300k\u1ecd\u0301",
     "Learner details in course": "\u00c0w\u00f2k\u00fanf\u1eb9\u0300 ak\u1eb9\u0301k\u1ecd\u0300\u1ecd\u0301 n\u00edn\u00fa \u1eb9\u0300k\u1ecd\u0301",
     "Start test": "B\u1eb9r\u1eb9 idanwo",
-    "Proceed with the test": "T\u1eb9siwaju p\u1eb9lu idanwo"
+    "Proceed with the test": "T\u1eb9siwaju p\u1eb9lu idanwo",
+    "Assign users to URLs from CSV": "Yan aw\u1ecdn olumulo si aw\u1ecdn URL lati CSV",
+    "Remove users from URLs with a CSV file": "Y\u1ecd aw\u1ecdn olumulo kuro lati aw\u1ecdn URL p\u1eb9lu faili CSV"
 }

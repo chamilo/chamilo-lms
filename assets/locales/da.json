@@ -4259,5 +4259,7 @@
     "Course tracking details": "Kursusopf\u00f8lgningsdetaljer",
     "Learner details in course": "Detaljer om brugeren i relation til kursussiden",
     "Start test": "Start test",
-    "Proceed with the test": "Forts\u00e6t med testen"
+    "Proceed with the test": "Forts\u00e6t med testen",
+    "Assign users to URLs from CSV": "Tildel brugere til URL'er fra CSV",
+    "Remove users from URLs with a CSV file": "Fjern brugere fra URL'er med en CSV-fil"
 }

@@ -4259,5 +4259,7 @@
     "Course tracking details": "Butiran penjejakan kursus",
     "Learner details in course": "Butiran pelajar dalam kursus",
     "Start test": "Mula ujian",
-    "Proceed with the test": "Teruskan dengan ujian"
+    "Proceed with the test": "Teruskan dengan ujian",
+    "Assign users to URLs from CSV": "Tugaskan pengguna kepada URL dari CSV",
+    "Remove users from URLs with a CSV file": "Alih keluar pengguna dari URL dengan fail CSV"
 }

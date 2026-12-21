@@ -4259,5 +4259,7 @@
     "Course tracking details": "Kurso steb\u0117jimo detal\u0117s",
     "Learner details in course": "Studento detal\u0117s kurse",
     "Start test": "Prad\u0117ti test\u0105",
-    "Proceed with the test": "T\u0119sti test\u0105"
+    "Proceed with the test": "T\u0119sti test\u0105",
+    "Assign users to URLs from CSV": "Priskirti naudotojus URL i\u0161 CSV",
+    "Remove users from URLs with a CSV file": "Pa\u0161alinti naudotojus i\u0161 URL naudojant CSV fail\u0105"
 }

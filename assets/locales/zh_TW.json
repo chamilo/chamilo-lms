@@ -4259,5 +4259,7 @@
     "Course tracking details": "\u8ab2\u7a0b\u8ffd\u8e64\u8a73\u60c5",
     "Learner details in course": "\u8ab2\u7a0b\u5b78\u54e1\u8a73\u7d30\u8cc7\u6599",
     "Start test": "\u958b\u59cb\u6e2c\u9a57",
-    "Proceed with the test": "\u9032\u884c\u6e2c\u9a57"
+    "Proceed with the test": "\u9032\u884c\u6e2c\u9a57",
+    "Assign users to URLs from CSV": "\u5f9e CSV \u5c07\u4f7f\u7528\u8005\u6307\u6d3e\u81f3 URL",
+    "Remove users from URLs with a CSV file": "\u4f7f\u7528 CSV \u6a94\u6848\u5f9e URL \u79fb\u9664\u4f7f\u7528\u8005"
 }

@@ -4259,5 +4259,7 @@
     "Course tracking details": "\uac15\uc758 \ucd94\uc801 \uc0c1\uc138 \uc815\ubcf4",
     "Learner details in course": "\ucf54\uc2a4 \ub0b4 \ud559\uc2b5\uc790 \uc0c1\uc138 \uc815\ubcf4",
     "Start test": "\uc2dc\ud5d8 \uc2dc\uc791",
-    "Proceed with the test": "\uc2dc\ud5d8 \uc9c4\ud589"
+    "Proceed with the test": "\uc2dc\ud5d8 \uc9c4\ud589",
+    "Assign users to URLs from CSV": "CSV\uc5d0\uc11c URL\uc5d0 \uc0ac\uc6a9\uc790 \uc9c0\uc815",
+    "Remove users from URLs with a CSV file": "CSV \ud30c\uc77c\ub85c URL\uc5d0\uc11c \uc0ac\uc6a9\uc790 \uc81c\uac70"
 }

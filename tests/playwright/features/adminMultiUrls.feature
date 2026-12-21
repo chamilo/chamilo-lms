@@ -184,3 +184,27 @@ Feature: Multi URLs admin dashboard
     And I am on "/admin/urls/users/1"
     And wait for the page to be loaded
     Then I should not see "User details"
+
+  # The CSV import and removal pages (AccessUrlController, Twig) were only
+  # linked from the legacy user assignment page; the Vue page that replaced
+  # it must keep both entry points, or the batch tools become unreachable.
+  Scenario: The user assignment page leads to the CSV import of users to URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-users"
+    And wait for the page to be loaded
+    When I follow "Assign users to URLs from CSV"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/users/import"
+    And I should see "Select CSV file"
+    And I should see "Back to user assignment page"
+    And I should not see an error
+
+  Scenario: The user assignment page leads to the CSV removal of users from URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-users"
+    And wait for the page to be loaded
+    When I follow "Remove users from URLs with a CSV file"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/users/remove"
+    And I should see "Only existing assignments will be removed."
+    And I should not see an error

@@ -4259,5 +4259,7 @@
     "Course tracking details": "Ders izleme ayr\u0131nt\u0131lar\u0131",
     "Learner details in course": "Kursta \u00f6\u011frenci detaylar\u0131",
     "Start test": "S\u0131nav\u0131 ba\u015flat",
-    "Proceed with the test": "Teste devam et"
+    "Proceed with the test": "Teste devam et",
+    "Assign users to URLs from CSV": "CSV'den kullan\u0131c\u0131lar\u0131 URL'lere ata",
+    "Remove users from URLs with a CSV file": "CSV dosyas\u0131 ile URL'lerden kullan\u0131c\u0131lar\u0131 kald\u0131r"
 }

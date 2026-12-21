@@ -4266,5 +4266,7 @@
     "Proceed with the test": "Continuer l'exercice",
     "Default visibility for new learning paths": "Visibilit\u00e9 par d\u00e9faut des nouveaux parcours",
     "Default visibility for new tests": "Visibilit\u00e9 par d\u00e9faut des nouveaux tests",
-    "Temporary password": "Mot de passe temporaire"
+    "Temporary password": "Mot de passe temporaire",
+    "Assign users to URLs from CSV": "Assigner des utilisateurs aux URLs depuis CSV",
+    "Remove users from URLs with a CSV file": "Retirer les utilisateurs des URLs avec un fichier CSV"
 }

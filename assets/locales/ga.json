@@ -4259,5 +4259,7 @@
     "Course tracking details": "Sonra\u00ed rianaithe an ch\u00farsa",
     "Learner details in course": "Sonra\u00ed foghlaimeora sa ch\u00farsa",
     "Start test": "Tosaigh an t\u00e1st\u00e1il",
-    "Proceed with the test": "Lean ar aghaidh leis an t\u00e1st\u00e1il"
+    "Proceed with the test": "Lean ar aghaidh leis an t\u00e1st\u00e1il",
+    "Assign users to URLs from CSV": "Sann \u00fas\u00e1ideoir\u00ed chuig URLanna \u00f3 CSV",
+    "Remove users from URLs with a CSV file": "Bain \u00fas\u00e1ideoir\u00ed as URLanna le comhad CSV"
 }

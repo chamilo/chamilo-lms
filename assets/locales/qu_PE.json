@@ -4259,5 +4259,7 @@
     "Course tracking details": "Yachachina qatipaypa imaymana",
     "Learner details in course": "Yachaqe yachachinapi ancha willan",
     "Start test": "Iniciar prueba",
-    "Proceed with the test": "Proceder con la prueba"
+    "Proceed with the test": "Proceder con la prueba",
+    "Assign users to URLs from CSV": "Ruraqkuna URLkunaman CSV-manta kuyachiy",
+    "Remove users from URLs with a CSV file": "Ruraqkuna URLkunamanta CSV willakipawan qhallpikuy"
 }

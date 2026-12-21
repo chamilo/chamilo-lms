@@ -4259,5 +4259,7 @@
     "Course tracking details": "Kurssin seurannan tiedot",
     "Learner details in course": "Oppijan tiedot kurssilla",
     "Start test": "Aloita testi",
-    "Proceed with the test": "Jatka testi\u00e4"
+    "Proceed with the test": "Jatka testi\u00e4",
+    "Assign users to URLs from CSV": "M\u00e4\u00e4rit\u00e4 k\u00e4ytt\u00e4j\u00e4t URL-osoitteisiin CSV-tiedostosta",
+    "Remove users from URLs with a CSV file": "Poista k\u00e4ytt\u00e4j\u00e4t URL-osoitteista CSV-tiedostolla"
 }

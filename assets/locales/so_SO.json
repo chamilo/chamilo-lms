@@ -4259,5 +4259,7 @@
     "Course tracking details": "Faahfaahinta dabagalka koorsada",
     "Learner details in course": "Faahfaahinta ardayga ee koorsada",
     "Start test": "Bilow imtixaanka",
-    "Proceed with the test": "Sii wad imtixaanka"
+    "Proceed with the test": "Sii wad imtixaanka",
+    "Assign users to URLs from CSV": "Ku meel mari isticmaale URL-yada CSV",
+    "Remove users from URLs with a CSV file": "Isticmaale ka saar URL-yada fayl CSV ah"
 }

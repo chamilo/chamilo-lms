@@ -4259,5 +4259,7 @@
     "Course tracking details": "Kursa izseko\u0161anas deta\u013cas",
     "Learner details in course": "Inform\u0101cija par kursantiem kurs\u0101",
     "Start test": "S\u0101kt testu",
-    "Proceed with the test": "Turpin\u0101t p\u0101rbaudi"
+    "Proceed with the test": "Turpin\u0101t p\u0101rbaudi",
+    "Assign users to URLs from CSV": "Pie\u0161\u0137irt lietot\u0101jus URL no CSV",
+    "Remove users from URLs with a CSV file": "No\u0146emt lietot\u0101jus no URL ar CSV failu"
 }

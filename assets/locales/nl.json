@@ -4259,5 +4259,7 @@
     "Course tracking details": "Cursusvolgdetails",
     "Learner details in course": "Details van de cursist in deze cursus",
     "Start test": "Start de test",
-    "Proceed with the test": "Ga verder met de test"
+    "Proceed with the test": "Ga verder met de test",
+    "Assign users to URLs from CSV": "Gebruikers toewijzen aan URL's vanuit CSV",
+    "Remove users from URLs with a CSV file": "Gebruikers verwijderen uit URL's met een CSV-bestand"
 }

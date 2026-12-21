@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detajet e ndjekjes s\u00eb kursit",
     "Learner details in course": "Detajet e nx\u00ebn\u00ebsit n\u00eb kurs",
     "Start test": "Fillo prov\u00ebn",
-    "Proceed with the test": "Vazhdo me testin"
+    "Proceed with the test": "Vazhdo me testin",
+    "Assign users to URLs from CSV": "Caktoni p\u00ebrdoruesit te URL-t\u00eb nga CSV",
+    "Remove users from URLs with a CSV file": "Hiqni p\u00ebrdoruesit nga URL-t\u00eb me nj\u00eb skedar CSV"
 }

@@ -4259,5 +4259,7 @@
     "Course tracking details": "Maelezo ya ufuatiliaji wa kozi",
     "Learner details in course": "Maelezo ya mwanafunzi katika kozi",
     "Start test": "Anza jaribio",
-    "Proceed with the test": "Endelea na jaribio"
+    "Proceed with the test": "Endelea na jaribio",
+    "Assign users to URLs from CSV": "Weka watumiaji kwenye URL kutoka CSV",
+    "Remove users from URLs with a CSV file": "Ondoa watumiaji kutoka URL kwa faili ya CSV"
 }

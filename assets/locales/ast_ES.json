@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detalles del seguimientu del cursu",
     "Learner details in course": "Detalles del alumnu nel cursu",
     "Start test": "Entamar pruebes",
-    "Proceed with the test": "Continuar cola pruebes"
+    "Proceed with the test": "Continuar cola pruebes",
+    "Assign users to URLs from CSV": "Asignar usuarios a URLs dende CSV",
+    "Remove users from URLs with a CSV file": "Desaniciar usuarios de URLs con un ficheru CSV"
 }

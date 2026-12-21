@@ -4259,5 +4259,7 @@
     "Course tracking details": "Detalji pra\u0107enja te\u010daja",
     "Learner details in course": "Detalji studenta vezano za kolegij",
     "Start test": "Zapo\u010dni test",
-    "Proceed with the test": "Nastavi s testom"
+    "Proceed with the test": "Nastavi s testom",
+    "Assign users to URLs from CSV": "Dodijelite korisnike URL-ovima iz CSV-a",
+    "Remove users from URLs with a CSV file": "Uklonite korisnike s URL-ova pomo\u0107u CSV datoteke"
 }

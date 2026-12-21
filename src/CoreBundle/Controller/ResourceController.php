@@ -779,6 +779,8 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // The files a user attaches to an exercise answer are opened by the teachers who grade it.
         // The node type is checked, not the type in the URL, because the node is found by its UUID only.
         $isAttemptFile = 'attempt_file' === $resourceNode->getResourceType()?->getTitle();
+        $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
+            || 'message_attachments' === (string) $request->attributes->get('type');
 
         // Same for the files learners submit to an assignment, or attach to its comments.
         $isAssignmentFile = \in_array(
@@ -790,7 +792,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // Such files are always delivered as a neutral download, so the browser can never
         // execute them in the Chamilo origin, whatever the requested mode is.
         // XML counts too (an XHTML document runs script), except SVG, which is sanitized below.
-        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isAssignmentFile)
+        $forceSocialHtmlDownload = ($isSocialAttachment || $isAttemptFile || $isMessageAttachment || $isAssignmentFile)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
         if ($forceSocialHtmlDownload) {

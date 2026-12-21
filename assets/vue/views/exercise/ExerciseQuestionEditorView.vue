@@ -1297,11 +1297,12 @@
                   {{ index + 1 }}
                 </td>
                 <td class="border-e border-t border-gray-20 px-3 py-3 text-center">
-                  <input
+                  <BaseCheckbox
+                    :id="`exercise-dropdown-correct-${index}`"
                     v-model="answer.correct"
-                    class="h-4 w-4 rounded border-gray-25 text-primary focus:ring-primary"
+                    :aria-label="t('Expected')"
+                    label=""
                     :name="`dropdown_correct_${index}`"
-                    type="checkbox"
                   />
                 </td>
                 <td class="border-e border-t border-gray-20 px-3 py-3 text-gray-90">
@@ -1356,48 +1357,39 @@
       >
         <h2 class="text-xl font-semibold text-gray-90">{{ t("Select words") }}</h2>
         <p class="text-sm text-gray-90">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
-        <div class="space-y-1">
-          <label for="exercise-word-groups">{{ t("Word groups") }}</label>
-          <textarea
-            id="exercise-word-groups"
-            v-model="form.wordGroupText"
-            name="word_groups"
-            rows="3"
-            maxlength="700"
-            class="w-full rounded-lg border border-gray-25 px-3 py-2"
-            @input="form.wordSelections = {}"
-          />
-        </div>
-        <div class="space-y-1">
-          <label for="exercise-word-text">{{ t("Text to classify") }}</label>
-          <textarea
-            id="exercise-word-text"
-            v-model="form.wordText"
-            name="word_text"
-            rows="5"
-            maxlength="5000"
-            class="w-full rounded-lg border border-gray-25 px-3 py-2"
-            @input="form.wordSelections = {}"
-          />
-        </div>
+        <BaseTextArea
+          id="exercise-word-groups"
+          v-model="form.wordGroupText"
+          label="Word groups"
+          maxlength="700"
+          name="word_groups"
+          rows="3"
+          @input="form.wordSelections = {}"
+        />
+        <BaseTextArea
+          id="exercise-word-text"
+          v-model="form.wordText"
+          label="Text to classify"
+          maxlength="5000"
+          name="word_text"
+          rows="5"
+          @input="form.wordSelections = {}"
+        />
         <ExerciseWordSelection
           v-if="wordGroups.length && wordTokens.length"
           v-model="form.wordSelections"
           :groups="wordGroups"
           :words="wordTokens"
         />
-        <div class="max-w-xs space-y-1">
-          <label for="exercise-word-score">{{ t("Score") }}</label>
-          <input
+        <div class="max-w-xs">
+          <BaseInputNumber
             id="exercise-word-score"
-            v-model.number="form.score"
+            v-model="form.score"
+            :label="t('Score')"
+            :max="9999.99"
+            :min="0.01"
             name="word_score"
-            type="number"
-            min="0.01"
-            max="9999.99"
-            step="0.01"
-            required
-            class="w-full rounded-lg border border-gray-25 px-3 py-2"
+            :step="0.01"
           />
         </div>
         <p
@@ -1796,18 +1788,15 @@
         class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
       >
         <h2 class="text-xl font-semibold text-gray-90">{{ t("Correct answer") }}</h2>
-        <div class="max-w-xs space-y-1">
-          <label for="exercise-simple-score">{{ t("Score") }}</label>
-          <input
+        <div class="max-w-xs">
+          <BaseInputNumber
             id="exercise-simple-score"
-            v-model.number="form.score"
-            class="w-full rounded-lg border border-gray-25 px-3 py-2"
+            v-model="form.score"
+            :label="t('Score')"
+            :max="9999.99"
+            :min="0.01"
             name="simple_score"
-            type="number"
-            min="0.01"
-            max="9999.99"
-            step="0.01"
-            required
+            :step="0.01"
           />
         </div>
         <div
@@ -1980,12 +1969,13 @@
                     type="radio"
                     @change="setUniqueCorrectAnswer(index)"
                   />
-                  <input
+                  <BaseCheckbox
                     v-else
+                    :id="`exercise-correct-answer-${index}`"
                     v-model="answer.correct"
-                    class="h-4 w-4"
+                    :aria-label="t('Correct')"
+                    label=""
                     :name="`correct_answer_${index}`"
-                    type="checkbox"
                   />
                 </td>
                 <td

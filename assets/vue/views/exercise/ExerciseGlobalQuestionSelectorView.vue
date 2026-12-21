@@ -49,21 +49,12 @@
           :options="exerciseOptions"
         />
 
-        <div class="flex items-center gap-2">
-          <input
-            id="exercise-global-question-is-content"
-            v-model="generateDefaultContent"
-            class="h-4 w-4 rounded border-gray-25 text-primary focus:ring-primary"
-            name="is_content"
-            type="checkbox"
-          />
-          <label
-            class="text-sm text-gray-90"
-            for="exercise-global-question-is-content"
-          >
-            {{ t("Generate default content") }}
-          </label>
-        </div>
+        <BaseCheckbox
+          id="exercise-global-question-is-content"
+          v-model="generateDefaultContent"
+          :label="t('Generate default content')"
+          name="is_content"
+        />
       </section>
 
       <div class="flex justify-end">
@@ -88,6 +79,7 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import exerciseService from "../../services/exerciseService"
 

@@ -332,20 +332,13 @@
           </p>
         </div>
 
-        <div class="space-y-2">
-          <label
-            class="text-sm font-semibold text-gray-90"
-            for="aiken-generated-content"
-          >
-            {{ t("Aiken content") }}
-          </label>
-          <textarea
-            id="aiken-generated-content"
-            v-model="generatedAikenText"
-            class="min-h-80 w-full rounded-xl border border-gray-30 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm focus:border-primary focus:ring-2 focus:ring-support-3"
-            name="aikenText"
-          />
-        </div>
+        <BaseTextArea
+          id="aiken-generated-content"
+          v-model="generatedAikenText"
+          label="Aiken content"
+          name="aikenText"
+          rows="14"
+        />
 
         <div class="grid gap-4 md:grid-cols-2">
           <BaseInputText
@@ -397,6 +390,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 

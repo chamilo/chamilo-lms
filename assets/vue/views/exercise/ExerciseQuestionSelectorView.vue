@@ -224,17 +224,15 @@
                     />
                   </td>
                   <td class="px-3 py-3 align-middle">
-                    <button
-                      class="cursor-move text-gray-90 hover:text-primary"
+                    <span
+                      class="cursor-move text-gray-90"
                       :title="t('Drag to reorder')"
-                      type="button"
-                      @click.stop
                     >
                       <BaseIcon
                         icon="cursor-move"
                         size="normal"
                       />
-                    </button>
+                    </span>
                   </td>
                   <td
                     class="cursor-pointer px-3 py-3 align-middle"

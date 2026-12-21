@@ -66,804 +66,787 @@
         name="title"
       />
 
-      <button
-        class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-gradient"
-        type="button"
-        @click="showAdvancedSettings = !showAdvancedSettings"
-      >
-        <BaseIcon
-          :icon="showAdvancedSettings ? 'chevron-down' : 'chevron-right'"
-          size="small"
-        />
-        <span>{{ showAdvancedSettings ? t("Hide advanced settings") : t("Advanced settings") }}</span>
-      </button>
+      <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
+        <div class="space-y-6">
+          <section class="space-y-3">
+            <h2 class="text-base font-semibold text-gray-90">{{ t("Context") }}</h2>
+            <BaseTinyEditor
+              editor-id="exercise-description"
+              v-model="form.description"
+              :editor-config="mainEditorConfig"
+              :full-page="false"
+              :title="t('Give a context to the test')"
+            />
+          </section>
 
-      <div
-        v-if="showAdvancedSettings"
-        class="space-y-6"
-      >
-        <section class="space-y-3 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-base font-semibold text-gray-90">{{ t("Context") }}</h2>
-          <BaseTinyEditor
-            editor-id="exercise-description"
-            v-model="form.description"
-            :editor-config="mainEditorConfig"
-            :full-page="false"
-            :title="t('Give a context to the test')"
-          />
-        </section>
+          <section class="space-y-4">
+            <h2 class="text-base font-semibold text-gray-90">{{ t("Feedback and results") }}</h2>
 
-        <section class="space-y-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-base font-semibold text-gray-90">{{ t("Feedback and results") }}</h2>
+            <div class="grid gap-6 xl:grid-cols-2">
+              <FieldGroup :title="t('Feedback')">
+                <RadioChoice
+                  v-for="option in feedbackOptions"
+                  :key="`feedback-${option.value}`"
+                  v-model="form.feedbackType"
+                  name="feedbackType"
+                  :option="option"
+                />
+                <p class="mt-2 text-xs text-primary">
+                  {{
+                    t(
+                      "How should we show the feedback/comment for each question? This option defines how it will be shown to the learner when taking the test.",
+                    )
+                  }}
+                </p>
+              </FieldGroup>
 
-          <div class="grid gap-6 xl:grid-cols-2">
-            <FieldGroup :title="t('Feedback')">
-              <RadioChoice
-                v-for="option in feedbackOptions"
-                :key="`feedback-${option.value}`"
-                v-model="form.feedbackType"
-                name="feedbackType"
-                :option="option"
+              <FieldGroup :title="t('Show score to learner')">
+                <RadioChoice
+                  v-for="option in resultOptions"
+                  :key="`result-${option.value}`"
+                  v-model="form.resultsDisabled"
+                  name="resultsDisabled"
+                  :option="option"
+                />
+              </FieldGroup>
+            </div>
+
+            <FieldGroup
+              v-if="settings.allowQuizResultsPageConfig"
+              :title="t('Results page configuration')"
+            >
+              <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                <BaseCheckbox
+                  id="exercise-hide-expected-answers"
+                  v-model="form.pageResultConfiguration.hideExpectedAnswers"
+                  :label="t('Hide expected answers column')"
+                  name="hideExpectedAnswers"
+                />
+                <BaseCheckbox
+                  id="exercise-hide-total-score"
+                  v-model="form.pageResultConfiguration.hideTotalScore"
+                  :label="t('Hide total score')"
+                  name="hideTotalScore"
+                />
+                <BaseCheckbox
+                  id="exercise-hide-question-score"
+                  v-model="form.pageResultConfiguration.hideQuestionScore"
+                  :label="t('Hide question score')"
+                  name="hideQuestionScore"
+                />
+                <BaseCheckbox
+                  id="exercise-hide-category-table"
+                  v-model="form.pageResultConfiguration.hideCategoryTable"
+                  :label="t('Hide category table')"
+                  name="hideCategoryTable"
+                />
+                <BaseCheckbox
+                  id="exercise-hide-correct-answered-questions"
+                  v-model="form.pageResultConfiguration.hideCorrectAnsweredQuestions"
+                  :label="t('Hide correct answered questions')"
+                  name="hideCorrectAnsweredQuestions"
+                />
+              </div>
+            </FieldGroup>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-base font-semibold text-gray-90">{{ t("Questions behavior") }}</h2>
+
+            <div class="grid gap-6 xl:grid-cols-2">
+              <FieldGroup :title="t('Questions per page')">
+                <RadioChoice
+                  v-for="option in typeOptions"
+                  :key="`type-${option.value}`"
+                  v-model="form.type"
+                  name="type"
+                  :option="option"
+                />
+              </FieldGroup>
+
+              <div class="space-y-4">
+                <BaseSelect
+                  id="exercise-question-selection-type"
+                  v-model="form.questionSelectionType"
+                  :label="t('Question selection type')"
+                  name="questionSelectionType"
+                  :options="questionSelectionTypeOptions"
+                  option-label="label"
+                  option-value="value"
+                />
+
+                <BaseInputNumber
+                  v-if="showRandomQuestionCount"
+                  id="exercise-random"
+                  v-model="form.random"
+                  :disabled="isFieldLocked('random')"
+                  :help-text="
+                    t('Use 0 to keep all available questions. Use -1 where all available questions are allowed.')
+                  "
+                  :label="t('Random questions')"
+                  name="random"
+                  :min="-1"
+                />
+
+                <BaseSelect
+                  v-if="showRandomByCategoryOptions"
+                  id="exercise-random-by-category"
+                  v-model="form.randomByCategory"
+                  :label="t('Random by category')"
+                  name="randomByCategory"
+                  :options="randomByCategoryOptions"
+                  option-label="label"
+                  option-value="value"
+                />
+              </div>
+            </div>
+
+            <div
+              v-if="showCategorySelectionOptions || showCategoryDestinations"
+              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+            >
+              <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
+                <h3 class="text-sm font-semibold text-gray-90">{{ t("Question categories matrix") }}</h3>
+                <p class="text-xs text-gray-50">{{ t("-1 = All questions will be selected.") }}</p>
+              </div>
+
+              <BaseMessage
+                v-if="hasCategoryMatrixWarning"
+                type="warning"
+              >
+                {{ t("Make sure you have enough questions in your categories.") }}
+              </BaseMessage>
+
+              <div
+                v-if="form.categoryMatrix.length"
+                class="overflow-x-auto"
+              >
+                <table class="min-w-full divide-y divide-gray-20 text-sm">
+                  <thead>
+                    <tr class="text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                      <th class="px-3 py-2">{{ t("Categories") }}</th>
+                      <th class="px-3 py-2">{{ t("Available questions") }}</th>
+                      <th class="px-3 py-2">{{ t("Number of questions") }}</th>
+                      <th
+                        v-if="showCategoryDestinations"
+                        class="px-3 py-2"
+                      >
+                        {{ t("Category destinations") }}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-20 bg-white">
+                    <tr
+                      v-for="row in form.categoryMatrix"
+                      :key="`category-matrix-${row.categoryId}`"
+                    >
+                      <td class="px-3 py-2 font-medium text-gray-90">
+                        {{ row.categoryId === 0 ? t("No category") : row.title }}
+                      </td>
+                      <td class="px-3 py-2 text-gray-90">{{ row.availableQuestions }}</td>
+                      <td class="px-3 py-2">
+                        <BaseInputNumber
+                          :id="`exercise-category-matrix-${row.categoryId}`"
+                          v-model="row.countQuestions"
+                          class="max-w-32"
+                          :label="t('Number of questions')"
+                          :name="`categoryMatrix[${row.categoryId}]`"
+                          :min="-1"
+                        />
+                      </td>
+                      <td
+                        v-if="showCategoryDestinations"
+                        class="min-w-[520px] px-3 py-2"
+                      >
+                        <div class="space-y-3">
+                          <div
+                            v-for="(rule, ruleIndex) in row.destinationRules"
+                            :key="`category-destination-${row.categoryId}-${ruleIndex}`"
+                            class="grid gap-2 rounded-lg border border-gray-20 bg-white p-2 md:grid-cols-[140px_1fr_auto] md:items-end"
+                          >
+                            <BaseInputNumber
+                              :id="`exercise-category-destination-threshold-${row.categoryId}-${ruleIndex}`"
+                              v-model="rule.threshold"
+                              :label="t('Maximum score (%)')"
+                              :name="`categoryDestinations[${row.categoryId}][${ruleIndex}][threshold]`"
+                              :min="0"
+                              :max="100"
+                            />
+                            <BaseSelect
+                              :id="`exercise-category-destination-target-${row.categoryId}-${ruleIndex}`"
+                              v-model="rule.categoryId"
+                              :label="t('Go to')"
+                              :name="`categoryDestinations[${row.categoryId}][${ruleIndex}][categoryId]`"
+                              :options="destinationCategoryOptions(row)"
+                              option-label="label"
+                              option-value="value"
+                            />
+                            <BaseButton
+                              :label="t('Remove destination')"
+                              icon="delete"
+                              only-icon
+                              size="small"
+                              type="danger-text"
+                              @click="removeCategoryDestinationRule(row, ruleIndex)"
+                            />
+                          </div>
+
+                          <BaseButton
+                            :label="t('Add destination')"
+                            icon="add"
+                            size="small"
+                            type="secondary"
+                            @click="addCategoryDestinationRule(row)"
+                          />
+
+                          <p class="text-xs text-gray-50">
+                            {{
+                              t(
+                                "Rules are evaluated by score percentage in ascending order. Select Finish exercise to end the test.",
+                              )
+                            }}
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p
+                v-else
+                class="text-sm text-gray-50"
+              >
+                {{ t("No question categories are available for this exercise yet.") }}
+              </p>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <FieldGroup :title="t('Shuffle answers')">
+                <RadioChoice
+                  v-for="option in booleanOptions"
+                  :key="`random-answers-${option.booleanValue}`"
+                  v-model="form.randomAnswers"
+                  name="randomAnswers"
+                  :option="option"
+                  value-key="booleanValue"
+                />
+              </FieldGroup>
+
+              <FieldGroup :title="t('Display questions category')">
+                <RadioChoice
+                  v-for="option in booleanOptions"
+                  :key="`display-category-${option.booleanValue}`"
+                  v-model="form.displayCategoryName"
+                  name="displayCategoryName"
+                  :option="option"
+                  value-key="booleanValue"
+                />
+              </FieldGroup>
+
+              <FieldGroup :title="t('Hide question title')">
+                <RadioChoice
+                  v-for="option in booleanOptions"
+                  :key="`hide-question-title-${option.booleanValue}`"
+                  v-model="form.hideQuestionTitle"
+                  name="hideQuestionTitle"
+                  :option="option"
+                  value-key="booleanValue"
+                />
+              </FieldGroup>
+
+              <FieldGroup :title="t('Hide question type')">
+                <RadioChoice
+                  v-for="option in booleanOptions"
+                  :key="`hide-question-type-${option.booleanValue}`"
+                  v-model="form.hideQuestionType"
+                  name="hideQuestionType"
+                  :option="option"
+                  value-key="booleanValue"
+                />
+              </FieldGroup>
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <BaseCheckbox
+                v-if="settings.allowShowPreviousButtonSetting"
+                id="exercise-show-previous-button"
+                v-model="form.showPreviousButton"
+                :label="t('Show previous button')"
+                name="showPreviousButton"
               />
-              <p class="mt-2 text-xs text-primary">
+              <BaseCheckbox
+                v-if="settings.allowHideQuestionNumberSetting"
+                id="exercise-hide-question-number"
+                v-model="form.hideQuestionNumber"
+                :label="t('Hide question number')"
+                name="hideQuestionNumber"
+              />
+              <BaseCheckbox
+                id="exercise-show-question-max-score"
+                v-model="form.showQuestionMaxScore"
+                :label="t('Show maximum score per question during the test')"
+                name="showQuestionMaxScore"
+              />
+              <BaseCheckbox
+                id="exercise-auto-launch"
+                v-model="form.autoLaunch"
+                :label="t('Auto-launch')"
+                name="autoLaunch"
+              />
+            </div>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-base font-semibold text-gray-90">{{ t("Attempts and timing") }}</h2>
+
+            <p
+              v-if="effectiveLockedFields.length"
+              class="text-sm text-gray-50"
+            >
+              {{ t("Some options are locked after the exercise has been created.") }}
+            </p>
+
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <BaseInputNumber
+                id="exercise-max-attempt"
+                v-model="form.maxAttempt"
+                :disabled="isFieldLocked('maxAttempt')"
+                :label="t('Max number of attempts')"
+                name="maxAttempt"
+                :min="0"
+              />
+
+              <BaseCheckbox
+                id="exercise-enable-start-time"
+                v-model="form.enableStartTime"
+                :label="t('Enable start time')"
+                name="enableStartTime"
+              />
+
+              <BaseCheckbox
+                id="exercise-enable-end-time"
+                v-model="form.enableEndTime"
+                :label="t('Enable end time')"
+                name="enableEndTime"
+              />
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2">
+              <BaseCalendar
+                v-if="form.enableStartTime"
+                id="exercise-start-time"
+                v-model="form.startTime"
+                :label="t('Available from')"
+                show-time
+              />
+
+              <BaseCalendar
+                v-if="form.enableEndTime"
+                id="exercise-end-time"
+                v-model="form.endTime"
+                :label="t('Until')"
+                show-time
+              />
+            </div>
+
+            <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+              <BaseCheckbox
+                id="exercise-propagate-negative-results"
+                v-model="form.propagateNeg"
+                :disabled="isFieldLocked('propagateNeg')"
+                :label="t('Propagate negative results between questions')"
+                name="propagateNeg"
+              />
+
+              <BaseSelect
+                id="exercise-save-correct-answers"
+                v-model="form.saveCorrectAnswers"
+                :label="t('Save answers')"
+                name="saveCorrectAnswers"
+                :options="saveCorrectAnswerOptions"
+                option-label="label"
+                option-value="value"
+              />
+
+              <BaseCheckbox
+                id="exercise-review-answers"
+                v-model="form.reviewAnswers"
+                :disabled="isFieldLocked('reviewAnswers')"
+                :label="t('Review my answers')"
+                name="reviewAnswers"
+              />
+
+              <BaseCheckbox
+                id="exercise-enable-time-control"
+                v-model="form.enableTimeControl"
+                :disabled="isFieldLocked('enableTimeControl')"
+                :label="t('Enable time control')"
+                name="enableTimeControl"
+              />
+
+              <BaseInputNumber
+                v-if="form.enableTimeControl"
+                id="exercise-expired-time"
+                v-model="form.expiredTime"
+                :disabled="isFieldLocked('expiredTime')"
+                :help-text="t('This value is stored as total duration in minutes.')"
+                :label="t('Total duration in minutes of the test')"
+                name="expiredTime"
+                :min="0"
+              />
+
+              <BaseCheckbox
+                id="exercise-prevent-backwards"
+                v-model="form.preventBackwards"
+                :label="t('Prevent moving backwards between questions')"
+                name="preventBackwards"
+              />
+            </div>
+
+            <div
+              v-if="settings.allowFinalExamAccessRule"
+              id="exercise-final-exam-access-rule"
+              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+            >
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Access conditions") }}</h3>
+              <p class="text-sm text-gray-50">
+                {{
+                  t("The learner can only start the test once these conditions are met. Teachers are not concerned.")
+                }}
+              </p>
+              <div class="grid gap-6 md:grid-cols-2">
+                <BaseInputNumber
+                  id="exercise-final-exam-minimum-minutes"
+                  v-model="form.finalExamAccessRule.minimumMinutes"
+                  :help-text="t('Time spent in the course, as the course reports count it. 0 sets no minimum.')"
+                  :label="t('Minimum time in the course before starting the test (in minutes)')"
+                  name="finalExamMinimumMinutes"
+                  :disabled="form.finalExamAccessRule.editJson"
+                  :min="0"
+                />
+                <BaseSelect
+                  id="exercise-final-exam-user-identifier-field"
+                  v-model="form.finalExamAccessRule.userIdentifierFieldVariable"
+                  :label="t('Profile field required before starting the test')"
+                  :options="finalExamUserIdentifierFieldOptions"
+                  :disabled="form.finalExamAccessRule.editJson"
+                  hast-empty-value
+                  name="finalExamUserIdentifierField"
+                  option-label="label"
+                  option-value="value"
+                />
+              </div>
+              <template v-if="form.finalExamAccessRule.userIdentifierFieldVariable">
+                <BaseCheckbox
+                  id="exercise-final-exam-allow-opt-out"
+                  v-model="form.finalExamAccessRule.allowUserIdentifierOptOut"
+                  :disabled="form.finalExamAccessRule.editJson"
+                  :label="t('The learner can choose not to fill in this field')"
+                  name="finalExamAllowOptOut"
+                />
+                <BaseInputText
+                  v-if="form.finalExamAccessRule.allowUserIdentifierOptOut"
+                  id="exercise-final-exam-opt-out-prompt"
+                  v-model="form.finalExamAccessRule.userIdentifierOptOutPrompt"
+                  :disabled="form.finalExamAccessRule.editJson"
+                  :help-text="
+                    t('Question asked to the learner, answered with Yes or No. No starts the test without the field.')
+                  "
+                  :label="t('Question asked before filling in the field')"
+                />
+              </template>
+              <BaseTextAreaWithVuelidate
+                id="exercise-final-exam-json"
+                v-model="finalExamAccessRuleJson"
+                :label="t('Access conditions in JSON')"
+                :vuelidate-property="formValidation.finalExamAccessRule.json"
+                :readonly="!form.finalExamAccessRule.editJson"
+                class="font-mono text-sm"
+                name="finalExamAccessRuleJson"
+                rows="8"
+              />
+              <p
+                v-if="finalExamStoredRuleInvalid && !form.finalExamAccessRule.editJson"
+                class="text-sm text-warning"
+              >
+                {{ t("The saved JSON is invalid. Edit it, or save the fields above to replace it.") }}
+              </p>
+              <BaseCheckbox
+                id="exercise-final-exam-edit-json"
+                :model-value="form.finalExamAccessRule.editJson"
+                :label="t('Edit the JSON')"
+                name="finalExamEditJson"
+                @update:model-value="setFinalExamJsonEdition"
+              />
+            </div>
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-base font-semibold text-gray-90">{{ t("Score and final messages") }}</h2>
+
+            <BaseInputNumber
+              id="exercise-pass-percentage"
+              v-model="form.passPercentage"
+              :label="t('Pass percentage')"
+              name="passPercentage"
+              :max="100"
+              :min="0"
+            />
+            <p class="-mt-3 text-sm text-gray-50">%</p>
+
+            <div
+              v-if="gradebookCategoryOptions.length > 0"
+              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+            >
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Assessment") }}</h3>
+              <BaseCheckbox
+                id="exercise-add-to-gradebook"
+                v-model="form.addToGradebook"
+                :label="t('Add this test to the assessment tool')"
+                name="addToGradebook"
+              />
+              <div
+                v-if="form.addToGradebook"
+                class="grid gap-4 md:grid-cols-3"
+              >
+                <BaseSelect
+                  v-if="gradebookCategoryOptions.length > 1"
+                  id="exercise-gradebook-category"
+                  v-model="form.gradebookCategoryId"
+                  :label="t('Assessment')"
+                  name="gradebookCategoryId"
+                  :options="gradebookCategoryOptions"
+                  option-label="label"
+                  option-value="value"
+                />
+                <BaseInputNumber
+                  id="exercise-gradebook-weight"
+                  v-model="form.gradebookWeight"
+                  :label="t('Weight')"
+                  name="gradebookWeight"
+                  :min="0"
+                />
+                <BaseCheckbox
+                  id="exercise-gradebook-visible"
+                  v-model="form.gradebookVisible"
+                  :label="t('Visible')"
+                  name="gradebookVisible"
+                />
+              </div>
+            </div>
+
+            <BaseTinyEditor
+              editor-id="exercise-text-when-finished"
+              v-model="form.textWhenFinished"
+              :editor-config="messageEditorConfig"
+              :full-page="false"
+              :title="
+                t('Text appearing at the end of the test when the user has succeeded or if no pass percentage was set.')
+              "
+            />
+
+            <BaseTinyEditor
+              editor-id="exercise-text-when-finished-failure"
+              v-model="form.textWhenFinishedFailure"
+              :editor-config="messageEditorConfig"
+              :full-page="false"
+              :title="t('Text appearing at the end of the test when the user has failed.')"
+            />
+          </section>
+
+          <section class="space-y-4">
+            <h2 class="text-base font-semibold text-gray-90">{{ t("Extra settings") }}</h2>
+
+            <div
+              v-if="
+                (settings.allowExerciseCategories && categoryOptions.length > 1) ||
+                (resourceLanguageEnabled && languageOptions.length > 0)
+              "
+              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+            >
+              <div class="space-y-1">
+                <h3 class="text-sm font-semibold text-gray-90">{{ t("Classification") }}</h3>
+                <p class="text-xs text-gray-90">
+                  {{ t("Use these fields to classify the exercise independently from its display options.") }}
+                </p>
+              </div>
+
+              <div class="grid gap-6 md:grid-cols-2">
+                <BaseSelect
+                  v-if="settings.allowExerciseCategories && categoryOptions.length > 1"
+                  id="exercise-category"
+                  v-model="form.categoryId"
+                  :label="t('Category')"
+                  name="categoryId"
+                  :options="categoryOptions"
+                  option-label="label"
+                  option-value="value"
+                />
+
+                <div
+                  v-if="resourceLanguageEnabled && languageOptions.length > 0"
+                  class="space-y-2"
+                >
+                  <ResourceLanguageSelector
+                    id="exercise-language"
+                    v-model="form.language"
+                    name="language"
+                    :options="languageOptions"
+                    :hide-when-single-language="false"
+                  />
+                  <p class="text-xs text-gray-90">
+                    {{
+                      t(
+                        "Identifies the language of this exercise as resource metadata. It does not enable search indexing by itself.",
+                      )
+                    }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3">
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Display and learning path") }}</h3>
+
+              <div class="grid gap-6 md:grid-cols-2">
+                <BaseCheckbox
+                  id="exercise-hide-attempts-table"
+                  v-model="form.hideAttemptsTable"
+                  :label="t('Hide attempts table on start page')"
+                  name="hideAttemptsTable"
+                />
+
+                <BaseCheckbox
+                  id="exercise-allow-question-feedback-reports"
+                  v-model="form.allowQuestionFeedbackReports"
+                  :label="t('Allow learners to report issues in questions')"
+                  name="allowQuestionFeedbackReports"
+                />
+
+                <BaseCheckbox
+                  v-if="isEditMode"
+                  id="exercise-update-title-in-learning-paths"
+                  v-model="form.updateTitleInLearningPaths"
+                  :label="t('Update this title in learning paths')"
+                  name="updateTitleInLearningPaths"
+                />
+              </div>
+            </div>
+
+            <div
+              v-if="skillOptions.length || extraFieldDefinitions.length"
+              class="space-y-2"
+            >
+              <BaseButton
+                :icon="showMetadata ? 'chevron-down' : 'chevron-right'"
+                :label="t('Metadata')"
+                type="primary-text"
+                @click="showMetadata = !showMetadata"
+              />
+              <p class="text-xs text-gray-90">
                 {{
                   t(
-                    "How should we show the feedback/comment for each question? This option defines how it will be shown to the learner when taking the test.",
+                    "Metadata contains skills and additional fields configured for exercises. It is optional and remains hidden until opened.",
                   )
                 }}
               </p>
-            </FieldGroup>
-
-            <FieldGroup :title="t('Show score to learner')">
-              <RadioChoice
-                v-for="option in resultOptions"
-                :key="`result-${option.value}`"
-                v-model="form.resultsDisabled"
-                name="resultsDisabled"
-                :option="option"
-              />
-            </FieldGroup>
-          </div>
-
-          <FieldGroup
-            v-if="settings.allowQuizResultsPageConfig"
-            :title="t('Results page configuration')"
-          >
-            <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              <BaseCheckbox
-                id="exercise-hide-expected-answers"
-                v-model="form.pageResultConfiguration.hideExpectedAnswers"
-                :label="t('Hide expected answers column')"
-                name="hideExpectedAnswers"
-              />
-              <BaseCheckbox
-                id="exercise-hide-total-score"
-                v-model="form.pageResultConfiguration.hideTotalScore"
-                :label="t('Hide total score')"
-                name="hideTotalScore"
-              />
-              <BaseCheckbox
-                id="exercise-hide-question-score"
-                v-model="form.pageResultConfiguration.hideQuestionScore"
-                :label="t('Hide question score')"
-                name="hideQuestionScore"
-              />
-              <BaseCheckbox
-                id="exercise-hide-category-table"
-                v-model="form.pageResultConfiguration.hideCategoryTable"
-                :label="t('Hide category table')"
-                name="hideCategoryTable"
-              />
-              <BaseCheckbox
-                id="exercise-hide-correct-answered-questions"
-                v-model="form.pageResultConfiguration.hideCorrectAnsweredQuestions"
-                :label="t('Hide correct answered questions')"
-                name="hideCorrectAnsweredQuestions"
-              />
             </div>
-          </FieldGroup>
-        </section>
-
-        <section class="space-y-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-base font-semibold text-gray-90">{{ t("Questions behavior") }}</h2>
-
-          <div class="grid gap-6 xl:grid-cols-2">
-            <FieldGroup :title="t('Questions per page')">
-              <RadioChoice
-                v-for="option in typeOptions"
-                :key="`type-${option.value}`"
-                v-model="form.type"
-                name="type"
-                :option="option"
-              />
-            </FieldGroup>
-
-            <div class="space-y-4">
-              <BaseSelect
-                id="exercise-question-selection-type"
-                v-model="form.questionSelectionType"
-                :label="t('Question selection type')"
-                name="questionSelectionType"
-                :options="questionSelectionTypeOptions"
-                option-label="label"
-                option-value="value"
-              />
-
-              <BaseInputNumber
-                v-if="showRandomQuestionCount"
-                id="exercise-random"
-                v-model="form.random"
-                :disabled="isFieldLocked('random')"
-                :help-text="
-                  t('Use 0 to keep all available questions. Use -1 where all available questions are allowed.')
-                "
-                :label="t('Random questions')"
-                name="random"
-                :min="-1"
-              />
-
-              <BaseSelect
-                v-if="showRandomByCategoryOptions"
-                id="exercise-random-by-category"
-                v-model="form.randomByCategory"
-                :label="t('Random by category')"
-                name="randomByCategory"
-                :options="randomByCategoryOptions"
-                option-label="label"
-                option-value="value"
-              />
-            </div>
-          </div>
-
-          <div
-            v-if="showCategorySelectionOptions || showCategoryDestinations"
-            class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
-          >
-            <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
-              <h3 class="text-sm font-semibold text-gray-90">{{ t("Question categories matrix") }}</h3>
-              <p class="text-xs text-gray-50">{{ t("-1 = All questions will be selected.") }}</p>
-            </div>
-
-            <BaseMessage
-              v-if="hasCategoryMatrixWarning"
-              type="warning"
-            >
-              {{ t("Make sure you have enough questions in your categories.") }}
-            </BaseMessage>
 
             <div
-              v-if="form.categoryMatrix.length"
-              class="overflow-x-auto"
+              v-if="skillOptions.length || extraFieldDefinitions.length"
+              v-show="showMetadata"
+              class="space-y-4 rounded-lg border border-gray-20 bg-gray-5 p-3"
             >
-              <table class="min-w-full divide-y divide-gray-20 text-sm">
-                <thead>
-                  <tr class="text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
-                    <th class="px-3 py-2">{{ t("Categories") }}</th>
-                    <th class="px-3 py-2">{{ t("Available questions") }}</th>
-                    <th class="px-3 py-2">{{ t("Number of questions") }}</th>
-                    <th
-                      v-if="showCategoryDestinations"
-                      class="px-3 py-2"
-                    >
-                      {{ t("Category destinations") }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-20 bg-white">
-                  <tr
-                    v-for="row in form.categoryMatrix"
-                    :key="`category-matrix-${row.categoryId}`"
-                  >
-                    <td class="px-3 py-2 font-medium text-gray-90">
-                      {{ row.categoryId === 0 ? t("No category") : row.title }}
-                    </td>
-                    <td class="px-3 py-2 text-gray-90">{{ row.availableQuestions }}</td>
-                    <td class="px-3 py-2">
-                      <BaseInputNumber
-                        :id="`exercise-category-matrix-${row.categoryId}`"
-                        v-model="row.countQuestions"
-                        class="max-w-32"
-                        :label="t('Number of questions')"
-                        :name="`categoryMatrix[${row.categoryId}]`"
-                        :min="-1"
-                      />
-                    </td>
-                    <td
-                      v-if="showCategoryDestinations"
-                      class="min-w-[520px] px-3 py-2"
-                    >
-                      <div class="space-y-3">
-                        <div
-                          v-for="(rule, ruleIndex) in row.destinationRules"
-                          :key="`category-destination-${row.categoryId}-${ruleIndex}`"
-                          class="grid gap-2 rounded-lg border border-gray-20 bg-white p-2 md:grid-cols-[140px_1fr_auto] md:items-end"
-                        >
-                          <BaseInputNumber
-                            :id="`exercise-category-destination-threshold-${row.categoryId}-${ruleIndex}`"
-                            v-model="rule.threshold"
-                            :label="t('Maximum score (%)')"
-                            :name="`categoryDestinations[${row.categoryId}][${ruleIndex}][threshold]`"
-                            :min="0"
-                            :max="100"
-                          />
-                          <BaseSelect
-                            :id="`exercise-category-destination-target-${row.categoryId}-${ruleIndex}`"
-                            v-model="rule.categoryId"
-                            :label="t('Go to')"
-                            :name="`categoryDestinations[${row.categoryId}][${ruleIndex}][categoryId]`"
-                            :options="destinationCategoryOptions(row)"
-                            option-label="label"
-                            option-value="value"
-                          />
-                          <BaseButton
-                            :label="t('Remove destination')"
-                            icon="delete"
-                            only-icon
-                            size="small"
-                            type="danger-text"
-                            @click="removeCategoryDestinationRule(row, ruleIndex)"
-                          />
-                        </div>
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Metadata") }}</h3>
 
-                        <BaseButton
-                          :label="t('Add destination')"
-                          icon="add"
-                          size="small"
-                          type="secondary"
-                          @click="addCategoryDestinationRule(row)"
-                        />
-
-                        <p class="text-xs text-gray-50">
-                          {{
-                            t(
-                              "Rules are evaluated by score percentage in ascending order. Select Finish exercise to end the test.",
-                            )
-                          }}
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <p
-              v-else
-              class="text-sm text-gray-50"
-            >
-              {{ t("No question categories are available for this exercise yet.") }}
-            </p>
-          </div>
-
-          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <FieldGroup :title="t('Shuffle answers')">
-              <RadioChoice
-                v-for="option in booleanOptions"
-                :key="`random-answers-${option.booleanValue}`"
-                v-model="form.randomAnswers"
-                name="randomAnswers"
-                :option="option"
-                value-key="booleanValue"
-              />
-            </FieldGroup>
-
-            <FieldGroup :title="t('Display questions category')">
-              <RadioChoice
-                v-for="option in booleanOptions"
-                :key="`display-category-${option.booleanValue}`"
-                v-model="form.displayCategoryName"
-                name="displayCategoryName"
-                :option="option"
-                value-key="booleanValue"
-              />
-            </FieldGroup>
-
-            <FieldGroup :title="t('Hide question title')">
-              <RadioChoice
-                v-for="option in booleanOptions"
-                :key="`hide-question-title-${option.booleanValue}`"
-                v-model="form.hideQuestionTitle"
-                name="hideQuestionTitle"
-                :option="option"
-                value-key="booleanValue"
-              />
-            </FieldGroup>
-
-            <FieldGroup :title="t('Hide question type')">
-              <RadioChoice
-                v-for="option in booleanOptions"
-                :key="`hide-question-type-${option.booleanValue}`"
-                v-model="form.hideQuestionType"
-                name="hideQuestionType"
-                :option="option"
-                value-key="booleanValue"
-              />
-            </FieldGroup>
-          </div>
-
-          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <BaseCheckbox
-              v-if="settings.allowShowPreviousButtonSetting"
-              id="exercise-show-previous-button"
-              v-model="form.showPreviousButton"
-              :label="t('Show previous button')"
-              name="showPreviousButton"
-            />
-            <BaseCheckbox
-              v-if="settings.allowHideQuestionNumberSetting"
-              id="exercise-hide-question-number"
-              v-model="form.hideQuestionNumber"
-              :label="t('Hide question number')"
-              name="hideQuestionNumber"
-            />
-            <BaseCheckbox
-              id="exercise-show-question-max-score"
-              v-model="form.showQuestionMaxScore"
-              :label="t('Show maximum score per question during the test')"
-              name="showQuestionMaxScore"
-            />
-            <BaseCheckbox
-              id="exercise-auto-launch"
-              v-model="form.autoLaunch"
-              :label="t('Auto-launch')"
-              name="autoLaunch"
-            />
-          </div>
-        </section>
-
-        <section class="space-y-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-base font-semibold text-gray-90">{{ t("Attempts and timing") }}</h2>
-
-          <p
-            v-if="effectiveLockedFields.length"
-            class="text-sm text-gray-50"
-          >
-            {{ t("Some options are locked after the exercise has been created.") }}
-          </p>
-
-          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <BaseInputNumber
-              id="exercise-max-attempt"
-              v-model="form.maxAttempt"
-              :disabled="isFieldLocked('maxAttempt')"
-              :label="t('Max number of attempts')"
-              name="maxAttempt"
-              :min="0"
-            />
-
-            <BaseCheckbox
-              id="exercise-enable-start-time"
-              v-model="form.enableStartTime"
-              :label="t('Enable start time')"
-              name="enableStartTime"
-            />
-
-            <BaseCheckbox
-              id="exercise-enable-end-time"
-              v-model="form.enableEndTime"
-              :label="t('Enable end time')"
-              name="enableEndTime"
-            />
-          </div>
-
-          <div class="grid gap-6 md:grid-cols-2">
-            <BaseCalendar
-              v-if="form.enableStartTime"
-              id="exercise-start-time"
-              v-model="form.startTime"
-              :label="t('Available from')"
-              show-time
-            />
-
-            <BaseCalendar
-              v-if="form.enableEndTime"
-              id="exercise-end-time"
-              v-model="form.endTime"
-              :label="t('Until')"
-              show-time
-            />
-          </div>
-
-          <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            <BaseCheckbox
-              id="exercise-propagate-negative-results"
-              v-model="form.propagateNeg"
-              :disabled="isFieldLocked('propagateNeg')"
-              :label="t('Propagate negative results between questions')"
-              name="propagateNeg"
-            />
-
-            <BaseSelect
-              id="exercise-save-correct-answers"
-              v-model="form.saveCorrectAnswers"
-              :label="t('Save answers')"
-              name="saveCorrectAnswers"
-              :options="saveCorrectAnswerOptions"
-              option-label="label"
-              option-value="value"
-            />
-
-            <BaseCheckbox
-              id="exercise-review-answers"
-              v-model="form.reviewAnswers"
-              :disabled="isFieldLocked('reviewAnswers')"
-              :label="t('Review my answers')"
-              name="reviewAnswers"
-            />
-
-            <BaseCheckbox
-              id="exercise-enable-time-control"
-              v-model="form.enableTimeControl"
-              :disabled="isFieldLocked('enableTimeControl')"
-              :label="t('Enable time control')"
-              name="enableTimeControl"
-            />
-
-            <BaseInputNumber
-              v-if="form.enableTimeControl"
-              id="exercise-expired-time"
-              v-model="form.expiredTime"
-              :disabled="isFieldLocked('expiredTime')"
-              :help-text="t('This value is stored as total duration in minutes.')"
-              :label="t('Total duration in minutes of the test')"
-              name="expiredTime"
-              :min="0"
-            />
-
-            <BaseCheckbox
-              id="exercise-prevent-backwards"
-              v-model="form.preventBackwards"
-              :label="t('Prevent moving backwards between questions')"
-              name="preventBackwards"
-            />
-          </div>
-
-          <div
-            v-if="settings.allowFinalExamAccessRule"
-            id="exercise-final-exam-access-rule"
-            class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
-          >
-            <h3 class="text-sm font-semibold text-gray-90">{{ t("Access conditions") }}</h3>
-            <p class="text-sm text-gray-50">
-              {{ t("The learner can only start the test once these conditions are met. Teachers are not concerned.") }}
-            </p>
-            <div class="grid gap-6 md:grid-cols-2">
-              <BaseInputNumber
-                id="exercise-final-exam-minimum-minutes"
-                v-model="form.finalExamAccessRule.minimumMinutes"
-                :help-text="t('Time spent in the course, as the course reports count it. 0 sets no minimum.')"
-                :label="t('Minimum time in the course before starting the test (in minutes)')"
-                name="finalExamMinimumMinutes"
-                :disabled="form.finalExamAccessRule.editJson"
-                :min="0"
-              />
-              <BaseSelect
-                id="exercise-final-exam-user-identifier-field"
-                v-model="form.finalExamAccessRule.userIdentifierFieldVariable"
-                :label="t('Profile field required before starting the test')"
-                :options="finalExamUserIdentifierFieldOptions"
-                :disabled="form.finalExamAccessRule.editJson"
-                hast-empty-value
-                name="finalExamUserIdentifierField"
-                option-label="label"
-                option-value="value"
-              />
-            </div>
-            <template v-if="form.finalExamAccessRule.userIdentifierFieldVariable">
-              <BaseCheckbox
-                id="exercise-final-exam-allow-opt-out"
-                v-model="form.finalExamAccessRule.allowUserIdentifierOptOut"
-                :disabled="form.finalExamAccessRule.editJson"
-                :label="t('The learner can choose not to fill in this field')"
-                name="finalExamAllowOptOut"
-              />
-              <BaseInputText
-                v-if="form.finalExamAccessRule.allowUserIdentifierOptOut"
-                id="exercise-final-exam-opt-out-prompt"
-                v-model="form.finalExamAccessRule.userIdentifierOptOutPrompt"
-                :disabled="form.finalExamAccessRule.editJson"
-                :help-text="
-                  t('Question asked to the learner, answered with Yes or No. No starts the test without the field.')
-                "
-                :label="t('Question asked before filling in the field')"
-              />
-            </template>
-            <BaseTextAreaWithVuelidate
-              id="exercise-final-exam-json"
-              v-model="finalExamAccessRuleJson"
-              :label="t('Access conditions in JSON')"
-              :vuelidate-property="formValidation.finalExamAccessRule.json"
-              :readonly="!form.finalExamAccessRule.editJson"
-              class="font-mono text-sm"
-              name="finalExamAccessRuleJson"
-              rows="8"
-            />
-            <p
-              v-if="finalExamStoredRuleInvalid && !form.finalExamAccessRule.editJson"
-              class="text-sm text-warning"
-            >
-              {{ t("The saved JSON is invalid. Edit it, or save the fields above to replace it.") }}
-            </p>
-            <BaseCheckbox
-              id="exercise-final-exam-edit-json"
-              :model-value="form.finalExamAccessRule.editJson"
-              :label="t('Edit the JSON')"
-              name="finalExamEditJson"
-              @update:model-value="setFinalExamJsonEdition"
-            />
-          </div>
-        </section>
-
-        <section class="space-y-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-base font-semibold text-gray-90">{{ t("Score and final messages") }}</h2>
-
-          <BaseInputNumber
-            id="exercise-pass-percentage"
-            v-model="form.passPercentage"
-            :label="t('Pass percentage')"
-            name="passPercentage"
-            :max="100"
-            :min="0"
-          />
-          <p class="-mt-3 text-sm text-gray-50">%</p>
-
-          <div
-            v-if="gradebookCategoryOptions.length > 0"
-            class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
-          >
-            <h3 class="text-sm font-semibold text-gray-90">{{ t("Assessment") }}</h3>
-            <BaseCheckbox
-              id="exercise-add-to-gradebook"
-              v-model="form.addToGradebook"
-              :label="t('Add this test to the assessment tool')"
-              name="addToGradebook"
-            />
-            <div
-              v-if="form.addToGradebook"
-              class="grid gap-4 md:grid-cols-3"
-            >
-              <BaseSelect
-                v-if="gradebookCategoryOptions.length > 1"
-                id="exercise-gradebook-category"
-                v-model="form.gradebookCategoryId"
-                :label="t('Assessment')"
-                name="gradebookCategoryId"
-                :options="gradebookCategoryOptions"
-                option-label="label"
-                option-value="value"
-              />
-              <BaseInputNumber
-                id="exercise-gradebook-weight"
-                v-model="form.gradebookWeight"
-                :label="t('Weight')"
-                name="gradebookWeight"
-                :min="0"
-              />
-              <BaseCheckbox
-                id="exercise-gradebook-visible"
-                v-model="form.gradebookVisible"
-                :label="t('Visible')"
-                name="gradebookVisible"
-              />
-            </div>
-          </div>
-
-          <BaseTinyEditor
-            editor-id="exercise-text-when-finished"
-            v-model="form.textWhenFinished"
-            :editor-config="messageEditorConfig"
-            :full-page="false"
-            :title="
-              t('Text appearing at the end of the test when the user has succeeded or if no pass percentage was set.')
-            "
-          />
-
-          <BaseTinyEditor
-            editor-id="exercise-text-when-finished-failure"
-            v-model="form.textWhenFinishedFailure"
-            :editor-config="messageEditorConfig"
-            :full-page="false"
-            :title="t('Text appearing at the end of the test when the user has failed.')"
-          />
-        </section>
-
-        <section class="space-y-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-base font-semibold text-gray-90">{{ t("Extra settings") }}</h2>
-
-          <div
-            v-if="
-              (settings.allowExerciseCategories && categoryOptions.length > 1) ||
-              (resourceLanguageEnabled && languageOptions.length > 0)
-            "
-            class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
-          >
-            <div class="space-y-1">
-              <h3 class="text-sm font-semibold text-gray-90">{{ t("Classification") }}</h3>
-              <p class="text-xs text-gray-90">
-                {{ t("Use these fields to classify the exercise independently from its display options.") }}
-              </p>
-            </div>
-
-            <div class="grid gap-6 md:grid-cols-2">
-              <BaseSelect
-                v-if="settings.allowExerciseCategories && categoryOptions.length > 1"
-                id="exercise-category"
-                v-model="form.categoryId"
-                :label="t('Category')"
-                name="categoryId"
-                :options="categoryOptions"
+              <BaseMultiSelect
+                v-if="skillOptions.length"
+                v-model="form.skillIds"
+                input-id="exercise-skills"
+                :label="t('Skills')"
+                :options="skillOptions"
                 option-label="label"
                 option-value="value"
               />
 
               <div
-                v-if="resourceLanguageEnabled && languageOptions.length > 0"
-                class="space-y-2"
+                v-if="extraFieldDefinitions.length"
+                class="grid gap-4 md:grid-cols-2"
               >
-                <ResourceLanguageSelector
-                  id="exercise-language"
-                  v-model="form.language"
-                  name="language"
-                  :options="languageOptions"
-                  :hide-when-single-language="false"
-                />
-                <p class="text-xs text-gray-90">
-                  {{
-                    t(
-                      "Identifies the language of this exercise as resource metadata. It does not enable search indexing by itself.",
-                    )
-                  }}
-                </p>
+                <template
+                  v-for="field in extraFieldDefinitions"
+                  :key="`exercise-extra-field-${field.variable}`"
+                >
+                  <BaseTextArea
+                    v-if="isExtraTextAreaField(field)"
+                    :id="`exercise-extra-${field.variable}`"
+                    v-model="form.extraFieldValues[field.variable]"
+                    :label="field.label"
+                    :name="`extra_${field.variable}`"
+                    rows="4"
+                  />
+
+                  <BaseMultiSelect
+                    v-else-if="isExtraMultiChoiceField(field)"
+                    v-model="form.extraFieldValues[field.variable]"
+                    :input-id="`exercise-extra-${field.variable}`"
+                    :label="field.label"
+                    :options="field.options"
+                    option-label="label"
+                    option-value="value"
+                  />
+
+                  <BaseSelect
+                    v-else-if="isExtraChoiceField(field)"
+                    :id="`exercise-extra-${field.variable}`"
+                    v-model="form.extraFieldValues[field.variable]"
+                    :label="field.label"
+                    :name="`extra_${field.variable}`"
+                    :options="field.options"
+                    option-label="label"
+                    option-value="value"
+                  />
+
+                  <BaseCheckbox
+                    v-else-if="isExtraCheckboxField(field)"
+                    :id="`exercise-extra-${field.variable}`"
+                    v-model="form.extraFieldValues[field.variable]"
+                    :label="field.label"
+                    :name="`extra_${field.variable}`"
+                  />
+
+                  <BaseInputText
+                    v-else
+                    :id="`exercise-extra-${field.variable}`"
+                    v-model="form.extraFieldValues[field.variable]"
+                    :label="field.label"
+                    :name="`extra_${field.variable}`"
+                    :type="getExtraFieldInputType(field)"
+                  />
+                </template>
               </div>
             </div>
-          </div>
 
-          <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3">
-            <h3 class="text-sm font-semibold text-gray-90">{{ t("Display and learning path") }}</h3>
-
-            <div class="grid gap-6 md:grid-cols-2">
-              <BaseCheckbox
-                id="exercise-hide-attempts-table"
-                v-model="form.hideAttemptsTable"
-                :label="t('Hide attempts table on start page')"
-                name="hideAttemptsTable"
-              />
-
-              <BaseCheckbox
-                id="exercise-allow-question-feedback-reports"
-                v-model="form.allowQuestionFeedbackReports"
-                :label="t('Allow learners to report issues in questions')"
-                name="allowQuestionFeedbackReports"
-              />
-
-              <BaseCheckbox
-                v-if="isEditMode"
-                id="exercise-update-title-in-learning-paths"
-                v-model="form.updateTitleInLearningPaths"
-                :label="t('Update this title in learning paths')"
-                name="updateTitleInLearningPaths"
-              />
-            </div>
-          </div>
-
-          <div
-            v-if="skillOptions.length || extraFieldDefinitions.length"
-            class="space-y-2"
-          >
-            <BaseButton
-              :icon="showMetadata ? 'chevron-down' : 'chevron-right'"
-              :label="t('Metadata')"
-              type="primary-text"
-              @click="showMetadata = !showMetadata"
-            />
-            <p class="text-xs text-gray-90">
-              {{
-                t(
-                  "Metadata contains skills and additional fields configured for exercises. It is optional and remains hidden until opened.",
-                )
-              }}
-            </p>
-          </div>
-
-          <div
-            v-if="skillOptions.length || extraFieldDefinitions.length"
-            v-show="showMetadata"
-            class="space-y-4 rounded-lg border border-gray-20 bg-gray-5 p-3"
-          >
-            <h3 class="text-sm font-semibold text-gray-90">{{ t("Metadata") }}</h3>
-
-            <BaseMultiSelect
-              v-if="skillOptions.length"
-              v-model="form.skillIds"
-              input-id="exercise-skills"
-              :label="t('Skills')"
-              :options="skillOptions"
-              option-label="label"
-              option-value="value"
-            />
-
-            <div
-              v-if="extraFieldDefinitions.length"
-              class="grid gap-4 md:grid-cols-2"
+            <FieldGroup
+              v-if="settings.allowNotificationSettingPerExercise"
+              :title="t('E-mail notifications')"
             >
-              <template
-                v-for="field in extraFieldDefinitions"
-                :key="`exercise-extra-field-${field.variable}`"
-              >
-                <BaseTextArea
-                  v-if="isExtraTextAreaField(field)"
-                  :id="`exercise-extra-${field.variable}`"
-                  v-model="form.extraFieldValues[field.variable]"
-                  :label="field.label"
-                  :name="`extra_${field.variable}`"
-                  rows="4"
-                />
-
-                <BaseMultiSelect
-                  v-else-if="isExtraMultiChoiceField(field)"
-                  v-model="form.extraFieldValues[field.variable]"
-                  :input-id="`exercise-extra-${field.variable}`"
-                  :label="field.label"
-                  :options="field.options"
-                  option-label="label"
-                  option-value="value"
-                />
-
-                <BaseSelect
-                  v-else-if="isExtraChoiceField(field)"
-                  :id="`exercise-extra-${field.variable}`"
-                  v-model="form.extraFieldValues[field.variable]"
-                  :label="field.label"
-                  :name="`extra_${field.variable}`"
-                  :options="field.options"
-                  option-label="label"
-                  option-value="value"
-                />
-
+              <div class="grid gap-3 md:grid-cols-2">
                 <BaseCheckbox
-                  v-else-if="isExtraCheckboxField(field)"
-                  :id="`exercise-extra-${field.variable}`"
-                  v-model="form.extraFieldValues[field.variable]"
-                  :label="field.label"
-                  :name="`extra_${field.variable}`"
-                />
-
-                <BaseInputText
-                  v-else
-                  :id="`exercise-extra-${field.variable}`"
-                  v-model="form.extraFieldValues[field.variable]"
-                  :label="field.label"
-                  :name="`extra_${field.variable}`"
-                  :type="getExtraFieldInputType(field)"
-                />
-              </template>
-            </div>
-          </div>
-
-          <FieldGroup
-            v-if="settings.allowNotificationSettingPerExercise"
-            :title="t('E-mail notifications')"
-          >
-            <div class="grid gap-3 md:grid-cols-2">
-              <label
-                v-for="option in notificationOptions"
-                :key="`notification-${option.value}`"
-                class="flex cursor-pointer items-start gap-2 text-sm text-gray-90"
-              >
-                <input
-                  :checked="isNotificationSelected(option.value)"
-                  class="mt-0.5"
-                  name="notifications[]"
-                  type="checkbox"
+                  v-for="option in notificationOptions"
+                  :id="`exercise-notification-${option.value}`"
+                  :key="`notification-${option.value}`"
+                  v-model="form.notifications"
+                  :label="option.label"
                   :value="option.value"
-                  @change="toggleNotification(option.value, $event.target.checked)"
+                  name="notifications[]"
                 />
-                <span>{{ option.label }}</span>
-              </label>
-            </div>
-          </FieldGroup>
-        </section>
-      </div>
+              </div>
+            </FieldGroup>
+          </section>
+        </div>
+      </BaseAdvancedSettingsButton>
 
       <div class="flex flex-col-reverse items-stretch gap-3 pt-4 md:flex-row md:items-center md:justify-end">
         <BaseButton
@@ -897,10 +880,10 @@ import useVuelidate from "@vuelidate/core"
 import { helpers, required } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
+import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
@@ -1643,22 +1626,6 @@ function normalizeNotificationValues(values) {
   }
 
   return [...new Set(values.map((value) => Number(value)).filter((value) => value > 0))]
-}
-
-function isNotificationSelected(value) {
-  return form.notifications.includes(Number(value))
-}
-
-function toggleNotification(value, checked) {
-  const normalized = Number(value)
-  if (checked && !form.notifications.includes(normalized)) {
-    form.notifications = [...form.notifications, normalized]
-    return
-  }
-
-  if (!checked) {
-    form.notifications = form.notifications.filter((item) => item !== normalized)
-  }
 }
 
 function buildPageResultConfiguration(source) {

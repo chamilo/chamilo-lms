@@ -11,15 +11,14 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
-        <RouterLink
-          :aria-label="t('Back to reports catalog')"
-          :class="iconActionClass"
-          :to="{ name: 'AdminReportsCatalog' }"
-          :title="t('Back to reports catalog')"
-        >
-          <BaseIcon icon="back" size="small" />
-          <span class="sr-only">{{ t("Back to reports catalog") }}</span>
-        </RouterLink>
+        <BaseButton
+          :label="t('Back to reports catalog')"
+          :route="{ name: 'AdminReportsCatalog' }"
+          icon="back"
+          only-icon
+          size="small"
+          type="tertiary-alternative-text"
+        />
       </div>
     </div>
 
@@ -40,14 +39,13 @@
       </div>
 
       <div class="mt-6 flex flex-wrap justify-end gap-2">
-        <button
-          class="inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-gradient focus:outline-none focus:ring-2 focus:ring-primary-border disabled:cursor-not-allowed disabled:opacity-60"
+        <BaseButton
           :disabled="isLoading || Number(selectedCourseId || 0) <= 0"
-          type="submit"
-        >
-          <BaseIcon icon="export" size="small" />
-          <span>{{ t("Export as CSV") }}</span>
-        </button>
+          :is-submit="true"
+          :label="t('Export as CSV')"
+          icon="export"
+          type="primary"
+        />
       </div>
     </form>
   </section>
@@ -58,7 +56,7 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import exerciseService from "../../services/exerciseService"
 
@@ -71,8 +69,6 @@ const isLoading = ref(false)
 const selectedCourseId = ref(getCourseIdFromRoute())
 const courseOptions = ref([])
 const actionUrls = ref({})
-const iconActionClass = "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-20 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
-
 const courseSelectOptions = computed(() => [
   { label: t("Select a course"), value: 0 },
   ...courseOptions.value,

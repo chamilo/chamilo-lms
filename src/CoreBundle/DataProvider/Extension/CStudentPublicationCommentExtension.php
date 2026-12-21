@@ -41,7 +41,19 @@ final readonly class CStudentPublicationCommentExtension implements QueryCollect
             return;
         }
 
-        if ($this->maySeeTeacherOnlyComments($context['filters']['publication.iid'] ?? null)) {
+        $publicationFilter = $context['filters']['publication.iid'] ?? null;
+        if ($this->maySeeTeacherOnlyComments($publicationFilter)) {
+            return;
+        }
+
+        // Others only get the comments of one submission they may see.
+        $submission = $this->findFilteredSubmission($publicationFilter);
+        if (null === $submission
+            || null === $submission->getResourceNode()
+            || !$this->security->isGranted('VIEW', $submission->getResourceNode())
+        ) {
+            $queryBuilder->andWhere('1 = 0');
+
             return;
         }
 
@@ -65,8 +77,16 @@ final readonly class CStudentPublicationCommentExtension implements QueryCollect
             return true;
         }
 
+        $submission = $this->findFilteredSubmission($publicationFilter);
+
+        return null !== $submission
+            && StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user);
+    }
+
+    private function findFilteredSubmission(mixed $publicationFilter): ?CStudentPublication
+    {
         // The Vue client always asks for one submission by its plain numeric id. Anything else
-        // (no filter, several ids, nested arrays, IRIs) gets the public list only.
+        // (no filter, several ids, nested arrays, IRIs) gets no submission.
         if (\is_array($publicationFilter) && 1 === \count($publicationFilter)) {
             $publicationFilter = reset($publicationFilter);
         }
@@ -75,12 +95,11 @@ final readonly class CStudentPublicationCommentExtension implements QueryCollect
             || !ctype_digit((string) $publicationFilter)
             || (int) $publicationFilter <= 0
         ) {
-            return false;
+            return null;
         }
 
         $submission = $this->entityManager->find(CStudentPublication::class, (int) $publicationFilter);
 
-        return $submission instanceof CStudentPublication
-            && StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($submission, $user);
+        return $submission instanceof CStudentPublication ? $submission : null;
     }
 }

@@ -71,7 +71,7 @@ Default to surfacing uncertainty, not hiding it.
 
 Review **every** new and modified file (controller, Vue component, updated legacy links) for common vulnerabilities. This step must be re-run after any subsequent change request (e.g., adding features, fixing bugs, updating links) — not only on the initial pass.
 
-Before classifying or reporting a vulnerability, read `SECURITY.md` (threat model, supported versions, reporting channel). Never disclose one in a public issue or PR.
+Before classifying or reporting a vulnerability, read `SECURITY.md` (threat model, supported versions). Report it only through a private GitHub security advisory, and never put exploit details in a public issue, PR or commit message.
 
 ### Checklist
 

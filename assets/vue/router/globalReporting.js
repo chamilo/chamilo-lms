@@ -156,6 +156,15 @@ export default {
       ...sectionView("current-courses", "Current courses report"),
     },
     {
+      path: "session-certificates",
+      name: "GlobalReportingSessionCertificates",
+      meta: {
+        breadcrumb: "Filter certificates in sessions",
+        breadcrumbParents: [{ label: "Course sessions", route: { name: "GlobalReportingSessions" } }],
+      },
+      component: () => import("../views/globalReporting/SessionCertificates.vue"),
+    },
+    {
       path: "certificates",
       name: "GlobalReportingCertificates",
       meta: { breadcrumb: "See list of learner certificates" },

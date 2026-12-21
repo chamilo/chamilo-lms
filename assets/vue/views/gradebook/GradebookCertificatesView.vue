@@ -44,7 +44,11 @@
         type="secondary-text"
       />
       <BaseButton
-        v-if="certificates?.canManage && hasAttachedCertificateTemplate && !certificates?.settings?.customCertificateFallback"
+        v-if="
+          certificates?.canManage &&
+          hasAttachedCertificateTemplate &&
+          !certificates?.settings?.customCertificateFallback
+        "
         :disabled="isRunningAction"
         :is-loading="isRunningAction && currentAction === 'use_system_template'"
         :label="t('Use system default certificate')"
@@ -245,7 +249,11 @@
           >
             {{ credentialStatus(data.certificate).label }}
           </span>
-          <span v-else class="text-gray-500">—</span>
+          <span
+            v-else
+            class="text-gray-500"
+            >—</span
+          >
         </template>
       </Column>
 
@@ -286,7 +294,11 @@
               :aria-label="t('Signed credential')"
             >
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.consentForCredential && (!data.certificate.credentialUrl || data.certificate.credentialRevoked)"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.consentForCredential &&
+                  (!data.certificate.credentialUrl || data.certificate.credentialRevoked)
+                "
                 :label="t('Issue signed credential')"
                 icon="shield-star"
                 only-icon
@@ -305,7 +317,13 @@
                 :to-url="data.certificate.credentialUrl"
               />
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.consentForCredential && data.certificate?.credentialUrl && !data.certificate.credentialRevoked && !data.certificate.credentialTxHash"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.consentForCredential &&
+                  data.certificate?.credentialUrl &&
+                  !data.certificate.credentialRevoked &&
+                  !data.certificate.credentialTxHash
+                "
                 :label="t('Anchor on Sepolia testnet')"
                 icon="link-add"
                 only-icon
@@ -315,7 +333,13 @@
                 @click="confirmCredentialAction(data, 'anchor')"
               />
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.consentForCredential && data.certificate?.credentialUrl && !data.certificate.credentialRevoked && !data.certificate.credentialTxHash"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.consentForCredential &&
+                  data.certificate?.credentialUrl &&
+                  !data.certificate.credentialRevoked &&
+                  !data.certificate.credentialTxHash
+                "
                 :label="t('Confirm existing Sepolia transaction')"
                 icon="check"
                 only-icon
@@ -325,7 +349,11 @@
                 @click="openAnchorRetry(data)"
               />
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.credentialUrl && !data.certificate.credentialRevoked"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.credentialUrl &&
+                  !data.certificate.credentialRevoked
+                "
                 :label="t('Revoke signed credential')"
                 icon="xmark"
                 only-icon
@@ -540,9 +568,10 @@ const categorySubtitle = computed(() => {
 // Display a meaningful, non-interactive status so users do not need to guess from icons.
 // The API deliberately omits credential details for non-admin users; do not infer
 // a credential's state from a missing property in that context.
-const showCredentialStatusColumn = computed(() =>
-  Boolean(certificates.value?.settings?.credentialActionsEnabled) ||
-  (certificates.value?.learners || []).some((row) => Boolean(row?.certificate?.credentialUrl)),
+const showCredentialStatusColumn = computed(
+  () =>
+    Boolean(certificates.value?.settings?.credentialActionsEnabled) ||
+    (certificates.value?.learners || []).some((row) => Boolean(row?.certificate?.credentialUrl)),
 )
 
 function credentialStatus(certificate) {
@@ -662,7 +691,7 @@ async function runAction(action, userId = null, extra = {}) {
   infoMessage.value = ""
 
   try {
-    await gradebookService.runCertificateAction(
+    const result = await gradebookService.runCertificateAction(
       {
         action,
         categoryId: Number(certificates.value?.category?.id || 0),
@@ -674,7 +703,8 @@ async function runAction(action, userId = null, extra = {}) {
       },
       getContextParams(),
     )
-    infoMessage.value = t("Success")
+    infoMessage.value =
+      action === "generate_all" ? t("Certificates generated: {count}", { count: result.affected }) : t("Success")
     await loadCertificates()
   } catch (error) {
     errorMessage.value = getErrorMessage(error)
@@ -698,7 +728,9 @@ async function retryAnchorConfirmation() {
   errorMessage.value = ""
   try {
     await gradebookService.runCertificateCredentialAction({
-      certificateId: id, action: "confirm_anchor", txHash: retryAnchorHash.value,
+      certificateId: id,
+      action: "confirm_anchor",
+      txHash: retryAnchorHash.value,
     })
     infoMessage.value = t("Sepolia transaction confirmed and verified")
     await loadCertificates()
@@ -713,11 +745,18 @@ function confirmCredentialAction(row, action) {
   const certificateId = Number(row?.certificate?.id || 0)
   if (certificateId <= 0 || isRunningAction.value) return
   requireConfirmation({
-    message: action === "anchor"
-      ? t("The Sepolia testnet wallet will ask you to sign a transaction. Only the certificate fingerprint will be anchored. Proceed?")
-      : action === "revoke"
-        ? t("Revoke this signed credential? Any blockchain transaction remains permanent, but the verification page will report revocation.")
-        : t("Issue a signed certificate credential for this learner? This makes the approved personal details verifiable with a private link."),
+    message:
+      action === "anchor"
+        ? t(
+            "The Sepolia testnet wallet will ask you to sign a transaction. Only the certificate fingerprint will be anchored. Proceed?",
+          )
+        : action === "revoke"
+          ? t(
+              "Revoke this signed credential? Any blockchain transaction remains permanent, but the verification page will report revocation.",
+            )
+          : t(
+              "Issue a signed certificate credential for this learner? This makes the approved personal details verifiable with a private link.",
+            ),
     accept: () => runCredentialAction(certificateId, action, row.certificate),
   })
 }
@@ -752,13 +791,16 @@ async function runCredentialAction(certificateId, action, certificate) {
       let receipt = null
       for (let attempt = 0; attempt < 15; attempt++) {
         receipt = await window.ethereum.request({
-          method: "eth_getTransactionReceipt", params: [txHash],
+          method: "eth_getTransactionReceipt",
+          params: [txHash],
         })
         if (receipt?.blockNumber) break
         await new Promise((resolve) => setTimeout(resolve, 4000))
       }
       if (!receipt?.blockNumber) {
-        throw new Error(`${t("Transaction pending")}: ${txHash}. ${t("Use Confirm existing Sepolia transaction later.")}`)
+        throw new Error(
+          `${t("Transaction pending")}: ${txHash}. ${t("Use Confirm existing Sepolia transaction later.")}`,
+        )
       }
       await gradebookService.runCertificateCredentialAction({ certificateId, action: "confirm_anchor", txHash })
       infoMessage.value = t("Sepolia transaction confirmed and verified")

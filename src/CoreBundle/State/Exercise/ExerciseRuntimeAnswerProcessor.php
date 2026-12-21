@@ -87,6 +87,11 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     private const int HOTSPOT_DELINEATION = 8;
     private const array HOTSPOT_TYPES = [6, self::HOTSPOT_DELINEATION, 26];
     private const int ANSWER_IN_OFFICE_DOC = 30;
+    private const array MANUAL_CORRECTION_TYPES = [
+        ...self::FREE_ANSWER_TYPES,
+        ...self::ANNOTATION_TYPES,
+        self::ANSWER_IN_OFFICE_DOC,
+    ];
     private const string ATTEMPT_FILE_RESOURCE_TYPE = 'attempt_file';
     private const array ONLYOFFICE_ALLOWED_EXTENSIONS = ['doc', 'docx', 'xls', 'xlsx'];
 
@@ -160,7 +165,18 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         $navigationAction = strtolower(trim((string) $data->navigationAction));
         $this->assertAttemptAcceptsAnswer($attempt, $quiz, $questionId, $navigationAction);
 
+        $lockedRows = $this->getLockedAnswerRows($attempt, $quiz, $question);
+        $answerLocked = [] !== $lockedRows;
+
         if ($data->logOnly) {
+            if ($answerLocked) {
+                $response = $this->createResponse($exerciseId, $attemptId, $questionId);
+                $response->message = 'Answer already evaluated';
+                $response->answerLocked = true;
+
+                return $response;
+            }
+
             $questionType = (int) $question->getType();
             if (!\in_array($questionType, [
                 ...self::UNIQUE_TYPES,
@@ -248,33 +264,38 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             return $response;
         }
 
-        $rows = $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent), $attempt);
+        $rows = $answerLocked
+            ? $lockedRows
+            : $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent), $attempt);
         $feedback = $this->buildFeedback($quiz, $attempt, $question, $rows);
-        $marks = [] !== $feedback ? (float) ($feedback['score'] ?? 0.0) : 0.0;
-        $this->deletePreviousDraftRows($attempt, $questionId);
 
-        foreach ($rows as $row) {
-            $attemptRow = (new TrackEAttempt())
-                ->setTrackEExercise($attempt)
-                ->setUser($user)
-                ->setQuestionId($questionId)
-                ->setAnswer($row['answer'])
-                ->setTeacherComment('')
-                ->setMarks($marks)
-                ->setPosition($row['position'])
-                ->setTms(new DateTime())
-                ->setSecondsSpent($row['secondsSpent'])
-            ;
-            $this->entityManager->persist($attemptRow);
+        if (!$answerLocked) {
+            $marks = (float) ($feedback['score'] ?? 0.0);
+            $this->deletePreviousDraftRows($attempt, $questionId);
+
+            foreach ($rows as $row) {
+                $attemptRow = (new TrackEAttempt())
+                    ->setTrackEExercise($attempt)
+                    ->setUser($user)
+                    ->setQuestionId($questionId)
+                    ->setAnswer($row['answer'])
+                    ->setTeacherComment('')
+                    ->setMarks($marks)
+                    ->setPosition($row['position'])
+                    ->setTms(new DateTime())
+                    ->setSecondsSpent($row['secondsSpent'])
+                ;
+                $this->entityManager->persist($attemptRow);
+            }
+
+            $this->attemptLogService->record(
+                $attempt,
+                $questionId,
+                [] === $rows ? 'cleared' : 'saved',
+                $data->answer,
+                max(0, $data->secondsSpent),
+            );
         }
-
-        $this->attemptLogService->record(
-            $attempt,
-            $questionId,
-            [] === $rows ? 'cleared' : 'saved',
-            $data->answer,
-            max(0, $data->secondsSpent),
-        );
 
         if (null !== $data->reviewLater) {
             $this->syncReviewQuestion($attempt, $questionId, true === $data->reviewLater);
@@ -285,6 +306,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             $this->entityManager->flush();
 
             $response = $this->createResponse($exerciseId, $attemptId, $questionId);
+            $response->answerLocked = $answerLocked;
             $response->message = 'Category review required';
             $response->categoryReminder = $categoryReminder;
 
@@ -297,7 +319,12 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         $this->entityManager->flush();
 
         $response = $this->createResponse($exerciseId, $attemptId, $questionId);
-        $response->message = [] === $rows ? 'Draft answer cleared' : 'Draft answer saved';
+        $response->message = match (true) {
+            $answerLocked => 'Answer already evaluated',
+            [] === $rows => 'Draft answer cleared',
+            default => 'Draft answer saved',
+        };
+        $response->answerLocked = $answerLocked;
         $response->feedback = $feedback;
 
         return $response;
@@ -363,6 +390,27 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         if ($questionIndex < $attempt->getStepsCounter()) {
             throw new AccessDeniedHttpException('You cannot update a previous question in this exercise.');
         }
+    }
+
+    /**
+     * The pop-up shows the result as soon as an answer is saved, so that answer is final: otherwise the learner would
+     * close the pop-up and pick the right one. The saved rows are returned instead of refusing the request, because
+     * the player saves the visible question again on "Next" and "End test" and a refusal would block the test there.
+     *
+     * Nothing was revealed, so the answer stays open, when the question was left empty or when a teacher has to
+     * correct it.
+     *
+     * @return array<int, array{answer: string, position: int|null, secondsSpent: int}>
+     */
+    private function getLockedAnswerRows(TrackEExercise $attempt, CQuiz $quiz, CQuizQuestion $question): array
+    {
+        if (self::FEEDBACK_TYPE_POPUP !== (int) $quiz->getFeedbackType()
+            || \in_array((int) $question->getType(), self::MANUAL_CORRECTION_TYPES, true)
+        ) {
+            return [];
+        }
+
+        return $this->getSavedAnswerRows((int) $attempt->getExeId(), (int) $question->getIid());
     }
 
     private function isAttemptExpired(TrackEExercise $attempt): bool
@@ -1584,7 +1632,10 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             'title' => $this->getFeedbackTitle($status),
             'score' => $score,
             'maxScore' => $maxScore,
-            'entries' => $this->buildFeedbackEntries($question, $answers, $rows),
+            // An empty question can still be answered in the pop-up mode, so its comments must not be revealed yet
+            'entries' => [] === $rows && self::FEEDBACK_TYPE_POPUP === $feedbackType
+                ? []
+                : $this->buildFeedbackEntries($question, $answers, $rows),
             ...$this->resolveAdaptiveFeedbackAction($quiz, $question, $status),
             ...$this->resolveProgressiveAdaptiveFeedbackAction($quiz, $attempt, $question, $rows),
         ];

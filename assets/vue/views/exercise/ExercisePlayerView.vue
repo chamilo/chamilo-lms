@@ -410,6 +410,11 @@
                 :label="t('Draft saved')"
                 type="success"
               />
+              <BaseTag
+                v-if="isAnswerLocked(question)"
+                :label="t('Read only')"
+                type="neutral"
+              />
             </div>
           </div>
 
@@ -423,6 +428,7 @@
           <div
             v-if="answers[question.id]"
             class="space-y-4"
+            :inert="isAnswerLocked(question)"
           >
             <div
               v-if="isRadioChoice(question)"
@@ -618,7 +624,11 @@
               v-else-if="question.selectWords && isMatchingQuestion(question)"
               v-model="answers[question.id].matching"
               :words="question.matching.prompts.map((prompt) => ({ id: prompt.id, text: decodeHtml(prompt.answer) }))"
-              :groups="question.matching.options.filter((option) => !option.neutral).map((option) => ({ id: option.id, label: decodeHtml(option.answer) }))"
+              :groups="
+                question.matching.options
+                  .filter((option) => !option.neutral)
+                  .map((option) => ({ id: option.id, label: decodeHtml(option.answer) }))
+              "
               :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
             />
 
@@ -1509,6 +1519,7 @@
               activeAttempt &&
               !usesPagedNavigation &&
               isDraftSaveSupported(question) &&
+              !isAnswerLocked(question) &&
               (!isReadingQuestion(question) || isReadingComplete(question))
             "
             class="mt-4 flex justify-end border-t border-gray-20 pt-4"
@@ -1627,7 +1638,7 @@
                 isQuestionTimeExpired ||
                 isAutoAdvancingTimedQuestion ||
                 isVisibleReadingInProgress ||
-                !visibleQuestions.some(isDraftSaveSupported)
+                !visibleQuestions.some((question) => isDraftSaveSupported(question) && !isAnswerLocked(question))
               "
               :label="isSavingAnswer ? t('Saving') : t('Save draft')"
               icon="check"
@@ -3511,6 +3522,11 @@ async function saveQuestionDraftAnswer(question, afterFeedback = "none", options
 
   syncReviewQuestionIdsFromResponse(response)
 
+  // Another tab can have answered first: show the answer that counts
+  if (response.answerLocked) {
+    applySavedAnswer(question, response.savedAnswer || [])
+  }
+
   if (Array.isArray(response.answeredQuestionIds)) {
     savedQuestionIds.value = new Set(response.answeredQuestionIds.map(Number))
   } else if (Array.isArray(response.savedAnswer) && response.savedAnswer.length > 0) {
@@ -3589,6 +3605,21 @@ async function saveUploadQuestionAnswer(question, exerciseId, attemptId, afterFe
 
 function isRuntimeFeedbackMode() {
   return [1, 3, 4].includes(Number(settings.value.feedbackType || 0))
+}
+
+// In the pop-up mode an answer is final once its result was shown. The server enforces it, except for the questions
+// without an immediate result: the ones left empty and the ones that a teacher corrects.
+function isAnswerLocked(question) {
+  return (
+    !canManage.value &&
+    Number(settings.value.feedbackType || 0) === 3 &&
+    savedQuestionIds.value.has(Number(question.id)) &&
+    !isOpenQuestion(question) &&
+    !isAnnotationQuestion(question) &&
+    !isUploadQuestion(question) &&
+    !isOralQuestion(question) &&
+    !isOnlyofficeQuestion(question)
+  )
 }
 
 function handleRuntimeFeedback(question, feedback, afterAction = "none") {

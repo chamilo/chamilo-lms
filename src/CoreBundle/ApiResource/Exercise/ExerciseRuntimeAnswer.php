@@ -129,6 +129,12 @@ final class ExerciseRuntimeAnswer
     public bool $canFinish = false;
 
     /**
+     * True when the result was already shown: the first answer is kept and the submitted one is ignored.
+     */
+    #[Groups(['exercise_runtime_answer:read'])]
+    public bool $answerLocked = false;
+
+    /**
      * @var array<string, mixed>
      */
     #[Groups(['exercise_runtime_answer:read'])]

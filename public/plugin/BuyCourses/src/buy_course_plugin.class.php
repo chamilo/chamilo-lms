@@ -4814,7 +4814,7 @@ class BuyCoursesPlugin extends Plugin
         $coupon = null;
 
         if (null != $couponId) {
-            $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id']);
+            $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id'], true);
         }
 
         $couponDiscount = 0;

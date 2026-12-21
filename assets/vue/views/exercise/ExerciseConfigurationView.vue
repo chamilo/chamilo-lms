@@ -83,13 +83,12 @@
             <h2 class="text-base font-semibold text-gray-90">{{ t("Feedback and results") }}</h2>
 
             <div class="grid gap-6 xl:grid-cols-2">
-              <FieldGroup :title="t('Feedback')">
-                <RadioChoice
-                  v-for="option in feedbackOptions"
-                  :key="`feedback-${option.value}`"
+              <div>
+                <BaseRadioButtons
                   v-model="form.feedbackType"
                   name="feedbackType"
-                  :option="option"
+                  :options="feedbackOptions"
+                  :title="t('Feedback')"
                 />
                 <p class="mt-2 text-xs text-primary">
                   {{
@@ -98,17 +97,14 @@
                     )
                   }}
                 </p>
-              </FieldGroup>
+              </div>
 
-              <FieldGroup :title="t('Show score to learner')">
-                <RadioChoice
-                  v-for="option in resultOptions"
-                  :key="`result-${option.value}`"
-                  v-model="form.resultsDisabled"
-                  name="resultsDisabled"
-                  :option="option"
-                />
-              </FieldGroup>
+              <BaseRadioButtons
+                v-model="form.resultsDisabled"
+                name="resultsDisabled"
+                :options="resultOptions"
+                :title="t('Show score to learner')"
+              />
             </div>
 
             <FieldGroup
@@ -154,15 +150,12 @@
             <h2 class="text-base font-semibold text-gray-90">{{ t("Questions behavior") }}</h2>
 
             <div class="grid gap-6 xl:grid-cols-2">
-              <FieldGroup :title="t('Questions per page')">
-                <RadioChoice
-                  v-for="option in typeOptions"
-                  :key="`type-${option.value}`"
-                  v-model="form.type"
-                  name="type"
-                  :option="option"
-                />
-              </FieldGroup>
+              <BaseRadioButtons
+                v-model="form.type"
+                name="type"
+                :options="typeOptions"
+                :title="t('Questions per page')"
+              />
 
               <div class="space-y-4">
                 <BaseSelect
@@ -322,49 +315,33 @@
             </div>
 
             <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              <FieldGroup :title="t('Shuffle answers')">
-                <RadioChoice
-                  v-for="option in booleanOptions"
-                  :key="`random-answers-${option.booleanValue}`"
-                  v-model="form.randomAnswers"
-                  name="randomAnswers"
-                  :option="option"
-                  value-key="booleanValue"
-                />
-              </FieldGroup>
+              <BaseRadioButtons
+                v-model="form.randomAnswers"
+                name="randomAnswers"
+                :options="booleanOptions"
+                :title="t('Shuffle answers')"
+              />
 
-              <FieldGroup :title="t('Display questions category')">
-                <RadioChoice
-                  v-for="option in booleanOptions"
-                  :key="`display-category-${option.booleanValue}`"
-                  v-model="form.displayCategoryName"
-                  name="displayCategoryName"
-                  :option="option"
-                  value-key="booleanValue"
-                />
-              </FieldGroup>
+              <BaseRadioButtons
+                v-model="form.displayCategoryName"
+                name="displayCategoryName"
+                :options="booleanOptions"
+                :title="t('Display questions category')"
+              />
 
-              <FieldGroup :title="t('Hide question title')">
-                <RadioChoice
-                  v-for="option in booleanOptions"
-                  :key="`hide-question-title-${option.booleanValue}`"
-                  v-model="form.hideQuestionTitle"
-                  name="hideQuestionTitle"
-                  :option="option"
-                  value-key="booleanValue"
-                />
-              </FieldGroup>
+              <BaseRadioButtons
+                v-model="form.hideQuestionTitle"
+                name="hideQuestionTitle"
+                :options="booleanOptions"
+                :title="t('Hide question title')"
+              />
 
-              <FieldGroup :title="t('Hide question type')">
-                <RadioChoice
-                  v-for="option in booleanOptions"
-                  :key="`hide-question-type-${option.booleanValue}`"
-                  v-model="form.hideQuestionType"
-                  name="hideQuestionType"
-                  :option="option"
-                  value-key="booleanValue"
-                />
-              </FieldGroup>
+              <BaseRadioButtons
+                v-model="form.hideQuestionType"
+                name="hideQuestionType"
+                :options="booleanOptions"
+                :title="t('Hide question type')"
+              />
             </div>
 
             <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
@@ -889,6 +866,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
@@ -945,48 +923,6 @@ const FieldGroup = defineComponent({
         h("legend", { class: "mb-2 text-sm font-semibold text-gray-90" }, props.title),
         slots.default?.(),
       ])
-  },
-})
-
-const RadioChoice = defineComponent({
-  name: "RadioChoice",
-  props: {
-    modelValue: {
-      type: [String, Number, Boolean],
-      required: true,
-    },
-    name: {
-      type: String,
-      required: true,
-    },
-    option: {
-      type: Object,
-      required: true,
-    },
-    valueKey: {
-      type: String,
-      default: "value",
-    },
-  },
-  emits: ["update:modelValue"],
-  setup(props, { emit }) {
-    return () => {
-      const value = props.option[props.valueKey]
-      const id = `exercise-${props.name}-${String(value).replace(/[^a-zA-Z0-9_-]/g, "-")}`
-
-      return h("label", { class: "flex cursor-pointer items-start gap-2 text-sm text-gray-90", for: id }, [
-        h("input", {
-          id,
-          checked: props.modelValue === value,
-          class: "mt-0.5",
-          name: props.name,
-          type: "radio",
-          value: String(value),
-          onChange: () => emit("update:modelValue", value),
-        }),
-        h("span", props.option.label),
-      ])
-    }
   },
 })
 
@@ -1183,8 +1119,8 @@ const hasCategoryMatrixWarning = computed(() =>
   }),
 )
 const booleanOptions = computed(() => [
-  { booleanValue: true, label: t("Yes") },
-  { booleanValue: false, label: t("No") },
+  { value: true, label: t("Yes") },
+  { value: false, label: t("No") },
 ])
 
 function destinationCategoryOptions(row) {

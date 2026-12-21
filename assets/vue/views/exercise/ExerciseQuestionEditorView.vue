@@ -1804,17 +1804,14 @@
           :key="answer.localId"
           class="grid items-center gap-3 rounded-lg border border-gray-20 p-3 md:grid-cols-3"
         >
-          <label class="flex items-center gap-2">
-            <input
-              :checked="answer.correct"
-              class="h-4 w-4"
-              name="simple_correct_answer"
-              type="radio"
-              :value="index + 1"
-              @change="setUniqueCorrectAnswer(index)"
-            />
-            {{ answer.answer }}
-          </label>
+          <BaseRadioButton
+            :id="`exercise-simple-correct-${index}`"
+            :label="answer.answer"
+            :model-value="answer.correct"
+            name="simple_correct_answer"
+            :value="true"
+            @update:model-value="setUniqueCorrectAnswer(index)"
+          />
           <span>{{ t("Score") }}: {{ formatScore(answer.correct ? form.score : 0) }}</span>
           <BaseTextArea
             :id="`exercise-simple-comment-${index}`"
@@ -1952,22 +1949,23 @@
                   {{ index + 1 }}
                 </td>
                 <td class="border-e border-t border-gray-20 px-3 py-4 text-center align-middle">
-                  <input
+                  <BaseRadioButton
                     v-if="isTrueFalseQuestion"
+                    :id="`exercise-correct-choice-${index}-1`"
                     v-model="answer.correctChoice"
-                    class="h-4 w-4"
+                    :aria-label="t('True')"
                     :name="`correct_choice_${index}`"
-                    type="radio"
                     :value="1"
                   />
-                  <input
+                  <BaseRadioButton
                     v-else-if="isSingleCorrectAnswer"
-                    :checked="answer.correct"
-                    class="h-4 w-4"
+                    :id="`exercise-correct-answer-${index}`"
+                    :aria-label="t('Correct')"
                     :disabled="answer.isUnknown"
-                    :name="'correct_answer'"
-                    type="radio"
-                    @change="setUniqueCorrectAnswer(index)"
+                    :model-value="answer.correct"
+                    name="correct_answer"
+                    :value="true"
+                    @update:model-value="setUniqueCorrectAnswer(index)"
                   />
                   <BaseCheckbox
                     v-else
@@ -1982,11 +1980,11 @@
                   v-if="isTrueFalseQuestion"
                   class="border-e border-t border-gray-20 px-3 py-4 text-center align-middle"
                 >
-                  <input
+                  <BaseRadioButton
+                    :id="`exercise-correct-choice-${index}-2`"
                     v-model="answer.correctChoice"
-                    class="h-4 w-4"
+                    :aria-label="t('False')"
                     :name="`correct_choice_${index}`"
-                    type="radio"
                     :value="2"
                   />
                 </td>
@@ -2084,6 +2082,7 @@ import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"

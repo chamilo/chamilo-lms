@@ -277,13 +277,12 @@
               :key="documentItem.resourceFileId"
               class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 hover:border-primary"
             >
-              <input
+              <BaseRadioButton
+                :id="`aiken-document-${documentItem.resourceFileId}`"
                 v-model="documentForm.resourceFileId"
-                class="mt-1 h-4 w-4 rounded border-gray-30"
+                :aria-label="documentItem.title || documentItem.filename"
                 name="resourceFileId"
-                type="radio"
                 :value="Number(documentItem.resourceFileId)"
-                @change="documentForm.documentTitle = documentItem.title || documentItem.filename || ''"
               />
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm font-semibold text-gray-90">
@@ -389,6 +388,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"

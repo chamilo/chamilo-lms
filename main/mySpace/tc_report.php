@@ -23,6 +23,9 @@ $content = '';
 
 switch ($action) {
     case 'add_user':
+        if (!api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
         $bossId = isset($_REQUEST['boss_id']) ? (int) $_REQUEST['boss_id'] : 0;
         $bossInfo = api_get_user_info($bossId);
 
@@ -38,8 +41,10 @@ switch ($action) {
                 'url' => api_get_path(WEB_AJAX_PATH).'user_manager.ajax.php?a=user_by_role&active=1&status='.STUDENT,
             ]
         );
+        $form->addHidden('sec_token', Security::get_token());
         $form->addButtonSave(get_lang('Add'));
-        if ($form->validate()) {
+        if ($form->validate() && Security::check_token('post')) {
+            Security::clear_token();
             $values = $form->getSubmitValues();
             $studentInfo = api_get_user_info($values['user_id']);
             UserManager::subscribeUserToBossList($values['user_id'], [$values['boss_id']], true);

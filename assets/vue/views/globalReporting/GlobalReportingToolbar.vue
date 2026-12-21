@@ -328,7 +328,7 @@ const externalActions = computed(() => {
       actions.push({
         label: "Filter certificates in sessions",
         icon: "filter",
-        url: "/main/my_space/session_filter.php",
+        route: { name: "GlobalReportingSessionCertificates" },
       })
     }
 

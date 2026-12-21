@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Podati morate pozitivno (>0) ute\u017e za vsako izmed vro\u010dih to\u010dk",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Va\u0161ega brskalnika ne moremo preveriti. Prosimo, da poskusite znova, ali pa poskusite z drugim brskalnikom /napravo predenj pri\u010dnete s svojim testom.",
     "Your browser has been verified. You can safely proceed.": "Va\u0161 brskalnik je bil preverjen. Sedaj lahko varno nadaljujete.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "na pro paket, da vam umetna inteligenca pomaga ustvariti kakovostna vpra\u0161anja."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "na pro paket, da vam umetna inteligenca pomaga ustvariti kakovostna vpra\u0161anja.",
+    "Assign users to URLs from CSV": "Dodeli uporabnike URL-jem iz CSV",
+    "Remove users from URLs with a CSV file": "Odstrani uporabnike iz URL-jev s CSV datoteko"
 }

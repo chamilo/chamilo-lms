@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Du bliver n\u00f8dt til at anf\u00f8re en positiv v\u00e6rdi for alle hotspots (>0)",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Din browser kunne ikke verificeres. Pr\u00f8v venligst igen, eller pr\u00f8v en anden browser eller enhed f\u00f8r du starter din test.",
     "Your browser has been verified. You can safely proceed.": "Din browser er blevet verificeret. Du kan trygt forts\u00e6tte.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "til en pro-plan for at f\u00e5 hj\u00e6lp fra en AI til at generere kvalitets sp\u00f8rgsm\u00e5l til dig."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "til en pro-plan for at f\u00e5 hj\u00e6lp fra en AI til at generere kvalitets sp\u00f8rgsm\u00e5l til dig.",
+    "Assign users to URLs from CSV": "Tildel brugere til URL'er fra CSV",
+    "Remove users from URLs with a CSV file": "Fjern brugere fra URL'er med en CSV-fil"
 }

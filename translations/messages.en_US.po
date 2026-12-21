@@ -2539,3 +2539,9 @@ msgstr "This exercise has no question to grade manually."
 
 msgid "This exercise is locked by gradebook."
 msgstr "This exercise is locked by gradebook."
+
+msgid "Assign users to URLs from CSV"
+msgstr "Assign users to URLs from CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Remove users from URLs with a CSV file"

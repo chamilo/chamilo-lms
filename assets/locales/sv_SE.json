@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Du m\u00e5ste ge ett positiv (>0) v\u00e4rde f\u00f6r varje bildkarta",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Din webbl\u00e4sare kunde inte verifieras. F\u00f6rs\u00f6k igen, eller prova en annan webbl\u00e4sare eller enhet innan du startar ditt test.",
     "Your browser has been verified. You can safely proceed.": "Din webbl\u00e4sare har verifierats. Du kan s\u00e4kert forts\u00e4tta.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "till en pro-plan f\u00f6r att f\u00e5 hj\u00e4lp av en AI att generera kvalitetsfr\u00e5gor \u00e5t dig."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "till en pro-plan f\u00f6r att f\u00e5 hj\u00e4lp av en AI att generera kvalitetsfr\u00e5gor \u00e5t dig.",
+    "Assign users to URLs from CSV": "Tilldela anv\u00e4ndare till URL:er fr\u00e5n CSV",
+    "Remove users from URLs with a CSV file": "Ta bort anv\u00e4ndare fr\u00e5n URL:er med en CSV-fil"
 }

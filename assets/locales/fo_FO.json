@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "T\u00fa m\u00e1st geva ein positif stig til hv\u00f8rt hotspot",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "T\u00edn kjarnari kundi ikki sta\u00f0festast. Royn aftur, ella royn a\u00f0ra kjarnara ella t\u00f8ku, \u00e1\u00f0renn t\u00fa byrjar pr\u00f3vi\u00f0.",
     "Your browser has been verified. You can safely proceed.": "T\u00edn kjarnari er sta\u00f0fest. T\u00fa kanst trygt halda fram.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "til eina pro-\u00e6tlan fyri at f\u00e1a hj\u00e1lp fr\u00e1 AI at skapa g\u00f3\u00f0ar spurningar til t\u00edn."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "til eina pro-\u00e6tlan fyri at f\u00e1a hj\u00e1lp fr\u00e1 AI at skapa g\u00f3\u00f0ar spurningar til t\u00edn.",
+    "Assign users to URLs from CSV": "Nevn br\u00fakarar til URL-ar fr\u00e1 CSV",
+    "Remove users from URLs with a CSV file": "Tak br\u00fakarar \u00fat av URL-um vi\u00f0 ein CSV-f\u00edlu"
 }

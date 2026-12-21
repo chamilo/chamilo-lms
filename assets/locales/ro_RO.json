@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Va trebui sa dati o valoare pozitiva (>0) pentru toate punctele de interes",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Browserul dvs. nu a putut fi verificat. V\u0103 rug\u0103m s\u0103 \u00eencerca\u021bi din nou sau s\u0103 \u00eencerca\u021bi un alt browser sau dispozitiv \u00eenainte de a \u00eencepe testul.",
     "Your browser has been verified. You can safely proceed.": "Browserul dvs. a fost verificat. Pute\u021bi continua \u00een siguran\u021b\u0103.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "la un plan pro pentru a primi ajutor de la un AI care genereaz\u0103 \u00eentreb\u0103ri de calitate pentru dvs."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "la un plan pro pentru a primi ajutor de la un AI care genereaz\u0103 \u00eentreb\u0103ri de calitate pentru dvs.",
+    "Assign users to URLs from CSV": "Atribui\u021bi utilizatori la URL-uri din CSV",
+    "Remove users from URLs with a CSV file": "Elimina\u021bi utilizatorii din URL-uri cu un fi\u0219ier CSV"
 }

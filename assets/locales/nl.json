@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "U moet een positief (>0) gewicht opgeven voor alle hotspots",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Uw browser kon niet worden geverifieerd. Probeer het opnieuw, of probeer een andere browser of apparaat voordat u met uw test begint.",
     "Your browser has been verified. You can safely proceed.": "Uw browser is geverifieerd. U kunt veilig verdergaan.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "naar een pro-abonnement om hulp van een AI te krijgen bij het genereren van kwaliteitsvragen."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "naar een pro-abonnement om hulp van een AI te krijgen bij het genereren van kwaliteitsvragen.",
+    "Assign users to URLs from CSV": "Gebruikers toewijzen aan URL's vanuit CSV",
+    "Remove users from URLs with a CSV file": "Gebruikers verwijderen uit URL's met een CSV-bestand"
 }

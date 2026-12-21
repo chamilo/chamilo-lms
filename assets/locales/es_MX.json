@@ -4998,5 +4998,7 @@
     "You must give a positive score for each hotspots": "Debe dar un valor (>0) positivo a todos los hotspots",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "No se pudo verificar tu navegador. Intenta de nuevo o usa otro navegador o dispositivo antes de iniciar tu prueba.",
     "Your browser has been verified. You can safely proceed.": "Tu navegador ha sido verificado. Puedes continuar de manera segura.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "a un plan pro para obtener ayuda de una IA que genere preguntas de calidad para usted."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "a un plan pro para obtener ayuda de una IA que genere preguntas de calidad para usted.",
+    "Assign users to URLs from CSV": "Asignar usuarios a URLs desde CSV",
+    "Remove users from URLs with a CSV file": "Remover usuarios de URLs con un archivo CSV"
 }

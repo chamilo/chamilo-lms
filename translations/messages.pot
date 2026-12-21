@@ -2488,3 +2488,9 @@ msgstr ""
 
 msgid "Restore this exercise attempt?"
 msgstr ""
+
+msgid "Assign users to URLs from CSV"
+msgstr ""
+
+msgid "Remove users from URLs with a CSV file"
+msgstr ""

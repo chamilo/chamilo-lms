@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Heu d'atribuir una puntuaci\u00f3 (m\u00e9s gran que zero) per cada zona interactiva",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "No s'ha pogut verificar el vostre navegador. Torneu-ho a provar o utilitzeu un altre navegador o dispositiu abans d'iniciar la prova.",
     "Your browser has been verified. You can safely proceed.": "El vostre navegador ha estat verificat. Podeu continuar amb seguretat.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "a un pla pro per rebre ajuda d'una IA per generar preguntes de qualitat."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "a un pla pro per rebre ajuda d'una IA per generar preguntes de qualitat.",
+    "Assign users to URLs from CSV": "Assignar usuaris a URLS des de CSV",
+    "Remove users from URLs with a CSV file": "Eliminar usuaris d'URLS amb un fitxer CSV"
 }

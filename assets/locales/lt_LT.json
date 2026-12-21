@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Turite \u012fra\u0161yti tik teigiamus (>0) svorinius \u012fvertinimo koeficientus",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "J\u016bs\u0173 nar\u0161ykl\u0117 negal\u0117jo b\u016bti patikrinta. Pabandykite dar kart\u0105 arba pabandykite kit\u0105 nar\u0161ykl\u0119 ar \u012frengin\u012f prie\u0161 prad\u0117dami test\u0105.",
     "Your browser has been verified. You can safely proceed.": "J\u016bs\u0173 nar\u0161ykl\u0117 patikrinta. Galite saugiai t\u0119sti.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "\u012f profesional\u0173 plan\u0105, kad dirbtinis intelektas pad\u0117t\u0173 jums kurti kokybi\u0161kus klausimus."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "\u012f profesional\u0173 plan\u0105, kad dirbtinis intelektas pad\u0117t\u0173 jums kurti kokybi\u0161kus klausimus.",
+    "Assign users to URLs from CSV": "Priskirti naudotojus URL i\u0161 CSV",
+    "Remove users from URLs with a CSV file": "Pa\u0161alinti naudotojus i\u0161 URL naudojant CSV fail\u0105"
 }

@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Kufuneka unike amanqaku akhulayo kwi-hotspot nganye",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Isikhangeli sakho asikwazanga uqinisekiswa. Nceda uzame kwakhona, okanye zama esinye isikhangeli okanye isixhobo phambi kokuba uqalise uvavanyo lwakho.",
     "Your browser has been verified. You can safely proceed.": "Isikhangeli sakho siqinisekisiwe. Ungaqhubeka ngokukhuselekileyo.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "ube licebo le-pro ukuze ufumane uncedo lwe-AI ukuze ivelise imibuzo esemgangathweni kuwe."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "ube licebo le-pro ukuze ufumane uncedo lwe-AI ukuze ivelise imibuzo esemgangathweni kuwe.",
+    "Assign users to URLs from CSV": "Abela abasebenzisi kwi-URL ukusuka kwi-CSV",
+    "Remove users from URLs with a CSV file": "Susa abasebenzisi kwi-URL ngefayile ye-CSV"
 }

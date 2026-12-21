@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Jums j\u0101dod pozit\u012bvs v\u0113rt\u0113jums katram karstajam punktam",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "J\u016bsu p\u0101rl\u016bku nevar\u0113ja p\u0101rbaud\u012bt. L\u016bdzu, m\u0113\u0123iniet v\u0113lreiz vai izm\u0113\u0123iniet citu p\u0101rl\u016bku vai ier\u012bci pirms testa uzs\u0101k\u0161anas.",
     "Your browser has been verified. You can safely proceed.": "J\u016bsu p\u0101rl\u016bks ir p\u0101rbaud\u012bts. Varat dro\u0161i turpin\u0101t.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "uz pro pl\u0101nu, lai sa\u0146emtu AI pal\u012bdz\u012bbu kvalitat\u012bvu jaut\u0101jumu \u0123ener\u0113\u0161an\u0101."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "uz pro pl\u0101nu, lai sa\u0146emtu AI pal\u012bdz\u012bbu kvalitat\u012bvu jaut\u0101jumu \u0123ener\u0113\u0161an\u0101.",
+    "Assign users to URLs from CSV": "Pie\u0161\u0137irt lietot\u0101jus URL no CSV",
+    "Remove users from URLs with a CSV file": "No\u0146emt lietot\u0101jus no URL ar CSV failu"
 }

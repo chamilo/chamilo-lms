@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Musisz da\u0107 pozytywny wynik dla ka\u017cdego hotspot'u",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Nie uda\u0142o si\u0119 zweryfikowa\u0107 Twojej przegl\u0105darki. Spr\u00f3buj ponownie lub u\u017cyj innej przegl\u0105darki lub urz\u0105dzenia przed rozpocz\u0119ciem testu.",
     "Your browser has been verified. You can safely proceed.": "Twoja przegl\u0105darka zosta\u0142a zweryfikowana. Mo\u017cesz bezpiecznie kontynuowa\u0107.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "do planu pro, aby uzyska\u0107 pomoc SI w generowaniu wysokiej jako\u015bci pyta\u0144."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "do planu pro, aby uzyska\u0107 pomoc SI w generowaniu wysokiej jako\u015bci pyta\u0144.",
+    "Assign users to URLs from CSV": "Przypisz u\u017cytkownik\u00f3w do URL-i z CSV",
+    "Remove users from URLs with a CSV file": "Usu\u0144 u\u017cytkownik\u00f3w z URL-i za pomoc\u0105 pliku CSV"
 }

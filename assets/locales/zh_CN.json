@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "\u4f60\u9700\u8981\u7ed9\u51fa\u4e00\u4e2a\u6b63\u6570 (>0) \u4f5c\u4e3a\u70ed\u70b9\u7684\u6743\u503c",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "\u65e0\u6cd5\u9a8c\u8bc1\u60a8\u7684\u6d4f\u89c8\u5668\u3002\u8bf7\u91cd\u8bd5\uff0c\u6216\u5728\u5f00\u59cb\u6d4b\u8bd5\u524d\u5c1d\u8bd5\u5176\u4ed6\u6d4f\u89c8\u5668\u6216\u8bbe\u5907\u3002",
     "Your browser has been verified. You can safely proceed.": "\u60a8\u7684\u6d4f\u89c8\u5668\u5df2\u9a8c\u8bc1\u3002\u60a8\u53ef\u4ee5\u5b89\u5168\u7ee7\u7eed\u3002",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "\u5347\u7ea7\u5230\u4e13\u4e1a\u5957\u9910\uff0c\u5373\u53ef\u501f\u52a9 AI \u4e3a\u60a8\u751f\u6210\u9ad8\u8d28\u91cf\u9898\u76ee\u3002"
+    "to a pro plan to get help from an AI to generate quality questions for you.": "\u5347\u7ea7\u5230\u4e13\u4e1a\u5957\u9910\uff0c\u5373\u53ef\u501f\u52a9 AI \u4e3a\u60a8\u751f\u6210\u9ad8\u8d28\u91cf\u9898\u76ee\u3002",
+    "Assign users to URLs from CSV": "\u4ece CSV \u5c06\u7528\u6237\u5206\u914d\u5230 URL",
+    "Remove users from URLs with a CSV file": "\u4f7f\u7528 CSV \u6587\u4ef6\u4ece URL \u4e2d\u79fb\u9664\u7528\u6237"
 }

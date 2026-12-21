@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Her hotspot i\u00e7in pozitif bir puan vermelisiniz",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Taray\u0131c\u0131n\u0131z do\u011frulanamad\u0131. L\u00fctfen tekrar deneyin veya testi ba\u015flatmadan \u00f6nce ba\u015fka bir taray\u0131c\u0131 veya cihaz deneyin.",
     "Your browser has been verified. You can safely proceed.": "Taray\u0131c\u0131n\u0131z do\u011fruland\u0131. G\u00fcvenle devam edebilirsiniz.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "sizin i\u00e7in kaliteli sorular \u00fcretecek bir yapay zekadan yard\u0131m almak \u00fczere pro plana."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "sizin i\u00e7in kaliteli sorular \u00fcretecek bir yapay zekadan yard\u0131m almak \u00fczere pro plana.",
+    "Assign users to URLs from CSV": "CSV'den kullan\u0131c\u0131lar\u0131 URL'lere ata",
+    "Remove users from URLs with a CSV file": "CSV dosyas\u0131 ile URL'lerden kullan\u0131c\u0131lar\u0131 kald\u0131r"
 }

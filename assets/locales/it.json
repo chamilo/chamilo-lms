@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Devi assegnare un peso positivo (>0) ad ogni zona sensibile",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Il tuo browser non pu\u00f2 essere verificato. Riprova, o prova un altro browser o dispositivo prima di iniziare il test.",
     "Your browser has been verified. You can safely proceed.": "Il tuo browser \u00e8 stato verificato. Puoi procedere in sicurezza.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "a un piano pro per ricevere aiuto da un'IA nella generazione di domande di qualit\u00e0."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "a un piano pro per ricevere aiuto da un'IA nella generazione di domande di qualit\u00e0.",
+    "Assign users to URLs from CSV": "Assegna utenti agli URL da CSV",
+    "Remove users from URLs with a CSV file": "Rimuovi utenti dagli URL con un file CSV"
 }

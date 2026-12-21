@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Dapat kang magbigay ng positibong score para sa bawat hotspot",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Hindi na-verify ang iyong browser. Mangyaring subukan muli, o subukan ang ibang browser o device bago simulan ang iyong pagsusulit.",
     "Your browser has been verified. You can safely proceed.": "Na-verify na ang iyong browser. Maaari kang magpatuloy nang ligtas.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "sa isang pro plan para makatulong ang AI sa pagbuo ng de-kalidad na mga tanong para sa iyo."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "sa isang pro plan para makatulong ang AI sa pagbuo ng de-kalidad na mga tanong para sa iyo.",
+    "Assign users to URLs from CSV": "Magtalaga ng mga user sa URLs mula sa CSV",
+    "Remove users from URLs with a CSV file": "Alisin ang mga user mula sa URLs gamit ang CSV file"
 }

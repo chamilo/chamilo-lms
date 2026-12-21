@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Vos cal donar un esc\u00f2r positiv per cada p\u00f2nt chaud",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "V\u00f2stre navigador a pas pogut \u00e8sser verificat. Ensajatz tornamai, o ensajatz un autre navigador o periferic abans de comen\u00e7ar v\u00f2stre t\u00e8st.",
     "Your browser has been verified. You can safely proceed.": "V\u00f2stre navigador es estat verificat. Pod\u00e8tz contunhar sens perilh.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "cap a un plan pro per obt\u00e9ner l'ajuda d'una IA per generar de questions de qualitat per vos."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "cap a un plan pro per obt\u00e9ner l'ajuda d'una IA per generar de questions de qualitat per vos.",
+    "Assign users to URLs from CSV": "Assignar los utilizaires als URLs a partir de CSV",
+    "Remove users from URLs with a CSV file": "Suprimir los utilizaires dels URLs amb un fichi\u00e8r CSV"
 }

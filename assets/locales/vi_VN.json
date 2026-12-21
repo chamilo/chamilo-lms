@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "B\u1ea1n ph\u1ea3i cho \u0111i\u1ec3m s\u1ed1 d\u01b0\u01a1ng cho m\u1ed7i \u0111i\u1ec3m n\u00f3ng",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Kh\u00f4ng th\u1ec3 x\u00e1c minh tr\u00ecnh duy\u1ec7t c\u1ee7a b\u1ea1n. Vui l\u00f2ng th\u1eed l\u1ea1i, ho\u1eb7c th\u1eed tr\u00ecnh duy\u1ec7t ho\u1eb7c thi\u1ebft b\u1ecb kh\u00e1c tr\u01b0\u1edbc khi b\u1eaft \u0111\u1ea7u b\u00e0i ki\u1ec3m tra.",
     "Your browser has been verified. You can safely proceed.": "Tr\u00ecnh duy\u1ec7t c\u1ee7a b\u1ea1n \u0111\u00e3 \u0111\u01b0\u1ee3c x\u00e1c minh. B\u1ea1n c\u00f3 th\u1ec3 ti\u1ebfp t\u1ee5c an to\u00e0n.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "l\u00ean g\u00f3i pro \u0111\u1ec3 \u0111\u01b0\u1ee3c AI h\u1ed7 tr\u1ee3 t\u1ea1o c\u00e2u h\u1ecfi ch\u1ea5t l\u01b0\u1ee3ng cho b\u1ea1n."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "l\u00ean g\u00f3i pro \u0111\u1ec3 \u0111\u01b0\u1ee3c AI h\u1ed7 tr\u1ee3 t\u1ea1o c\u00e2u h\u1ecfi ch\u1ea5t l\u01b0\u1ee3ng cho b\u1ea1n.",
+    "Assign users to URLs from CSV": "G\u00e1n ng\u01b0\u1eddi d\u00f9ng cho URL t\u1eeb CSV",
+    "Remove users from URLs with a CSV file": "X\u00f3a ng\u01b0\u1eddi d\u00f9ng kh\u1ecfi URL b\u1eb1ng t\u1ec7p CSV"
 }

@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Waa inaad bixisaa dhibco togan hotspot kasta",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Browser-kaaga lama xaqiijin karin. Fadlan isku day mar kale, ama isku day browser kale ama qalab kale ka hor inta aanad imtixaanka bilaabin.",
     "Your browser has been verified. You can safely proceed.": "Browser-kaaga waa la xaqiijiyay. Waxaad si ammaan ah u sii wadi kartaa.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "una beddel qorshe pro si aad uga hesho caawimaad AI si ay kuu soo saarto su'aalo tayo leh."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "una beddel qorshe pro si aad uga hesho caawimaad AI si ay kuu soo saarto su'aalo tayo leh.",
+    "Assign users to URLs from CSV": "Ku meel mari isticmaale URL-yada CSV",
+    "Remove users from URLs with a CSV file": "Isticmaale ka saar URL-yada fayl CSV ah"
 }

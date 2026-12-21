@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Debe dar un valor (>0) positivo a todas las zonas interactivas",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Mana atinichu yanak navegadortam pishtakuyta. Wakinman ruray, wak navagadorwan utaq kikinakunawan ruray.",
     "Your browser has been verified. You can safely proceed.": "Yanak navegadorq kachkan. Mana pishtakuyta atiniku.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "pro planman, IA yanapananpaq allin tapukuykuna ruwananpaq."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "pro planman, IA yanapananpaq allin tapukuykuna ruwananpaq.",
+    "Assign users to URLs from CSV": "Ruraqkuna URLkunaman CSV-manta kuyachiy",
+    "Remove users from URLs with a CSV file": "Ruraqkuna URLkunamanta CSV willakipawan qhallpikuy"
 }

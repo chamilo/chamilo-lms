@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Vi donu positivan (>0) pezon por \u0109iuj atentiloj",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Via retumilo ne povis esti kontrolita. Bonvolu reprovi, a\u016d provu alian retumilon a\u016d aparaton anta\u016d ol komenci vian teston.",
     "Your browser has been verified. You can safely proceed.": "Via retumilo estis kontrolita. Vi povas sekure da\u016drigi.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "al pro-plano por ricevi helpon de AI por generi kvalitajn demandojn por vi."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "al pro-plano por ricevi helpon de AI por generi kvalitajn demandojn por vi.",
+    "Assign users to URLs from CSV": "Atribui uzantojn al URL-oj el CSV",
+    "Remove users from URLs with a CSV file": "Forigi uzantojn el URL-oj per CSV-dosiero"
 }

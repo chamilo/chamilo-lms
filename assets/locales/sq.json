@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Duhet t\u00eb jepni nj\u00eb rezultat pozitiv p\u00ebr \u00e7do pik\u00eb t\u00eb nxeht\u00eb",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Shfletuesi juaj nuk mund t\u00eb verifikohej. Ju lutemi provoni p\u00ebrs\u00ebri, ose provoni nj\u00eb shfletues ose pajisje tjet\u00ebr para se t\u00eb filloni testin.",
     "Your browser has been verified. You can safely proceed.": "Shfletuesi juaj \u00ebsht\u00eb verifikuar. Mund t\u00eb vazhdoni n\u00eb m\u00ebnyr\u00eb t\u00eb sigurt.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "n\u00eb nj\u00eb plan pro p\u00ebr t\u00eb marr\u00eb ndihm\u00eb nga nj\u00eb IA p\u00ebr t\u00eb gjeneruar pyetje cil\u00ebsore p\u00ebr ju."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "n\u00eb nj\u00eb plan pro p\u00ebr t\u00eb marr\u00eb ndihm\u00eb nga nj\u00eb IA p\u00ebr t\u00eb gjeneruar pyetje cil\u00ebsore p\u00ebr ju.",
+    "Assign users to URLs from CSV": "Caktoni p\u00ebrdoruesit te URL-t\u00eb nga CSV",
+    "Remove users from URLs with a CSV file": "Hiqni p\u00ebrdoruesit nga URL-t\u00eb me nj\u00eb skedar CSV"
 }

@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Lazima utoe alama chanya kwa kila hotspot",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Kivinjari chako hakuweza kuthibitishwa. Tafadhali jaribu tena, au jaribu kivinjari au kifaa kingine kabla ya kuanza jaribio lako.",
     "Your browser has been verified. You can safely proceed.": "Kivinjari chako kimeshughulikiwa. Unaweza kuendelea kwa usalama.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "hadi mpango wa pro ili upate msaada kutoka kwa AI kutengeneza maswali bora kwa ajili yako."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "hadi mpango wa pro ili upate msaada kutoka kwa AI kutengeneza maswali bora kwa ajili yako.",
+    "Assign users to URLs from CSV": "Weka watumiaji kwenye URL kutoka CSV",
+    "Remove users from URLs with a CSV file": "Ondoa watumiaji kutoka URL kwa faili ya CSV"
 }

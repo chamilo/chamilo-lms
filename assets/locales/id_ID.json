@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "anda musti memberi bobot positif (>0) untuk semua hotspot",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Browser Anda tidak dapat diverifikasi. Silakan coba lagi, atau coba browser atau perangkat lain sebelum memulai tes Anda.",
     "Your browser has been verified. You can safely proceed.": "Browser Anda telah diverifikasi. Anda dapat melanjutkan dengan aman.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "ke paket pro untuk mendapatkan bantuan AI dalam menghasilkan pertanyaan berkualitas untuk Anda."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "ke paket pro untuk mendapatkan bantuan AI dalam menghasilkan pertanyaan berkualitas untuk Anda.",
+    "Assign users to URLs from CSV": "Tetapkan pengguna ke URL dari CSV",
+    "Remove users from URLs with a CSV file": "Hapus pengguna dari URL dengan file CSV"
 }

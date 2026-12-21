@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Du m\u00e5 gi eit positivt poeng for kvar hotspot",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Netlesaren din kunne ikkje verifiserast. Pr\u00f8v igjen, eller pr\u00f8v ein annan nettlesar eller eining f\u00f8r du startar testen din.",
     "Your browser has been verified. You can safely proceed.": "Netlesaren din er verifisert. Du kan trygt fortsette.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "til ein pro-plan for \u00e5 f\u00e5 hjelp fr\u00e5 ei KI til \u00e5 lage kvalitetsfr\u00e5sm\u00e5l for deg."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "til ein pro-plan for \u00e5 f\u00e5 hjelp fr\u00e5 ei KI til \u00e5 lage kvalitetsfr\u00e5sm\u00e5l for deg.",
+    "Assign users to URLs from CSV": "Tildel brukarar til lenker fr\u00e5 CSV",
+    "Remove users from URLs with a CSV file": "Fjern brukarar fr\u00e5 lenker med ei CSV-fil"
 }

@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "You must give a positive (>0) weighing for all hotspots",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "\u7121\u6cd5\u9a57\u8b49\u60a8\u7684\u700f\u89bd\u5668\u3002\u8acb\u518d\u8a66\u4e00\u6b21\uff0c\u6216\u5728\u958b\u59cb\u6e2c\u8a66\u524d\u5617\u8a66\u53e6\u4e00\u500b\u700f\u89bd\u5668\u6216\u88dd\u7f6e\u3002",
     "Your browser has been verified. You can safely proceed.": "\u60a8\u7684\u700f\u89bd\u5668\u5df2\u9a57\u8b49\u3002\u60a8\u53ef\u4ee5\u5b89\u5168\u7e7c\u7e8c\u3002",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "\u81f3\u5c08\u696d\u65b9\u6848\uff0c\u5373\u53ef\u7531 AI \u5354\u52a9\u70ba\u60a8\u7522\u751f\u512a\u8cea\u984c\u76ee\u3002"
+    "to a pro plan to get help from an AI to generate quality questions for you.": "\u81f3\u5c08\u696d\u65b9\u6848\uff0c\u5373\u53ef\u7531 AI \u5354\u52a9\u70ba\u60a8\u7522\u751f\u512a\u8cea\u984c\u76ee\u3002",
+    "Assign users to URLs from CSV": "\u5f9e CSV \u5c07\u4f7f\u7528\u8005\u6307\u6d3e\u81f3 URL",
+    "Remove users from URLs with a CSV file": "\u4f7f\u7528 CSV \u6a94\u6848\u5f9e URL \u79fb\u9664\u4f7f\u7528\u8005"
 }

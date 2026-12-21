@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Sinun pit\u00e4\u00e4n antaa positiivinen arvo (>0) jokaiselle interaktiiviselle alueelle.",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Selainta ei voitu tarkistaa. Yrit\u00e4 uudelleen tai kokeile toista selainta tai laitetta ennen testin aloittamista.",
     "Your browser has been verified. You can safely proceed.": "Selain on tarkistettu. Voit jatkaa turvallisesti.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "pro-tilaukseen saadaksesi teko\u00e4lyn apua laadukkaiden kysymysten luomiseen."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "pro-tilaukseen saadaksesi teko\u00e4lyn apua laadukkaiden kysymysten luomiseen.",
+    "Assign users to URLs from CSV": "M\u00e4\u00e4rit\u00e4 k\u00e4ytt\u00e4j\u00e4t URL-osoitteisiin CSV-tiedostosta",
+    "Remove users from URLs with a CSV file": "Poista k\u00e4ytt\u00e4j\u00e4t URL-osoitteista CSV-tiedostolla"
 }

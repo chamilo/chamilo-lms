@@ -4998,5 +4998,7 @@
     "You must give a positive score for each hotspots": "Tien de poner un valor (>0) positivu a toles zones interautives",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Nun se pudo verificar el navegador. Intente de nuevu, o pruebe con otru navegador o dispositivu enantes d'aniciar la proba.",
     "Your browser has been verified. You can safely proceed.": "El navegador verificose. Pue proceder con segurid\u00e1.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "a un plan pro pa recibir ayuda d'una IA que xenera preguntes de calid\u00e1 pa ti."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "a un plan pro pa recibir ayuda d'una IA que xenera preguntes de calid\u00e1 pa ti.",
+    "Assign users to URLs from CSV": "Asignar usuarios a URLs dende CSV",
+    "Remove users from URLs with a CSV file": "Desaniciar usuarios de URLs con un ficheru CSV"
 }

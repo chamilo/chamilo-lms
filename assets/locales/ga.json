@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Caithfidh t\u00fa sc\u00f3r dearfach a thabhairt do gach spota",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "N\u00edorbh fh\u00e9idir do bhrabhs\u00e1la\u00ed a fh\u00edor\u00fa. D\u00e9an iarracht ar\u00eds, n\u00f3 bain triail as brabhs\u00e1la\u00ed n\u00f3 gl\u00e9as eile sula dtosa\u00edonn t\u00fa ar do th\u00e1st\u00e1il.",
     "Your browser has been verified. You can safely proceed.": "F\u00edora\u00edodh do bhrabhs\u00e1la\u00ed. Is f\u00e9idir leat dul ar aghaidh go s\u00e1bh\u00e1ilte.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "go plean pro chun cabhair a fh\u00e1il \u00f3 AI chun ceisteanna ardchaighde\u00e1in a ghini\u00faint duit."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "go plean pro chun cabhair a fh\u00e1il \u00f3 AI chun ceisteanna ardchaighde\u00e1in a ghini\u00faint duit.",
+    "Assign users to URLs from CSV": "Sann \u00fas\u00e1ideoir\u00ed chuig URLanna \u00f3 CSV",
+    "Remove users from URLs with a CSV file": "Bain \u00fas\u00e1ideoir\u00ed as URLanna le comhad CSV"
 }

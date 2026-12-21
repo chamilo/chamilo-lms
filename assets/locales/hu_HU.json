@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Pozit\u00edv (>0 ) s\u00falyoz\u00e1st kell megadnia az \u00f6sszes forr\u00f3pontn\u00e1l",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "A b\u00f6ng\u00e9sz\u0151d nem ellen\u0151rizhet\u0151. K\u00e9rlek pr\u00f3b\u00e1ld \u00fajra, vagy pr\u00f3b\u00e1lj m\u00e1sik b\u00f6ng\u00e9sz\u0151t vagy eszk\u00f6zt a teszt megkezd\u00e9se el\u0151tt.",
     "Your browser has been verified. You can safely proceed.": "A b\u00f6ng\u00e9sz\u0151d ellen\u0151rizve lett. Biztons\u00e1gosan folytathatod.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "pro csomagra, hogy mesters\u00e9ges intelligencia seg\u00edtsen min\u0151s\u00e9gi k\u00e9rd\u00e9seket gener\u00e1lni."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "pro csomagra, hogy mesters\u00e9ges intelligencia seg\u00edtsen min\u0151s\u00e9gi k\u00e9rd\u00e9seket gener\u00e1lni.",
+    "Assign users to URLs from CSV": "Felhaszn\u00e1l\u00f3k hozz\u00e1rendel\u00e9se URL-ekhez CSV-b\u0151l",
+    "Remove users from URLs with a CSV file": "Felhaszn\u00e1l\u00f3k elt\u00e1vol\u00edt\u00e1sa URL-ekb\u0151l CSV f\u00e1jllal"
 }

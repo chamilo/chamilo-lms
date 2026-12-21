@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "O gb\u1ecdd\u1ecd fun aami rere fun gbogbo aw\u1ecdn hotspots",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "A ko le \u1e63e idaniloju \u1eb9r\u1ecd a\u1e63awakiri r\u1eb9. J\u1ecdw\u1ecd gbiyanju l\u1eb9\u1eb9kansi, tabi gbiyanju \u1eb9r\u1ecd a\u1e63awakiri miiran tabi \u1eb9r\u1ecd \u1e63aaju ki o to b\u1eb9r\u1eb9 idanwo r\u1eb9.",
     "Your browser has been verified. You can safely proceed.": "A ti \u1e63e idaniloju \u1eb9r\u1ecd a\u1e63awakiri r\u1eb9. O le t\u1eb9siwaju lailewu.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "s\u00ed \u00e8t\u00f2 pro l\u00e1ti gba \u00ecr\u00e0nl\u1ecd\u0301w\u1ecd\u0301 AI l\u00e1ti \u1e63\u1eb9\u0300d\u00e1 \u00e0w\u1ecdn \u00ecb\u00e9\u00e8r\u00e8 d\u00edd\u00e1ra f\u00fan \u1ecd."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "s\u00ed \u00e8t\u00f2 pro l\u00e1ti gba \u00ecr\u00e0nl\u1ecd\u0301w\u1ecd\u0301 AI l\u00e1ti \u1e63\u1eb9\u0300d\u00e1 \u00e0w\u1ecdn \u00ecb\u00e9\u00e8r\u00e8 d\u00edd\u00e1ra f\u00fan \u1ecd.",
+    "Assign users to URLs from CSV": "Yan aw\u1ecdn olumulo si aw\u1ecdn URL lati CSV",
+    "Remove users from URLs with a CSV file": "Y\u1ecd aw\u1ecdn olumulo kuro lati aw\u1ecdn URL p\u1eb9lu faili CSV"
 }

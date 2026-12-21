@@ -5000,5 +5000,7 @@
     "You must give a positive score for each hotspots": "Mus\u00edte d\u00e1t plusov\u00e9 sk\u00f3re pro ka\u017ed\u00fd hotspot",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "V\u00e1\u0161 prohl\u00ed\u017ee\u010d se nepoda\u0159ilo ov\u011b\u0159it. Zkuste to pros\u00edm znovu nebo pou\u017eijte jin\u00fd prohl\u00ed\u017ee\u010d nebo za\u0159\u00edzen\u00ed p\u0159ed zah\u00e1jen\u00edm testu.",
     "Your browser has been verified. You can safely proceed.": "V\u00e1\u0161 prohl\u00ed\u017ee\u010d byl ov\u011b\u0159en. M\u016f\u017eete bezpe\u010dn\u011b pokra\u010dovat.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "na pro tarif a z\u00edskejte pomoc AI p\u0159i tvorb\u011b kvalitn\u00edch ot\u00e1zek."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "na pro tarif a z\u00edskejte pomoc AI p\u0159i tvorb\u011b kvalitn\u00edch ot\u00e1zek.",
+    "Assign users to URLs from CSV": "P\u0159i\u0159adit u\u017eivatele k URL z CSV",
+    "Remove users from URLs with a CSV file": "Odstranit u\u017eivatele z URL pomoc\u00ed CSV souboru"
 }

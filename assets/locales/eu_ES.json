@@ -4999,5 +4999,7 @@
     "You must give a positive score for each hotspots": "Puntuazio positibo bat (>0) eman behar diezu gune interaktibo guztiei",
     "Your browser could not be verified. Please try again, or try another browser or device before starting your test.": "Zure nabigatzailea ezin da egiaztatu. Mesedez, saiatu berriro edo saiatu beste nabigatzaile batekin edo gailu batekin proba hasi aurretik.",
     "Your browser has been verified. You can safely proceed.": "Zure nabigatzailea egiaztatu da. Aurrera jarrai dezakezu segurtasunez.",
-    "to a pro plan to get help from an AI to generate quality questions for you.": "pro plan batera, AIren laguntza jasotzeko kalitatezko galderak sortzeko."
+    "to a pro plan to get help from an AI to generate quality questions for you.": "pro plan batera, AIren laguntza jasotzeko kalitatezko galderak sortzeko.",
+    "Assign users to URLs from CSV": "Erabiltzaileak URL-ei CSV-tik esleitzeko",
+    "Remove users from URLs with a CSV file": "Erabiltzaileak URL-etatik CSV fitxategi batekin kentzea"
 }

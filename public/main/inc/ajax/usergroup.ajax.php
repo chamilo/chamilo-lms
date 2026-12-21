@@ -85,7 +85,10 @@ switch ($action) {
         }
         break;
     case 'delete_user_in_usergroup':
-        if ($isAllowedToEdit) {
+        if (!api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        if (api_is_platform_admin()) {
             // Close the session as we don't need it any further
             session_write_close();
             $userGroup = new UserGroupModel();

@@ -204,7 +204,7 @@ final class SpecialDocumentExportHelper
             }
 
             try {
-                $source = $this->resourceNodeRepository->getResourceNodeFileStream($node, $resourceFile);
+                $source = $this->resourceNodeRepository->getResourceNodeFileSeekableStream($node, $resourceFile);
             } catch (Throwable) {
                 continue;
             }

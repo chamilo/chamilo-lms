@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -34,6 +35,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use const FILTER_VALIDATE_INT;
@@ -69,6 +71,7 @@ class SlackSendRemindersCommand extends Command
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
+        private readonly KernelInterface $kernel,
     ) {
         parent::__construct();
     }
@@ -83,6 +86,10 @@ class SlackSendRemindersCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        // The plugin reads its enabled state and settings through the legacy static Container, which
+        // is not set in CLI. See LegacyCliBootstrapper.
+        LegacyCliBootstrapper::bootstrap($this->kernel, $this->entityManager);
+
         $plugin = SlackPlugin::create();
         if (!$plugin->isEnabled()) {
             $output->writeln('<comment>The Slack plugin is not enabled on this access URL.</comment>');

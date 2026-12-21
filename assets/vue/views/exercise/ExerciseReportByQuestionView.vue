@@ -80,13 +80,6 @@
     </header>
 
     <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <BaseMessage
       v-if="summary.specialCountingQuestions"
       type="info"
     >
@@ -101,7 +94,7 @@
     </div>
 
     <div
-      v-else-if="questions.length === 0 && !errorMessage"
+      v-else-if="questions.length === 0 && !loadFailed"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("No report by question data found") }}
@@ -202,6 +195,7 @@
 <script setup>
 import { onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -212,11 +206,12 @@ import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const description = ref("")
 const questions = ref([])
@@ -268,12 +263,13 @@ function getExerciseId() {
 async function loadReportByQuestion() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseReportByQuestion(getContextParams(), exerciseId)
@@ -284,7 +280,8 @@ async function loadReportByQuestion() {
     actionUrls.value = response.actionUrls || {}
   } catch (error) {
     console.error("Error loading exercise report by question", error)
-    errorMessage.value = t("Could not load report by question")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load report by question"))
   } finally {
     isLoading.value = false
   }

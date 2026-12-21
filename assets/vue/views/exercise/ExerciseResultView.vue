@@ -45,28 +45,7 @@
       {{ t("Loading") }}
     </div>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <BaseMessage
-      v-if="correctionError"
-      type="danger"
-    >
-      {{ correctionError }}
-    </BaseMessage>
-
-    <BaseMessage
-      v-if="correctionMessage"
-      type="success"
-    >
-      {{ correctionMessage }}
-    </BaseMessage>
-
-    <template v-if="!isLoading && !errorMessage">
+    <template v-if="!isLoading && !loadFailed">
       <header class="overflow-hidden rounded-xl border border-gray-20 bg-white shadow-sm">
         <div class="border-s-4 border-s-primary p-5">
           <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -1146,22 +1125,6 @@
                         type="primary-text"
                       />
                     </div>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      role="alert"
-                      class="mt-2"
-                      type="danger"
-                    >
-                      {{ correctionError }}
-                    </BaseMessage>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      role="status"
-                      class="mt-2"
-                      type="success"
-                    >
-                      {{ correctionMessage }}
-                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -1424,22 +1387,6 @@
                         type="primary-text"
                       />
                     </div>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      role="alert"
-                      class="mt-2"
-                      type="danger"
-                    >
-                      {{ correctionError }}
-                    </BaseMessage>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      role="status"
-                      class="mt-2"
-                      type="success"
-                    >
-                      {{ correctionMessage }}
-                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -1692,22 +1639,6 @@
                         type="primary-text"
                       />
                     </div>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      role="alert"
-                      class="mt-2"
-                      type="danger"
-                    >
-                      {{ correctionError }}
-                    </BaseMessage>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      role="status"
-                      class="mt-2"
-                      type="success"
-                    >
-                      {{ correctionMessage }}
-                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -1944,22 +1875,6 @@
                         type="primary-text"
                       />
                     </div>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionError"
-                      role="alert"
-                      class="mt-2"
-                      type="danger"
-                    >
-                      {{ correctionError }}
-                    </BaseMessage>
-                    <BaseMessage
-                      v-if="correctionFeedbackQuestionId === question.id && correctionMessage"
-                      role="status"
-                      class="mt-2"
-                      type="success"
-                    >
-                      {{ correctionMessage }}
-                    </BaseMessage>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
                     <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
@@ -2024,13 +1939,6 @@
           @click="startAnotherAttempt"
         />
       </div>
-      <p
-        v-if="retryError"
-        class="text-sm text-danger"
-        role="alert"
-      >
-        {{ retryError }}
-      </p>
       <section
         v-if="showStandaloneFinalActions"
         class="exercise-result-final-actions rounded-xl border border-gray-20 bg-white p-5 shadow-sm"
@@ -2086,6 +1994,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
@@ -2106,12 +2015,13 @@ import { findScratchExampleUrl } from "../../utils/scratchProject"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const description = ref("")
 const attempt = ref({})
@@ -2137,13 +2047,9 @@ const notificationEditorConfig = {
   menubar: false,
 }
 const isStartingAttempt = ref(false)
-const retryError = ref("")
 const correctionForms = ref({})
 const aiCorrectionForms = ref({})
 const correctionSavingQuestionId = ref(null)
-const correctionError = ref("")
-const correctionMessage = ref("")
-const correctionFeedbackQuestionId = ref(null)
 const resultHotspotImageSizes = ref({})
 const autoPrintDone = ref(false)
 const AI_CORRECTION_PROVIDER_STORAGE_KEY = "chamilo.ai.open_answer.provider"
@@ -2335,7 +2241,6 @@ async function startAnotherAttempt() {
   }
 
   isStartingAttempt.value = true
-  retryError.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -2354,10 +2259,10 @@ async function startAnotherAttempt() {
       return
     }
 
-    retryError.value = response?.message ? t(response.message) : t("Could not start the attempt")
+    showErrorNotification(response?.message ? t(response.message) : t("Could not start the attempt"))
   } catch (error) {
     console.error("Error starting another exercise attempt from result", error)
-    retryError.value = t("Could not start the attempt")
+    showErrorNotification(t("Could not start the attempt"))
   } finally {
     isStartingAttempt.value = false
   }
@@ -2367,13 +2272,13 @@ async function loadResult() {
   const exerciseId = getExerciseId()
   const attemptId = getAttemptId()
   if (!exerciseId || !attemptId) {
-    errorMessage.value = t("Invalid exercise attempt")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise attempt"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
-  retryError.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseRuntimeResult(getContextParams(), exerciseId, attemptId)
@@ -2395,7 +2300,8 @@ async function loadResult() {
     scheduleAutoPrintIfRequested()
   } catch (error) {
     console.error("Error loading exercise result", error)
-    errorMessage.value = t("Could not load exercise result")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load exercise result"))
   } finally {
     isLoading.value = false
     nextTick(() => markInlineTextImages(".exercise-result-html img"))
@@ -2995,9 +2901,6 @@ async function saveManualCorrection(question, final = true) {
   }
 
   correctionSavingQuestionId.value = questionId
-  correctionFeedbackQuestionId.value = questionId
-  correctionError.value = ""
-  correctionMessage.value = ""
 
   try {
     if (form.audioFile) {
@@ -3041,7 +2944,7 @@ async function saveManualCorrection(question, final = true) {
       final &&
       (pendingQuestionIds.some((id) => Number(id) === questionId) || Boolean(updatedQuestion?.pendingCorrection))
 
-    if (errorMessage.value || scoreMismatch || stillPending) {
+    if (loadFailed.value || scoreMismatch || stillPending) {
       console.error("Exercise correction was not reflected in the refreshed result", {
         attemptId,
         questionId,
@@ -3050,18 +2953,16 @@ async function saveManualCorrection(question, final = true) {
         refreshedMarks: updatedMarks,
         pendingQuestionIds,
       })
-      correctionError.value = t("Could not save correction")
+      showErrorNotification(t("Could not save correction"))
       return
     }
 
-    correctionMessage.value = response?.notificationSent
-      ? t("Message Sent")
-      : final
-        ? t("Correction saved")
-        : t("Draft saved")
+    showSuccessNotification(
+      response?.notificationSent ? t("Message Sent") : final ? t("Correction saved") : t("Draft saved"),
+    )
   } catch (error) {
     console.error("Error saving exercise correction", error)
-    correctionError.value = t("Could not save correction")
+    showErrorNotification(t("Could not save correction"))
   } finally {
     correctionSavingQuestionId.value = null
   }

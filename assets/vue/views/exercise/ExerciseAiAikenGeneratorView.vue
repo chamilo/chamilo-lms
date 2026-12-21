@@ -386,6 +386,7 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -396,6 +397,7 @@ import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const availableIcons = Object.keys(chamiloIconToClass)
 
@@ -578,7 +580,11 @@ async function loadGeneratorData() {
     documentForm.questionType = questionTypeOptions.value[0]?.value || "multiple_choice"
   } catch (error) {
     console.error("Error loading AI Aiken generator data", error)
-    setErrorMessage(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load AI Aiken generator"))
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load AI Aiken generator"),
+    )
   } finally {
     isLoadingConfig.value = false
   }
@@ -611,10 +617,12 @@ async function generateFromTopic() {
       return
     }
 
-    setErrorMessage(response?.text || t("Could not generate Aiken content"))
+    showErrorNotification(response?.text || t("Could not generate Aiken content"))
   } catch (error) {
     console.error("Error generating Aiken content", error)
-    setErrorMessage(error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"))
+    showErrorNotification(
+      error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"),
+    )
   } finally {
     isGenerating.value = false
   }
@@ -651,10 +659,12 @@ async function generateFromDocument() {
       return
     }
 
-    setErrorMessage(response?.text || t("Could not generate Aiken content"))
+    showErrorNotification(response?.text || t("Could not generate Aiken content"))
   } catch (error) {
     console.error("Error generating Aiken content from document", error)
-    setErrorMessage(error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"))
+    showErrorNotification(
+      error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"),
+    )
   } finally {
     isGenerating.value = false
   }
@@ -689,7 +699,11 @@ async function importGeneratedAiken() {
     await setSuccessMessage(t(response.message || "Aiken quiz imported"))
   } catch (error) {
     console.error("Error importing generated Aiken content", error)
-    setErrorMessage(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import generated Aiken content"))
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not import generated Aiken content"),
+    )
   } finally {
     isImporting.value = false
   }

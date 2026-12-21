@@ -59,13 +59,6 @@
       {{ errorMessage }}
     </BaseMessage>
 
-    <BaseMessage
-      v-if="infoMessage"
-      type="info"
-    >
-      {{ infoMessage }}
-    </BaseMessage>
-
     <form
       v-if="isFormVisible"
       class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
@@ -210,6 +203,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -227,6 +221,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -238,7 +233,6 @@ const isFormVisible = ref(false)
 const isImportVisible = ref(false)
 const importFile = ref(null)
 const errorMessage = ref("")
-const infoMessage = ref("")
 const editingCategoryId = ref(null)
 const form = reactive({
   title: "",
@@ -269,14 +263,13 @@ function getContextParams() {
 async function loadCategories() {
   isLoading.value = true
   errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseCategories(props.categoryType, getContextParams())
     categories.value = Array.isArray(response.items) ? response.items : []
   } catch (error) {
     console.error("Error loading exercise categories", error)
-    errorMessage.value = t("Could not load categories")
+    showErrorNotification(t("Could not load categories"))
   } finally {
     isLoading.value = false
   }
@@ -287,7 +280,6 @@ function startCreate() {
   form.title = ""
   form.description = ""
   isImportVisible.value = false
-  infoMessage.value = ""
   isFormVisible.value = true
 }
 
@@ -296,7 +288,6 @@ function startEdit(category) {
   form.title = displayText(category.title)
   form.description = displayText(category.description)
   isImportVisible.value = false
-  infoMessage.value = ""
   isFormVisible.value = true
 }
 
@@ -312,7 +303,6 @@ function startImport() {
   isFormVisible.value = false
   isImportVisible.value = true
   errorMessage.value = ""
-  infoMessage.value = ""
 }
 
 function cancelImport() {
@@ -369,7 +359,6 @@ async function importCategories() {
 
   isImporting.value = true
   errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const csvContent = await readFileAsText(importFile.value)
@@ -385,14 +374,16 @@ async function importCategories() {
     await loadCategories()
     const importedCount = Number(response.importedCount || 0)
     const skippedCount = Number(response.skippedCount || 0)
-    infoMessage.value =
+    showSuccessNotification(
       skippedCount > 0
         ? t("Imported categories: {0}. Skipped rows: {1}.", [importedCount, skippedCount])
-        : t("Imported categories: {0}.", [importedCount])
+        : t("Imported categories: {0}.", [importedCount]),
+    )
   } catch (error) {
     console.error("Error importing exercise categories", error)
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import categories")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import categories"),
+    )
   } finally {
     isImporting.value = false
   }
@@ -407,7 +398,6 @@ async function saveCategory() {
 
   isSaving.value = true
   errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await exerciseService.saveExerciseCategoryAction(
@@ -424,8 +414,9 @@ async function saveCategory() {
     await loadCategories()
   } catch (error) {
     console.error("Error saving exercise category", error)
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save category")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save category"),
+    )
   } finally {
     isSaving.value = false
   }
@@ -441,7 +432,6 @@ function confirmDelete(category) {
 async function deleteCategory(category) {
   isSaving.value = true
   errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await exerciseService.saveExerciseCategoryAction(
@@ -455,8 +445,9 @@ async function deleteCategory(category) {
     await loadCategories()
   } catch (error) {
     console.error("Error deleting exercise category", error)
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not delete category")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not delete category"),
+    )
   } finally {
     isSaving.value = false
   }

@@ -335,20 +335,6 @@
     </form>
 
     <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <BaseMessage
-      v-if="successMessage"
-      type="success"
-    >
-      {{ successMessage }}
-    </BaseMessage>
-
-    <BaseMessage
       v-if="lockedByGradebook"
       type="warning"
     >
@@ -610,6 +596,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -623,6 +610,7 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -634,8 +622,6 @@ const isEmailActionLoading = ref(false)
 const recycleBinVisible = ref(false)
 const recycleBinLoading = ref(false)
 const recycledAttempts = ref([])
-const errorMessage = ref("")
-const successMessage = ref("")
 const title = ref("")
 const description = ref("")
 const attempts = ref([])
@@ -793,12 +779,11 @@ function getAttemptPdfUrl(attempt) {
 async function loadReport() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseRuntimeReport(getReportParams(), exerciseId)
@@ -817,7 +802,7 @@ async function loadReport() {
     canBulkRecalculate.value = true === response.canBulkRecalculate
   } catch (error) {
     console.error("Error loading exercise report", error)
-    errorMessage.value = t("Could not load exercise report")
+    showErrorNotification(t("Could not load exercise report"))
   } finally {
     isLoading.value = false
   }
@@ -910,7 +895,7 @@ function getReportExportUrl() {
 
 function confirmDeleteSelected() {
   if (!hasSelectedAttempts.value) {
-    errorMessage.value = t("Select at least one attempt")
+    showWarningNotification(t("Select at least one attempt"))
     return
   }
 
@@ -922,7 +907,7 @@ function confirmDeleteSelected() {
 
 function confirmCleanBeforeDate() {
   if (!cleanBeforeDateValue.value) {
-    errorMessage.value = t("Select a date from the calendar")
+    showWarningNotification(t("Select a date from the calendar"))
     return
   }
 
@@ -952,8 +937,6 @@ async function emailAllAttempts() {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   isEmailActionLoading.value = true
 
   try {
@@ -968,10 +951,10 @@ async function emailAllAttempts() {
       throw new Error(response?.message || "Could not send emails")
     }
 
-    successMessage.value = formatEmailActionMessage(response)
+    showSuccessNotification(formatEmailActionMessage(response))
   } catch (error) {
     console.error("Error sending exercise report emails", error)
-    errorMessage.value = t("Could not send emails")
+    showErrorNotification(t("Could not send emails"))
   } finally {
     isEmailActionLoading.value = false
   }
@@ -992,8 +975,6 @@ async function runBulkAction(action, extraPayload = {}) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   isBulkActionLoading.value = true
 
   try {
@@ -1009,7 +990,7 @@ async function runBulkAction(action, extraPayload = {}) {
       throw new Error(response?.message || "Could not load data")
     }
 
-    successMessage.value = getBulkActionMessage(response)
+    showSuccessNotification(getBulkActionMessage(response))
     isCleanFormVisible.value = false
     cleanBeforeDateValue.value = ""
     selectedAttempts.value = []
@@ -1019,7 +1000,7 @@ async function runBulkAction(action, extraPayload = {}) {
     }
   } catch (error) {
     console.error("Error running exercise report bulk action", error)
-    errorMessage.value = t("Could not load data")
+    showErrorNotification(t("Could not load data"))
   } finally {
     isBulkActionLoading.value = false
   }
@@ -1049,19 +1030,17 @@ async function closeAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.closeExerciseRuntimeAttempt({}, getContextParams(), exerciseId, attemptId)
     if (!response?.success) {
       throw new Error(response?.message || "Could not close attempt")
     }
 
-    successMessage.value = t("Attempt closed")
+    showSuccessNotification(t("Attempt closed"))
     await loadReport()
   } catch (error) {
     console.error("Error closing exercise attempt", error)
-    errorMessage.value = t("Could not close attempt")
+    showErrorNotification(t("Could not close attempt"))
   }
 }
 
@@ -1079,8 +1058,6 @@ async function recalculateAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.recalculateExerciseRuntimeAttempt(
       {},
@@ -1092,11 +1069,11 @@ async function recalculateAttempt(attempt) {
       throw new Error(response?.message || "Could not load data")
     }
 
-    successMessage.value = t("Results recalculated")
+    showSuccessNotification(t("Results recalculated"))
     await loadReport()
   } catch (error) {
     console.error("Error recalculating exercise attempt", error)
-    errorMessage.value = t("Could not load data")
+    showErrorNotification(t("Could not load data"))
   }
 }
 
@@ -1114,8 +1091,6 @@ async function emailAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.emailExerciseRuntimeAttempt(
       { node: String(route.params.node || "") },
@@ -1127,10 +1102,10 @@ async function emailAttempt(attempt) {
       throw new Error(response?.message || "Could not send email")
     }
 
-    successMessage.value = t("Email sent")
+    showSuccessNotification(t("Email sent"))
   } catch (error) {
     console.error("Error sending exercise attempt email", error)
-    errorMessage.value = t("Could not send email")
+    showErrorNotification(t("Could not send email"))
   }
 }
 
@@ -1148,7 +1123,7 @@ async function loadRecycleBin() {
     recycledAttempts.value = Array.isArray(response?.items) ? response.items : []
   } catch (error) {
     console.error("Error loading exercise recycle bin", error)
-    errorMessage.value = t("Could not load recycle bin")
+    showErrorNotification(t("Could not load recycle bin"))
   } finally {
     recycleBinLoading.value = false
   }
@@ -1163,15 +1138,14 @@ function confirmRestoreAttempt(archive) {
 
 async function restoreAttempt(archive) {
   recycleBinLoading.value = true
-  errorMessage.value = ""
   try {
     await exerciseService.restoreExerciseAttempt(getContextParams(), getExerciseId(), Number(archive.id))
-    successMessage.value = t("Attempt restored")
+    showSuccessNotification(t("Attempt restored"))
     await loadReport()
     await loadRecycleBin()
   } catch (error) {
     console.error("Error restoring exercise attempt", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not restore attempt")
+    showErrorNotification(error?.response?.data?.detail || t("Could not restore attempt"))
   } finally {
     recycleBinLoading.value = false
   }
@@ -1191,22 +1165,20 @@ async function deleteAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.deleteExerciseRuntimeAttempt({}, getContextParams(), exerciseId, attemptId)
     if (!response?.success) {
       throw new Error(response?.message || "Could not delete attempt")
     }
 
-    successMessage.value = t("Attempt moved to recycle bin")
+    showSuccessNotification(t("Attempt moved to recycle bin"))
     await loadReport()
     if (recycleBinVisible.value) {
       await loadRecycleBin()
     }
   } catch (error) {
     console.error("Error deleting exercise attempt", error)
-    errorMessage.value = t("Could not delete attempt")
+    showErrorNotification(t("Could not delete attempt"))
   }
 }
 

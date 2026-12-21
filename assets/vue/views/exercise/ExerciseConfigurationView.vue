@@ -40,13 +40,6 @@
       {{ errorMessage }}
     </BaseMessage>
 
-    <BaseMessage
-      v-if="successMessage"
-      type="success"
-    >
-      {{ successMessage }}
-    </BaseMessage>
-
     <form
       v-if="!isLoading"
       class="space-y-5"
@@ -907,6 +900,7 @@
 <script setup>
 import { computed, defineComponent, h, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
@@ -924,6 +918,7 @@ import { useResourceLanguageVisibility } from "../../composables/useResourceLang
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -934,7 +929,6 @@ const formSubmitted = ref(false)
 const showAdvancedSettings = ref(false)
 const showMetadata = ref(false)
 const errorMessage = ref("")
-const successMessage = ref("")
 const questionsUrl = ref("")
 const settings = ref({})
 const options = ref({})
@@ -1750,7 +1744,7 @@ async function loadConfiguration() {
     fillForm(response)
   } catch (error) {
     console.error("Error loading exercise configuration", error)
-    errorMessage.value = t("Could not load exercise configuration")
+    showErrorNotification(t("Could not load exercise configuration"))
   } finally {
     isLoading.value = false
   }
@@ -1758,7 +1752,6 @@ async function loadConfiguration() {
 
 async function saveConfiguration() {
   formSubmitted.value = true
-  successMessage.value = ""
   errorMessage.value = ""
 
   if (!form.title.trim()) {
@@ -1780,7 +1773,7 @@ async function saveConfiguration() {
       isEditMode.value ? exerciseId.value : null,
     )
 
-    successMessage.value = t("Exercise settings saved.")
+    showSuccessNotification(t("Exercise settings saved."))
     fillForm(response)
 
     if (response.exerciseId) {
@@ -1792,11 +1785,12 @@ async function saveConfiguration() {
     }
   } catch (error) {
     console.error("Error saving exercise configuration", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("Could not save exercise")
+        error?.response?.data?.["hydra:description"] ||
+        error?.response?.data?.error ||
+        t("Could not save exercise"),
+    )
   } finally {
     isSaving.value = false
   }

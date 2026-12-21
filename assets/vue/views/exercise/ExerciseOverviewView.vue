@@ -34,13 +34,6 @@
       </div>
     </SectionHeader>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
@@ -213,15 +206,6 @@
             @click="startAndOpenPlayer"
           />
         </div>
-        <p
-          v-if="browserCheckMessage"
-          :class="[
-            'mt-3 text-sm font-medium',
-            browserCheckStatus === 'success' ? 'text-success' : 'text-danger',
-          ]"
-        >
-          {{ browserCheckMessage }}
-        </p>
       </div>
 
       <section
@@ -313,7 +297,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showErrorNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -323,8 +307,6 @@ const isLoading = ref(false)
 const isStartingAttempt = ref(false)
 const isCheckingBrowser = ref(false)
 const browserCheckStatus = ref("idle")
-const browserCheckMessage = ref("")
-const errorMessage = ref("")
 const USER_IDENTIFIER_OPT_OUT_VALUE = "NONE"
 const userIdentifier = ref("")
 const userIdentifierValidation = useVuelidate(
@@ -520,14 +502,17 @@ async function testBrowser() {
   const exerciseId = getExerciseId()
   if (exerciseId <= 0) {
     browserCheckStatus.value = "error"
-    browserCheckMessage.value = t("Your browser could not be verified. Please try again, or try another browser or device before starting your test.")
+    showErrorNotification(
+      t(
+        "Your browser could not be verified. Please try again, or try another browser or device before starting your test.",
+      ),
+    )
 
     return
   }
 
   isCheckingBrowser.value = true
   browserCheckStatus.value = "idle"
-  browserCheckMessage.value = ""
 
   try {
     const contextParams = getContextParams()
@@ -538,17 +523,25 @@ async function testBrowser() {
 
     if (firstCheckOk && secondCheckOk) {
       browserCheckStatus.value = "success"
-      browserCheckMessage.value = t("Your browser has been verified. You can safely proceed.")
+      showSuccessNotification(t("Your browser has been verified. You can safely proceed."))
 
       return
     }
 
     browserCheckStatus.value = "error"
-    browserCheckMessage.value = t("Your browser could not be verified. Please try again, or try another browser or device before starting your test.")
+    showErrorNotification(
+      t(
+        "Your browser could not be verified. Please try again, or try another browser or device before starting your test.",
+      ),
+    )
   } catch (error) {
     console.error("Error testing browser before exercise start", error)
     browserCheckStatus.value = "error"
-    browserCheckMessage.value = t("Your browser could not be verified. Please try again, or try another browser or device before starting your test.")
+    showErrorNotification(
+      t(
+        "Your browser could not be verified. Please try again, or try another browser or device before starting your test.",
+      ),
+    )
   } finally {
     isCheckingBrowser.value = false
   }
@@ -557,13 +550,12 @@ async function testBrowser() {
 async function startAndOpenPlayer() {
   const exerciseId = getExerciseId()
   if (exerciseId <= 0) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
 
     return
   }
 
   isStartingAttempt.value = true
-  errorMessage.value = ""
 
   try {
     const runtimeContextParams = getRuntimeStartContextParams()
@@ -579,10 +571,10 @@ async function startAndOpenPlayer() {
       return
     }
 
-    errorMessage.value = response?.message ? t(response.message) : t("Could not start the attempt")
+    showErrorNotification(response?.message ? t(response.message) : t("Could not start the attempt"))
   } catch (error) {
     console.error("Error starting exercise attempt from overview", error)
-    errorMessage.value = t("Could not start the attempt")
+    showErrorNotification(t("Could not start the attempt"))
   } finally {
     isStartingAttempt.value = false
   }
@@ -620,7 +612,7 @@ let loadOverviewToken = 0
 async function loadOverview() {
   const exerciseId = getExerciseId()
   if (exerciseId <= 0) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
 
     return
   }
@@ -632,7 +624,6 @@ async function loadOverview() {
 
   const token = ++loadOverviewToken
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseOverview(getContextParams(), exerciseId, { timeout: 15_000 })
@@ -642,13 +633,12 @@ async function loadOverview() {
     Object.assign(overview, { accessConditions: null }, response || {})
     overview.currentUserAttempts = Array.isArray(response?.currentUserAttempts) ? response.currentUserAttempts : []
     browserCheckStatus.value = "idle"
-    browserCheckMessage.value = ""
   } catch (error) {
     if (token !== loadOverviewToken) {
       return
     }
     console.error("Error loading exercise overview", error)
-    errorMessage.value = t("Could not load exercise overview")
+    showErrorNotification(t("Could not load exercise overview"))
   } finally {
     if (token === loadOverviewToken) {
       isLoading.value = false

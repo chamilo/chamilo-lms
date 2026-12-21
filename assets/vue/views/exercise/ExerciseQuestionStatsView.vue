@@ -79,13 +79,6 @@
       </div>
     </header>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No question statistics found')"
@@ -186,21 +179,21 @@
 <script setup>
 import { onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
 const questions = ref([])
@@ -252,12 +245,11 @@ function getExerciseId() {
 async function loadQuestionStats() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseQuestionStats(getContextParams(), exerciseId)
@@ -268,7 +260,7 @@ async function loadQuestionStats() {
     actionUrls.value = response.actionUrls || {}
   } catch (error) {
     console.error("Error loading exercise question statistics", error)
-    errorMessage.value = t("Could not load question statistics")
+    showErrorNotification(t("Could not load question statistics"))
   } finally {
     isLoading.value = false
   }

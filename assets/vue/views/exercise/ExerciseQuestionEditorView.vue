@@ -43,13 +43,6 @@
           {{ t("Loading") }}
         </div>
 
-        <BaseMessage
-          v-else-if="feedbackReportsError"
-          type="danger"
-        >
-          {{ feedbackReportsError }}
-        </BaseMessage>
-
         <div
           v-else-if="feedbackReportsLoaded && feedbackReports.length === 0"
           class="text-sm text-gray-90"
@@ -1996,6 +1989,7 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
@@ -2013,6 +2007,7 @@ import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
@@ -2060,7 +2055,6 @@ const attachedQuestions = ref([])
 const feedbackReports = ref([])
 const feedbackReportsLoaded = ref(false)
 const isLoadingFeedbackReports = ref(false)
-const feedbackReportsError = ref("")
 const showAdvancedSettings = ref(false)
 const allowQuestionFeedback = ref(false)
 const imageZoomEnabled = ref(false)
@@ -2420,7 +2414,6 @@ async function loadFeedbackReports() {
   }
 
   isLoadingFeedbackReports.value = true
-  feedbackReportsError.value = ""
 
   try {
     const params = { ...getContextParams() }
@@ -2433,10 +2426,11 @@ async function loadFeedbackReports() {
     feedbackReportsLoaded.value = true
   } catch (error) {
     console.error("Error loading exercise question feedback reports", error)
-    feedbackReportsError.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not load learner reports.")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load learner reports."),
+    )
   } finally {
     isLoadingFeedbackReports.value = false
   }
@@ -4253,7 +4247,9 @@ async function loadQuestionEditor() {
     fillForm(response)
   } catch (error) {
     console.error("Error loading exercise question editor", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load question")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load question"),
+    )
   } finally {
     isLoading.value = false
   }
@@ -4291,7 +4287,9 @@ async function saveQuestion() {
     await router.push(questionsRoute.value)
   } catch (error) {
     console.error("Error saving exercise question", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save question")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save question"),
+    )
   } finally {
     isSaving.value = false
   }
@@ -4313,7 +4311,6 @@ watch(
     attachedQuestions.value = []
     feedbackReports.value = []
     feedbackReportsLoaded.value = false
-    feedbackReportsError.value = ""
     await loadQuestionEditor()
   },
 )

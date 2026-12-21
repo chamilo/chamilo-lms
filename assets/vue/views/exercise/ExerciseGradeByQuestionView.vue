@@ -35,13 +35,6 @@
     </header>
 
     <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <BaseMessage
       v-if="lockedByGradebook"
       type="warning"
     >
@@ -49,7 +42,7 @@
     </BaseMessage>
 
     <div
-      v-if="!isLoading && questions.length === 0 && !errorMessage"
+      v-if="!isLoading && questions.length === 0 && !loadFailed"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("This exercise has no question to grade manually.") }}
@@ -262,7 +255,7 @@ const route = useRoute()
 const { showErrorNotification, showSuccessNotification } = useNotification()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const questions = ref([])
 const items = ref([])
@@ -340,12 +333,13 @@ function getExerciseId() {
 async function loadAnswers() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseRuntimeQuestionGrading(
@@ -369,7 +363,8 @@ async function loadAnswers() {
     scores.value = Object.fromEntries(items.value.map((item) => [item.attemptId, Number(item.marks || 0)]))
   } catch (error) {
     console.error("Error loading the answers to grade", error)
-    errorMessage.value = t("Could not load the answers to grade")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load the answers to grade"))
   } finally {
     isLoading.value = false
   }

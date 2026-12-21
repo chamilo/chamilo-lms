@@ -22,20 +22,6 @@
       </p>
     </section>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <BaseMessage
-      v-if="infoMessage"
-      type="info"
-    >
-      {{ infoMessage }}
-    </BaseMessage>
-
     <form
       class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="applyFilters"
@@ -475,10 +461,10 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
@@ -487,6 +473,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 
 function translatedQuestionTypeLabel(label) {
   return label === "True / False" ? `${t("True")} / ${t("False")}` : t(label)
@@ -515,8 +502,6 @@ const sortFields = ["title", "category", "difficulty", "score", "occurrences", "
 let loadVersion = 0
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const filters = reactive({
   page: Number(getQueryValue(route.query.page) || 1),
   itemsPerPage: Number(getQueryValue(route.query.itemsPerPage) || 20),
@@ -796,13 +781,11 @@ async function runBankAction(action, questionIds, extra = {}) {
 
   const safeQuestionIds = [...new Set(questionIds.map((id) => Number(id)).filter((id) => id > 0))]
   if (0 === safeQuestionIds.length) {
-    errorMessage.value = t("Select at least one question.")
+    showWarningNotification(t("Select at least one question."))
     return
   }
 
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await exerciseService.saveExerciseQuestionBankAction(
@@ -815,7 +798,7 @@ async function runBankAction(action, questionIds, extra = {}) {
       getContextParams(),
       isGlobalMode.value ? null : exerciseId,
     )
-    infoMessage.value = response?.message ? t(response.message) : t("Question bank updated")
+    showSuccessNotification(response?.message ? t(response.message) : t("Question bank updated"))
     clearEditors()
     if (action === "assign_scores" || action === "classify") {
       filters.page = 1
@@ -824,7 +807,11 @@ async function runBankAction(action, questionIds, extra = {}) {
     await loadQuestionBank()
   } catch (error) {
     console.error("Error processing exercise question bank action", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not update the question bank")
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not update the question bank"),
+    )
   } finally {
     isSaving.value = false
   }
@@ -833,7 +820,6 @@ async function runBankAction(action, questionIds, extra = {}) {
 async function loadQuestionBank() {
   const version = ++loadVersion
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseQuestionBank(getBankParams(), isGlobalMode.value ? null : exerciseId)
@@ -860,7 +846,11 @@ async function loadQuestionBank() {
     questionFields.value = []
     fieldFilters.value = {}
     console.error("Error loading exercise question bank", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load the question bank")
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load the question bank"),
+    )
   } finally {
     if (version === loadVersion) isLoading.value = false
   }

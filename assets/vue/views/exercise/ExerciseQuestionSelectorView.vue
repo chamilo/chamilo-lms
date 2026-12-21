@@ -56,14 +56,7 @@
       {{ t("Loading") }}
     </div>
 
-    <BaseMessage
-      v-if="errorMessage || actionErrorMessage"
-      type="danger"
-    >
-      {{ errorMessage || actionErrorMessage }}
-    </BaseMessage>
-
-    <template v-if="!isLoading && !errorMessage">
+    <template v-if="!isLoading && !loadFailed">
       <section class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1">
@@ -716,6 +709,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -727,6 +721,7 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -735,8 +730,7 @@ const { requireConfirmation } = useConfirmation()
 const isLoading = ref(false)
 const isActionSaving = ref(false)
 const isAttachingToLearningPath = ref(false)
-const errorMessage = ref("")
-const actionErrorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const questionCount = ref(0)
 const totalScore = ref(0)
@@ -1213,7 +1207,6 @@ async function runQuestionAction(payload) {
   }
 
   isActionSaving.value = true
-  actionErrorMessage.value = ""
 
   try {
     await exerciseService.saveExerciseQuestionAction(
@@ -1228,10 +1221,11 @@ async function runQuestionAction(payload) {
     await loadQuestionSelector()
   } catch (error) {
     console.error("Error processing exercise question action", error)
-    actionErrorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not update exercise questions")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not update exercise questions"),
+    )
     await loadQuestionSelector()
   } finally {
     isActionSaving.value = false
@@ -1239,14 +1233,12 @@ async function runQuestionAction(payload) {
 }
 
 async function finishLearningPathCreation() {
-  errorMessage.value = ""
-
   if (!learningPathContext.value) {
     return
   }
 
   if (questionCount.value <= 0) {
-    errorMessage.value = t("Add at least one question before returning to the learning path.")
+    showWarningNotification(t("Add at least one question before returning to the learning path."))
     return
   }
 
@@ -1263,10 +1255,11 @@ async function finishLearningPathCreation() {
     await router.push(learningPathBackRoute.value)
   } catch (error) {
     console.error("Error adding exercise to learning path", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not add the exercise to the learning path")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not add the exercise to the learning path"),
+    )
   } finally {
     isAttachingToLearningPath.value = false
   }
@@ -1274,12 +1267,13 @@ async function finishLearningPathCreation() {
 
 async function loadQuestionSelector() {
   if (!exerciseId) {
-    errorMessage.value = t("A valid exercise id is required.")
+    loadFailed.value = true
+    showErrorNotification(t("A valid exercise id is required."))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseQuestions(getContextParams(), exerciseId)
@@ -1297,7 +1291,8 @@ async function loadQuestionSelector() {
     canRecycleQuestions.value = response.canRecycleQuestions !== false
   } catch (error) {
     console.error("Error loading exercise questions", error)
-    errorMessage.value = t("Could not load exercise questions")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load exercise questions"))
   } finally {
     isLoading.value = false
   }

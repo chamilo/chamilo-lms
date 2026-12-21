@@ -170,20 +170,6 @@
       </div>
     </form>
 
-    <BaseMessage
-      v-if="successMessage"
-      type="success"
-    >
-      {{ successMessage }}
-    </BaseMessage>
-
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <template v-if="canManage">
       <BaseTable
         v-model:selected-items="selectedExercises"
@@ -600,10 +586,10 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
@@ -614,6 +600,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const { requireConfirmation } = useConfirmation()
 const route = useRoute()
 const router = useRouter()
@@ -624,8 +611,6 @@ const settings = ref({})
 const canManage = ref(false)
 const canCreate = ref(false)
 const isLoading = ref(false)
-const successMessage = ref("")
-const errorMessage = ref("")
 const selectedExercises = ref([])
 const bulkAction = ref("")
 const searchTerm = ref(getSearchQuery())
@@ -810,7 +795,7 @@ function deselectAllExercises() {
 
 function confirmBulkAction() {
   if (!canApplyBulkAction.value) {
-    errorMessage.value = t("No exercises selected")
+    showWarningNotification(t("No exercises selected"))
 
     return
   }
@@ -824,8 +809,6 @@ function confirmBulkAction() {
 
 async function runBulkAction() {
   isLoading.value = true
-  successMessage.value = ""
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.saveExerciseListAction(
@@ -838,10 +821,10 @@ async function runBulkAction() {
     selectedExercises.value = []
     bulkAction.value = ""
     await loadExercises()
-    successMessage.value = displayText(response?.message, t("Bulk action completed"))
+    showSuccessNotification(displayText(response?.message, t("Bulk action completed")))
   } catch (error) {
     console.error("Error running exercise bulk action", error)
-    errorMessage.value = t("Could not update exercises")
+    showErrorNotification(t("Could not update exercises"))
   } finally {
     isLoading.value = false
   }
@@ -849,8 +832,6 @@ async function runBulkAction() {
 
 async function runExerciseAction(exercise, action) {
   isLoading.value = true
-  successMessage.value = ""
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.saveExerciseListAction(
@@ -861,10 +842,10 @@ async function runExerciseAction(exercise, action) {
       getContextParams(),
     )
     await loadExercises()
-    successMessage.value = displayText(response?.message, t("Saved"))
+    showSuccessNotification(displayText(response?.message, t("Saved")))
   } catch (error) {
     console.error("Error running exercise action", error)
-    errorMessage.value = t("Could not update exercise")
+    showErrorNotification(t("Could not update exercise"))
   } finally {
     isLoading.value = false
   }
@@ -922,7 +903,6 @@ function confirmCleanAllResults() {
 
 async function loadExercises() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseList(getListParams())
@@ -936,7 +916,7 @@ async function loadExercises() {
     canCreate.value = true === response.canCreate
   } catch (error) {
     console.error("Error loading exercises", error)
-    errorMessage.value = t("Could not load exercises")
+    showErrorNotification(t("Could not load exercises"))
   } finally {
     isLoading.value = false
   }

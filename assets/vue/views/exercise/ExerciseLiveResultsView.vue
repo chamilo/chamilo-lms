@@ -129,13 +129,6 @@
       </div>
     </form>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No results found')"
@@ -239,10 +232,10 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
@@ -250,6 +243,7 @@ import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -259,7 +253,6 @@ const DEFAULT_LIVE_MINUTES = 60
 
 const isLoading = ref(false)
 const isAutoRefreshEnabled = ref(true)
-const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
 const attempts = ref([])
@@ -338,12 +331,11 @@ function getExerciseId() {
 async function loadLiveResults() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseLiveResults(getLiveParams(), exerciseId)
@@ -354,7 +346,7 @@ async function loadLiveResults() {
     filters.value = response.filters || {}
   } catch (error) {
     console.error("Error loading exercise live results", error)
-    errorMessage.value = t("Could not load live results")
+    showErrorNotification(t("Could not load live results"))
   } finally {
     isLoading.value = false
     restartAutoRefresh()

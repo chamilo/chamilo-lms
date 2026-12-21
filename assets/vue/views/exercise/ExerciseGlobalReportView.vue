@@ -50,31 +50,24 @@
         </button>
       </div>
     </form>
-
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
   </section>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
 const selectedCourseId = ref(getCourseIdFromRoute())
 const courseOptions = ref([])
 const actionUrls = ref({})
@@ -97,7 +90,6 @@ function getCourseIdFromRoute() {
 
 async function loadGlobalReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseGlobalReport({ cid: selectedCourseId.value })
@@ -109,7 +101,7 @@ async function loadGlobalReport() {
     }
   } catch (error) {
     console.error("Error loading exercise global report", error)
-    errorMessage.value = t("Could not load exercise global report")
+    showErrorNotification(t("Could not load exercise global report"))
   } finally {
     isLoading.value = false
   }

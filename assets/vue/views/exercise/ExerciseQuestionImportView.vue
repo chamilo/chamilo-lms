@@ -24,56 +24,6 @@
       {{ errorMessage }}
     </BaseMessage>
 
-    <BaseMessage
-      v-if="successMessage"
-      type="success"
-    >
-      <p class="font-semibold">{{ successMessage }}</p>
-      <p
-        v-if="importedQuestionCount > 0"
-        class="mt-1"
-      >
-        {{ t("Imported questions") }}: {{ importedQuestionCount }}
-      </p>
-      <p
-        v-if="skippedQuestionCount > 0"
-        class="mt-1"
-      >
-        {{ t("Skipped questions") }}: {{ skippedQuestionCount }}
-      </p>
-      <p
-        v-if="learningPathMessage"
-        class="mt-1"
-      >
-        {{ t(learningPathMessage) }}
-      </p>
-      <div
-        v-if="createdExerciseId"
-        class="mt-3 flex flex-wrap gap-2"
-      >
-        <BaseButton
-          :label="t('Edit questions')"
-          icon="edit"
-          type="primary"
-          :route="{
-            name: 'ExerciseQuestions',
-            params: { ...route.params, exerciseId: createdExerciseId },
-            query: getContextParams(),
-          }"
-        />
-        <BaseButton
-          :label="t('Configure')"
-          icon="settings"
-          type="secondary"
-          :route="{
-            name: 'ExerciseEdit',
-            params: { ...route.params, exerciseId: createdExerciseId },
-            query: getContextParams(),
-          }"
-        />
-      </div>
-    </BaseMessage>
-
     <form
       class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
       @submit.prevent="submitImport"
@@ -176,6 +126,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -192,6 +143,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const title = ref("")
@@ -204,7 +156,6 @@ const incorrectScore = ref("")
 const selectedFile = ref(null)
 const isLoading = ref(false)
 const errorMessage = ref("")
-const successMessage = ref("")
 const rowErrors = ref([])
 const createdExerciseId = ref(null)
 const importedQuestionCount = ref(0)
@@ -305,7 +256,7 @@ async function loadImportData() {
     actionUrls.value = response.actionUrls || {}
   } catch (error) {
     console.error("Error loading exercise question import data", error)
-    errorMessage.value = t("Could not load data")
+    showErrorNotification(t("Could not load data"))
   } finally {
     isLoading.value = false
   }
@@ -319,7 +270,6 @@ async function submitImport() {
 
   isLoading.value = true
   errorMessage.value = ""
-  successMessage.value = ""
   rowErrors.value = []
 
   const formData = new FormData()
@@ -337,7 +287,7 @@ async function submitImport() {
 
   try {
     const response = await exerciseService.importExerciseQuestions(props.importType, formData, getContextParams())
-    successMessage.value = t(response.message || defaultSuccessMessage())
+    showSuccessNotification(t(response.message || defaultSuccessMessage()))
     createdExerciseId.value = response.exerciseId || null
     importedQuestionCount.value = Number(response.importedQuestionCount || 0)
     skippedQuestionCount.value = Number(response.skippedQuestionCount || 0)
@@ -346,7 +296,9 @@ async function submitImport() {
     learningPathItemId.value = response.learningPathItemId || null
   } catch (error) {
     console.error("Error importing exercise questions", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import questions")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import questions"),
+    )
   } finally {
     isLoading.value = false
   }

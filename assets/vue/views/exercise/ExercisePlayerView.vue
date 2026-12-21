@@ -51,14 +51,7 @@
       {{ t("Loading") }}
     </div>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <template v-if="!isLoading && !errorMessage">
+    <template v-if="!isLoading && !loadFailed">
       <header class="space-y-3 rounded-xl border border-gray-20 bg-white p-5 shadow-sm">
         <div class="space-y-2">
           <h1 class="text-2xl font-semibold text-gray-90">
@@ -201,24 +194,6 @@
               {{ t("Category") }}: {{ currentCategoryLabel }}
             </div>
             <div
-              v-if="attemptMessage"
-              class="text-support-4"
-            >
-              {{ attemptMessage }}
-            </div>
-            <div
-              v-if="answerSaveMessage"
-              class="text-success"
-            >
-              {{ answerSaveMessage }}
-            </div>
-            <div
-              v-if="answerSaveError"
-              class="text-danger"
-            >
-              {{ answerSaveError }}
-            </div>
-            <div
               v-if="isTimeExpired"
               class="text-danger"
             >
@@ -229,18 +204,6 @@
               class="text-warning"
             >
               {{ t("Question time reached. Saving your answer.") }}
-            </div>
-            <div
-              v-if="finishMessage"
-              class="text-support-4"
-            >
-              {{ finishMessage }}
-            </div>
-            <div
-              v-if="finishError"
-              class="text-danger"
-            >
-              {{ finishError }}
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -270,12 +233,6 @@
           >
             {{ t("Review selected questions") }}
           </p>
-          <div
-            v-if="reviewFlagError"
-            class="text-sm text-danger"
-          >
-            {{ reviewFlagError }}
-          </div>
         </div>
 
         <div class="space-y-2">
@@ -1883,12 +1840,6 @@
           {{ categoryReminder.categoryDescription }}
         </p>
         <div
-          v-if="categoryReminderError"
-          class="text-danger"
-        >
-          {{ categoryReminderError }}
-        </div>
-        <div
           v-if="isReviewAnswersEnabled && categoryReminderQuestions.length > 0"
           class="space-y-2"
         >
@@ -2035,14 +1986,14 @@ import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showErrorNotification } = useNotification()
+const { showErrorNotification, showInfoNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
 const isRecordingHelpVisible = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const description = ref("")
 const isDescriptionVisible = ref(false)
@@ -2060,10 +2011,7 @@ const oralRecorders = new Map()
 const activeAttempt = ref(null)
 const currentQuestionIndex = ref(0)
 const isStartingAttempt = ref(false)
-const attemptMessage = ref("")
 const isSavingAnswer = ref(false)
-const answerSaveError = ref("")
-const answerSaveMessage = ref("")
 const isQuestionFeedbackReportDialogVisible = ref(false)
 const questionFeedbackReportQuestion = ref(null)
 const questionFeedbackReportText = ref("")
@@ -2072,15 +2020,12 @@ const questionFeedbackReportSuccessQuestionId = ref(0)
 const isSubmittingQuestionFeedbackReport = ref(false)
 const isFinishingAttempt = ref(false)
 const isPreviewFinished = ref(false)
-const finishError = ref("")
-const finishMessage = ref("")
 const savedQuestionIds = ref(new Set())
 const reviewQuestionIds = ref(new Set())
 const isReviewReminderVisible = ref(false)
 const reviewQueue = ref([])
 const reviewQueueIndex = ref(0)
 const isReviewFlagSaving = ref(false)
-const reviewFlagError = ref("")
 const draggedMatchingOptionId = ref(null)
 const selectedMatchingOptions = ref({})
 const readingProgress = ref({})
@@ -2102,7 +2047,6 @@ const feedbackShownOnLastSave = ref(false)
 const categoryReminder = ref(null)
 const isCategoryReminderDialogVisible = ref(false)
 const isCategoryReminderProceeding = ref(false)
-const categoryReminderError = ref("")
 const confirmedSavedAnswers = ref(false)
 const isZoomDialogVisible = ref(false)
 const zoomImageSrc = ref("")
@@ -2492,7 +2436,6 @@ async function saveQuestionReviewLater(questionId, checked) {
   }
 
   isReviewFlagSaving.value = true
-  reviewFlagError.value = ""
 
   try {
     const response = await exerciseService.saveExerciseRuntimeAnswer(
@@ -2516,7 +2459,7 @@ async function saveQuestionReviewLater(questionId, checked) {
   } catch (error) {
     console.error("Error saving exercise review flag", error)
     setQuestionReviewState(safeQuestionId, !checked)
-    reviewFlagError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isReviewFlagSaving.value = false
   }
@@ -2528,7 +2471,6 @@ async function setAllReviewQuestions(checked) {
   }
 
   isReviewFlagSaving.value = true
-  reviewFlagError.value = ""
 
   const previousQuestionIds = new Set(reviewQuestionIds.value)
 
@@ -2565,7 +2507,7 @@ async function setAllReviewQuestions(checked) {
     console.error("Error saving exercise review list", error)
     reviewQuestionIds.value = previousQuestionIds
     syncReviewLaterAnswerState()
-    reviewFlagError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isReviewFlagSaving.value = false
   }
@@ -2573,7 +2515,6 @@ async function setAllReviewQuestions(checked) {
 
 function showCategoryReminder(reminder) {
   categoryReminder.value = reminder || null
-  categoryReminderError.value = ""
   isCategoryReminderDialogVisible.value = true
   feedbackShownOnLastSave.value = true
 }
@@ -2581,7 +2522,6 @@ function showCategoryReminder(reminder) {
 function closeCategoryReminder() {
   isCategoryReminderDialogVisible.value = false
   categoryReminder.value = null
-  categoryReminderError.value = ""
   syncQuestionCountdown()
 }
 
@@ -2629,7 +2569,6 @@ async function confirmCategoryReminder() {
   }
 
   isCategoryReminderProceeding.value = true
-  categoryReminderError.value = ""
 
   try {
     feedbackShownOnLastSave.value = false
@@ -2650,7 +2589,7 @@ async function confirmCategoryReminder() {
     syncQuestionCountdown()
   } catch (error) {
     console.error("Error confirming exercise category reminder", error)
-    categoryReminderError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isCategoryReminderProceeding.value = false
   }
@@ -2815,7 +2754,6 @@ async function handleExpiredTimeLimit() {
 
   isTimeExpired.value = true
   isAutoFinishingExpiredAttempt.value = true
-  attemptMessage.value = t("Time limit reached. Finishing the attempt.")
 
   await finishAttempt({ skipDraftSave: true, expiredByTimer: true })
 }
@@ -2877,7 +2815,6 @@ async function handleQuestionTimeLimit() {
 
   isQuestionTimeExpired.value = true
   isAutoAdvancingTimedQuestion.value = true
-  answerSaveMessage.value = t("Question time reached. Saving your answer.")
 
   const saved = await saveVisibleAnswers({
     afterFeedback: canMoveNext.value ? "next" : "finish",
@@ -3045,7 +2982,7 @@ async function submitQuestionFeedbackReport() {
     questionFeedbackReportText.value = ""
   } catch (error) {
     console.error("Error reporting exercise question feedback", error)
-    questionFeedbackReportError.value = t("Could not send the report.")
+    showErrorNotification(t("Could not send the report."))
   } finally {
     isSubmittingQuestionFeedbackReport.value = false
   }
@@ -3160,12 +3097,13 @@ function getExerciseId() {
 async function loadRuntime() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseRuntime(getContextParams(), exerciseId)
@@ -3208,7 +3146,8 @@ async function loadRuntime() {
     prepareVisibleOnlyofficeDocuments()
   } catch (error) {
     console.error("Error loading exercise runtime", error)
-    errorMessage.value = t("Could not load exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load exercise"))
   } finally {
     isLoading.value = false
   }
@@ -3222,7 +3161,6 @@ async function startAttempt() {
   }
 
   isStartingAttempt.value = true
-  attemptMessage.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -3242,7 +3180,7 @@ async function startAttempt() {
       activeAttempt.value = response
       canSubmit.value = true === response.canFinish && true !== response.usesLegacyRuntime
       usesLegacySubmit.value = true === response.usesLegacyRuntime
-      attemptMessage.value = response.message || t("Attempt started")
+      showInfoNotification(response.message || t("Attempt started"))
       confirmedSavedAnswers.value = false
       applyAttemptState(response)
       reorderQuestionsFromAttempt(response.questionIds || [])
@@ -3400,16 +3338,14 @@ async function saveSingleQuestionAnswer(question) {
   }
 
   isSavingAnswer.value = true
-  answerSaveError.value = ""
-  answerSaveMessage.value = ""
   feedbackShownOnLastSave.value = false
 
   try {
     await saveQuestionDraftAnswer(question, "none")
-    answerSaveMessage.value = t("Draft answer saved")
+    showSuccessNotification(t("Draft answer saved"))
   } catch (error) {
     console.error("Error saving exercise draft answer", error)
-    answerSaveError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isSavingAnswer.value = false
   }
@@ -3426,8 +3362,6 @@ async function saveVisibleAnswers(options = {}) {
   }
 
   isSavingAnswer.value = true
-  answerSaveError.value = ""
-  answerSaveMessage.value = ""
   feedbackShownOnLastSave.value = false
 
   try {
@@ -3439,12 +3373,15 @@ async function saveVisibleAnswers(options = {}) {
       await saveQuestionDraftAnswer(question, options.afterFeedback || "none")
     }
 
-    answerSaveMessage.value = t("Draft answer saved")
+    // Saves on Next/Previous and on the timers stay silent: only the Save button confirms it.
+    if (!options.afterFeedback) {
+      showSuccessNotification(t("Draft answer saved"))
+    }
 
     return true
   } catch (error) {
     console.error("Error saving exercise draft answer", error)
-    answerSaveError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
 
     return false
   } finally {
@@ -3458,8 +3395,6 @@ function finishPreview() {
   }
 
   isPreviewFinished.value = true
-  finishError.value = ""
-  finishMessage.value = ""
   window.scrollTo({ top: 0, behavior: "smooth" })
 }
 
@@ -3502,8 +3437,6 @@ async function finishAttempt(options = {}) {
   }
 
   isFinishingAttempt.value = true
-  finishError.value = ""
-  finishMessage.value = ""
 
   try {
     const response = await exerciseService.finishExerciseRuntimeAttempt(
@@ -3527,7 +3460,7 @@ async function finishAttempt(options = {}) {
     }
     canSubmit.value = false
     stopCountdownTimer()
-    finishMessage.value = response.message ? t(response.message) : t("Attempt finished")
+    showSuccessNotification(response.message ? t(response.message) : t("Attempt finished"))
     syncLearnpathParentFromFinish(response)
 
     await router.push({
@@ -3541,7 +3474,7 @@ async function finishAttempt(options = {}) {
     })
   } catch (error) {
     console.error("Error finishing exercise attempt", error)
-    finishError.value = t("Could not finish the attempt")
+    showErrorNotification(t("Could not finish the attempt"))
   } finally {
     isFinishingAttempt.value = false
     isAutoFinishingExpiredAttempt.value = false

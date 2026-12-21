@@ -45,7 +45,8 @@ Feature: Resend a course invitation from the admin dashboard
     And I wait up to 30 seconds for the element "input[name='lastname']" to appear
     And I fill in "lastname" with "Rsndlast"
     And I press "Search for student"
-    And I wait up to 30 seconds for the element "text=rsndinv@example.com" to appear
+    # The results show the username, not the e-mail.
+    And I wait up to 30 seconds for the element "td:has-text('rsndinv')" to appear
     # No session yet: only a new invitation is possible.
     Then I should see "Send course invitation"
     And I should not see "Resend invitation"
@@ -63,8 +64,10 @@ Feature: Resend a course invitation from the admin dashboard
     And I am on "/admin/session-list?list_type=all&keyword=RSNDINV"
     And I wait for the page to be loaded
     # The list loads its rows after the page: the step below gives up after 5 seconds.
-    And I wait up to 30 seconds for the element "text=Rsndlast Rsndfirst () Resend RSNDINV" to appear
-    And I delete the session "Rsndlast Rsndfirst () Resend RSNDINV" if present
+    # The session is named "<last name> <first name> <course title>", without the
+    # learner's code between parentheses.
+    And I wait up to 30 seconds for the element "text=Rsndlast Rsndfirst Resend RSNDINV" to appear
+    And I delete the session "Rsndlast Rsndfirst Resend RSNDINV" if present
     Given I am on "/admin/course-list?keyword=RSNDINV"
     And I wait for the page to be loaded
     Then I click the "[title='Delete']" icon in the row for "Resend RSNDINV"

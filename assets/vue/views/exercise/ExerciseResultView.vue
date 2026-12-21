@@ -87,7 +87,6 @@
               :icon="attempt.passed ? 'mdi mdi-check-circle' : 'mdi mdi-alert-circle'"
               :label="attempt.passed ? t('Passed') : t('Failed')"
               :type="attempt.passed ? 'success' : 'danger'"
-              variant="light"
             />
           </div>
 
@@ -158,7 +157,6 @@
                       :label="t('AI-assisted')"
                       icon="mdi mdi-robot-outline"
                       type="neutral"
-                      variant="light"
                     />
                   </div>
                   <div
@@ -485,7 +483,6 @@
                   v-if="visibility.showQuestionScore && question.score !== null && question.maxScore !== null"
                   :label="`${t('Score')}: ${formatNumber(question.score)} / ${formatNumber(question.maxScore)}`"
                   :type="questionScoreType(question)"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="
@@ -495,13 +492,11 @@
                   "
                   :label="questionResultBadgeLabel(question)"
                   :type="questionResultBadgeType(question)"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="question.pendingCorrection"
                   :label="t('Pending correction')"
                   type="warning"
-                  variant="light"
                 />
               </div>
             </div>
@@ -532,13 +527,11 @@
                       v-if="visibility.showStudentAnswers !== false && choice.selected"
                       :label="t('Your answer')"
                       type="info"
-                      variant="light"
                     />
                     <BaseTag
                       v-if="choice.correct"
                       :label="t('Correct answer')"
                       type="success"
-                      variant="light"
                     />
                   </div>
                 </div>
@@ -574,19 +567,16 @@
                     v-if="visibility.showStudentAnswers !== false"
                     :label="`${t('Your answer')}: ${translateOptionTitle(choice.selectedOptionLabel) || t('No answer')}`"
                     type="info"
-                    variant="light"
                   />
                   <BaseTag
                     v-if="choice.selectedDegreeLabel"
                     :label="`${t('Degree of certainty that my answer will be considered correct')}: ${choice.selectedDegreeLabel}`"
                     type="neutral"
-                    variant="light"
                   />
                   <BaseTag
                     v-if="choice.correctOptionLabel"
                     :label="`${t('Correct answer')}: ${translateOptionTitle(choice.correctOptionLabel)}`"
                     type="success"
-                    variant="light"
                   />
                 </div>
                 <div
@@ -1097,7 +1087,6 @@
                         v-if="aiCorrectionForms[question.id].score !== null"
                         :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
                         type="info"
-                        variant="light"
                       />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
@@ -1376,7 +1365,6 @@
                         v-if="aiCorrectionForms[question.id].score !== null"
                         :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
                         type="info"
-                        variant="light"
                       />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
@@ -1645,7 +1633,6 @@
                         v-if="aiCorrectionForms[question.id].score !== null"
                         :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
                         type="info"
-                        variant="light"
                       />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"
@@ -1898,7 +1885,6 @@
                         v-if="aiCorrectionForms[question.id].score !== null"
                         :label="`${t('Suggested score')}: ${aiCorrectionForms[question.id].score} / ${formatNumber(question.maxScore || 0)}`"
                         type="info"
-                        variant="light"
                       />
                       <BaseTextArea
                         v-model="aiCorrectionForms[question.id].feedback"

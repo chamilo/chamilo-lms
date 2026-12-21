@@ -147,14 +147,12 @@
                 <BaseTag
                   :label="user.isActive ? t('Active') : t('Inactive')"
                   :type="user.isActive ? 'success' : 'danger'"
-                  variant="light"
                 />
               </td>
               <td class="px-4 py-2">
                 <BaseTag
                   :label="user.hasLocalAccess ? t('Local user') : t('External user')"
                   :type="user.hasLocalAccess ? 'success' : 'warning'"
-                  variant="light"
                 />
               </td>
               <td

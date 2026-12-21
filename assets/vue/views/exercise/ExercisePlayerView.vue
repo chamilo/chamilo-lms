@@ -89,54 +89,45 @@
           <BaseTag
             :label="`${t('Questions')}: ${questionCount}`"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             :label="`${t('Total score')}: ${totalScore}`"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             v-if="settings.duration"
             :label="`${t('Duration')}: ${t('{0} min', [settings.duration])}`"
             type="info"
-            variant="light"
           />
           <BaseTag
             v-if="settings.maxAttempt"
             :label="`${t('Attempts')}: ${settings.maxAttempt}`"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             v-if="settings.oneQuestionPerPage"
             :label="t('One question per page')"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             v-if="settings.randomQuestions"
             :label="`${t('Random questions')}: ${settings.randomQuestions}`"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             v-if="settings.randomAnswers"
             :label="t('Random answers')"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             v-if="settings.preventBackwards"
             :label="t('Prevent moving backwards')"
             type="neutral"
-            variant="light"
           />
           <BaseTag
             v-if="settings.showPreviousButton === false"
             :label="t('Previous button hidden')"
             type="neutral"
-            variant="light"
           />
         </div>
       </header>
@@ -312,7 +303,6 @@
                 class="mt-1"
                 :label="t('Questions without answer')"
                 type="danger"
-                variant="light"
               />
             </span>
           </label>
@@ -457,13 +447,11 @@
                 v-if="settings.showQuestionMaxScore !== false"
                 :label="`${t('Maximum score')}: ${question.score}`"
                 type="neutral"
-                variant="light"
               />
               <BaseTag
                 v-if="savedQuestionIds.has(Number(question.id))"
                 :label="t('Draft saved')"
                 type="success"
-                variant="light"
               />
             </div>
           </div>
@@ -1926,7 +1914,6 @@
                 class="mt-1"
                 :label="t('Questions without answer')"
                 type="danger"
-                variant="light"
               />
             </span>
           </label>

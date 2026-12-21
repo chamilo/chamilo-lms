@@ -471,19 +471,16 @@
                           <BaseTag
                             :label="`${t('Blanks')}: ${question.fillBlanks.items?.length || 0}`"
                             type="neutral"
-                            variant="light"
                           />
                           <BaseTag
                             v-if="question.fillBlanks.switchable"
                             :label="t('Switchable blanks')"
                             type="info"
-                            variant="light"
                           />
                           <BaseTag
                             v-if="question.fillBlanks.caseInsensitive"
                             :label="t('Case insensitive')"
                             type="info"
-                            variant="light"
                           />
                         </div>
                         <div
@@ -539,7 +536,6 @@
                             :key="`${question.id}-matching-option-${option.position}`"
                             :label="`${option.label}: ${displayText(option.answer, t('Option'))}`"
                             type="neutral"
-                            variant="light"
                           />
                         </div>
 
@@ -610,7 +606,6 @@
                           <BaseTag
                             :label="`${t('Orientation')}: ${question.draggable.orientation === 'v' ? t('Vertical') : t('Horizontal')}`"
                             type="neutral"
-                            variant="light"
                           />
                         </div>
 
@@ -677,7 +672,6 @@
                                   v-if="isTrueFalseQuestionType(question.type)"
                                   :label="trueFalseChoiceLabel(answer)"
                                   type="neutral"
-                                  variant="light"
                                 />
                                 <input
                                   v-else

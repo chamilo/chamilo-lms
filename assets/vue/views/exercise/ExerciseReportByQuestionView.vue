@@ -65,17 +65,14 @@
             <BaseTag
               :label="`${t('Questions')}: ${summary.totalQuestions || 0}`"
               type="info"
-              variant="light"
             />
             <BaseTag
               :label="`${t('Configured answers')}: ${summary.totalAnswers || 0}`"
               type="success"
-              variant="light"
             />
             <BaseTag
               :label="`${t('Selection')}: ${summary.totalSelections || 0}`"
               type="warning"
-              variant="light"
             />
           </div>
         </div>
@@ -131,7 +128,6 @@
               class="w-fit"
               :label="`${t('Selection')}: ${question.totalSelections || 0}`"
               type="neutral"
-              variant="light"
             />
           </div>
         </div>
@@ -174,7 +170,6 @@
               <BaseTag
                 :label="question.usesSpecialCounting ? '—' : data.correct ? t('Yes') : t('No')"
                 :type="!question.usesSpecialCounting && data.correct ? 'success' : 'neutral'"
-                variant="light"
               />
             </template>
           </Column>

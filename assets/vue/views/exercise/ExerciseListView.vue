@@ -239,26 +239,22 @@
                   v-if="!data.visible"
                   :label="t('Hidden')"
                   type="neutral"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="data.isLinkedToLearningPath"
                   :title="t(data.learningPathReadOnlyMessage)"
                   :label="t('Learning path')"
                   type="warning"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="data.duration"
                   :label="`${t('Duration')}: ${formatDuration(data.duration)}`"
                   type="info"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="data.maxAttempt"
                   :label="`${t('Attempts')}: ${data.maxAttempt}`"
                   type="neutral"
-                  variant="light"
                 />
               </div>
             </div>
@@ -296,7 +292,6 @@
             <BaseTag
               :label="availabilityLabel(data.availabilityStatus)"
               :type="availabilityTagType(data.availabilityStatus)"
-              variant="light"
             />
           </template>
         </Column>

@@ -77,22 +77,18 @@
         <BaseTag
           :label="`${t('Eligible')}: ${counts.delete}`"
           type="success"
-          variant="light"
         />
         <BaseTag
           :label="`${t('Pending')}: ${counts.pending}`"
           type="info"
-          variant="light"
         />
         <BaseTag
           :label="`${t('Blocked')}: ${counts.blocked}`"
           type="danger"
-          variant="light"
         />
         <BaseTag
           :label="`${t('Disabled')}: ${counts.disabled}`"
           type="neutral"
-          variant="light"
         />
       </div>
       <BaseTable
@@ -120,7 +116,6 @@
             <BaseTag
               :label="statusLabel(data.decision.action)"
               :type="statusType(data.decision.action)"
-              variant="light"
             />
           </template>
         </Column>

@@ -419,7 +419,6 @@ onMounted(() => {
           <BaseTag
             :label="String(usersNotInGroup.length)"
             type="info"
-            variant="light"
           />
         </div>
         <div class="h-80 overflow-y-auto">
@@ -484,7 +483,6 @@ onMounted(() => {
           <BaseTag
             :label="String(usersInGroup.length)"
             type="success"
-            variant="light"
           />
         </div>
         <div class="h-80 overflow-y-auto">

@@ -119,7 +119,6 @@
               class="w-fit"
               :label="item.scored ? t('Scored') : t('Not scored yet')"
               :type="item.scored ? 'success' : 'warning'"
-              variant="light"
             />
           </div>
 

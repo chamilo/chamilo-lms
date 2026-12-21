@@ -107,7 +107,6 @@
               :label="statusLabel(data.status)"
               :type="statusType(data.status)"
               class="whitespace-nowrap"
-              variant="light"
             />
           </template>
         </Column>

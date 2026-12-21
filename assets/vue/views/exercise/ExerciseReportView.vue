@@ -266,13 +266,11 @@
             <BaseTag
               :label="`${t('Attempts')}: ${attempts.length}`"
               type="info"
-              variant="light"
             />
             <BaseTag
               v-if="pendingCorrectionCount > 0"
               :label="`${t('Pending corrections')}: ${pendingCorrectionCount}`"
               type="warning"
-              variant="light"
             />
           </div>
         </div>
@@ -517,7 +515,6 @@
           <BaseTag
             :label="t(data.statusLabel || 'Completed')"
             :type="statusType(data.status)"
-            variant="light"
           />
         </template>
       </Column>

@@ -74,17 +74,14 @@
             <BaseTag
               :label="`${t('Attempts')}: ${summary.totalAttempts || 0}`"
               type="info"
-              variant="light"
             />
             <BaseTag
               :label="`${t('Ongoing attempts')}: ${summary.ongoingAttempts || 0}`"
               type="warning"
-              variant="light"
             />
             <BaseTag
               :label="`${t('Completed attempts')}: ${summary.completedAttempts || 0}`"
               type="success"
-              variant="light"
             />
           </div>
         </div>
@@ -232,7 +229,6 @@
           <BaseTag
             :label="t(data.statusLabel || 'Completed')"
             :type="statusType(data.status)"
-            variant="light"
           />
         </template>
       </Column>

@@ -703,19 +703,19 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
   <pre>…</pre>
 </BaseMessage>
 
-<BaseTag :label="t(data.statusLabel)" :type="statusType(data.status)" variant="light" />
+<BaseTag :label="t(data.statusLabel)" :type="statusType(data.status)" />
 ```
 
 **Props:** `type` — `success`, `info`, `warning`, `danger` (`BaseTag` also takes `primary`,
-`secondary` and `neutral`); `variant` — `filled` (default, solid theme colour); `BaseTag` also takes
-`light` (light tint, `X-border` border, `gray-90` text); `BaseMessage` also takes `card` (Figma "Alerts": white card with a
+`secondary` and `neutral`). Both use the solid theme colour, with white text (`gray-90` on
+`warning`, as in Figma "Alerts"); `BaseTag` has no `variant`. `BaseMessage` also takes `variant="card"` (Figma "Alerts": white card with a
 shadow, no border nor icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
 question, buttons or a field; `BaseMessage` also takes `title`, `BaseTag` takes
 `label` (required) and `icon`. Content of a message goes in the **default slot**.
 
 **When to use them:** a notice inside a page (errors, results, help boxes) → `BaseMessage`; a
 status or a short label in a list → `BaseTag` (PrimeVue `Tag`, not `Badge`, which is a counter
-on another element). Use the default `filled` for a notice (`BaseMessage`) and `variant="light"` for a status (`BaseTag`). **Do not**
+on another element). **Do not**
 build them as a `<div>`/`<span>` with colour utilities: the styles live in `_messages.scss` and
 `_tags.scss`. For a helper that picks the colour, return a `type`, never a class name.
 

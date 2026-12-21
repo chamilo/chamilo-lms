@@ -261,24 +261,20 @@
                 <BaseTag
                   :label="t(question.typeLabel)"
                   type="neutral"
-                  variant="light"
                 />
                 <BaseTag
                   :label="`${t('Difficulty')}: ${question.difficulty}`"
                   type="neutral"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="question.source?.courseCode"
                   :label="`${t('Source')}: ${question.source.courseCode}`"
                   type="neutral"
-                  variant="light"
                 />
                 <BaseTag
                   v-if="question.orphan"
                   :label="t('Orphan question')"
                   type="warning"
-                  variant="light"
                 />
               </div>
 
@@ -358,7 +354,6 @@
                       v-if="answer.correct"
                       :label="t('Correct answer')"
                       type="success"
-                      variant="light"
                     />
                     <span class="rounded-full bg-white px-2 py-1 text-gray-90">
                       {{ t("Score") }}: {{ formatScore(answer.score) }}
@@ -400,7 +395,6 @@
                       :label="t('The test has been deleted')"
                       class="mt-2"
                       type="danger"
-                      variant="light"
                     />
                   </div>
                   <BaseButton

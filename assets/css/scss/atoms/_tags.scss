@@ -9,8 +9,9 @@
     @apply bg-error;
   }
 
+  // Figma "Alerts": dark text on the warning colour, as in BaseMessage.
   &-warn {
-    @apply bg-warning;
+    @apply bg-warning text-gray-90;
   }
 
   &-info {
@@ -31,31 +32,6 @@
 
   &-icon {
     @apply me-1.5;
-  }
-
-  // Light tint (BaseTag variant="light"): the border carries the colour, the text stays readable in gray-90.
-  &.p-tag-light {
-    @apply border text-gray-90;
-
-    &.p-tag-info {
-      @apply bg-info-light border-info-border;
-    }
-
-    &.p-tag-success {
-      @apply bg-success-light border-success-border;
-    }
-
-    &.p-tag-warn {
-      @apply bg-warning-light border-warning-border;
-    }
-
-    &.p-tag-danger {
-      @apply bg-danger-light border-danger-border;
-    }
-
-    &.p-tag-contrast {
-      @apply bg-gray-20 border-gray-25;
-    }
   }
 }
 

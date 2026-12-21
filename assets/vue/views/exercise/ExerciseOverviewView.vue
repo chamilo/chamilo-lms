@@ -79,13 +79,11 @@
             <BaseTag
               :label="availabilityLabel(overview.availabilityStatus)"
               :type="availabilityTagType(overview.availabilityStatus)"
-              variant="light"
             />
             <BaseTag
               v-if="!overview.visible"
               :label="t('Hidden')"
               type="neutral"
-              variant="light"
             />
           </div>
         </div>
@@ -284,7 +282,6 @@
                   v-if="data.showValidationStatus"
                   :label="data.revised ? t('Validated') : t('Not validated')"
                   :type="data.revised ? 'success' : 'info'"
-                  variant="light"
                 />
               </div>
             </template>

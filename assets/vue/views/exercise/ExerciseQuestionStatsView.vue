@@ -65,17 +65,14 @@
             <BaseTag
               :label="`${t('Questions')}: ${summary.totalQuestions || 0}`"
               type="info"
-              variant="light"
             />
             <BaseTag
               :label="`${t('Answered')}: ${summary.totalAnswered || 0}`"
               type="success"
-              variant="light"
             />
             <BaseTag
               :label="`${t('Wrong answer')}: ${summary.totalWrong || 0}`"
               type="warning"
-              variant="light"
             />
           </div>
         </div>

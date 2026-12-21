@@ -316,7 +316,6 @@ onMounted(() => {
           <BaseTag
             :label="groupTypeLabel(data.groupType)"
             :type="1 === data.groupType ? 'success' : 'info'"
-            variant="light"
           />
         </template>
       </Column>

@@ -146,7 +146,6 @@ function restoreDefault(item) {
           <BaseTag
             :label="item.hidden ? t('Hidden') : t('Visible')"
             :type="item.hidden ? 'neutral' : 'success'"
-            variant="light"
           />
         </div>
 

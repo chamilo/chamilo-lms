@@ -51,12 +51,10 @@ function goBranding() {
         <BaseTag
           :label="`${t('Color theme (preview)')}: ${selectedColorThemeTitle || '—'}`"
           type="neutral"
-          variant="light"
         />
         <BaseTag
           :label="`${t('Visual theme (assets)')}: ${effectiveSlug}`"
           type="neutral"
-          variant="light"
         />
       </div>
 

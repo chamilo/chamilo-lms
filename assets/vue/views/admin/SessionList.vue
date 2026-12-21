@@ -187,7 +187,6 @@
           <BaseTag
             :label="t(data.statusLabel)"
             :type="statusType(data.status)"
-            variant="light"
           />
         </template>
       </Column>

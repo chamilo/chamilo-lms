@@ -37,7 +37,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -107,7 +106,6 @@
         <BaseMessage
           v-if="!overview.accessConditions.timeRequirementMet"
           type="warning"
-          variant="light"
         >
           <p>
             {{

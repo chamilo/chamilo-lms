@@ -240,14 +240,12 @@ onMounted(() => {
     <BaseMessage
       v-if="successMessage"
       type="success"
-      variant="light"
     >
       {{ successMessage }}
     </BaseMessage>
     <BaseMessage
       v-if="errorMessage && !showDialog"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -394,7 +392,6 @@ onMounted(() => {
           v-if="errorMessage"
           class="mb-4"
           type="danger"
-          variant="light"
         >
           {{ errorMessage }}
         </BaseMessage>

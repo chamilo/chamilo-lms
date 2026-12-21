@@ -87,7 +87,6 @@ onMounted(async () => {
     <SectionHeader :title="t('Special exports')" />
     <BaseMessage
       type="warning"
-      variant="light"
       :title="t('This is a very heavy operation. Run it outside normal usage hours.')"
     >
       {{

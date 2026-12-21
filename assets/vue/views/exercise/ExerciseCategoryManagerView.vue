@@ -55,7 +55,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -63,7 +62,6 @@
     <BaseMessage
       v-if="infoMessage"
       type="info"
-      variant="light"
     >
       {{ infoMessage }}
     </BaseMessage>

@@ -20,7 +20,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -28,7 +27,6 @@
     <BaseMessage
       v-if="successMessage"
       type="success"
-      variant="light"
     >
       <p class="font-semibold">{{ successMessage }}</p>
       <p
@@ -153,10 +151,7 @@
       </div>
     </form>
 
-    <BaseMessage
-      type="info"
-      variant="light"
-    >
+    <BaseMessage type="info">
       <p class="font-semibold">{{ t(sampleTitle) }}</p>
       <pre class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-4 text-xs text-gray-90">{{ sample }}</pre>
     </BaseMessage>

@@ -707,8 +707,8 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 ```
 
 **Props:** `type` — `success`, `info`, `warning`, `danger` (`BaseTag` also takes `primary`,
-`secondary` and `neutral`); `variant` — `filled` (default, solid theme colour) or `light` (light
-tint, `X-border` border, `gray-90` text); `BaseMessage` also takes `card` (Figma "Alerts": white card with a
+`secondary` and `neutral`); `variant` — `filled` (default, solid theme colour); `BaseTag` also takes
+`light` (light tint, `X-border` border, `gray-90` text); `BaseMessage` also takes `card` (Figma "Alerts": white card with a
 shadow, no border nor icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
 question, buttons or a field; `BaseMessage` also takes `title`, `BaseTag` takes
 `label` (required) and `icon`. Content of a message goes in the **default slot**.

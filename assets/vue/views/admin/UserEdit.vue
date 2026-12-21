@@ -49,7 +49,6 @@
     <BaseMessage
       v-else-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>

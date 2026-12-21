@@ -59,7 +59,6 @@
     <BaseMessage
       v-if="errorMessage || actionErrorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage || actionErrorMessage }}
     </BaseMessage>
@@ -107,17 +106,13 @@
         <BaseMessage
           v-if="isReadOnlyFromLearningPath"
           type="warning"
-          variant="light"
         >
           <div class="font-medium">
             {{ t(learningPathReadOnlyMessage) }}
           </div>
         </BaseMessage>
 
-        <BaseMessage
-          type="info"
-          variant="light"
-        >
+        <BaseMessage type="info">
           <div class="font-medium">
             {{ summaryText }}
           </div>
@@ -178,7 +173,6 @@
         <BaseMessage
           v-if="0 === questions.length"
           type="warning"
-          variant="light"
         >
           {{ t("Questions list (there is no question so far).") }}
         </BaseMessage>
@@ -261,7 +255,6 @@
                         v-if="question.delineationThresholdsMissing"
                         data-test="delineation-thresholds-warning"
                         type="warning"
-                        variant="light"
                       >
                         <div class="font-medium">
                           {{ t("Thresholds need to be set for the question validation to work.") }}

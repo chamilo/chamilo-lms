@@ -36,7 +36,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -44,7 +43,6 @@
     <BaseMessage
       v-if="successMessage"
       type="success"
-      variant="light"
     >
       {{ successMessage }}
     </BaseMessage>
@@ -61,7 +59,6 @@
       <BaseMessage
         v-if="!isEditMode && settings.showBuyCoursesUpgradeCta"
         type="info"
-        variant="light"
       >
         {{ t("Tired of writing questions?") }}
         <a
@@ -245,7 +242,6 @@
             <BaseMessage
               v-if="hasCategoryMatrixWarning"
               type="warning"
-              variant="light"
             >
               {{ t("Make sure you have enough questions in your categories.") }}
             </BaseMessage>

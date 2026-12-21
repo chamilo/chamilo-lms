@@ -48,7 +48,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -56,7 +55,6 @@
     <BaseMessage
       v-if="correctionError"
       type="danger"
-      variant="light"
     >
       {{ correctionError }}
     </BaseMessage>
@@ -64,7 +62,6 @@
     <BaseMessage
       v-if="correctionMessage"
       type="success"
-      variant="light"
     >
       {{ correctionMessage }}
     </BaseMessage>
@@ -127,7 +124,6 @@
             v-if="attempt.textWhenFinished"
             class="mt-4"
             type="info"
-            variant="light"
           >
             <div
               class="exercise-result-html"
@@ -249,7 +245,6 @@
             v-if="!visibility.showCorrections"
             class="mt-4"
             type="warning"
-            variant="light"
           >
             {{ t("Corrections are hidden according to the exercise result settings.") }}
           </BaseMessage>
@@ -258,7 +253,6 @@
             v-if="progressiveAdaptiveResult.achievedLevel"
             class="mt-4"
             type="info"
-            variant="light"
           >
             <div class="flex items-center gap-2 font-semibold">
               <BaseIcon
@@ -331,7 +325,6 @@
       <BaseMessage
         v-if="visibility.showRadar"
         type="info"
-        variant="light"
       >
         {{ t("This exercise uses the radar/spiderweb result mode. The chart is not available on this page.") }}
       </BaseMessage>
@@ -415,7 +408,6 @@
       <BaseMessage
         v-if="!questions.length && visibility.showQuestionDetails === false"
         type="info"
-        variant="light"
       >
         {{ t("Question details are hidden according to the exercise result settings.") }}
       </BaseMessage>
@@ -996,7 +988,6 @@
                 <BaseMessage
                   v-if="question.pendingCorrection"
                   type="warning"
-                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
                 </BaseMessage>
@@ -1004,7 +995,6 @@
                 <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   type="info"
-                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1095,7 +1085,6 @@
                       v-if="aiCorrectionForms[question.id].error"
                       class="mt-3"
                       type="danger"
-                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
                     </BaseMessage>
@@ -1173,7 +1162,6 @@
                       role="alert"
                       class="mt-2"
                       type="danger"
-                      variant="light"
                     >
                       {{ correctionError }}
                     </BaseMessage>
@@ -1182,7 +1170,6 @@
                       role="status"
                       class="mt-2"
                       type="success"
-                      variant="light"
                     >
                       {{ correctionMessage }}
                     </BaseMessage>
@@ -1280,7 +1267,6 @@
                 <BaseMessage
                   v-if="question.pendingCorrection"
                   type="warning"
-                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
                 </BaseMessage>
@@ -1288,7 +1274,6 @@
                 <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   type="info"
-                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1379,7 +1364,6 @@
                       v-if="aiCorrectionForms[question.id].error"
                       class="mt-3"
                       type="danger"
-                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
                     </BaseMessage>
@@ -1457,7 +1441,6 @@
                       role="alert"
                       class="mt-2"
                       type="danger"
-                      variant="light"
                     >
                       {{ correctionError }}
                     </BaseMessage>
@@ -1466,7 +1449,6 @@
                       role="status"
                       class="mt-2"
                       type="success"
-                      variant="light"
                     >
                       {{ correctionMessage }}
                     </BaseMessage>
@@ -1554,7 +1536,6 @@
                 <BaseMessage
                   v-if="question.pendingCorrection"
                   type="warning"
-                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
                 </BaseMessage>
@@ -1562,7 +1543,6 @@
                 <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   type="info"
-                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1653,7 +1633,6 @@
                       v-if="aiCorrectionForms[question.id].error"
                       class="mt-3"
                       type="danger"
-                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
                     </BaseMessage>
@@ -1731,7 +1710,6 @@
                       role="alert"
                       class="mt-2"
                       type="danger"
-                      variant="light"
                     >
                       {{ correctionError }}
                     </BaseMessage>
@@ -1740,7 +1718,6 @@
                       role="status"
                       class="mt-2"
                       type="success"
-                      variant="light"
                     >
                       {{ correctionMessage }}
                     </BaseMessage>
@@ -1812,7 +1789,6 @@
                 <BaseMessage
                   v-if="question.pendingCorrection"
                   type="warning"
-                  variant="light"
                 >
                   {{ t("This answer is pending teacher correction.") }}
                 </BaseMessage>
@@ -1820,7 +1796,6 @@
                 <BaseMessage
                   v-if="question.answer.teacherComment || question.answer.teacherAudioUrl"
                   type="info"
-                  variant="light"
                 >
                   <div class="mb-1 text-xs font-semibold uppercase tracking-wide">
                     {{ t("Teacher comment") }}
@@ -1911,7 +1886,6 @@
                       v-if="aiCorrectionForms[question.id].error"
                       class="mt-3"
                       type="danger"
-                      variant="light"
                     >
                       {{ aiCorrectionForms[question.id].error }}
                     </BaseMessage>
@@ -1989,7 +1963,6 @@
                       role="alert"
                       class="mt-2"
                       type="danger"
-                      variant="light"
                     >
                       {{ correctionError }}
                     </BaseMessage>
@@ -1998,7 +1971,6 @@
                       role="status"
                       class="mt-2"
                       type="success"
-                      variant="light"
                     >
                       {{ correctionMessage }}
                     </BaseMessage>
@@ -2034,10 +2006,7 @@
             </template>
 
             <template v-else>
-              <BaseMessage
-                type="warning"
-                variant="light"
-              >
+              <BaseMessage type="warning">
                 {{ t("This question type cannot be reviewed on this page.") }}
               </BaseMessage>
             </template>
@@ -2045,7 +2014,6 @@
             <BaseMessage
               v-if="question.feedback"
               type="info"
-              variant="light"
             >
               <div
                 class="exercise-result-html"

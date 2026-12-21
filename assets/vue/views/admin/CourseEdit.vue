@@ -42,7 +42,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
       >{{ errorMessage }}</BaseMessage
     >
     <div
@@ -57,7 +56,6 @@
       <BaseMessage
         v-if="data.shared && !catalogueView"
         type="warning"
-        variant="light"
       >
         {{ t("This course is shared by several portals. General changes affect the shared course.") }}
         <div
@@ -163,7 +161,6 @@
             <BaseMessage
               v-if="!data.canPropagate"
               type="warning"
-              variant="light"
             >
               {{ t("Some sessions belong to another portal. Automatic tutor updates are unavailable.") }}
             </BaseMessage>
@@ -258,7 +255,6 @@
                 <BaseMessage
                   v-if="removePicture"
                   type="warning"
-                  variant="light"
                 >
                   {{ t("Pending") }} · {{ t("Delete picture") }}
                 </BaseMessage>
@@ -420,10 +416,7 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveCatalogue"
       >
-        <BaseMessage
-          type="info"
-          variant="light"
-        >
+        <BaseMessage type="info">
           {{
             t(
               "Select classes for which this course will be visible for subscription in the catalogue. Subscription rules still apply apart from it being visible in the catalogue.",
@@ -433,7 +426,6 @@
         <BaseMessage
           v-if="!data.canEditCatalogue"
           type="warning"
-          variant="light"
         >
           {{ t("Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed.") }}
         </BaseMessage>

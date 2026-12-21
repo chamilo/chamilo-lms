@@ -28,7 +28,6 @@
       role="alert"
       tabindex="-1"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -39,7 +38,6 @@
       role="status"
       tabindex="-1"
       type="success"
-      variant="light"
     >
       <p class="font-semibold">{{ successMessage }}</p>
       <p
@@ -85,7 +83,6 @@
     <BaseMessage
       v-else-if="!config.enabled"
       type="warning"
-      variant="light"
     >
       {{ t(config.message || "No AI text providers configured.") }}
     </BaseMessage>

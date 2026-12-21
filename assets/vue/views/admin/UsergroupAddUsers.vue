@@ -280,14 +280,12 @@ onMounted(() => {
       v-if="errorMessage"
       role="alert"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
     <BaseMessage
       v-if="successMessage"
       type="success"
-      variant="light"
     >
       {{ successMessage }}
     </BaseMessage>

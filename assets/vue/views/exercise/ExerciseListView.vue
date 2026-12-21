@@ -173,7 +173,6 @@
     <BaseMessage
       v-if="successMessage"
       type="success"
-      variant="light"
     >
       {{ successMessage }}
     </BaseMessage>
@@ -181,7 +180,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>

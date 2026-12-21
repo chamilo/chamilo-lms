@@ -117,7 +117,6 @@ function remove() {
       v-if="!isLoading && themeDirectoryExists === false"
       role="alert"
       type="warning"
-      variant="light"
     >
       {{
         t(

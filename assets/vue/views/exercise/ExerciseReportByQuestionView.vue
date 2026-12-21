@@ -85,7 +85,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -93,7 +92,6 @@
     <BaseMessage
       v-if="summary.specialCountingQuestions"
       type="info"
-      variant="light"
     >
       {{ t("Detailed answer counting for some question types is not available in the migrated report yet.") }}
     </BaseMessage>
@@ -141,7 +139,6 @@
         <BaseMessage
           v-if="question.usesSpecialCounting && !question.countingAvailable"
           type="info"
-          variant="light"
         >
           {{ t("Detailed answer counting for this question type is not available in the migrated report yet.") }}
         </BaseMessage>

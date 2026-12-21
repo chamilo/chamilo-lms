@@ -21,7 +21,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -47,7 +46,6 @@
         <BaseMessage
           v-else-if="feedbackReportsError"
           type="danger"
-          variant="light"
         >
           {{ feedbackReportsError }}
         </BaseMessage>
@@ -111,7 +109,6 @@
         <BaseMessage
           v-if="summaryText"
           type="info"
-          variant="light"
         >
           <div class="font-medium">
             {{ summaryText }}
@@ -121,7 +118,6 @@
         <BaseMessage
           v-if="isReadOnlyFromLearningPath"
           type="warning"
-          variant="light"
         >
           <div class="font-medium">
             {{ t(learningPathReadOnlyMessage) }}
@@ -406,10 +402,7 @@
           />
         </div>
 
-        <BaseMessage
-          type="warning"
-          variant="light"
-        >
+        <BaseMessage type="warning">
           {{ t("This question is corrected manually after the learner submits the edited document.") }}
         </BaseMessage>
       </section>
@@ -430,7 +423,6 @@
             v-if="!isHotspotCombinationQuestion"
             class="md:col-span-3"
             type="info"
-            variant="light"
           >
             {{ t("Total score is calculated as the sum of hotspot scores.") }}
             <span class="font-semibold">{{ formatScore(hotspotTotalScore) }}</span>
@@ -933,7 +925,6 @@
         <BaseMessage
           v-if="isEditMode && !form.calculatedRanges.length"
           type="info"
-          variant="light"
         >
           {{ t("The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged.") }}
         </BaseMessage>
@@ -947,10 +938,7 @@
           @update:model-value="syncCalculatedRanges"
         />
 
-        <BaseMessage
-          type="info"
-          variant="light"
-        >
+        <BaseMessage type="info">
           {{ t("If you want only integer values write both limits without decimals") }}
         </BaseMessage>
 
@@ -1200,7 +1188,6 @@
         <BaseMessage
           v-else
           type="warning"
-          variant="light"
         >
           {{ t("Please define at least one blank with the selected marker") }}
         </BaseMessage>
@@ -1323,7 +1310,6 @@
         <BaseMessage
           v-else
           type="warning"
-          variant="light"
         >
           {{ t("Please enter at least two dropdown options.") }}
         </BaseMessage>
@@ -1796,7 +1782,6 @@
         <BaseMessage
           v-if="isUniqueAnswerImage"
           type="info"
-          variant="light"
         >
           <p>
             {{ t("Images will be resized (up or down) to 200x150 pixels. For a better rendering of the question, we recommend you upload only images of this size.") }}
@@ -1866,7 +1851,6 @@
         <BaseMessage
           v-if="isDegreeCertaintyQuestion"
           type="info"
-          variant="light"
         >
           {{ t("Learners will choose True or False and then select their degree of certainty during the attempt. The editor stores the same Correct/Wrong scores and certainty levels as legacy.") }}
         </BaseMessage>

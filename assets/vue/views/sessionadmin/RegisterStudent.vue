@@ -205,7 +205,6 @@
       <BaseMessage
         v-else-if="searchAttempted"
         type="danger"
-        variant="light"
       >
         {{ t("User not found") }}
       </BaseMessage>

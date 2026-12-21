@@ -54,7 +54,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -152,7 +151,6 @@
       <BaseMessage
         v-else-if="showLegacyRuntimeFallback"
         type="info"
-        variant="light"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="space-y-2">
@@ -990,14 +988,12 @@
               <BaseMessage
                 v-if="answers[question.id]?.uploadFileName"
                 type="info"
-                variant="light"
               >
                 {{ t("Selected files") }}: {{ answers[question.id].uploadFileName }}
               </BaseMessage>
               <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
                 type="success"
-                variant="light"
               >
                 <div class="space-y-2">
                   <div class="font-semibold">{{ t("Upload file") }}</div>
@@ -1090,14 +1086,12 @@
               <BaseMessage
                 v-if="answers[question.id]?.oralFileName"
                 type="info"
-                variant="light"
               >
                 {{ t("Selected audio") }}: {{ answers[question.id].oralFileName }}
               </BaseMessage>
               <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
                 type="success"
-                variant="light"
               >
                 <div class="space-y-2">
                   <div class="font-semibold">{{ t("Uploaded audio") }}</div>
@@ -1124,10 +1118,7 @@
               v-else-if="isOnlyofficeQuestion(question)"
               class="space-y-3"
             >
-              <BaseMessage
-                type="info"
-                variant="light"
-              >
+              <BaseMessage type="info">
                 <div class="mb-2 font-semibold text-gray-90">
                   {{ t("Office document") }}
                 </div>
@@ -1197,7 +1188,6 @@
               <BaseMessage
                 v-if="onlyofficeAttemptFiles(question).length"
                 type="success"
-                variant="light"
               >
                 <div class="space-y-2">
                   <div class="font-semibold">{{ t("Submitted document") }}</div>
@@ -1266,7 +1256,6 @@
                 <BaseMessage
                   v-else
                   type="warning"
-                  variant="light"
                 >
                   {{ t("No annotation image available") }}
                 </BaseMessage>
@@ -1417,7 +1406,6 @@
                 <BaseMessage
                   v-else
                   type="warning"
-                  variant="light"
                 >
                   {{ t("No hotspot image available") }}
                 </BaseMessage>
@@ -1427,10 +1415,7 @@
                     <div class="text-sm font-semibold text-gray-90">
                       {{ t("Delineation") }}
                     </div>
-                    <BaseMessage
-                      type="info"
-                      variant="light"
-                    >
+                    <BaseMessage type="info">
                       {{ t("Click the image to draw the delineation polygon.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
@@ -1495,10 +1480,7 @@
                         </div>
                       </button>
                     </div>
-                    <BaseMessage
-                      type="info"
-                      variant="light"
-                    >
+                    <BaseMessage type="info">
                       {{ t("Select an answer, then click on the image to mark it.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
@@ -1548,7 +1530,6 @@
             <BaseMessage
               v-else
               type="warning"
-              variant="light"
             >
               {{ t("This question type cannot be displayed in this player.") }}
             </BaseMessage>
@@ -1811,7 +1792,6 @@
         <BaseMessage
           v-if="questionFeedbackReportError"
           type="danger"
-          variant="light"
         >
           {{ questionFeedbackReportError }}
         </BaseMessage>

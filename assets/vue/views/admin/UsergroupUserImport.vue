@@ -66,21 +66,18 @@ async function handleSubmit() {
     <BaseMessage
       v-if="successMessage"
       type="success"
-      variant="light"
     >
       {{ successMessage }}
     </BaseMessage>
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
     <BaseMessage
       v-if="importErrors.length"
       type="danger"
-      variant="light"
       :title="t('The following errors occurred during import:')"
     >
       <ul class="list-disc list-inside space-y-1">
@@ -132,7 +129,6 @@ async function handleSubmit() {
     <!-- CSV format info box -->
     <BaseMessage
       type="info"
-      variant="light"
       :title="t('The CSV file must look like this')"
     >
       <pre class="my-2 rounded bg-white border border-info-border px-4 py-3 text-caption overflow-x-auto">

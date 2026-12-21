@@ -37,7 +37,6 @@
     <BaseMessage
       v-if="errorMessage"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -45,7 +44,6 @@
     <BaseMessage
       v-if="lockedByGradebook"
       type="warning"
-      variant="light"
     >
       {{ t("This exercise is locked by gradebook.") }}
     </BaseMessage>

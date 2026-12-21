@@ -63,7 +63,6 @@ function goBranding() {
       <BaseMessage
         v-if="showDefaultWarning"
         type="warning"
-        variant="light"
       >
         {{
           t(

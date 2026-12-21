@@ -19,7 +19,6 @@
       v-if="errorMessage"
       role="alert"
       type="danger"
-      variant="light"
     >
       {{ errorMessage }}
     </BaseMessage>
@@ -27,7 +26,6 @@
       v-if="successMessage"
       role="status"
       type="success"
-      variant="light"
     >
       {{ successMessage }}
     </BaseMessage>

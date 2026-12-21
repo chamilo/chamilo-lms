@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
@@ -2383,21 +2384,21 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         ]);
 
         if (!$relation instanceof CQuizRelQuestion || '' === (string) $relation->getDestination()) {
-            return ['minOverlap' => 1.0, 'maxExcess' => 100.0, 'maxMissing' => 100.0];
+            return ['minOverlap' => (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, 'maxExcess' => (float) DelineationThresholds::DEFAULT_MAX_EXCESS, 'maxMissing' => (float) DelineationThresholds::DEFAULT_MAX_MISSING];
         }
 
         $destination = json_decode((string) $relation->getDestination(), true);
         if (!\is_array($destination)) {
-            return ['minOverlap' => 1.0, 'maxExcess' => 100.0, 'maxMissing' => 100.0];
+            return ['minOverlap' => (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, 'maxExcess' => (float) DelineationThresholds::DEFAULT_MAX_EXCESS, 'maxMissing' => (float) DelineationThresholds::DEFAULT_MAX_MISSING];
         }
 
         $thresholds = \is_array($destination['thresholds'] ?? null) ? $destination['thresholds'] : [];
         $positionThresholds = \is_array($thresholds[(string) $position] ?? null) ? $thresholds[(string) $position] : [];
 
         return [
-            'minOverlap' => $this->normalizePercentage($positionThresholds['minOverlap'] ?? 1.0, 1.0),
-            'maxExcess' => $this->normalizePercentage($positionThresholds['maxExcess'] ?? 100.0, 100.0),
-            'maxMissing' => $this->normalizePercentage($positionThresholds['maxMissing'] ?? 100.0, 100.0),
+            'minOverlap' => $this->normalizePercentage($positionThresholds['minOverlap'] ?? (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, (float) DelineationThresholds::DEFAULT_MIN_OVERLAP),
+            'maxExcess' => $this->normalizePercentage($positionThresholds['maxExcess'] ?? (float) DelineationThresholds::DEFAULT_MAX_EXCESS, (float) DelineationThresholds::DEFAULT_MAX_EXCESS),
+            'maxMissing' => $this->normalizePercentage($positionThresholds['maxMissing'] ?? (float) DelineationThresholds::DEFAULT_MAX_MISSING, (float) DelineationThresholds::DEFAULT_MAX_MISSING),
         ];
     }
 

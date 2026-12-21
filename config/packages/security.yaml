@@ -103,6 +103,7 @@ security:
                 - Chamilo\CoreBundle\Security\Authenticator\ExternalApiKeyAuthenticator
             context: main
             provider: app_user_provider
+            user_checker: Chamilo\CoreBundle\Security\UserChecker
             # set throttling through the rate-limit package (uses Lock for persistence, see config/packages/lock.yaml)
             login_throttling:
                 max_attempts: 10
@@ -145,6 +146,7 @@ security:
             jwt: ~
             context: main
             provider: app_user_provider
+            user_checker: Chamilo\CoreBundle\Security\UserChecker
             # set throttling through the rate-limit package (uses Lock for persistence, see config/packages/lock.yaml)
             login_throttling:
                 max_attempts: 5

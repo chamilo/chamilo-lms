@@ -98,6 +98,7 @@ final class PluginAdministrationCatalogHelper
         'HelloWorld',
         'ExtAuthChamiloLogoutButtonBehaviour',
         'Resubscription',
+        'Slack',
     ];
 
     private const array PLUGINS_WITHOUT_REGIONS = ['Onlyoffice'];

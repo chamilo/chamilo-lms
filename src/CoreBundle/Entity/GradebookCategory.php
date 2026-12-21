@@ -124,7 +124,7 @@ class GradebookCategory
     #[ORM\Column(name: 'certif_min_score', type: 'integer', nullable: true)]
     protected ?int $certifMinScore = null;
 
-    #[Groups(['gradebookCategory:read', 'gradebookCategory:write'])]
+    #[Groups(['gradebookCategory:read'])]
     #[ORM\ManyToOne(targetEntity: CDocument::class, inversedBy: 'gradebookCategories')]
     #[ORM\JoinColumn(name: 'document_id', referencedColumnName: 'iid', onDelete: 'set null')]
     private ?CDocument $document = null;

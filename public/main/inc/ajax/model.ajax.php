@@ -1167,10 +1167,6 @@ if ($start < 0) {
     $start = 0;
 }
 
-//4. Deleting an element if the user wants to
-if (isset($_REQUEST['oper']) && 'del' == $_REQUEST['oper']) {
-    $obj->delete($_REQUEST['id']);
-}
 
 $is_allowedToEdit = api_is_allowed_to_edit(null, true) || api_is_allowed_to_edit(true) || api_is_drh();
 

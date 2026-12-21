@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Component\CourseCopy\CourseArchiver;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -52,6 +53,38 @@ class CourseCopyApiTest extends AbstractApiTest
             $this->countCourseDocumentsByTitle($target->getId(), $documentTitle),
             'The source document must appear in the target course.'
         );
+    }
+
+    public function testAnImportArchiveLeftInTheBackupsFolderIsNotTakenAsTheSourceOfACopy(): void
+    {
+        // An earlier import leaves a CourseArchiver_* folder (with a document folder) in the backups folder. A copy
+        // builds its course in this process: its files are in the resource filesystem, not in that folder.
+        $stale = rtrim(CourseArchiver::getBackupDir(), '/').'/CourseArchiver_stale_'.uniqid('', true);
+        mkdir($stale.'/document', 0o777, true);
+        touch($stale, time() + 60);
+
+        try {
+            $suffix = $this->uniqueSuffix();
+            $source = $this->createCourse('Stale archive source '.$suffix);
+            $target = $this->createCourse('Stale archive target '.$suffix);
+            $documentTitle = 'Stale archive intro '.$suffix;
+            $this->addHtmlDocument($source, $documentTitle, '<p>Stale '.$suffix.'</p>');
+
+            $client = $this->createClientWithCredentials($this->getUserToken());
+            $client->request('POST', '/api/courses/copy', [
+                'json' => ['sourceId' => $source->getId(), 'targetId' => $target->getId()],
+            ]);
+
+            $this->assertResponseStatusCodeSame(200);
+            $this->assertSame(
+                1,
+                $this->countCourseDocumentsByTitle($target->getId(), $documentTitle),
+                'The copy must not restore from a stale import archive.'
+            );
+        } finally {
+            rmdir($stale.'/document');
+            rmdir($stale);
+        }
     }
 
     public function testAdminCanCreateATargetCourseAndCopyIntoIt(): void

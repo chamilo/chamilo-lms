@@ -601,6 +601,13 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // Defense-in-depth: social post attachments must never render HTML inline (XSS mitigation).
         // This covers files uploaded before the MIME-type allowlist was introduced.
         $isSocialAttachment = 'social_post_attachments' === (string) $request->attributes->get('type');
+        $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
+        $forcePersonalHtmlDownload = $isPersonalFile
+            && (str_contains($mimeType, 'html')
+                || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
+        if ($forcePersonalHtmlDownload) {
+            $mimeType = 'application/octet-stream';
+        }
 
         // SVG: sanitize before serving in any mode (view or download).
         // Glide is raster-only and cannot process SVG; sanitization strips embedded scripts regardless of how the file was stored.
@@ -632,7 +639,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
             case 'show':
             default:
-                $forceDownload = false;
+                $forceDownload = $forcePersonalHtmlDownload;
 
                 // If it's an image then send it to Glide.
                 if (str_contains($mimeType, 'image')) {
@@ -820,6 +827,10 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
         $response->headers->set('Content-Disposition', $disposition);
         $response->headers->set('Content-Type', $mimeType ?: 'application/octet-stream');
+
+        if ($forcePersonalHtmlDownload) {
+            $response->headers->set('X-Content-Type-Options', 'nosniff');
+        }
         $response->headers->set('Content-Length', (string) $length);
         $response->headers->set('Accept-Ranges', 'bytes');
         $response->headers->set('Content-Range', "bytes $start-$end/$fileSize");

@@ -25,6 +25,9 @@ $returnURL = 'meetings.php';
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
     api_protect_course_script(true);
+    if (!$plugin->meetingMatchesCurrentCourseContext($meeting)) {
+        api_not_allowed(true);
+    }
     $this_section = SECTION_COURSES;
     $urlExtra = api_get_cidreq();
     $returnURL = 'start.php?'.$urlExtra;

@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\TrackEHotspot;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
@@ -241,6 +242,25 @@ final class ExerciseReportByQuestionApiTest extends AbstractApiTest
         $this->assertSame(404, $this->report($f['teacher'], null, $f['course'], 0, 987654)->getStatusCode(), 'An unknown exercise is not found.');
         $this->assertSame(400, $this->report($f['teacher'], null, $f['course'], 0, 0)->getStatusCode(), 'The exercise id must be positive.');
         $this->assertSame(200, $this->report($f['teacher'], $quiz, $f['course'])->getStatusCode());
+    }
+
+    public function testATeacherInStudentViewCannotOpenTheReport(): void
+    {
+        $f = $this->createContext('rbq_student_view');
+        $quiz = $this->createQuiz($f['course'], 'Student view exercise');
+        $question = $this->createQuestion($f['course'], $quiz, 1, self::UNIQUE, 'Question', 1.0);
+        $this->createAnswer($question, 'Answer', 1, 1.0, 1);
+        $this->getEntityManager()->flush();
+        self::getContainer()->get(SettingsManager::class)->updateSetting('course.student_view_enabled', 'true');
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($f['teacher']));
+        $url = '/api/exercise/runtime/'.$quiz->getIid().'/report-by-question?cid='.$f['course']->getId().'&sid=0';
+        $toggle = '/toggle_student_view?cid='.$f['course']->getId().'&sid=0';
+
+        $this->assertSame(200, $client->request('GET', $url)->getStatusCode());
+        $client->request('GET', $toggle)->getStatusCode();
+        $this->assertSame(403, $client->request('GET', $url)->getStatusCode(), 'In the student view the teacher sees what a learner sees: no report.');
+        $client->request('GET', $toggle)->getStatusCode();
+        $this->assertSame(200, $client->request('GET', $url)->getStatusCode());
     }
 
     public function testTheReportAndTheQuestionStatisticsCanBeDownloadedAsPdfByATeacherOnly(): void

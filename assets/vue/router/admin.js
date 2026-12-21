@@ -1970,6 +1970,28 @@ export default {
       props: { hrm: true },
     },
     {
+      name: "AdminHrmUsers",
+      path: "hrm-users/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users"), { label: "User list", route: { name: "AdminUserList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Assign users",
+      },
+      component: () => import("../views/admin/HrmAssignments.vue"),
+    },
+    {
+      name: "AdminHrmCourses",
+      path: "hrm-courses/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users"), { label: "User list", route: { name: "AdminUserList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Assign courses",
+      },
+      component: () => import("../views/admin/HrmAssignments.vue"),
+    },
+    {
       name: "AdminSessionHrm",
       path: "session-hrm/:userId(\\d+)",
       meta: {

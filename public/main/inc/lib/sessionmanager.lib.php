@@ -6506,7 +6506,7 @@ class SessionManager
                     );
                 } else {
                     $userId = UserManager::get_user_id_from_username($username);
-                    if ($userId) {
+                    if ($userId && api_is_platform_admin()) {
                         UserManager::update_user(
                             $userId,
                             $firstname,

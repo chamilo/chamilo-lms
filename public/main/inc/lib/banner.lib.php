@@ -77,13 +77,28 @@ function accessToWhoIsOnline()
 {
     $user_id = api_get_user_id();
     $course_id = api_get_course_int_id();
-    $access = false;
-    if (('true' === api_get_setting('showonline', 'world') && !$user_id) ||
-        ('true' === api_get_setting('showonline', 'users') && $user_id) ||
-        ('true' === api_get_setting('showonline', 'course') && $user_id && $course_id)
-    ) {
-        $access = true;
+    $isUser = $user_id && !api_is_anonymous();
+
+    // showonline is a single value or a comma-separated list (world, users, course).
+    $setting = api_get_setting('showonline');
+    $levels = [];
+    if (is_array($setting)) {
+        foreach ($setting as $level => $value) {
+            if (is_string($level)) {
+                if (in_array(strtolower((string) $value), ['true', '1', strtolower($level)], true)) {
+                    $levels[] = strtolower($level);
+                }
+            } else {
+                $levels[] = strtolower(trim((string) $value));
+            }
+        }
+    } else {
+        $levels = array_map('trim', explode(',', strtolower((string) $setting)));
     }
+
+    $access = in_array('world', $levels, true) ||
+        ($isUser && in_array('users', $levels, true)) ||
+        ($isUser && $course_id && in_array('course', $levels, true));
 
     if (true === $access) {
         $profileList = api_get_setting('security.allow_online_users_by_status', true);
@@ -101,6 +116,50 @@ function accessToWhoIsOnline()
     }
 
     return $access;
+}
+
+/**
+ * Keep only the user IDs whose online status the current user may see: all of them
+ * when the who-is-online policy allows it, otherwise only the user and their friends.
+ *
+ * @param int[] $ids
+ *
+ * @return int[]
+ */
+function whoIsOnlineFilterUserIds(array $ids): array
+{
+    $ids = array_values(array_unique(array_map('intval', $ids)));
+    if (empty($ids) || accessToWhoIsOnline()) {
+        return $ids;
+    }
+
+    $userId = (int) api_get_user_id();
+    if ($userId <= 0) {
+        return [];
+    }
+
+    $rows = \Chamilo\CoreBundle\Framework\Container::getEntityManager()->createQueryBuilder()
+        ->select('IDENTITY(r.friend) AS friend_id')
+        ->from(\Chamilo\CoreBundle\Entity\UserRelUser::class, 'r')
+        ->where('IDENTITY(r.user) = :userId')
+        ->andWhere('r.relationType IN (:types)')
+        ->andWhere('IDENTITY(r.friend) IN (:ids)')
+        ->setParameter('userId', $userId)
+        ->setParameter('types', [
+            \Chamilo\CoreBundle\Entity\UserRelUser::USER_RELATION_TYPE_FRIEND,
+            \Chamilo\CoreBundle\Entity\UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+        ])
+        ->setParameter('ids', $ids)
+        ->getQuery()
+        ->getArrayResult()
+    ;
+
+    $allowed = [$userId => true];
+    foreach ($rows as $row) {
+        $allowed[(int) $row['friend_id']] = true;
+    }
+
+    return array_values(array_filter($ids, static fn (int $id): bool => isset($allowed[$id])));
 }
 
 /**

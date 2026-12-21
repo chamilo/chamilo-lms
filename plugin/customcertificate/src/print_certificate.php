@@ -36,21 +36,35 @@ if ($default == 1) {
     $useDefault = api_get_course_setting('use_certificate_default') == 1 ? true : false;
 }
 
-if (empty($courseCode)) {
-    $courseCode = isset($_REQUEST['course_code']) ? Database::escape_string($_REQUEST['course_code']) : '';
-    $courseInfo = api_get_course_info($courseCode);
-    if (!empty($courseInfo)) {
-        $courseId = $courseInfo['real_id'];
-    }
+if (1 === $default) {
+    $courseInfo = [];
 } else {
-    $courseInfo = api_get_course_info($courseCode);
-}
+    if (empty($courseCode)) {
+        $courseCode = isset($_REQUEST['course_code']) ? Database::escape_string($_REQUEST['course_code']) : '';
+        $courseInfo = api_get_course_info($courseCode);
+        if (!empty($courseInfo)) {
+            $courseId = $courseInfo['real_id'];
+        }
+    } else {
+        $courseInfo = api_get_course_info($courseCode);
+    }
 
-if (empty($sessionId)) {
-    $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
+    if (empty($sessionId)) {
+        $sessionId = isset($_REQUEST['session_id']) ? (int) $_REQUEST['session_id'] : 0;
+    }
 }
 
 $accessUrlId = api_get_current_access_url_id();
+
+if (1 === $default) {
+    $isExportRequest = !empty($_GET['export_all']) || !empty($_GET['export_all_in_one']);
+    if (!empty($_GET['student_id']) && (int) $_GET['student_id'] !== api_get_user_id() && !api_is_platform_admin()) {
+        api_not_allowed(true);
+    }
+    if ($isExportRequest && !api_is_platform_admin()) {
+        api_not_allowed(true);
+    }
+}
 
 $userList = [];
 $exportZip = false;

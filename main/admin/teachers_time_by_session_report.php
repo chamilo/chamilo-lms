@@ -43,9 +43,14 @@ foreach ($sessions as $sessionInfo) {
     $selectSession->addOption($sessionInfo['name'], $sessionInfo['id']);
 }
 
+$allowedSessionIds = array_map('intval', array_column($sessions, 'id'));
 if (isset($_GET['session']) && intval($_GET['session'])) {
-    $form->setDefaults(['session' => intval($_GET['session'])]);
-    $session = api_get_session_entity($_GET['session']);
+    $requestedSessionId = intval($_GET['session']);
+    if (!api_is_platform_admin() && !in_array($requestedSessionId, $allowedSessionIds, true)) {
+        api_not_allowed(true);
+    }
+    $form->setDefaults(['session' => $requestedSessionId]);
+    $session = api_get_session_entity($requestedSessionId);
 }
 
 $data = [];

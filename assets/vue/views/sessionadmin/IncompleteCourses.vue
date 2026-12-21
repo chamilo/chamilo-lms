@@ -17,7 +17,6 @@
         <tr>
           <th class="p-2">{{ t("User") }}</th>
           <th class="p-2">{{ t("Course") }}</th>
-          <th class="p-2">{{ t("Session") }}</th>
           <th class="p-2">{{ t("Session period") }}</th>
         </tr>
       </thead>
@@ -29,7 +28,6 @@
         >
           <td class="p-2">{{ item.user.name }}</td>
           <td class="p-2">{{ item.course.title }}</td>
-          <td class="p-2">{{ item.session.title }}</td>
           <td class="p-2">{{ item.session.startDate }} - {{ item.session.endDate || "∞" }}</td>
         </tr>
       </tbody>

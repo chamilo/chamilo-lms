@@ -18,6 +18,10 @@ class CourseRequest
 {
     use UserTrait;
 
+    public const int PENDING = 0;
+    public const int ACCEPTED = 1;
+    public const int REJECTED = 2;
+
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
     #[ORM\GeneratedValue(strategy: 'IDENTITY')]

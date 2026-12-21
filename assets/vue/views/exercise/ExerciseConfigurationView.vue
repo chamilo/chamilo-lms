@@ -28,23 +28,9 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
     </div>
 
     <form
@@ -56,33 +42,32 @@
         {{ isEditMode ? t("Edit test") : t("Create a new test") }}
       </h1>
 
-      <div
+      <BaseMessage
         v-if="!isEditMode && settings.showBuyCoursesUpgradeCta"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900"
+        type="info"
       >
         {{ t("Tired of writing questions?") }}
         <a
-          class="font-semibold text-primary underline"
+          class="font-semibold underline"
           href="/resources/courses/new"
         >
           {{ t("Upgrade your plan") }}
         </a>
         {{ t("to a pro plan to get help from an AI to generate quality questions for you.") }}
-      </div>
+      </BaseMessage>
 
       <div class="border-b border-gray-20" />
 
-      <BaseInputText
+      <BaseInputTextWithVuelidate
         id="exercise-title"
         v-model="form.title"
-        :is-invalid="formSubmitted && !form.title.trim()"
-        :label="t('Test name') + ' *'"
+        :label="t('Test name')"
+        :vuelidate-property="formValidation.title"
         name="title"
-        required
       />
 
       <button
-        class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-dark"
+        class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary-gradient"
         type="button"
         @click="showAdvancedSettings = !showAdvancedSettings"
       >
@@ -239,12 +224,12 @@
               <p class="text-xs text-gray-50">{{ t("-1 = All questions will be selected.") }}</p>
             </div>
 
-            <div
+            <BaseMessage
               v-if="hasCategoryMatrixWarning"
-              class="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800"
+              type="warning"
             >
               {{ t("Make sure you have enough questions in your categories.") }}
-            </div>
+            </BaseMessage>
 
             <div
               v-if="form.categoryMatrix.length"
@@ -272,7 +257,7 @@
                     <td class="px-3 py-2 font-medium text-gray-90">
                       {{ row.categoryId === 0 ? t("No category") : row.title }}
                     </td>
-                    <td class="px-3 py-2 text-gray-70">{{ row.availableQuestions }}</td>
+                    <td class="px-3 py-2 text-gray-90">{{ row.availableQuestions }}</td>
                     <td class="px-3 py-2">
                       <BaseInputNumber
                         :id="`exercise-category-matrix-${row.categoryId}`"
@@ -583,10 +568,11 @@
                 :label="t('Question asked before filling in the field')"
               />
             </template>
-            <BaseTextArea
+            <BaseTextAreaWithVuelidate
               id="exercise-final-exam-json"
               v-model="finalExamAccessRuleJson"
               :label="t('Access conditions in JSON')"
+              :vuelidate-property="formValidation.finalExamAccessRule.json"
               :readonly="!form.finalExamAccessRule.editJson"
               class="font-mono text-sm"
               name="finalExamAccessRuleJson"
@@ -693,7 +679,7 @@
           >
             <div class="space-y-1">
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Classification") }}</h3>
-              <p class="text-xs text-gray-600">
+              <p class="text-xs text-gray-90">
                 {{ t("Use these fields to classify the exercise independently from its display options.") }}
               </p>
             </div>
@@ -721,7 +707,7 @@
                   :options="languageOptions"
                   :hide-when-single-language="false"
                 />
-                <p class="text-xs text-gray-600">
+                <p class="text-xs text-gray-90">
                   {{
                     t(
                       "Identifies the language of this exercise as resource metadata. It does not enable search indexing by itself.",
@@ -770,7 +756,7 @@
               type="primary-text"
               @click="showMetadata = !showMetadata"
             />
-            <p class="text-xs text-gray-600">
+            <p class="text-xs text-gray-90">
               {{
                 t(
                   "Metadata contains skills and additional fields configured for exercises. It is optional and remains hidden until opened.",
@@ -907,6 +893,9 @@
 <script setup>
 import { computed, defineComponent, h, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
@@ -914,26 +903,27 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 
 const isLoading = ref(false)
 const isSaving = ref(false)
-const formSubmitted = ref(false)
 const showAdvancedSettings = ref(false)
 const showMetadata = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const questionsUrl = ref("")
 const settings = ref({})
 const options = ref({})
@@ -1079,6 +1069,20 @@ const form = reactive({
   textWhenFinished: "",
   textWhenFinishedFailure: "",
 })
+const formValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("The title is required."), required) },
+    finalExamAccessRule: {
+      json: {
+        jsonObject: helpers.withMessage(
+          t("The JSON of the access conditions must be a JSON object."),
+          (value) => !form.finalExamAccessRule.editJson || undefined !== parseFinalExamJson(value),
+        ),
+      },
+    },
+  },
+  form,
+)
 
 const exerciseId = computed(() => Number(getQueryValue(route.params.exerciseId) || 0))
 const isEditMode = computed(() => exerciseId.value > 0)
@@ -1739,7 +1743,6 @@ function buildPayload() {
 
 async function loadConfiguration() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseConfiguration(
@@ -1749,24 +1752,19 @@ async function loadConfiguration() {
     fillForm(response)
   } catch (error) {
     console.error("Error loading exercise configuration", error)
-    errorMessage.value = t("Could not load exercise configuration")
+    showErrorNotification(t("Could not load exercise configuration"))
   } finally {
     isLoading.value = false
   }
 }
 
 async function saveConfiguration() {
-  formSubmitted.value = true
-  successMessage.value = ""
-  errorMessage.value = ""
+  if (!(await formValidation.value.$validate())) {
+    // The JSON field is in the advanced settings: open them so that its error shows.
+    if (formValidation.value.finalExamAccessRule.json.$error) {
+      showAdvancedSettings.value = true
+    }
 
-  if (!form.title.trim()) {
-    errorMessage.value = t("The title is required.")
-    return
-  }
-
-  if (form.finalExamAccessRule.editJson && undefined === parseFinalExamJson(form.finalExamAccessRule.json)) {
-    errorMessage.value = t("The JSON of the access conditions must be a JSON object.")
     return
   }
 
@@ -1779,8 +1777,9 @@ async function saveConfiguration() {
       isEditMode.value ? exerciseId.value : null,
     )
 
-    successMessage.value = t("Exercise settings saved.")
+    showSuccessNotification(t("Exercise settings saved."))
     fillForm(response)
+    formValidation.value.$reset()
 
     if (response.exerciseId) {
       await router.push({
@@ -1791,11 +1790,12 @@ async function saveConfiguration() {
     }
   } catch (error) {
     console.error("Error saving exercise configuration", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("Could not save exercise")
+        error?.response?.data?.["hydra:description"] ||
+        error?.response?.data?.error ||
+        t("Could not save exercise"),
+    )
   } finally {
     isSaving.value = false
   }

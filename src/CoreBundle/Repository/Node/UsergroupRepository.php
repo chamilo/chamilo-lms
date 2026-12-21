@@ -208,11 +208,10 @@ class UsergroupRepository extends ResourceRepository
     public function getNewestGroups(int $limit = 30, string $query = ''): array
     {
         $qb = $this->createQueryBuilder('g')
-            ->select('g, COUNT(gu) AS HIDDEN memberCount')
-            ->innerJoin('g.users', 'gu')
+            ->select('g')
             ->where('g.groupType = :socialClass')
             ->setParameter('socialClass', Usergroup::SOCIAL_CLASS)
-            ->groupBy('g')
+            ->andWhere('EXISTS (SELECT 1 FROM '.UsergroupRelUser::class.' gu WHERE gu.usergroup = g)')
             ->orderBy('g.createdAt', 'DESC')
             ->setMaxResults($limit)
         ;
@@ -238,17 +237,15 @@ class UsergroupRepository extends ResourceRepository
     public function getPopularGroups(int $limit = 30): array
     {
         $qb = $this->createQueryBuilder('g')
-            ->select('g, COUNT(gu) as HIDDEN memberCount')
-            ->innerJoin('g.users', 'gu')
+            ->select('g, (SELECT COUNT(gc) FROM '.UsergroupRelUser::class.' gc WHERE gc.usergroup = g AND gc.relationType IN (:relationTypes)) AS HIDDEN memberCount')
             ->where('g.groupType = :socialClass')
             ->setParameter('socialClass', Usergroup::SOCIAL_CLASS)
-            ->andWhere('gu.relationType IN (:relationTypes)')
+            ->andWhere('EXISTS (SELECT 1 FROM '.UsergroupRelUser::class.' gu WHERE gu.usergroup = g AND gu.relationType IN (:relationTypes))')
             ->setParameter('relationTypes', [
                 Usergroup::GROUP_USER_PERMISSION_ADMIN,
                 Usergroup::GROUP_USER_PERMISSION_READER,
                 Usergroup::GROUP_USER_PERMISSION_HRM,
             ])
-            ->groupBy('g')
             ->orderBy('memberCount', 'DESC')
             ->setMaxResults($limit)
         ;

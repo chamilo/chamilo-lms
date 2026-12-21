@@ -29010,7 +29010,7 @@ msgid "Removed from catalogue"
 msgstr "Eliminado del catálogo"
 
 msgid "Loading courses. Please wait."
-msgstr "Cargando lecciones. Por favor, espere."
+msgstr "Cargando cursos. Por favor, espere."
 
 msgid "Private course"
 msgstr "Curso privado"
@@ -44413,3 +44413,63 @@ msgstr "Ejercicio rápido: %s"
 
 msgid "Quick test: Document"
 msgstr "Ejercicio rápido: documento"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Selecciona un archivo ZIP de menos de 10 MB."
+
+msgid "Color theme imported"
+msgstr "Tema de color importado"
+
+msgid "Theme renamed"
+msgstr "Tema renombrado"
+
+msgid "Delete color theme"
+msgstr "Eliminar tema de color"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "¿Eliminar este tema de forma permanente? Solo es posible cuando no está en uso."
+
+msgid "Theme deleted"
+msgstr "Tema eliminado"
+
+msgid "Rename theme"
+msgstr "Renombrar tema"
+
+msgid "Export theme ZIP"
+msgstr "Exportar tema (ZIP)"
+
+msgid "Delete theme"
+msgstr "Eliminar tema"
+
+msgid "Import color theme ZIP"
+msgstr "Importar tema de color (ZIP)"
+
+msgid "New theme name"
+msgstr "Nombre del nuevo tema"
+
+msgid "Import theme ZIP"
+msgstr "Importar tema (ZIP)"
+
+msgid "Page backgrounds"
+msgstr "Fondos de página"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Selecciona una imagen PNG, JPEG o WebP de menos de 2 MB."
+
+msgid "Uploaded image"
+msgstr "Imagen subida"
+
+msgid "Image of the theme"
+msgstr "Imagen del tema"
+
+msgid "Theme image restored"
+msgstr "Imagen del tema restablecida"
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "¿Eliminar la imagen subida y restablecer la imagen del tema?"
+
+msgid "Restore the image of the theme"
+msgstr "Restablecer la imagen del tema"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Imágenes que se muestran en la parte inferior de algunas páginas, repetidas horizontalmente. Sube una imagen PNG, JPEG o WebP (2 MB como máximo) para reemplazar una, u ocúltala."

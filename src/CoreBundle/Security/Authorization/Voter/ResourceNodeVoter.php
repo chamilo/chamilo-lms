@@ -15,12 +15,13 @@ use Chamilo\CoreBundle\Entity\ResourceRight;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Helpers\ResourceAclHelper;
 use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
-use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use Chamilo\CoreBundle\Security\CourseToolAccess\CourseToolAccessPolicy;
 use Chamilo\CoreBundle\Security\ResourceAccessResolver;
@@ -34,6 +35,7 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
+use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
@@ -86,7 +88,8 @@ class ResourceNodeVoter extends Voter
         private readonly ForumReplyVisibility $forumReplyVisibility,
         private readonly CourseToolAccessPolicy $toolAccessPolicy,
         private readonly LearningPathAccessChecker $learningPathAccessChecker,
-        private readonly CourseGroupToolAccess $groupToolAccess,
+        private readonly CourseGroupToolAccessHelper $groupToolAccess,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     public static function getReaderMask(): int
@@ -973,7 +976,8 @@ class ResourceNodeVoter extends Voter
     }
 
     /**
-     * A link inside a group opens its resource to learners only when they may use that group's tool.
+     * A link inside a group opens its resource to learners only when they may use that group's tool,
+     * and to the coaches of its course in the session of the request, as GroupVoter does.
      */
     private function isGroupToolOfLinkOpenTo(ResourceLink $link, ResourceNode $resourceNode, ?User $user): bool
     {
@@ -983,8 +987,31 @@ class ResourceNodeVoter extends Voter
         }
 
         $tool = CourseGroupTool::tryFrom($resourceNode->getResourceType()->getTool()->getTitle());
+        if ($this->groupToolAccess->isToolOpenTo($user, $group, $tool)) {
+            return true;
+        }
 
-        return $this->groupToolAccess->isToolOpenTo($user, $group, $tool);
+        return $user instanceof User
+            && $this->isCoachOfLinkInRequestSession($link, $user);
+    }
+
+    /**
+     * The link has to be in the base course or in the session of the request.
+     */
+    private function isCoachOfLinkInRequestSession(ResourceLink $link, User $user): bool
+    {
+        $course = $link->getCourse();
+        $session = $this->cidReqHelper->getDoctrineSessionEntity();
+        if (!$course instanceof Course || !$session instanceof Session) {
+            return false;
+        }
+
+        $linkSession = $link->getSession();
+        if (null !== $linkSession && $linkSession->getId() !== $session->getId()) {
+            return false;
+        }
+
+        return $this->groupToolAccess->isCoachInSession($user, $course, $session);
     }
 
     private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
@@ -1177,7 +1204,7 @@ class ResourceNodeVoter extends Voter
         }
 
         $resourceClass = match (strtolower(trim($item['itemType']))) {
-            'document', 'video', 'readout_text', 'final_item' => CDocument::class,
+            'document', 'video', 'readout_text', 'final_item', CLpItem::TYPE_MANUAL_VALIDATION => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
             'student_publication', 'assignments' => CStudentPublication::class,

@@ -46,19 +46,12 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-if="!isLoading && !errorMessage">
+    <template v-if="!isLoading && !loadFailed">
       <header class="space-y-3 rounded-xl border border-gray-20 bg-white p-5 shadow-sm">
         <div class="space-y-2">
           <h1 class="text-2xl font-semibold text-gray-90">
@@ -78,7 +71,7 @@
             />
             <div
               v-show="isDescriptionVisible"
-              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              class="exercise-runtime-html mt-2 text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
@@ -86,67 +79,62 @@
         </div>
 
         <div class="flex flex-wrap gap-2 text-xs">
-          <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-            {{ t("Questions") }}: {{ questionCount }}
-          </span>
-          <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-            {{ t("Total score") }}: {{ totalScore }}
-          </span>
-          <span
+          <BaseTag
+            :label="`${t('Questions')}: ${questionCount}`"
+            type="neutral"
+          />
+          <BaseTag
+            :label="`${t('Total score')}: ${totalScore}`"
+            type="neutral"
+          />
+          <BaseTag
             v-if="settings.duration"
-            class="rounded-full bg-blue-100 px-2 py-1 text-blue-700"
-          >
-            {{ t("Duration") }}: {{ t("{0} min", [settings.duration]) }}
-          </span>
-          <span
+            :label="`${t('Duration')}: ${t('{0} min', [settings.duration])}`"
+            type="info"
+          />
+          <BaseTag
             v-if="settings.maxAttempt"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-          >
-            {{ t("Attempts") }}: {{ settings.maxAttempt }}
-          </span>
-          <span
+            :label="`${t('Attempts')}: ${settings.maxAttempt}`"
+            type="neutral"
+          />
+          <BaseTag
             v-if="settings.oneQuestionPerPage"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-          >
-            {{ t("One question per page") }}
-          </span>
-          <span
+            :label="t('One question per page')"
+            type="neutral"
+          />
+          <BaseTag
             v-if="settings.randomQuestions"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-          >
-            {{ t("Random questions") }}: {{ settings.randomQuestions }}
-          </span>
-          <span
+            :label="`${t('Random questions')}: ${settings.randomQuestions}`"
+            type="neutral"
+          />
+          <BaseTag
             v-if="settings.randomAnswers"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-          >
-            {{ t("Random answers") }}
-          </span>
-          <span
+            :label="t('Random answers')"
+            type="neutral"
+          />
+          <BaseTag
             v-if="settings.preventBackwards"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-          >
-            {{ t("Prevent moving backwards") }}
-          </span>
-          <span
+            :label="t('Prevent moving backwards')"
+            type="neutral"
+          />
+          <BaseTag
             v-if="settings.showPreviousButton === false"
-            class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-          >
-            {{ t("Previous button hidden") }}
-          </span>
+            :label="t('Previous button hidden')"
+            type="neutral"
+          />
         </div>
       </header>
 
       <div
         v-if="!hasRuntimeQuestions"
-        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+        class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
       >
         {{ t("This exercise has no questions.") }}
       </div>
 
-      <div
+      <BaseMessage
         v-else-if="showLegacyRuntimeFallback"
-        class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
+        type="info"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div class="space-y-2">
@@ -173,14 +161,14 @@
             type="primary"
           />
         </div>
-      </div>
+      </BaseMessage>
 
       <div
         v-else
         class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       >
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div class="space-y-1 text-sm text-gray-700">
+          <div class="space-y-1 text-sm text-gray-90">
             <div class="font-semibold text-gray-90">
               {{ activeAttempt ? t("Attempt started") : t("Attempt") }}
             </div>
@@ -206,30 +194,6 @@
               {{ t("Category") }}: {{ currentCategoryLabel }}
             </div>
             <div
-              v-if="attemptMessage"
-              class="text-support-4"
-            >
-              {{ attemptMessage }}
-            </div>
-            <div
-              v-if="attemptError"
-              class="text-danger"
-            >
-              {{ attemptError }}
-            </div>
-            <div
-              v-if="answerSaveMessage"
-              class="text-green-700"
-            >
-              {{ answerSaveMessage }}
-            </div>
-            <div
-              v-if="answerSaveError"
-              class="text-danger"
-            >
-              {{ answerSaveError }}
-            </div>
-            <div
               v-if="isTimeExpired"
               class="text-danger"
             >
@@ -240,18 +204,6 @@
               class="text-warning"
             >
               {{ t("Question time reached. Saving your answer.") }}
-            </div>
-            <div
-              v-if="finishMessage"
-              class="text-support-4"
-            >
-              {{ finishMessage }}
-            </div>
-            <div
-              v-if="finishError"
-              class="text-danger"
-            >
-              {{ finishError }}
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -277,24 +229,18 @@
           </h2>
           <p
             v-if="isReviewAnswersEnabled"
-            class="text-sm text-gray-700"
+            class="text-sm text-gray-90"
           >
             {{ t("Review selected questions") }}
           </p>
-          <div
-            v-if="reviewFlagError"
-            class="text-sm text-danger"
-          >
-            {{ reviewFlagError }}
-          </div>
         </div>
 
         <div class="space-y-2">
           <label
             v-for="question in reviewQuestionList"
             :key="`review-question-${question.id}`"
-            class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-700"
-            :class="question.isAnswered ? 'bg-white' : 'border-danger/30 bg-danger/10 text-danger'"
+            class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
+            :class="question.isAnswered ? 'bg-white' : 'border-danger-border bg-danger-light text-gray-90'"
           >
             <input
               v-if="isReviewAnswersEnabled"
@@ -309,12 +255,12 @@
               <span class="block font-semibold text-gray-90">
                 {{ question.position }}. {{ displayText(question.title, t("Untitled")) }}
               </span>
-              <span
+              <BaseTag
                 v-if="!question.isAnswered"
-                class="mt-1 inline-block rounded bg-danger/10 px-2 py-0.5 text-xs text-danger"
-              >
-                {{ t("Questions without answer") }}
-              </span>
+                class="mt-1"
+                :label="t('Questions without answer')"
+                type="danger"
+              />
             </span>
           </label>
         </div>
@@ -383,7 +329,7 @@
             />
             <div
               v-if="currentRuntimePage.pageBreak.description"
-              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              class="exercise-runtime-html mt-2 text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(currentRuntimePage.pageBreak.description)"
             />
@@ -391,9 +337,9 @@
 
           <div
             v-if="currentRuntimePage?.media"
-            class="rounded-lg border border-dashed border-gray-40 bg-gray-10 p-4"
+            class="rounded-lg border border-dashed border-gray-25 bg-gray-10 p-4"
           >
-            <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Media question") }}
             </div>
             <h2
@@ -404,7 +350,7 @@
             />
             <div
               v-if="currentRuntimePage.media.description || currentRuntimePage.media.content?.description"
-              class="exercise-runtime-html mt-2 text-sm text-gray-700"
+              class="exercise-runtime-html mt-2 text-sm text-gray-90"
               dir="auto"
               v-html="
                 displayTranslatedHtml(
@@ -422,7 +368,7 @@
         >
           <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div class="space-y-1">
-              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <div class="exercise-question-label text-xs font-semibold uppercase tracking-wide text-gray-90">
                 {{ questionNumberLabel(question, index)
                 }}<template v-if="!settings.hideQuestionType"> · {{ t(question.typeLabel) }}</template>
               </div>
@@ -434,7 +380,7 @@
               />
               <div
                 v-if="question.description && !isReadingQuestion(question)"
-                class="exercise-runtime-html text-body-1 text-gray-700"
+                class="exercise-runtime-html text-body-1 text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.description)"
               />
@@ -454,24 +400,22 @@
                 type="primary-text"
                 @click="openQuestionFeedbackReport(question)"
               />
-              <span
+              <BaseTag
                 v-if="settings.showQuestionMaxScore !== false"
-                class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700"
-              >
-                {{ t("Maximum score") }}: {{ question.score }}
-              </span>
-              <span
+                :label="`${t('Maximum score')}: ${question.score}`"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="savedQuestionIds.has(Number(question.id))"
-                class="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700"
-              >
-                {{ t("Draft saved") }}
-              </span>
+                :label="t('Draft saved')"
+                type="success"
+              />
             </div>
           </div>
 
           <div
             v-if="questionFeedbackReportSuccessQuestionId === Number(question.id)"
-            class="mb-4 rounded-lg border border-success/30 bg-success/10 px-3 py-2 text-sm text-success"
+            class="mb-4 rounded-lg border border-success-border bg-success-light px-3 py-2 text-sm text-gray-90"
           >
             {{ t("Your report was sent to the teacher.") }}
           </div>
@@ -488,7 +432,7 @@
                 v-if="isReadingQuestion(question) && question.reading?.text"
                 class="space-y-3"
               >
-                <div class="rounded-lg border border-gray-20 p-3 text-sm text-gray-700">
+                <div class="rounded-lg border border-gray-20 p-3 text-sm text-gray-90">
                   {{ t("Reading speed") }}: {{ formatReadingSpeed(question.reading.speed) }}
                 </div>
                 <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-10 p-4">
@@ -504,7 +448,7 @@
                     />
                   </div>
                   <div
-                    class="exercise-reading-text exercise-runtime-html text-gray-800"
+                    class="exercise-reading-text exercise-runtime-html text-gray-90"
                     dir="auto"
                     v-html="readingDisplayHtml(question)"
                   />
@@ -565,7 +509,7 @@
                 class="overflow-x-auto rounded-lg border border-gray-20"
               >
                 <table class="min-w-full divide-y divide-gray-20 text-sm">
-                  <thead class="bg-gray-10 text-start text-xs font-semibold uppercase tracking-wide text-gray-600">
+                  <thead class="bg-gray-10 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                     <tr>
                       <th class="w-full px-4 py-3">
                         {{ t("Statement") }}
@@ -644,7 +588,7 @@
                     <label
                       v-for="option in trueFalseChoiceOptions(question)"
                       :key="`${choice.id}-${option.value}`"
-                      class="inline-flex items-center gap-2 text-sm text-gray-700"
+                      class="inline-flex items-center gap-2 text-sm text-gray-90"
                     >
                       <input
                         v-model="answers[question.id].trueFalse[choice.id]"
@@ -661,7 +605,7 @@
 
             <div
               v-else-if="isFillBlanksQuestion(question)"
-              class="rounded-lg border border-gray-20 p-4 text-gray-800"
+              class="rounded-lg border border-gray-20 p-4 text-gray-90"
             >
               <ExerciseFillBlanksRuntime
                 v-model="answers[question.id].blanks"
@@ -684,7 +628,7 @@
             >
               <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
                 <div class="space-y-3">
-                  <div class="text-sm font-semibold text-gray-80">
+                  <div class="text-sm font-semibold text-gray-90">
                     {{ t("Drop each option on the matching answer") }}
                   </div>
 
@@ -696,7 +640,7 @@
                     @drop.prevent="onMatchingDrop(question, prompt.id)"
                   >
                     <div
-                      class="exercise-runtime-html min-w-0 text-gray-900"
+                      class="exercise-runtime-html min-w-0 text-gray-90"
                       dir="auto"
                       v-html="displayTranslatedHtml(prompt.answer)"
                     />
@@ -706,8 +650,8 @@
                       class="min-h-[3.25rem] rounded-lg border border-dashed px-3 py-2 text-start text-sm transition"
                       :class="
                         selectedMatchingOptionId(question, prompt.id)
-                          ? 'border-primary bg-primary/5 text-gray-900'
-                          : 'border-gray-30 bg-gray-15 text-gray-500 hover:border-primary hover:bg-primary/5'
+                          ? 'border-primary bg-primary-light text-gray-90'
+                          : 'border-gray-30 bg-gray-15 text-gray-90 hover:border-primary hover:bg-primary-light'
                       "
                       @click="assignSelectedMatchingOption(question, prompt.id)"
                     >
@@ -739,7 +683,7 @@
                 </div>
 
                 <aside class="space-y-3 rounded-lg border border-gray-20 bg-gray-15 p-3">
-                  <div class="text-sm font-semibold text-gray-80">
+                  <div class="text-sm font-semibold text-gray-90">
                     {{ t("Options") }}
                   </div>
 
@@ -763,13 +707,13 @@
                     />
                     <span
                       v-if="isMatchingOptionAssigned(question, option.id)"
-                      class="mt-1 block text-xs text-gray-500"
+                      class="mt-1 block text-xs text-gray-90"
                     >
                       {{ t("Already matched") }}
                     </span>
                   </button>
 
-                  <p class="text-xs text-gray-500">
+                  <p class="text-xs text-gray-90">
                     {{ t("You can drag an option to an answer, or select an option and then click a target box.") }}
                   </p>
                 </aside>
@@ -811,7 +755,7 @@
               v-else-if="isDraggableQuestion(question)"
               class="space-y-3"
             >
-              <div class="rounded-lg border border-gray-20 bg-gray-15 p-3 text-sm text-gray-700">
+              <div class="rounded-lg border border-gray-20 bg-gray-15 p-3 text-sm text-gray-90">
                 {{ t("Put the items in the correct order.") }}
               </div>
 
@@ -831,7 +775,7 @@
                   >
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -845,7 +789,7 @@
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === 0"
                         @click="moveDraggableItem(question, index, index - 1)"
                       >
@@ -853,7 +797,7 @@
                       </button>
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === draggableAnswerItems(question).length - 1"
                         @click="moveDraggableItem(question, index, index + 1)"
                       >
@@ -880,7 +824,7 @@
                   <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <div class="flex min-w-0 flex-1 items-start gap-3">
                       <span
-                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+                        class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-light text-sm font-semibold text-gray-90"
                       >
                         {{ index + 1 }}
                       </span>
@@ -894,7 +838,7 @@
                     <div class="flex shrink-0 flex-wrap gap-2">
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === 0"
                         @click="moveDraggableItem(question, index, index - 1)"
                       >
@@ -902,7 +846,7 @@
                       </button>
                       <button
                         type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-700 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
                         :disabled="index === draggableAnswerItems(question).length - 1"
                         @click="moveDraggableItem(question, index, index + 1)"
                       >
@@ -913,7 +857,7 @@
                 </li>
               </ol>
 
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-gray-90">
                 {{
                   isDraggableHorizontal(question)
                     ? t("You can drag items left or right, or use the move buttons to change the order.")
@@ -943,7 +887,7 @@
             >
               <div
                 v-if="currentCalculatedVariation(question).text"
-                class="exercise-runtime-html rounded-lg border border-gray-20 p-3 text-sm text-gray-800"
+                class="exercise-runtime-html rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(currentCalculatedVariation(question).text)"
               />
@@ -961,18 +905,25 @@
             >
               <p
                 v-if="scratchExampleUrls[question.id]"
-                class="text-sm text-gray-700"
+                class="text-sm text-gray-90"
               >
                 {{ t("Share your project on Scratch and paste its public project URL as your answer.") }}
               </p>
-              <textarea
+              <!-- A Scratch answer is a project URL, so it stays plain text -->
+              <template v-if="scratchExampleUrls[question.id]">
+                <textarea
+                  v-model="answers[question.id].text"
+                  class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
+                  :name="`question_${question.id}_text`"
+                />
+                <ScratchProjectPreview :url="answers[question.id].text" />
+              </template>
+              <BaseTinyEditor
+                v-else
                 v-model="answers[question.id].text"
-                class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
-                :name="`question_${question.id}_text`"
-              />
-              <ScratchProjectPreview
-                v-if="scratchExampleUrls[question.id]"
-                :url="answers[question.id].text"
+                :editor-id="`question_${question.id}_text`"
+                :full-page="false"
+                :title="t('Your answer')"
               />
             </div>
 
@@ -981,38 +932,40 @@
               class="space-y-2"
             >
               <input
-                class="block w-full text-sm text-gray-700"
+                class="block w-full text-sm text-gray-90"
                 :name="`question_${question.id}_file`"
                 type="file"
                 @change="onUploadAnswerFileChange(question, $event)"
               />
-              <div
+              <BaseMessage
                 v-if="answers[question.id]?.uploadFileName"
-                class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
+                type="info"
               >
                 {{ t("Selected files") }}: {{ answers[question.id].uploadFileName }}
-              </div>
-              <div
+              </BaseMessage>
+              <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
-                class="space-y-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                type="success"
               >
-                <div class="font-semibold">{{ t("Upload file") }}</div>
-                <div
-                  v-for="file in answers[question.id].uploadedFiles"
-                  :key="file.id || file.name"
-                >
-                  <a
-                    v-if="file.url"
-                    class="text-primary underline"
-                    :href="file.url"
-                    target="_blank"
-                    rel="noopener"
+                <div class="space-y-2">
+                  <div class="font-semibold">{{ t("Upload file") }}</div>
+                  <div
+                    v-for="file in answers[question.id].uploadedFiles"
+                    :key="file.id || file.name"
                   >
-                    {{ file.name || t("Upload file") }}
-                  </a>
-                  <span v-else>{{ file.name || t("Upload file") }}</span>
+                    <a
+                      v-if="file.url"
+                      class="underline"
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {{ file.name || t("Upload file") }}
+                    </a>
+                    <span v-else>{{ file.name || t("Upload file") }}</span>
+                  </div>
                 </div>
-              </div>
+              </BaseMessage>
             </div>
 
             <div
@@ -1020,7 +973,7 @@
               class="space-y-3"
             >
               <div class="rounded-lg border border-gray-20 bg-gray-10 p-3">
-                <div class="mb-2 text-sm font-semibold text-gray-800">
+                <div class="mb-2 text-sm font-semibold text-gray-90">
                   {{ t("Record answer") }}
                 </div>
                 <AudioRecorder
@@ -1062,11 +1015,11 @@
               </div>
 
               <div class="space-y-2 rounded-lg border border-gray-20 bg-white p-3">
-                <div class="text-sm font-semibold text-gray-800">
+                <div class="text-sm font-semibold text-gray-90">
                   {{ t("Or upload an audio file") }}
                 </div>
                 <input
-                  class="block w-full text-sm text-gray-700"
+                  class="block w-full text-sm text-gray-90"
                   :name="`question_${question.id}_audio`"
                   :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
                   type="file"
@@ -1082,41 +1035,43 @@
                 :src="answers[question.id].oralPreviewUrl"
               />
 
-              <div
+              <BaseMessage
                 v-if="answers[question.id]?.oralFileName"
-                class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
+                type="info"
               >
                 {{ t("Selected audio") }}: {{ answers[question.id].oralFileName }}
-              </div>
-              <div
+              </BaseMessage>
+              <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
-                class="space-y-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                type="success"
               >
-                <div class="font-semibold">{{ t("Uploaded audio") }}</div>
-                <div
-                  v-for="file in answers[question.id].uploadedFiles"
-                  :key="file.id || file.name"
-                >
-                  <a
-                    v-if="file.url"
-                    class="text-primary underline"
-                    :href="file.url"
-                    target="_blank"
-                    rel="noopener"
+                <div class="space-y-2">
+                  <div class="font-semibold">{{ t("Uploaded audio") }}</div>
+                  <div
+                    v-for="file in answers[question.id].uploadedFiles"
+                    :key="file.id || file.name"
                   >
-                    {{ file.name || t("Uploaded audio") }}
-                  </a>
-                  <span v-else>{{ file.name || t("Uploaded audio") }}</span>
+                    <a
+                      v-if="file.url"
+                      class="underline"
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {{ file.name || t("Uploaded audio") }}
+                    </a>
+                    <span v-else>{{ file.name || t("Uploaded audio") }}</span>
+                  </div>
                 </div>
-              </div>
+              </BaseMessage>
             </div>
 
             <div
               v-else-if="isOnlyofficeQuestion(question)"
               class="space-y-3"
             >
-              <div class="rounded-lg border border-info/30 bg-support-1 p-4 text-sm text-support-4">
-                <div class="mb-2 font-semibold text-gray-90">
+              <BaseMessage type="info">
+                <div class="mb-2 font-semibold">
                   {{ t("Office document") }}
                 </div>
                 <p
@@ -1158,17 +1113,17 @@
                 </div>
                 <p
                   v-if="answers[question.id]?.onlyofficePreparing"
-                  class="mt-3 text-xs text-gray-600"
+                  class="mt-3 text-xs"
                 >
                   {{ t("Preparing Office document") }}
                 </p>
                 <p
                   v-if="answers[question.id]?.onlyofficeError"
-                  class="mt-3 text-xs text-danger"
+                  class="mt-3 text-xs font-semibold"
                 >
                   {{ answers[question.id].onlyofficeError }}
                 </p>
-              </div>
+              </BaseMessage>
 
               <div
                 v-if="onlyofficeEditorUrl(question)"
@@ -1182,27 +1137,29 @@
                 />
               </div>
 
-              <div
+              <BaseMessage
                 v-if="onlyofficeAttemptFiles(question).length"
-                class="space-y-2 rounded-lg border border-success/30 bg-success/10 p-3 text-sm text-success"
+                type="success"
               >
-                <div class="font-semibold">{{ t("Submitted document") }}</div>
-                <div
-                  v-for="file in onlyofficeAttemptFiles(question)"
-                  :key="file.id || file.name"
-                >
-                  <a
-                    v-if="file.url"
-                    class="text-primary underline"
-                    :href="file.url"
-                    target="_blank"
-                    rel="noopener"
+                <div class="space-y-2">
+                  <div class="font-semibold">{{ t("Submitted document") }}</div>
+                  <div
+                    v-for="file in onlyofficeAttemptFiles(question)"
+                    :key="file.id || file.name"
                   >
-                    {{ file.name || t("Office document") }}
-                  </a>
-                  <span v-else>{{ file.name || t("Office document") }}</span>
+                    <a
+                      v-if="file.url"
+                      class="underline"
+                      :href="file.url"
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      {{ file.name || t("Office document") }}
+                    </a>
+                    <span v-else>{{ file.name || t("Office document") }}</span>
+                  </div>
                 </div>
-              </div>
+              </BaseMessage>
             </div>
 
             <div
@@ -1241,19 +1198,19 @@
                     <span
                       v-for="(textAnnotation, textIndex) in annotationTexts(question)"
                       :key="`${question.id}-annotation-text-${textIndex}`"
-                      class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded bg-white/90 px-2 py-1 text-xs font-semibold text-primary shadow"
+                      class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded bg-white px-2 py-1 text-xs font-semibold text-primary shadow"
                       :style="annotationPointStyle(question, textAnnotation)"
                     >
                       {{ textAnnotation.text }}
                     </span>
                   </div>
                 </div>
-                <div
+                <BaseMessage
                   v-else
-                  class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
+                  type="warning"
                 >
                   {{ t("No annotation image available") }}
-                </div>
+                </BaseMessage>
 
                 <aside class="space-y-3 rounded-lg border border-gray-20 bg-white p-3">
                   <div class="text-sm font-semibold text-gray-90">
@@ -1264,8 +1221,8 @@
                       class="rounded border px-3 py-2 text-sm font-semibold"
                       :class="
                         answers[question.id]?.annotationMode === 'path'
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-gray-30 text-gray-700'
+                          ? 'border-primary bg-primary-light text-gray-90'
+                          : 'border-gray-30 text-gray-90'
                       "
                       type="button"
                       @click="setAnnotationMode(question, 'path')"
@@ -1276,8 +1233,8 @@
                       class="rounded border px-3 py-2 text-sm font-semibold"
                       :class="
                         answers[question.id]?.annotationMode === 'text'
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-gray-30 text-gray-700'
+                          ? 'border-primary bg-primary-light text-gray-90'
+                          : 'border-gray-30 text-gray-90'
                       "
                       type="button"
                       @click="setAnnotationMode(question, 'text')"
@@ -1290,7 +1247,7 @@
                     v-if="answers[question.id]?.annotationMode === 'text'"
                     class="space-y-2"
                   >
-                    <label class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    <label class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                       {{ t("Text to place") }}
                     </label>
                     <input
@@ -1299,34 +1256,34 @@
                       :name="`question_${question.id}_annotation_text`"
                       type="text"
                     />
-                    <p class="text-xs text-gray-500">
+                    <p class="text-xs text-gray-90">
                       {{ t("Click the image to place the text annotation.") }}
                     </p>
                   </div>
                   <p
                     v-else
-                    class="text-xs text-gray-500"
+                    class="text-xs text-gray-90"
                   >
                     {{ t("Click the image to add path points. Use Start new path to separate paths.") }}
                   </p>
 
                   <div class="flex flex-wrap gap-2">
                     <button
-                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-10"
+                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
                       type="button"
                       @click="startNewAnnotationPath(question)"
                     >
                       {{ t("Start new path") }}
                     </button>
                     <button
-                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-10"
+                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
                       type="button"
                       @click="undoAnnotation(question)"
                     >
                       {{ t("Undo") }}
                     </button>
                     <button
-                      class="rounded border border-danger/30 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
+                      class="rounded border border-danger-border px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
                       type="button"
                       @click="clearAnnotation(question)"
                     >
@@ -1334,7 +1291,7 @@
                     </button>
                   </div>
 
-                  <div class="space-y-2 text-xs text-gray-700">
+                  <div class="space-y-2 text-xs text-gray-90">
                     <div class="font-semibold text-gray-90">
                       {{ t("Current annotations") }}
                     </div>
@@ -1369,7 +1326,7 @@
                     >
                       <polygon
                         v-if="hotspotPlacedPoints(question).length >= 3"
-                        class="fill-primary/20 stroke-primary"
+                        class="fill-primary-light stroke-primary"
                         :points="hotspotDelineationSvgPoints(question)"
                         stroke-linejoin="round"
                         stroke-width="3"
@@ -1398,41 +1355,41 @@
                     </button>
                   </div>
                 </div>
-                <div
+                <BaseMessage
                   v-else
-                  class="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
+                  type="warning"
                 >
                   {{ t("No hotspot image available") }}
-                </div>
+                </BaseMessage>
 
                 <aside class="space-y-3 rounded-lg border border-gray-20 bg-white p-3">
                   <template v-if="isHotspotDelineationQuestion(question)">
                     <div class="text-sm font-semibold text-gray-90">
                       {{ t("Delineation") }}
                     </div>
-                    <div class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4">
+                    <BaseMessage type="info">
                       {{ t("Click the image to draw the delineation polygon.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
                       </span>
-                    </div>
+                    </BaseMessage>
                     <div class="flex flex-wrap gap-2">
                       <button
-                        class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-10"
+                        class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
                         type="button"
                         @click="undoHotspotDelineation(question)"
                       >
                         {{ t("Undo") }}
                       </button>
                       <button
-                        class="rounded border border-danger/30 px-3 py-2 text-xs font-semibold text-danger hover:bg-danger/10"
+                        class="rounded border border-danger-border px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
                         type="button"
                         @click="clearHotspotDelineation(question)"
                       >
                         {{ t("Clear") }}
                       </button>
                     </div>
-                    <div class="text-xs text-gray-70">
+                    <div class="text-xs text-gray-90">
                       {{ t("Points") }}: {{ hotspotPlacedPoints(question).length }}
                     </div>
                   </template>
@@ -1447,8 +1404,8 @@
                         class="w-full rounded-lg border px-3 py-2 text-start text-sm transition hover:bg-gray-10"
                         :class="
                           Number(answers[question.id].selectedHotspotAnswerId) === Number(zone.id)
-                            ? 'border-primary bg-primary/5 text-primary'
-                            : 'border-gray-20 text-gray-700'
+                            ? 'border-primary bg-primary-light text-gray-90'
+                            : 'border-gray-20 text-gray-90'
                         "
                         type="button"
                         @click="selectHotspotZone(question, zone.id)"
@@ -1475,12 +1432,12 @@
                         </div>
                       </button>
                     </div>
-                    <div class="rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4">
+                    <BaseMessage type="info">
                       {{ t("Select an answer, then click on the image to mark it.") }}
                       <span v-if="hotspotPlacedPoints(question).length">
                         {{ t("Click a marker to remove it.") }}
                       </span>
-                    </div>
+                    </BaseMessage>
                   </template>
                 </aside>
               </div>
@@ -1492,13 +1449,13 @@
             >
               <div
                 v-if="question.content?.description || question.description"
-                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-800"
+                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.content?.description || question.description)"
               />
               <div
                 v-else
-                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90"
               >
                 {{ t("Media question") }}
               </div>
@@ -1510,29 +1467,29 @@
             >
               <div
                 v-if="question.content?.description || question.description"
-                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-800"
+                class="exercise-runtime-html rounded-lg border border-gray-20 bg-gray-10 p-4 text-gray-90"
                 dir="auto"
                 v-html="displayTranslatedHtml(question.content?.description || question.description)"
               />
               <div
                 v-else
-                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+                class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90"
               >
                 {{ t("Page break") }}
               </div>
             </div>
 
-            <div
+            <BaseMessage
               v-else
-              class="rounded-lg border border-yellow-100 bg-yellow-50 p-3 text-sm text-yellow-800"
+              type="warning"
             >
               {{ t("This question type cannot be displayed in this player.") }}
-            </div>
+            </BaseMessage>
           </div>
 
           <div
             v-if="showReviewLaterOption(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
-            class="mt-4 rounded-lg border border-info/30 bg-support-1 p-3 text-sm text-support-4"
+            class="mt-4 rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
           >
             <label class="flex items-center gap-2">
               <input
@@ -1601,7 +1558,7 @@
               <div
                 v-for="(entry, entryIndex) in feedbackEntries(directFeedbackForQuestion(question))"
                 :key="`${question.id}-feedback-${entryIndex}`"
-                class="rounded border border-gray-20 bg-white/80 p-3"
+                class="rounded border border-gray-20 bg-white p-3"
               >
                 <div
                   v-if="entry.answer"
@@ -1611,7 +1568,7 @@
                 />
                 <div
                   v-if="entry.comment"
-                  class="exercise-runtime-html mt-1 text-gray-700"
+                  class="exercise-runtime-html mt-1 text-gray-90"
                   dir="auto"
                   v-html="displayTranslatedHtml(entry.comment)"
                 />
@@ -1625,7 +1582,7 @@
 
         <div
           v-if="requiresSavedAnswerConfirmation"
-          class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
+          class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
         >
           <label class="flex items-start gap-3">
             <input
@@ -1731,7 +1688,7 @@
 
       <section
         v-if="canManage && isPreviewFinished"
-        class="space-y-4 rounded-xl border border-success/30 bg-success/10 p-5 text-sm text-gray-700 shadow-sm"
+        class="space-y-4 rounded-xl border border-success-border bg-success-light p-5 text-sm text-gray-90 shadow-sm"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">
@@ -1772,7 +1729,7 @@
       header-icon="alert-circle"
     >
       <div class="space-y-4">
-        <p class="text-sm text-gray-700">
+        <p class="text-sm text-gray-90">
           {{ t("Describe the error or problem you found. Your report will be sent to the teacher.") }}
         </p>
 
@@ -1783,13 +1740,6 @@
           name="question_feedback_report"
           rows="5"
         />
-
-        <div
-          v-if="questionFeedbackReportError"
-          class="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
-        >
-          {{ questionFeedbackReportError }}
-        </div>
       </div>
 
       <template #footer>
@@ -1848,7 +1798,7 @@
             />
             <div
               v-if="entry.comment"
-              class="exercise-runtime-html mt-1 text-gray-700"
+              class="exercise-runtime-html mt-1 text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(entry.comment)"
             />
@@ -1875,7 +1825,7 @@
       :title="displayText(categoryReminder?.categoryTitle, t('Question category'))"
       header-icon="alert-circle-outline"
     >
-      <div class="space-y-4 text-sm text-gray-700">
+      <div class="space-y-4 text-sm text-gray-90">
         <p>
           {{
             t(
@@ -1889,12 +1839,6 @@
         >
           {{ categoryReminder.categoryDescription }}
         </p>
-        <div
-          v-if="categoryReminderError"
-          class="text-danger"
-        >
-          {{ categoryReminderError }}
-        </div>
         <div
           v-if="isReviewAnswersEnabled && categoryReminderQuestions.length > 0"
           class="space-y-2"
@@ -1916,12 +1860,12 @@
               <span class="block font-semibold text-gray-90">
                 {{ question.position }}. {{ displayText(question.title, t("Untitled")) }}
               </span>
-              <span
+              <BaseTag
                 v-if="!savedQuestionIds.has(Number(question.id))"
-                class="mt-1 inline-block rounded bg-danger/10 px-2 py-0.5 text-xs text-danger"
-              >
-                {{ t("Questions without answer") }}
-              </span>
+                class="mt-1"
+                :label="t('Questions without answer')"
+                type="danger"
+              />
             </span>
           </label>
         </div>
@@ -1977,7 +1921,7 @@
       :title="t('Recording help')"
       header-icon="microphone"
     >
-      <p class="text-sm text-gray-800">
+      <p class="text-sm text-gray-90">
         {{
           t(
             "While recording, you can pause whenever you want. If you are not satisfied, register again. This will overwrite the previous version. Satisfied ? To send the recording to your teacher, click on “Stop recording” then select “End exercise”. The teacher will be able to listen to your recording and give you feedback! All your transmitted recordings can be viewed on the exercise home page.",
@@ -2026,7 +1970,9 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import AudioRecorder from "../../components/AudioRecorder.vue"
@@ -2037,15 +1983,17 @@ import { findScratchExampleUrl } from "../../utils/scratchProject"
 import exerciseService from "../../services/exerciseService"
 import { markInlineTextImages } from "../../utils/inlineTextImages"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showInfoNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
 const isRecordingHelpVisible = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const description = ref("")
 const isDescriptionVisible = ref(false)
@@ -2063,28 +2011,20 @@ const oralRecorders = new Map()
 const activeAttempt = ref(null)
 const currentQuestionIndex = ref(0)
 const isStartingAttempt = ref(false)
-const attemptMessage = ref("")
-const attemptError = ref("")
 const isSavingAnswer = ref(false)
-const answerSaveError = ref("")
-const answerSaveMessage = ref("")
 const isQuestionFeedbackReportDialogVisible = ref(false)
 const questionFeedbackReportQuestion = ref(null)
 const questionFeedbackReportText = ref("")
-const questionFeedbackReportError = ref("")
 const questionFeedbackReportSuccessQuestionId = ref(0)
 const isSubmittingQuestionFeedbackReport = ref(false)
 const isFinishingAttempt = ref(false)
 const isPreviewFinished = ref(false)
-const finishError = ref("")
-const finishMessage = ref("")
 const savedQuestionIds = ref(new Set())
 const reviewQuestionIds = ref(new Set())
 const isReviewReminderVisible = ref(false)
 const reviewQueue = ref([])
 const reviewQueueIndex = ref(0)
 const isReviewFlagSaving = ref(false)
-const reviewFlagError = ref("")
 const draggedMatchingOptionId = ref(null)
 const selectedMatchingOptions = ref({})
 const readingProgress = ref({})
@@ -2106,7 +2046,6 @@ const feedbackShownOnLastSave = ref(false)
 const categoryReminder = ref(null)
 const isCategoryReminderDialogVisible = ref(false)
 const isCategoryReminderProceeding = ref(false)
-const categoryReminderError = ref("")
 const confirmedSavedAnswers = ref(false)
 const isZoomDialogVisible = ref(false)
 const zoomImageSrc = ref("")
@@ -2496,7 +2435,6 @@ async function saveQuestionReviewLater(questionId, checked) {
   }
 
   isReviewFlagSaving.value = true
-  reviewFlagError.value = ""
 
   try {
     const response = await exerciseService.saveExerciseRuntimeAnswer(
@@ -2520,7 +2458,7 @@ async function saveQuestionReviewLater(questionId, checked) {
   } catch (error) {
     console.error("Error saving exercise review flag", error)
     setQuestionReviewState(safeQuestionId, !checked)
-    reviewFlagError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isReviewFlagSaving.value = false
   }
@@ -2532,7 +2470,6 @@ async function setAllReviewQuestions(checked) {
   }
 
   isReviewFlagSaving.value = true
-  reviewFlagError.value = ""
 
   const previousQuestionIds = new Set(reviewQuestionIds.value)
 
@@ -2569,7 +2506,7 @@ async function setAllReviewQuestions(checked) {
     console.error("Error saving exercise review list", error)
     reviewQuestionIds.value = previousQuestionIds
     syncReviewLaterAnswerState()
-    reviewFlagError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isReviewFlagSaving.value = false
   }
@@ -2577,7 +2514,6 @@ async function setAllReviewQuestions(checked) {
 
 function showCategoryReminder(reminder) {
   categoryReminder.value = reminder || null
-  categoryReminderError.value = ""
   isCategoryReminderDialogVisible.value = true
   feedbackShownOnLastSave.value = true
 }
@@ -2585,7 +2521,6 @@ function showCategoryReminder(reminder) {
 function closeCategoryReminder() {
   isCategoryReminderDialogVisible.value = false
   categoryReminder.value = null
-  categoryReminderError.value = ""
   syncQuestionCountdown()
 }
 
@@ -2633,7 +2568,6 @@ async function confirmCategoryReminder() {
   }
 
   isCategoryReminderProceeding.value = true
-  categoryReminderError.value = ""
 
   try {
     feedbackShownOnLastSave.value = false
@@ -2654,7 +2588,7 @@ async function confirmCategoryReminder() {
     syncQuestionCountdown()
   } catch (error) {
     console.error("Error confirming exercise category reminder", error)
-    categoryReminderError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isCategoryReminderProceeding.value = false
   }
@@ -2819,7 +2753,6 @@ async function handleExpiredTimeLimit() {
 
   isTimeExpired.value = true
   isAutoFinishingExpiredAttempt.value = true
-  attemptMessage.value = t("Time limit reached. Finishing the attempt.")
 
   await finishAttempt({ skipDraftSave: true, expiredByTimer: true })
 }
@@ -2881,7 +2814,6 @@ async function handleQuestionTimeLimit() {
 
   isQuestionTimeExpired.value = true
   isAutoAdvancingTimedQuestion.value = true
-  answerSaveMessage.value = t("Question time reached. Saving your answer.")
 
   const saved = await saveVisibleAnswers({
     afterFeedback: canMoveNext.value ? "next" : "finish",
@@ -3000,7 +2932,6 @@ function openQuestionFeedbackReport(question) {
 
   questionFeedbackReportQuestion.value = question
   questionFeedbackReportText.value = ""
-  questionFeedbackReportError.value = ""
   isQuestionFeedbackReportDialogVisible.value = true
 }
 
@@ -3012,7 +2943,6 @@ function closeQuestionFeedbackReport() {
   isQuestionFeedbackReportDialogVisible.value = false
   questionFeedbackReportQuestion.value = null
   questionFeedbackReportText.value = ""
-  questionFeedbackReportError.value = ""
 }
 
 async function submitQuestionFeedbackReport() {
@@ -3023,12 +2953,10 @@ async function submitQuestionFeedbackReport() {
   const questionId = Number(question?.id || 0)
 
   if (!exerciseId || !attemptId || !questionId || !feedback) {
-    questionFeedbackReportError.value = t("A comment is required.")
     return
   }
 
   isSubmittingQuestionFeedbackReport.value = true
-  questionFeedbackReportError.value = ""
 
   try {
     const response = await exerciseService.reportExerciseQuestionFeedback(
@@ -3049,7 +2977,7 @@ async function submitQuestionFeedbackReport() {
     questionFeedbackReportText.value = ""
   } catch (error) {
     console.error("Error reporting exercise question feedback", error)
-    questionFeedbackReportError.value = t("Could not send the report.")
+    showErrorNotification(t("Could not send the report."))
   } finally {
     isSubmittingQuestionFeedbackReport.value = false
   }
@@ -3164,12 +3092,13 @@ function getExerciseId() {
 async function loadRuntime() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseRuntime(getContextParams(), exerciseId)
@@ -3200,7 +3129,6 @@ async function loadRuntime() {
     isQuestionFeedbackReportDialogVisible.value = false
     questionFeedbackReportQuestion.value = null
     questionFeedbackReportText.value = ""
-    questionFeedbackReportError.value = ""
     questionFeedbackReportSuccessQuestionId.value = 0
     confirmedSavedAnswers.value = false
     syncCountdownFromAttempt(activeAttempt.value)
@@ -3212,7 +3140,8 @@ async function loadRuntime() {
     prepareVisibleOnlyofficeDocuments()
   } catch (error) {
     console.error("Error loading exercise runtime", error)
-    errorMessage.value = t("Could not load exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load exercise"))
   } finally {
     isLoading.value = false
   }
@@ -3221,13 +3150,11 @@ async function loadRuntime() {
 async function startAttempt() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    attemptError.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isStartingAttempt.value = true
-  attemptMessage.value = ""
-  attemptError.value = ""
 
   try {
     const response = await exerciseService.startExerciseAttempt({ exerciseId }, getContextParams(), exerciseId)
@@ -3247,7 +3174,7 @@ async function startAttempt() {
       activeAttempt.value = response
       canSubmit.value = true === response.canFinish && true !== response.usesLegacyRuntime
       usesLegacySubmit.value = true === response.usesLegacyRuntime
-      attemptMessage.value = response.message || t("Attempt started")
+      showInfoNotification(response.message || t("Attempt started"))
       confirmedSavedAnswers.value = false
       applyAttemptState(response)
       reorderQuestionsFromAttempt(response.questionIds || [])
@@ -3272,10 +3199,10 @@ async function startAttempt() {
 
     canSubmit.value = false
     usesLegacySubmit.value = true === response.usesLegacyRuntime
-    attemptError.value = response.message || t("Could not start the attempt")
+    showErrorNotification(response.message || t("Could not start the attempt"))
   } catch (error) {
     console.error("Error starting exercise attempt", error)
-    attemptError.value = t("Could not start the attempt")
+    showErrorNotification(t("Could not start the attempt"))
   } finally {
     isStartingAttempt.value = false
   }
@@ -3405,16 +3332,14 @@ async function saveSingleQuestionAnswer(question) {
   }
 
   isSavingAnswer.value = true
-  answerSaveError.value = ""
-  answerSaveMessage.value = ""
   feedbackShownOnLastSave.value = false
 
   try {
     await saveQuestionDraftAnswer(question, "none")
-    answerSaveMessage.value = t("Draft answer saved")
+    showSuccessNotification(t("Draft answer saved"))
   } catch (error) {
     console.error("Error saving exercise draft answer", error)
-    answerSaveError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
   } finally {
     isSavingAnswer.value = false
   }
@@ -3431,8 +3356,6 @@ async function saveVisibleAnswers(options = {}) {
   }
 
   isSavingAnswer.value = true
-  answerSaveError.value = ""
-  answerSaveMessage.value = ""
   feedbackShownOnLastSave.value = false
 
   try {
@@ -3444,12 +3367,15 @@ async function saveVisibleAnswers(options = {}) {
       await saveQuestionDraftAnswer(question, options.afterFeedback || "none")
     }
 
-    answerSaveMessage.value = t("Draft answer saved")
+    // Saves on Next/Previous and on the timers stay silent: only the Save button confirms it.
+    if (!options.afterFeedback) {
+      showSuccessNotification(t("Draft answer saved"))
+    }
 
     return true
   } catch (error) {
     console.error("Error saving exercise draft answer", error)
-    answerSaveError.value = t("Could not save draft answer")
+    showErrorNotification(t("Could not save draft answer"))
 
     return false
   } finally {
@@ -3463,8 +3389,6 @@ function finishPreview() {
   }
 
   isPreviewFinished.value = true
-  finishError.value = ""
-  finishMessage.value = ""
   window.scrollTo({ top: 0, behavior: "smooth" })
 }
 
@@ -3507,8 +3431,6 @@ async function finishAttempt(options = {}) {
   }
 
   isFinishingAttempt.value = true
-  finishError.value = ""
-  finishMessage.value = ""
 
   try {
     const response = await exerciseService.finishExerciseRuntimeAttempt(
@@ -3532,7 +3454,7 @@ async function finishAttempt(options = {}) {
     }
     canSubmit.value = false
     stopCountdownTimer()
-    finishMessage.value = response.message ? t(response.message) : t("Attempt finished")
+    showSuccessNotification(response.message ? t(response.message) : t("Attempt finished"))
     syncLearnpathParentFromFinish(response)
 
     await router.push({
@@ -3546,7 +3468,7 @@ async function finishAttempt(options = {}) {
     })
   } catch (error) {
     console.error("Error finishing exercise attempt", error)
-    finishError.value = t("Could not finish the attempt")
+    showErrorNotification(t("Could not finish the attempt"))
   } finally {
     isFinishingAttempt.value = false
     isAutoFinishingExpiredAttempt.value = false
@@ -3708,14 +3630,14 @@ function feedbackStatusClass(feedback) {
   const status = feedback?.status || ""
 
   if (status === "correct") {
-    return "border-success/30 bg-success/10 text-success"
+    return "border-success-border bg-success-light text-gray-90"
   }
 
   if (status === "partial" || status === "pending") {
-    return "border-warning/30 bg-warning/10 text-warning"
+    return "border-warning-border bg-warning-light text-gray-90"
   }
 
-  return "border-danger/30 bg-danger/10 text-danger"
+  return "border-danger-border bg-danger-light text-gray-90"
 }
 
 function formatScore(value) {
@@ -3825,14 +3747,14 @@ function matchingOptionButtonClass(question, optionId) {
   const isAssigned = isMatchingOptionAssigned(question, safeOptionId)
 
   if (isSelected) {
-    return "border-primary bg-primary/10 text-primary"
+    return "border-primary bg-primary-light text-gray-90"
   }
 
   if (isAssigned) {
-    return "border-gray-25 bg-white text-gray-500 opacity-70 hover:border-primary"
+    return "border-gray-25 bg-white text-gray-90 opacity-70 hover:border-primary"
   }
 
-  return "border-gray-30 bg-white text-gray-900 hover:border-primary hover:bg-primary/5"
+  return "border-gray-30 bg-white text-gray-90 hover:border-primary hover:bg-primary-light"
 }
 
 function selectMatchingOption(question, optionId) {

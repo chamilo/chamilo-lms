@@ -13,27 +13,27 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Helpers\ResourceHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CoreBundle\Service\Html\TranslateHtmlLanguageService;
+use Chamilo\CoreBundle\Service\Resource\ResourceHistoryService;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
+use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use RuntimeException;
 use Security;
+use Symfony\Bundle\SecurityBundle\Security as SymfonySecurity;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Throwable;
 
 use const DATE_ATOM;
 use const PATHINFO_EXTENSION;
 
-/**
- * Shared document lookup + read/write mechanics for the MCP read/edit
- * document tools. Write mirrors DocumentParagraphMediaEmbedder::writeDocument()
- * (same filesystem-write + resourceNode/resourceFile update + rollback on
- * failure) — kept as its own copy here rather than extracted from the
- * embedder, so the existing illustrate_document_paragraph tool is untouched.
- */
+/** Shared document lookup and versioned HTML writes for the editor, AI and MCP. */
 final readonly class CourseDocumentContentService
 {
     private const int MAX_CONTENT_LENGTH = 2_000_000;
@@ -46,6 +46,8 @@ final readonly class CourseDocumentContentService
         private ResourceHelper $resourceHelper,
         private TranslateHtmlLanguageService $translateHtmlLanguageService,
         private LanguageRepository $languageRepository,
+        private ResourceHistoryService $history,
+        private SymfonySecurity $security,
     ) {}
 
     /**
@@ -367,8 +369,54 @@ final readonly class CourseDocumentContentService
         return $this->translateHtmlLanguageService->normalizeLanguageCode($platformDefault ?: 'en');
     }
 
-    public function writeContent(CDocument $document, string $newContent): void
+    public function writeContent(CDocument $document, string $newContent, ?string $expectedSha256 = null, ?callable $beforeWrite = null): void
     {
+        $this->store($document, $newContent, $expectedSha256, $beforeWrite, null, 'write');
+    }
+
+    public function writeEditorContent(CDocument $document, string $content, callable $persist): void
+    {
+        $this->store($document, $content, null, null, $persist, 'editor');
+    }
+
+    /**
+     * The tool must check the current resource context and quota again under the write lock.
+     */
+    public function restoreRevision(CDocument $document, int $revisionId, string $expectedSha256, callable $authorize): void
+    {
+        $this->assertEditableHtmlDocument($document);
+        $node = $document->getResourceNode();
+        $file = $node?->getFirstResourceFile();
+        if (!$file instanceof ResourceFile || $node->hasDocumentAlternativeFormats() || $document->isTemplate() || $node->isPublic()) {
+            throw new InvalidArgumentException('Only standalone HTML documents can be restored.');
+        }
+        if (!$this->security->isGranted(ResourceNodeVoter::EDIT, $node) || true !== $authorize($document, 0)) {
+            throw new AccessDeniedException('Access denied.');
+        }
+        $content = $this->history->read($file, $revisionId);
+        $this->store($document, $content, $expectedSha256, function () use ($document, $file, $authorize, $content, $revisionId): void {
+            $this->assertEditableHtmlDocument($document);
+            if ($document->isTemplate() || $document->getResourceNode()->isPublic() || $document->getResourceNode()->hasDocumentAlternativeFormats()) {
+                throw new ConflictHttpException('The document context has changed.');
+            }
+            if (!$this->security->isGranted(ResourceNodeVoter::EDIT, $document->getResourceNode())
+                || true !== $authorize($document, max(0, \strlen($content) - (int) $file->getSize()))) {
+                throw new AccessDeniedException('Access denied.');
+            }
+            if ($this->history->read($file, $revisionId) !== $content) {
+                throw new ConflictHttpException('The revision has changed.');
+            }
+        }, null, 'restore');
+    }
+
+    private function store(
+        CDocument $document,
+        string $newContent,
+        ?string $expectedSha256,
+        ?callable $beforeWrite,
+        ?callable $persist,
+        string $operation,
+    ): void {
         $resourceNode = $document->getResourceNode();
         if (null === $resourceNode) {
             throw new RuntimeException('The document resource node is missing.');
@@ -385,7 +433,8 @@ final readonly class CourseDocumentContentService
         }
 
         $filesystem = $this->resourceNodeRepository->getFileSystem();
-        $originalContent = $this->readContent($document);
+        $originalContent = null;
+        $writeAttempted = false;
 
         try {
             $this->entityManager->wrapInTransaction(
@@ -396,8 +445,43 @@ final readonly class CourseDocumentContentService
                     $filesystem,
                     $filename,
                     $newContent,
+                    $expectedSha256,
+                    $beforeWrite,
+                    $persist,
+                    $operation,
+                    &$originalContent,
+                    &$writeAttempted,
                 ): void {
-                    $filesystem->write($filename, $newContent);
+                    $this->entityManager->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
+                    if (null !== $expectedSha256) {
+                        $this->entityManager->refresh($document);
+                        $this->entityManager->refresh($resourceNode);
+                        if ($document->getResourceNode()?->getId() !== $resourceNode->getId()
+                            || $resourceNode->getFirstResourceFile()?->getId() !== $resourceFile->getId()) {
+                            throw new ConflictHttpException('The stored document file has changed.');
+                        }
+                        $this->entityManager->refresh($resourceFile, LockMode::PESSIMISTIC_WRITE);
+                        if (null !== $beforeWrite) {
+                            $beforeWrite();
+                        }
+                        if ($this->resourceNodeRepository->getFilename($resourceFile) !== $filename) {
+                            throw new ConflictHttpException('The stored document file has changed.');
+                        }
+                        $originalContent = $filesystem->read($filename);
+                        if (!hash_equals($expectedSha256, hash('sha256', $originalContent))) {
+                            throw new ConflictHttpException('The document has changed. Reload it before saving.');
+                        }
+                    } else {
+                        $this->entityManager->refresh($resourceFile, LockMode::PESSIMISTIC_WRITE);
+                    }
+                    if ($resourceFile->getResourceNode()?->getId() !== $resourceNode->getId()
+                        || $this->resourceNodeRepository->getFilename($resourceFile) !== $filename) {
+                        throw new ConflictHttpException('The stored document file has changed.');
+                    }
+                    $originalContent ??= $filesystem->read($filename);
+                    $this->history->record($resourceNode, $resourceFile, $originalContent, $newContent, $operation);
+                    $writeAttempted = true;
+                    $filesystem->write($filename, $newContent, null === $persist ? [] : ['visibility' => null]);
 
                     $resourceNode->setContent($newContent);
                     $resourceNode->setUpdatedAt(new DateTime());
@@ -409,19 +493,48 @@ final readonly class CourseDocumentContentService
                     $this->entityManager->persist($document);
                     $this->entityManager->persist($resourceNode);
                     $this->entityManager->persist($resourceFile);
+                    if (null !== $persist) {
+                        $persist();
+                    }
                 }
             );
         } catch (Throwable $throwable) {
-            try {
-                $filesystem->write($filename, $originalContent);
-            } catch (Throwable) {
-                // Keep the original exception. The log records the storage failure.
+            if ($writeAttempted && null !== $originalContent) {
+                try {
+                    // Guarded edits must not restore over an unrelated newer write.
+                    if (hash_equals(hash('sha256', $newContent), hash('sha256', $filesystem->read($filename)))) {
+                        $filesystem->write($filename, $originalContent, null === $persist ? [] : ['visibility' => null]);
+                    } elseif (null !== $expectedSha256) {
+                        error_log('[AI] Could not safely roll back a guarded document write. Check the stored document and revision history.');
+                    }
+                } catch (Throwable) {
+                    // Preserve the original exception. The saved AI preview retains the backup.
+                    if (null !== $expectedSha256) {
+                        error_log('[AI] Could not restore the original document after a failed write.');
+                    }
+                }
+            }
+            if ($throwable instanceof ConflictHttpException || $throwable instanceof AccessDeniedException) {
+                throw $throwable;
             }
 
             throw new RuntimeException('The document could not be stored.', 0, $throwable);
         }
 
-        $this->cacheInvalidator->invalidate();
+        if (null !== $persist) {
+            // The API processor handles editor tracking.
+            return;
+        }
+
+        try {
+            $this->cacheInvalidator->invalidate();
+        } catch (Throwable $exception) {
+            if (null === $expectedSha256) {
+                throw $exception;
+            }
+            // The guarded write and its history have already committed.
+            error_log('[AI] Could not invalidate the document list cache after an AI revision.');
+        }
 
         try {
             $this->resourceHelper->createAndSaveResourceEvent($resourceNode, 'edition');

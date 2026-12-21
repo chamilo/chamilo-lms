@@ -55,7 +55,7 @@ final class UpdateDocumentFileAction extends BaseResourceFileAction
         }
 
         $node = $document->getResourceNode();
-        if ($node) {
+        if ($node && !$request->attributes->has('_chamilo_document_html')) {
             $this->trackHelper->createAndSaveResourceEvent($node, 'edition');
         }
 

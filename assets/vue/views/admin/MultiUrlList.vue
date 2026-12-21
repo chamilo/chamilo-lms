@@ -1,4 +1,6 @@
 <script setup>
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, onMounted, onBeforeUnmount, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { Chart, LineController, LineElement, PointElement, LinearScale, CategoryScale, Tooltip, Filler } from "chart.js"
@@ -256,40 +258,40 @@ onBeforeUnmount(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div class="rounded-3xl border border-gray-20 bg-white p-6 shadow-sm">
       <h2 class="mb-4 text-base font-semibold">{{ t("General information") }}</h2>
       <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Installed version") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Installed version") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : system.chamiloVersion }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("PHP version") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("PHP version") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : system.phpVersion }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Users") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Users") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : system.totalUsers }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Courses") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Courses") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : system.totalCourses }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Sessions") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Sessions") }}</dt>
           <dd class="text-lg font-medium">{{ isLoading ? "—" : system.totalSessions }}</dd>
         </div>
       </dl>
     </div>
 
-    <p class="text-sm text-gray-500">
+    <p class="text-sm text-gray-90">
       {{
         t(
           "Entities like users and courses can be active in more than one URL at the same time, so the sum of values below will not match the total.",
@@ -420,13 +422,12 @@ onBeforeUnmount(() => {
       data-no-autofocus="1"
       @submit.prevent="onUsersSearch"
     >
-      <div class="flex flex-col gap-1 flex-1 max-w-md">
-        <input
+      <div class="flex-1 max-w-md">
+        <BaseInputText
+          id="multi-url-usersSearch"
           v-model="usersSearch"
-          :placeholder="t('Search users')"
-          class="form-control w-full"
+          :label="t('Search users')"
           name="usersSearch"
-          type="text"
         />
       </div>
       <BaseButton
@@ -492,13 +493,12 @@ onBeforeUnmount(() => {
       data-no-autofocus="1"
       @submit.prevent="onCoursesSearch"
     >
-      <div class="flex flex-col gap-1 flex-1 max-w-md">
-        <input
+      <div class="flex-1 max-w-md">
+        <BaseInputText
+          id="multi-url-coursesSearch"
           v-model="coursesSearch"
-          :placeholder="t('Search courses')"
-          class="form-control w-full"
+          :label="t('Search courses')"
           name="coursesSearch"
-          type="text"
         />
       </div>
       <BaseButton
@@ -564,31 +564,31 @@ onBeforeUnmount(() => {
         class="grid grid-cols-1 gap-6 p-4 min-w-[26rem]"
       >
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Name") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Name") }}</dt>
           <dd class="text-lg font-medium">{{ selectedUser.firstname }} {{ selectedUser.lastname }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Username") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Username") }}</dt>
           <dd class="text-lg font-medium">{{ selectedUser.username }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Email") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Email") }}</dt>
           <dd class="text-lg font-medium">{{ selectedUser.email }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Official code") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Official code") }}</dt>
           <dd class="text-lg font-medium">{{ selectedUser.officialCode || t("None") }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Registration date") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Registration date") }}</dt>
           <dd class="text-lg font-medium">{{ selectedUser.registrationDate }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Created by") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Created by") }}</dt>
           <dd class="text-lg font-medium">{{ selectedUser.creatorName || t("None") }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Classes") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Classes") }}</dt>
           <dd>
             <ul
               v-if="selectedUser.usergroups.length"
@@ -609,7 +609,7 @@ onBeforeUnmount(() => {
           </dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("URLs") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("URLs") }}</dt>
           <dd>
             <ul
               v-if="selectedUser.urls.length"
@@ -642,15 +642,15 @@ onBeforeUnmount(() => {
         class="grid grid-cols-1 gap-6 p-4 min-w-[26rem]"
       >
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Title") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Title") }}</dt>
           <dd class="text-lg font-medium">{{ selectedCourse.title }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("Code") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("Code") }}</dt>
           <dd class="text-lg font-medium">{{ selectedCourse.code }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-gray-500">{{ t("URLs") }}</dt>
+          <dt class="text-sm text-gray-90">{{ t("URLs") }}</dt>
           <dd>
             <ul
               v-if="selectedCourse.urls.length"

@@ -108,7 +108,7 @@
       </div>
     </article>
 
-    <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
       <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
         <div class="mb-4 flex items-center justify-between gap-3">
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Tutors") }}</h2>
@@ -149,7 +149,7 @@
         </p>
       </article>
 
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
+      <article class="min-w-0 rounded-xl border border-gray-20 bg-white p-6 shadow-sm xl:col-span-2">
         <div class="mb-4 flex items-center justify-between gap-3">
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Group members") }}</h2>
           <BaseButton
@@ -162,25 +162,57 @@
             type="secondary-text"
           />
         </div>
-        <ul
+        <BaseTable
           v-if="data.members.length > 0"
-          class="divide-y divide-gray-20"
+          :key="groupId"
+          :total-items="data.members.length"
+          :values="data.members"
+          data-key="id"
         >
-          <li
-            v-for="user in data.members"
-            :key="user.id"
-            class="flex items-center gap-3 py-3"
+          <Column
+            :header="t('User')"
+            field="name"
+            sortable
           >
-            <BaseUserAvatar
-              :alt="user.name"
-              :image-url="user.pictureUrl"
-            />
-            <div>
-              <div class="font-medium text-gray-90">{{ user.name }}</div>
-              <div class="text-xs text-gray-50">{{ user.username }}</div>
-            </div>
-          </li>
-        </ul>
+            <template #body="{ data: member }">
+              <div class="flex items-center gap-3">
+                <BaseUserAvatar
+                  :alt="member.name"
+                  :image-url="member.pictureUrl"
+                />
+                <div class="min-w-0 break-words">
+                  <div class="font-medium text-gray-90">{{ member.name }}</div>
+                  <div class="text-xs text-gray-50">{{ member.username }}</div>
+                </div>
+              </div>
+            </template>
+          </Column>
+          <Column
+            v-if="showEmail"
+            :header="t('E-mail')"
+            field="email"
+            sortable
+          >
+            <template #body="{ data: member }">
+              <span class="break-all">{{ member.email || "—" }}</span>
+            </template>
+          </Column>
+          <Column
+            :header="t('Status')"
+            field="active"
+            sortable
+          >
+            <template #body="{ data: member }">
+              <span
+                class="inline-flex items-center gap-2 whitespace-nowrap"
+                :class="member.active ? 'text-success' : 'text-gray-50'"
+              >
+                <span class="h-2 w-2 rounded-full bg-current" />
+                {{ member.active ? t("Active") : t("Inactive") }}
+              </span>
+            </template>
+          </Column>
+        </BaseTable>
         <p
           v-else
           class="text-sm text-gray-50"
@@ -196,8 +228,10 @@
 import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
+import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -221,6 +255,7 @@ const data = reactive({
   tutors: [],
   members: [],
 })
+const showEmail = computed(() => data.members.some((member) => "email" in member))
 const groupId = computed(() => Number(route.params.groupId))
 const requestParams = computed(() => ({ cid: cid.value, sid: sid.value, gid: groupId.value }))
 const listRoute = computed(() => ({

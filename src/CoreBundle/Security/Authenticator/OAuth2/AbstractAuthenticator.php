@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Controller\SecurityController;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
@@ -64,6 +65,8 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
 
     private LoginRedirectResolver $loginRedirectResolver;
 
+    protected FederatedIdentityHelper $federatedIdentityHelper;
+
     public function __construct(
         protected readonly ClientRegistry $clientRegistry,
         protected readonly RouterInterface $router,
@@ -87,6 +90,12 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
     public function setLoginRedirectResolver(LoginRedirectResolver $loginRedirectResolver): void
     {
         $this->loginRedirectResolver = $loginRedirectResolver;
+    }
+
+    #[Required]
+    public function setFederatedIdentityHelper(FederatedIdentityHelper $federatedIdentityHelper): void
+    {
+        $this->federatedIdentityHelper = $federatedIdentityHelper;
     }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response

@@ -296,6 +296,8 @@ function goBack() {
           returnActive: route.query.returnActive || undefined,
           returnSleepingDays: route.query.returnSleepingDays || undefined,
           returnTo: route.query.returnParentTo || undefined,
+          returnOverviewSessionId:
+            route.query.returnParentTo === "admin-session-overview" ? route.query.returnOverviewSessionId : undefined,
           returnList: route.query.returnList || undefined,
           returnStatus: route.query.returnStatus || undefined,
         },
@@ -562,7 +564,10 @@ onMounted(() => loadReporting(selectedStudentId.value))
       >
         <Column :header="t('Learner')">
           <template #body="{ data }">
-            {{ (report?.learners || []).find((student) => Number(student.id) === Number(data.user_id))?.name || `${t('User')} #${data.user_id}` }}
+            {{
+              (report?.learners || []).find((student) => Number(student.id) === Number(data.user_id))?.name ||
+              `${t("User")} #${data.user_id}`
+            }}
           </template>
         </Column>
         <Column :header="t('Deleted at')">

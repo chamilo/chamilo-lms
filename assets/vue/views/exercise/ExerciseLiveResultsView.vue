@@ -59,27 +59,30 @@
             <h1 class="text-2xl font-semibold text-gray-90">
               {{ displayText(title, t("Learners who're taking the exercise right now")) }}
             </h1>
-            <p class="text-sm font-semibold text-gray-700">
+            <p class="text-sm font-semibold text-gray-90">
               {{ t("Live results") }} · {{ t("Live window") }}: {{ filters.minutes || DEFAULT_LIVE_MINUTES }}
               {{ t("Minutes") }}
             </p>
             <div
               v-if="description"
-              class="exercise-live-results-html text-sm text-gray-700"
+              class="exercise-live-results-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Attempts") }}: {{ summary.totalAttempts || 0 }}
-            </span>
-            <span class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning">
-              {{ t("Ongoing attempts") }}: {{ summary.ongoingAttempts || 0 }}
-            </span>
-            <span class="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success">
-              {{ t("Completed attempts") }}: {{ summary.completedAttempts || 0 }}
-            </span>
+            <BaseTag
+              :label="`${t('Attempts')}: ${summary.totalAttempts || 0}`"
+              type="info"
+            />
+            <BaseTag
+              :label="`${t('Ongoing attempts')}: ${summary.ongoingAttempts || 0}`"
+              type="warning"
+            />
+            <BaseTag
+              :label="`${t('Completed attempts')}: ${summary.completedAttempts || 0}`"
+              type="success"
+            />
           </div>
         </div>
       </div>
@@ -126,13 +129,6 @@
       </div>
     </form>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No results found')"
@@ -147,7 +143,7 @@
       >
         <template #body="{ data }">
           <div class="font-semibold text-gray-90">{{ displayText(data.firstName, "-") }}</div>
-          <div class="text-xs text-gray-500">{{ data.username }}</div>
+          <div class="text-xs text-gray-90">{{ data.username }}</div>
         </template>
       </Column>
       <Column
@@ -223,12 +219,10 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            class="rounded-full px-3 py-1 text-xs font-semibold"
-            :class="statusClass(data.status)"
-          >
-            {{ t(data.statusLabel || "Completed") }}
-          </span>
+          <BaseTag
+            :label="t(data.statusLabel || 'Completed')"
+            :type="statusType(data.status)"
+          />
         </template>
       </Column>
     </BaseTable>
@@ -238,15 +232,18 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -256,7 +253,6 @@ const DEFAULT_LIVE_MINUTES = 60
 
 const isLoading = ref(false)
 const isAutoRefreshEnabled = ref(true)
-const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
 const attempts = ref([])
@@ -335,12 +331,11 @@ function getExerciseId() {
 async function loadLiveResults() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseLiveResults(getLiveParams(), exerciseId)
@@ -351,7 +346,7 @@ async function loadLiveResults() {
     filters.value = response.filters || {}
   } catch (error) {
     console.error("Error loading exercise live results", error)
-    errorMessage.value = t("Could not load live results")
+    showErrorNotification(t("Could not load live results"))
   } finally {
     isLoading.value = false
     restartAutoRefresh()
@@ -396,12 +391,12 @@ function restartAutoRefresh() {
   }, AUTO_REFRESH_DELAY)
 }
 
-function statusClass(status) {
+function statusType(status) {
   if (status === "incomplete") {
-    return "bg-warning/10 text-warning"
+    return "warning"
   }
 
-  return "bg-success/10 text-success"
+  return "success"
 }
 
 function formatNumber(value) {

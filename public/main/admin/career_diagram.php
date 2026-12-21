@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 /*
@@ -12,6 +14,7 @@ ALTER TABLE extra_field_values modify column value longtext null;
 */
 
 $cidReset = true;
+
 require_once __DIR__.'/../inc/global.inc.php';
 
 if ('false' === api_get_setting('session.allow_career_diagram')) {
@@ -19,7 +22,7 @@ if ('false' === api_get_setting('session.allow_career_diagram')) {
 }
 
 $careerId = isset($_GET['id']) ? (int) $_GET['id'] : 0;
-//$userId = isset($_GET['user_id']) ? $_GET['user_id'] : api_get_user_id();
+// $userId = isset($_GET['user_id']) ? $_GET['user_id'] : api_get_user_id();
 
 if (empty($careerId)) {
     api_not_allowed(true);
@@ -35,6 +38,12 @@ $this_section = SECTION_PLATFORM_ADMIN;
 
 $allowCareer = ('true' === api_get_setting('session.allow_session_admin_read_careers'));
 api_protect_admin_script($allowCareer);
+
+if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? '')) {
+    header('Location: /admin/careers/'.$careerId.'/diagram');
+
+    exit;
+}
 
 $htmlHeadXtra[] = api_get_js('jsplumb2.js');
 

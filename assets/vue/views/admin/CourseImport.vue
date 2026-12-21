@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
@@ -55,7 +56,7 @@ async function importCourses() {
       throw new Error("Invalid course import response")
     }
     result.value = response
-    if (response.validated && fileInput.value) fileInput.value.value = ""
+    if (response.validated) fileInput.value?.clear()
   } catch (exception) {
     const detail = exception?.response?.data?.error
     error.value = messageText(
@@ -91,19 +92,15 @@ async function importCourses() {
       class="flex flex-col gap-4"
       @submit.prevent="importCourses"
     >
-      <div class="flex flex-col gap-1">
-        <label for="import_file">{{ t("CSV file import location") }}</label>
-        <input
-          id="import_file"
-          ref="fileInput"
-          name="import_file"
-          type="file"
-          accept=".csv,text/csv"
-          class="border border-gray-300 rounded px-3 py-2"
-          :disabled="busy"
-          required
-        />
-      </div>
+      <BaseFileUpload
+        id="import_file"
+        ref="fileInput"
+        name="import_file"
+        accept=".csv,text/csv"
+        :disabled="busy"
+        :label="t('CSV file import location')"
+        required
+      />
       <BaseCheckbox
         id="add_me_as_teacher"
         v-model="addMe"
@@ -216,7 +213,7 @@ async function importCourses() {
     <section class="flex flex-col gap-2">
       <p>{{ t("The CSV file must look like this") }} ({{ t("Fields in bold are mandatory.") }})</p>
       <pre
-        class="w-full overflow-auto bg-gray-100 border-s-4 border-gray-400 p-4 rounded-md text-sm font-mono"
+        class="w-full overflow-auto bg-gray-15 border-s-4 border-gray-50 p-4 rounded-md text-sm font-mono"
       ><strong>Code,Title,CourseCategory</strong>,CourseCategoryName,Teacher,Language
 BIO0015,Biology,BIO,Science,teacher1,en_US
 BIO0016,Maths,MATH,Engineering,teacher2|teacher3,english

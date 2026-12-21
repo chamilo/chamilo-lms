@@ -163,7 +163,20 @@ class IndexController extends BaseController
             }
         }
 
-        return $this->redirect($request->getBasePath().'/main/auth/lostPassword.php');
+        if ('false' === api_get_setting('allow_lostpassword')) {
+            return new Response(get_lang('You are not allowed to see this page.'), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        if (null !== $this->getUser()) {
+            return $this->redirect($request->getBasePath().'/');
+        }
+
+        $customPasswordReminderLink = trim((string) api_get_setting('profile.pass_reminder_custom_link'));
+        if ('' !== $customPasswordReminderLink && $this->isSafePasswordReminderCustomLink($customPasswordReminderLink)) {
+            return $this->redirect($customPasswordReminderLink);
+        }
+
+        return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
     /**
@@ -215,5 +228,25 @@ class IndexController extends BaseController
 
         // Keep a plain text response to avoid breaking existing callers.
         return new Response($next);
+    }
+
+    private function isSafePasswordReminderCustomLink(string $url): bool
+    {
+        $url = trim($url);
+
+        if ('' === $url || preg_match('/[\r\n]/', $url)) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return !str_starts_with($url, '//');
+        }
+
+        $parts = parse_url($url);
+        if (false === $parts || empty($parts['scheme']) || empty($parts['host'])) {
+            return false;
+        }
+
+        return \in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true);
     }
 }

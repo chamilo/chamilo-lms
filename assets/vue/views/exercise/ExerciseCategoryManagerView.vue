@@ -47,24 +47,10 @@
       <h1 class="text-xl font-semibold text-gray-90">
         {{ pageTitle }}
       </h1>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{ pageDescription }}
       </p>
     </section>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-    >
-      {{ infoMessage }}
-    </div>
 
     <form
       v-if="isFormVisible"
@@ -72,10 +58,11 @@
       @submit.prevent="saveCategory"
     >
       <div class="grid gap-4 md:grid-cols-2">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="exercise-category-title"
           v-model="form.title"
           :label="t('Category name')"
+          :vuelidate-property="categoryValidation.title"
           name="categoryTitle"
         />
         <BaseTextArea
@@ -108,25 +95,18 @@
       @submit.prevent="importCategories"
     >
       <div class="grid gap-4 md:grid-cols-2">
-        <div class="space-y-2">
-          <label
-            class="text-sm font-medium text-gray-700"
-            for="exercise-category-csv-file"
-          >
-            {{ t("CSV file") }}
-          </label>
-          <input
-            id="exercise-category-csv-file"
-            accept=".csv,text/csv"
-            class="block w-full rounded border border-gray-25 bg-white px-3 py-2 text-sm"
-            name="csvFile"
-            type="file"
-            @change="selectImportFile"
-          />
-          <p class="text-xs text-gray-600">
-            {{ t("Select a CSV file containing title and description columns.") }}
-          </p>
-        </div>
+        <BaseFileUpload
+          id="exercise-category-csv-file"
+          :error-text="importValidation.importFile.$errors[0]?.$message"
+          :field-label="t('CSV file')"
+          :help-text="t('Select a CSV file containing title and description columns.')"
+          :is-invalid="importValidation.importFile.$error"
+          :label="t('Choose file')"
+          accept=".csv,text/csv"
+          name="csvFile"
+          @file-removed="importFile = null"
+          @file-selected="importFile = $event"
+        />
       </div>
       <div class="mt-4 flex flex-wrap gap-2">
         <BaseButton
@@ -163,7 +143,7 @@
             </div>
             <div
               v-if="displayText(data.description)"
-              class="text-xs text-gray-600"
+              class="text-xs text-gray-90"
             >
               {{ displayText(data.description) }}
             </div>
@@ -173,7 +153,7 @@
 
       <Column :header="usageHeader">
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.usageCount || 0 }}</span>
+          <span class="font-semibold text-gray-90">{{ data.usageCount || 0 }}</span>
         </template>
       </Column>
 
@@ -210,9 +190,13 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -226,6 +210,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -236,13 +221,19 @@ const isImporting = ref(false)
 const isFormVisible = ref(false)
 const isImportVisible = ref(false)
 const importFile = ref(null)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const editingCategoryId = ref(null)
 const form = reactive({
   title: "",
   description: "",
 })
+const categoryValidation = useVuelidate(
+  { title: { required: helpers.withMessage(t("This field is required"), required) } },
+  form,
+)
+const importValidation = useVuelidate(
+  { importFile: { required: helpers.withMessage(t("This field is required"), (value) => Boolean(value)) } },
+  { importFile },
+)
 
 const isQuestionCategoryPage = computed(() => props.categoryType === "question")
 const pageTitle = computed(() => (isQuestionCategoryPage.value ? t("Question categories") : t("Exercise categories")))
@@ -267,15 +258,13 @@ function getContextParams() {
 
 async function loadCategories() {
   isLoading.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseCategories(props.categoryType, getContextParams())
     categories.value = Array.isArray(response.items) ? response.items : []
   } catch (error) {
     console.error("Error loading exercise categories", error)
-    errorMessage.value = t("Could not load categories")
+    showErrorNotification(t("Could not load categories"))
   } finally {
     isLoading.value = false
   }
@@ -285,8 +274,8 @@ function startCreate() {
   editingCategoryId.value = null
   form.title = ""
   form.description = ""
+  categoryValidation.value.$reset()
   isImportVisible.value = false
-  infoMessage.value = ""
   isFormVisible.value = true
 }
 
@@ -294,8 +283,8 @@ function startEdit(category) {
   editingCategoryId.value = Number(category.id || 0)
   form.title = displayText(category.title)
   form.description = displayText(category.description)
+  categoryValidation.value.$reset()
   isImportVisible.value = false
-  infoMessage.value = ""
   isFormVisible.value = true
 }
 
@@ -308,10 +297,9 @@ function cancelForm() {
 
 function startImport() {
   importFile.value = null
+  importValidation.value.$reset()
   isFormVisible.value = false
   isImportVisible.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 }
 
 function cancelImport() {
@@ -346,11 +334,6 @@ function escapeCsvValue(value) {
   return `"${stringValue.replace(/"/g, '""')}"`
 }
 
-function selectImportFile(event) {
-  const files = event?.target?.files
-  importFile.value = files && files.length > 0 ? files[0] : null
-}
-
 function readFileAsText(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -361,14 +344,11 @@ function readFileAsText(file) {
 }
 
 async function importCategories() {
-  if (!importFile.value) {
-    errorMessage.value = t("This field is required")
+  if (!(await importValidation.value.$validate())) {
     return
   }
 
   isImporting.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const csvContent = await readFileAsText(importFile.value)
@@ -384,29 +364,28 @@ async function importCategories() {
     await loadCategories()
     const importedCount = Number(response.importedCount || 0)
     const skippedCount = Number(response.skippedCount || 0)
-    infoMessage.value =
+    showSuccessNotification(
       skippedCount > 0
         ? t("Imported categories: {0}. Skipped rows: {1}.", [importedCount, skippedCount])
-        : t("Imported categories: {0}.", [importedCount])
+        : t("Imported categories: {0}.", [importedCount]),
+    )
   } catch (error) {
     console.error("Error importing exercise categories", error)
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import categories")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import categories"),
+    )
   } finally {
     isImporting.value = false
   }
 }
 
 async function saveCategory() {
-  const title = form.title.trim()
-  if (!title) {
-    errorMessage.value = t("This field is required")
+  if (!(await categoryValidation.value.$validate())) {
     return
   }
 
+  const title = form.title.trim()
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await exerciseService.saveExerciseCategoryAction(
@@ -423,8 +402,9 @@ async function saveCategory() {
     await loadCategories()
   } catch (error) {
     console.error("Error saving exercise category", error)
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save category")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save category"),
+    )
   } finally {
     isSaving.value = false
   }
@@ -439,8 +419,6 @@ function confirmDelete(category) {
 
 async function deleteCategory(category) {
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await exerciseService.saveExerciseCategoryAction(
@@ -454,8 +432,9 @@ async function deleteCategory(category) {
     await loadCategories()
   } catch (error) {
     console.error("Error deleting exercise category", error)
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not delete category")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not delete category"),
+    )
   } finally {
     isSaving.value = false
   }

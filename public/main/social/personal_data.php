@@ -128,13 +128,13 @@ switch ($action) {
                 $userInfo
             );
 
-            $url = api_get_path(WEB_CODE_PATH).'admin/user_list_consent.php';
+            $url = api_get_path(WEB_PATH).'admin/gdpr/requests';
             $link = Display::url($url, $url);
             $subject = get_lang('Request for account removal');
             $content = sprintf(
                 get_lang('User %s asked for the deletion of his/her account, explaining that "%s". You can process the request here: %s'),
-                $userInfo['complete_name'],
-                $explanation,
+                htmlspecialchars($userInfo['complete_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($explanation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
                 $link
             );
 
@@ -173,13 +173,13 @@ switch ($action) {
                 $userInfo
             );
 
-            $url = api_get_path(WEB_CODE_PATH).'admin/user_list_consent.php';
+            $url = api_get_path(WEB_PATH).'admin/gdpr/requests';
             $link = Display::url($url, $url);
             $subject = get_lang('Request for consent withdrawal on legal terms');
             $content = sprintf(
                 get_lang('User %s asked for the removal of his/her consent to our legal terms, explaining that "%s". You can process the request here: %s'),
-                $userInfo['complete_name'],
-                $explanation,
+                htmlspecialchars($userInfo['complete_name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+                htmlspecialchars($explanation, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
                 $link
             );
 

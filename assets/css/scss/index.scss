@@ -19,7 +19,6 @@
 @forward "atoms/divider";
 @forward "atoms/fieldset";
 @forward "atoms/float_label";
-@forward "atoms/inline_message";
 @forward "atoms/inplace";
 @forward "atoms/inputgroup";
 @forward "atoms/input_icon";
@@ -36,10 +35,12 @@
 @forward "atoms/rating";
 @forward "atoms/select";
 @forward "atoms/skeleton";
+@forward "atoms/tabs";
 @forward "atoms/tags";
 @forward "atoms/textarea";
 @forward "atoms/toast";
 
+@forward "molecules/advanced_settings";
 @forward "molecules/chip";
 @forward "molecules/course_tool";
 @forward "molecules/empty_state";
@@ -61,7 +62,6 @@
 @forward "organisms/tables";
 @forward "organisms/install";
 
-@forward "components/badges";
 //@import "announcement";
 
 @forward "layout/topbar";

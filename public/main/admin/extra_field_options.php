@@ -3,6 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
+use Chamilo\CoreBundle\Framework\Container;
 
 $cidReset = true;
 require_once __DIR__.'/../inc/global.inc.php';
@@ -11,6 +12,25 @@ $this_section = SECTION_PLATFORM_ADMIN;
 $type = isset($_REQUEST['type']) ? $_REQUEST['type'] : null;
 
 api_protect_admin_script();
+
+if (in_array($type, ['session', 'user', 'course'], true)) {
+    $request = Container::getRequest();
+    $action = $request->query->getString('action');
+    if (!in_array($request->getMethod(), ['GET', 'HEAD'], true) || !in_array($action, ['', 'add', 'edit'], true)) {
+        http_response_code(405);
+        header('Allow: GET, HEAD');
+        exit;
+    }
+    $fieldId = $request->query->getInt('field_id');
+    $destination = '/admin/'.$type.'-extra-field-options/'.$fieldId;
+    if ('add' === $action) {
+        $destination .= '?add=1';
+    } elseif ('edit' === $action) {
+        $destination .= '?option_id='.$request->query->getInt('id');
+    }
+    header('Location: '.$destination);
+    exit;
+}
 
 // setting breadcrumbs
 $interbreadcrumb[] = ['url' => 'index.php', 'name' => get_lang('Administration')];
@@ -23,8 +43,24 @@ $field_id = isset($_GET['field_id']) ? $_GET['field_id'] : null;
 if (empty($field_id)) {
     api_not_allowed();
 }
-if (!in_array($type, ExtraField::getValidExtraFieldTypes())) {
+if (!in_array($type, ExtraField::getValidExtraFieldTypes(), true)) {
     api_not_allowed();
+}
+$field = Container::getExtraFieldRepository()->find((int) $field_id);
+if (!$field || $field->getItemType() !== (int) ExtraField::getExtraFieldTypeFromString($type)
+    || (isset($_POST['field_id']) && (int) $_POST['field_id'] !== (int) $field_id)
+    || (isset($_POST['type']) && $_POST['type'] !== $type)
+) {
+    api_not_allowed(true);
+}
+if (in_array($action, ['edit', 'delete'], true)) {
+    $optionId = (int) ($_GET['id'] ?? 0);
+    $option = Container::getExtraFieldOptionsRepository()->find($optionId);
+    if (!$option || $option->getField()->getId() !== $field->getId()
+        || (isset($_POST['id']) && (int) $_POST['id'] !== $optionId)
+    ) {
+        api_not_allowed(true);
+    }
 }
 
 $extra_field = new ExtraField($type);

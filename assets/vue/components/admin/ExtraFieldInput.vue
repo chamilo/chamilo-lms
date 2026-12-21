@@ -60,6 +60,8 @@
     :input-id="inputId"
     :is-invalid="effectiveIsInvalid"
     :label="field.displayText"
+    option-label="label"
+    option-value="value"
     :options="optionItems"
   />
 
@@ -92,26 +94,32 @@
     </small>
   </div>
 
-  <BaseCalendar
-    v-else-if="6 === field.valueType"
-    :id="inputId"
-    v-model="dateModel"
-    :disabled="disabled"
-    :error-text="effectiveErrorText"
-    :is-invalid="effectiveIsInvalid"
-    :label="field.displayText"
-  />
-
-  <BaseCalendar
-    v-else-if="7 === field.valueType"
-    :id="inputId"
-    v-model="dateModel"
-    :disabled="disabled"
-    :error-text="effectiveErrorText"
-    :is-invalid="effectiveIsInvalid"
-    :label="field.displayText"
-    show-time
-  />
+  <div
+    v-else-if="[6, 7].includes(field.valueType)"
+    class="flex items-start gap-2"
+  >
+    <div class="min-w-0 flex-1">
+      <BaseCalendar
+        :id="inputId"
+        v-model="dateModel"
+        :disabled="disabled"
+        :error-text="effectiveErrorText"
+        :is-invalid="effectiveIsInvalid"
+        :label="field.displayText"
+        :show-time="7 === field.valueType"
+      />
+    </div>
+    <BaseButton
+      v-if="clearableDate && !field.required"
+      :id="`clear_${inputId}`"
+      :label="`${t('Clear')}: ${field.displayText}`"
+      icon="close"
+      only-icon
+      type="tertiary-alternative"
+      :disabled="disabled || !model"
+      @click="dateModel = null"
+    />
+  </div>
 
   <BaseInputNumber
     v-else-if="15 === field.valueType"
@@ -316,28 +324,38 @@
       {{ existingFileName }}
     </a>
 
-    <div class="flex items-center gap-2">
-      <input
+    <fieldset :disabled="disabled">
+      <BaseFileUpload
         :id="inputId"
-        :accept="FILE_IMAGE === field.valueType ? 'image/*' : undefined"
-        class="text-body-2"
-        :disabled="disabled"
-        type="file"
-        @change="onFileSelected"
+        :key="fileInputKey"
+        :name="inputId"
+        :label="t('Choose file')"
+        :accept="FILE_IMAGE === field.valueType ? '.jpg,.jpeg,.png,.gif' : undefined"
+        @file-selected="onFileSelected"
       />
+    </fieldset>
+    <div
+      v-if="!isCleared && (existingUrl || stagedFile)"
+      class="flex items-center gap-2"
+    >
+      <span
+        v-if="stagedFile"
+        class="min-w-0 break-all text-body-2"
+        >{{ stagedFile.name }}</span
+      >
       <BaseButton
-        v-if="!isCleared && (existingUrl || stagedFile)"
         icon="delete"
         :label="t('Delete')"
         only-icon
         size="small"
         type="danger-text"
+        :disabled="disabled"
         @click="clearFile"
       />
     </div>
     <small
       v-if="isCleared"
-      class="text-body-2 text-gray-60"
+      class="text-body-2 text-gray-90"
     >
       {{ t("Deleted") }}
     </small>
@@ -383,6 +401,7 @@ import geocodingService from "../../services/geocodingService"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCalendar from "../basecomponents/BaseCalendar.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import BaseInputNumber from "../basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseMultiSelect from "../basecomponents/BaseMultiSelect.vue"
@@ -485,6 +504,10 @@ const props = defineProps({
   isInvalid: {
     type: Boolean,
     default: false,
+  },
+  clearableDate: {
+    type: Boolean,
+    default: true,
   },
   errorText: {
     type: String,
@@ -731,18 +754,23 @@ const ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif"]
 
 const isFileLikeType = computed(() => [FILE_IMAGE, FILE].includes(props.field.valueType))
 const existingUrl = computed(() => ("string" === typeof model.value ? model.value : ""))
-const existingFileName = computed(() => existingUrl.value.split("/").pop() || existingUrl.value)
+const existingFileName = computed(() => props.field.fileName || existingUrl.value.split("/").pop() || existingUrl.value)
 const stagedFile = computed(() => (model.value instanceof File ? model.value : null))
 const isCleared = computed(() => Boolean(model.value && "object" === typeof model.value && model.value.remove))
 const stagedPreviewUrl = ref("")
 const fileTypeError = ref("")
+const fileInputKey = ref(0)
 
-watch(stagedFile, (file) => {
-  if (stagedPreviewUrl.value) {
-    URL.revokeObjectURL(stagedPreviewUrl.value)
-  }
-  stagedPreviewUrl.value = file && FILE_IMAGE === props.field.valueType ? URL.createObjectURL(file) : ""
-})
+watch(
+  stagedFile,
+  (file) => {
+    if (stagedPreviewUrl.value) {
+      URL.revokeObjectURL(stagedPreviewUrl.value)
+    }
+    stagedPreviewUrl.value = file && FILE_IMAGE === props.field.valueType ? URL.createObjectURL(file) : ""
+  },
+  { immediate: true },
+)
 
 onBeforeUnmount(() => {
   if (stagedPreviewUrl.value) {
@@ -750,22 +778,24 @@ onBeforeUnmount(() => {
   }
 })
 
-function onFileSelected(event) {
-  const file = event.target.files?.[0]
-  if (file) {
-    const extension = file.name.split(".").pop()?.toLowerCase()
-    if (FILE_IMAGE === props.field.valueType && !ALLOWED_IMAGE_EXTENSIONS.includes(extension)) {
-      fileTypeError.value = `${t("Only PNG, JPG or GIF images allowed")} (${ALLOWED_IMAGE_EXTENSIONS.join(",")})`
-      event.target.value = ""
-      return
-    }
-    fileTypeError.value = ""
-    model.value = file
+function onFileSelected(file) {
+  // The model, not the upload widget, owns the selected file. Reset the picker
+  // so the same file can be selected again and an invalid filename cannot linger.
+  fileInputKey.value++
+  if (props.disabled || !file) return
+  const extension = file.name.split(".").pop()?.toLowerCase()
+  if (FILE_IMAGE === props.field.valueType && !ALLOWED_IMAGE_EXTENSIONS.includes(extension)) {
+    fileTypeError.value = `${t("Only PNG, JPG or GIF images allowed")} (${ALLOWED_IMAGE_EXTENSIONS.join(",")})`
+    return
   }
-  event.target.value = ""
+  fileTypeError.value = ""
+  model.value = file
 }
 
 function clearFile() {
+  if (props.disabled) return
+  fileTypeError.value = ""
+  fileInputKey.value++
   model.value = { remove: true }
 }
 </script>

@@ -390,7 +390,7 @@ provide("isCustomizing", isCustomizing)
       <p class="mb-3 text-lg">{{ t("Some more elements") }}</p>
 
       <div class="course-tool cursor-pointer">
-        <div class="course-tool__link hover:primary-gradient hover:bg-primary-gradient/10">
+        <div class="course-tool__link hover:primary-gradient hover:bg-primary-light">
           <svg
             class="course-tool__shadow"
             fill="none"

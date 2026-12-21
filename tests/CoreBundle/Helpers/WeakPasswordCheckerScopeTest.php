@@ -11,8 +11,8 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\WeakPasswordCheckerHelper;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
-use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -55,10 +55,10 @@ final class WeakPasswordCheckerScopeTest extends TestCase
 
     private function visibleUrls(User $admin, bool $unrestricted = false, array $descendants = []): ?array
     {
-        $connection = $this->createStub(Connection::class);
-        $connection->method('fetchOne')->willReturn($unrestricted ? 1 : false);
-        $connection->method('fetchFirstColumn')->willReturn($descendants);
-        $scope = new AccessUrlScopeHelper($connection);
+        $urls = $this->createStub(AccessUrlRepository::class);
+        $urls->method('isUserInRootUrl')->willReturn($unrestricted);
+        $urls->method('findSubtreeIdsOfUserUrls')->willReturn($descendants);
+        $scope = new AccessUrlScopeHelper($urls);
         $checker = new WeakPasswordCheckerHelper(
             $this->createStub(EntityManagerInterface::class),
             $this->createStub(UserRepository::class),

@@ -1,7 +1,7 @@
 <template>
   <div class="p-6">
     <h1 class="text-2xl font-bold mb-2">{{ t("Available courses in this URL") }}</h1>
-    <p class="text-gray-600 mb-6">
+    <p class="text-gray-90 mb-6">
       {{ t("In this section, when clicking on 'Register student' for a course, you will be asked to select the user on the next page. When validated, it will create a new session with the selected course and user, and send a subscription notification to the user.") }}
     </p>
 
@@ -19,7 +19,7 @@
 
     <div
       v-if="showSearch"
-      class="flex flex-wrap gap-4 items-end p-4 border border-gray-300 rounded bg-white mb-6 [&_.field]:mb-0"
+      class="flex flex-wrap gap-4 items-end p-4 border border-gray-25 rounded bg-white mb-6 [&_.field]:mb-0"
     >
       <div class="flex-1 min-w-64">
         <BaseInputText
@@ -46,17 +46,17 @@
       </div>
     </div>
 
-    <div v-if="loading" class="text-gray-500">
+    <div v-if="loading" class="text-gray-90">
       {{ t("Loading courses") }}
     </div>
 
-    <div v-else-if="courses.length === 0" class="text-gray-500">
+    <div v-else-if="courses.length === 0" class="text-gray-90">
       {{ t("No courses available") }}
     </div>
 
     <div
       v-else-if="filteredCourses.length === 0"
-      class="text-gray-500"
+      class="text-gray-90"
     >
       {{ t("No results found") }}
     </div>

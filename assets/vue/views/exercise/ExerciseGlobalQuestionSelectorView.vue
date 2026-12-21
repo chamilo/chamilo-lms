@@ -16,16 +16,9 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
     </div>
 
     <form
@@ -92,6 +85,7 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
@@ -101,11 +95,11 @@ const IMMEDIATE_FEEDBACK = 1
 const UNIQUE_ANSWER = 1
 
 const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
 const questionTypes = ref([])
 const exercises = ref([])
 const selectedQuestionType = ref(UNIQUE_ANSWER)
@@ -152,18 +146,18 @@ async function createQuestion() {
   const questionType = simpleTrueFalse ? UNIQUE_ANSWER : selectWords ? 4 : Number(selectedQuestionType.value || 0)
 
   if (exerciseId <= 0) {
-    errorMessage.value = t("You have to select a test")
+    showWarningNotification(t("You have to select a test"))
     return
   }
 
   if (questionType <= 0) {
-    errorMessage.value = t("Invalid question type")
+    showErrorNotification(t("Invalid question type"))
     return
   }
 
   const exercise = selectedExercise()
   if (exercise && Number(exercise.feedbackType || 0) === IMMEDIATE_FEEDBACK && questionType !== UNIQUE_ANSWER) {
-    errorMessage.value = t("Invalid question type")
+    showErrorNotification(t("Invalid question type"))
     return
   }
 
@@ -181,7 +175,6 @@ async function createQuestion() {
 
 async function loadForm() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseGlobalQuestionTypes(getContextParams())
@@ -191,7 +184,11 @@ async function loadForm() {
     selectedExerciseId.value = 0
   } catch (error) {
     console.error("Error loading global exercise question form", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load exercise questions")
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load exercise questions"),
+    )
   } finally {
     isLoading.value = false
   }

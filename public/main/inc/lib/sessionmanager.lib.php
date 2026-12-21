@@ -310,7 +310,15 @@ class SessionManager
                 }
 
                 if (!empty($duration)) {
-                    $session->setDuration((int) $duration);
+                    $session
+                        ->setDuration((int) $duration)
+                        ->setAccessStartDate(null)
+                        ->setAccessEndDate(null)
+                        ->setDisplayStartDate(null)
+                        ->setDisplayEndDate(null)
+                        ->setCoachAccessStartDate(null)
+                        ->setCoachAccessEndDate(null)
+                    ;
                 } else {
                     [$coachStartDate, $coachEndDate] = self::applyDefaultCoachAccessDates(
                         $startDate,
@@ -2792,11 +2800,11 @@ class SessionManager
     /**
      * Remove a list of users from a course-session.
      *
-     * @param array $userList
-     * @param int   $sessionId
-     * @param array $courseInfo
-     * @param int   $status
-     * @param bool  $updateTotal
+     * @param array     $userList
+     * @param int       $sessionId
+     * @param array|int $courseInfo Course information or course ID
+     * @param int       $status
+     * @param bool      $updateTotal
      *
      * @return bool
      */
@@ -8664,8 +8672,8 @@ class SessionManager
     }
 
     /**
-     * @param int    $sessionId
-     * @param string $courseCode
+     * @param int $sessionId
+     * @param int $courseCode Course ID
      *
      * @return bool
      */
@@ -11307,7 +11315,7 @@ class SessionManager
             get_lang('Last name'),
             get_lang('Login'),
             get_lang('Time'),
-            get_lang('Course progress'),
+            get_lang('Progress'),
             get_lang('Exercise progress'),
             get_lang('Exercise average'),
             get_lang('Score'),

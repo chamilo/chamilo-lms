@@ -201,12 +201,10 @@
 
       <Column :header="t('Status')">
         <template #body="{ data }">
-          <span
-            :class="statusClass(data)"
-            class="inline-block whitespace-nowrap rounded-3xl px-4 py-1 text-tiny font-semibold"
-          >
-            {{ t(data.statusLabel || "Not validated") }}
-          </span>
+          <BaseTag
+            :label="t(data.statusLabel || 'Not validated')"
+            :type="statusType(data)"
+          />
           <p
             v-if="data.qualificatorFullName || data.qualificationDate"
             class="mt-1 text-caption text-gray-50"
@@ -260,6 +258,7 @@ import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import exerciseService from "../../services/exerciseService"
@@ -510,23 +509,23 @@ function formatDuration(value) {
 }
 
 /**
- * Colours of the Figma status button: a correction to do is "completed", a validated attempt
+ * BaseTag type of the Figma status button: a correction to do is "completed", a validated attempt
  * "passed", an unclosed one "incomplete" and a not validated one "not attempted".
  * @param {object} data
  * @returns {string}
  */
-function statusClass(data) {
+function statusType(data) {
   if (data.pendingCorrection) {
-    return "bg-primary text-white"
+    return "primary"
   }
 
   switch (Number(data.status)) {
     case 1:
-      return "bg-success text-white"
+      return "success"
     case -1:
-      return "bg-warning text-warning-button-text"
+      return "warning"
     default:
-      return "bg-gray-50 text-white"
+      return "neutral"
   }
 }
 

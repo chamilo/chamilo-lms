@@ -51,37 +51,33 @@
             <h1 class="text-2xl font-semibold text-gray-90">
               {{ displayText(title, t("Question statistics")) }}
             </h1>
-            <p class="text-sm font-semibold text-gray-700">
+            <p class="text-sm font-semibold text-gray-90">
               {{ t("Question statistics") }}
             </p>
             <div
               v-if="description"
-              class="exercise-question-stats-html text-sm text-gray-700"
+              class="exercise-question-stats-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Questions") }}: {{ summary.totalQuestions || 0 }}
-            </span>
-            <span class="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success">
-              {{ t("Answered") }}: {{ summary.totalAnswered || 0 }}
-            </span>
-            <span class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning">
-              {{ t("Wrong answer") }}: {{ summary.totalWrong || 0 }}
-            </span>
+            <BaseTag
+              :label="`${t('Questions')}: ${summary.totalQuestions || 0}`"
+              type="info"
+            />
+            <BaseTag
+              :label="`${t('Answered')}: ${summary.totalAnswered || 0}`"
+              type="success"
+            />
+            <BaseTag
+              :label="`${t('Wrong answer')}: ${summary.totalWrong || 0}`"
+              type="warning"
+            />
           </div>
         </div>
       </div>
     </header>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
 
     <BaseTable
       :is-loading="isLoading"
@@ -100,7 +96,7 @@
             <div class="font-semibold text-gray-90">
               {{ displayText(data.title, "-") }}
             </div>
-            <div class="text-xs text-gray-500">#{{ data.questionId }} · {{ t(data.typeLabel || "Question") }}</div>
+            <div class="text-xs text-gray-90">#{{ data.questionId }} · {{ t(data.typeLabel || "Question") }}</div>
           </div>
         </template>
       </Column>
@@ -183,19 +179,21 @@
 <script setup>
 import { onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
 const title = ref("")
 const description = ref("")
 const questions = ref([])
@@ -247,12 +245,11 @@ function getExerciseId() {
 async function loadQuestionStats() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseQuestionStats(getContextParams(), exerciseId)
@@ -263,7 +260,7 @@ async function loadQuestionStats() {
     actionUrls.value = response.actionUrls || {}
   } catch (error) {
     console.error("Error loading exercise question statistics", error)
-    errorMessage.value = t("Could not load question statistics")
+    showErrorNotification(t("Could not load question statistics"))
   } finally {
     isLoading.value = false
   }

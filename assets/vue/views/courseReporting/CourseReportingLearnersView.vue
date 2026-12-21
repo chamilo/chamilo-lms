@@ -337,7 +337,7 @@
           <Column
             v-if="isColumnVisible('learningPathProgress')"
             field="learningPathProgress"
-            :header="t('Course progress')"
+            :header="t('Progress')"
           >
             <template #body="{ data }">{{ formatPercent(data.learningPathProgress) }}</template>
           </Column>
@@ -516,7 +516,7 @@
               <th class="px-3 py-2 font-semibold">{{ t("Name") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Time") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Average time in the course") }}</th>
-              <th class="px-3 py-2 font-semibold">{{ t("Course progress") }}</th>
+              <th class="px-3 py-2 font-semibold">{{ t("Progress") }}</th>
               <th class="px-3 py-2 font-semibold">{{ t("Exercise average") }}</th>
             </tr>
           </thead>
@@ -544,24 +544,24 @@
         </table>
       </div>
     </section>
-  <CourseAutomationPanel
-    v-if="!configurationLoading && Number(gid || 0) === 0"
-    :course-id="Number(configuration.courseId || cid || 0)"
-    :session-id="Number(configuration.sessionId || 0)"
-  />
-  <LearnerCoachTeacherHistory
-    v-model:visible="learnerHistoryVisible"
-    :user-id="selectedLearnerHistoryId"
-    :course-id="Number(configuration.courseId || cid || 0)"
-    :session-id="Number(configuration.sessionId || 0)"
-  />
-  <StudentSuccessAiCoachDialog
-    v-model:visible="studentSuccessDialogVisible"
-    :learner="selectedStudentSuccessLearner"
-    :course-id="Number(configuration.courseId || cid || 0)"
-    :session-id="Number(configuration.sessionId || 0)"
-    :course-title="configuration.courseTitle || ''"
-  />
+    <CourseAutomationPanel
+      v-if="!configurationLoading && Number(gid || 0) === 0"
+      :course-id="Number(configuration.courseId || cid || 0)"
+      :session-id="Number(configuration.sessionId || 0)"
+    />
+    <LearnerCoachTeacherHistory
+      v-model:visible="learnerHistoryVisible"
+      :user-id="selectedLearnerHistoryId"
+      :course-id="Number(configuration.courseId || cid || 0)"
+      :session-id="Number(configuration.sessionId || 0)"
+    />
+    <StudentSuccessAiCoachDialog
+      v-model:visible="studentSuccessDialogVisible"
+      :learner="selectedStudentSuccessLearner"
+      :course-id="Number(configuration.courseId || cid || 0)"
+      :session-id="Number(configuration.sessionId || 0)"
+      :course-title="configuration.courseTitle || ''"
+    />
   </div>
 </template>
 
@@ -673,7 +673,7 @@ const allColumns = [
   { value: "firstname", label: "First name" },
   { value: "username", label: "Login" },
   { value: "timeSeconds", label: "Time" },
-  { value: "learningPathProgress", label: "Course progress" },
+  { value: "learningPathProgress", label: "Progress" },
   { value: "exerciseProgress", label: "Exercise progress" },
   { value: "exerciseAverage", label: "Exercise average" },
   { value: "score", label: "Score" },
@@ -832,10 +832,31 @@ async function loadConfiguration() {
     const learnerToken = ++learnerStatusGeneration
     canReadLearnerAnalyses.value = false
     learnerHistoryVisible.value = false
-    if (configuration.canUseStudentSuccessAiCoach && [true, "true"].includes(learnerPlatformConfig.getSetting("ai_helpers.student_success_self_service"))) {
-      learnerCoachService.teacherStatus(Number(configuration.courseId || cid.value), Number(configuration.sessionId || 0)).then((learnerStatus) => {
-        if (learnerToken === learnerStatusGeneration) canReadLearnerAnalyses.value = learnerStatus.shareWithTeachers === true
-      }).catch(() => { /* Keep the existing teacher coach unchanged. */ })
+    if (
+      configuration.canUseStudentSuccessAiCoach &&
+      [true, "true"].includes(learnerPlatformConfig.getSetting("ai_helpers.student_success_self_service"))
+    ) {
+      const courseId = Number(configuration.courseId || cid.value)
+      const sessionId = Number(configuration.sessionId || 0)
+
+      // Discover course-level availability before requesting protected teacher status.
+      learnerCoachService
+        .entryStatus(courseId, sessionId)
+        .then((entry) => {
+          if (learnerToken !== learnerStatusGeneration || entry.enabled !== true || entry.teacher !== true) {
+            return null
+          }
+
+          return learnerCoachService.teacherStatus(courseId, sessionId)
+        })
+        .then((learnerStatus) => {
+          if (learnerToken === learnerStatusGeneration && learnerStatus) {
+            canReadLearnerAnalyses.value = learnerStatus.shareWithTeachers === true
+          }
+        })
+        .catch(() => {
+          // Keep the existing teacher coach unchanged.
+        })
     }
 
     const defaultVariables = new Set(configuration.defaultExtraFieldVariables || [])

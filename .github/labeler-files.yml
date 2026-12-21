@@ -1,0 +1,8 @@
+# Labels that depend on the changed files. Used by workflows/label_pull_requests.yml, which never removes them, as they
+# can also be added by hand.
+
+# Only when all the changed files are documentation. It has to be a single pattern: with several, one of them would have
+# to match all the files.
+Documentation:
+    - changed-files:
+          - any-glob-to-all-files: '{**/*.md,public/documentation/**}'

@@ -505,7 +505,7 @@ $em = Container::getEntityManager();
 $pluginHelper = Container::getPluginHelper();
 
 $currentUrl = api_get_self().'?plugin='.$plugin->getTitle();
-$backUrl = api_get_path(WEB_CODE_PATH).'admin/settings.php?category=Plugins';
+$backUrl = '/admin/manage-plugins';
 
 $declaredFieldNames = $objPlugin instanceof Plugin
     ? $objPlugin->getFieldNames()
@@ -626,7 +626,7 @@ $interbreadcrumb[] = [
     'name' => get_lang('Administration'),
 ];
 $interbreadcrumb[] = [
-    'url' => api_get_path(WEB_CODE_PATH).'admin/settings.php?category=Plugins',
+    'url' => '/admin/manage-plugins',
     'name' => get_lang('Plugins'),
 ];
 

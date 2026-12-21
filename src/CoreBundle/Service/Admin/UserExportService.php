@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
@@ -137,7 +138,13 @@ final readonly class UserExportService
         if (null !== $portalId) {
             $qb->innerJoin('u.portals', 'p')->andWhere('p.url = :portal')->setParameter('portal', $portalId);
         }
-        if ($sessionId > 0) {
+        if ($sessionId > 0 && 0 === $courseId) {
+            // Whole-session export includes the session-level relations, not just course learners.
+            $qb->innerJoin(SessionRelUser::class, 'r', 'WITH', 'r.user = u')
+                ->andWhere('r.session = :session AND u.active <> :softDeleted')
+                ->setParameter('session', $sessionId)->setParameter('softDeleted', User::SOFT_DELETED)
+            ;
+        } elseif ($sessionId > 0) {
             $qb->innerJoin(SessionRelCourseRelUser::class, 'r', 'WITH', 'r.user = u')
                 ->andWhere('r.course = :course AND r.session = :session')
                 ->setParameter('course', $courseId)->setParameter('session', $sessionId)

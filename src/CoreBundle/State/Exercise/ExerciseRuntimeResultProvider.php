@@ -211,6 +211,56 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
     }
 
     /**
+     * Read-only PDF data for an attempt selected by the administrative export controller.
+     * Never used by the learner result API; the caller validates course, session and portal scope.
+     */
+    public function provideForAdministrativeExport(Operation $operation, CQuiz $quiz, TrackEExercise $attempt): ExerciseRuntimeResult
+    {
+        if (!$this->security->isGranted('ROLE_SESSION_MANAGER') || $attempt->getQuiz()?->getIid() !== $quiz->getIid()) {
+            throw new AccessDeniedHttpException('You are not allowed to export this attempt.');
+        }
+
+        $questionIds = $this->parseQuestionIds((string) $attempt->getDataTracking());
+        if ([] === $questionIds) {
+            $questionIds = $this->getExerciseQuestionIds($quiz);
+        }
+        $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $visibility = $this->getManagerResultVisibility($this->getResultVisibility($quiz, true));
+        $visibility['isReviewMode'] = true;
+        $visibility['showQuestionTitle'] = true;
+        $visibility['showQuestionType'] = true;
+        $visibility['hideCorrectAnsweredQuestions'] = false;
+
+        $result = new ExerciseRuntimeResult();
+        $result->exerciseId = (int) $quiz->getIid();
+        $result->attemptId = (int) $attempt->getExeId();
+        $result->title = $quiz->getTitle();
+        $result->description = (string) $quiz->getDescription();
+        $result->visibility = $visibility;
+        $result->attempt = $this->normalizeAttempt($attempt, $quiz, $visibility);
+        if (!$this->isCompletedAttempt($attempt)) {
+            $result->attempt['status'] = $attempt->getStatus();
+            $result->attempt['completedAt'] = null;
+            $result->attempt['passed'] = null;
+            $result->attempt['textWhenFinished'] = '';
+            $result->attempt['scoreIsPartial'] = true;
+        }
+        $result->questions = [] === $questionIds ? [] : $this->getQuestions(
+            $operation,
+            $quiz,
+            $questionIds,
+            $rowsByQuestion,
+            $visibility,
+            $this->parseQuestionIds((string) $attempt->getQuestionsToCheck()),
+            true,
+            true,
+        );
+
+        return $result;
+    }
+
+    /**
      * @param array<int, array<string, mixed>> $questions
      *
      * @return array<int, array<string, mixed>>
@@ -1750,6 +1800,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             return [
                 'kind' => 'free_answer',
                 'studentAnswer' => '',
+                'studentAnswerHtml' => '',
                 'teacherComment' => null,
                 'marks' => 0.0,
             ];
@@ -1759,7 +1810,9 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
 
         return [
             'kind' => 'free_answer',
+            // Raw, for the Scratch project URL
             'studentAnswer' => $showStudentAnswers ? $row->getAnswer() : '',
+            'studentAnswerHtml' => $showStudentAnswers ? $this->freeAnswerHtml((string) $row->getAnswer()) : '',
             'teacherComment' => true === ($visibility['showFeedback'] ?? false) && '' !== $row->getTeacherComment() ? $row->getTeacherComment() : null,
             'teacherAudioUrl' => $this->getTeacherAudioUrl($row, $visibility),
             'marks' => (float) $row->getMarks(),
@@ -1964,6 +2017,23 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         ];
 
         return '/plugin/Onlyoffice/editor.php?'.http_build_query($query);
+    }
+
+    /**
+     * The answer as HTML to show: the editor's HTML is filtered, as the legacy page saved it unfiltered;
+     * a plain text answer (a Scratch URL, or one typed in the plain field) keeps its line breaks.
+     */
+    private function freeAnswerHtml(string $answer): string
+    {
+        if ('' === $answer) {
+            return '';
+        }
+
+        if ($answer === strip_tags($answer)) {
+            return nl2br(htmlspecialchars($answer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+        }
+
+        return (string) LegacySecurity::remove_XSS($answer, STUDENT);
     }
 
     /**

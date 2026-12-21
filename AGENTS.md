@@ -71,6 +71,8 @@ Default to surfacing uncertainty, not hiding it.
 
 Review **every** new and modified file (controller, Vue component, updated legacy links) for common vulnerabilities. This step must be re-run after any subsequent change request (e.g., adding features, fixing bugs, updating links) — not only on the initial pass.
 
+Before classifying or reporting a vulnerability, read `SECURITY.md` (threat model, supported versions). Report it only through a private GitHub security advisory, and never put exploit details in a public issue, PR or commit message.
+
 ### Checklist
 
 - **CSRF on state-changing endpoints.** Do **not** add a per-endpoint token. `CsrfProtectionListener` (`src/CoreBundle/EventListener/CsrfProtectionListener.php`) already guards every state-changing request whose route the router resolves — Symfony controllers, API Platform operations and the legacy AJAX endpoints under `public/main/inc/ajax/` alike — by verifying the request origin through `Sec-Fetch-Site`/`Origin`/`Referer`. The server emits nothing and the client sends nothing, so a new POST/PUT/PATCH/DELETE is protected as soon as its route exists; enforcement is on by default (`CHAMILO_CSRF_ENFORCE` in `config/services.yaml`). Verify these three things instead: the action is **not** a GET (the listener skips safe methods, so a sensitive GET has no protection at all — make it a POST, or give it its own token as `login_as` does); the operation does **not** declare `extraProperties: ['csrf' => false]`, which removes its only defense; and no route was added to the listener's `EXCLUDED_ROUTES`. Two categories stay outside the listener and keep their own token: legacy pages under `public/main/`, which the web server runs without a resolved route and which use `FormValidator` (whose token is only checked when the page called `protect()`), and Twig forms with `csrf_token()`. Some processors under `State/Gradebook/` and `State/AdminStatistics/` still emit and validate their own token — that is the superseded pattern, pending removal. Do not copy it.
@@ -578,12 +580,39 @@ Canonical MDI icons per action (pick the `ChamiloIcons.js` key that maps to each
 - Visible/invisible: `mdi-eye` / `mdi-eye-off`
 - Active/inactive: `mdi-toggle-switch` / `mdi-toggle-switch-off`
 
-### Status badges
+### Colours
 
-- Planned/info: `bg-blue-100 text-blue-700`
-- Active/success: `bg-green-100 text-green-700`
-- Finished/neutral: `bg-gray-100 text-gray-700`
-- Error/cancelled: `bg-red-100 text-red-700`
+`tailwind.config.js` replaces Tailwind's default palette with the theme palette
+(`var/themes/chamilo3/colors.css`), which an administrator can change. A class of the default
+palette (`bg-red-50`, `text-gray-600`, `border-amber-200`) produces **no CSS at all**, without any
+error. Use only the theme colours:
+
+- Theme colours: `primary`, `secondary`, `tertiary`, `success`, `info`, `warning`, `danger`
+  (`error` is the same colour), and the grays of the config: `gray-5`, `10`, `15`, `20`, `25`, `30`,
+  `50` and `90` (there is no `gray-40`, `60`, `70` or `80`).
+- Tints: each theme colour has only two, `X-light` (background) and `X-border` (border), e.g.
+  `bg-danger-light border-danger-border`. Text on a tint is `text-gray-90`, never the colour itself
+  (it does not reach 4.5:1 contrast on its tint).
+- No opacity modifiers (`bg-danger/10`): a variant must have a name in the palette.
+- A veil behind a dialog or a panel is `bg-overlay`.
+- Secondary text (help, metadata, counters) is `text-gray-90` in a smaller size (`text-caption`):
+  the size makes the hierarchy, not a lighter gray. Disabled text is `text-gray-50`.
+- A style that repeats (labels, required marker, field spacing) goes in the central SCSS
+  (`assets/css/scss/atoms/`), not in utilities repeated in each component.
+
+`yarn check:tailwind-classes` lists the colour classes outside the palette and the opacity
+modifiers. It is a manual command on purpose; do not wire it into CI.
+
+### Notices and statuses
+
+- A notice inside a page (error, result, help box) → `BaseMessage` with the default `filled` variant
+  (solid theme colour). A notice that also holds a question, buttons or a field → `variant="card"` (Figma "Alerts": white card with a
+  shadow; its buttons are `tertiary-alternative` then `tertiary`).
+- A status or a short label in a list → `BaseTag`, always in the solid theme colour (PrimeVue `Tag`;
+  `Badge` is a counter on another element). On `warning` the text is `gray-90` (Figma "Alerts").
+- Never build them as a `<div>`/`<span>` with colour classes. A helper that picks the colour returns
+  a `type` (`success`, `info`, `warning`, `danger`, `neutral`…), never a class name. See the
+  `use-base-components` skill for their props.
 
 ### Delete confirmations
 
@@ -635,9 +664,20 @@ the DOM, because the server already translated it.
 ### Forms
 
 Use `Base*` form components, not native `<input>`/`<select>`/`<textarea>` — see the
-`use-base-components` skill for the mapping and each component's API. Group fields with
-`flex gap-4 items-end`. Only fall back to a native element when a third-party slot requires one
-(e.g. multi-value checkbox arrays bound to a `v-model` array).
+`use-base-components` skill for the mapping and each component's API. Only fall back to a native
+element when a third-party slot requires one.
+
+Each field has its own bottom margin (`.field` `mb-5`, `.field-checkbox` `mb-4`, none on the last
+child). A column of fields only is a plain `<div>`, and a row of fields uses `gap-x-4`; an element
+without its own margin between them (a `BaseMessage`, a `Fieldset`) gets `mb-4`/`mb-5`. A container
+that also holds text, links or buttons keeps its vertical gap (`gap-4`, `gap-y-*`, `space-y-*`):
+`_form.scss` then removes the margin of the fields that are its direct children, so do not add
+`mb-0` by hand.
+
+Do not put a border around a form or a group of fields only to group them: the page header or a
+section heading already does it. Keep a border only where it carries meaning (a selected option, a
+table cell, a status card). A `Fieldset` titles a group of several fields; never wrap a single field
+in a `Fieldset` whose legend repeats the field's own label.
 
 ### SPA navigation — prefer router-links over plain links
 

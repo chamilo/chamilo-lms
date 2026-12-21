@@ -10,21 +10,15 @@
     </SectionHeader>
 
     <!-- Tabs -->
-    <div class="flex gap-2 border-b border-gray-200">
+    <div class="tab-bar">
       <button
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          view === 'simple' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': view === 'simple' }]"
         @click="switchView('simple')"
       >
         {{ t("Standard list") }}
       </button>
       <button
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          view === 'admin' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': view === 'admin' }]"
         @click="switchView('admin')"
       >
         {{ t("Management list") }}
@@ -37,12 +31,12 @@
         class="flex gap-4 items-end"
         @submit.prevent="onSearch"
       >
-        <div class="flex flex-col gap-1 flex-1 max-w-md">
-          <input
+        <div class="flex-1 max-w-md">
+          <BaseInputText
+            id="course-list-keyword"
             v-model="simpleKeyword"
-            :placeholder="t('Search courses')"
-            class="form-control w-full"
-            type="text"
+            :label="t('Search courses')"
+            name="keyword"
           />
         </div>
         <BaseButton
@@ -67,115 +61,77 @@
       <!-- Advanced search form -->
       <div
         v-if="showAdvanced"
-        class="border border-gray-200 rounded p-4 bg-gray-50"
+        class="border border-gray-25 rounded p-4 bg-gray-10"
       >
         <h3 class="text-lg font-medium mb-4">{{ t("Advanced search") }}</h3>
         <form
-          class="grid grid-cols-1 md:grid-cols-3 gap-4"
+          class="grid grid-cols-1 md:grid-cols-3 gap-x-4"
           @submit.prevent="onAdvancedSearch"
         >
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Course code") }}</label>
-            <input
-              v-model="advancedFilters.keyword_code"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Title") }}</label>
-            <input
-              v-model="advancedFilters.keyword_title"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div
+          <BaseInputText
+            id="course-list-keyword_code"
+            v-model="advancedFilters.keyword_code"
+            :label="t('Course code')"
+            name="keyword_code"
+          />
+          <BaseInputText
+            id="course-list-keyword_title"
+            v-model="advancedFilters.keyword_title"
+            :label="t('Title')"
+            name="keyword_title"
+          />
+          <BaseInputText
             v-if="view === 'simple'"
-            class="flex flex-col gap-1"
-          >
-            <label class="text-sm text-gray-600">{{ t("Language") }}</label>
-            <input
-              v-model="advancedFilters.keyword_language"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div
+            id="course-list-keyword_language"
+            v-model="advancedFilters.keyword_language"
+            :label="t('Language')"
+            name="keyword_language"
+          />
+          <BaseInputText
             v-if="view === 'simple'"
-            class="flex flex-col gap-1"
-          >
-            <label class="text-sm text-gray-600">{{ t("Categories") }}</label>
-            <input
-              v-model="advancedFilters.keyword_category"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div
+            id="course-list-keyword_category"
+            v-model="advancedFilters.keyword_category"
+            :label="t('Categories')"
+            name="keyword_category"
+          />
+          <BaseSelect
             v-if="view === 'simple'"
-            class="flex flex-col gap-1"
-          >
-            <label class="text-sm text-gray-600">{{ t("Visibility") }}</label>
-            <select
-              v-model="advancedFilters.keyword_visibility"
-              class="form-control"
-            >
-              <option value="">{{ t("All") }}</option>
-              <option value="0">{{ t("Closed") }}</option>
-              <option value="1">{{ t("Private") }}</option>
-              <option value="2">{{ t("Open platform") }}</option>
-              <option value="3">{{ t("Public") }}</option>
-              <option value="4">{{ t("Hidden") }}</option>
-            </select>
-          </div>
-          <div
+            id="course-list-keyword_visibility"
+            v-model="advancedFilters.keyword_visibility"
+            :label="t('Visibility')"
+            :options="visibilityOptions"
+            name="keyword_visibility"
+          />
+          <BaseSelect
             v-if="view === 'simple'"
-            class="flex flex-col gap-1"
-          >
-            <label class="text-sm text-gray-600">{{ t("Registr. allowed") }}</label>
-            <select
-              v-model="advancedFilters.keyword_subscribe"
-              class="form-control"
-            >
-              <option value="">{{ t("All") }}</option>
-              <option value="1">{{ t("Yes") }}</option>
-              <option value="0">{{ t("No") }}</option>
-            </select>
-          </div>
-          <div
+            id="course-list-keyword_subscribe"
+            v-model="advancedFilters.keyword_subscribe"
+            :label="t('Registr. allowed')"
+            :options="yesNoOptions"
+            name="keyword_subscribe"
+          />
+          <BaseSelect
             v-if="view === 'simple'"
-            class="flex flex-col gap-1"
-          >
-            <label class="text-sm text-gray-600">{{ t("Unreg. allowed") }}</label>
-            <select
-              v-model="advancedFilters.keyword_unsubscribe"
-              class="form-control"
-            >
-              <option value="">{{ t("All") }}</option>
-              <option value="1">{{ t("Yes") }}</option>
-              <option value="0">{{ t("No") }}</option>
-            </select>
-          </div>
-          <div
+            id="course-list-keyword_unsubscribe"
+            v-model="advancedFilters.keyword_unsubscribe"
+            :label="t('Unreg. allowed')"
+            :options="yesNoOptions"
+            name="keyword_unsubscribe"
+          />
+          <BaseInputText
             v-if="view === 'admin'"
-            class="flex flex-col gap-1"
-          >
-            <label class="text-sm text-gray-600">{{ t("Teacher") }}</label>
-            <input
-              v-model="advancedFilters.course_teacher_input"
-              :placeholder="t('Teacher user ID')"
-              class="form-control"
-              type="text"
-            />
-          </div>
+            id="course-list-teacher"
+            v-model="advancedFilters.course_teacher_input"
+            :help-text="t('Teacher user ID')"
+            :label="t('Teacher')"
+            name="course_teacher_input"
+          />
           <div class="flex items-end md:col-span-3">
-            <button
-              class="btn btn--primary"
-              type="submit"
-            >
-              {{ t("Search") }}
-            </button>
+            <BaseButton
+              :label="t('Search')"
+              icon="search"
+              is-submit
+            />
           </div>
         </form>
       </div>
@@ -249,7 +205,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span :class="data.subscribe ? 'mdi mdi-check text-green-600' : 'mdi mdi-close text-red-500'" />
+          <span :class="data.subscribe ? 'mdi mdi-check text-success' : 'mdi mdi-close text-danger'" />
         </template>
       </Column>
       <Column
@@ -259,7 +215,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span :class="data.unsubscribe ? 'mdi mdi-check text-green-600' : 'mdi mdi-close text-red-500'" />
+          <span :class="data.unsubscribe ? 'mdi mdi-check text-success' : 'mdi mdi-close text-danger'" />
         </template>
       </Column>
 
@@ -393,24 +349,27 @@
       v-if="selectedItems.length > 0"
       class="flex items-center gap-4"
     >
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
-      <button
-        class="btn btn--danger text-sm"
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <BaseButton
+        :label="t('Delete selected')"
+        icon="delete"
+        size="small"
+        type="danger"
         @click="confirmBulkDelete"
-      >
-        {{ t("Delete selected") }}
-      </button>
+      />
     </div>
   </div>
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from "vue"
+import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import baseService from "../../services/baseService"
 
@@ -432,8 +391,26 @@ const selectedItems = ref([])
 
 const simpleKeyword = ref(urlParams.get("keyword") || String(route.query.keyword || ""))
 
-const initVisibility = urlParams.get("keyword_visibility") || String(route.query.keyword_visibility || "")
-const showAdvanced = ref(initVisibility !== "")
+// PrimeVue shows a select with "" as empty, so "All" needs its own value; load() does not send it.
+const ALL = "all"
+
+const initVisibility = urlParams.get("keyword_visibility") || String(route.query.keyword_visibility || ALL)
+const showAdvanced = ref(initVisibility !== ALL)
+
+const visibilityOptions = computed(() => [
+  { label: t("All"), value: ALL },
+  { label: t("Closed"), value: "0" },
+  { label: t("Private"), value: "1" },
+  { label: t("Open platform"), value: "2" },
+  { label: t("Public"), value: "3" },
+  { label: t("Hidden"), value: "4" },
+])
+
+const yesNoOptions = computed(() => [
+  { label: t("All"), value: ALL },
+  { label: t("Yes"), value: "1" },
+  { label: t("No"), value: "0" },
+])
 
 const advancedFilters = reactive({
   keyword_code: "",
@@ -441,8 +418,8 @@ const advancedFilters = reactive({
   keyword_category: "",
   keyword_language: "",
   keyword_visibility: initVisibility,
-  keyword_subscribe: "",
-  keyword_unsubscribe: "",
+  keyword_subscribe: ALL,
+  keyword_unsubscribe: ALL,
   course_teacher_input: "",
 })
 
@@ -472,7 +449,7 @@ async function load() {
       for (const [key, val] of Object.entries(advancedFilters)) {
         if (key === "course_teacher_input" && val) {
           params.append("course_teachers[]", val)
-        } else if (typeof val === "string" && val) {
+        } else if (typeof val === "string" && val && val !== ALL) {
           params.set(key, val)
         }
       }

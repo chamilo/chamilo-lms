@@ -11,8 +11,8 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
-use Chamilo\CoreBundle\Security\CourseGroupToolAccess;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
@@ -34,13 +34,13 @@ class GroupVoter extends Voter
     public const string VIEW_TOOL_PREFIX = 'VIEW_GROUP_TOOL_';
 
     private AccessDecisionManagerInterface $accessDecisionManager;
-    private CourseGroupToolAccess $groupToolAccess;
+    private CourseGroupToolAccessHelper $groupToolAccess;
     private CidReqHelper $cidReqHelper;
     private CourseRepository $courseRepository;
 
     public function __construct(
         AccessDecisionManagerInterface $accessDecisionManager,
-        CourseGroupToolAccess $groupToolAccess,
+        CourseGroupToolAccessHelper $groupToolAccess,
         CidReqHelper $cidReqHelper,
         CourseRepository $courseRepository
     ) {
@@ -98,18 +98,21 @@ class GroupVoter extends Voter
 
         // The coaches of the course in the current session use every group tool, as the teachers do.
         if (self::VIEW === $attribute || null !== self::toolFromAttribute($attribute)) {
-            $session = $this->cidReqHelper->getDoctrineSessionEntity();
-            if ($session instanceof Session
-                && $session->hasCourse($course)
-                && $user instanceof User
-                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course))
+            if ($user instanceof User
+                && $this->groupToolAccess->isCoachInSession($user, $course, $this->cidReqHelper->getDoctrineSessionEntity())
             ) {
                 return true;
             }
         }
 
         if (Course::REGISTERED === $course->getVisibility()) {
-            if (!$course->hasSubscriptionByUser($user)) {
+            // A student of the course in the current session has no course_rel_user row of the base course.
+            $session = $this->cidReqHelper->getDoctrineSessionEntity();
+            $isSessionStudent = $user instanceof User
+                && $session instanceof Session
+                && $session->hasUserInCourse($user, $course, Session::STUDENT);
+
+            if (!$isSessionStudent && !$course->hasSubscriptionByUser($user)) {
                 return false;
             }
         }

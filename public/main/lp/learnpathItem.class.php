@@ -2978,6 +2978,7 @@ class learnpathItem
                     break;
 
                 case TOOL_HOTPOTATOES:
+                case TOOL_LP_MANUAL_VALIDATION: // Completed only by the button of the item, in the learning path runtime.
                     break;
 
                 case TOOL_QUIZ:

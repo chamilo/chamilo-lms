@@ -842,7 +842,7 @@ let contactsTimer = null
 
 const VIDEO_SIGNAL_POLL_MS = 1000
 const VIDEO_SIGNAL_CONNECTED_POLL_MS = 5000
-const VIDEO_SIGNAL_IDLE_MAX_POLL_MS = 10000
+const VIDEO_OFFER_HEARTBEAT_MAX_MS = 10000
 const VIDEO_CALL_TIMEOUT_MS = 30000
 const VIDEO_CONNECTION_TIMEOUT_MS = 20000
 const PRESENCE_OFFLINE_GRACE_MS = 10000
@@ -864,6 +864,7 @@ const earlyIceByCall = new Map()
 let peerConnection = null
 let videoSignalScheduler = null
 let videoSignalPollRunning = false
+let videoSignalDisposed = false
 let videoCallTimeout = null
 let videoSystemMessageSequence = 0
 let videoWasConnected = false
@@ -885,6 +886,11 @@ const videoChatEnabled = computed(() => {
   const hidden = platformConfigurationStore.getSetting?.("chat.hide_chat_video")
   return hidden === false || hidden === 0 || String(hidden).toLowerCase() === "false" || String(hidden) === "0"
 })
+
+const canReceiveVideoSignals = computed(() => videoChatEnabled.value && canRenderDock.value && userStatus.value === 1)
+const videoCallActive = computed(() =>
+  ["outgoing", "incoming", "connecting", "connected"].includes(videoCallState.value),
+)
 
 const videoCallVisible = computed(() => videoCallState.value !== "idle")
 const canStartVideoCall = computed(() => {
@@ -1273,7 +1279,6 @@ function resetVideoCall() {
   if (previousCallId) earlyIceByCall.delete(previousCallId)
   videoWasConnected = false
   videoCallState.value = "idle"
-  resetVideoSignalPollingBackoff()
   videoCallPeer.value = null
   videoCallId.value = ""
   videoCallError.value = ""
@@ -1556,7 +1561,6 @@ async function startVideoCall() {
   videoCallError.value = ""
   videoWasConnected = false
   videoCallState.value = "outgoing"
-  resetVideoSignalPollingBackoff()
 
   let stage = "local-media"
   try {
@@ -1797,11 +1801,15 @@ async function handleVideoSignal(signal) {
   }
 }
 
-async function pollVideoSignals() {
-  if (!videoChatEnabled.value || videoSignalPollRunning) return
+async function pollVideoSignals(incomingOffer = false) {
+  if (videoSignalDisposed || !canReceiveVideoSignals.value || videoSignalPollRunning) return
+  if (!videoCallActive.value && !incomingOffer) return
+
   videoSignalPollRunning = true
   try {
-    const response = await getJSON(API.video_signals)
+    // The URL already carries the course context; do not inject it a second time.
+    const response = await baseService.get(addCidReqToUrl(API.video_signals), {}, { skipCourseContext: true })
+    if (videoSignalDisposed || !canReceiveVideoSignals.value) return
     if (response?.error) {
       if (!videoSignalPollErrorShown) {
         console.error("[VideoChat] Signaling transport returned an error", { error: response.error })
@@ -1813,9 +1821,13 @@ async function pollVideoSignals() {
     videoSignalPollErrorShown = false
     const signals = Array.isArray(response?.signals) ? response.signals : []
     for (const signal of signals) {
+      if (videoSignalDisposed || !canReceiveVideoSignals.value) break
       await handleVideoSignal(signal)
     }
   } catch (error) {
+    if (videoSignalDisposed || !canReceiveVideoSignals.value || (!videoCallActive.value && !incomingOffer)) return
+    if (error?.code === "ERR_CANCELED") return
+
     // Video signaling is optional: keep normal text chat working if polling fails,
     // but expose the first transport error so a failed call can be diagnosed.
     if (!videoSignalPollErrorShown) {
@@ -1828,25 +1840,14 @@ async function pollVideoSignals() {
 }
 
 function startVideoSignalPolling() {
-  if (!videoChatEnabled.value || !canRenderDock.value || userStatus.value !== 1 || videoSignalScheduler) return
+  if (videoSignalDisposed || !canReceiveVideoSignals.value || !videoCallActive.value || videoSignalScheduler) return
 
   pollVideoSignals().catch(() => {})
 
   videoSignalScheduler = createBackoffScheduler({
     onTick: pollVideoSignals,
-    getOverrideDelayMs: (baseMs) => {
-      const state = videoCallState.value
-
-      if (["outgoing", "incoming", "connecting"].includes(state)) {
-        return VIDEO_SIGNAL_POLL_MS
-      }
-
-      if (state === "connected") {
-        return VIDEO_SIGNAL_CONNECTED_POLL_MS
-      }
-
-      return Math.min(baseMs, VIDEO_SIGNAL_IDLE_MAX_POLL_MS)
-    },
+    getOverrideDelayMs: () =>
+      videoCallState.value === "connected" ? VIDEO_SIGNAL_CONNECTED_POLL_MS : VIDEO_SIGNAL_POLL_MS,
   })
   videoSignalScheduler.start()
 }
@@ -1854,22 +1855,29 @@ function startVideoSignalPolling() {
 function stopVideoSignalPolling() {
   videoSignalScheduler?.stop()
   videoSignalScheduler = null
-  videoSignalPollRunning = false
+  // Let an in-flight read finish: the server consumes the signaling queue on read.
+  // The running flag is cleared only by that request's finally block.
 }
 
-function resetVideoSignalPollingBackoff() {
-  videoSignalScheduler?.reset()
-}
-
-watch([videoChatEnabled, canRenderDock], ([enabled, renderDock]) => {
-  if (enabled && renderDock && userStatus.value === 1) {
+watch([canReceiveVideoSignals, videoCallActive], ([available, active]) => {
+  if (available && active) {
     startVideoSignalPolling()
     return
   }
 
   stopVideoSignalPolling()
-  if (!renderDock && videoCallState.value !== "idle") resetVideoCall()
+  if (!available && videoCallState.value !== "idle") resetVideoCall()
 })
+
+function videoOfferCheckParams() {
+  return !videoSignalDisposed && canReceiveVideoSignals.value && !videoCallActive.value
+    ? { check_video_offer: 1 }
+    : {}
+}
+
+function handleVideoOfferHint(response) {
+  if (response?.video_offer_pending === true) pollVideoSignals(true).catch(() => {})
+}
 
 function byChronoId(a, b) {
   const da = Number(a?.date) || 0
@@ -2681,8 +2689,9 @@ async function heartbeatMinTick() {
   if (pid && Number(pid) !== SUPPORT_BOT_PEER_ID) {
     try {
       const since = lastKnownIdForPeer(pid)
-      const params = { mode: "tiny", peer_id: pid, since_id: since, ...presenceParam }
+      const params = { mode: "tiny", peer_id: pid, since_id: since, ...presenceParam, ...videoOfferCheckParams() }
       const r = await getJSON(API.heartbeat, params)
+      handleVideoOfferHint(r)
 
       const latest = Number(r?.last_id || 0)
       if (latest > since) {
@@ -2702,8 +2711,9 @@ async function heartbeatMinTick() {
 
   try {
     const since = lastHeartbeatId.value || computeGlobalLastId()
-    const params = { mode: "min", since_id: since, ...presenceParam }
+    const params = { mode: "min", since_id: since, ...presenceParam, ...videoOfferCheckParams() }
     const r = await getJSON(API.heartbeat, params)
+    handleVideoOfferHint(r)
 
     syncUnreadFromServer(r)
     if (r?.presence) paintPresenceOnContacts(r.presence)
@@ -2729,8 +2739,11 @@ const scheduler = createBackoffScheduler({
   onTick: heartbeatMinTick,
   onReset: () => {},
   getOverrideDelayMs: (baseMs) => {
-    if (!open.value) return Math.min(Math.max(baseMs, 10000), 30000)
-    return baseMs
+    const delay = !open.value ? Math.min(Math.max(baseMs, 10000), 30000) : baseMs
+    // Keep incoming-call discovery within the previous idle polling interval.
+    return canReceiveVideoSignals.value && !videoCallActive.value
+      ? Math.min(delay, VIDEO_OFFER_HEARTBEAT_MAX_MS)
+      : delay
   },
 })
 
@@ -2747,7 +2760,6 @@ function stopHeartbeat() {
 async function goOnline() {
   await post(API.status, { status: 1 })
   userStatus.value = 1
-  startVideoSignalPolling()
 }
 async function toggleStatus() {
   const newStatus = userStatus.value === 1 ? 0 : 1
@@ -2755,7 +2767,6 @@ async function toggleStatus() {
   userStatus.value = newStatus
   if (newStatus === 1) {
     startHeartbeat()
-    startVideoSignalPolling()
   } else {
     stopHeartbeat()
     stopVideoSignalPolling()
@@ -3446,10 +3457,16 @@ async function toggleDock(v) {
       }
 
       const presenceIds = collectVisibleContactIds()
-      const params = { mode: "min", since_id: lastHeartbeatId.value || 0, include_contacts: 1 }
+      const params = {
+        mode: "min",
+        since_id: lastHeartbeatId.value || 0,
+        include_contacts: 1,
+        ...videoOfferCheckParams(),
+      }
       if (presenceIds.length > 0) params.presence_ids = JSON.stringify(presenceIds)
 
       const r = await getJSON(API.heartbeat, params)
+      handleVideoOfferHint(r)
 
       if (typeof r?.contacts_html === "string") {
         contactsHtml.value = normalizeContactsHtmlForAiTutor(String(r.contacts_html || ""))
@@ -3516,7 +3533,7 @@ onMounted(async () => {
   await Promise.all([loadTutorContext(), loadSupportBotContext()])
   await startSession()
 
-  if (videoChatEnabled.value) startVideoSignalPolling()
+  if (videoSignalDisposed) return
   if (userStatus.value === 1) startHeartbeat()
 
   try {
@@ -3527,6 +3544,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  videoSignalDisposed = true
   if (videoCallState.value !== "idle") {
     const peerId = Number(videoCallPeer.value?.id || 0)
     const callId = videoCallId.value

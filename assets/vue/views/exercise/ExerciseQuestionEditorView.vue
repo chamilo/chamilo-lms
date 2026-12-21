@@ -13,16 +13,9 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
     </div>
 
     <details
@@ -38,21 +31,14 @@
       <div class="mt-4 space-y-3">
         <div
           v-if="isLoadingFeedbackReports"
-          class="text-sm text-gray-700"
+          class="text-sm text-gray-90"
         >
           {{ t("Loading") }}
         </div>
 
         <div
-          v-else-if="feedbackReportsError"
-          class="rounded-lg border border-danger/30 bg-danger/10 p-3 text-sm text-danger"
-        >
-          {{ feedbackReportsError }}
-        </div>
-
-        <div
           v-else-if="feedbackReportsLoaded && feedbackReports.length === 0"
-          class="text-sm text-gray-700"
+          class="text-sm text-gray-90"
         >
           {{ t("No learner reports have been submitted for this question.") }}
         </div>
@@ -68,7 +54,7 @@
                 <div class="font-semibold text-gray-90">
                   {{ report.userName || t("Learner") }}
                 </div>
-                <div class="text-xs text-gray-600">
+                <div class="text-xs text-gray-90">
                   {{ formatFeedbackReportTime(report.feedbackTime) }}
                   <span v-if="report.exerciseTitle"> · {{ report.exerciseTitle }}</span>
                 </div>
@@ -85,7 +71,7 @@
               />
             </div>
 
-            <p class="mt-3 whitespace-pre-wrap text-sm text-gray-800">
+            <p class="mt-3 whitespace-pre-wrap text-sm text-gray-90">
               {{ report.feedback }}
             </p>
           </article>
@@ -106,24 +92,29 @@
           {{ editorTitle }}
         </h1>
 
-        <div
+        <BaseMessage
           v-if="summaryText"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm font-medium text-support-4"
+          type="info"
         >
-          {{ summaryText }}
-        </div>
+          <div class="font-medium">
+            {{ summaryText }}
+          </div>
+        </BaseMessage>
 
-        <div
+        <BaseMessage
           v-if="isReadOnlyFromLearningPath"
-          class="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-800"
+          type="warning"
         >
-          {{ t(learningPathReadOnlyMessage) }}
-        </div>
+          <div class="font-medium">
+            {{ t(learningPathReadOnlyMessage) }}
+          </div>
+        </BaseMessage>
 
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="exercise-question-title"
           v-model="form.title"
-          :label="t('Question') + ' *'"
+          :label="t('Question')"
+          :vuelidate-property="questionValidation.title"
           name="question"
         />
       </div>
@@ -134,7 +125,7 @@
       >
         <div class="space-y-4">
           <section class="space-y-3">
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-70">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Question settings") }}
             </h2>
 
@@ -214,7 +205,7 @@
             v-if="allowQuestionFeedback"
             class="space-y-3"
           >
-            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-70">
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Feedback") }}
             </h2>
             <BaseTextArea
@@ -243,7 +234,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ structuralQuestionTitle }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ structuralQuestionHelp }}
           </p>
         </div>
@@ -283,7 +274,7 @@
         >
           <div class="space-y-1">
             <h3 class="text-sm font-semibold text-gray-90">{{ t("Attached questions") }}</h3>
-            <p class="text-xs text-gray-600">
+            <p class="text-xs text-gray-90">
               {{ t("Only questions attached to this media question inside the current exercise are listed here.") }}
             </p>
           </div>
@@ -301,7 +292,7 @@
                 <p class="font-medium text-gray-90">
                   {{ question.position }}. {{ question.title || t("Untitled") }}
                 </p>
-                <p class="text-xs text-gray-600">{{ t(question.typeLabel || "Question") }}</p>
+                <p class="text-xs text-gray-90">{{ t(question.typeLabel || "Question") }}</p>
               </div>
 
               <BaseButton
@@ -317,7 +308,7 @@
 
           <p
             v-else
-            class="text-sm text-gray-600"
+            class="text-sm text-gray-90"
           >
             {{ t("No questions are attached to this media question in the current exercise.") }}
           </p>
@@ -331,17 +322,19 @@
         <BaseInputNumber
           id="exercise-manual-question-score"
           v-model="form.score"
+          :error-text="fieldError('score')"
+          :is-invalid="!!fieldError('score')"
           :label="t('Score')"
           name="score"
           :min="0"
           :step="0.1"
         />
-        <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
+        <p class="self-end pb-2 text-sm text-gray-90 md:col-span-2">
           {{ manualCorrectionHelpText }}
         </p>
         <p
           v-if="isOpenQuestion"
-          class="text-sm text-gray-70 md:col-span-3"
+          class="text-sm text-gray-90 md:col-span-3"
         >
           {{
             t(
@@ -357,13 +350,15 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Office document") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Upload the Office document template that learners will edit with OnlyOffice.") }}
           </p>
         </div>
 
         <BaseFileUpload
           accept=".doc,.docx,.xls,.xlsx,application/msword,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          :error-text="fieldError('onlyofficeTemplateName')"
+          :is-invalid="!!fieldError('onlyofficeTemplateName')"
           :label="form.onlyofficeTemplateName ? t('Replace Office document') : t('Office document')"
           size="small"
           @file-selected="selectOnlyofficeTemplate"
@@ -371,7 +366,7 @@
 
         <div
           v-if="form.onlyofficeTemplateName"
-          class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3 text-sm text-gray-80"
+          class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3 text-sm text-gray-90"
         >
           <p class="font-semibold">{{ t("Current Office document") }}</p>
           <a
@@ -398,9 +393,9 @@
           />
         </div>
 
-        <div class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
+        <BaseMessage type="warning">
           {{ t("This question is corrected manually after the learner submits the edited document.") }}
-        </div>
+        </BaseMessage>
       </section>
 
       <section
@@ -409,23 +404,26 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ hotspotEditorTitle }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Upload image (jpg, png or gif) to apply hotspots.") }}
           </p>
         </div>
 
         <div class="grid gap-4 md:grid-cols-3">
-          <div
+          <BaseMessage
             v-if="!isHotspotCombinationQuestion"
-            class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4 md:col-span-3"
+            class="md:col-span-3"
+            type="info"
           >
             {{ t("Total score is calculated as the sum of hotspot scores.") }}
             <span class="font-semibold">{{ formatScore(hotspotTotalScore) }}</span>
-          </div>
+          </BaseMessage>
           <BaseInputNumber
             v-else
             id="exercise-hotspot-global-score"
             v-model="form.globalScore"
+            :error-text="fieldError('globalScore')"
+            :is-invalid="!!fieldError('globalScore')"
             :label="t('Global score')"
             name="global_score"
             :min="0"
@@ -436,6 +434,8 @@
         <BaseFileUpload
           v-if="!isEditMode"
           accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif"
+          :error-text="fieldError('hotspotImageData')"
+          :is-invalid="!!fieldError('hotspotImageData')"
           :label="t('Image')"
           size="small"
           @file-selected="selectHotspotImage"
@@ -447,7 +447,7 @@
         >
           <p
             v-if="form.hotspotImageName"
-            class="text-sm font-semibold text-gray-80"
+            class="text-sm font-semibold text-gray-90"
           >
             {{ form.hotspotImageName }}
           </p>
@@ -576,14 +576,14 @@
             </svg>
           </div>
 
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Select a hotspot row, choose its shape, then draw over the image. For polygons, click each point and finish the polygon, or double-click to finish.") }}
           </p>
         </div>
 
         <section
           v-if="showHotspotDelineationScenario"
-          class="space-y-3 rounded-lg border border-info/30 bg-support-1 px-4 py-3"
+          class="space-y-3 rounded-lg border border-info-border bg-support-1 px-4 py-3"
         >
           <h3 class="text-sm font-semibold uppercase tracking-wide text-support-4">
             {{ t("Adaptive behavior (success/failure)") }}
@@ -619,7 +619,7 @@
             />
           </div>
 
-          <div class="rounded-lg border border-info/20 bg-white p-3 text-sm text-gray-80">
+          <div class="rounded-lg border border-info-border bg-white p-3 text-sm text-gray-90">
             <div class="mb-2 font-semibold text-gray-90">
               {{ t("Dependency tree") }}
             </div>
@@ -712,7 +712,7 @@
                 <tr
                   v-for="(item, index) in form.hotspotItems"
                   :key="item.localId"
-                  :class="index === currentHotspotIndex ? 'bg-primary/5' : ''"
+                  :class="index === currentHotspotIndex ? 'bg-primary-light' : ''"
                 >
                   <td class="border border-gray-20 px-2 py-2 align-top">{{ index + 1 }}</td>
                   <td class="border border-gray-20 px-2 py-2 align-top">
@@ -756,7 +756,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}: 0
                     </div>
@@ -776,7 +776,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </div>
@@ -796,7 +796,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </div>
@@ -816,7 +816,7 @@
                     />
                     <div
                       v-else
-                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-70"
+                      class="rounded border border-gray-20 bg-gray-15 px-3 py-2 text-sm text-gray-90"
                     >
                       {{ t("Area to avoid") }}
                     </div>
@@ -854,6 +854,13 @@
               </tbody>
             </table>
           </div>
+          <p
+            v-if="fieldError('hotspotItems')"
+            class="text-error"
+            role="alert"
+          >
+            {{ fieldError("hotspotItems") }}
+          </p>
         </div>
       </section>
 
@@ -863,7 +870,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Annotation") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Upload image (jpg, png or gif) to apply hotspots.") }}
           </p>
         </div>
@@ -872,6 +879,8 @@
           <BaseInputNumber
             id="exercise-annotation-score"
             v-model="form.score"
+            :error-text="fieldError('score')"
+            :is-invalid="!!fieldError('score')"
             :label="t('Score')"
             name="score"
             :min="0"
@@ -891,7 +900,7 @@
           />
           <p
             v-if="form.annotationImageName"
-            class="text-sm text-gray-70"
+            class="text-sm text-gray-90"
           >
             {{ form.annotationImageName }}
           </p>
@@ -900,6 +909,8 @@
         <BaseFileUpload
           v-if="!isEditMode"
           accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif"
+          :error-text="fieldError('annotationImageData')"
+          :is-invalid="!!fieldError('annotationImageData')"
           :label="t('Image')"
           size="small"
           @file-selected="selectAnnotationImage"
@@ -912,30 +923,32 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Calculated answer") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Please type your text below and use square brackets [...] to define one or more blanks.") }}
           </p>
         </div>
 
-        <div
+        <BaseMessage
           v-if="isEditMode && !form.calculatedRanges.length"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4"
+          type="info"
         >
           {{ t("The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged.") }}
-        </div>
+        </BaseMessage>
 
         <BaseTinyEditor
           editor-id="exercise-calculated-text"
           v-model="form.calculatedText"
           :editor-config="calculatedEditorConfig"
+          :error-text="fieldError('calculatedText')"
+          :is-invalid="!!fieldError('calculatedText')"
           :full-page="false"
           :title="t('Answer')"
           @update:model-value="syncCalculatedRanges"
         />
 
-        <div class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4">
+        <BaseMessage type="info">
           {{ t("If you want only integer values write both limits without decimals") }}
-        </div>
+        </BaseMessage>
 
         <div
           v-if="form.calculatedRanges.length"
@@ -954,7 +967,7 @@
               <tr
                 v-for="(range, index) in form.calculatedRanges"
                 :key="`calculated-range-${range.token}-${index}`"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3">
                   <code class="rounded bg-gray-15 px-2 py-1 text-gray-90">{{ range.token }}</code>
@@ -977,7 +990,7 @@
                     @blur="refreshCalculatedRandom(range)"
                   />
                 </td>
-                <td class="border-t border-gray-20 px-3 py-3 text-gray-80">
+                <td class="border-t border-gray-20 px-3 py-3 text-gray-90">
                   {{ t("Range value") }}: {{ range.random }}
                 </td>
               </tr>
@@ -989,6 +1002,9 @@
           <BaseInputText
             id="exercise-calculated-formula"
             v-model="form.calculatedFormula"
+            :error-text="fieldError('calculatedFormula')"
+            :is-invalid="!!fieldError('calculatedFormula')"
+            form-submitted
             :help-text="t('Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )')"
             :label="t('Formula')"
             name="formula"
@@ -997,6 +1013,8 @@
           <BaseInputNumber
             id="exercise-calculated-score"
             v-model="form.score"
+            :error-text="fieldError('score')"
+            :is-invalid="!!fieldError('score')"
             :label="t('Score')"
             name="weighting"
             :min="0"
@@ -1006,6 +1024,8 @@
           <BaseInputNumber
             id="exercise-calculated-variations"
             v-model="form.calculatedVariations"
+            :error-text="fieldError('calculatedVariations')"
+            :is-invalid="!!fieldError('calculatedVariations')"
             :label="t('Question variations')"
             name="answerVariations"
             :min="1"
@@ -1014,7 +1034,7 @@
         </div>
 
         <a
-          class="inline-flex w-fit items-center rounded-lg border border-info/30 bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-primary/10"
+          class="inline-flex w-fit items-center rounded-lg border border-info-border bg-support-1 px-3 py-2 text-sm font-medium text-support-4 hover:bg-primary-light"
           href="/main/exercise/evalmathnotation.php"
           rel="noopener noreferrer"
           target="_blank"
@@ -1037,17 +1057,17 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Fill in blanks") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Use the selected markers to define blanks. Example: The capital of Peru is [Lima].") }}
           </p>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{
               t(
                 "To turn a blank into a dropdown menu, separate the choices with a single |, the first one being the correct answer. Example: The capital of Peru is [Lima|Paris|Bogota].",
               )
             }}
           </p>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("To allow several correct answers, separate them with ||. Example: 1||one||uno.") }}
           </p>
         </div>
@@ -1056,6 +1076,8 @@
           editor-id="exercise-fill-blanks-text"
           v-model="form.fillBlanksText"
           :editor-config="advancedEditorConfig"
+          :error-text="fieldError('fillBlanksText')"
+          :is-invalid="!!fieldError('fillBlanksText')"
           :full-page="false"
           :title="t('Answer')"
         />
@@ -1095,6 +1117,8 @@
           <BaseInputNumber
             id="exercise-fill-blanks-global-score"
             v-model="form.globalScore"
+            :error-text="fieldError('globalScore')"
+            :is-invalid="!!fieldError('globalScore')"
             :label="t('Score')"
             name="fill_blanks_global_score"
             :min="0"
@@ -1116,7 +1140,7 @@
             type="secondary"
             @click="syncFillBlankItems"
           />
-          <span class="text-sm text-gray-70">
+          <span class="text-sm text-gray-90">
             {{ formatTranslatedText("Detected blanks: {0}", [form.fillBlankItems.length]) }}
           </span>
         </div>
@@ -1143,7 +1167,7 @@
               <tr
                 v-for="(blank, index) in form.fillBlankItems"
                 :key="`blank-${index}`"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1180,12 +1204,19 @@
           </table>
         </div>
 
-        <div
+        <BaseMessage
           v-else
-          class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800"
+          type="warning"
         >
           {{ t("Please define at least one blank with the selected marker") }}
-        </div>
+        </BaseMessage>
+        <p
+          v-if="fieldError('fillBlankItems')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("fillBlankItems") }}
+        </p>
       </section>
 
       <section
@@ -1194,7 +1225,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Answer list") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Enter the dropdown options, one answer by line. Then mark the expected answers below, like the legacy tool.") }}
           </p>
         </div>
@@ -1213,7 +1244,7 @@
             type="secondary"
             @click="syncDropdownAnswersFromList"
           />
-          <span class="text-sm text-gray-70">
+          <span class="text-sm text-gray-90">
             {{ formatTranslatedText("Options: {0}", [dropdownOptionCount]) }}
           </span>
         </div>
@@ -1225,12 +1256,14 @@
           <BaseInputNumber
             id="exercise-dropdown-global-score"
             v-model="form.globalScore"
+            :error-text="fieldError('globalScore')"
+            :is-invalid="!!fieldError('globalScore')"
             :label="t('Score')"
             name="dropdown_global_score"
             :min="0"
             :step="0.1"
           />
-          <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
+          <p class="self-end pb-2 text-sm text-gray-90 md:col-span-2">
             {{ t('This dropdown combination question uses one global score, like legacy.') }}
           </p>
         </div>
@@ -1302,12 +1335,19 @@
           </table>
         </div>
 
-        <div
+        <BaseMessage
           v-else
-          class="rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning"
+          type="warning"
         >
           {{ t("Please enter at least two dropdown options.") }}
-        </div>
+        </BaseMessage>
+        <p
+          v-if="fieldError('answers')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("answers") }}
+        </p>
       </section>
 
       <section
@@ -1315,7 +1355,7 @@
         class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
       >
         <h2 class="text-xl font-semibold text-gray-90">{{ t("Select words") }}</h2>
-        <p class="text-sm text-gray-70">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
         <div class="space-y-1">
           <label for="exercise-word-groups">{{ t("Word groups") }}</label>
           <textarea
@@ -1360,6 +1400,13 @@
             class="w-full rounded-lg border border-gray-25 px-3 py-2"
           />
         </div>
+        <p
+          v-if="fieldError('wordSelections')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("wordSelections") }}
+        </p>
         <BaseButton
           v-if="!isReadOnlyFromLearningPath"
           :is-loading="isSaving"
@@ -1376,7 +1423,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Match them") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Create destination options first, then link each item to the correct option.") }}
           </p>
         </div>
@@ -1401,7 +1448,7 @@
               <tr
                 v-for="(pair, index) in form.matchingPairs"
                 :key="pair.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1450,6 +1497,13 @@
             </tbody>
           </table>
         </div>
+        <p
+          v-if="fieldError('matchingPairs')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("matchingPairs") }}
+        </p>
 
         <div class="overflow-x-auto rounded-lg border border-gray-20">
           <table class="min-w-full border-collapse text-sm">
@@ -1463,7 +1517,7 @@
               <tr
                 v-for="(option, index) in form.matchingOptions"
                 :key="option.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ getMatchingOptionLabel(index + 1) }}
@@ -1481,6 +1535,13 @@
             </tbody>
           </table>
         </div>
+        <p
+          v-if="fieldError('matchingOptions')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("matchingOptions") }}
+        </p>
 
         <div
           v-if="isMatchingCombinationQuestion"
@@ -1489,12 +1550,14 @@
           <BaseInputNumber
             id="exercise-matching-global-score"
             v-model="form.globalScore"
+            :error-text="fieldError('globalScore')"
+            :is-invalid="!!fieldError('globalScore')"
             :label="t('Score')"
             name="matching_global_score"
             :min="0"
             :step="0.1"
           />
-          <p class="self-end pb-2 text-sm text-gray-70 md:col-span-2">
+          <p class="self-end pb-2 text-sm text-gray-90 md:col-span-2">
             {{ t('This matching combination question uses one global score, like legacy.') }}
           </p>
         </div>
@@ -1531,7 +1594,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Sequence ordering") }}</h2>
-          <p class="text-sm text-gray-70">
+          <p class="text-sm text-gray-90">
             {{ t("Create the steps and choose the expected position for each one, like legacy Draggable.") }}
           </p>
         </div>
@@ -1561,7 +1624,7 @@
               <tr
                 v-for="(item, index) in form.draggableItems"
                 :key="item.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-3 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1607,6 +1670,13 @@
             </tbody>
           </table>
         </div>
+        <p
+          v-if="fieldError('draggableItems')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("draggableItems") }}
+        </p>
 
         <div class="flex flex-wrap items-center gap-2">
           <BaseButton
@@ -1635,7 +1705,7 @@
 
       <section
         v-if="showUniqueAnswerAdaptiveScenario"
-        class="space-y-3 rounded-lg border border-info/30 bg-support-1 px-4 py-3"
+        class="space-y-3 rounded-lg border border-info-border bg-support-1 px-4 py-3"
       >
         <h3 class="text-sm font-semibold uppercase tracking-wide text-support-4">
           {{ t("Adaptive behavior (success/failure)") }}
@@ -1671,7 +1741,7 @@
           />
         </div>
 
-        <div class="rounded-lg border border-info/20 bg-white p-3 text-sm text-gray-80">
+        <div class="rounded-lg border border-info-border bg-white p-3 text-sm text-gray-90">
           <div class="mb-2 font-semibold text-gray-90">
             {{ t("Dependency tree") }}
           </div>
@@ -1765,6 +1835,13 @@
             rows="2"
           />
         </div>
+        <p
+          v-if="fieldError('answers')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("answers") }}
+        </p>
       </section>
 
       <section
@@ -1774,9 +1851,9 @@
         <h2 class="text-2xl font-semibold text-gray-90">{{ t("Answers") }}</h2>
         <div class="border-b border-gray-20" />
 
-        <div
+        <BaseMessage
           v-if="isUniqueAnswerImage"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4"
+          type="info"
         >
           <p>
             {{ t("Images will be resized (up or down) to 200x150 pixels. For a better rendering of the question, we recommend you upload only images of this size.") }}
@@ -1787,7 +1864,7 @@
           >
             {{ t("Add image with zoom") }}
           </p>
-        </div>
+        </BaseMessage>
 
         <div
           v-if="usesGlobalScore"
@@ -1796,6 +1873,8 @@
           <BaseInputNumber
             id="exercise-question-global-score"
             v-model="form.globalScore"
+            :error-text="fieldError('globalScore')"
+            :is-invalid="!!fieldError('globalScore')"
             :label="t('Score')"
             name="global_score"
             :min="0"
@@ -1822,6 +1901,8 @@
           <BaseInputNumber
             id="exercise-question-correct-score"
             v-model="form.correctScore"
+            :error-text="fieldError('correctScore')"
+            :is-invalid="!!fieldError('correctScore')"
             :label="t('Correct')"
             name="correct_score"
             :step="0.1"
@@ -1843,12 +1924,12 @@
           />
         </div>
 
-        <div
+        <BaseMessage
           v-if="isDegreeCertaintyQuestion"
-          class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm text-support-4"
+          type="info"
         >
           {{ t("Learners will choose True or False and then select their degree of certainty during the attempt. The editor stores the same Correct/Wrong scores and certainty levels as legacy.") }}
-        </div>
+        </BaseMessage>
 
         <div class="overflow-x-auto rounded-lg border border-gray-20 bg-white shadow-sm">
           <table class="min-w-full border-collapse text-sm">
@@ -1876,7 +1957,7 @@
               <tr
                 v-for="(answer, index) in form.answers"
                 :key="answer.localId"
-                :class="index % 2 === 0 ? 'bg-white' : 'bg-blue-50'"
+                :class="index % 2 === 0 ? 'bg-white' : 'bg-info-light'"
               >
                 <td class="border-e border-t border-gray-20 px-3 py-4 align-middle font-semibold text-gray-90">
                   {{ index + 1 }}
@@ -1955,6 +2036,13 @@
             </tbody>
           </table>
         </div>
+        <p
+          v-if="fieldError('answers')"
+          class="text-error"
+          role="alert"
+        >
+          {{ fieldError("answers") }}
+        </p>
       </section>
 
       <div
@@ -1983,7 +2071,7 @@
         />
       </div>
 
-      <p class="text-sm text-gray-70">* {{ t("Required field") }}</p>
+      <p class="text-sm text-gray-90">* {{ t("Required field") }}</p>
     </form>
   </section>
 </template>
@@ -1991,6 +2079,9 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import ExerciseWordSelection from "./components/ExerciseWordSelection.vue"
 import ScratchProjectPreview from "./components/ScratchProjectPreview.vue"
@@ -2001,12 +2092,15 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
@@ -2044,7 +2138,8 @@ const UNKNOWN_ANSWER_POSITION = 666
 
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
+// A file rejected when it is picked, shown under its upload field.
+const uploadErrors = reactive({})
 const typeLabel = ref("")
 const questionCount = ref(0)
 const totalScore = ref(0)
@@ -2054,7 +2149,6 @@ const attachedQuestions = ref([])
 const feedbackReports = ref([])
 const feedbackReportsLoaded = ref(false)
 const isLoadingFeedbackReports = ref(false)
-const feedbackReportsError = ref("")
 const showAdvancedSettings = ref(false)
 const allowQuestionFeedback = ref(false)
 const imageZoomEnabled = ref(false)
@@ -2414,7 +2508,6 @@ async function loadFeedbackReports() {
   }
 
   isLoadingFeedbackReports.value = true
-  feedbackReportsError.value = ""
 
   try {
     const params = { ...getContextParams() }
@@ -2427,10 +2520,11 @@ async function loadFeedbackReports() {
     feedbackReportsLoaded.value = true
   } catch (error) {
     console.error("Error loading exercise question feedback reports", error)
-    feedbackReportsError.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not load learner reports.")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load learner reports."),
+    )
   } finally {
     isLoadingFeedbackReports.value = false
   }
@@ -3296,7 +3390,7 @@ function selectAnnotationImage(file) {
   }
 
   if (!isAllowedAnnotationImage(file)) {
-    errorMessage.value = t("Only PNG, JPG or GIF images allowed")
+    uploadErrors.annotationImageData = t("Only PNG, JPG or GIF images allowed")
     form.annotationImageData = ""
     form.annotationImageName = ""
     form.annotationImageMimeType = ""
@@ -3308,10 +3402,10 @@ function selectAnnotationImage(file) {
     form.annotationImageData = String(reader.result || "")
     form.annotationImageName = file.name || "annotation_image"
     form.annotationImageMimeType = file.type || getAnnotationMimeTypeFromExtension(file.name)
-    errorMessage.value = ""
+    uploadErrors.annotationImageData = ""
   }
   reader.onerror = () => {
-    errorMessage.value = t("Could not save question")
+    showErrorNotification(t("Could not save question"))
   }
   reader.readAsDataURL(file)
 }
@@ -3330,9 +3424,9 @@ function normalizeHotspotItems(items = []) {
       position: index + 1,
       hotspotType,
       coordinates: item.coordinates || "0;0|0|0",
-      minOverlap: normalizePercentage(item.minOverlap ?? 1, 1),
-      maxExcess: normalizePercentage(item.maxExcess ?? 100, 100),
-      maxMissing: normalizePercentage(item.maxMissing ?? 100, 100),
+      minOverlap: normalizePercentage(item.minOverlap ?? DEFAULT_MIN_OVERLAP, DEFAULT_MIN_OVERLAP),
+      maxExcess: normalizePercentage(item.maxExcess ?? DEFAULT_MAX_EXCESS, DEFAULT_MAX_EXCESS),
+      maxMissing: normalizePercentage(item.maxMissing ?? DEFAULT_MAX_MISSING, DEFAULT_MAX_MISSING),
     }
   })
 }
@@ -3342,6 +3436,11 @@ function normalizeScenarioOptions(options = []) {
     .filter((option) => option && option.value !== undefined)
     .map((option) => ({ label: t(option.label || String(option.value)), value: String(option.value) }))
 }
+
+// What a delineation answer starts with: keep in sync with DelineationThresholds::DEFAULT_* (PHP)
+const DEFAULT_MIN_OVERLAP = 80
+const DEFAULT_MAX_EXCESS = 20
+const DEFAULT_MAX_MISSING = 20
 
 function normalizePercentage(value, fallback) {
   const numericValue = Number(value)
@@ -3406,9 +3505,9 @@ function createEmptyHotspotItem(index = 0, forcedType = "") {
     position: index + 1,
     hotspotType,
     coordinates: "0;0|0|0",
-    minOverlap: 1,
-    maxExcess: 100,
-    maxMissing: 100,
+    minOverlap: DEFAULT_MIN_OVERLAP,
+    maxExcess: DEFAULT_MAX_EXCESS,
+    maxMissing: DEFAULT_MAX_MISSING,
   }
 }
 
@@ -3482,7 +3581,7 @@ function selectOnlyofficeTemplate(file) {
   }
 
   if (!isAllowedOnlyofficeTemplate(file)) {
-    errorMessage.value = t("Only DOC, DOCX, XLS or XLSX documents are allowed.")
+    uploadErrors.onlyofficeTemplateName = t("Only DOC, DOCX, XLS or XLSX documents are allowed.")
     form.onlyofficeTemplateData = ""
     form.onlyofficeTemplateName = ""
     form.onlyofficeTemplateMimeType = ""
@@ -3498,10 +3597,10 @@ function selectOnlyofficeTemplate(file) {
     form.onlyofficeTemplateUrl = ""
     form.onlyofficeEditorUrl = ""
     form.onlyofficeTemplateMimeType = file.type || getOnlyofficeMimeTypeFromExtension(file.name)
-    errorMessage.value = ""
+    uploadErrors.onlyofficeTemplateName = ""
   }
   reader.onerror = () => {
-    errorMessage.value = t("Could not save question")
+    showErrorNotification(t("Could not save question"))
   }
   reader.readAsDataURL(file)
 }
@@ -3512,7 +3611,7 @@ function selectQuestionImage(file, target) {
   }
 
   if (!isAllowedAnnotationImage(file)) {
-    errorMessage.value = t("Only PNG, JPG or GIF images allowed")
+    uploadErrors.hotspotImageData = t("Only PNG, JPG or GIF images allowed")
     if (target === "hotspot") {
       form.hotspotImageData = ""
       form.hotspotImageName = ""
@@ -3528,10 +3627,10 @@ function selectQuestionImage(file, target) {
       form.hotspotImageName = file.name || "hotspot_image"
       form.hotspotImageMimeType = file.type || getAnnotationMimeTypeFromExtension(file.name)
     }
-    errorMessage.value = ""
+    uploadErrors.hotspotImageData = ""
   }
   reader.onerror = () => {
-    errorMessage.value = t("Could not save question")
+    showErrorNotification(t("Could not save question"))
   }
   reader.readAsDataURL(file)
 }
@@ -3860,9 +3959,9 @@ function buildPayload() {
           position: index + 1,
           hotspotType: normalizeHotspotTypeValue(item.hotspotType),
           coordinates: item.coordinates || "",
-          minOverlap: normalizePercentage(item.minOverlap ?? 1, 1),
-          maxExcess: normalizePercentage(item.maxExcess ?? 100, 100),
-          maxMissing: normalizePercentage(item.maxMissing ?? 100, 100),
+          minOverlap: normalizePercentage(item.minOverlap ?? DEFAULT_MIN_OVERLAP, DEFAULT_MIN_OVERLAP),
+          maxExcess: normalizePercentage(item.maxExcess ?? DEFAULT_MAX_EXCESS, DEFAULT_MAX_EXCESS),
+          maxMissing: normalizePercentage(item.maxMissing ?? DEFAULT_MAX_MISSING, DEFAULT_MAX_MISSING),
         }))
       : [],
     hotspotScenarioSuccessType: showAdaptiveQuestionScenario.value ? form.hotspotScenarioSuccessType : "",
@@ -3920,317 +4019,333 @@ function buildPayload() {
   }
 }
 
-function validateForm() {
-  if (!stripHtml(form.title)) {
-    errorMessage.value = t("The title is required.")
-    return false
-  }
-
+/**
+ * Name the group of checks that applies to the current question type.
+ *
+ * @returns {string}
+ */
+function getValidationBranch() {
   if (form.selectWords) {
-    if (wordGroups.value.length < 1 || wordGroups.value.length > 8 || wordTokens.value.length < 2 || wordTokens.value.length > 300 ||
-      !wordTokens.value.some((word) => Number(form.wordSelections[word.id]) > 0) || !Number.isFinite(Number(form.score)) || Number(form.score) < 0.01 || Number(form.score) > 9999.99) {
-      errorMessage.value = t("Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word.")
-      return false
-    }
-    return true
+    return "selectWords"
   }
 
   if (form.simpleTrueFalse) {
-    if (
-      !Number.isFinite(Number(form.score)) || Number(form.score) < 0.01 || Number(form.score) > 9999.99 ||
-      form.answers.length !== 2 || form.answers.filter((answer) => answer.correct).length !== 1
-    ) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-    return true
+    return "simpleTrueFalse"
   }
 
   if (isStructuralQuestion.value && !isReadingComprehensionQuestion.value) {
-    return true
+    return "structural"
   }
 
   if (isOpenQuestion.value || isOralExpressionQuestion.value || isUploadAnswerQuestion.value || isOnlyofficeQuestion.value) {
-    if (Number(form.score || 0) <= 0) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    if (isOnlyofficeQuestion.value && !form.onlyofficeTemplateName) {
-      errorMessage.value = t("Please select an Office document.")
-      return false
-    }
-
-    if (isOnlyofficeQuestion.value && !isEditMode.value && !form.onlyofficeTemplateData) {
-      errorMessage.value = t("Please select an Office document.")
-      return false
-    }
-
-    return true
+    return "manual"
   }
 
   if (isHotspotQuestion.value) {
-    if (!isEditMode.value && !form.hotspotImageData) {
-      errorMessage.value = t("Please select an image")
-      return false
-    }
-
-    const filledItems = form.hotspotItems.filter((item) => stripHtml(item.answer) && hasValidHotspotCoordinates(item.coordinates))
-    if (!filledItems.length) {
-      errorMessage.value = t("Please draw at least one hotspot.")
-      return false
-    }
-
-    if (isHotspotCombinationQuestion.value) {
-      if (Number(form.globalScore || 0) <= 0) {
-        errorMessage.value = t("Required field")
-        return false
-      }
-
-      return true
-    }
-
-    if (isHotspotDelineationQuestion.value) {
-      const hasDelineation = filledItems.some((item) => item.hotspotType === "delineation")
-      if (!hasDelineation) {
-        errorMessage.value = t("Please draw at least one delineation.")
-        return false
-      }
-
-      const invalidDelineationScore = filledItems.some(
-        (item) => item.hotspotType !== "oar" && Number(item.score || 0) <= 0,
-      )
-      if (invalidDelineationScore) {
-        errorMessage.value = t("You must give a positive score for each hotspots")
-        return false
-      }
-
-      return true
-    }
-
-    const invalidScore = filledItems.some((item) => Number(item.score || 0) <= 0)
-    if (invalidScore) {
-      errorMessage.value = t("You must give a positive score for each hotspots")
-      return false
-    }
-
-    return true
+    return "hotspot"
   }
 
   if (isAnnotationQuestion.value) {
-    if (Number(form.score || 0) <= 0) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    if (!isEditMode.value && !form.annotationImageData) {
-      errorMessage.value = t("Please select an image")
-      return false
-    }
-
-    return true
+    return "annotation"
   }
 
   if (isCalculatedAnswerQuestion.value) {
-    syncCalculatedRanges()
-    if (!stripHtml(form.calculatedText)) {
-      errorMessage.value = t("Please type the text")
-      return false
-    }
-
-    if (!isEditMode.value && !extractCalculatedTokens(form.calculatedText).length) {
-      errorMessage.value = t("Please define at least one blank with the selected marker")
-      return false
-    }
-
-    if (!isEditMode.value && !String(form.calculatedFormula || "").trim()) {
-      errorMessage.value = t("Please, write the formula")
-      return false
-    }
-
-    if (Number(form.score || 0) <= 0 || Number(form.calculatedVariations || 0) < 1) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    return true
+    return "calculated"
   }
 
   if (isFillBlanksQuestion.value) {
-    syncFillBlankItems()
-    if (!stripHtml(form.fillBlanksText)) {
-      errorMessage.value = t("The fill in blanks text is required.")
-      return false
-    }
-
-    if (!form.fillBlankItems.length) {
-      errorMessage.value = t("Please define at least one blank with the selected marker")
-      return false
-    }
-
-    if (isFillBlanksCombination.value) {
-      if (Number(form.globalScore || 0) <= 0) {
-        errorMessage.value = t("Required field")
-        return false
-      }
-
-      return true
-    }
-
-    const score = form.fillBlankItems.reduce((total, item) => total + Number(item.score || 0), 0)
-    if (score <= 0) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    return true
+    return "fillBlanks"
   }
 
   if (isDropdownQuestion.value) {
-    syncDropdownAnswersFromList()
-    const filledAnswers = form.answers.filter((answer) => stripHtml(answer.answer))
-    if (filledAnswers.length < 2) {
-      errorMessage.value = t("Please enter at least two dropdown options.")
-      return false
-    }
-
-    const correctAnswers = filledAnswers.filter((answer) => true === answer.correct)
-    if (correctAnswers.length < 1) {
-      errorMessage.value = t("At least one expected answer is required.")
-      return false
-    }
-
-    if (isDropdownCombinationQuestion.value) {
-      if (Number(form.globalScore || 0) <= 0) {
-        errorMessage.value = t("Required field")
-        return false
-      }
-
-      return true
-    }
-
-    const score = correctAnswers.reduce((total, answer) => total + Number(answer.score || 0), 0)
-    if (score <= 0) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    return true
+    return "dropdown"
   }
 
   if (isDraggableOrderingQuestion.value) {
-    const filledItems = form.draggableItems.filter((item) => stripHtml(item.answer))
-
-    if (filledItems.length < 2) {
-      errorMessage.value = t("At least two draggable items are required.")
-      return false
-    }
-
-    const validTargetPositions = form.draggableItems.map((_item, index) => index + 1)
-    const invalidTarget = filledItems.some((item) => !validTargetPositions.includes(Number(item.targetPosition || 0)))
-    if (invalidTarget) {
-      errorMessage.value = t("Each draggable item must be linked to a valid target position.")
-      return false
-    }
-
-    const score = filledItems.reduce((total, item) => total + Math.max(0, Number(item.score || 0)), 0)
-    if (score <= 0) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    return true
-  }
-
-  if (isHotspotQuestion.value) {
-    form.answers = []
-    form.matchingOptions = []
-    form.matchingPairs = []
-    form.draggableItems = []
-    return
+    return "draggable"
   }
 
   if (isMatchingQuestion.value) {
-    const filledOptions = form.matchingOptions.filter((option) => stripHtml(option.answer))
-    const filledPairs = form.matchingPairs.filter((pair) => stripHtml(pair.answer))
-
-    if (filledOptions.length < 2) {
-      errorMessage.value = t("At least two matching options are required.")
-      return false
-    }
-
-    if (filledPairs.length < 2) {
-      errorMessage.value = t("At least two matching pairs are required.")
-      return false
-    }
-
-    const validOptionLocalIds = filledOptions.map((option) => option.localId)
-    const hasInvalidPair = filledPairs.some((pair) => !validOptionLocalIds.includes(pair.optionLocalId))
-    if (hasInvalidPair) {
-      errorMessage.value = t("Each matching pair must be linked to a valid option.")
-      return false
-    }
-
-    const score = isMatchingCombinationQuestion.value
-      ? Number(form.globalScore || 0)
-      : filledPairs.reduce((total, pair) => total + Number(pair.score || 0), 0)
-    if (score <= 0) {
-      errorMessage.value = t("Required field")
-      return false
-    }
-
-    return true
+    return "matching"
   }
 
-  ensureUnknownAnswer()
+  return "answers"
+}
 
-  const filledAnswers = form.answers.filter((answer) => hasAnswerContent(answer.answer))
-  const filledRegularAnswers = filledAnswers.filter((answer) => !answer.isUnknown)
-  if (filledRegularAnswers.length < 2) {
-    errorMessage.value = t("At least two answers are required.")
-    return false
-  }
+/**
+ * Tell whether a score is inside the range the word selection and simple true/false questions accept.
+ *
+ * @param {number|string} value
+ * @returns {boolean}
+ */
+function isScoreInRange(value) {
+  const score = Number(value)
 
-  if (isTrueFalseQuestion.value) {
-    const missingTrueFalseChoice = filledRegularAnswers.some((answer) => ![1, 2].includes(Number(answer.correctChoice || 0)))
-    if (missingTrueFalseChoice) {
-      errorMessage.value = t("Each true/false answer must have True or False selected.")
-      return false
+  return Number.isFinite(score) && score >= 0.01 && score <= 9999.99
+}
+
+/**
+ * Add up the scores of a list of items.
+ *
+ * @param {Array<{score: number|string}>} items
+ * @returns {number}
+ */
+function sumScores(items) {
+  return items.reduce((total, item) => total + Number(item.score || 0), 0)
+}
+
+function getFilledHotspotItems() {
+  return form.hotspotItems.filter((item) => stripHtml(item.answer) && hasValidHotspotCoordinates(item.coordinates))
+}
+
+function getFilledRegularAnswers() {
+  return form.answers.filter((answer) => hasAnswerContent(answer.answer) && !answer.isUnknown)
+}
+
+const isPositive = (value) => Number(value || 0) > 0
+
+/**
+ * Build the vuelidate rules of the current question type: one key per field, or per block of items.
+ *
+ * @returns {object}
+ */
+function buildQuestionRules() {
+  const requiredField = t("Required field")
+  const rule = (message, validator) => helpers.withMessage(message, validator)
+  const positiveScore = { positive: rule(requiredField, isPositive) }
+  const rules = { title: { required: rule(t("The title is required."), (value) => !!stripHtml(value)) } }
+
+  switch (getValidationBranch()) {
+    case "selectWords":
+      rules.wordSelections = {
+        valid: rule(
+          t("Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."),
+          () =>
+            wordGroups.value.length >= 1 &&
+            wordGroups.value.length <= 8 &&
+            wordTokens.value.length >= 2 &&
+            wordTokens.value.length <= 300 &&
+            wordTokens.value.some((word) => Number(form.wordSelections[word.id]) > 0) &&
+            isScoreInRange(form.score),
+        ),
+      }
+      break
+
+    case "simpleTrueFalse":
+      rules.answers = {
+        valid: rule(
+          requiredField,
+          () =>
+            isScoreInRange(form.score) &&
+            form.answers.length === 2 &&
+            form.answers.filter((answer) => answer.correct).length === 1,
+        ),
+      }
+      break
+
+    case "manual":
+      rules.score = positiveScore
+      if (isOnlyofficeQuestion.value) {
+        rules.onlyofficeTemplateName = {
+          selected: rule(
+            t("Please select an Office document."),
+            (value) => !!value && (isEditMode.value || !!form.onlyofficeTemplateData),
+          ),
+        }
+      }
+      break
+
+    case "hotspot":
+      if (!isEditMode.value) {
+        rules.hotspotImageData = { required: rule(t("Please select an image"), (value) => !!value) }
+      }
+
+      rules.hotspotItems = {
+        drawn: rule(t("Please draw at least one hotspot."), () => getFilledHotspotItems().length > 0),
+      }
+
+      if (isHotspotCombinationQuestion.value) {
+        rules.globalScore = positiveScore
+      } else if (isHotspotDelineationQuestion.value) {
+        rules.hotspotItems.delineation = rule(t("Please draw at least one delineation."), () =>
+          getFilledHotspotItems().some((item) => item.hotspotType === "delineation"),
+        )
+        rules.hotspotItems.scores = rule(
+          t("You must give a positive score for each hotspots"),
+          () => !getFilledHotspotItems().some((item) => item.hotspotType !== "oar" && !isPositive(item.score)),
+        )
+      } else {
+        rules.hotspotItems.scores = rule(
+          t("You must give a positive score for each hotspots"),
+          () => !getFilledHotspotItems().some((item) => !isPositive(item.score)),
+        )
+      }
+      break
+
+    case "annotation":
+      rules.score = positiveScore
+      if (!isEditMode.value) {
+        rules.annotationImageData = { required: rule(t("Please select an image"), (value) => !!value) }
+      }
+      break
+
+    case "calculated":
+      rules.calculatedText = { required: rule(t("Please type the text"), (value) => !!stripHtml(value)) }
+      if (!isEditMode.value) {
+        rules.calculatedText.blanks = rule(
+          t("Please define at least one blank with the selected marker"),
+          (value) => extractCalculatedTokens(value).length > 0,
+        )
+        rules.calculatedFormula = {
+          required: rule(t("Please, write the formula"), (value) => !!String(value || "").trim()),
+        }
+      }
+      rules.score = positiveScore
+      rules.calculatedVariations = { minimum: rule(requiredField, (value) => Number(value || 0) >= 1) }
+      break
+
+    case "fillBlanks":
+      rules.fillBlanksText = {
+        required: rule(t("The fill in blanks text is required."), (value) => !!stripHtml(value)),
+        blanks: rule(
+          t("Please define at least one blank with the selected marker"),
+          () => form.fillBlankItems.length > 0,
+        ),
+      }
+      if (isFillBlanksCombination.value) {
+        rules.globalScore = positiveScore
+      } else {
+        rules.fillBlankItems = { score: rule(requiredField, (items) => !items.length || sumScores(items) > 0) }
+      }
+      break
+
+    case "dropdown": {
+      const filledAnswers = () => form.answers.filter((answer) => stripHtml(answer.answer))
+      const correctAnswers = () => filledAnswers().filter((answer) => true === answer.correct)
+      rules.answers = {
+        options: rule(t("Please enter at least two dropdown options."), () => filledAnswers().length >= 2),
+        expected: rule(t("At least one expected answer is required."), () => correctAnswers().length >= 1),
+      }
+      if (isDropdownCombinationQuestion.value) {
+        rules.globalScore = positiveScore
+      } else {
+        rules.answers.score = rule(requiredField, () => !correctAnswers().length || sumScores(correctAnswers()) > 0)
+      }
+      break
     }
-  } else {
-    const correctAnswers = filledRegularAnswers.filter((answer) => answer.correct)
-    if (isSingleCorrectAnswer.value && correctAnswers.length !== 1) {
-      errorMessage.value = t("A unique answer question must have exactly one correct answer.")
-      return false
+
+    case "draggable": {
+      const filledItems = () => form.draggableItems.filter((item) => stripHtml(item.answer))
+      rules.draggableItems = {
+        count: rule(t("At least two draggable items are required."), () => filledItems().length >= 2),
+        targets: rule(t("Each draggable item must be linked to a valid target position."), () => {
+          const validTargetPositions = form.draggableItems.map((_item, index) => index + 1)
+
+          return filledItems().every((item) => validTargetPositions.includes(Number(item.targetPosition || 0)))
+        }),
+        score: rule(
+          requiredField,
+          () => filledItems().reduce((total, item) => total + Math.max(0, Number(item.score || 0)), 0) > 0,
+        ),
+      }
+      break
     }
 
-    if (!isSingleCorrectAnswer.value && correctAnswers.length < 1) {
-      errorMessage.value = t("At least one correct answer is required.")
-      return false
+    case "matching": {
+      const filledOptions = () => form.matchingOptions.filter((option) => stripHtml(option.answer))
+      const filledPairs = () => form.matchingPairs.filter((pair) => stripHtml(pair.answer))
+      rules.matchingOptions = {
+        count: rule(t("At least two matching options are required."), () => filledOptions().length >= 2),
+      }
+      rules.matchingPairs = {
+        count: rule(t("At least two matching pairs are required."), () => filledPairs().length >= 2),
+        linked: rule(t("Each matching pair must be linked to a valid option."), () => {
+          const validOptionLocalIds = filledOptions().map((option) => option.localId)
+
+          return filledPairs().every((pair) => validOptionLocalIds.includes(pair.optionLocalId))
+        }),
+      }
+      if (isMatchingCombinationQuestion.value) {
+        rules.globalScore = positiveScore
+      } else {
+        rules.matchingPairs.score = rule(requiredField, () => sumScores(filledPairs()) > 0)
+      }
+      break
     }
+
+    case "answers":
+      rules.answers = {
+        count: rule(t("At least two answers are required."), () => getFilledRegularAnswers().length >= 2),
+      }
+      if (isTrueFalseQuestion.value) {
+        rules.answers.choices = rule(t("Each true/false answer must have True or False selected."), () =>
+          getFilledRegularAnswers().every((answer) => [1, 2].includes(Number(answer.correctChoice || 0))),
+        )
+      } else if (isSingleCorrectAnswer.value) {
+        rules.answers.correct = rule(
+          t("A unique answer question must have exactly one correct answer."),
+          () => getFilledRegularAnswers().filter((answer) => answer.correct).length === 1,
+        )
+      } else {
+        rules.answers.correct = rule(t("At least one correct answer is required."), () =>
+          getFilledRegularAnswers().some((answer) => answer.correct),
+        )
+      }
+      if (usesGlobalScore.value) {
+        rules.globalScore = positiveScore
+      }
+      if (usesTrueFalseScores.value) {
+        rules.correctScore = positiveScore
+      }
+      break
   }
 
-  if (usesGlobalScore.value && Number(form.globalScore || 0) <= 0) {
-    errorMessage.value = t("Required field")
-    return false
+  return rules
+}
+
+const questionValidation = useVuelidate(computed(buildQuestionRules), form)
+
+/**
+ * Give the first error of a field or block, or an empty string.
+ *
+ * @param {string} key
+ * @returns {string}
+ */
+function fieldError(key) {
+  return uploadErrors[key] || questionValidation.value[key]?.$errors[0]?.$message || ""
+}
+
+/**
+ * Bring the derived lists up to date, then run the rules of the current question type.
+ *
+ * @returns {Promise<boolean>}
+ */
+async function validateForm() {
+  switch (getValidationBranch()) {
+    case "calculated":
+      syncCalculatedRanges()
+      break
+    case "fillBlanks":
+      syncFillBlankItems()
+      break
+    case "dropdown":
+      syncDropdownAnswersFromList()
+      break
+    case "answers":
+      ensureUnknownAnswer()
+      break
   }
 
-  if (usesTrueFalseScores.value && Number(form.correctScore || 0) <= 0) {
-    errorMessage.value = t("Required field")
-    return false
-  }
-
-  return true
+  return questionValidation.value.$validate()
 }
 
 async function loadQuestionEditor() {
   if (!isGlobalQuestionMode.value && !exerciseId.value) {
-    errorMessage.value = t("A valid exercise id is required.")
+    showErrorNotification(t("A valid exercise id is required."))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = isGlobalQuestionMode.value
@@ -4245,23 +4360,24 @@ async function loadQuestionEditor() {
           isEditMode.value ? null : questionType.value,
         )
     fillForm(response)
+    questionValidation.value.$reset()
   } catch (error) {
     console.error("Error loading exercise question editor", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load question")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load question"),
+    )
   } finally {
     isLoading.value = false
   }
 }
 
 async function saveQuestion() {
-  errorMessage.value = ""
-
   if (isReadOnlyFromLearningPath.value) {
-    errorMessage.value = t("This exercise is read-only because it is included in a learning path.")
+    showWarningNotification(t("This exercise is read-only because it is included in a learning path."))
     return
   }
 
-  if (!validateForm()) {
+  if (!(await validateForm())) {
     return
   }
 
@@ -4285,7 +4401,9 @@ async function saveQuestion() {
     await router.push(questionsRoute.value)
   } catch (error) {
     console.error("Error saving exercise question", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save question")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not save question"),
+    )
   } finally {
     isSaving.value = false
   }
@@ -4307,7 +4425,6 @@ watch(
     attachedQuestions.value = []
     feedbackReports.value = []
     feedbackReportsLoaded.value = false
-    feedbackReportsError.value = ""
     await loadQuestionEditor()
   },
 )

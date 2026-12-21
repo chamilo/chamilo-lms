@@ -38,7 +38,7 @@ $columns = [
     get_lang('Man hours'),
     get_lang('Generated certificate'),
     get_lang('Completed learning paths'),
-    get_lang('Course progress'),
+    get_lang('Progress'),
 ];
 
 //Column config

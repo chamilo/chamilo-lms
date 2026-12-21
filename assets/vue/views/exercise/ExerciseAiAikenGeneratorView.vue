@@ -17,27 +17,17 @@
       <h1 class="text-xl font-semibold text-gray-90">
         {{ t("AI Aiken generator") }}
       </h1>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{ t("Generate an Aiken quiz from a topic or from one course document.") }}
       </p>
     </section>
 
-    <div
-      v-if="errorMessage"
-      ref="errorAlert"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-      tabindex="-1"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
+    <BaseMessage
       v-if="successMessage"
       ref="successAlert"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
       role="status"
       tabindex="-1"
+      type="success"
     >
       <p class="font-semibold">{{ successMessage }}</p>
       <p
@@ -71,21 +61,21 @@
           }"
         />
       </div>
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoadingConfig"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}...
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="!config.enabled"
-      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      type="warning"
     >
       {{ t(config.message || "No AI text providers configured.") }}
-    </div>
+    </BaseMessage>
 
     <template v-else>
       <div class="rounded-xl border border-gray-20 bg-white p-2 shadow-sm">
@@ -113,22 +103,24 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t("Generate from topic") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-600">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Use a topic prompt to generate a new Aiken questionnaire.") }}
           </p>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="aiken-topic-exercise-title"
             v-model="topicForm.exerciseTitle"
             :label="t('Quiz title')"
+            :vuelidate-property="topicValidation.exerciseTitle"
             name="exerciseTitle"
           />
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="aiken-topic-prompt"
             v-model="topicForm.topic"
             :label="t('Questions topic')"
+            :vuelidate-property="topicValidation.topic"
             name="quizName"
           />
           <BaseInputText
@@ -160,7 +152,7 @@
           />
           <div
             v-else-if="textProviderOptions.length === 1"
-            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-700 md:col-span-2"
+            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-90 md:col-span-2"
           >
             <span class="font-semibold">{{ t("AI provider") }}:</span>
             {{ textProviderOptions[0].label }}
@@ -187,16 +179,27 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t("Generate from document") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-600">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Select one course document and generate questions based only on its contents.") }}
+          </p>
+          <p
+            v-if="config.documentProviderMethods?.[selectedDocumentProvider()] === 'local_parser'"
+            class="mt-1 text-sm text-gray-90"
+          >
+            {{
+              t(
+                "The text of a PDF is read on the server. Scanned or protected PDFs cannot be used, and only the first pages of long PDFs are taken into account.",
+              )
+            }}
           </p>
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="aiken-document-exercise-title"
             v-model="documentForm.exerciseTitle"
             :label="t('Quiz title')"
+            :vuelidate-property="documentValidation.exerciseTitle"
             name="documentExerciseTitle"
           />
           <BaseInputText
@@ -234,7 +237,7 @@
           />
           <div
             v-else-if="documentProviderOptions.length === 1"
-            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-700 md:col-span-2"
+            class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-90 md:col-span-2"
           >
             <span class="font-semibold">{{ t("AI provider") }}:</span>
             {{ documentProviderOptions[0].label }}
@@ -247,7 +250,7 @@
               <h3 class="text-base font-semibold text-gray-90">
                 {{ t("Select a document") }}
               </h3>
-              <p class="text-sm text-gray-600">
+              <p class="text-sm text-gray-90">
                 {{ t("Only supported documents will be listed here.") }}
               </p>
             </div>
@@ -261,7 +264,7 @@
 
           <div
             v-if="filteredDocuments.length === 0"
-            class="rounded-xl border border-dashed border-gray-30 bg-white p-6 text-center text-sm text-gray-600"
+            class="rounded-xl border border-dashed border-gray-30 bg-white p-6 text-center text-sm text-gray-90"
           >
             {{ t("No documents available.") }}
           </div>
@@ -286,13 +289,21 @@
                 <span class="block truncate text-sm font-semibold text-gray-90">
                   {{ documentItem.title || documentItem.filename }}
                 </span>
-                <span class="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
+                <span class="mt-1 flex flex-wrap gap-2 text-xs text-gray-90">
                   <span>{{ String(documentItem.extension || '').toUpperCase() }}</span>
                   <span v-if="documentItem.filename">{{ documentItem.filename }}</span>
                 </span>
               </span>
             </label>
           </div>
+          <p
+            v-for="error in documentValidation.resourceFileId.$errors"
+            :key="error.$uid"
+            class="text-error"
+            role="alert"
+          >
+            {{ error.$message }}
+          </p>
         </div>
 
         <div class="flex justify-end">
@@ -316,7 +327,7 @@
           <h2 class="text-lg font-semibold text-gray-90">
             {{ t("Generated Aiken content") }}
           </h2>
-          <p class="mt-1 text-sm text-gray-600">
+          <p class="mt-1 text-sm text-gray-90">
             {{ t("Review the generated content before importing it as a new exercise.") }}
           </p>
         </div>
@@ -376,15 +387,21 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const availableIcons = Object.keys(chamiloIconToClass)
 
@@ -393,7 +410,6 @@ const activeTab = ref("topic")
 const isLoadingConfig = ref(true)
 const isGenerating = ref(false)
 const isImporting = ref(false)
-const errorMessage = ref("")
 const successMessage = ref("")
 const generatedAikenText = ref("")
 const generatedExerciseTitle = ref("")
@@ -402,7 +418,6 @@ const documentSearch = ref("")
 const createdExerciseId = ref(null)
 const importedQuestionCount = ref(0)
 const skippedQuestionCount = ref(0)
-const errorAlert = ref(null)
 const successAlert = ref(null)
 const generatedContentSection = ref(null)
 
@@ -423,6 +438,16 @@ const documentForm = reactive({
   resourceFileId: 0,
   documentTitle: "",
 })
+
+const requiredField = helpers.withMessage(t("Required field"), required)
+const topicValidation = useVuelidate({ exerciseTitle: { requiredField }, topic: { requiredField } }, topicForm)
+const documentValidation = useVuelidate(
+  {
+    exerciseTitle: { requiredField },
+    resourceFileId: { requiredField: helpers.withMessage(t("Required field"), (value) => Number(value || 0) > 0) },
+  },
+  documentForm,
+)
 
 const textProviderOptions = computed(() => Array.isArray(config.value.textProviders) ? config.value.textProviders : [])
 const documentProviderOptions = computed(() => Array.isArray(config.value.documentProviders) ? config.value.documentProviders : [])
@@ -484,7 +509,6 @@ function selectedDocumentProvider() {
 }
 
 function clearMessages() {
-  errorMessage.value = ""
   successMessage.value = ""
 }
 
@@ -498,11 +522,6 @@ async function focusElement(elementRef) {
 
   element.scrollIntoView({ behavior: "smooth", block: "center" })
   element.focus({ preventScroll: true })
-}
-
-function setErrorMessage(message) {
-  errorMessage.value = message
-  void focusElement(errorAlert)
 }
 
 async function setSuccessMessage(message) {
@@ -533,24 +552,6 @@ function clearGeneratedContent() {
   resetImportResult()
 }
 
-function ensureGenerationFields(mode) {
-  if (mode === "topic") {
-    if (!topicForm.exerciseTitle.trim() || !topicForm.topic.trim()) {
-      setErrorMessage(t("Required field"))
-      return false
-    }
-
-    return true
-  }
-
-  if (!documentForm.exerciseTitle.trim() || Number(documentForm.resourceFileId || 0) <= 0) {
-    setErrorMessage(t("Required field"))
-    return false
-  }
-
-  return true
-}
-
 async function loadGeneratorData() {
   isLoadingConfig.value = true
   clearMessages()
@@ -567,7 +568,11 @@ async function loadGeneratorData() {
     documentForm.questionType = questionTypeOptions.value[0]?.value || "multiple_choice"
   } catch (error) {
     console.error("Error loading AI Aiken generator data", error)
-    setErrorMessage(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load AI Aiken generator"))
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load AI Aiken generator"),
+    )
   } finally {
     isLoadingConfig.value = false
   }
@@ -577,7 +582,7 @@ async function generateFromTopic() {
   clearMessages()
   resetImportResult()
 
-  if (!ensureGenerationFields("topic")) {
+  if (!(await topicValidation.value.$validate())) {
     return
   }
 
@@ -600,10 +605,12 @@ async function generateFromTopic() {
       return
     }
 
-    setErrorMessage(response?.text || t("Could not generate Aiken content"))
+    showErrorNotification(response?.text || t("Could not generate Aiken content"))
   } catch (error) {
     console.error("Error generating Aiken content", error)
-    setErrorMessage(error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"))
+    showErrorNotification(
+      error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"),
+    )
   } finally {
     isGenerating.value = false
   }
@@ -613,7 +620,7 @@ async function generateFromDocument() {
   clearMessages()
   resetImportResult()
 
-  if (!ensureGenerationFields("document")) {
+  if (!(await documentValidation.value.$validate())) {
     return
   }
 
@@ -640,10 +647,12 @@ async function generateFromDocument() {
       return
     }
 
-    setErrorMessage(response?.text || t("Could not generate Aiken content"))
+    showErrorNotification(response?.text || t("Could not generate Aiken content"))
   } catch (error) {
     console.error("Error generating Aiken content from document", error)
-    setErrorMessage(error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"))
+    showErrorNotification(
+      error?.response?.data?.text || error?.response?.data?.detail || t("Could not generate Aiken content"),
+    )
   } finally {
     isGenerating.value = false
   }
@@ -653,11 +662,6 @@ async function importGeneratedAiken() {
   clearMessages()
 
   const text = generatedAikenText.value.trim()
-  if (!text) {
-    setErrorMessage(t("Required field"))
-    return
-  }
-
   const exerciseTitle = generatedExerciseTitle.value.trim() || t("Imported Aiken quiz")
   const filename = `${exerciseTitle.replace(/[^a-z0-9_-]+/gi, "_").replace(/^_+|_+$/g, "") || "aiken_quiz"}.txt`
   const file = new File([text], filename, { type: "text/plain" })
@@ -678,7 +682,11 @@ async function importGeneratedAiken() {
     await setSuccessMessage(t(response.message || "Aiken quiz imported"))
   } catch (error) {
     console.error("Error importing generated Aiken content", error)
-    setErrorMessage(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import generated Aiken content"))
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not import generated Aiken content"),
+    )
   } finally {
     isImporting.value = false
   }

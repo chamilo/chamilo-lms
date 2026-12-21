@@ -48,9 +48,19 @@
       @apply flex flex-col gap-2;
     }
 
+    // Static label above a field (the floating labels are in _float_label.scss).
+    &__label {
+      @apply block text-sm font-medium text-gray-90;
+    }
+
     &__radio-field {
       @apply flex gap-2 items-center;
     }
+  }
+
+  // Required-field marker, shared by the Vue components and the legacy FormValidator.
+  .form_required {
+    @apply text-danger;
   }
 }
 
@@ -60,7 +70,7 @@
 
   > small,
   .help-text {
-    @apply text-caption text-primary mt-1;
+    @apply text-caption text-gray-90 mt-1;
   }
 
   &-group {
@@ -69,6 +79,36 @@
 
   &.grid {
     @apply mt-0;
+  }
+}
+
+// BaseFileUpload: an outlined button with its hint, then the picked file in place of the button.
+.file-upload {
+  @apply flex flex-col gap-1;
+
+  &__picker {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1;
+  }
+
+  &__help {
+    @apply text-caption text-gray-90;
+  }
+
+  &__attached {
+    @apply flex w-full max-w-lg items-center gap-2 rounded border border-gray-25 bg-gray-5 py-1 pe-2 ps-2;
+  }
+
+  &__preview {
+    @apply flex h-9 w-9 flex-none items-center justify-center rounded-sm border border-gray-25 bg-white object-contain
+      text-xl text-gray-90;
+  }
+
+  &__name {
+    @apply min-w-0 flex-1 truncate text-caption text-gray-90;
+  }
+
+  &__size {
+    @apply flex-none text-caption text-gray-90;
   }
 }
 
@@ -99,6 +139,15 @@
   > label {
     @apply ms-2 leading-none;
   }
+}
+
+.field-checkbox {
+  @apply last:mb-0;
+}
+
+// A container with a vertical gap already spaces its children: the field margin would double it.
+:is([class*="gap-"]:not([class*="gap-x-"]), [class*="gap-y-"], [class*="space-y-"]) > :is(.field, .field-checkbox) {
+  @apply mb-0;
 }
 
 .p-error {

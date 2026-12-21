@@ -2,10 +2,10 @@
   <div class="p-6">
     <h1 class="text-2xl font-bold mb-6">{{ t("Favorite courses") }}</h1>
 
-    <div v-if="loading" class="text-gray-500">
+    <div v-if="loading" class="text-gray-90">
       {{ t("Loading") }}…
     </div>
-    <div v-else-if="favorites.length === 0" class="text-gray-500">
+    <div v-else-if="favorites.length === 0" class="text-gray-90">
       {{ t("No favorite courses.") }}
     </div>
 

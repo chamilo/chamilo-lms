@@ -29,7 +29,7 @@
         <div
           class="prose max-w-none"
           dir="auto"
-          v-html="post.fullText"
+          v-html="sanitizeHtml(post.fullText)"
         ></div>
 
         <div v-if="post.attachments?.length" class="mt-6">
@@ -186,6 +186,7 @@
 </template>
 
 <script setup>
+import { sanitizeHtml } from "../../utils/sanitizeHtml"
 import { onMounted, onBeforeUnmount, ref, computed } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"

@@ -59,7 +59,7 @@
               v-if="hasHtmlContent(overview.description)"
               class="exercise-overview-html max-w-4xl text-sm text-gray-90"
               dir="auto"
-              v-html="displayTranslatedHtml(overview.description)"
+              v-html="descriptionHtml(overview.description)"
             />
             <div class="flex flex-wrap gap-3 text-xs font-medium text-gray-90">
               <span>{{ t("Questions") }}: {{ overview.questionCount || 0 }}</span>
@@ -720,6 +720,18 @@ function displayText(value, fallback = "") {
 // A description holding only an image or a video has no text, but must still be shown
 function hasHtmlContent(value) {
   return "" !== displayText(value) || /<(img|video|audio|iframe|object|embed)\b/i.test(displayTranslatedHtml(value))
+}
+
+// A description migrated from 1.11 and never saved again lacks the editor's .tiny-content wrapper,
+// which gives its paragraphs their spacing: add it, as the editor does when saving
+function descriptionHtml(value) {
+  const html = displayTranslatedHtml(value)
+
+  if (/^\s*<div[^>]+class=["'][^"']*\btiny-content\b/i.test(html)) {
+    return html
+  }
+
+  return `<div class="tiny-content">${html}</div>`
 }
 
 onMounted(loadOverview)

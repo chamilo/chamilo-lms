@@ -231,6 +231,7 @@ class AppPlugin
             'SearchCourse',
             'ShowRegions',
             'ShowUserInfo',
+            'Slack',
             'Static',
             'StudentFollowUp',
             'SurveyExportCsv',

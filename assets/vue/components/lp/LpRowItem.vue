@@ -608,24 +608,6 @@ const itemActionsMobile = computed(() =>
           >
             {{ dateText }}
           </p>
-          <div
-            v-if="lp.prerequisiteName"
-            class="lp-panel__prerequisite lp-panel__prerequisite--desktop"
-          >
-            <span class="lp-panel__prerequisite-label">{{ t("Prerequisites") }}</span>
-            <span class="lp-panel__prerequisite-value">{{ lp.prerequisiteName }}</span>
-            <span
-              v-if="isPrerequisiteLocked"
-              :title="prerequisiteLockedTooltip"
-              class="ms-2 inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-caption font-medium text-red-700"
-            >
-              <BaseIcon
-                icon="lock"
-                size="small"
-              />
-              {{ t("Locked") }}
-            </span>
-          </div>
         </div>
 
         <BaseButton
@@ -656,7 +638,7 @@ const itemActionsMobile = computed(() =>
         v-if="lp.prerequisiteName"
         class="lp-panel__prerequisite"
       >
-        <span class="lp-panel__prerequisite-label">{{ t("Prerequisites") }}</span>
+        <span class="lp-panel__prerequisite-label me-1">{{ t("Prerequisites") }}</span>
         <span class="lp-panel__prerequisite-value">{{ lp.prerequisiteName }}</span>
         <span
           v-if="isPrerequisiteLocked"

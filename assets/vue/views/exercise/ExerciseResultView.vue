@@ -1658,8 +1658,18 @@
                   <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ t("Learner answers") }}
                   </div>
-                  <div class="whitespace-pre-wrap text-sm text-gray-90">
-                    {{ question.answer.studentAnswer || t("No answer") }}
+                  <!-- Filtered by the server (Security::remove_XSS), as for the oral expression text -->
+                  <div
+                    v-if="question.answer.studentAnswerHtml"
+                    class="exercise-result-html text-sm text-gray-90"
+                    dir="auto"
+                    v-html="question.answer.studentAnswerHtml"
+                  />
+                  <div
+                    v-else
+                    class="text-sm text-gray-90"
+                  >
+                    {{ t("No answer") }}
                   </div>
                   <ScratchProjectPreview
                     v-if="!shouldAutoPrint()"

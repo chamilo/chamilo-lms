@@ -485,7 +485,10 @@ final readonly class ExerciseRuntimeAttemptPdfService
     private function renderManualAnswer(array $answer): string
     {
         $html = '<div class="answer-block">';
-        if ('' !== $this->text($answer['studentAnswer'] ?? '')) {
+        // A free answer's HTML, already filtered by the result provider
+        if ('' !== $this->text($answer['studentAnswerHtml'] ?? '')) {
+            $html .= '<div><strong>Your answer:</strong><br>'.$answer['studentAnswerHtml'].'</div>';
+        } elseif ('' !== $this->text($answer['studentAnswer'] ?? '')) {
             $html .= '<div><strong>Your answer:</strong><br>'.$this->nl2br($answer['studentAnswer']).'</div>';
         }
 

@@ -23,7 +23,7 @@ final class Version20261219160000 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
-        $this->abortIf(!$schema->hasTable('resource_history') || !$schema->hasTable('ai_document_recommendation'), 'Install both V310 prerequisites first.');
+        $this->abortIf(!$schema->hasTable('resource_history') || !$schema->hasTable('ai_document_recommendation'), 'Install both V310 prerequisites first (resource_history and ai_documentation_recommendation tables must exist).');
         $table = $schema->getTable('ai_document_recommendation');
         $this->abortIf($table->hasColumn('original_html') !== $table->hasColumn('proposed_html'), 'Incomplete legacy HTML schema.');
         $this->abortIf($table->hasColumn('original_history_id') !== $table->hasColumn('proposed_history_id'), 'Incomplete history schema.');

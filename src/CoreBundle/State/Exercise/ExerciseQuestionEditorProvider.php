@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
@@ -1228,9 +1229,9 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
                     'position' => 1,
                     'hotspotType' => 'delineation',
                     'coordinates' => '0;0|0|0',
-                    'minOverlap' => 1,
-                    'maxExcess' => 100,
-                    'maxMissing' => 100,
+                    'minOverlap' => DelineationThresholds::DEFAULT_MIN_OVERLAP,
+                    'maxExcess' => DelineationThresholds::DEFAULT_MAX_EXCESS,
+                    'maxMissing' => DelineationThresholds::DEFAULT_MAX_MISSING,
                 ],
             ];
         }
@@ -1275,9 +1276,9 @@ final readonly class ExerciseQuestionEditorProvider implements ProviderInterface
             }
 
             $result[(int) $position] = [
-                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? 1, 1),
-                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? 100, 100),
-                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? 100, 100),
+                'minOverlap' => $this->normalizePercentage($values['minOverlap'] ?? DelineationThresholds::DEFAULT_MIN_OVERLAP, DelineationThresholds::DEFAULT_MIN_OVERLAP),
+                'maxExcess' => $this->normalizePercentage($values['maxExcess'] ?? DelineationThresholds::DEFAULT_MAX_EXCESS, DelineationThresholds::DEFAULT_MAX_EXCESS),
+                'maxMissing' => $this->normalizePercentage($values['maxMissing'] ?? DelineationThresholds::DEFAULT_MAX_MISSING, DelineationThresholds::DEFAULT_MAX_MISSING),
             ];
         }
 

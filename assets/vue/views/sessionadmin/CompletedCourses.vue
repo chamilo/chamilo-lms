@@ -15,7 +15,6 @@
           <tr>
             <th class="p-2">{{ t("User") }}</th>
             <th class="p-2">{{ t("Course") }}</th>
-            <th class="p-2">{{ t("Session") }}</th>
             <th class="p-2">{{ t("Issued at") }}</th>
             <th class="p-2 text-end">{{ t("Download") }}</th>
           </tr>
@@ -28,7 +27,6 @@
           >
             <td class="p-2">{{ cert.user.name }}</td>
             <td class="p-2">{{ cert.course.title }}</td>
-            <td class="p-2">{{ cert.session?.title || "-" }}</td>
             <td class="p-2">{{ cert.issuedAt }}</td>
             <td class="p-2 text-end">
               <BaseAppLink

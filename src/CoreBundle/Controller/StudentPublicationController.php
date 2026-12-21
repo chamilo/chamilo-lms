@@ -80,7 +80,8 @@ class StudentPublicationController extends AbstractController
     #[Route('/student', name: 'chamilo_core_assignment_student_list', methods: ['GET'])]
     public function getStudentAssignments(Request $request, SerializerInterface $serializer): JsonResponse
     {
-        $course = $this->cidReqHelper->getCourseEntity();
+        $course = $this->cidReqHelper->getCourseEntity()
+            ?? throw new BadRequestHttpException('A valid course id is required.');
         $session = $this->cidReqHelper->getSessionEntity();
         $gid = $request->query->getInt('gid', 0);
 
@@ -113,7 +114,8 @@ class StudentPublicationController extends AbstractController
     public function getStudentProgress(
         SerializerInterface $serializer
     ): JsonResponse {
-        $course = $this->cidReqHelper->getCourseEntity();
+        $course = $this->cidReqHelper->getCourseEntity()
+            ?? throw new BadRequestHttpException('A valid course id is required.');
         $session = $this->cidReqHelper->getSessionEntity();
 
         $progressList = $this->studentPublicationRepo->findStudentProgressByCourse($course, $session);

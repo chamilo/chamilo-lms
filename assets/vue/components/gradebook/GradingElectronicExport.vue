@@ -1,5 +1,5 @@
 <template>
-  <section class="space-y-4 rounded-xl border border-gray-25 bg-white p-6 shadow-sm">
+  <section class="space-y-4">
     <div>
       <h3 class="text-xl font-semibold text-gray-90">{{ labels.title }}</h3>
     </div>

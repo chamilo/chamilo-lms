@@ -58,7 +58,7 @@
 
       <div
         v-else
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-6"
       >
         <div
           v-if="data.coloringEnabled"

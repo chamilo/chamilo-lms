@@ -147,7 +147,7 @@
       <BaseTextArea
         id="gradebook-student-comment"
         v-model="commentForm"
-        :label="t('Comment')"
+        label="Comment"
         name="gradebook_student_comment"
         rows="6"
       />

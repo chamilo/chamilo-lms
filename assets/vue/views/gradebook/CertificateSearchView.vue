@@ -6,7 +6,7 @@
     />
 
     <form
-      class="grid gap-4 rounded-lg border border-gray-25 bg-white p-4 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-start"
+      class="grid gap-x-4 md:grid-cols-[1fr_1fr_auto] md:items-start"
       @submit.prevent="searchUsers"
     >
       <BaseInputText
@@ -31,14 +31,12 @@
       />
     </form>
 
-    <Message
+    <BaseMessage
       v-if="isTruncated"
-      :closable="false"
-      icon="mdi mdi-alert"
-      severity="warn"
+      type="warning"
     >
       {{ t(result.message) }}
-    </Message>
+    </BaseMessage>
 
     <EmptyState
       v-if="emptyMessage"
@@ -206,10 +204,10 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import EmptyState from "../../components/EmptyState.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
-import Message from "primevue/message"
 import Skeleton from "primevue/skeleton"
 import gradebookService from "../../services/gradebookService"
 

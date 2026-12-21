@@ -180,7 +180,7 @@
       <BaseTextArea
         id="gradebook-learner-comment"
         v-model="commentForm"
-        :label="t('Comment')"
+        label="Comment"
         name="gradebook_learner_comment"
         rows="6"
       />

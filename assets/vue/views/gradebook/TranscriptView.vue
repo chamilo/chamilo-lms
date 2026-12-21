@@ -200,7 +200,7 @@
         class="space-y-3 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       >
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Signature of official transcripts") }}</h2>
-        <p class="text-sm text-gray-50">
+        <p class="text-sm text-gray-90">
           {{
             t(
               "This image is printed on the official transcripts of this portal, above the signatory name and title set in the certificate settings.",
@@ -213,13 +213,18 @@
           :src="overview.signatureImage"
           class="max-h-24 rounded border border-gray-20 bg-white p-2"
         />
+        <BaseFileUpload
+          id="transcript-signature-image"
+          ref="signatureUpload"
+          accept="image/png,image/jpeg"
+          :error-text="signatureValidation.signatureFile.$errors[0]?.$message"
+          :is-invalid="signatureValidation.signatureFile.$error"
+          :label="t('Select file')"
+          name="signature_image"
+          @file-removed="signatureFile = null"
+          @file-selected="signatureFile = $event"
+        />
         <div class="flex flex-wrap items-center gap-2">
-          <input
-            ref="signatureInput"
-            accept="image/png,image/jpeg"
-            class="text-sm"
-            type="file"
-          />
           <BaseButton
             :is-loading="isSavingSignature"
             :label="t('Upload')"
@@ -243,16 +248,18 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
-import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import transcriptService from "../../services/transcriptService"
 import { useConfirmation } from "../../composables/useConfirmation"
 
 const { t } = useI18n()
-const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -260,7 +267,16 @@ const overview = ref(null)
 const isLoading = ref(false)
 const isIssuing = ref(false)
 const isSavingSignature = ref(false)
-const signatureInput = ref(null)
+const signatureUpload = ref(null)
+const signatureFile = ref(null)
+const signatureValidation = useVuelidate(
+  {
+    signatureFile: {
+      required: helpers.withMessage(t("Select a PNG or JPEG image first."), (value) => Boolean(value)),
+    },
+  },
+  { signatureFile },
+)
 
 const targetUserId = computed(() => Number(route.query.userId) || null)
 const isOwnTranscript = computed(() => !targetUserId.value)
@@ -321,19 +337,18 @@ async function revoke(transcriptId) {
 }
 
 async function uploadSignature() {
-  const file = signatureInput.value?.files?.[0]
-  if (!file) {
-    showWarningNotification(t("Select a PNG or JPEG image first."))
-
+  if (!(await signatureValidation.value.$validate())) {
     return
   }
 
   isSavingSignature.value = true
 
   try {
-    const { signatureImage } = await transcriptService.uploadSignatureImage(file)
+    const { signatureImage } = await transcriptService.uploadSignatureImage(signatureFile.value)
     overview.value.signatureImage = signatureImage
-    signatureInput.value.value = ""
+    signatureUpload.value.clear()
+    signatureFile.value = null
+    signatureValidation.value.$reset()
   } catch (error) {
     showErrorNotification(getErrorMessage(error))
   } finally {

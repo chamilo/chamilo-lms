@@ -735,23 +735,20 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveCategory"
       >
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           v-if="!isEditingRootCategory"
           id="gradebook-category-title"
           v-model="categoryForm.title"
-          :error-text="t('Category name')"
-          :form-submitted="categoryFormSubmitted"
-          :is-invalid="categoryFormSubmitted && !categoryForm.title.trim()"
           :label="t('Category name')"
+          :vuelidate-property="categoryValidation.title"
           maxlength="50"
           name="gradebook_category_title"
-          required
         />
 
         <BaseTextArea
           id="gradebook-category-description"
           v-model="categoryForm.description"
-          :label="t('Description')"
+          label="Description"
           name="gradebook_category_description"
           rows="5"
         />
@@ -788,30 +785,20 @@
           option-value="value"
         />
 
-        <div
+        <BaseMultiSelect
           v-if="advancedSettings?.canManageSkills"
-          class="field"
-        >
-          <FloatLabel variant="on">
-            <MultiSelect
-              v-model="categoryForm.skillIds"
-              display="chip"
-              filter
-              fluid
-              input-id="gradebook-category-skills"
-              :loading="isLoadingAdvancedSettings"
-              name="gradebook_category_skills"
-              :options="advancedSkillOptions"
-              option-label="label"
-              option-value="value"
-              @filter="searchSkills"
-            />
-            <label for="gradebook-category-skills">{{ t("Skills") }}</label>
-          </FloatLabel>
-          <p class="mt-1 text-xs text-gray-90">
-            {{ t("Skills obtained when achieving this assessment") }}
-          </p>
-        </div>
+          v-model="categoryForm.skillIds"
+          filter
+          :help-text="t('Skills obtained when achieving this assessment')"
+          input-id="gradebook-category-skills"
+          :is-loading="isLoadingAdvancedSettings"
+          :label="t('Skills')"
+          name="gradebook_category_skills"
+          :options="advancedSkillOptions"
+          option-label="label"
+          option-value="value"
+          @filter="searchSkills"
+        />
 
         <BaseCheckbox
           v-if="!isEditingRootCategory"
@@ -927,16 +914,14 @@
           option-value="value"
         />
 
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           v-else
           id="gradebook-evaluation-title"
           v-model="evaluationForm.title"
-          :form-submitted="evaluationFormSubmitted"
-          :is-invalid="evaluationFormSubmitted && !evaluationForm.title.trim()"
           :label="t('Assessment')"
+          :vuelidate-property="evaluationValidation.title"
           maxlength="50"
           name="gradebook_evaluation_title"
-          required
         />
 
         <BaseSelect
@@ -978,7 +963,7 @@
         <BaseTextArea
           id="gradebook-evaluation-description"
           v-model="evaluationForm.description"
-          :label="t('Description')"
+          label="Description"
           name="gradebook_evaluation_description"
           rows="5"
         />
@@ -1165,16 +1150,17 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
-import FloatLabel from "primevue/floatlabel"
-import MultiSelect from "primevue/multiselect"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
@@ -1208,14 +1194,12 @@ const isMoveDialogVisible = ref(false)
 const editingCategoryId = ref(null)
 const movingCategory = ref(null)
 const moveTargetCategoryId = ref(null)
-const categoryFormSubmitted = ref(false)
 const isEvaluationDialogVisible = ref(false)
 const isMoveEvaluationDialogVisible = ref(false)
 const isSavingEvaluation = ref(false)
 const editingEvaluationId = ref(null)
 const movingEvaluation = ref(null)
 const moveEvaluationTargetCategoryId = ref(null)
-const evaluationFormSubmitted = ref(false)
 const isLtiEvaluationFlow = ref(false)
 const isLoadingLtiOptions = ref(false)
 const ltiToolOptions = ref([])
@@ -1332,6 +1316,13 @@ const tableHiddenForLearner = computed(() => !canViewAll.value && true === overv
 const isEditingRootCategory = computed(
   () => Number(editingCategoryId.value || 0) === Number(overview.value?.rootCategoryId || 0),
 )
+const requiredField = helpers.withMessage(t("This field is required"), required)
+// The root category has no title field.
+const categoryValidation = useVuelidate(
+  computed(() => ({ title: isEditingRootCategory.value ? {} : { required: requiredField } })),
+  categoryForm,
+)
+const evaluationValidation = useVuelidate({ title: { required: requiredField } }, evaluationForm)
 const currentCategoryLockedForTeacher = computed(() => categoryLockedForTeacher(overview.value?.currentCategory))
 const isCurrentRootCategory = computed(
   () => Number(overview.value?.currentCategory?.id || 0) === Number(overview.value?.rootCategoryId || 0),
@@ -1948,7 +1939,7 @@ function resetCategoryForm() {
   categoryForm.skillIds = []
   advancedSettings.value = null
   advancedSkillOptions.value = []
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
 }
 
 async function startCreateCategory() {
@@ -1978,14 +1969,13 @@ async function startEditCategory(category) {
   categoryForm.allowSkillsBySubcategory = true === category.allowSkillsBySubcategory
   categoryForm.gradeModelId = -1
   categoryForm.skillIds = Array.isArray(category.skillIds) ? category.skillIds.map(Number) : []
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
   isCategoryDialogVisible.value = true
   await loadAdvancedSettings(true)
 }
 
 async function saveCategory() {
-  categoryFormSubmitted.value = true
-  if ((!isEditingRootCategory.value && !categoryForm.title.trim()) || isSavingCategory.value) {
+  if (isSavingCategory.value || !(await categoryValidation.value.$validate())) {
     return
   }
 
@@ -2186,7 +2176,7 @@ function resetEvaluationForm() {
   evaluationForm.minScore = null
   evaluationForm.hasResults = false
   evaluationForm.gradeLearners = false
-  evaluationFormSubmitted.value = false
+  evaluationValidation.value.$reset()
 }
 
 function startCreateEvaluation() {
@@ -2266,16 +2256,16 @@ function startEditEvaluation(evaluation) {
     evaluation.minScore === null || evaluation.minScore === undefined ? null : Number(evaluation.minScore)
   evaluationForm.hasResults = true === evaluation.hasResults
   evaluationForm.gradeLearners = false
-  evaluationFormSubmitted.value = false
+  evaluationValidation.value.$reset()
   isEvaluationDialogVisible.value = true
 }
 
 async function saveEvaluation() {
-  evaluationFormSubmitted.value = true
   const isCreate = !editingEvaluationId.value
+  const isValid = await evaluationValidation.value.$validate()
 
   if (
-    !evaluationForm.title.trim() ||
+    !isValid ||
     !evaluationForm.categoryId ||
     (isCreate && isLtiEvaluationFlow.value && !evaluationForm.externalToolId) ||
     isSavingEvaluation.value

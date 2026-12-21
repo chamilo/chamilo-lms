@@ -366,7 +366,7 @@
           <BaseTextArea
             id="gradebook-attempt-comment"
             v-model="attemptForm.comment"
-            :label="t('Comment')"
+            label="Comment"
             name="gradebook_attempt_comment"
             rows="3"
           />

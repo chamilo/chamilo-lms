@@ -32,7 +32,13 @@
       </label>
     </FloatLabel>
     <small
-      v-if="helpText"
+      v-if="isInvalid && errorText"
+      class="p-error"
+      role="alert"
+      v-text="errorText"
+    />
+    <small
+      v-else-if="helpText"
       v-text="helpText"
     />
   </div>
@@ -67,6 +73,8 @@ const props = defineProps({
   title: { type: String, default: "", required: true },
   editorConfig: { type: Object, default: () => ({}) },
   helpText: { type: String, default: "" },
+  isInvalid: { type: Boolean, default: false },
+  errorText: { type: String, default: "" },
   // If true: use Chamilo file manager; if false: use system file picker.
   useFileManager: { type: Boolean, default: false },
   // When true, includes TinyMCE "fullpage" plugin/button.

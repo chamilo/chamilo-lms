@@ -137,16 +137,34 @@ readonly class LearningPathCollectionProvider implements ProviderInterface
             $progress = $this->learningPathRepository->lastProgressForUser($learningPaths, $user, $session);
             foreach ($learningPaths as $learningPath) {
                 $learningPath->setProgress($progress[(int) $learningPath->getIid()] ?? 0);
-
-                $prerequisiteId = $learningPath->getPrerequisite();
-                if ($prerequisiteId > 0 && isset($prerequisiteState[$prerequisiteId])) {
-                    $learningPath->setPrerequisiteName($prerequisiteState[$prerequisiteId]['name']);
-                    $learningPath->setPrerequisiteCompleted($prerequisiteState[$prerequisiteId]['completed']);
-                }
             }
+
+            // Mirrors LearningPathRuntimeProvider: teachers and coaches may open a learning path
+            // whose prerequisite is not completed, so the list must not present it as locked.
+            $bypassPrerequisites = $this->canManageLearningPaths($this->security) && $this->isTruthySetting(
+                $this->settingsManager->getSetting('lp.allow_teachers_to_access_blocked_lp_by_prerequisite', true),
+            );
+            $this->applyPrerequisiteState($learningPaths, $prerequisiteState, $bypassPrerequisites);
         }
 
         return $learningPaths;
+    }
+
+    /**
+     * @param array<int, CLp>                                  $learningPaths
+     * @param array<int, array{name: string, completed: bool}> $prerequisiteState
+     */
+    private function applyPrerequisiteState(array $learningPaths, array $prerequisiteState, bool $bypassPrerequisites): void
+    {
+        foreach ($learningPaths as $learningPath) {
+            $prerequisiteId = $learningPath->getPrerequisite();
+            if ($prerequisiteId > 0 && isset($prerequisiteState[$prerequisiteId])) {
+                $learningPath->setPrerequisiteName($prerequisiteState[$prerequisiteId]['name']);
+                $learningPath->setPrerequisiteCompleted(
+                    $bypassPrerequisites || $prerequisiteState[$prerequisiteId]['completed'],
+                );
+            }
+        }
     }
 
     /**

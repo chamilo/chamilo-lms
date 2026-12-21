@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\TrackEExerciseRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCertificateManager;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseReachedQuestionResolver;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseRuntimeResultEmailService;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -98,6 +99,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         private ExerciseRuntimeResultEmailService $resultEmailService,
         private TrackEExerciseRepository $trackEExerciseRepository,
         private AiDisclosureHelper $aiDisclosureHelper,
+        private ExerciseReachedQuestionResolver $reachedQuestionResolver,
     ) {}
 
     /**
@@ -138,7 +140,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
         }
 
         $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
-        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $attempt, $questionIds);
         $pendingQuestionIds = $this->parseQuestionIds((string) $attempt->getQuestionsToCheck());
         $isReviewMode = $this->isReviewMode($attempt, $canManage, $request);
         $isLastAllowedAttempt = $this->isLastAllowedAttempt($quiz, $attempt, $course, $session);
@@ -225,7 +227,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             $questionIds = $this->getExerciseQuestionIds($quiz);
         }
         $rowsByQuestion = $this->getAttemptRowsByQuestion((int) $attempt->getExeId());
-        $questionIds = $this->normalizeResultQuestionIds($quiz, $questionIds, $rowsByQuestion);
+        $questionIds = $this->normalizeResultQuestionIds($quiz, $attempt, $questionIds);
         $visibility = $this->getManagerResultVisibility($this->getResultVisibility($quiz, true));
         $visibility['isReviewMode'] = true;
         $visibility['showQuestionTitle'] = true;
@@ -531,26 +533,17 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
      * Direct feedback/adaptive exercises can end before visiting every question.
      * Result details must only show questions that were actually reached by the learner.
      *
-     * @param array<int, int>                       $questionIds
-     * @param array<int, array<int, TrackEAttempt>> $rowsByQuestion
+     * @param array<int, int> $questionIds
      *
      * @return array<int, int>
      */
-    private function normalizeResultQuestionIds(CQuiz $quiz, array $questionIds, array $rowsByQuestion): array
+    private function normalizeResultQuestionIds(CQuiz $quiz, TrackEExercise $attempt, array $questionIds): array
     {
         if (self::FEEDBACK_TYPE_DIRECT !== (int) $quiz->getFeedbackType()) {
             return $questionIds;
         }
 
-        $answeredQuestionIds = array_map('intval', array_keys($rowsByQuestion));
-        if ([] === $answeredQuestionIds) {
-            return $questionIds;
-        }
-
-        return array_values(array_filter(
-            $questionIds,
-            static fn (int $questionId): bool => \in_array($questionId, $answeredQuestionIds, true)
-        ));
+        return $this->reachedQuestionResolver->resolve($quiz, $attempt, $questionIds);
     }
 
     /**

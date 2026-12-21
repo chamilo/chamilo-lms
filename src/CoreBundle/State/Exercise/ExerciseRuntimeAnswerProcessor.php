@@ -22,14 +22,12 @@ use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
-use Chamilo\CoreBundle\Helpers\DelineationThresholds;
-use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
-use Chamilo\CoreBundle\Helpers\ExerciseHotspotGeometryHelper;
 use Chamilo\CoreBundle\Helpers\ExerciseLearnpathVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\SessionVisibilityHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptLogService;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCalculatedAnswerHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -87,6 +85,11 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
     private const int HOTSPOT_DELINEATION = 8;
     private const array HOTSPOT_TYPES = [6, self::HOTSPOT_DELINEATION, 26];
     private const int ANSWER_IN_OFFICE_DOC = 30;
+    private const array MANUAL_CORRECTION_TYPES = [
+        ...self::FREE_ANSWER_TYPES,
+        ...self::ANNOTATION_TYPES,
+        self::ANSWER_IN_OFFICE_DOC,
+    ];
     private const string ATTEMPT_FILE_RESOURCE_TYPE = 'attempt_file';
     private const array ONLYOFFICE_ALLOWED_EXTENSIONS = ['doc', 'docx', 'xls', 'xlsx'];
 
@@ -101,8 +104,8 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         private UserHelper $userHelper,
         private ExerciseLearnpathVisibilityHelper $exerciseLearnpathVisibilityHelper,
         private SessionVisibilityHelper $sessionVisibilityHelper,
-        private ExerciseHotspotGeometryHelper $exerciseHotspotGeometryHelper,
         private ExerciseAttemptLogService $attemptLogService,
+        private ExerciseAttemptScoringService $attemptScoringService,
     ) {}
 
     /**
@@ -160,7 +163,18 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         $navigationAction = strtolower(trim((string) $data->navigationAction));
         $this->assertAttemptAcceptsAnswer($attempt, $quiz, $questionId, $navigationAction);
 
+        $lockedRows = $this->getLockedAnswerRows($attempt, $quiz, $question);
+        $answerLocked = [] !== $lockedRows;
+
         if ($data->logOnly) {
+            if ($answerLocked) {
+                $response = $this->createResponse($exerciseId, $attemptId, $questionId);
+                $response->message = 'Answer already evaluated';
+                $response->answerLocked = true;
+
+                return $response;
+            }
+
             $questionType = (int) $question->getType();
             if (!\in_array($questionType, [
                 ...self::UNIQUE_TYPES,
@@ -248,33 +262,38 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             return $response;
         }
 
-        $rows = $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent), $attempt);
+        $rows = $answerLocked
+            ? $lockedRows
+            : $this->buildDraftRows($question, $data->answer, max(0, (int) $data->secondsSpent), $attempt);
         $feedback = $this->buildFeedback($quiz, $attempt, $question, $rows);
-        $marks = [] !== $feedback ? (float) ($feedback['score'] ?? 0.0) : 0.0;
-        $this->deletePreviousDraftRows($attempt, $questionId);
 
-        foreach ($rows as $row) {
-            $attemptRow = (new TrackEAttempt())
-                ->setTrackEExercise($attempt)
-                ->setUser($user)
-                ->setQuestionId($questionId)
-                ->setAnswer($row['answer'])
-                ->setTeacherComment('')
-                ->setMarks($marks)
-                ->setPosition($row['position'])
-                ->setTms(new DateTime())
-                ->setSecondsSpent($row['secondsSpent'])
-            ;
-            $this->entityManager->persist($attemptRow);
+        if (!$answerLocked) {
+            $marks = (float) ($feedback['score'] ?? 0.0);
+            $this->deletePreviousDraftRows($attempt, $questionId);
+
+            foreach ($rows as $row) {
+                $attemptRow = (new TrackEAttempt())
+                    ->setTrackEExercise($attempt)
+                    ->setUser($user)
+                    ->setQuestionId($questionId)
+                    ->setAnswer($row['answer'])
+                    ->setTeacherComment('')
+                    ->setMarks($marks)
+                    ->setPosition($row['position'])
+                    ->setTms(new DateTime())
+                    ->setSecondsSpent($row['secondsSpent'])
+                ;
+                $this->entityManager->persist($attemptRow);
+            }
+
+            $this->attemptLogService->record(
+                $attempt,
+                $questionId,
+                [] === $rows ? 'cleared' : 'saved',
+                $data->answer,
+                max(0, $data->secondsSpent),
+            );
         }
-
-        $this->attemptLogService->record(
-            $attempt,
-            $questionId,
-            [] === $rows ? 'cleared' : 'saved',
-            $data->answer,
-            max(0, $data->secondsSpent),
-        );
 
         if (null !== $data->reviewLater) {
             $this->syncReviewQuestion($attempt, $questionId, true === $data->reviewLater);
@@ -285,6 +304,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             $this->entityManager->flush();
 
             $response = $this->createResponse($exerciseId, $attemptId, $questionId);
+            $response->answerLocked = $answerLocked;
             $response->message = 'Category review required';
             $response->categoryReminder = $categoryReminder;
 
@@ -297,7 +317,12 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         $this->entityManager->flush();
 
         $response = $this->createResponse($exerciseId, $attemptId, $questionId);
-        $response->message = [] === $rows ? 'Draft answer cleared' : 'Draft answer saved';
+        $response->message = match (true) {
+            $answerLocked => 'Answer already evaluated',
+            [] === $rows => 'Draft answer cleared',
+            default => 'Draft answer saved',
+        };
+        $response->answerLocked = $answerLocked;
         $response->feedback = $feedback;
 
         return $response;
@@ -363,6 +388,27 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         if ($questionIndex < $attempt->getStepsCounter()) {
             throw new AccessDeniedHttpException('You cannot update a previous question in this exercise.');
         }
+    }
+
+    /**
+     * The pop-up shows the result as soon as an answer is saved, so that answer is final: otherwise the learner would
+     * close the pop-up and pick the right one. The saved rows are returned instead of refusing the request, because
+     * the player saves the visible question again on "Next" and "End test" and a refusal would block the test there.
+     *
+     * Nothing was revealed, so the answer stays open, when the question was left empty or when a teacher has to
+     * correct it.
+     *
+     * @return array<int, array{answer: string, position: int|null, secondsSpent: int}>
+     */
+    private function getLockedAnswerRows(TrackEExercise $attempt, CQuiz $quiz, CQuizQuestion $question): array
+    {
+        if (self::FEEDBACK_TYPE_POPUP !== (int) $quiz->getFeedbackType()
+            || \in_array((int) $question->getType(), self::MANUAL_CORRECTION_TYPES, true)
+        ) {
+            return [];
+        }
+
+        return $this->getSavedAnswerRows((int) $attempt->getExeId(), (int) $question->getIid());
     }
 
     private function isAttemptExpired(TrackEExercise $attempt): bool
@@ -1573,7 +1619,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             $score = 0.0;
         }
 
-        $maxScore = $this->getQuestionWeight($question, $answers);
+        $maxScore = $this->attemptScoringService->getQuestionWeight($question, $answers);
         $status = $this->getFeedbackStatus($question, $score, $maxScore, $rows);
 
         return [
@@ -1584,7 +1630,10 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             'title' => $this->getFeedbackTitle($status),
             'score' => $score,
             'maxScore' => $maxScore,
-            'entries' => $this->buildFeedbackEntries($question, $answers, $rows),
+            // An empty question can still be answered in the pop-up mode, so its comments must not be revealed yet
+            'entries' => [] === $rows && self::FEEDBACK_TYPE_POPUP === $feedbackType
+                ? []
+                : $this->buildFeedbackEntries($question, $answers, $rows),
             ...$this->resolveAdaptiveFeedbackAction($quiz, $question, $status),
             ...$this->resolveProgressiveAdaptiveFeedbackAction($quiz, $attempt, $question, $rows),
         ];
@@ -1809,7 +1858,7 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
             }
 
             $score += $questionScore;
-            $maxScore += $this->getQuestionWeight($question, $answers);
+            $maxScore += $this->attemptScoringService->getQuestionWeight($question, $answers);
         }
 
         if ($maxScore <= 0.0) {
@@ -1916,514 +1965,25 @@ final readonly class ExerciseRuntimeAnswerProcessor implements ProcessorInterfac
         return $count > 0;
     }
 
+    /**
+     * Same calculation as the final score: a second one here told learners "Incorrect" for answers that got the points.
+     *
+     * @param array<int, CQuizAnswer>                                                  $answers
+     * @param array<int, CQuizQuestionOption>                                          $options
+     * @param array<int, array{answer: string, position: int|null, secondsSpent: int}> $rows
+     */
     private function scoreFeedbackQuestion(CQuiz $quiz, CQuizQuestion $question, array $answers, array $options, array $rows): float
     {
-        $type = (int) $question->getType();
-
-        if (\in_array($type, self::UNIQUE_TYPES, true) || \in_array($type, self::DROPDOWN_TYPES, true)) {
-            return $this->scoreSelectedAnswerRows($answers, $rows);
-        }
-
-        if (\in_array($type, self::MULTIPLE_TYPES, true)) {
-            if (\in_array($type, [9, 28], true)) {
-                return $this->scoreCombinationRows($question, $answers, $rows);
-            }
-
-            return $this->scoreSelectedAnswerRows($answers, $rows);
-        }
-
-        if (\in_array($type, self::TRUE_FALSE_TYPES, true)) {
-            return $this->scoreTrueFalseRows($question, $answers, $options, $rows, false);
-        }
-
-        if (\in_array($type, self::TRUE_FALSE_DEGREE_CERTAINTY_TYPES, true)) {
-            return $this->scoreTrueFalseRows($question, $answers, $options, $rows, true);
-        }
-
-        if (\in_array($type, self::FILL_BLANK_TYPES, true)) {
-            return $this->scoreFillBlankRowsForFeedback($quiz, $question, $rows);
-        }
-
-        if (\in_array($type, self::MATCHING_TYPES, true)) {
-            if (SelectWordsQuestion::isMarked($question)) {
-                $choices = [];
-                foreach ($rows as $row) {
-                    $choices[(int) $row['position']] = (int) $row['answer'];
-                }
-
-                return SelectWordsQuestion::scoreEntities($question, $answers, $choices);
-            }
-            if (\in_array($type, [24, 25], true)) {
-                return $this->scoreMatchingCombinationRows($question, $answers, $rows);
-            }
-
-            return $this->scoreMatchingRowsForFeedback($answers, $rows);
-        }
-
-        if (\in_array($type, self::DRAGGABLE_TYPES, true)) {
-            return $this->scoreDraggableRowsForFeedback($answers, $rows);
-        }
-
-        if (\in_array($type, self::CALCULATED_TYPES, true)) {
-            return $this->scoreCalculatedRowsForFeedback($question, $answers, $rows);
-        }
-
-        if (self::HOTSPOT_DELINEATION === $type) {
-            return $this->scoreHotspotDelineationRowsForFeedback($quiz, $question, $answers, $rows);
-        }
-
-        return 0.0;
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreSelectedAnswerRows(array $answers, array $rows): float
-    {
-        $score = 0.0;
-        foreach ($rows as $row) {
-            $answerId = (int) $row['answer'];
-            if (isset($answers[$answerId])) {
-                $score += (float) $answers[$answerId]->getPonderation();
-            }
-        }
-
-        return $score;
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreCombinationRows(CQuizQuestion $question, array $answers, array $rows): float
-    {
-        $selected = array_flip($this->getRowAnswerIds($rows));
-        foreach ($answers as $answer) {
-            $answerId = (int) $answer->getIid();
-            $isCorrect = 1 === (int) $answer->getCorrect();
-            $isSelected = isset($selected[$answerId]);
-            if ($isCorrect !== $isSelected) {
-                return 0.0;
-            }
-        }
-
-        $firstAnswer = reset($answers);
-        if ($firstAnswer instanceof CQuizAnswer && 0.0 !== (float) $firstAnswer->getPonderation()) {
-            return (float) $firstAnswer->getPonderation();
-        }
-
-        return (float) $question->getPonderation();
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, CQuizQuestionOption>                                     $options
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreTrueFalseRows(CQuizQuestion $question, array $answers, array $options, array $rows, bool $withDegreeCertainty): float
-    {
-        [$trueScore, $falseScore, $doubtScore] = $this->getTrueFalseScores((string) $question->getExtra());
-        $choices = [];
-        foreach ($rows as $row) {
-            $parts = explode(':', (string) $row['answer']);
-            $answerId = (int) ($parts[0] ?? 0);
-            $optionId = (int) ($parts[1] ?? 0);
-            $degreeId = (int) ($parts[2] ?? 0);
-            if ($answerId > 0 && $optionId > 0) {
-                $choices[$answerId] = ['choice' => $optionId, 'degree' => $degreeId];
-            }
-        }
-
-        $score = 0.0;
-        foreach ($answers as $answer) {
-            $answerId = (int) $answer->getIid();
-            $studentChoice = (int) ($choices[$answerId]['choice'] ?? 0);
-            if ($studentChoice <= 0) {
-                $score += $withDegreeCertainty ? 0.0 : $doubtScore;
-
-                continue;
-            }
-
-            if ($this->isTrueFalseChoiceCorrect($studentChoice, (int) $answer->getCorrect(), $options)) {
-                if (!$withDegreeCertainty) {
-                    $score += $trueScore;
-
-                    continue;
-                }
-
-                $degreePosition = $this->getTrueFalseOptionPosition((int) ($choices[$answerId]['degree'] ?? 0), $options);
-                $score += $degreePosition >= 3 && $degreePosition < 9 ? $trueScore : $doubtScore;
-
-                continue;
-            }
-
-            if ($withDegreeCertainty) {
-                $degreePosition = $this->getTrueFalseOptionPosition((int) ($choices[$answerId]['degree'] ?? 0), $options);
-                $score += $degreePosition >= 3 && $degreePosition < 9 ? $falseScore : $doubtScore;
-
-                continue;
-            }
-
-            $optionTitle = $this->getTrueFalseOptionTitle($studentChoice, $options);
-            $score += \in_array($optionTitle, ["Don't know", 'DoubtScore'], true) ? $doubtScore : $falseScore;
-        }
-
-        return $score;
-    }
-
-    /**
-     * @return array{0: float, 1: float, 2: float}
-     */
-    private function getTrueFalseScores(string $extra): array
-    {
-        if ('' === trim($extra)) {
-            return [1.0, -0.5, 0.0];
-        }
-
-        $parts = explode(':', $extra);
-
-        return [
-            isset($parts[0]) ? (float) trim($parts[0]) : 1.0,
-            isset($parts[1]) ? (float) trim($parts[1]) : -0.5,
-            isset($parts[2]) ? (float) trim($parts[2]) : 0.0,
-        ];
-    }
-
-    /**
-     * @param array<int, CQuizQuestionOption> $options
-     */
-    private function isTrueFalseChoiceCorrect(int $studentChoice, int $correctChoice, array $options): bool
-    {
-        if ($studentChoice <= 0 || $correctChoice <= 0) {
-            return false;
-        }
-
-        if ($studentChoice === $correctChoice) {
-            return true;
-        }
-
-        $studentPosition = $this->getTrueFalseOptionPosition($studentChoice, $options);
-        $correctPosition = $this->getTrueFalseOptionPosition($correctChoice, $options);
-
-        return $studentPosition > 0 && $studentPosition === $correctPosition;
-    }
-
-    /**
-     * @param array<int, CQuizQuestionOption> $options
-     */
-    private function getTrueFalseOptionPosition(int $choice, array $options): int
-    {
-        $option = $options[$choice] ?? null;
-        if ($option instanceof CQuizQuestionOption) {
-            return (int) $option->getPosition();
-        }
-
-        foreach ($options as $candidate) {
-            if ($candidate instanceof CQuizQuestionOption && (int) $candidate->getPosition() === $choice) {
-                return (int) $candidate->getPosition();
-            }
-        }
-
-        return $choice;
-    }
-
-    /**
-     * @param array<int, CQuizQuestionOption> $options
-     */
-    private function getTrueFalseOptionTitle(int $choice, array $options): string
-    {
-        $option = $options[$choice] ?? null;
-        if ($option instanceof CQuizQuestionOption) {
-            return (string) $option->getTitle();
-        }
-
-        foreach ($options as $candidate) {
-            if ($candidate instanceof CQuizQuestionOption && (int) $candidate->getPosition() === $choice) {
-                return (string) $candidate->getTitle();
-            }
-        }
-
-        return '';
-    }
-
-    /**
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreFillBlankRowsForFeedback(CQuiz $quiz, CQuizQuestion $question, array $rows): float
-    {
-        $row = $rows[0] ?? null;
-        if (!\is_array($row)) {
-            return 0.0;
-        }
-
-        $parsed = $this->parseFillBlankStudentRows((string) $row['answer']);
-        $caseInsensitive = 'case:false' === (string) $question->getExtra();
-        $score = 0.0;
-        $allCorrect = [] !== $parsed['items'];
-
-        foreach ($parsed['items'] as $index => $item) {
-            $expected = (string) ($item['expected'] ?? '');
-            $student = (string) ($item['student'] ?? '');
-            $isCorrect = $caseInsensitive ? 0 === strcasecmp($expected, $student) : $expected === $student;
-            if ($isCorrect) {
-                $score += (float) ($parsed['weights'][$index] ?? 0.0);
-
-                continue;
-            }
-
-            $allCorrect = false;
-        }
-
-        if (27 === (int) $question->getType()) {
-            return $allCorrect ? (float) $question->getPonderation() : 0.0;
-        }
-
-        return $score;
-    }
-
-    /**
-     * @return array{items: array<int, array{expected: string, student: string}>, weights: array<int, float>}
-     */
-    private function parseFillBlankStudentRows(string $encodedAnswer): array
-    {
-        $parts = explode('::', $encodedAnswer, 2);
-        $text = (string) ($parts[0] ?? '');
-        $system = (string) ($parts[1] ?? '');
-        $separator = $this->getFillBlankSeparator($system);
-        [$start, $end] = $this->getFillBlankSeparators($separator);
-        $pattern = '/'.preg_quote($start, '/').'(.*?)'.preg_quote($end, '/').'/s';
-        preg_match_all($pattern, $text, $matches);
-        $values = $matches[1] ?? [];
-        $items = [];
-        for ($index = 0; $index < \count($values); $index += 3) {
-            $items[] = [
-                'expected' => htmlspecialchars_decode((string) ($values[$index] ?? ''), ENT_QUOTES),
-                'student' => htmlspecialchars_decode((string) ($values[$index + 1] ?? ''), ENT_QUOTES),
-            ];
-        }
-
-        $systemParts = explode('@', $system, 2);
-        $details = explode(':', (string) ($systemParts[0] ?? ''));
-        $weights = [];
-        foreach (explode(',', (string) ($details[0] ?? '')) as $weight) {
-            if ('' !== trim($weight)) {
-                $weights[] = (float) trim($weight);
-            }
-        }
-
-        return ['items' => $items, 'weights' => $weights];
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreMatchingRowsForFeedback(array $answers, array $rows): float
-    {
-        $score = 0.0;
-        foreach ($rows as $row) {
-            $promptId = (int) $row['position'];
-            $optionId = (int) $row['answer'];
-            $answer = $answers[$promptId] ?? null;
-            if ($answer instanceof CQuizAnswer && $optionId === (int) $answer->getCorrect()) {
-                $score += (float) $answer->getPonderation();
-            }
-        }
-
-        return $score;
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreMatchingCombinationRows(CQuizQuestion $question, array $answers, array $rows): float
-    {
-        $choices = [];
-        foreach ($rows as $row) {
-            $choices[(int) $row['position']] = (int) $row['answer'];
-        }
-
-        $optionCount = 0;
-        $correctCount = 0;
-        foreach ($answers as $answer) {
-            if (0 === (int) $answer->getCorrect()) {
-                ++$optionCount;
-
-                continue;
-            }
-
-            if (($choices[(int) $answer->getIid()] ?? 0) === (int) $answer->getCorrect()) {
-                ++$correctCount;
-            }
-        }
-
-        return $optionCount > 0 && $correctCount >= $optionCount ? (float) $question->getPonderation() : 0.0;
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreDraggableRowsForFeedback(array $answers, array $rows): float
-    {
-        $score = 0.0;
-        $targetPositions = ExerciseDraggableAnswerHelper::getTargetPositions($answers);
-        foreach ($rows as $row) {
-            $answerId = (int) $row['position'];
-            $selectedPosition = (int) $row['answer'];
-            $answer = $answers[$answerId] ?? null;
-            if ($answer instanceof CQuizAnswer && $selectedPosition === ($targetPositions[$answerId] ?? 0)) {
-                $score += (float) $answer->getPonderation();
-            }
-        }
-
-        return $score;
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreCalculatedRowsForFeedback(CQuizQuestion $question, array $answers, array $rows): float
-    {
-        $row = $rows[0] ?? null;
-        if (!\is_array($row)) {
-            return 0.0;
-        }
-
-        return ExerciseCalculatedAnswerHelper::score($question, $answers, (string) $row['answer']);
-    }
-
-    /**
-     * @param array<int, CQuizAnswer>                                             $answers
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     */
-    private function scoreHotspotDelineationRowsForFeedback(CQuiz $quiz, CQuizQuestion $question, array $answers, array $rows): float
-    {
-        $studentPolygon = $this->getSavedDelineationPolygonFromRows($rows);
-        if (\count($studentPolygon) < 3) {
-            return 0.0;
-        }
-
-        $teacherDelineation = null;
-        $organsAtRisk = [];
-        foreach ($answers as $answer) {
-            $hotspotType = (string) $answer->getHotspotType();
-            if ('delineation' === $hotspotType && null === $teacherDelineation) {
-                $teacherDelineation = $answer;
-
-                continue;
-            }
-
-            if ('oar' === $hotspotType) {
-                $organsAtRisk[] = $answer;
-            }
-        }
-
-        if (!$teacherDelineation instanceof CQuizAnswer) {
-            return 0.0;
-        }
-
-        $teacherPolygon = $this->exerciseHotspotGeometryHelper->parseDelineationPolygon((string) $teacherDelineation->getHotspotCoordinates());
-        if (\count($teacherPolygon) < 3) {
-            return 0.0;
-        }
-
-        $metrics = $this->exerciseHotspotGeometryHelper->getDelineationOverlapMetrics($teacherPolygon, $studentPolygon);
-        $thresholds = $this->getDelineationThresholds($quiz, $question, (int) $teacherDelineation->getPosition());
-
-        if ($metrics['overlap'] < $thresholds['minOverlap']) {
-            return 0.0;
-        }
-
-        if ($metrics['excess'] > $thresholds['maxExcess']) {
-            return 0.0;
-        }
-
-        if ($metrics['missing'] > $thresholds['maxMissing']) {
-            return 0.0;
-        }
-
-        foreach ($organsAtRisk as $organAtRisk) {
-            $organPolygon = $this->exerciseHotspotGeometryHelper->parseDelineationPolygon((string) $organAtRisk->getHotspotCoordinates());
-            if (\count($organPolygon) >= 3 && $this->exerciseHotspotGeometryHelper->polygonsOverlap($studentPolygon, $organPolygon)) {
-                return 0.0;
-            }
-        }
-
-        $score = (float) $teacherDelineation->getPonderation();
-
-        return $score > 0.0 ? $score : (float) $question->getPonderation();
-    }
-
-    /**
-     * @param array<int, array{answer: string, position: int, secondsSpent: int}> $rows
-     *
-     * @return array<int, array{x: float, y: float}>
-     */
-    private function getSavedDelineationPolygonFromRows(array $rows): array
-    {
-        $row = $rows[0] ?? null;
-        if (!\is_array($row)) {
-            return [];
-        }
-
-        return $this->exerciseHotspotGeometryHelper->parseDelineationPolygon((string) ($row['answer'] ?? ''));
-    }
-
-    /**
-     * @return array{minOverlap: float, maxExcess: float, maxMissing: float}
-     */
-    private function getDelineationThresholds(CQuiz $quiz, CQuizQuestion $question, int $position): array
-    {
-        $relation = $this->entityManager->getRepository(CQuizRelQuestion::class)->findOneBy([
-            'quiz' => $quiz,
-            'question' => $question,
-        ]);
-
-        if (!$relation instanceof CQuizRelQuestion || '' === (string) $relation->getDestination()) {
-            return ['minOverlap' => (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, 'maxExcess' => (float) DelineationThresholds::DEFAULT_MAX_EXCESS, 'maxMissing' => (float) DelineationThresholds::DEFAULT_MAX_MISSING];
-        }
-
-        $destination = json_decode((string) $relation->getDestination(), true);
-        if (!\is_array($destination)) {
-            return ['minOverlap' => (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, 'maxExcess' => (float) DelineationThresholds::DEFAULT_MAX_EXCESS, 'maxMissing' => (float) DelineationThresholds::DEFAULT_MAX_MISSING];
-        }
-
-        $thresholds = \is_array($destination['thresholds'] ?? null) ? $destination['thresholds'] : [];
-        $positionThresholds = \is_array($thresholds[(string) $position] ?? null) ? $thresholds[(string) $position] : [];
-
-        return [
-            'minOverlap' => $this->normalizePercentage($positionThresholds['minOverlap'] ?? (float) DelineationThresholds::DEFAULT_MIN_OVERLAP, (float) DelineationThresholds::DEFAULT_MIN_OVERLAP),
-            'maxExcess' => $this->normalizePercentage($positionThresholds['maxExcess'] ?? (float) DelineationThresholds::DEFAULT_MAX_EXCESS, (float) DelineationThresholds::DEFAULT_MAX_EXCESS),
-            'maxMissing' => $this->normalizePercentage($positionThresholds['maxMissing'] ?? (float) DelineationThresholds::DEFAULT_MAX_MISSING, (float) DelineationThresholds::DEFAULT_MAX_MISSING),
-        ];
-    }
-
-    private function normalizePercentage(mixed $value, float $default): float
-    {
-        if (!is_numeric($value)) {
-            return $default;
-        }
-
-        return min(100.0, max(0.0, (float) $value));
-    }
-
-    /**
-     * @param array<int, CQuizAnswer> $answers
-     */
-    private function getQuestionWeight(CQuizQuestion $question, array $answers): float
-    {
-        if (\in_array((int) $question->getType(), [9, 12, 24, 25, 27, 28], true)) {
-            $firstAnswer = reset($answers);
-            if ($firstAnswer instanceof CQuizAnswer && 0.0 !== (float) $firstAnswer->getPonderation()) {
-                return (float) $firstAnswer->getPonderation();
-            }
-        }
-
-        return (float) $question->getPonderation();
+        // Never persisted: the scoring service reads the saved rows of an attempt
+        $attemptRows = array_map(
+            static fn (array $row): TrackEAttempt => (new TrackEAttempt())
+                ->setAnswer($row['answer'])
+                ->setPosition($row['position'])
+                ->setMarks(0.0),
+            $rows,
+        );
+
+        return $this->attemptScoringService->scoreQuestion($quiz, $question, $answers, $options, $attemptRows);
     }
 
     /**

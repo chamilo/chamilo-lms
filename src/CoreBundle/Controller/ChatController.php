@@ -317,7 +317,7 @@ final class ChatController extends AbstractController
         }
 
         if (!$this->isGlobalChatEnabled()) {
-            return $this->redirectToRoute('homepage');
+            return $this->redirectToRoute('home');
         }
 
         // Render a simple container; DockedChat typically lives in the global layout.

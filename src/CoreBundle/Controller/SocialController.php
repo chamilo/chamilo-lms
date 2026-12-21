@@ -1072,7 +1072,7 @@ class SocialController extends AbstractController
         return $this->json($groupDetails);
     }
 
-    #[Route('/group-action', name: 'chamilo_core_social_group_action')]
+    #[Route('/group-action', name: 'chamilo_core_social_group_action', methods: ['POST'])]
     public function group(
         Request $request,
         #[CurrentUser]
@@ -1081,7 +1081,7 @@ class SocialController extends AbstractController
         EntityManagerInterface $em,
         MessageRepository $messageRepository
     ): JsonResponse {
-        if (str_starts_with($request->headers->get('Content-Type'), 'multipart/form-data')) {
+        if (str_starts_with((string) $request->headers->get('Content-Type'), 'multipart/form-data')) {
             $groupId = $request->request->get('groupId');
             $action = $request->request->get('action');
             $title = $request->request->get('title', '');

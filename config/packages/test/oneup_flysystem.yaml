@@ -1,4 +1,7 @@
 # Keep test uploads separate from development and production uploads.
+parameters:
+    chamilo.resource_upload_dir: '%kernel.project_dir%/var/test-results/phpunit/resource'
+
 oneup_flysystem:
     adapters:
         asset_adapter:
@@ -6,7 +9,7 @@ oneup_flysystem:
                 location: '%kernel.project_dir%/var/test-results/phpunit/assets'
         resource_adapter:
             local:
-                location: '%kernel.project_dir%/var/test-results/phpunit/resource'
+                location: '%chamilo.resource_upload_dir%'
     filesystems:
         asset:
             adapter: asset_adapter

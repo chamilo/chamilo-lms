@@ -611,7 +611,9 @@ class Database
                                 $clean_values[] = $item;
                             }
                         } else {
-                            $value_array = $value_array ? self::escape_string($value_array) : null;
+                            // 0 and '0' are values to look for, not an empty one (bound as '', a lookup of '0' in a text column
+                            // found nothing).
+                            $value_array = ($value_array || 0 === $value_array || '0' === $value_array) ? self::escape_string($value_array) : null;
                             $clean_values = [$value_array];
                         }
 

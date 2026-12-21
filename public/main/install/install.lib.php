@@ -139,6 +139,27 @@ function checkExtension(
 }
 
 /**
+ * GD can be compiled without some image formats or FreeType. The result is a warning: Chamilo can be installed without
+ * them, but not display these images or the captcha.
+ *
+ * @param string $functionName A function GD only has when compiled with the feature
+ */
+function checkGdFeature(string $functionName): array
+{
+    if (function_exists($functionName)) {
+        return [
+            'severity' => 'success',
+            'message' => get_lang('Yes'),
+        ];
+    }
+
+    return [
+        'severity' => 'warning',
+        'message' => get_lang('No'),
+    ];
+}
+
+/**
  * This function checks whether a php setting matches the recommended value.
  *
  * @param string $phpSetting       A PHP setting to check
@@ -716,6 +737,20 @@ function display_requirements(
             sprintf(get_lang('%s extension not available'), 'GD')
         ),
     ];
+    if (extension_loaded('gd')) {
+        $gdFeatures = [
+            'JPEG' => 'imagecreatefromjpeg',
+            'WebP' => 'imagecreatefromwebp',
+            'FreeType' => 'imagettftext',
+        ];
+        foreach ($gdFeatures as $feature => $functionName) {
+            $extensions[] = [
+                'title' => sprintf(get_lang('%s support'), "GD: $feature"),
+                'url' => 'https://php.net/manual/en/image.installation.php',
+                'status' => checkGdFeature($functionName),
+            ];
+        }
+    }
     $extensions[] = [
         'title' => sprintf(get_lang('%s support'), 'cURL'),
         'url' => 'https://php.net/manual/en/book.curl.php',

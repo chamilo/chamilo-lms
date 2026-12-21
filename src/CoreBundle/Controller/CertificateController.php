@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Component\Mpdf\CertificatePdfLayout;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
@@ -219,7 +220,7 @@ SQL,
                 'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
             ], SafeMpdfHttpClient::container());
 
-            $mpdf->WriteHTML($html);
+            $mpdf->WriteHTML(CertificatePdfLayout::prepare($html));
             $pdfBinary = $mpdf->Output('', Destination::STRING_RETURN);
 
             return new Response(

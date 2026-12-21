@@ -58,10 +58,7 @@
       </div>
     </BaseMessage>
 
-    <form
-      class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-      @submit.prevent="submitImport"
-    >
+    <form @submit.prevent="submitImport">
       <div class="space-y-4">
         <BaseInputText
           v-if="isAikenImport"
@@ -74,7 +71,7 @@
 
         <div
           v-if="isExcelImport"
-          class="space-y-3 rounded-xl border border-gray-20 bg-gray-10 p-4"
+          class="space-y-3"
         >
           <BaseCheckbox
             id="excel-use-custom-score"

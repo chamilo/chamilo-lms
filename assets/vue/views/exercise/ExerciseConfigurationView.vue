@@ -196,7 +196,7 @@
 
             <div
               v-if="showCategorySelectionOptions || showCategoryDestinations"
-              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+              class="space-y-3"
             >
               <div class="flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
                 <h3 class="text-sm font-semibold text-gray-90">{{ t("Question categories matrix") }}</h3>
@@ -484,7 +484,7 @@
             <div
               v-if="settings.allowFinalExamAccessRule"
               id="exercise-final-exam-access-rule"
-              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+              class="space-y-3"
             >
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Access conditions") }}</h3>
               <p class="text-sm text-gray-50">
@@ -574,7 +574,7 @@
 
             <div
               v-if="gradebookCategoryOptions.length > 0"
-              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+              class="space-y-3"
             >
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Assessment") }}</h3>
               <BaseCheckbox
@@ -640,7 +640,7 @@
                 (settings.allowExerciseCategories && categoryOptions.length > 1) ||
                 (resourceLanguageEnabled && languageOptions.length > 0)
               "
-              class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3"
+              class="space-y-3"
             >
               <div class="space-y-1">
                 <h3 class="text-sm font-semibold text-gray-90">{{ t("Classification") }}</h3>
@@ -683,7 +683,7 @@
               </div>
             </div>
 
-            <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-5 p-3">
+            <div class="space-y-3">
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Display and learning path") }}</h3>
 
               <div class="grid gap-6 md:grid-cols-2">
@@ -733,7 +733,7 @@
             <div
               v-if="skillOptions.length || extraFieldDefinitions.length"
               v-show="showMetadata"
-              class="space-y-4 rounded-lg border border-gray-20 bg-gray-5 p-3"
+              class="space-y-4"
             >
               <h3 class="text-sm font-semibold text-gray-90">{{ t("Metadata") }}</h3>
 

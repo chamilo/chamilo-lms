@@ -96,7 +96,7 @@
 
       <form
         v-if="activeTab === 'topic'"
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-6"
         @submit.prevent="generateFromTopic"
       >
         <div>
@@ -172,7 +172,7 @@
 
       <form
         v-if="activeTab === 'document' && hasDocumentTab"
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-6"
         @submit.prevent="generateFromDocument"
       >
         <div>
@@ -244,7 +244,7 @@
           </div>
         </div>
 
-        <div class="space-y-3 rounded-xl border border-gray-20 bg-gray-10 p-4">
+        <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-semibold text-gray-90">
@@ -319,7 +319,7 @@
       <section
         v-if="generatedAikenText"
         ref="generatedContentSection"
-        class="space-y-4 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-4"
         tabindex="-1"
       >
         <div>

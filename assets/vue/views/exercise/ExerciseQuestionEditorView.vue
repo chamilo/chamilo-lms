@@ -230,7 +230,7 @@
 
       <section
         v-if="isStructuralQuestion"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-4"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ structuralQuestionTitle }}</h2>
@@ -317,7 +317,7 @@
 
       <section
         v-if="isOpenQuestion || isOralExpressionQuestion || isUploadAnswerQuestion || isOnlyofficeQuestion"
-        class="grid gap-4 rounded-lg border border-gray-20 bg-white p-4 md:grid-cols-3"
+        class="grid gap-4 md:grid-cols-3"
       >
         <BaseInputNumber
           id="exercise-manual-question-score"
@@ -346,7 +346,7 @@
 
       <section
         v-if="isOnlyofficeQuestion"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-4"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Office document") }}</h2>
@@ -400,7 +400,7 @@
 
       <section
         v-if="isHotspotQuestion"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-4"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ hotspotEditorTitle }}</h2>
@@ -583,9 +583,9 @@
 
         <section
           v-if="showHotspotDelineationScenario"
-          class="space-y-3 rounded-lg border border-info-border bg-support-1 px-4 py-3"
+          class="space-y-3"
         >
-          <h3 class="text-sm font-semibold uppercase tracking-wide text-support-4">
+          <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Adaptive behavior (success/failure)") }}
           </h3>
           <div class="grid gap-4 md:grid-cols-2">
@@ -866,7 +866,7 @@
 
       <section
         v-if="isAnnotationQuestion"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-4"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Annotation") }}</h2>
@@ -919,7 +919,7 @@
 
       <section
         v-if="isCalculatedAnswerQuestion"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-4"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Calculated answer") }}</h2>
@@ -1053,7 +1053,7 @@
 
       <section
         v-if="isFillBlanksQuestion"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-4"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Fill in blanks") }}</h2>
@@ -1221,7 +1221,7 @@
 
       <section
         v-if="isDropdownQuestion"
-        class="space-y-5 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-5"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Answer list") }}</h2>
@@ -1251,7 +1251,7 @@
 
         <div
           v-if="isDropdownCombinationQuestion"
-          class="grid gap-4 rounded-lg border border-gray-20 bg-white p-4 md:grid-cols-3"
+          class="grid gap-4 md:grid-cols-3"
         >
           <BaseInputNumber
             id="exercise-dropdown-global-score"
@@ -1353,7 +1353,7 @@
 
       <section
         v-if="form.selectWords"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
+        class="space-y-4"
       >
         <h2 class="text-xl font-semibold text-gray-90">{{ t("Select words") }}</h2>
         <p class="text-sm text-gray-90">{{ t("Enter one group per line and a plain text passage. Changing either clears the word selections.") }}</p>
@@ -1411,7 +1411,7 @@
 
       <section
         v-if="isMatchingQuestion && !form.selectWords"
-        class="space-y-5 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-5"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Match them") }}</h2>
@@ -1537,7 +1537,7 @@
 
         <div
           v-if="isMatchingCombinationQuestion"
-          class="grid gap-4 rounded-lg border border-gray-20 bg-white p-4 md:grid-cols-3"
+          class="grid gap-4 md:grid-cols-3"
         >
           <BaseInputNumber
             id="exercise-matching-global-score"
@@ -1582,7 +1582,7 @@
 
       <section
         v-if="isDraggableOrderingQuestion"
-        class="space-y-5 rounded-lg border border-gray-20 bg-white p-4 shadow-sm"
+        class="space-y-5"
       >
         <div class="space-y-1">
           <h2 class="text-xl font-semibold text-gray-90">{{ t("Sequence ordering") }}</h2>
@@ -1697,9 +1697,9 @@
 
       <section
         v-if="showUniqueAnswerAdaptiveScenario"
-        class="space-y-3 rounded-lg border border-info-border bg-support-1 px-4 py-3"
+        class="space-y-3"
       >
-        <h3 class="text-sm font-semibold uppercase tracking-wide text-support-4">
+        <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
           {{ t("Adaptive behavior (success/failure)") }}
         </h3>
         <div class="grid gap-4 md:grid-cols-2">
@@ -1785,7 +1785,7 @@
 
       <section
         v-if="form.simpleTrueFalse"
-        class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
+        class="space-y-4"
       >
         <h2 class="text-xl font-semibold text-gray-90">{{ t("Correct answer") }}</h2>
         <div class="max-w-xs">
@@ -1854,7 +1854,7 @@
 
         <div
           v-if="usesGlobalScore"
-          class="grid gap-4 rounded-lg border border-gray-20 bg-white p-4 md:grid-cols-3"
+          class="grid gap-4 md:grid-cols-3"
         >
           <BaseInputNumber
             id="exercise-question-global-score"
@@ -1882,7 +1882,7 @@
 
         <div
           v-if="usesTrueFalseScores"
-          class="grid gap-4 rounded-lg border border-gray-20 bg-white p-4 md:grid-cols-3"
+          class="grid gap-4 md:grid-cols-3"
         >
           <BaseInputNumber
             id="exercise-question-correct-score"

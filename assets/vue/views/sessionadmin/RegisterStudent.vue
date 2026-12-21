@@ -439,7 +439,7 @@ async function sendCourseTo(user) {
   oneWeekLater.setDate(today.getDate() + 7)
 
   const payload = {
-    title: `${user.lastname} ${user.firstname} (${user.extra?.[extraFieldKey] || dynamicExtraField.value}) ${course.value.title}`,
+    title: `${user.lastname} ${user.firstname} ${course.value.title}`,
     accessStartDate: today.toISOString(),
     accessEndDate: oneWeekLater.toISOString(),
     displayStartDate: today.toISOString(),

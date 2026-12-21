@@ -36,7 +36,10 @@ switch ($action) {
         }
         break;
     case 'delete_user_in_usergroup':
-        if ($isAllowedToEdit) {
+        if (!api_is_platform_admin()) {
+            api_not_allowed(true);
+        }
+        if (api_is_platform_admin()) {
             $userGroup = new UserGroup();
             $userId = $httpRequest->query->has('id')
                 ? $httpRequest->query->getInt('id')

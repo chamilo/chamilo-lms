@@ -43,7 +43,7 @@
             {% endif %}
         </form>
     {% endif %}
-    <a class="underline block mt-6" href="{{ path('logout') }}">{{ 'Logout'|trans }}</a>
+    <a class="underline block mt-6" href="{{ path('logout', {'_csrf_token': csrf_token('logout')}) }}">{{ 'Logout'|trans }}</a>
 </main>
 </body>
 </html>

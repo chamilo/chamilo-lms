@@ -3,6 +3,7 @@ import { useRoute, useRouter } from "vue-router"
 import { storeToRefs } from "pinia"
 import { useI18n } from "vue-i18n"
 import { usePlatformConfig } from "../store/platformConfig"
+import { resolveLogoutUrl } from "../utils/logoutUrl"
 import { useMessageRelUserStore } from "../store/messageRelUserStore"
 import { useCidReqStore } from "../store/cidReq"
 import { useSecurityStore } from "../store/securityStore"
@@ -464,7 +465,7 @@ export function useTopbarLoggedIn(props) {
     const behaviour = externalLogoutBehaviour.value
 
     if (!behaviour) {
-      window.location.href = "/logout"
+      window.location.href = platformConfigStore.logoutUrl || "/logout"
 
       return
     }
@@ -474,7 +475,7 @@ export function useTopbarLoggedIn(props) {
     }
 
     if (!behaviour.disabled) {
-      window.location.href = behaviour.logoutUrl || "/logout"
+      window.location.href = resolveLogoutUrl(behaviour.logoutUrl, platformConfigStore.logoutUrl)
     }
   }
 
@@ -484,7 +485,7 @@ export function useTopbarLoggedIn(props) {
     if (!behaviour) {
       return {
         label: t("Sign out"),
-        url: "/logout",
+        url: platformConfigStore.logoutUrl || "/logout",
         icon: "mdi mdi-logout-variant",
       }
     }

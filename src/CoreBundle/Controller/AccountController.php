@@ -148,7 +148,7 @@ class AccountController extends BaseController
         $isPasswordRenewalRequested = $passwordRenewalRequest instanceof ExtraFieldValues;
         $isTemporaryPassword = $user->mustChangePassword();
         if (TemporaryPasswordPolicy::expiredAt($user, $this->clock->now())) {
-            return $this->redirectToRoute('logout');
+            return $this->redirectToRoute('logout', ['_csrf_token' => $csrfTokenManager->getToken('logout')->getValue()]);
         }
         $isForcedPasswordChange = $isRotation || $isFirstLogin || $isPasswordRenewalRequested || $isTemporaryPassword;
         $mfaRequired = $twoFactorPolicy->required($user);

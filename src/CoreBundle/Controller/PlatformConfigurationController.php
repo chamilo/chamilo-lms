@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\ForcedLoginRedirectHelper;
+use Chamilo\CoreBundle\Helpers\LogoutUrlHelper;
 use Chamilo\CoreBundle\Helpers\PluginHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
@@ -68,6 +69,7 @@ class PlatformConfigurationController extends AbstractController
         Request $request,
         TwoFactorPolicy $twoFactorPolicy,
         TokenStorageInterface $tokens,
+        LogoutUrlHelper $logoutUrlHelper,
     ): Response {
         $requestSession = $request->getSession();
         $currentUser = $this->userHelper->getCurrent();
@@ -121,6 +123,7 @@ class PlatformConfigurationController extends AbstractController
                 : null,
             'ldap_auth' => null,
             'forced_login_method' => $forcedLoginMethod,
+            'logout_url' => $logoutUrlHelper->getPath(),
         ];
 
         if ($requestSession->isStarted()) {

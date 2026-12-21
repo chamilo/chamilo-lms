@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\EventSubscriber;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\LogoutUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorAudit;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
@@ -31,6 +32,7 @@ final class TwoFactorEnforcementSubscriber implements EventSubscriberInterface
         private readonly UrlGeneratorInterface $router,
         private readonly TwoFactorAudit $audit,
         private readonly UserRepository $users,
+        private readonly LogoutUrlHelper $logoutUrl,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -57,7 +59,7 @@ final class TwoFactorEnforcementSubscriber implements EventSubscriberInterface
             }
             if (!$actor instanceof User) {
                 $this->tokens->setToken(null);
-                $response = new RedirectResponse($this->router->generate('logout'), 303);
+                $response = new RedirectResponse($this->logoutUrl->getPath(), 303);
                 $response->headers->set(self::BLOCKED_HEADER, '1');
                 $event->setResponse($response);
 

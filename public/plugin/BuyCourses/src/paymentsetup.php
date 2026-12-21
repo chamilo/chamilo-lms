@@ -399,7 +399,7 @@ function styleBuyCoursesFormHtml(string $html): string
     return $result;
 }
 
-api_protect_admin_script(true);
+api_protect_admin_script();
 
 $plugin = BuyCoursesPlugin::create();
 

@@ -2,7 +2,7 @@
   <section class="space-y-6">
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -109,34 +109,32 @@
             </div>
             <p
               v-if="data.evaluation?.description"
-              class="mt-2 whitespace-pre-line text-sm text-gray-600"
+              class="mt-2 whitespace-pre-line text-sm text-gray-90"
             >
               {{ data.evaluation.description }}
             </p>
           </div>
 
           <div class="flex flex-wrap gap-2 text-xs">
-            <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-              {{ t("Maximum score") }}: {{ formatNumber(data.evaluation?.maxScore) }}
-            </span>
-            <span
+            <BaseTag
+              :label="`${t('Maximum score')}: ${formatNumber(data.evaluation?.maxScore)}`"
+              type="neutral"
+            />
+            <BaseTag
               v-if="data.settings?.allowStats"
-              class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-            >
-              {{ t("Average") }}: {{ formatNumber(data.evaluation?.averageScore) }}
-            </span>
-            <span
+              :label="`${t('Average')}: ${formatNumber(data.evaluation?.averageScore)}`"
+              type="neutral"
+            />
+            <BaseTag
               v-if="data.settings?.allowStats"
-              class="rounded-full bg-gray-100 px-2 py-1 text-gray-700"
-            >
-              {{ t("Best score") }}: {{ formatNumber(data.evaluation?.bestScore) }}
-            </span>
-            <span
+              :label="`${t('Best score')}: ${formatNumber(data.evaluation?.bestScore)}`"
+              type="neutral"
+            />
+            <BaseTag
               v-if="data.evaluation?.locked"
-              class="rounded-full bg-red-100 px-2 py-1 text-red-700"
-            >
-              {{ t("Locked") }}
-            </span>
+              :label="t('Locked')"
+              type="danger"
+            />
           </div>
         </div>
       </div>
@@ -188,7 +186,7 @@
                 :min="0"
                 :name="`gradebook_score_${row.userId}`"
               />
-              <span class="whitespace-nowrap text-sm text-gray-600">
+              <span class="whitespace-nowrap text-sm text-gray-90">
                 / {{ formatNumber(data.evaluation?.maxScore) }}
               </span>
             </div>
@@ -199,7 +197,7 @@
           :header="t('Attempt')"
         >
           <template #body="{ data: row }">
-            <span class="text-sm text-gray-700">
+            <span class="text-sm text-gray-90">
               {{ row.attempts?.length || 0 }}
             </span>
           </template>
@@ -276,7 +274,7 @@
           name="gradebook_import_ignore_errors"
         />
 
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-90">
           username;official_code;lastname;firstname;score;date
         </p>
       </div>
@@ -319,11 +317,11 @@
               </div>
               <div
                 v-if="attempt.comment"
-                class="mt-1 whitespace-pre-line text-gray-600"
+                class="mt-1 whitespace-pre-line text-gray-90"
               >
                 {{ attempt.comment }}
               </div>
-              <div class="mt-1 text-xs text-gray-500">
+              <div class="mt-1 text-xs text-gray-90">
                 {{ formatDate(attempt.createdAt) }}
               </div>
             </div>
@@ -340,7 +338,7 @@
 
         <p
           v-else
-          class="text-sm italic text-gray-500"
+          class="text-sm italic text-gray-90"
         >
           {{ t("No attempts yet") }}
         </p>
@@ -402,6 +400,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"

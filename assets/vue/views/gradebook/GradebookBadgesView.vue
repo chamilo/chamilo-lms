@@ -13,12 +13,12 @@
 
     <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
       <h1 class="text-xl font-semibold text-gray-90">{{ t("Badges") }}</h1>
-      <p class="mt-1 text-sm text-gray-600">{{ badges?.learner?.fullName || "-" }}</p>
+      <p class="mt-1 text-sm text-gray-90">{{ badges?.learner?.fullName || "-" }}</p>
     </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading...") }}
     </div>
@@ -27,7 +27,7 @@
       v-else
       class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
     >
-      <p class="mb-4 text-sm text-gray-600">
+      <p class="mb-4 text-sm text-gray-90">
         {{ badges?.assertions?.length ? `${badges.assertions.length} ${t("Badges")}` : t("No results found") }}
       </p>
       <div

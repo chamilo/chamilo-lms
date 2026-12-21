@@ -16,14 +16,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else>
-      <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600 shadow-sm">
+      <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm">
         {{ t("Publication consent allows an administrator to issue a signed certificate credential and optionally anchor its SHA-256 fingerprint on the Sepolia testnet. No name or personal data is sent on-chain. You can withdraw consent at any time.") }}
       </div>
       <section class="space-y-3">
@@ -37,7 +37,7 @@
           <Column :header="t('Course')">
             <template #body="{ data }">
               <div class="font-semibold text-gray-90">{{ data.course?.title || "-" }}</div>
-              <div class="text-xs text-gray-500">{{ data.course?.code || "" }}</div>
+              <div class="text-xs text-gray-90">{{ data.course?.code || "" }}</div>
             </template>
           </Column>
           <Column :header="t('Score')">
@@ -49,7 +49,7 @@
           <Column :header="t('Publication consent')">
             <template #body="{ data }">
               <div v-if="data.certificate" class="flex items-center gap-2">
-                <span class="text-xs text-gray-600">
+                <span class="text-xs text-gray-90">
                   {{ data.certificate.publicationApprovedAt ? t("Approved") : t("Not approved") }}
                   <span v-if="data.certificate.publicationApprovedAt" class="block">
                     {{ formatDate(data.certificate.publicationApprovedAt) }}
@@ -117,7 +117,7 @@
           <Column :header="t('Course')">
             <template #body="{ data }">
               <div class="font-semibold text-gray-90">{{ data.course?.title || "-" }}</div>
-              <div class="text-xs text-gray-500">{{ data.course?.code || "" }}</div>
+              <div class="text-xs text-gray-90">{{ data.course?.code || "" }}</div>
             </template>
           </Column>
           <Column :header="t('Score')">
@@ -129,7 +129,7 @@
           <Column :header="t('Publication consent')">
             <template #body="{ data }">
               <div v-if="data.certificate" class="flex items-center gap-2">
-                <span class="text-xs text-gray-600">
+                <span class="text-xs text-gray-90">
                   {{ data.certificate.publicationApprovedAt ? t("Approved") : t("Not approved") }}
                   <span v-if="data.certificate.publicationApprovedAt" class="block">
                     {{ formatDate(data.certificate.publicationApprovedAt) }}

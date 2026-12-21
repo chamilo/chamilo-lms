@@ -28,7 +28,7 @@
           </h1>
           <p
             v-if="categorySubtitle"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             {{ categorySubtitle }}
           </p>
@@ -84,12 +84,12 @@
           <div class="font-semibold text-gray-90">
             {{ data.fullName || "-" }}
           </div>
-          <div class="text-xs text-gray-500">
+          <div class="text-xs text-gray-90">
             {{ data.username }}
           </div>
           <p
             v-if="data.comment"
-            class="mt-1 line-clamp-2 text-xs text-gray-500"
+            class="mt-1 line-clamp-2 text-xs text-gray-90"
           >
             {{ data.comment }}
           </p>

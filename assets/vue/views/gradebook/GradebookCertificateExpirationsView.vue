@@ -19,7 +19,7 @@
           </h1>
           <p
             v-if="expirations?.category?.title"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             {{ expirations.category.title }}
           </p>
@@ -37,18 +37,20 @@
       </div>
 
       <div class="mt-4 flex flex-wrap gap-4 text-sm">
-        <span class="rounded-full bg-red-100 px-3 py-1 font-semibold text-red-700">
-          {{ t("Expired: {0}", [expirations?.summary?.expired ?? 0]) }}
-        </span>
-        <span class="rounded-full bg-yellow-100 px-3 py-1 font-semibold text-yellow-800">
-          {{ t("Expiring soon: {0}", [expirations?.summary?.expiring ?? 0]) }}
-        </span>
+        <BaseTag
+          :label="t('Expired: {0}', [expirations?.summary?.expired ?? 0])"
+          type="danger"
+        />
+        <BaseTag
+          :label="t('Expiring soon: {0}', [expirations?.summary?.expiring ?? 0])"
+          type="warning"
+        />
       </div>
     </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -73,7 +75,7 @@
           <div class="font-semibold text-gray-90">
             {{ data.user?.fullName || "-" }}
           </div>
-          <div class="text-xs text-gray-500">
+          <div class="text-xs text-gray-90">
             {{ data.user?.username || "-" }}
           </div>
         </template>
@@ -87,15 +89,10 @@
 
       <Column :header="t('Status')">
         <template #body="{ data }">
-          <span
-            :class="
-              'expired' === data.status
-                ? 'rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700'
-                : 'rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-semibold text-yellow-800'
-            "
-          >
-            {{ "expired" === data.status ? t("Expired") : t("Expiring soon") }}
-          </span>
+          <BaseTag
+            :label="'expired' === data.status ? t('Expired') : t('Expiring soon')"
+            :type="'expired' === data.status ? 'danger' : 'warning'"
+          />
         </template>
       </Column>
 
@@ -119,7 +116,7 @@
     </BaseTable>
 
     <div class="flex items-center gap-4 rounded-xl border border-gray-20 bg-white px-4 py-3 shadow-sm">
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
       <BaseButton
         :disabled="0 === selectedItems.length || isSendingNotification"
         :is-loading="isSendingNotification"
@@ -137,9 +134,9 @@
     >
       <div class="space-y-4">
         <p>{{ t("Are you sure you want to send this notification?") }}</p>
-        <p class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</p>
+        <p class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</p>
         <div v-if="selectionIncludesExpiring">
-          <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Expiring notice") }}
           </div>
           <div
@@ -150,7 +147,7 @@
         </div>
 
         <div v-if="selectionIncludesExpired">
-          <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">
+          <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Expired notice") }}
           </div>
           <div
@@ -160,7 +157,7 @@
           />
         </div>
 
-        <p class="text-xs italic text-gray-500">
+        <p class="text-xs italic text-gray-90">
           {{ t("Notifications are sent to users in their own configured language.") }}
         </p>
       </div>
@@ -188,6 +185,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()

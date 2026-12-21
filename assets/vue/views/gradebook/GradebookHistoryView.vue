@@ -13,7 +13,7 @@
 
     <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
       <h1 class="text-xl font-semibold text-gray-90">{{ t("Assessment history") }}</h1>
-      <p class="mt-1 text-sm text-gray-600">{{ history?.itemTitle || "-" }}</p>
+      <p class="mt-1 text-sm text-gray-90">{{ history?.itemTitle || "-" }}</p>
     </div>
 
     <BaseTable

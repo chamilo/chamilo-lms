@@ -2,7 +2,7 @@
   <section class="space-y-6">
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -30,17 +30,17 @@
             {{ t("Statistics") }}
           </h1>
         </div>
-        <p class="mt-2 text-sm text-gray-600">
+        <p class="mt-2 text-sm text-gray-90">
           {{ data.evaluation?.title || t("Assessment") }}
         </p>
       </div>
 
-      <div
+      <BaseMessage
         v-if="!data.customEnabled || data.rows.length === 0"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        type="danger"
       >
         {{ t("Skills ranking") }}: {{ t("Disabled") }}
-      </div>
+      </BaseMessage>
 
       <BaseTable
         v-else
@@ -79,6 +79,7 @@ import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 

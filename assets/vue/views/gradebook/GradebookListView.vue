@@ -4,7 +4,7 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -16,11 +16,11 @@
         class="rounded-xl border border-gray-20 bg-white px-6 py-10 text-center shadow-sm"
       >
         <BaseIcon
-          class="mb-3 text-gray-500"
+          class="mb-3 text-gray-90"
           icon="gradebook"
           size="big"
         />
-        <p class="text-sm italic text-gray-500">
+        <p class="text-sm italic text-gray-90">
           {{ t("No data available") }}
         </p>
       </div>
@@ -228,7 +228,7 @@
 
         <div
           v-if="canViewAll"
-          class="rounded border border-info/30 bg-support-1 px-4 py-4 text-support-4"
+          class="rounded border border-info-border bg-support-1 px-4 py-4 text-support-4"
           role="status"
         >
           <div class="flex flex-wrap items-center gap-1 text-sm">
@@ -282,31 +282,26 @@
               </div>
               <p
                 v-if="currentCategoryDescription"
-                class="mt-2 whitespace-pre-line text-sm text-gray-600"
+                class="mt-2 whitespace-pre-line text-sm text-gray-90"
               >
                 {{ currentCategoryDescription }}
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-                {{ t("Weight") }}: {{ formatNumber(overview.currentCategory?.weight) }}
-              </span>
-              <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-                {{ calculationModeLabel(overview.currentCategory?.calculationMode) }}
-              </span>
-              <span
+              <BaseTag
+                :label="`${t('Weight')}: ${formatNumber(overview.currentCategory?.weight)}`"
+                type="neutral"
+              />
+              <BaseTag
+                :label="calculationModeLabel(overview.currentCategory?.calculationMode)"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="overview.scoreSummary?.score !== null && overview.scoreSummary?.score !== undefined"
-                class="rounded-full bg-blue-100 px-2 py-1 text-blue-700"
-              >
-                {{ t("Score") }}: {{ formatNumber(overview.scoreSummary.score) }}
-                <template v-if="overview.scoreSummary.maxScore !== null">
-                  / {{ formatNumber(overview.scoreSummary.maxScore) }}
-                </template>
-                <template v-if="overview.scoreSummary.percentage !== null">
-                  ({{ formatNumber(overview.scoreSummary.percentage) }}%)
-                </template>
-              </span>
+                :label="scoreSummaryLabel"
+                type="info"
+              />
             </div>
           </div>
         </div>
@@ -330,7 +325,7 @@
           >
             <span
               v-if="index > 0"
-              class="text-gray-400"
+              class="text-gray-50"
               aria-hidden="true"
             >
               /
@@ -344,7 +339,7 @@
             </RouterLink>
             <span
               v-else
-              class="font-semibold text-gray-800"
+              class="font-semibold text-gray-90"
             >
               {{ categoryDisplayLabel(category) }}
             </span>
@@ -353,7 +348,7 @@
 
         <div
           v-if="tableHiddenForLearner"
-          class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+          class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
         >
           {{ t("No data available") }}
         </div>
@@ -393,36 +388,27 @@
                 <RouterLink
                   v-if="data.kind === 'category'"
                   :to="buildCategoryRoute(data.id)"
-                  :class="[
-                    'break-words font-semibold hover:underline',
-                    data.visible ? 'text-primary' : 'text-gray-500',
-                  ]"
+                  :class="['break-words font-semibold hover:underline', data.visible ? 'text-primary' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </RouterLink>
                 <RouterLink
                   v-else-if="data.kind === 'evaluation' && canViewAll"
                   :to="buildEvaluationResultsRoute(data)"
-                  :class="[
-                    'break-words font-semibold hover:underline',
-                    data.visible ? 'text-primary' : 'text-gray-500',
-                  ]"
+                  :class="['break-words font-semibold hover:underline', data.visible ? 'text-primary' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </RouterLink>
                 <RouterLink
                   v-else-if="data.kind === 'link' && data.url"
                   :to="data.url"
-                  :class="[
-                    'break-words font-semibold hover:underline',
-                    data.visible ? 'text-primary' : 'text-gray-500',
-                  ]"
+                  :class="['break-words font-semibold hover:underline', data.visible ? 'text-primary' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </RouterLink>
                 <span
                   v-else
-                  :class="['break-words font-semibold', data.visible ? 'text-gray-90' : 'text-gray-500']"
+                  :class="['break-words font-semibold', data.visible ? 'text-gray-90' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </span>
@@ -439,7 +425,7 @@
             <template #body="{ data }">
               <span
                 v-if="data.description"
-                :class="['whitespace-pre-line text-sm', data.visible ? 'text-gray-700' : 'text-gray-500']"
+                :class="['whitespace-pre-line text-sm', data.visible ? 'text-gray-90' : 'text-gray-50']"
               >
                 {{ data.description }}
               </span>
@@ -822,7 +808,7 @@
             />
             <label for="gradebook-category-skills">{{ t("Skills") }}</label>
           </FloatLabel>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs text-gray-90">
             {{ t("Skills obtained when achieving this assessment") }}
           </p>
         </div>
@@ -1323,6 +1309,20 @@ const currentCategoryTitle = computed(() => {
   return currentCategory.title || t("Assessments")
 })
 const currentCategoryDescription = computed(() => overview.value?.currentCategory?.description || "")
+const scoreSummaryLabel = computed(() => {
+  const summary = overview.value?.scoreSummary || {}
+  let label = `${t("Score")}: ${formatNumber(summary.score)}`
+
+  if (summary.maxScore !== null && summary.maxScore !== undefined) {
+    label += ` / ${formatNumber(summary.maxScore)}`
+  }
+
+  if (summary.percentage !== null && summary.percentage !== undefined) {
+    label += ` (${formatNumber(summary.percentage)}%)`
+  }
+
+  return label
+})
 const parentCategoryId = computed(() => {
   const parentId = Number(overview.value?.currentCategory?.parentId || 0)
 

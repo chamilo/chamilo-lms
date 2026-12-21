@@ -115,25 +115,26 @@
           </h1>
           <p
             v-if="categorySubtitle"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             {{ categorySubtitle }}
           </p>
           <p
             v-if="certificates?.canManage && !certificates?.settings?.customCertificateFallback"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             <span class="font-semibold">{{ t("Default certificate") }}:</span>
             {{ certificates?.category?.certificateTemplate?.title || t("No data available") }}
           </p>
-          <p
+          <BaseMessage
             v-if="certificates?.canManage && certificates?.category?.certificateTemplate?.fallback"
-            class="mt-2 text-sm text-yellow-700"
+            class="mt-2"
             role="status"
+            type="warning"
           >
             <span class="font-semibold">{{ t("Warning") }}:</span>
             {{ t("The attached certificate is unavailable. The system default certificate will be used.") }}
-          </p>
+          </BaseMessage>
         </div>
 
         <div
@@ -153,19 +154,19 @@
       </div>
     </div>
 
-    <div
+    <BaseMessage
       v-if="certificates?.canManage && certificates?.category?.weightWarning"
-      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
       role="alert"
+      type="warning"
     >
       <span class="font-semibold">{{ t("Warning") }}:</span>
       {{ t("Weight") }} {{ formatNumber(certificates.category.resourceWeight) }} /
       {{ formatNumber(certificates.category.weight) }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -184,7 +185,7 @@
           <div class="font-semibold text-gray-90">
             {{ data.user?.fullName || "-" }}
           </div>
-          <div class="text-xs text-gray-500">
+          <div class="text-xs text-gray-90">
             {{ data.user?.username || "-" }}
           </div>
         </template>
@@ -226,16 +227,14 @@
         :header="t('Signed credential')"
       >
         <template #body="{ data }">
-          <span
+          <BaseTag
             v-if="data.certificate"
-            class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
-            :class="credentialStatus(data.certificate).className"
-          >
-            {{ credentialStatus(data.certificate).label }}
-          </span>
+            :label="credentialStatus(data.certificate).label"
+            :type="credentialStatus(data.certificate).type"
+          />
           <span
             v-else
-            class="text-gray-500"
+            class="text-gray-90"
             >—</span
           >
         </template>
@@ -420,7 +419,7 @@
           name="gradebook_certificate_notification_message"
           rows="8"
         />
-        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-600">
+        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-90">
           <div class="mb-1 font-semibold">{{ t("Tags") }}</div>
           <div class="flex flex-wrap gap-x-3 gap-y-1">
             <code
@@ -475,8 +474,10 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -561,17 +562,17 @@ const showCredentialStatusColumn = computed(
 function credentialStatus(certificate) {
   if (certificate?.credentialUrl) {
     if (certificate.credentialRevoked) {
-      return { label: t("Revoked"), className: "border-danger/30 bg-danger/10 text-danger" }
+      return { label: t("Revoked"), type: "danger" }
     }
     if (certificate.credentialTxHash) {
-      return { label: t("Anchored"), className: "border-success/30 bg-success/10 text-success" }
+      return { label: t("Anchored"), type: "success" }
     }
-    return { label: t("Issued"), className: "border-info/30 bg-info/10 text-info" }
+    return { label: t("Issued"), type: "info" }
   }
   if (certificate?.consentForCredential) {
-    return { label: t("Not issued"), className: "border-gray-30 bg-gray-10 text-gray-700" }
+    return { label: t("Not issued"), type: "neutral" }
   }
-  return { label: t("Consent required"), className: "border-gray-30 bg-gray-10 text-gray-700" }
+  return { label: t("Consent required"), type: "neutral" }
 }
 
 const officialCodeOptions = computed(() => [

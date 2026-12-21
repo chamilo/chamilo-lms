@@ -2,7 +2,7 @@
   <section class="space-y-6">
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -56,32 +56,31 @@
             </div>
             <p
               v-if="categorySubtitle"
-              class="mt-2 text-sm text-gray-600"
+              class="mt-2 text-sm text-gray-90"
             >
               {{ categorySubtitle }}
             </p>
           </div>
 
           <div class="flex flex-wrap gap-2 text-xs">
-            <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-              {{ t("Total") }}: {{ formatNumber(data.expectedTotal) }}
-            </span>
-            <span
-              class="rounded-full px-2 py-1"
-              :class="weightTotalClass"
-            >
-              {{ t("Current") }}: {{ formatNumber(currentTotal) }}
-            </span>
+            <BaseTag
+              :label="`${t('Total')}: ${formatNumber(data.expectedTotal)}`"
+              type="neutral"
+            />
+            <BaseTag
+              :label="`${t('Current')}: ${formatNumber(currentTotal)}`"
+              :type="weightTotalType"
+            />
           </div>
         </div>
       </div>
 
-      <div
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      <BaseMessage
         role="status"
+        type="warning"
       >
         {{ t("Total") }}: {{ formatNumber(currentTotal) }} / {{ formatNumber(data.expectedTotal) }}
-      </div>
+      </BaseMessage>
 
       <BaseTable
         :is-loading="isLoading"
@@ -125,7 +124,9 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
@@ -153,10 +154,8 @@ const categorySubtitle = computed(() => {
   return String(data.value?.category?.title || "").trim()
 })
 
-const weightTotalClass = computed(() =>
-  Math.abs(currentTotal.value - Number(data.value?.expectedTotal || 0)) < 0.001
-    ? "bg-green-100 text-green-700"
-    : "bg-red-100 text-red-700",
+const weightTotalType = computed(() =>
+  Math.abs(currentTotal.value - Number(data.value?.expectedTotal || 0)) < 0.001 ? "success" : "danger",
 )
 
 function getQueryValue(value) {

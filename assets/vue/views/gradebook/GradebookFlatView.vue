@@ -238,7 +238,7 @@
     >
       <div
         v-if="isGraphLoading"
-        class="py-4 text-center text-sm text-gray-600"
+        class="py-4 text-center text-sm text-gray-90"
       >
         {{ t("Loading...") }}
       </div>
@@ -253,7 +253,7 @@
 
       <div
         v-else-if="graph && !graph.enabled"
-        class="py-4 text-center text-sm text-gray-700"
+        class="py-4 text-center text-sm text-gray-90"
       >
         {{ t("To view graph score rule must be enabled") }}
       </div>

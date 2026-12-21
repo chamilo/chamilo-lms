@@ -15,7 +15,7 @@
       <h1 class="text-xl font-semibold text-gray-90">{{ t("Graphical view") }}</h1>
       <p
         v-if="categorySubtitle"
-        class="mt-1 text-sm text-gray-600"
+        class="mt-1 text-sm text-gray-90"
       >
         {{ categorySubtitle }}
       </p>
@@ -23,14 +23,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading...") }}
     </div>
 
     <div
       v-else-if="graph && !graph.enabled"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("To view graph score rule must be enabled") }}
     </div>

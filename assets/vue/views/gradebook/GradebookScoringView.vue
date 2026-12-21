@@ -2,7 +2,7 @@
   <section class="space-y-6">
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -43,18 +43,18 @@
         </div>
         <p
           v-if="categorySubtitle"
-          class="mt-2 text-sm text-gray-600"
+          class="mt-2 text-sm text-gray-90"
         >
           {{ categorySubtitle }}
         </p>
       </div>
 
-      <div
+      <BaseMessage
         v-if="!data.customEnabled"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        type="danger"
       >
         {{ t("Skills ranking") }}: {{ t("Disabled") }}
-      </div>
+      </BaseMessage>
 
       <div
         v-else
@@ -79,7 +79,7 @@
           <div class="mb-3 flex items-center justify-between gap-4">
             <div>
               <h2 class="font-semibold text-gray-90">{{ t("Skills ranking") }}</h2>
-              <p class="text-sm text-gray-600">{{ t("Information") }}</p>
+              <p class="text-sm text-gray-90">{{ t("Information") }}</p>
             </div>
             <BaseButton
               v-if="data.canManage && ranges.length < 20"
@@ -140,6 +140,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()

@@ -15,17 +15,17 @@
 
     <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
       <h1 class="text-xl font-semibold text-gray-90">{{ t("Skills and users list") }}</h1>
-      <p class="mt-1 text-sm text-gray-600">{{ skills?.learner?.fullName || "-" }}</p>
+      <p class="mt-1 text-sm text-gray-90">{{ skills?.learner?.fullName || "-" }}</p>
     </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div v-else-if="!skills?.skills?.length" class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm">
+    <div v-else-if="!skills?.skills?.length" class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm">
       {{ t("No results found") }}
     </div>
 
@@ -34,7 +34,7 @@
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 class="font-semibold text-gray-90">{{ skill.title }}</h2>
-            <p v-if="skill.description" class="mt-1 text-sm text-gray-600">{{ skill.description }}</p>
+            <p v-if="skill.description" class="mt-1 text-sm text-gray-90">{{ skill.description }}</p>
           </div>
           <BaseButton
             :disabled="isSaving"
@@ -51,7 +51,7 @@
             <RouterLink v-if="item.url && item.spa" :to="item.url" class="font-medium text-primary hover:underline">{{ item.title }}</RouterLink>
             <a v-else-if="item.url" :href="item.url" class="font-medium text-primary hover:underline">{{ item.title }}</a>
             <span v-else class="font-medium text-gray-90">{{ item.title }}</span>
-            <span :class="item.validated ? 'text-success' : 'text-gray-500'">
+            <span :class="item.validated ? 'text-success' : 'text-gray-90'">
               {{ item.validated ? t("Validated") : t("Not validated") }}
             </span>
           </div>

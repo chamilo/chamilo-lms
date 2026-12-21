@@ -711,7 +711,9 @@ import BaseTag from "../../components/basecomponents/BaseTag.vue"
 `warning`, as in Figma "Alerts"); `BaseTag` has no `variant`. `BaseMessage` also takes `variant="card"` (Figma "Alerts": white card with a
 shadow, no border nor icon; buttons `tertiary-alternative` then `tertiary`) for a notice that holds a
 question, buttons or a field; `BaseMessage` also takes `title`, `BaseTag` takes
-`label` (required) and `icon`. Content of a message goes in the **default slot**.
+`label` (required) and `icon`. Content of a message goes in the **default slot**. The theme text colour
+of a message applies only to its icon, title and description: a `pre`, a `table` or a `bg-white` panel
+inside it keeps `gray-90`, and a `text-*` class on any inner element overrides both.
 
 **When to use them:** a notice inside a page (errors, results, help boxes) → `BaseMessage`; a
 status or a short label in a list → `BaseTag` (PrimeVue `Tag`, not `Badge`, which is a counter

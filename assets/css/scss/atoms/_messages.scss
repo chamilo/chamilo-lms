@@ -171,3 +171,10 @@
     }
   }
 }
+
+// The theme colour of a notice is only for its icon, title and description. A block inside it (a
+// sample, a table, a white panel) keeps the page text colour. :where() keeps the specificity at 0, so a
+// text-* class on the block still wins.
+:where(.p-message-text) :where(pre, table, .bg-white) {
+  @apply text-gray-90;
+}

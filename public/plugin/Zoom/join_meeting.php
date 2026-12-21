@@ -24,6 +24,9 @@ if (null === $meeting) {
 
 if ($meeting->isCourseMeeting()) {
     api_protect_course_script(true);
+    if (!$plugin->meetingMatchesCurrentCourseContext($meeting)) {
+        api_not_allowed(true);
+    }
     if (api_is_in_group()) {
         $interbreadcrumb[] = [
             'url' => api_get_path(WEB_CODE_PATH).'group/group.php?'.api_get_cidreq(),

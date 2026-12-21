@@ -34,7 +34,6 @@
     <BaseMessage
       v-if="conflictMessages.length > 0"
       type="danger"
-      variant="light"
       :title="errorMessage"
     >
       <ul class="list-disc ps-5">

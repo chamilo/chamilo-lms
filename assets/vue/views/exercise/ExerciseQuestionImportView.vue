@@ -159,7 +159,6 @@
     <BaseMessage
       v-if="rowErrors.length > 0"
       type="warning"
-      variant="light"
     >
       <p class="font-semibold">{{ t("Import warnings") }}</p>
       <ul class="mt-2 list-disc space-y-1 ps-5">

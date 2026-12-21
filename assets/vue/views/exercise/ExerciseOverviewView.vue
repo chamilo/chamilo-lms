@@ -188,7 +188,6 @@
       <BaseMessage
         v-if="overview.maxAttempt > 0"
         :type="overview.attemptLimitReached ? 'danger' : 'info'"
-        variant="light"
       >
         {{ t("Attempts") }}: {{ overview.currentUserAttemptCount || 0 }} / {{ overview.maxAttempt || 0 }}
       </BaseMessage>

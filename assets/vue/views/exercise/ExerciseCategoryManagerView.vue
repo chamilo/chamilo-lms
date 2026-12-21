@@ -52,23 +52,17 @@
       </p>
     </section>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <form
       v-if="isFormVisible"
       class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="saveCategory"
     >
       <div class="grid gap-4 md:grid-cols-2">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="exercise-category-title"
           v-model="form.title"
           :label="t('Category name')"
+          :vuelidate-property="categoryValidation.title"
           name="categoryTitle"
         />
         <BaseTextArea
@@ -101,25 +95,18 @@
       @submit.prevent="importCategories"
     >
       <div class="grid gap-4 md:grid-cols-2">
-        <div class="space-y-2">
-          <label
-            class="text-sm font-medium text-gray-90"
-            for="exercise-category-csv-file"
-          >
-            {{ t("CSV file") }}
-          </label>
-          <input
-            id="exercise-category-csv-file"
-            accept=".csv,text/csv"
-            class="block w-full rounded border border-gray-25 bg-white px-3 py-2 text-sm"
-            name="csvFile"
-            type="file"
-            @change="selectImportFile"
-          />
-          <p class="text-xs text-gray-90">
-            {{ t("Select a CSV file containing title and description columns.") }}
-          </p>
-        </div>
+        <BaseFileUpload
+          id="exercise-category-csv-file"
+          :error-text="importValidation.importFile.$errors[0]?.$message"
+          :field-label="t('CSV file')"
+          :help-text="t('Select a CSV file containing title and description columns.')"
+          :is-invalid="importValidation.importFile.$error"
+          :label="t('Choose file')"
+          accept=".csv,text/csv"
+          name="csvFile"
+          @file-removed="importFile = null"
+          @file-selected="importFile = $event"
+        />
       </div>
       <div class="mt-4 flex flex-wrap gap-2">
         <BaseButton
@@ -203,11 +190,13 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -232,12 +221,19 @@ const isImporting = ref(false)
 const isFormVisible = ref(false)
 const isImportVisible = ref(false)
 const importFile = ref(null)
-const errorMessage = ref("")
 const editingCategoryId = ref(null)
 const form = reactive({
   title: "",
   description: "",
 })
+const categoryValidation = useVuelidate(
+  { title: { required: helpers.withMessage(t("This field is required"), required) } },
+  form,
+)
+const importValidation = useVuelidate(
+  { importFile: { required: helpers.withMessage(t("This field is required"), (value) => Boolean(value)) } },
+  { importFile },
+)
 
 const isQuestionCategoryPage = computed(() => props.categoryType === "question")
 const pageTitle = computed(() => (isQuestionCategoryPage.value ? t("Question categories") : t("Exercise categories")))
@@ -262,7 +258,6 @@ function getContextParams() {
 
 async function loadCategories() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseCategories(props.categoryType, getContextParams())
@@ -279,6 +274,7 @@ function startCreate() {
   editingCategoryId.value = null
   form.title = ""
   form.description = ""
+  categoryValidation.value.$reset()
   isImportVisible.value = false
   isFormVisible.value = true
 }
@@ -287,6 +283,7 @@ function startEdit(category) {
   editingCategoryId.value = Number(category.id || 0)
   form.title = displayText(category.title)
   form.description = displayText(category.description)
+  categoryValidation.value.$reset()
   isImportVisible.value = false
   isFormVisible.value = true
 }
@@ -300,9 +297,9 @@ function cancelForm() {
 
 function startImport() {
   importFile.value = null
+  importValidation.value.$reset()
   isFormVisible.value = false
   isImportVisible.value = true
-  errorMessage.value = ""
 }
 
 function cancelImport() {
@@ -337,11 +334,6 @@ function escapeCsvValue(value) {
   return `"${stringValue.replace(/"/g, '""')}"`
 }
 
-function selectImportFile(event) {
-  const files = event?.target?.files
-  importFile.value = files && files.length > 0 ? files[0] : null
-}
-
 function readFileAsText(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
@@ -352,13 +344,11 @@ function readFileAsText(file) {
 }
 
 async function importCategories() {
-  if (!importFile.value) {
-    errorMessage.value = t("This field is required")
+  if (!(await importValidation.value.$validate())) {
     return
   }
 
   isImporting.value = true
-  errorMessage.value = ""
 
   try {
     const csvContent = await readFileAsText(importFile.value)
@@ -390,14 +380,12 @@ async function importCategories() {
 }
 
 async function saveCategory() {
-  const title = form.title.trim()
-  if (!title) {
-    errorMessage.value = t("This field is required")
+  if (!(await categoryValidation.value.$validate())) {
     return
   }
 
+  const title = form.title.trim()
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     await exerciseService.saveExerciseCategoryAction(
@@ -431,7 +419,6 @@ function confirmDelete(category) {
 
 async function deleteCategory(category) {
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     await exerciseService.saveExerciseCategoryAction(

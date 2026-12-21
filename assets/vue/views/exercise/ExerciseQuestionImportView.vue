@@ -17,13 +17,6 @@
       />
     </div>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <form
       class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
       @submit.prevent="submitImport"
@@ -74,6 +67,7 @@
           <BaseFileUpload
             :accept="acceptedFileTypes"
             :label="t('Choose file')"
+            @file-removed="selectedFile = null"
             @file-selected="selectFile"
           />
           <p class="text-caption text-gray-50">
@@ -155,7 +149,6 @@ const correctScore = ref("")
 const incorrectScore = ref("")
 const selectedFile = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
 const rowErrors = ref([])
 const createdExerciseId = ref(null)
 const importedQuestionCount = ref(0)
@@ -242,12 +235,10 @@ function getContextParams() {
 
 function selectFile(file) {
   selectedFile.value = file || null
-  errorMessage.value = ""
 }
 
 async function loadImportData() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseQuestionImport(props.importType, getContextParams())
@@ -263,13 +254,7 @@ async function loadImportData() {
 }
 
 async function submitImport() {
-  if (!selectedFile.value) {
-    errorMessage.value = t("This field is required")
-    return
-  }
-
   isLoading.value = true
-  errorMessage.value = ""
   rowErrors.value = []
 
   const formData = new FormData()

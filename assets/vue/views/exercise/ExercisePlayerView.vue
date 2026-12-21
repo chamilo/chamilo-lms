@@ -1733,13 +1733,6 @@
           name="question_feedback_report"
           rows="5"
         />
-
-        <BaseMessage
-          v-if="questionFeedbackReportError"
-          type="danger"
-        >
-          {{ questionFeedbackReportError }}
-        </BaseMessage>
       </div>
 
       <template #footer>
@@ -2015,7 +2008,6 @@ const isSavingAnswer = ref(false)
 const isQuestionFeedbackReportDialogVisible = ref(false)
 const questionFeedbackReportQuestion = ref(null)
 const questionFeedbackReportText = ref("")
-const questionFeedbackReportError = ref("")
 const questionFeedbackReportSuccessQuestionId = ref(0)
 const isSubmittingQuestionFeedbackReport = ref(false)
 const isFinishingAttempt = ref(false)
@@ -2933,7 +2925,6 @@ function openQuestionFeedbackReport(question) {
 
   questionFeedbackReportQuestion.value = question
   questionFeedbackReportText.value = ""
-  questionFeedbackReportError.value = ""
   isQuestionFeedbackReportDialogVisible.value = true
 }
 
@@ -2945,7 +2936,6 @@ function closeQuestionFeedbackReport() {
   isQuestionFeedbackReportDialogVisible.value = false
   questionFeedbackReportQuestion.value = null
   questionFeedbackReportText.value = ""
-  questionFeedbackReportError.value = ""
 }
 
 async function submitQuestionFeedbackReport() {
@@ -2956,12 +2946,10 @@ async function submitQuestionFeedbackReport() {
   const questionId = Number(question?.id || 0)
 
   if (!exerciseId || !attemptId || !questionId || !feedback) {
-    questionFeedbackReportError.value = t("A comment is required.")
     return
   }
 
   isSubmittingQuestionFeedbackReport.value = true
-  questionFeedbackReportError.value = ""
 
   try {
     const response = await exerciseService.reportExerciseQuestionFeedback(
@@ -3134,7 +3122,6 @@ async function loadRuntime() {
     isQuestionFeedbackReportDialogVisible.value = false
     questionFeedbackReportQuestion.value = null
     questionFeedbackReportText.value = ""
-    questionFeedbackReportError.value = ""
     questionFeedbackReportSuccessQuestionId.value = 0
     confirmedSavedAnswers.value = false
     syncCountdownFromAttempt(activeAttempt.value)

@@ -33,13 +33,6 @@
       {{ t("Loading") }}
     </div>
 
-    <BaseMessage
-      v-if="errorMessage"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
     <form
       v-if="!isLoading"
       class="space-y-5"
@@ -65,13 +58,12 @@
 
       <div class="border-b border-gray-20" />
 
-      <BaseInputText
+      <BaseInputTextWithVuelidate
         id="exercise-title"
         v-model="form.title"
-        :is-invalid="formSubmitted && !form.title.trim()"
-        :label="t('Test name') + ' *'"
+        :label="t('Test name')"
+        :vuelidate-property="formValidation.title"
         name="title"
-        required
       />
 
       <button
@@ -576,10 +568,11 @@
                 :label="t('Question asked before filling in the field')"
               />
             </template>
-            <BaseTextArea
+            <BaseTextAreaWithVuelidate
               id="exercise-final-exam-json"
               v-model="finalExamAccessRuleJson"
               :label="t('Access conditions in JSON')"
+              :vuelidate-property="formValidation.finalExamAccessRule.json"
               :readonly="!form.finalExamAccessRule.editJson"
               class="font-mono text-sm"
               name="finalExamAccessRuleJson"
@@ -900,6 +893,8 @@
 <script setup>
 import { computed, defineComponent, h, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -908,10 +903,12 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
@@ -925,10 +922,8 @@ const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 
 const isLoading = ref(false)
 const isSaving = ref(false)
-const formSubmitted = ref(false)
 const showAdvancedSettings = ref(false)
 const showMetadata = ref(false)
-const errorMessage = ref("")
 const questionsUrl = ref("")
 const settings = ref({})
 const options = ref({})
@@ -1074,6 +1069,20 @@ const form = reactive({
   textWhenFinished: "",
   textWhenFinishedFailure: "",
 })
+const formValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("The title is required."), required) },
+    finalExamAccessRule: {
+      json: {
+        jsonObject: helpers.withMessage(
+          t("The JSON of the access conditions must be a JSON object."),
+          (value) => !form.finalExamAccessRule.editJson || undefined !== parseFinalExamJson(value),
+        ),
+      },
+    },
+  },
+  form,
+)
 
 const exerciseId = computed(() => Number(getQueryValue(route.params.exerciseId) || 0))
 const isEditMode = computed(() => exerciseId.value > 0)
@@ -1734,7 +1743,6 @@ function buildPayload() {
 
 async function loadConfiguration() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseConfiguration(
@@ -1751,16 +1759,12 @@ async function loadConfiguration() {
 }
 
 async function saveConfiguration() {
-  formSubmitted.value = true
-  errorMessage.value = ""
+  if (!(await formValidation.value.$validate())) {
+    // The JSON field is in the advanced settings: open them so that its error shows.
+    if (formValidation.value.finalExamAccessRule.json.$error) {
+      showAdvancedSettings.value = true
+    }
 
-  if (!form.title.trim()) {
-    errorMessage.value = t("The title is required.")
-    return
-  }
-
-  if (form.finalExamAccessRule.editJson && undefined === parseFinalExamJson(form.finalExamAccessRule.json)) {
-    errorMessage.value = t("The JSON of the access conditions must be a JSON object.")
     return
   }
 
@@ -1775,6 +1779,7 @@ async function saveConfiguration() {
 
     showSuccessNotification(t("Exercise settings saved."))
     fillForm(response)
+    formValidation.value.$reset()
 
     if (response.exerciseId) {
       await router.push({

@@ -23,16 +23,6 @@
     </section>
 
     <BaseMessage
-      v-if="errorMessage"
-      ref="errorAlert"
-      role="alert"
-      tabindex="-1"
-      type="danger"
-    >
-      {{ errorMessage }}
-    </BaseMessage>
-
-    <BaseMessage
       v-if="successMessage"
       ref="successAlert"
       role="status"
@@ -119,16 +109,18 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="aiken-topic-exercise-title"
             v-model="topicForm.exerciseTitle"
             :label="t('Quiz title')"
+            :vuelidate-property="topicValidation.exerciseTitle"
             name="exerciseTitle"
           />
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="aiken-topic-prompt"
             v-model="topicForm.topic"
             :label="t('Questions topic')"
+            :vuelidate-property="topicValidation.topic"
             name="quizName"
           />
           <BaseInputText
@@ -203,10 +195,11 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-2">
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="aiken-document-exercise-title"
             v-model="documentForm.exerciseTitle"
             :label="t('Quiz title')"
+            :vuelidate-property="documentValidation.exerciseTitle"
             name="documentExerciseTitle"
           />
           <BaseInputText
@@ -303,6 +296,14 @@
               </span>
             </label>
           </div>
+          <p
+            v-for="error in documentValidation.resourceFileId.$errors"
+            :key="error.$uid"
+            class="text-error"
+            role="alert"
+          >
+            {{ error.$message }}
+          </p>
         </div>
 
         <div class="flex justify-end">
@@ -386,11 +387,14 @@
 <script setup>
 import { computed, nextTick, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
@@ -406,7 +410,6 @@ const activeTab = ref("topic")
 const isLoadingConfig = ref(true)
 const isGenerating = ref(false)
 const isImporting = ref(false)
-const errorMessage = ref("")
 const successMessage = ref("")
 const generatedAikenText = ref("")
 const generatedExerciseTitle = ref("")
@@ -415,7 +418,6 @@ const documentSearch = ref("")
 const createdExerciseId = ref(null)
 const importedQuestionCount = ref(0)
 const skippedQuestionCount = ref(0)
-const errorAlert = ref(null)
 const successAlert = ref(null)
 const generatedContentSection = ref(null)
 
@@ -436,6 +438,16 @@ const documentForm = reactive({
   resourceFileId: 0,
   documentTitle: "",
 })
+
+const requiredField = helpers.withMessage(t("Required field"), required)
+const topicValidation = useVuelidate({ exerciseTitle: { requiredField }, topic: { requiredField } }, topicForm)
+const documentValidation = useVuelidate(
+  {
+    exerciseTitle: { requiredField },
+    resourceFileId: { requiredField: helpers.withMessage(t("Required field"), (value) => Number(value || 0) > 0) },
+  },
+  documentForm,
+)
 
 const textProviderOptions = computed(() => Array.isArray(config.value.textProviders) ? config.value.textProviders : [])
 const documentProviderOptions = computed(() => Array.isArray(config.value.documentProviders) ? config.value.documentProviders : [])
@@ -497,7 +509,6 @@ function selectedDocumentProvider() {
 }
 
 function clearMessages() {
-  errorMessage.value = ""
   successMessage.value = ""
 }
 
@@ -511,11 +522,6 @@ async function focusElement(elementRef) {
 
   element.scrollIntoView({ behavior: "smooth", block: "center" })
   element.focus({ preventScroll: true })
-}
-
-function setErrorMessage(message) {
-  errorMessage.value = message
-  void focusElement(errorAlert)
 }
 
 async function setSuccessMessage(message) {
@@ -544,24 +550,6 @@ function clearGeneratedContent() {
   generatedAikenText.value = ""
   generatedExerciseTitle.value = ""
   resetImportResult()
-}
-
-function ensureGenerationFields(mode) {
-  if (mode === "topic") {
-    if (!topicForm.exerciseTitle.trim() || !topicForm.topic.trim()) {
-      setErrorMessage(t("Required field"))
-      return false
-    }
-
-    return true
-  }
-
-  if (!documentForm.exerciseTitle.trim() || Number(documentForm.resourceFileId || 0) <= 0) {
-    setErrorMessage(t("Required field"))
-    return false
-  }
-
-  return true
 }
 
 async function loadGeneratorData() {
@@ -594,7 +582,7 @@ async function generateFromTopic() {
   clearMessages()
   resetImportResult()
 
-  if (!ensureGenerationFields("topic")) {
+  if (!(await topicValidation.value.$validate())) {
     return
   }
 
@@ -632,7 +620,7 @@ async function generateFromDocument() {
   clearMessages()
   resetImportResult()
 
-  if (!ensureGenerationFields("document")) {
+  if (!(await documentValidation.value.$validate())) {
     return
   }
 
@@ -674,11 +662,6 @@ async function importGeneratedAiken() {
   clearMessages()
 
   const text = generatedAikenText.value.trim()
-  if (!text) {
-    setErrorMessage(t("Required field"))
-    return
-  }
-
   const exerciseTitle = generatedExerciseTitle.value.trim() || t("Imported Aiken quiz")
   const filename = `${exerciseTitle.replace(/[^a-z0-9_-]+/gi, "_").replace(/^_+|_+$/g, "") || "aiken_quiz"}.txt`
   const file = new File([text], filename, { type: "text/plain" })

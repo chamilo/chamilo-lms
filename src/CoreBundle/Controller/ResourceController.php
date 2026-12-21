@@ -602,10 +602,12 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // This covers files uploaded before the MIME-type allowlist was introduced.
         $isSocialAttachment = 'social_post_attachments' === (string) $request->attributes->get('type');
         $isPersonalFile = $resourceNodeRepo->isPersonalFileNode($resourceNode);
-        $forcePersonalHtmlDownload = $isPersonalFile
+        $isMessageAttachment = 'message_attachments' === $resourceNode->getResourceType()?->getTitle()
+            || 'message_attachments' === (string) $request->attributes->get('type');
+        $forceHtmlDownload = ($isPersonalFile || $isMessageAttachment)
             && (str_contains($mimeType, 'html')
                 || (str_contains($mimeType, 'xml') && !str_contains($mimeType, 'svg')));
-        if ($forcePersonalHtmlDownload) {
+        if ($forceHtmlDownload) {
             $mimeType = 'application/octet-stream';
         }
 
@@ -639,7 +641,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
 
             case 'show':
             default:
-                $forceDownload = $forcePersonalHtmlDownload;
+                $forceDownload = $forceHtmlDownload;
 
                 // If it's an image then send it to Glide.
                 if (str_contains($mimeType, 'image')) {
@@ -828,7 +830,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         $response->headers->set('Content-Disposition', $disposition);
         $response->headers->set('Content-Type', $mimeType ?: 'application/octet-stream');
 
-        if ($forcePersonalHtmlDownload) {
+        if ($forceHtmlDownload) {
             $response->headers->set('X-Content-Type-Options', 'nosniff');
         }
         $response->headers->set('Content-Length', (string) $length);

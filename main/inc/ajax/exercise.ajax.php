@@ -1196,16 +1196,39 @@ switch ($action) {
                     }
                 }
                 if (!empty($fileList)) {
-                    foreach ($fileList as $n => $file) {
-                        $tmpFile = disable_dangerous_file(
-                            api_replace_dangerous_char($file['name'])
-                        );
+                    $userId = api_get_user_id();
+                    $courseQuota = (int) DocumentManager::get_course_quota();
+                    $maxUploadSize = min($courseQuota > 0 ? $courseQuota : 50 * 1024 * 1024, 100 * 1024 * 1024);
 
-                        file_put_contents(
-                            $tempDirectory.$tmpFile,
-                            fopen($file['tmp_name'], 'r'),
-                            FILE_APPEND
+                    foreach ($fileList as $n => $file) {
+                        if (empty($file['tmp_name']) || !is_uploaded_file($file['tmp_name'])) {
+                            continue;
+                        }
+                        $safeBaseName = basename((string) ($file['name'] ?? 'file.bin'));
+                        $tmpFile = 'exa_'.$userId.'_'.disable_dangerous_file(
+                            api_replace_dangerous_char($safeBaseName)
                         );
+                        $chunkPath = $tempDirectory.$tmpFile;
+                        if (!Security::check_abs_path($chunkPath, $tempDirectory)) {
+                            http_response_code(400);
+                            echo json_encode(['files' => [], 'errorStatus' => 1]);
+                            exit;
+                        }
+
+                        $existingSize = is_file($chunkPath) ? (int) filesize($chunkPath) : 0;
+                        $chunkSize = (int) filesize($file['tmp_name']);
+                        if ($existingSize + $chunkSize > $maxUploadSize) {
+                            @unlink($chunkPath);
+                            http_response_code(413);
+                            echo json_encode(['files' => [], 'errorStatus' => 1]);
+                            exit;
+                        }
+
+                        $stream = fopen($file['tmp_name'], 'rb');
+                        if (false !== $stream) {
+                            file_put_contents($chunkPath, $stream, FILE_APPEND | LOCK_EX);
+                            fclose($stream);
+                        }
                     }
                 }
             }
@@ -1255,7 +1278,14 @@ switch ($action) {
 
                     if (isset($_REQUEST['chunkAction']) && 'done' === $_REQUEST['chunkAction']) {
                         // to rename and move the finished file
-                        $chunkedFile = api_get_path(SYS_ARCHIVE_PATH).$file['name'];
+                        $tempDirectory = api_get_path(SYS_ARCHIVE_PATH);
+                        $safeBaseName = basename((string) ($file['name'] ?? 'file.bin'));
+                        $chunkedFile = $tempDirectory.'exa_'.$userId.'_'.disable_dangerous_file(
+                            api_replace_dangerous_char($safeBaseName)
+                        );
+                        if (!Security::check_abs_path($chunkedFile, $tempDirectory) || !is_file($chunkedFile)) {
+                            continue;
+                        }
                         $file['tmp_name'] = $chunkedFile;
                         $file['size'] = filesize($chunkedFile);
                         $file['copy_file'] = true;

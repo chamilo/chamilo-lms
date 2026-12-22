@@ -46227,3 +46227,36 @@ msgstr "Profile is in use."
 
 msgid "This level is in use."
 msgstr "This level is in use."
+
+msgid "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them."
+msgstr "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them."
+
+msgid "The owner of the schema: this user must already exist."
+msgstr "The owner of the schema: this user must already exist."
+
+msgid "Trust the server certificate (needed when the server signs its own)"
+msgstr "Trust the server certificate (needed when the server signs its own)"
+
+msgid "The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty."
+msgstr "The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty."
+
+msgid "Service name"
+msgstr "Service name"
+
+msgid "SQL Server (beta)"
+msgstr "SQL Server (beta)"
+
+msgid "Oracle (beta)"
+msgstr "Oracle (beta)"
+
+msgid "The database must be empty: the installation stops if it already contains tables."
+msgstr "The database must be empty: the installation stops if it already contains tables."
+
+msgid "PHP extensions for the database (at least one is required)"
+msgstr "PHP extensions for the database (at least one is required)"
+
+msgid "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page."
+msgstr "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page."
+
+msgid "The installation stops if the database already contains tables: nothing is erased."
+msgstr "The installation stops if the database already contains tables: nothing is erased."

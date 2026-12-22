@@ -266,6 +266,7 @@ $dbNameForm = 'chamilo';
 $dbPortForm = 3306;
 $dbDriverForm = InstallerDatabase::MYSQL;
 $dbSqlitePathForm = InstallerDatabase::DEFAULT_SQLITE_PATH;
+$dbTrustServerCertificateForm = '';
 $allowSelfReg = 'approval';
 $allowSelfRegProf = 1;
 $adminLastName = get_lang('Doe');
@@ -524,11 +525,19 @@ $institutionUrlFormResult = $institutionUrlForm;
 
 $stepData = [];
 
-// SQLite and PostgreSQL are beta, and only for new installations: anything else is MySQL/MariaDB.
-$dbDriverForm = 'update' === $installType ? InstallerDatabase::MYSQL : InstallerDatabase::normalizeType($dbDriverForm);
-if (InstallerDatabase::POSTGRESQL === $dbDriverForm && (int) $dbPortForm <= 0) {
-    $dbPortForm = InstallerDatabase::DEFAULT_POSTGRESQL_PORT;
+// SQLite, PostgreSQL, SQL Server and Oracle are beta, and only for new installations: anything else is
+// MySQL/MariaDB. Only the systems whose PHP extension is loaded can be chosen (the requirements step refuses to
+// go on when there is none).
+$availableDatabaseTypes = InstallerDatabase::availableTypes();
+$dbDriverForm = 'update' === $installType
+    ? InstallerDatabase::MYSQL
+    : InstallerDatabase::typeAmong($dbDriverForm, $availableDatabaseTypes);
+if (InstallerDatabase::MYSQL !== $dbDriverForm && (int) $dbPortForm <= 0) {
+    $dbPortForm = InstallerDatabase::defaultPort($dbDriverForm);
 }
+// A checkbox posts nothing when it is off.
+$dbTrustServerCertificate = InstallerDatabase::SQLSERVER === $dbDriverForm
+    && \in_array((string) $dbTrustServerCertificateForm, ['1', 'true', 'on'], true);
 
 if (isset($_POST['step2'])) {
     // STEP 3 : LICENSE
@@ -545,7 +554,8 @@ if (isset($_POST['step2'])) {
         $dbNameForm,
         (int) $dbPortForm,
         $dbDriverForm,
-        $dbSqlitePathForm
+        $dbSqlitePathForm,
+        $dbTrustServerCertificate
     );
 } elseif (isset($_POST['step4'])) {
     $current_step = 5;
@@ -730,6 +740,7 @@ if (isset($_POST['step2'])) {
         $stepData['dbNameForm'] = $dbNameForm;
         $stepData['dbDriverForm'] = $dbDriverForm;
         $stepData['dbSqlitePathForm'] = $dbSqlitePathForm;
+        $stepData['dbTrustServerCertificateForm'] = $dbTrustServerCertificate ? '1' : '';
     }
 } elseif (isset($_POST['step6'])) {
     //STEP 6 : INSTALLATION PROCESS
@@ -749,8 +760,8 @@ if (isset($_POST['step2'])) {
 
         set_file_folder_permissions();
 
-        // Sanitize database name: only letters, numbers and underscore/hyphen
-        $dbNameForm = preg_replace('/[^a-zA-Z0-9_\-]/', '', $dbNameForm);
+        // Sanitize database name: only letters, numbers and underscore/hyphen (and dots in an Oracle service name)
+        $dbNameForm = InstallerDatabase::sanitizeName($dbDriverForm, (string) $dbNameForm);
 
         $isSqliteInstall = InstallerDatabase::SQLITE === $dbDriverForm;
         $sqliteAbsolutePath = '';
@@ -768,7 +779,7 @@ if (isset($_POST['step2'])) {
                 error_log('ERROR: SQLite database file refused: '.implode(' ', $sqliteErrors));
                 $result = 1;
             }
-        } else {
+        } elseif (InstallerDatabase::canCreateDatabase($dbDriverForm)) {
             error_log("Connect to DB server as user {$dbUsernameForm}");
 
             // Connect to DB server (without selecting a database; PostgreSQL uses its maintenance one)
@@ -778,7 +789,9 @@ if (isset($_POST['step2'])) {
                 $dbPassForm,
                 null,
                 $dbPortForm,
-                $dbDriverForm
+                $dbDriverForm,
+                '',
+                $dbTrustServerCertificate
             );
 
             $manager = Database::getManager();
@@ -823,7 +836,8 @@ if (isset($_POST['step2'])) {
                     $dbNameForm,
                     $dbPortForm,
                     $dbDriverForm,
-                    $sqliteAbsolutePath
+                    $sqliteAbsolutePath,
+                    $dbTrustServerCertificate
                 );
             } catch (\Throwable $e) {
                 error_log('ERROR: Could not connect to target database: ' . $e->getMessage());
@@ -843,7 +857,12 @@ if (isset($_POST['step2'])) {
             try {
                 $tables = $dbSchemaManager->listTableNames();
 
-                if (count($tables) > 0) {
+                if (count($tables) > 0 && InstallerDatabase::requiresEmptyDatabase($dbDriverForm)) {
+                    // SQL Server and Oracle (beta): never drop what a database holds, the installation is for an
+                    // empty one (dropping tables one by one cannot get past the foreign keys anyway).
+                    error_log('ERROR: the database is not empty ('.count($tables).' tables), it must be empty for this database system.');
+                    $result = 1;
+                } elseif (count($tables) > 0) {
                     error_log('Existing tables detected. Cleaning database (dropping tables)...');
 
                     // MySQL / MariaDB: disable FK checks for easier cleanup
@@ -944,6 +963,7 @@ if (isset($_POST['step2'])) {
                 'name' => $dbNameForm,
                 'path' => $sqliteAbsolutePath,
                 'serverVersion' => InstallerDatabase::POSTGRESQL === $dbDriverForm ? (string) $detectedDbServerVersion : '',
+                'trustServerCertificate' => $dbTrustServerCertificate,
             ]);
             if (null !== $databaseUrl) {
                 setEnvDatabaseUrl($envFile, $databaseUrl);
@@ -1125,6 +1145,8 @@ $installerData = [
     'dbNameForm' => $dbNameForm,
     'dbDriverForm' => $dbDriverForm,
     'dbSqlitePathForm' => $dbSqlitePathForm,
+    'dbTrustServerCertificateForm' => $dbTrustServerCertificate ? '1' : '',
+    'availableDatabaseTypes' => $availableDatabaseTypes,
     'allowSelfReg' => $allowSelfReg,
     'allowSelfRegProf' => $allowSelfRegProf,
     'emailForm' => $emailForm,

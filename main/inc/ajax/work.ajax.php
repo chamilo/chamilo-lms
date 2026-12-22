@@ -95,6 +95,8 @@ switch ($action) {
             exit;
         } else {
             $workId = isset($_REQUEST['id']) ? $_REQUEST['id'] : '';
+            // Same access as upload.php.
+            protectWork($courseInfo, $workId);
             $workInfo = get_work_data_by_id($workId);
             $sessionId = api_get_session_id();
             $userId = api_get_user_id();

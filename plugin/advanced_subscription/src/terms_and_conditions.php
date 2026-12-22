@@ -22,6 +22,12 @@ $data['is_connected'] = true;
 $data['profile_completed'] = isset($_REQUEST['profile_completed']) ? floatval($_REQUEST['profile_completed']) : 0;
 $data['termsRejected'] = isset($_REQUEST['r']) ? intval($_REQUEST['r']) : 0;
 
+// Only links signed by the plugin can be displayed (and signed again)
+$hash = isset($_REQUEST['v']) ? (string) $_REQUEST['v'] : '';
+if ('' === $hash || !hash_equals($plugin->generateHash($data), $hash)) {
+    api_not_allowed(true);
+}
+
 // Init template
 $tpl = new Template($plugin->get_lang('plugin_title'));
 

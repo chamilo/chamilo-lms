@@ -1031,6 +1031,19 @@ When("I fill in {string} with a unique value prefixed {string}", async ({ page }
   await fillReliably(await resolveField(page, field), `${prefix}${Date.now() % 1_000_000}`)
 })
 
+// Not ported — new, for databaseBeta.feature's learner. The e-mail address of an account is unique, and the
+// soft-deleted accounts keep theirs reserved, so a fixed address collides on a second run against the same database.
+// Not ported — new, for installDatabaseBeta.feature. Step 4 of the web installer offers only the database systems whose
+// PHP extension is loaded, in a PrimeVue select; choosing one that is not offered fails here, which is the point.
+When("I choose the database system {string}", async ({ page }, system: string) => {
+  await page.locator("#dbDriverForm_alt").click()
+  await page.locator("[role=option]", { hasText: system }).first().click()
+})
+
+When("I fill in {string} with a unique email prefixed {string}", async ({ page }, field: string, prefix: string) => {
+  await fillReliably(await resolveField(page, field), `${prefix}${Date.now() % 1_000_000}@example.com`)
+})
+
 // Not ported — new. Submits a search/filter field by pressing Enter IN the
 // field, rather than hunting for a separate submit button.
 //

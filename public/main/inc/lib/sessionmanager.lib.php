@@ -2522,14 +2522,15 @@ class SessionManager
                     $content
                 );
 
-                // Record message in system.
+                // Record message in system, without a second email.
                 MessageManager::send_message_simple(
                     $user_id,
                     $subject,
                     $content,
                     api_get_user_id(),
                     false,
-                    true
+                    true,
+                    sendEmailNotification: false
                 );
             }
         }
@@ -2705,14 +2706,15 @@ class SessionManager
             $content
         );
 
-        // Record message in system
+        // Record message in system, without a second email
         MessageManager::send_message_simple(
             $boss->getId(),
             $subject,
             $content,
             api_get_user_id(),
             false,
-            true
+            true,
+            sendEmailNotification: false
         );
     }
 

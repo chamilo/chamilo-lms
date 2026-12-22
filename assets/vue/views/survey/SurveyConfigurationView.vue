@@ -100,10 +100,10 @@
             :disabled="isEditMode"
             :form-submitted="formSubmitted"
             :help-text="isEditMode ? t('The survey code cannot be changed after creation.') : ''"
-            :is-invalid="isCodeInvalid"
+            :is-invalid="v$.code.$error"
             :label="isEditMode ? t('Code') : requiredLabel(t('Code'))"
             :required="!isEditMode"
-            :error-text="t('Required field')"
+            :error-text="v$.code.$errors[0]?.$message"
             aria-required="true"
             maxlength="40"
             name="survey_code"
@@ -120,10 +120,10 @@
               :title="requiredLabel(t('Survey title'))"
             />
             <p
-              v-if="isTitleInvalid"
+              v-if="v$.title.$error"
               class="mt-1 text-sm text-danger"
             >
-              {{ t("Required field") }}
+              {{ v$.title.$errors[0]?.$message }}
             </p>
           </div>
 
@@ -150,8 +150,8 @@
           <BaseCalendar
             id="available_from"
             v-model="form.availableFrom"
-            :error-text="t('Invalid date')"
-            :is-invalid="isAvailableFromInvalid"
+            :error-text="v$.availableFrom.$errors[0]?.$message"
+            :is-invalid="v$.availableFrom.$error"
             :label="requiredLabel(t('Start Date'))"
             :show-time="true"
           />
@@ -159,8 +159,8 @@
           <BaseCalendar
             id="available_until"
             v-model="form.availableUntil"
-            :error-text="t('Invalid date')"
-            :is-invalid="isAvailableUntilInvalid"
+            :error-text="v$.availableUntil.$errors[0]?.$message"
+            :is-invalid="v$.availableUntil.$error"
             :label="requiredLabel(t('End date'))"
             :show-time="true"
           />
@@ -332,8 +332,9 @@
                 id="category_id"
                 v-model="form.gradebookCategoryId"
                 :disabled="!form.gradebookEnabled"
-                :is-invalid="isGradebookCategoryInvalid"
+                :is-invalid="v$.gradebookCategoryId.$error"
                 :label="t('Select assessment')"
+                :message-text="v$.gradebookCategoryId.$errors[0]?.$message"
                 :options="gradebookCategoryOptions"
                 name="category_id"
               />
@@ -448,10 +449,12 @@ import ResourceLanguageSelector from "../../components/resources/ResourceLanguag
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import surveyService from "../../services/surveyService"
 import surveyTemplateService from "../../services/surveyTemplateService"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required, requiredIf } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -473,13 +476,44 @@ const form = ref(createEmptyForm())
 
 const isEditMode = computed(() => Number(route.params.surveyId || 0) > 0)
 const surveyId = computed(() => Number(route.params.surveyId || 0))
-const isCodeInvalid = computed(() => formSubmitted.value && !isEditMode.value && !form.value.code.trim())
-const isTitleInvalid = computed(() => formSubmitted.value && !stripHtml(form.value.title).trim())
-const isAvailableFromInvalid = computed(() => formSubmitted.value && !form.value.availableFrom)
-const isAvailableUntilInvalid = computed(() => formSubmitted.value && !form.value.availableUntil)
-const isGradebookCategoryInvalid = computed(
-  () => formSubmitted.value && form.value.gradebookEnabled && !form.value.gradebookCategoryId,
-)
+
+const rules = computed(() => ({
+  code: {
+    required: helpers.withMessage(
+      t("The survey code is required."),
+      requiredIf(() => !isEditMode.value),
+    ),
+  },
+  title: {
+    required: helpers.withMessage(t("The survey title is required."), (value) => "" !== stripHtml(value).trim()),
+  },
+  availableFrom: {
+    required: helpers.withMessage(t("Invalid date"), required),
+    beforeEnd: helpers.withMessage(
+      t("The first date should be before the end date"),
+      (value) => !value || !form.value.availableUntil || !(value > form.value.availableUntil),
+    ),
+  },
+  availableUntil: {
+    required: helpers.withMessage(t("Invalid date"), required),
+  },
+  gradebookCategoryId: {
+    required: helpers.withMessage(
+      t("Select assessment"),
+      requiredIf(() => form.value.gradebookEnabled),
+    ),
+  },
+}))
+const v$ = useVuelidate(rules, form)
+
+// Field ids in display order, to focus the first invalid one.
+const FIELD_IDS = {
+  code: "survey_code",
+  title: "survey_title",
+  availableFrom: "available_from",
+  availableUntil: "available_until",
+  gradebookCategoryId: "category_id",
+}
 
 const visibleResultOptions = computed(() => translateOptions(options.value.visibleResults || []))
 const surveyTypeOptions = computed(() => translateOptions(options.value.surveyTypes || []))
@@ -810,53 +844,22 @@ async function applySelectedTemplate() {
   }
 }
 
-function validateForm() {
-  firstInvalidFieldId.value = ""
+/**
+ * Validate the form and remember the first invalid field.
+ *
+ * @returns {Promise<boolean>} True when the form is valid.
+ */
+async function validateForm() {
+  const isValid = await v$.value.$validate()
+  const firstInvalidKey = Object.keys(FIELD_IDS).find((key) => v$.value[key].$error)
 
-  if (!isEditMode.value && !form.value.code.trim()) {
-    showWarningNotification(t("The survey code is required."))
-    firstInvalidFieldId.value = "survey_code"
+  firstInvalidFieldId.value = firstInvalidKey ? FIELD_IDS[firstInvalidKey] : ""
 
-    return false
-  }
-
-  if (!stripHtml(form.value.title).trim()) {
-    showWarningNotification(t("The survey title is required."))
-    firstInvalidFieldId.value = "survey_title"
-
-    return false
-  }
-
-  if (!form.value.availableFrom) {
-    showWarningNotification(t("Invalid date"))
-    firstInvalidFieldId.value = "available_from"
-
-    return false
-  }
-
-  if (!form.value.availableUntil) {
-    showWarningNotification(t("Invalid date"))
-    firstInvalidFieldId.value = "available_until"
-
-    return false
-  }
-
-  if (form.value.availableFrom > form.value.availableUntil) {
-    showWarningNotification(t("The first date should be before the end date"))
-    firstInvalidFieldId.value = "available_from"
-
-    return false
-  }
-
-  if (form.value.gradebookEnabled && !form.value.gradebookCategoryId) {
-    showWarningNotification(t("Select assessment"))
-    firstInvalidFieldId.value = "category_id"
+  if ("gradebookCategoryId" === firstInvalidKey) {
     showAdvancedSettings.value = true
-
-    return false
   }
 
-  return true
+  return isValid
 }
 
 function buildPayload() {
@@ -898,7 +901,7 @@ async function focusFirstInvalidField() {
 async function submitForm() {
   formSubmitted.value = true
 
-  if (!validateForm()) {
+  if (!(await validateForm())) {
     await focusFirstInvalidField()
 
     return

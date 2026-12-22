@@ -150,6 +150,13 @@
             >
               {{ field.helpText }}
             </p>
+            <p
+              v-if="profileValidation[field.key]?.$error"
+              class="text-error"
+              data-validation-error
+            >
+              {{ profileValidation[field.key].$errors[0].$message }}
+            </p>
           </div>
         </div>
       </div>
@@ -372,6 +379,14 @@
           >
             {{ t("This question type is not supported in the modern survey view.") }}
           </BaseMessage>
+
+          <p
+            v-if="answerValidation[String(question.iid)]?.$error"
+            class="mt-2 text-error"
+            data-validation-error
+          >
+            {{ answerValidation[String(question.iid)].$errors[0].$message }}
+          </p>
         </article>
       </div>
 
@@ -409,7 +424,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue"
+import { computed, nextTick, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -421,13 +436,15 @@ import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import Fieldset from "primevue/fieldset"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -478,6 +495,50 @@ const totalPages = computed(() => Math.max(1, pages.value.length))
 const currentQuestionIds = computed(() => pages.value[currentPageIndex.value] || [])
 const currentQuestions = computed(() => questions.value.filter((question) => currentQuestionIds.value.includes(Number(question.iid))))
 const currentVisibleQuestions = computed(() => currentQuestions.value.filter((question) => isQuestionVisible(question)))
+
+const profileRules = computed(() => {
+  if (previewMode.value || currentPageIndex.value !== 0) {
+    return {}
+  }
+
+  return Object.fromEntries(
+    profileFields.value
+      .filter((field) => field.required)
+      .map((field) => [
+        field.key,
+        {
+          required: helpers.withMessage(t("Required field"), (value) =>
+            Array.isArray(value) ? value.length > 0 : String(value ?? "").trim() !== "",
+          ),
+        },
+      ]),
+  )
+})
+const profileValidation = useVuelidate(profileRules, profileValues)
+
+const answerRules = computed(() => {
+  if (previewMode.value) {
+    return {}
+  }
+
+  return Object.fromEntries(
+    currentVisibleQuestions.value
+      .filter((question) => isMandatoryQuestionType(question.type) && question.isRequired)
+      .map((question) => [
+        String(question.iid),
+        {
+          required: helpers.withMessage(
+            t("Required field"),
+            (value) =>
+              hasAnswerValue(question.type, value) ||
+              ("multiplechoiceother" === question.type &&
+                String(otherAnswers.value[String(question.iid)] || "").trim() !== ""),
+          ),
+        },
+      ]),
+  )
+})
+const answerValidation = useVuelidate(answerRules, answers)
 const canGoNext = computed(() => currentPageIndex.value < totalPages.value - 1)
 const canGoBack = computed(() => settings.value.backwardsEnabled && currentPageIndex.value > 0)
 
@@ -779,55 +840,26 @@ function isMandatoryQuestionType(type) {
   return ["yesno", "multiplechoice", "personality_choice", "personality_agreement", "personality_scale", "personality_order"].includes(type)
 }
 
-function validateProfileFields() {
-  if (!profileFields.value.length) {
+/**
+ * Validate the profile fields and the mandatory questions of the current page,
+ * and scroll to the first error.
+ *
+ * @returns {Promise<boolean>} True when the page is valid.
+ */
+async function validateCurrentPage() {
+  const results = await Promise.all([profileValidation.value.$validate(), answerValidation.value.$validate()])
+
+  if (results.every(Boolean)) {
+    profileValidation.value.$reset()
+    answerValidation.value.$reset()
+
     return true
   }
 
-  for (const field of profileFields.value) {
-    if (!field.required) {
-      continue
-    }
+  await nextTick()
+  document.querySelector("[data-validation-error]")?.scrollIntoView({ behavior: "smooth", block: "center" })
 
-    const value = profileValues.value[field.key]
-    const hasValue = Array.isArray(value) ? value.length > 0 : String(value ?? "").trim() !== ""
-    if (!hasValue) {
-      showWarningNotification(t("Please complete the required profile fields."))
-
-      return false
-    }
-  }
-
-  return true
-}
-
-function validateCurrentPage() {
-  if (previewMode.value) {
-    return true
-  }
-
-  if (currentPageIndex.value === 0 && !validateProfileFields()) {
-    return false
-  }
-
-  for (const question of currentVisibleQuestions.value) {
-    if (!isMandatoryQuestionType(question.type) || !question.isRequired) {
-      continue
-    }
-
-    const questionId = String(question.iid)
-    const value = answers.value[questionId]
-    if (question.type === "multiplechoiceother" && String(otherAnswers.value[questionId] || "").trim() !== "") {
-      continue
-    }
-
-    if (!hasAnswerValue(question.type, value)) {
-      showWarningNotification(t("Please answer all mandatory questions."))
-      return false
-    }
-  }
-
-  return true
+  return false
 }
 
 function hasAnswerValue(type, value) {
@@ -862,8 +894,8 @@ function hasAnswerValue(type, value) {
   return value !== undefined && value !== null && String(value).trim() !== "" && Number(value || 0) !== 0
 }
 
-function goToNextPage() {
-  if (!validateCurrentPage()) {
+async function goToNextPage() {
+  if (!(await validateCurrentPage())) {
     return
   }
 
@@ -886,7 +918,7 @@ async function submitSurvey() {
     return
   }
 
-  if (!validateAllPages()) {
+  if (!(await validateAllPages())) {
     return
   }
 
@@ -915,10 +947,12 @@ async function submitSurvey() {
   }
 }
 
-function validateAllPages() {
+async function validateAllPages() {
   for (let pageIndex = 0; pageIndex < pages.value.length; pageIndex++) {
     currentPageIndex.value = pageIndex
-    if (!validateCurrentPage()) {
+    // The validation rules follow the current page.
+    await nextTick()
+    if (!(await validateCurrentPage())) {
       return false
     }
   }

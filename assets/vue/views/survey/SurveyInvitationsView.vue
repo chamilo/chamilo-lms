@@ -135,18 +135,20 @@
         </div>
 
         <div class="space-y-4">
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="survey_mail_subject"
             v-model="mailSubject"
             :label="t('Mail subject')"
+            :vuelidate-property="mailValidation.mailSubject"
             name="survey_mail_subject"
           />
 
           <div>
-            <BaseTextArea
+            <BaseTextAreaWithVuelidate
               id="survey_mail_text"
               v-model="mailText"
-              label="E-mail message"
+              :label="t('E-mail message')"
+              :vuelidate-property="mailValidation.mailText"
               name="survey_mail_text"
               rows="6"
             />
@@ -421,16 +423,20 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, requiredIf } from "@vuelidate/validators"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -452,6 +458,18 @@ const selectedGroupIds = ref([])
 const mailSubject = ref("")
 const mailText = ref("")
 const sendMail = ref(true)
+
+const requiredWhenSending = helpers.withMessage(
+  t("Mail subject and message are required when sending mail."),
+  requiredIf(() => sendMail.value),
+)
+const mailValidation = useVuelidate(
+  {
+    mailSubject: { requiredWhenSending },
+    mailText: { requiredWhenSending },
+  },
+  { mailSubject, mailText },
+)
 const resendToAll = ref(false)
 const remindUnanswered = ref(false)
 const hideLink = ref(false)
@@ -668,9 +686,7 @@ async function loadInvitationData() {
 }
 
 async function publishSurvey() {
-
-  if (sendMail.value && (!mailSubject.value.trim() || !mailText.value.trim())) {
-    showWarningNotification(t("Mail subject and message are required when sending mail."))
+  if (!(await mailValidation.value.$validate())) {
     return
   }
 

@@ -110,13 +110,21 @@
         {{ typeHelpText }}
       </BaseMessage>
 
-      <BaseTinyEditor
-        editor-id="survey_question_text"
-        v-model="form.question"
-        :editor-config="smallEditorConfig"
-        :full-page="false"
-        :title="t('Question')"
-      />
+      <div>
+        <BaseTinyEditor
+          editor-id="survey_question_text"
+          v-model="form.question"
+          :editor-config="smallEditorConfig"
+          :full-page="false"
+          :title="t('Question')"
+        />
+        <p
+          v-if="questionValidation.question.$error"
+          class="mt-1 text-error"
+        >
+          {{ questionValidation.question.$errors[0].$message }}
+        </p>
+      </div>
 
       <div
         v-if="allowsParent"
@@ -134,7 +142,9 @@
           v-if="Number(form.parentQuestionId || 0) > 0"
           id="survey_question_parent_option"
           v-model="form.parentOptionId"
+          :is-invalid="questionValidation.parentOptionId.$error"
           :label="t('Option')"
+          :message-text="questionValidation.parentOptionId.$errors[0]?.$message"
           :options="availableParentOptions"
           name="parent_option_id"
         />
@@ -153,6 +163,8 @@
           v-if="requiresMaxValue"
           id="survey_question_max_value"
           v-model="form.maxValue"
+          :error-text="questionValidation.maxValue.$errors[0]?.$message"
+          :is-invalid="questionValidation.maxValue.$error"
           :label="t('Maximum score')"
           :max="100"
           :min="1"
@@ -180,6 +192,13 @@
             @click="addOption"
           />
         </div>
+
+        <p
+          v-if="questionValidation.options.$error"
+          class="mb-4 text-error"
+        >
+          {{ questionValidation.options.$errors[0].$message }}
+        </p>
 
         <div class="space-y-3">
           <div
@@ -409,9 +428,11 @@ import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyTemplateService from "../../services/surveyTemplateService"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 
 const { t } = useI18n()
-const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 const { requireConfirmation } = useConfirmation()
@@ -444,6 +465,36 @@ const allowsParent = computed(() => form.value.type !== "pagebreak")
 const showsMandatoryField = computed(() => ["yesno", "multiplechoice"].includes(form.value.type))
 const usesPlainOptionInput = computed(() => form.value.type === "dropdown")
 const editableOptions = computed(() => form.value.options.filter((option) => !option.isOther))
+
+const questionRules = computed(() => ({
+  question: {
+    notBlank: helpers.withMessage(t("The question text is required."), (value) => "" !== stripHtml(value).trim()),
+  },
+  maxValue: {
+    positive: helpers.withMessage(
+      t("The maximum score is required."),
+      (value) => "score" !== form.value.type || Number(value || 0) > 0,
+    ),
+  },
+  parentOptionId: {
+    selected: helpers.withMessage(
+      t("Please select a parent option."),
+      (value) => Number(form.value.parentQuestionId || 0) <= 0 || Number(value || 0) > 0,
+    ),
+  },
+  options: {
+    filled: helpers.withMessage(t("Please fill all answer options."), () => {
+      if (!needsOptions.value) {
+        return true
+      }
+
+      const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
+
+      return filledOptions.length >= ("score" === form.value.type ? 1 : 2)
+    }),
+  },
+}))
+const questionValidation = useVuelidate(questionRules, form)
 const canAddOptions = computed(() => !["yesno", "percentage", "selectivedisplay"].includes(form.value.type))
 const canRemoveOptions = computed(
   () => !["yesno", "percentage", "selectivedisplay"].includes(form.value.type) && editableOptions.value.length > 2,
@@ -576,6 +627,7 @@ function startEdit(question) {
 }
 
 function showForm() {
+  questionValidation.value.$reset()
   isFormVisible.value = true
   void focusFormStart()
 }
@@ -684,31 +736,6 @@ function displayText(value, fallback = "") {
   return plainValue || fallback
 }
 
-function validateForm() {
-  if (!stripHtml(form.value.question).trim()) {
-    showWarningNotification(t("The question text is required."))
-    return false
-  }
-  if (form.value.type === "score" && Number(form.value.maxValue || 0) <= 0) {
-    showWarningNotification(t("The maximum score is required."))
-    return false
-  }
-  if (Number(form.value.parentQuestionId || 0) > 0 && Number(form.value.parentOptionId || 0) <= 0) {
-    showWarningNotification(t("Please select a parent option."))
-    return false
-  }
-  if (needsOptions.value) {
-    const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
-    const minimumOptions = form.value.type === "score" ? 1 : 2
-    if (filledOptions.length < minimumOptions) {
-      showWarningNotification(t("Please fill all answer options."))
-      return false
-    }
-  }
-
-  return true
-}
-
 function buildPayload() {
   const payload = {
     question: form.value.question,
@@ -733,7 +760,7 @@ function buildPayload() {
 }
 
 async function submitQuestion() {
-  if (!validateForm()) {
+  if (!(await questionValidation.value.$validate())) {
     return
   }
 

@@ -295,6 +295,10 @@ class Message
     public function addReceiver(MessageRelUser $messageRelUser): self
     {
         if (!$this->receivers->contains($messageRelUser)) {
+            if (null !== $messageRelUser->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message receiver.');
+            }
+
             $this->receivers->add($messageRelUser);
 
             $messageRelUser->setMessage($this);

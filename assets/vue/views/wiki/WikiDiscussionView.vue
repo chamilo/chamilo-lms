@@ -169,47 +169,29 @@
         <template #title>{{ t("Add comment") }}</template>
 
         <form class="space-y-4" @submit.prevent="submitComment">
-          <div>
-            <label
-              for="wiki_discussion_comment"
-              class="mb-2 block text-sm font-medium text-gray-90"
-            >
-              {{ t("Comments") }}
-            </label>
-            <textarea
-              id="wiki_discussion_comment"
-              v-model="form.comment"
-              name="comment"
-              rows="5"
-              class="w-full rounded-lg border border-gray-30 bg-white px-3 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none"
-              :placeholder="t('Comments')"
-            ></textarea>
-          </div>
+          <BaseTextArea
+            id="wiki_discussion_comment"
+            v-model="form.comment"
+            label="Comments"
+            name="comment"
+            rows="5"
+          />
 
           <div class="max-w-xs">
-            <label
-              for="wiki_discussion_rating"
-              class="mb-2 block text-sm font-medium text-gray-90"
-            >
-              {{ t("Rating") }}
-            </label>
-            <select
+            <BaseSelect
               id="wiki_discussion_rating"
-              v-model="form.rating"
-              name="rating"
-              class="w-full rounded-lg border border-gray-30 bg-white px-3 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none disabled:bg-gray-20"
+              :model-value="form.rating"
               :disabled="!discussion.canRate"
+              :label="t('Rating')"
+              :options="ratingOptions"
+              allow-clear
+              name="rating"
+              @update:model-value="form.rating = $event ?? ''"
+            />
+            <p
+              v-if="!discussion.canRate"
+              class="-mt-4 text-xs text-gray-90"
             >
-              <option value="">-</option>
-              <option
-                v-for="rating in ratingOptions"
-                :key="rating"
-                :value="String(rating)"
-              >
-                {{ rating }}
-              </option>
-            </select>
-            <p v-if="!discussion.canRate" class="mt-2 text-xs text-gray-90">
               {{ t("Ratings are blocked in this discussion") }}
             </p>
           </div>
@@ -284,6 +266,8 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue";
 import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
@@ -300,7 +284,10 @@ const isSubmitting = ref(false);
 const loadFailed = ref(false);
 const discussion = reactive(createEmptyDiscussion());
 const form = reactive({ comment: "", rating: "" });
-const ratingOptions = Array.from({ length: 11 }, (_, index) => index);
+const ratingOptions = Array.from({ length: 11 }, (_, index) => ({
+  label: String(index),
+  value: String(index),
+}));
 
 const formattedAverage = computed(() =>
   Number(discussion.averageRating || 0).toFixed(2),

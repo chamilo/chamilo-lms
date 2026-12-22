@@ -286,22 +286,15 @@
                   <div
                     v-for="index in 3"
                     :key="index"
-                    class="grid gap-4 rounded-lg border border-gray-20 p-4 lg:grid-cols-[minmax(0,1fr)_16rem]"
+                    class="grid gap-x-4 lg:grid-cols-[minmax(0,1fr)_16rem]"
                   >
-                    <div>
-                      <label
-                        class="mb-1 block text-sm font-medium text-gray-90"
-                        :for="`wiki_feedback_${index}`"
-                      >
-                        {{ feedbackLabel(index) }}
-                      </label>
-                      <textarea
-                        :id="`wiki_feedback_${index}`"
-                        v-model="form[`feedback${index}`]"
-                        class="min-h-24 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
-                        :name="`feedback${index}`"
-                      ></textarea>
-                    </div>
+                    <BaseTextArea
+                      :id="`wiki_feedback_${index}`"
+                      v-model="form[`feedback${index}`]"
+                      :label="feedbackLabel(index)"
+                      :name="`feedback${index}`"
+                      rows="3"
+                    />
 
                     <BaseSelect
                       :id="`wiki_feedback_progress_${index}`"
@@ -315,8 +308,8 @@
                   </div>
                 </div>
 
-                <div class="grid gap-4 lg:grid-cols-2">
-                  <div class="space-y-3 rounded-lg border border-gray-20 p-4">
+                <div class="grid gap-x-4 lg:grid-cols-2">
+                  <div>
                     <BaseCheckbox
                       id="wiki_use_start_date"
                       v-model="useStartDate"
@@ -337,7 +330,7 @@
                     />
                   </div>
 
-                  <div class="space-y-3 rounded-lg border border-gray-20 p-4">
+                  <div>
                     <BaseCheckbox
                       id="wiki_use_end_date"
                       v-model="useEndDate"
@@ -366,7 +359,7 @@
                   name="delayedSubmit"
                 />
 
-                <div class="grid gap-4 lg:grid-cols-2">
+                <div class="grid gap-x-4 lg:grid-cols-2">
                   <BaseInputText
                     id="wiki_max_words"
                     v-model="form.maxWords"
@@ -424,6 +417,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue";
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue";
@@ -621,7 +615,8 @@ function serializeDate(value) {
 }
 
 function feedbackLabel(index) {
-  const labels = [t("First message"), t("Second message"), t("Third message")];
+  // BaseTextArea translates its label.
+  const labels = ["First message", "Second message", "Third message"];
 
   return labels[index - 1];
 }

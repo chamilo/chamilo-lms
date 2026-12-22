@@ -150,7 +150,7 @@ onMounted(loadConfiguration)
       novalidate
       @submit.prevent="save"
     >
-      <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <section>
         <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Basic information") }}</h2>
 
         <div class="grid gap-5 md:grid-cols-2">
@@ -173,7 +173,7 @@ onMounted(loadConfiguration)
         </div>
       </section>
 
-      <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <section>
         <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Survey behavior") }}</h2>
 
         <div class="grid gap-4 md:grid-cols-2">
@@ -227,7 +227,7 @@ onMounted(loadConfiguration)
         </div>
       </section>
 
-      <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <section>
         <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Survey messages") }}</h2>
 
         <div class="space-y-5">

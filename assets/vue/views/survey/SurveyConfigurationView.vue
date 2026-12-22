@@ -58,10 +58,7 @@
       novalidate
       @submit.prevent="submitForm"
     >
-      <div
-        v-if="!isEditMode && form.surveyType !== 1 && templateOptions.length > 0"
-        class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
+      <div v-if="!isEditMode && form.surveyType !== 1 && templateOptions.length > 0">
         <div class="mb-5 flex items-center gap-3">
           <BaseIcon
             icon="copy"
@@ -87,7 +84,7 @@
         />
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <div>
         <div class="mb-6 flex items-center gap-3">
           <BaseIcon
             icon="information"
@@ -140,7 +137,7 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <div>
         <div class="mb-6 flex items-center gap-3">
           <BaseIcon
             icon="agenda-event"
@@ -170,7 +167,7 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <div>
         <div class="mb-6 flex items-center gap-3">
           <BaseIcon
             icon="settings"
@@ -262,7 +259,7 @@
         </BaseMessage>
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
+      <div>
         <div class="mb-6 flex items-center gap-3">
           <BaseIcon
             icon="comment"
@@ -312,7 +309,7 @@
 
           <div
             v-if="form.surveyType !== 1 && gradebookCategoryOptions.length > 0"
-            class="rounded-xl border border-gray-20 bg-white p-4 md:col-span-2"
+            class="md:col-span-2"
           >
             <div class="mb-4 flex items-center gap-3">
               <BaseIcon
@@ -355,7 +352,7 @@
 
           <div
             v-if="isEditMode && !form.anonymous && settings.showProfileFormSupported"
-            class="rounded-xl border border-gray-20 bg-white p-4 md:col-span-2"
+            class="md:col-span-2"
           >
             <BaseCheckbox
               id="show_form_profile"
@@ -406,9 +403,7 @@
         </div>
       </BaseAdvancedSettingsButton>
 
-      <div
-        class="flex flex-col-reverse gap-3 rounded-2xl border border-gray-20 bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-end"
-      >
+      <div class="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-end">
         <BaseButton
           v-if="isLearningPathContext"
           :label="t('Cancel')"

@@ -160,10 +160,7 @@
         />
       </div>
 
-      <div
-        v-if="needsOptions"
-        class="rounded-xl border border-gray-20 bg-gray-10 p-4"
-      >
+      <div v-if="needsOptions">
         <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 class="font-semibold text-gray-90">{{ t("Answer options") }}</h3>

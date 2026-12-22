@@ -20,7 +20,7 @@
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
       <form
-        class="space-y-5 rounded-xl border border-gray-25 bg-white p-5 shadow-sm"
+        class="space-y-5"
         novalidate
         @submit.prevent="confirmCopySurvey"
       >

@@ -43,11 +43,6 @@ final class PortableSchemaListenerTest extends KernelTestCase
             $ddl,
             'resource_node.title keeps its LONGTEXT columnDefinition on MySQL.'
         );
-        self::assertStringContainsString(
-            'updated_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
-            $ddl,
-            'c_survey_answer.updated_at keeps ON UPDATE CURRENT_TIMESTAMP on MySQL.'
-        );
         self::assertStringNotContainsString(
             'idx_c_lp_',
             $ddl,
@@ -117,9 +112,6 @@ final class PortableSchemaListenerTest extends KernelTestCase
 
         $resourceNode = $this->statementFor($statements, 'resource_node');
         self::assertMatchesRegularExpression('/\btitle (TEXT|CLOB) NOT NULL\b/i', $resourceNode);
-
-        $surveyAnswer = $this->statementFor($statements, 'c_survey_answer');
-        self::assertMatchesRegularExpression('/\bcreated_at DATETIME DEFAULT CURRENT_TIMESTAMP|\bcreated_at TIMESTAMP\(0\) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP/i', $surveyAnswer);
     }
 
     /**

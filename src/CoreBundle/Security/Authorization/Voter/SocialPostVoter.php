@@ -84,6 +84,11 @@ class SocialPostVoter extends Voter
                     return false;
                 }
 
+                $parent = $post->getParent();
+                if (null !== $parent && !$this->voteOnAttribute(self::VIEW, $parent, $token)) {
+                    return false;
+                }
+
                 return true;
 
             case self::EDIT:

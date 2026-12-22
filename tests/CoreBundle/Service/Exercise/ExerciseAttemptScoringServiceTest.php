@@ -6,7 +6,11 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Service\Exercise;
 
+use Chamilo\CoreBundle\Entity\TrackEAttempt;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
+use Chamilo\CourseBundle\Entity\CQuiz;
+use Chamilo\CourseBundle\Entity\CQuizAnswer;
+use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -68,5 +72,59 @@ final class ExerciseAttemptScoringServiceTest extends TestCase
         ];
 
         yield 'entity answer remains case-insensitive when configured' => ['at&amp;t', 'AT&amp;T', true, true];
+    }
+
+    /**
+     * @param array<int, string> $typed
+     * @param array<int, string> $expectedScores
+     */
+    #[DataProvider('switchableBlanksProvider')]
+    public function testSwitchableBlanks(
+        string $words,
+        string $switchable,
+        int $type,
+        array $typed,
+        array $expectedScores,
+        float $expectedScore,
+    ): void {
+        $words = explode(',', $words);
+        $system = '::1,2:200,200:0@'.$switchable;
+        $question = (new CQuizQuestion())->setType($type)->setPonderation(3.0);
+        $answer = (new CQuizAnswer())->setAnswer(\sprintf('A [%s] and [%s].', ...$words).$system);
+        $row = (new TrackEAttempt())->setAnswer(
+            \sprintf('A [%s][%s][] and [%s][%s][].', $words[0], $typed[0], $words[1], $typed[1]).$system
+        );
+
+        $score = (new ReflectionMethod(ExerciseAttemptScoringService::class, 'scoreFillBlanks'))
+            ->invoke($this->service, new CQuiz(), $question, [$answer], [$row])
+        ;
+
+        self::assertSame($expectedScore, $score);
+        self::assertStringContainsString(
+            \sprintf('[%s][%s] and [%s][%s][%s].', $typed[0], $expectedScores[0], $words[1], $typed[1], $expectedScores[1]),
+            $row->getAnswer(),
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, string, int, array<int, string>, array<int, string>, float}>
+     */
+    public static function switchableBlanksProvider(): iterable
+    {
+        yield 'words in another order are accepted' => ['Lima,Paris', '1', 3, ['Paris', 'Lima'], ['1', '1'], 3.0];
+
+        yield 'words in the original order are accepted' => ['Lima,Paris', '1', 3, ['Lima', 'Paris'], ['1', '1'], 3.0];
+
+        yield 'a repeated word counts once' => ['Lima,Paris', '1', 3, ['Lima', 'Lima'], ['1', '0'], 1.0];
+
+        yield 'a blank left empty does not stop the correction' => ['Lima,Paris', '1', 3, ['', 'Lima'], ['0', '1'], 2.0];
+
+        yield 'the order matters without the option' => ['Lima,Paris', '', 3, ['Paris', 'Lima'], ['0', '0'], 0.0];
+
+        yield 'the order matters with the option at zero' => ['Lima,Paris', '0', 3, ['Paris', 'Lima'], ['0', '0'], 0.0];
+
+        yield 'combination accepts another order' => ['Lima,Paris', '1', 27, ['Paris', 'Lima'], ['1', '1'], 3.0];
+
+        yield 'combination still needs every word' => ['Lima,Paris', '1', 27, ['Paris', 'Rome'], ['1', '0'], 0.0];
     }
 }

@@ -434,7 +434,7 @@ async function applyDefaultLanguageFromCourse() {
   }
 
   try {
-    const response = await fetch(`/api/courses/${courseId}`, {
+    const response = await fetch(`/api/courses/${courseId}?cid=${courseId}&sid=${sid}&gid=${gid}`, {
       credentials: "same-origin",
       headers: { Accept: "application/json" },
     })

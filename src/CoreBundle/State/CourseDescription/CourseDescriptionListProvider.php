@@ -21,10 +21,13 @@ use Chamilo\CourseBundle\Entity\CCourseDescription;
 use Chamilo\CourseBundle\Repository\CCourseDescriptionRepository;
 use Security as LegacySecurity;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 use const ANONYMOUS;
 use const COURSEMANAGER;
+use const ENT_HTML5;
+use const ENT_QUOTES;
 use const STUDENT;
 
 /**
@@ -40,6 +43,7 @@ final readonly class CourseDescriptionListProvider implements ProviderInterface
         private StudentViewHelper $studentViewHelper,
         private CourseDescriptionHelper $courseDescriptionHelper,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private RequestStack $requestStack,
     ) {}
 
     /**
@@ -108,7 +112,11 @@ final readonly class CourseDescriptionListProvider implements ProviderInterface
         return [
             'iid' => (int) $description->getIid(),
             'title' => (string) LegacySecurity::remove_XSS((string) $description->getTitle(), $readerProfile),
-            'content' => (string) LegacySecurity::remove_XSS((string) $description->getContent(), $readerProfile),
+            'content' => $this->useSessionInEmbeddedResourceUrls(
+                (string) LegacySecurity::remove_XSS((string) $description->getContent(), $readerProfile),
+                $course,
+                $session
+            ),
             'descriptionType' => (int) $description->getDescriptionType(),
             'progress' => (int) $description->getProgress(),
             'resourceNodeId' => null !== $resourceNode?->getId() ? (int) $resourceNode->getId() : null,
@@ -119,6 +127,36 @@ final readonly class CourseDescriptionListProvider implements ProviderInterface
             'canReorder' => $canManage && $this->courseDescriptionHelper->getReorderLink($description, $course, $session) instanceof ResourceLink,
             'canDelete' => $this->canDeleteDescription($description, $course, $session),
         ];
+    }
+
+    /**
+     * Older content embeds resource URLs with the base course context (?cid=X&sid=0). A member of
+     * the session only has no access to that context, so the images were denied. The URLs get the
+     * session of the reader in the response, and the resource permissions still apply.
+     */
+    private function useSessionInEmbeddedResourceUrls(string $html, Course $course, ?Session $session): string
+    {
+        if (null === $session) {
+            return $html;
+        }
+
+        $host = $this->requestStack->getCurrentRequest()?->getHttpHost() ?? '';
+
+        return preg_replace_callback(
+            '#(\b(?:src|href|poster)\s*=\s*")((?:(?:https?:)?//'.preg_quote($host, '#').')?/r/[^"?\#]+)\?([^"\#]*)#i',
+            static function (array $matches) use ($course, $session): string {
+                parse_str(html_entity_decode($matches[3], ENT_QUOTES | ENT_HTML5), $query);
+
+                if ((string) $course->getId() !== ($query['cid'] ?? null) || !empty($query['sid'])) {
+                    return $matches[0];
+                }
+
+                $query['sid'] = (int) $session->getId();
+
+                return $matches[1].$matches[2].'?'.htmlspecialchars(http_build_query($query), ENT_QUOTES | ENT_HTML5);
+            },
+            $html
+        ) ?? $html;
     }
 
     /**

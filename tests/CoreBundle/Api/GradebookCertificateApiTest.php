@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\GradebookCertificateCredential;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -547,6 +548,75 @@ final class GradebookCertificateApiTest extends AbstractApiTest
         $em->flush();
         $this->post($owner, '/api/gradebook/certificates/publication-consent', null, ['certificateId' => $id, 'approve' => true]);
         $this->assertResponseStatusCodeSame(404);
+    }
+
+    // ---------------------------------------------------------------- public page of a certificate
+
+    /**
+     * Refs #9711.
+     */
+    public function testOwnerPublishesAndUnpublishesTheirCertificate(): void
+    {
+        $ctx = $this->bootstrap('visibility');
+        $id = $this->seedCertificate($ctx, $ctx['s1']);
+        $this->setSetting('certificate.allow_public_certificates', 'true');
+        $owner = $this->client($ctx['s1']);
+
+        $this->assertFalse($this->freshCertificate($id)->getPublish(), 'A certificate is private until its owner decides.');
+        $row = $this->myCertificates($ctx['s1'])['courseCertificates'][0]['certificate'];
+        $this->assertTrue($row['canPublish']);
+
+        $data = $this->post($owner, '/api/gradebook/certificates/visibility', null, ['certificateId' => $id, 'publish' => true]);
+        $this->assertResponseIsSuccessful();
+        $this->assertTrue($data['publish']);
+        $this->assertTrue($this->freshCertificate($id)->getPublish());
+
+        // Turning the setting off must not keep the owner from making it private.
+        $this->setSetting('certificate.allow_public_certificates', 'false');
+        $data = $this->post($owner, '/api/gradebook/certificates/visibility', null, ['certificateId' => $id, 'publish' => false]);
+        $this->assertResponseIsSuccessful();
+        $this->assertFalse($data['publish']);
+        $this->assertFalse($this->freshCertificate($id)->getPublish());
+    }
+
+    public function testNobodyElseCanPublishACertificate(): void
+    {
+        $ctx = $this->bootstrap('visibility_other');
+        $id = $this->seedCertificate($ctx, $ctx['s1']);
+        $this->setSetting('certificate.allow_public_certificates', 'true');
+
+        foreach ([$this->client($ctx['s2']), $ctx['client'], $this->adminClient()] as $client) {
+            $this->post($client, '/api/gradebook/certificates/visibility', null, ['certificateId' => $id, 'publish' => true]);
+            $this->assertResponseStatusCodeSame(404);
+        }
+
+        $this->assertFalse($this->freshCertificate($id)->getPublish());
+    }
+
+    public function testCertificateCannotBePublishedWhenPublicCertificatesAreDisabled(): void
+    {
+        $ctx = $this->bootstrap('visibility_off');
+        $id = $this->seedCertificate($ctx, $ctx['s1']);
+        $owner = $this->client($ctx['s1']);
+        $payload = ['certificateId' => $id, 'publish' => true];
+
+        $this->setSetting('certificate.allow_public_certificates', 'false');
+        $this->post($owner, '/api/gradebook/certificates/visibility', null, $payload);
+        $this->assertResponseStatusCodeSame(403, 'Disabled for the platform.');
+
+        $this->setSetting('certificate.allow_public_certificates', 'true');
+        $em = $this->getEntityManager();
+        $setting = $em->getRepository(CCourseSetting::class)->findOneBy([
+            'cId' => $ctx['course']->getId(),
+            'variable' => 'allow_public_certificates',
+        ]) ?? (new CCourseSetting())->setCId((int) $ctx['course']->getId())->setVariable('allow_public_certificates')->setTitle('allow_public_certificates')->setCategory('certificates');
+        $setting->setValue('0');
+        $em->persist($setting);
+        $em->flush();
+        $this->post($owner, '/api/gradebook/certificates/visibility', null, $payload);
+        $this->assertResponseStatusCodeSame(403, 'Disabled for the course.');
+
+        $this->assertFalse($this->freshCertificate($id)->getPublish());
     }
 
     // ---------------------------------------------------------------- credential-action

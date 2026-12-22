@@ -1,64 +1,55 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-gray-90">{{ t("Publish survey") }}</h1>
-        <p class="mt-1 text-sm text-gray-600">
-          {{ displayText(survey.title, t("Survey")) }}
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <BaseButton
-          :label="t('Back to surveys')"
-          :route="buildListRoute()"
-          icon="back"
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          :label="t('Preview')"
-          :route="buildPreviewRoute()"
-          icon="play-box-outline"
-          type="primary"
-        />
-      </div>
-    </div>
+    <SectionHeader :title="t('Publish survey')">
+      <BaseButton
+        :label="t('Back to surveys')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        :label="t('Preview')"
+        :route="buildPreviewRoute()"
+        icon="play-box-outline"
+        type="primary"
+      />
+    </SectionHeader>
 
-    <div
-      v-if="errorMessage"
-      class="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
+    <p class="text-sm text-gray-90">
+      {{ displayText(survey.title, t("Survey")) }}
+    </p>
 
     <div class="grid gap-4 md:grid-cols-3">
       <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-        <p class="text-sm text-gray-500">{{ t("Invited") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Invited") }}</p>
         <p class="mt-1 text-2xl font-semibold text-gray-90">{{ counts.invited || 0 }}</p>
       </div>
       <div
         v-if="canShowAnsweredDetails"
         class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm"
       >
-        <p class="text-sm text-gray-500">{{ t("Answered") }}</p>
-        <p class="mt-1 text-2xl font-semibold text-green-700">{{ counts.answered || 0 }}</p>
+        <p class="text-sm text-gray-90">{{ t("Answered") }}</p>
+        <p class="mt-1 text-2xl font-semibold text-success">{{ counts.answered || 0 }}</p>
       </div>
       <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-        <p class="text-sm text-gray-500">{{ t("Pending") }}</p>
-        <p class="mt-1 text-2xl font-semibold text-blue-700">{{ counts.unanswered || 0 }}</p>
+        <p class="text-sm text-gray-90">{{ t("Pending") }}</p>
+        <p class="mt-1 text-2xl font-semibold text-info">{{ counts.unanswered || 0 }}</p>
       </div>
     </div>
 
-    <section class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-      <div class="mb-4 flex items-center gap-2">
-        <BaseIcon icon="send" />
-        <h2 class="text-lg font-semibold text-gray-90">{{ t("Publish survey") }}</h2>
-      </div>
+    <section>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Publish survey')"
+        icon="send"
+        size="3"
+      />
 
       <div class="grid gap-6 lg:grid-cols-2">
         <div class="space-y-4">
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <label class="text-sm font-semibold text-gray-700">{{ t("Course users") }}</label>
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Course users") }}</h3>
               <div class="flex gap-2">
                 <BaseButton
                   :label="t('Select all')"
@@ -75,32 +66,31 @@
               </div>
             </div>
             <div class="max-h-72 overflow-auto rounded border border-gray-25">
-              <label
+              <div
                 v-for="user in users"
                 :key="user.id"
-                class="flex cursor-pointer items-start gap-3 border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
+                class="border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
               >
-                <input
+                <BaseCheckbox
+                  :id="`survey_user_${user.id}`"
                   v-model="selectedUserIds"
+                  :label="user.name"
                   :name="`survey_user_${user.id}`"
                   :value="user.id"
-                  class="mt-1"
-                  type="checkbox"
-                >
-                <span class="min-w-0">
-                  <span class="block font-medium text-gray-90">{{ user.name }}</span>
-                  <span class="block text-xs text-gray-500">{{ user.email || '-' }}</span>
-                  <span
+                />
+                <div class="ms-7 min-w-0">
+                  <span class="block text-caption text-gray-90">{{ user.email || '-' }}</span>
+                  <BaseTag
                     v-if="user.invited"
-                    class="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
-                  >
-                    {{ t("Already invited") }}
-                  </span>
-                </span>
-              </label>
+                    class="mt-1"
+                    :label="t('Already invited')"
+                    type="info"
+                  />
+                </div>
+              </div>
               <p
                 v-if="!users.length && !isLoading"
-                class="p-4 text-sm text-gray-500"
+                class="p-4 text-sm text-gray-90"
               >
                 {{ t("No users found") }}
               </p>
@@ -109,7 +99,7 @@
 
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <label class="text-sm font-semibold text-gray-700">{{ t("Groups") }}</label>
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Groups") }}</h3>
               <BaseButton
                 :label="t('Clear')"
                 size="small"
@@ -118,25 +108,23 @@
               />
             </div>
             <div class="max-h-48 overflow-auto rounded border border-gray-25">
-              <label
+              <div
                 v-for="group in groups"
                 :key="group.id"
-                class="flex cursor-pointer items-center gap-3 border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
+                class="border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
               >
-                <input
+                <BaseCheckbox
+                  :id="`survey_group_${group.id}`"
                   v-model="selectedGroupIds"
+                  :label="group.title"
                   :name="`survey_group_${group.id}`"
                   :value="group.id"
-                  type="checkbox"
-                >
-                <span class="min-w-0">
-                  <span class="block font-medium text-gray-90">{{ group.title }}</span>
-                  <span class="block text-xs text-gray-500">{{ t('Members') }}: {{ group.memberCount }}</span>
-                </span>
-              </label>
+                />
+                <span class="ms-7 block text-caption text-gray-90">{{ t("Members") }}: {{ group.memberCount }}</span>
+              </div>
               <p
                 v-if="!groups.length && !isLoading"
-                class="p-4 text-sm text-gray-500"
+                class="p-4 text-sm text-gray-90"
               >
                 {{ t("No groups found") }}
               </p>
@@ -145,129 +133,115 @@
         </div>
 
         <div class="space-y-4">
-          <div>
-            <label
-              class="mb-1 block text-sm font-semibold text-gray-700"
-              for="survey_mail_subject"
-            >
-              {{ t("Mail subject") }}
-            </label>
-            <input
-              id="survey_mail_subject"
-              v-model="mailSubject"
-              class="w-full rounded border border-gray-300 px-3 py-2 text-sm"
-              name="survey_mail_subject"
-              type="text"
-            >
-          </div>
+          <BaseInputTextWithVuelidate
+            id="survey_mail_subject"
+            v-model="mailSubject"
+            :label="t('Mail subject')"
+            :vuelidate-property="mailValidation.mailSubject"
+            name="survey_mail_subject"
+          />
 
           <div>
-            <label
-              class="mb-1 block text-sm font-semibold text-gray-700"
-              for="survey_mail_text"
-            >
-              {{ t("E-mail message") }}
-            </label>
-            <textarea
+            <BaseTextAreaWithVuelidate
               id="survey_mail_text"
               v-model="mailText"
-              class="min-h-40 w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              :label="t('E-mail message')"
+              :vuelidate-property="mailValidation.mailText"
               name="survey_mail_text"
+              rows="6"
             />
-            <p class="mt-1 text-xs text-gray-500">
+            <p class="-mt-4 text-caption text-gray-90">
               {{ t("Use **link** where the survey link should appear.") }}
             </p>
           </div>
 
-          <div
-            v-if="settings.externalEmailsSupported"
-            class="space-y-1"
-          >
-            <label for="survey_external_emails" class="block text-sm font-semibold text-gray-700">{{ t('Additional email addresses') }}</label>
-            <textarea
+          <div v-if="settings.externalEmailsSupported">
+            <BaseTextArea
               id="survey_external_emails"
               v-model="externalEmails"
+              label="Additional email addresses"
               name="survey_external_emails"
-              class="w-full rounded border border-gray-300 px-3 py-2 text-sm"
               rows="3"
             />
-            <p class="text-xs text-gray-500">{{ t('Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested.') }}</p>
+            <p class="-mt-4 text-caption text-gray-90">
+              {{
+                t(
+                  "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested.",
+                )
+              }}
+            </p>
           </div>
 
-          <div class="space-y-2 rounded border border-gray-25 bg-gray-10 p-3 text-sm">
-            <label
-              v-if="settings.automaticInvitationsSupported || autoInviteNewLearners"
-              class="flex items-start gap-2"
-            >
-              <input
+          <div>
+            <template v-if="settings.automaticInvitationsSupported || autoInviteNewLearners">
+              <BaseCheckbox
+                id="auto_invite_new_learners"
                 v-model="autoInviteNewLearners"
+                :label="t('Automatically invite newly enrolled learners')"
                 name="auto_invite_new_learners"
-                type="checkbox"
-              >
-              <span>
-                {{ t('Automatically invite newly enrolled learners') }}
-                <span class="block text-xs text-gray-500">{{ t('New enrollments are processed by the scheduled survey invitation command while the survey is open.') }}</span>
-              </span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input
-                v-model="sendMail"
-                name="send_mail"
-                type="checkbox"
-              >
-              <span>{{ t("Send mail") }}</span>
-            </label>
-            <label
+              />
+              <p class="-mt-3 mb-4 ms-7 text-caption text-gray-90">
+                {{
+                  t(
+                    "New enrollments are processed by the scheduled survey invitation command while the survey is open.",
+                  )
+                }}
+              </p>
+            </template>
+            <BaseCheckbox
+              id="send_mail"
+              v-model="sendMail"
+              :label="t('Send mail')"
+              name="send_mail"
+            />
+            <BaseCheckbox
               v-if="canRemindUnanswered"
-              class="flex items-center gap-2"
-            >
-              <input
-                v-model="remindUnanswered"
-                name="remind_unanswered"
-                type="checkbox"
-              >
-              <span>{{ t("Remind only users who didn't answer") }}</span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input
-                v-model="resendToAll"
-                name="resend_to_all"
-                type="checkbox"
-              >
-              <span>{{ t("Remind all selected users") }}</span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input
-                v-model="hideLink"
-                name="hide_link"
-                type="checkbox"
-              >
-              <span>{{ t("Hide survey invitation link") }}</span>
-            </label>
+              id="remind_unanswered"
+              v-model="remindUnanswered"
+              :label="t('Remind only users who didn\'t answer')"
+              name="remind_unanswered"
+            />
+            <BaseCheckbox
+              id="resend_to_all"
+              v-model="resendToAll"
+              :label="t('Remind all selected users')"
+              name="resend_to_all"
+            />
+            <BaseCheckbox
+              id="hide_link"
+              v-model="hideLink"
+              :label="t('Hide survey invitation link')"
+              name="hide_link"
+            />
           </div>
 
-          <div class="rounded border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">
-            <p class="font-semibold">{{ t("Anonymous access link") }}</p>
+          <BaseMessage
+            :title="t('Anonymous access link')"
+            type="info"
+            variant="card"
+          >
             <p class="mt-1 text-xs">
               {{ t("Users who are not invited can use this link to take the survey.") }}
             </p>
-            <div class="mt-2 flex gap-2">
-              <input
-                :value="autoAnswerUrl"
-                class="min-w-0 flex-1 rounded border border-blue-100 px-2 py-1 text-xs"
-                name="anonymous_link"
-                readonly
-                type="text"
-              >
+            <div class="mt-2 flex items-start gap-2">
+              <div class="min-w-0 flex-1">
+                <BaseInputText
+                  id="anonymous_link"
+                  :label="t('URL')"
+                  :model-value="autoAnswerUrl"
+                  name="anonymous_link"
+                  readonly
+                />
+              </div>
               <BaseButton
                 :label="t('Copy')"
                 icon="copy"
                 size="small"
-                type="primary"
+                type="tertiary-alternative"
                 @click="copyText(autoAnswerUrl)"
               />
             </div>
-          </div>
+          </BaseMessage>
 
           <div class="flex justify-end gap-2">
             <BaseButton
@@ -282,45 +256,44 @@
       </div>
     </section>
 
-    <section class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-center gap-2">
-          <BaseIcon icon="account-multiple" />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey invitations") }}</h2>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <BaseButton
-            :label="t('Invited')"
-            :type="activeTab === 'invited' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'invited'"
-          />
-          <BaseButton
-            v-if="canShowAnsweredDetails"
-            :label="t('Answered')"
-            :type="activeTab === 'answered' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'answered'"
-          />
-          <BaseButton
-            :label="t('Pending')"
-            :type="activeTab === 'pending' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'pending'"
-          />
-          <BaseButton
-            :label="t('Invitation history')"
-            :type="activeTab === 'history' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'history'"
-          />
-        </div>
-      </div>
+    <section>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Survey invitations')"
+        icon="account-multiple"
+        size="3"
+      >
+        <BaseButton
+          :label="t('Invited')"
+          :type="activeTab === 'invited' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'invited'"
+        />
+        <BaseButton
+          v-if="canShowAnsweredDetails"
+          :label="t('Answered')"
+          :type="activeTab === 'answered' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'answered'"
+        />
+        <BaseButton
+          :label="t('Pending')"
+          :type="activeTab === 'pending' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'pending'"
+        />
+        <BaseButton
+          :label="t('Invitation history')"
+          :type="activeTab === 'history' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'history'"
+        />
+      </SectionHeader>
 
       <div v-if="activeTab === 'history'">
-        <p class="mb-3 text-sm text-gray-500">{{ t('Invitation history records messages accepted by Chamilo, not confirmed email delivery.') }}</p>
-        <p v-if="isLoading || isHistoryLoading" class="text-sm text-gray-500">{{ t('Loading...') }}</p>
-        <p v-else-if="history.length === 0" class="text-sm text-gray-500">{{ t('No invitation history found') }}</p>
+        <p class="mb-3 text-sm text-gray-90">{{ t('Invitation history records messages accepted by Chamilo, not confirmed email delivery.') }}</p>
+        <p v-if="isLoading || isHistoryLoading" class="text-sm text-gray-90">{{ t('Loading...') }}</p>
+        <p v-else-if="history.length === 0" class="text-sm text-gray-90">{{ t('No invitation history found') }}</p>
         <div v-else class="space-y-2">
           <details
             v-for="entry in history"
@@ -329,12 +302,12 @@
           >
             <summary class="cursor-pointer break-words text-sm font-medium text-gray-90">
               {{ entry.subject }}
-              <span class="ml-2 text-xs font-normal text-gray-500">{{ formatDate(entry.sentAt) }} · {{ t('Recipients') }}: {{ entry.recipientCount }}</span>
+              <span class="ml-2 text-xs font-normal text-gray-90">{{ formatDate(entry.sentAt) }} · {{ t('Recipients') }}: {{ entry.recipientCount }}</span>
             </summary>
             <div class="mt-3 border-t border-gray-25 pt-3">
-              <p class="mb-1 text-xs font-semibold text-gray-500">{{ t('E-mail message') }}</p>
+              <p class="mb-1 text-xs font-semibold text-gray-90">{{ t('E-mail message') }}</p>
               <div class="whitespace-pre-wrap break-words text-sm">{{ entry.body }}</div>
-              <div v-if="entry.hideLink" class="mt-2 text-xs text-gray-500">{{ t('Hide survey invitation link') }}</div>
+              <div v-if="entry.hideLink" class="mt-2 text-xs text-gray-90">{{ t('Hide survey invitation link') }}</div>
             </div>
           </details>
         </div>
@@ -372,10 +345,10 @@
           <template #body="{ data }">
             <div>
               <div class="font-medium text-gray-90">{{ data.userName }}</div>
-              <div class="text-xs text-gray-500">{{ data.email || '-' }}</div>
+              <div class="text-xs text-gray-90">{{ data.email || '-' }}</div>
               <div
                 v-if="data.groupTitle"
-                class="mt-1 text-xs text-gray-500"
+                class="mt-1 text-xs text-gray-90"
               >
                 {{ t('Group') }}: {{ data.groupTitle }}
               </div>
@@ -391,25 +364,22 @@
 
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
+            <BaseTag
               v-if="data.answered"
-              class="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700"
-            >
-              {{ t('Answered') }}
-            </span>
-            <span
+              :label="t('Answered')"
+              type="success"
+            />
+            <BaseTag
               v-else-if="data.answeredHidden"
-              class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700"
-            >
-              {{ t('Answered anonymously') }}
-            </span>
+              :label="t('Answered anonymously')"
+              type="neutral"
+            />
             <span v-else-if="data.external && !canShowAnsweredDetails">—</span>
-            <span
+            <BaseTag
               v-else
-              class="rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-700"
-            >
-              {{ t('Pending') }}
-            </span>
+              :label="t('Pending')"
+              type="info"
+            />
           </template>
         </Column>
 
@@ -419,12 +389,12 @@
               v-if="!data.external && !data.answered"
               class="flex gap-2"
             >
-              <input
-                :value="buildAnswerUrl(data)"
-                class="min-w-0 flex-1 rounded border border-gray-25 px-2 py-1 text-xs"
-                readonly
-                type="text"
+              <span
+                class="min-w-0 flex-1 truncate text-caption"
+                :title="buildAnswerUrl(data)"
               >
+                {{ buildAnswerUrl(data) }}
+              </span>
               <BaseButton
                 :label="t('Copy')"
                 icon="copy"
@@ -447,14 +417,23 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, requiredIf } from "@vuelidate/validators"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -476,6 +455,18 @@ const selectedGroupIds = ref([])
 const mailSubject = ref("")
 const mailText = ref("")
 const sendMail = ref(true)
+
+const requiredWhenSending = helpers.withMessage(
+  t("Mail subject and message are required when sending mail."),
+  requiredIf(() => sendMail.value),
+)
+const mailValidation = useVuelidate(
+  {
+    mailSubject: { requiredWhenSending },
+    mailText: { requiredWhenSending },
+  },
+  { mailSubject, mailText },
+)
 const resendToAll = ref(false)
 const remindUnanswered = ref(false)
 const hideLink = ref(false)
@@ -483,7 +474,6 @@ const autoInviteNewLearners = ref(false)
 const externalEmails = ref("")
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
 const activeTab = ref("invited")
 
 const surveyId = computed(() => Number(route.params.surveyId || 0))
@@ -630,7 +620,6 @@ function applyHistory(response) {
 async function loadHistoryPage(page) {
   const requestId = ++historyRequestId
   isHistoryLoading.value = true
-  errorMessage.value = ""
   try {
     const response = await surveyService.getSurveyInvitations({ ...getContextParams(), historyPage: page }, surveyId.value)
     if (requestId === historyRequestId) {
@@ -639,7 +628,7 @@ async function loadHistoryPage(page) {
   } catch (error) {
     if (requestId === historyRequestId) {
       console.error("Error loading invitation history", error)
-      errorMessage.value = t("Could not load survey invitations")
+      showErrorNotification(t("Could not load survey invitations"))
     }
   } finally {
     if (requestId === historyRequestId) {
@@ -657,7 +646,6 @@ async function loadInvitationData() {
   isHistoryLoading.value = false
   applyHistory({})
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.getSurveyInvitations(getContextParams(), surveyId.value)
@@ -688,17 +676,14 @@ async function loadInvitationData() {
   } catch (error) {
     console.error("Error loading survey invitations", error)
     const detail = error?.response?.data?.detail || error?.response?.data?.message || ""
-    errorMessage.value = detail ? `${t("Could not load survey invitations")}: ${detail}` : t("Could not load survey invitations")
+    showErrorNotification(detail ? `${t("Could not load survey invitations")}: ${detail}` : t("Could not load survey invitations"))
   } finally {
     isLoading.value = false
   }
 }
 
 async function publishSurvey() {
-  errorMessage.value = ""
-
-  if (sendMail.value && (!mailSubject.value.trim() || !mailText.value.trim())) {
-    errorMessage.value = t("Mail subject and message are required when sending mail.")
+  if (!(await mailValidation.value.$validate())) {
     return
   }
 
@@ -738,7 +723,9 @@ async function publishSurvey() {
       externalEmails.value = (response.failedExternalEmails || []).join("\n")
       resendToAll.value = false
       remindUnanswered.value = false
-      errorMessage.value = t('Some external invitations could not be sent. Check the mail configuration and retry the failed recipients.')
+      showErrorNotification(
+        t("Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."),
+      )
     } else {
       externalEmails.value = ""
     }
@@ -751,7 +738,7 @@ async function publishSurvey() {
     showSuccessNotification(t(response.message || "Survey published", response.messageParameters || []))
   } catch (error) {
     console.error("Error publishing survey", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not publish survey")
+    showErrorNotification(error?.response?.data?.detail || t("Could not publish survey"))
   } finally {
     isSaving.value = false
   }
@@ -767,7 +754,7 @@ async function copyText(text) {
     showSuccessNotification(t("Copied"))
   } catch (error) {
     console.error("Error copying survey link", error)
-    errorMessage.value = t("Could not copy the link")
+    showErrorNotification(t("Could not copy the link"))
   }
 }
 

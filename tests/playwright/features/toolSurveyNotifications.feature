@@ -36,11 +36,15 @@ Feature: Confirmations of the Surveys tool
     And I wait for the page content to settle
     And I click the "[title='Create survey']" element
     And I wait up to 60 seconds for the element "#survey_code" to appear
+    # An empty form shows its errors under the fields instead of a notification.
+    And I click the "button:has-text('Create survey')" element
+    And I wait up to 10 seconds for the element "text=The survey code is required." to appear
+    And I should see "The survey title is required."
     And I fill in "survey_code" with "SURVTOAST1"
     And I fill in tinymce field "survey_title" with "Toast survey"
     # The breadcrumb and the page heading also read "Create survey".
     When I click the "button:has-text('Create survey')" element
-    Then I wait up to 60 seconds for the element "h1:has-text('Survey questions')" to appear
+    Then I wait up to 60 seconds for the element "h2:has-text('Survey questions')" to appear
 
   Scenario: Adding a question is confirmed by the platform notification
     Given I am a platform administrator
@@ -52,6 +56,8 @@ Feature: Confirmations of the Surveys tool
     And I click the "[title='Edit questions']" icon in the row for "Toast survey"
     And I wait up to 60 seconds for the element "text=Choose the type of question you want to add." to appear
     And I click the "button[title='Open']" element
+    And I press "Create question"
+    And I wait up to 10 seconds for the element "text=The question text is required." to appear
     And I fill in tinymce field "survey_question_text" with "What did you think of the toast?"
     When I press "Create question"
     Then I wait up to 60 seconds for the element ".p-toast-message-success:has-text('The question has been added.')" to appear

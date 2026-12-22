@@ -1,71 +1,58 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Survey questions") }}</h1>
-        <p
-          v-if="survey.title"
-          class="mt-1 text-sm text-gray-600"
-        >
-          {{ displayText(survey.title, t("Untitled")) }}
-        </p>
-      </div>
+    <SectionHeader :title="t('Survey questions')">
+      <BaseButton
+        v-if="!isLearningPathContext"
+        :label="t('Back to survey list')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        v-if="isLearningPathContext"
+        :disabled="questions.length === 0"
+        :is-loading="isFinishingLearningPath"
+        :label="t('Finish and return to learning path')"
+        icon="check"
+        type="success"
+        @click="finishLearningPathSurvey"
+      />
+      <BaseButton
+        :label="t('Configure')"
+        :route="buildConfigureRoute()"
+        icon="settings"
+        type="secondary"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <BaseButton
-          v-if="!isLearningPathContext"
-          :label="t('Back to survey list')"
-          :route="buildListRoute()"
-          icon="back"
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          v-if="isLearningPathContext"
-          :disabled="questions.length === 0"
-          :is-loading="isFinishingLearningPath"
-          :label="t('Finish and return to learning path')"
-          icon="check"
-          type="success"
-          @click="finishLearningPathSurvey"
-        />
-        <BaseButton
-          :label="t('Configure')"
-          :route="buildConfigureRoute()"
-          icon="settings"
-          type="secondary"
-        />
-      </div>
-    </div>
-
-    <div class="border-b border-gray-20" />
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+    <p
+      v-if="survey.title"
+      class="text-sm text-gray-90"
     >
-      {{ errorMessage }}
-    </div>
+      {{ displayText(survey.title, t("Untitled")) }}
+    </p>
 
-    <div
+    <BaseMessage
       v-if="isLearningPathContext && questions.length === 0 && !isLoading"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+      type="info"
     >
       {{ t("Add at least one question before returning to the learning path.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="hasAnswers && !settings.allowAnsweredQuestionEdit"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+      type="info"
     >
       {{ t("This survey already has answers. Question editing is disabled by configuration.") }}
-    </div>
+    </BaseMessage>
 
-    <div
-      v-if="isPersonalitySurvey"
-      class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ t("Personality categories") }}</h2>
-      <p class="mb-4 text-sm text-gray-600">
+    <section v-if="isPersonalitySurvey">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Personality categories')"
+        size="3"
+      />
+      <p class="mb-4 text-sm text-gray-90">
         {{ t("Define preference categories before adding personality questions. Each answer option must belong to a category.") }}
       </p>
       <div class="flex flex-wrap gap-2">
@@ -104,16 +91,15 @@
           @click="addCategory"
         />
       </div>
-    </div>
+    </section>
 
-    <div
-      v-if="canEdit"
-      class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <div class="mb-4 flex flex-col gap-1">
-        <h2 class="text-lg font-semibold text-gray-90">{{ t("Questions") }}</h2>
-        <p class="text-sm text-gray-600">{{ t("Choose the type of question you want to add.") }}</p>
-      </div>
+    <section v-if="canEdit">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Questions')"
+        size="3"
+      />
+      <p class="mb-4 text-sm text-gray-90">{{ t("Choose the type of question you want to add.") }}</p>
 
       <div class="flex flex-wrap gap-4">
         <button
@@ -129,37 +115,33 @@
             size="big"
             zoom-trigger="group"
           />
-          <span class="text-xs font-semibold leading-tight text-gray-700 group-hover:text-primary">
+          <span class="text-xs font-semibold leading-tight text-gray-90 group-hover:text-primary">
             {{ questionType.label }}
           </span>
         </button>
       </div>
-    </div>
+    </section>
 
     <form
       v-if="canEdit && isFormVisible"
       ref="formSection"
-      class="scroll-mt-6 space-y-6 rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
+      class="scroll-mt-6 space-y-6"
       novalidate
       @submit.prevent="submitQuestion"
     >
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-center gap-3">
-          <BaseIcon
-            icon="edit"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ isEditing ? t("Edit question") : t("Add a question") }}
-          </h2>
-        </div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="isEditing ? t('Edit question') : t('Add a question')"
+        icon="edit"
+        size="3"
+      >
         <BaseButton
           :label="t('Cancel')"
           icon="close"
           type="tertiary-alternative"
           @click="cancelForm"
         />
-      </div>
+      </SectionHeader>
 
       <div class="grid gap-6 md:grid-cols-2">
         <BaseSelect
@@ -181,20 +163,28 @@
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="typeHelpText"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+        type="info"
       >
         {{ typeHelpText }}
-      </div>
+      </BaseMessage>
 
-      <BaseTinyEditor
-        editor-id="survey_question_text"
-        v-model="form.question"
-        :editor-config="smallEditorConfig"
-        :full-page="false"
-        :title="t('Question')"
-      />
+      <div>
+        <BaseTinyEditor
+          editor-id="survey_question_text"
+          v-model="form.question"
+          :editor-config="smallEditorConfig"
+          :full-page="false"
+          :title="t('Question')"
+        />
+        <p
+          v-if="questionValidation.question.$error"
+          class="mt-1 text-error"
+        >
+          {{ questionValidation.question.$errors[0].$message }}
+        </p>
+      </div>
 
       <div
         v-if="allowsParent"
@@ -212,7 +202,9 @@
           v-if="Number(form.parentQuestionId || 0) > 0"
           id="survey_question_parent_option"
           v-model="form.parentOptionId"
+          :is-invalid="questionValidation.parentOptionId.$error"
           :label="t('Option')"
+          :message-text="questionValidation.parentOptionId.$errors[0]?.$message"
           :options="availableParentOptions"
           name="parent_option_id"
         />
@@ -231,6 +223,8 @@
           v-if="requiresMaxValue"
           id="survey_question_max_value"
           v-model="form.maxValue"
+          :error-text="questionValidation.maxValue.$errors[0]?.$message"
+          :is-invalid="questionValidation.maxValue.$error"
           :label="t('Maximum score')"
           :max="100"
           :min="1"
@@ -238,16 +232,13 @@
         />
       </div>
 
-      <div
-        v-if="needsOptions"
-        class="rounded-xl border border-gray-20 bg-gray-10 p-4"
-      >
+      <div v-if="needsOptions">
         <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 class="font-semibold text-gray-90">{{ t("Answer options") }}</h3>
             <p
               v-if="form.type === 'multiplechoiceother'"
-              class="mt-1 text-xs text-gray-600"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ t("The free text option is added automatically.") }}
             </p>
@@ -261,6 +252,13 @@
             @click="addOption"
           />
         </div>
+
+        <p
+          v-if="questionValidation.options.$error"
+          class="mb-4 text-error"
+        >
+          {{ questionValidation.options.$errors[0].$message }}
+        </p>
 
         <div class="space-y-3">
           <div
@@ -342,7 +340,6 @@
       </div>
     </form>
 
-
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No questions found')"
@@ -368,26 +365,25 @@
                 </p>
                 <p
                   v-if="displayText(data.comment)"
-                  class="mt-1 text-xs text-gray-500"
+                  class="mt-1 text-xs text-gray-90"
                 >
                   {{ displayText(data.comment) }}
                 </p>
                 <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                  <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">
-                    {{ t(data.typeLabel || data.type) }}
-                  </span>
-                  <span
+                  <BaseTag
+                    :label="t(data.typeLabel || data.type)"
+                    type="neutral"
+                  />
+                  <BaseTag
                     v-if="data.isRequired"
-                    class="rounded-full bg-red-100 px-2 py-0.5 text-red-700"
-                  >
-                    {{ t("Mandatory") }}
-                  </span>
-                  <span
+                    :label="t('Mandatory')"
+                    type="danger"
+                  />
+                  <BaseTag
                     v-if="!data.isSupported"
-                    class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                  >
-                    {{ t("Unsupported question type") }}
-                  </span>
+                    :label="t('Unsupported question type')"
+                    type="info"
+                  />
                 </div>
               </div>
             </div>
@@ -411,7 +407,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.optionCount || 0 }}</span>
+          <span class="font-semibold text-gray-90">{{ data.optionCount || 0 }}</span>
         </template>
       </Column>
 
@@ -421,7 +417,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-mono text-xs text-gray-700">{{ data.sort }}</span>
+          <span class="font-mono text-xs text-gray-90">{{ data.sort }}</span>
         </template>
       </Column>
 
@@ -487,6 +483,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -494,16 +491,20 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import lpService from "../../services/lpService"
 import surveyService from "../../services/surveyService"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -520,7 +521,6 @@ const isSaving = ref(false)
 const isFinishingLearningPath = ref(false)
 const isFormVisible = ref(false)
 const isEditing = ref(false)
-const errorMessage = ref("")
 const form = ref(createEmptyForm())
 const newCategoryLabel = ref("")
 const formSection = ref(null)
@@ -549,6 +549,44 @@ const allowsParent = computed(() => form.value.type !== "pagebreak" && !isPerson
 const showsMandatoryField = computed(() => ["yesno", "multiplechoice"].includes(form.value.type))
 const usesPlainOptionInput = computed(() => form.value.type === "dropdown" || isPersonalityQuestionType.value)
 const editableOptions = computed(() => form.value.options.filter((option) => !option.isOther))
+
+const questionRules = computed(() => ({
+  question: {
+    notBlank: helpers.withMessage(t("The question text is required."), (value) => "" !== stripHtml(value).trim()),
+  },
+  maxValue: {
+    positive: helpers.withMessage(
+      t("The maximum score is required."),
+      (value) => "score" !== form.value.type || Number(value || 0) > 0,
+    ),
+  },
+  parentOptionId: {
+    selected: helpers.withMessage(
+      t("Please select a parent option."),
+      (value) => Number(form.value.parentQuestionId || 0) <= 0 || Number(value || 0) > 0,
+    ),
+  },
+  options: {
+    filled: helpers.withMessage(t("Please fill all answer options."), () => {
+      if (!needsOptions.value) {
+        return true
+      }
+
+      const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
+
+      return filledOptions.length >= ("score" === form.value.type ? 1 : 2)
+    }),
+    validCategory: helpers.withMessage(
+      t("Every personality option must have a valid category."),
+      () =>
+        !isPersonalityQuestionType.value ||
+        editableOptions.value.every((option) =>
+          personalityCategories.value.some((category) => category.id === Number(option.value)),
+        ),
+    ),
+  },
+}))
+const questionValidation = useVuelidate(questionRules, form)
 const canAddOptions = computed(() => !["yesno", "percentage", "selectivedisplay"].includes(form.value.type))
 const canRemoveOptions = computed(() => !["yesno", "percentage", "selectivedisplay"].includes(form.value.type) && editableOptions.value.length > 2)
 const availableParentQuestions = computed(() => {
@@ -728,7 +766,6 @@ async function finishLearningPathSurvey() {
   }
 
   isFinishingLearningPath.value = true
-  errorMessage.value = ""
 
   try {
     if (learningPathItemId.value <= 0) {
@@ -748,7 +785,7 @@ async function finishLearningPathSurvey() {
     await router.push(buildLearningPathBuilderRoute())
   } catch (error) {
     console.error("Error adding survey to learning path", error)
-    errorMessage.value = error?.response?.data?.detail || t("An error occurred. Please try again.")
+    showErrorNotification(error?.response?.data?.detail || t("An error occurred. Please try again."))
   } finally {
     isFinishingLearningPath.value = false
   }
@@ -772,14 +809,13 @@ function normalizeResponse(data) {
 
 async function loadQuestions() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getSurveyQuestions(getContextParams(), surveyId.value)
     normalizeResponse(data)
   } catch (error) {
     console.error("Error loading survey questions", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey questions")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey questions"))
   } finally {
     isLoading.value = false
   }
@@ -793,27 +829,27 @@ function confirmDeleteCategory(category) {
 }
 
 async function deleteCategory(category) {
-  errorMessage.value = ""
   try {
     await surveyService.deletePersonalityCategory(getContextParams(), surveyId.value, category.id)
     await loadQuestions()
     showSuccessNotification(t("Deleted"))
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.error || t("Could not delete category")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.error || t("Could not delete category"),
+    )
   }
 }
 
 async function addCategory() {
   if (!newCategoryLabel.value.trim()) return
   isSaving.value = true
-  errorMessage.value = ""
   try {
     await surveyService.addPersonalityCategory(getContextParams(), surveyId.value, newCategoryLabel.value.trim())
     newCategoryLabel.value = ""
     await loadQuestions()
     showSuccessNotification(t("Category added"))
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.error || t("Could not add category")
+    showErrorNotification(error?.response?.data?.detail || error?.response?.data?.error || t("Could not add category"))
   } finally {
     isSaving.value = false
   }
@@ -827,7 +863,6 @@ function startCreate(type = "open") {
   if (settings.value.markQuestionAsRequired) {
     form.value.isRequired = true
   }
-  errorMessage.value = ""
   showForm()
 }
 
@@ -846,11 +881,11 @@ function startEdit(question) {
     sort: Number(question.sort || Number.MAX_SAFE_INTEGER),
     options: normalizeOptionsForForm(question.options || []),
   }
-  errorMessage.value = ""
   showForm()
 }
 
 function showForm() {
+  questionValidation.value.$reset()
   isFormVisible.value = true
   void focusFormStart()
 }
@@ -977,41 +1012,6 @@ function displayText(value, fallback = "") {
   return plainValue || fallback
 }
 
-function validateForm() {
-  if (!stripHtml(form.value.question).trim()) {
-    errorMessage.value = t("The question text is required.")
-    return false
-  }
-
-  if (form.value.type === "score" && Number(form.value.maxValue || 0) <= 0) {
-    errorMessage.value = t("The maximum score is required.")
-    return false
-  }
-
-  if (Number(form.value.parentQuestionId || 0) > 0 && Number(form.value.parentOptionId || 0) <= 0) {
-    errorMessage.value = t("Please select a parent option.")
-    return false
-  }
-
-  if (isPersonalityQuestionType.value && editableOptions.value.some(
-    (option) => !personalityCategories.value.some((category) => category.id === Number(option.value)),
-  )) {
-    errorMessage.value = t("Every personality option must have a valid category.")
-    return false
-  }
-
-  if (needsOptions.value) {
-    const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
-    const minimumOptions = form.value.type === "score" ? 1 : 2
-    if (filledOptions.length < minimumOptions) {
-      errorMessage.value = t("Please fill all answer options.")
-      return false
-    }
-  }
-
-  return true
-}
-
 function buildPayload() {
   const payload = {
     question: form.value.question,
@@ -1036,9 +1036,8 @@ function buildPayload() {
 }
 
 async function submitQuestion() {
-  errorMessage.value = ""
 
-  if (!validateForm()) {
+  if (!(await questionValidation.value.$validate())) {
     return
   }
 
@@ -1057,7 +1056,7 @@ async function submitQuestion() {
     showSuccessNotification(isEditing.value ? t("QuestionUpdated") : t("The question has been added."))
   } catch (error) {
     console.error("Error saving survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not save survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not save survey question"))
   } finally {
     isSaving.value = false
   }
@@ -1077,7 +1076,7 @@ async function deleteQuestion(question) {
     showSuccessNotification(t("Deleted"))
   } catch (error) {
     console.error("Error deleting survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not delete survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not delete survey question"))
   }
 }
 
@@ -1088,7 +1087,7 @@ async function moveQuestion(question, direction) {
     showSuccessNotification(t("The question has been moved"))
   } catch (error) {
     console.error("Error moving survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not move survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not move survey question"))
   }
 }
 
@@ -1099,7 +1098,7 @@ async function copyQuestion(question) {
     showSuccessNotification(t("The question has been added."))
   } catch (error) {
     console.error("Error copying survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not copy survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not copy survey question"))
   }
 }
 

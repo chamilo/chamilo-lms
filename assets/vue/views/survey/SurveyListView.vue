@@ -52,7 +52,7 @@
 
     <div
       v-if="activeSearch && !isSearchVisible"
-      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm"
+      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm"
     >
       <span>{{ t("Showing results for: {0}", [activeSearch]) }}</span>
       <BaseButton
@@ -105,24 +105,17 @@
       </div>
       <p
         v-if="activeSearch"
-        class="mt-3 text-sm text-gray-600"
+        class="mt-3 text-sm text-gray-90"
       >
         {{ t("Showing results for: {0}", [activeSearch]) }}
       </p>
     </form>
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="selectedSurveyIds.length > 0"
       class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm shadow-sm"
     >
-      <span class="font-semibold text-gray-800">
+      <span class="font-semibold text-gray-90">
         {{ t("{0} surveys selected", [selectedSurveyIds.length]) }}
       </span>
       <div class="flex flex-wrap gap-2">
@@ -162,24 +155,26 @@
         class="w-12"
       >
         <template #header>
-          <input
-            aria-label="Select all surveys"
-            class="h-4 w-4 cursor-pointer rounded border-gray-30"
-            type="checkbox"
-            :checked="areAllSelectableSurveysSelected"
+          <BaseCheckbox
+            id="survey_select_all"
+            :aria-label="t('Select all')"
             :disabled="selectableSurveys.length === 0"
-            :indeterminate.prop="isSelectionIndeterminate"
-            @change="toggleAllSurveySelection($event.target.checked)"
+            :indeterminate="isSelectionIndeterminate"
+            label=""
+            :model-value="areAllSelectableSurveysSelected"
+            name="survey_select_all"
+            @update:model-value="toggleAllSurveySelection"
           />
         </template>
         <template #body="{ data }">
-          <input
+          <BaseCheckbox
             v-if="data.canDelete"
+            :id="`survey_select_${data.iid}`"
             :aria-label="t('Select survey')"
-            class="h-4 w-4 cursor-pointer rounded border-gray-30"
-            type="checkbox"
-            :checked="isSurveySelected(data.iid)"
-            @change="toggleSurveySelection(data, $event.target.checked)"
+            label=""
+            :model-value="isSurveySelected(data.iid)"
+            :name="`survey_select_${data.iid}`"
+            @update:model-value="toggleSurveySelection(data, $event)"
           />
         </template>
       </Column>
@@ -213,44 +208,41 @@
             </div>
             <p
               v-if="displayText(data.subtitle)"
-              class="mt-1 text-xs text-gray-500"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ displayText(data.subtitle) }}
             </p>
             <p
               v-if="data.unsupportedReason"
-              class="mt-1 text-xs text-orange-700"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ t(data.unsupportedReason) }}
             </p>
             <div class="mt-2 flex flex-wrap gap-2 text-xs">
-              <span
+              <BaseTag
                 v-if="!data.visible"
-                class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-              >
-                {{ t("Hidden") }}
-              </span>
-              <span
+                :label="t('Hidden')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="data.anonymous"
-                class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-              >
-                {{ t("Anonymous") }}
-              </span>
-              <span
+                :label="t('Anonymous')"
+                type="info"
+              />
+              <BaseTag
                 v-if="data.mandatory"
-                class="rounded-full bg-red-100 px-2 py-0.5 text-red-700"
-              >
-                {{ t("Mandatory") }}
-              </span>
-              <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">
-                {{ t(data.surveyTypeLabel || "Regular survey") }}
-              </span>
-              <span
+                :label="t('Mandatory')"
+                type="danger"
+              />
+              <BaseTag
+                :label="t(data.surveyTypeLabel || 'Regular survey')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="data.isUnsupportedPersonality"
-                class="rounded-full bg-orange-100 px-2 py-0.5 text-orange-700"
-              >
-                {{ t("Unsupported") }}
-              </span>
+                :label="t('Unsupported')"
+                type="warning"
+              />
             </div>
           </div>
         </template>
@@ -262,19 +254,19 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-mono text-xs text-gray-700">{{ data.code || "-" }}</span>
+          <span class="font-mono text-xs text-gray-90">{{ data.code || "-" }}</span>
         </template>
       </Column>
 
       <Column :header="t('Dates')">
         <template #body="{ data }">
-          <div class="space-y-1 text-xs text-gray-600">
+          <div class="space-y-1 text-xs text-gray-90">
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Available from") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Available from") }}:</span>
               {{ formatDate(data.availableFrom) }}
             </div>
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Until") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Until") }}:</span>
               {{ formatDate(data.availableUntil) }}
             </div>
           </div>
@@ -283,11 +275,10 @@
 
       <Column :header="t('Status')">
         <template #body="{ data }">
-          <span
-            :class="['rounded-full px-2 py-1 text-xs font-semibold', availabilityBadgeClass(data.availabilityStatus)]"
-          >
-            {{ availabilityLabel(data.availabilityStatus) }}
-          </span>
+          <BaseTag
+            :label="availabilityLabel(data.availabilityStatus)"
+            :type="availabilityType(data.availabilityStatus)"
+          />
         </template>
       </Column>
 
@@ -298,7 +289,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.questionCount ?? "-" }}</span>
+          <span class="font-semibold text-gray-90">{{ data.questionCount ?? "-" }}</span>
         </template>
       </Column>
 
@@ -473,8 +464,10 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
@@ -484,7 +477,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -496,7 +489,6 @@ const canManage = ref(false)
 const canCreate = ref(false)
 const isLoading = ref(false)
 const isCreatingSatisfactionSurvey = ref(false)
-const errorMessage = ref("")
 const selectedSurveyIds = ref([])
 const searchTerm = ref(getSearchQuery())
 const isSearchVisible = ref(Boolean(getSearchQuery()))
@@ -558,7 +550,6 @@ function buildMeetingCreateRoute() {
 }
 
 async function createSatisfactionSurvey() {
-  errorMessage.value = ""
   isCreatingSatisfactionSurvey.value = true
 
   try {
@@ -578,10 +569,11 @@ async function createSatisfactionSurvey() {
     )
   } catch (error) {
     console.error("Error creating training satisfaction survey", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not create satisfaction survey")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not create satisfaction survey"),
+    )
   } finally {
     isCreatingSatisfactionSurvey.value = false
   }
@@ -752,7 +744,6 @@ async function clearSearch() {
 
 async function loadSurveys() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.getSurveyList(getListParams())
@@ -763,7 +754,7 @@ async function loadSurveys() {
     pruneSelection()
   } catch (error) {
     console.error("Error loading surveys", error)
-    errorMessage.value = t("Could not load surveys")
+    showErrorNotification(t("Could not load surveys"))
   } finally {
     isLoading.value = false
   }
@@ -820,7 +811,6 @@ function confirmBulkDelete() {
 }
 
 async function performBulkDelete() {
-  errorMessage.value = ""
   isLoading.value = true
 
   try {
@@ -831,10 +821,11 @@ async function performBulkDelete() {
     await loadSurveys()
   } catch (error) {
     console.error("Error running survey bulk delete", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not delete selected surveys")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not delete selected surveys"),
+    )
   } finally {
     isLoading.value = false
   }
@@ -891,7 +882,6 @@ function confirmSurveyAction(survey, action) {
 }
 
 async function performSurveyAction(survey, action) {
-  errorMessage.value = ""
   isLoading.value = true
 
   try {
@@ -901,10 +891,11 @@ async function performSurveyAction(survey, action) {
     await loadSurveys()
   } catch (error) {
     console.error("Error running survey action", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not complete survey action")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not complete survey action"),
+    )
   } finally {
     isLoading.value = false
   }
@@ -934,14 +925,20 @@ function availabilityLabel(status) {
   }
 }
 
-function availabilityBadgeClass(status) {
+/**
+ * Pick the tag colour of a survey availability status.
+ *
+ * @param {string} status
+ * @returns {string} A BaseTag type.
+ */
+function availabilityType(status) {
   switch (status) {
     case "not_started":
-      return "bg-blue-100 text-blue-700"
+      return "info"
     case "closed":
-      return "bg-gray-100 text-gray-700"
+      return "neutral"
     default:
-      return "bg-green-100 text-green-700"
+      return "success"
   }
 }
 

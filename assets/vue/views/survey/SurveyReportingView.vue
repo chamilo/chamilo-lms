@@ -1,92 +1,76 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Survey reporting") }}</h1>
-        <p
-          v-if="report.survey?.title"
-          class="mt-1 text-sm text-gray-600"
-        >
-          {{ displayText(report.survey.title) }}
-        </p>
-      </div>
+    <SectionHeader :title="t('Survey reporting')">
+      <BaseButton
+        :label="t('Back to surveys')"
+        :route="buildListRoute()"
+        icon="back"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export CSV')"
+        :to-url="csvExportUrl"
+        icon="file-delimited-outline"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export compact CSV')"
+        :to-url="compactCsvExportUrl"
+        icon="zip-pack"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export Excel')"
+        :to-url="xlsxExportUrl"
+        icon="file-excel"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export by class')"
+        :to-url="byClassXlsxExportUrl"
+        icon="join-group"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export package')"
+        :to-url="zipExportUrl"
+        icon="download"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-1">
-        <BaseButton
-          :label="t('Back to surveys')"
-          :route="buildListRoute()"
-          icon="back"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export CSV')"
-          :to-url="csvExportUrl"
-          icon="file-delimited-outline"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export compact CSV')"
-          :to-url="compactCsvExportUrl"
-          icon="zip-pack"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export Excel')"
-          :to-url="xlsxExportUrl"
-          icon="file-excel"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export by class')"
-          :to-url="byClassXlsxExportUrl"
-          icon="join-group"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export package')"
-          :to-url="zipExportUrl"
-          icon="download"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-      </div>
-    </div>
+    <p
+      v-if="report.survey?.title"
+      class="text-sm text-gray-90"
+    >
+      {{ displayText(report.survey.title) }}
+    </p>
 
-    <div class="border-b border-gray-20" />
-
-    <div
+    <BaseMessage
       v-if="reportAccessDenied"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-800"
+      :title="t('Survey results are hidden from teachers and tutors.')"
       role="alert"
+      type="info"
     >
-      <p class="font-semibold">{{ t("Survey results are hidden from teachers and tutors.") }}</p>
-      <p class="mt-2">
-        {{ t("You can still use the invitations page to see response counts and send reminders.") }}
-      </p>
-    </div>
-
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
+      {{ t("You can still use the invitations page to see response counts and send reminders.") }}
+    </BaseMessage>
 
     <template v-if="!reportAccessDenied">
       <PersonalityProfileChart
@@ -96,19 +80,19 @@
       />
       <div class="grid gap-4 md:grid-cols-4">
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <p class="text-sm text-gray-500">{{ t("Invited") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Invited") }}</p>
           <p class="mt-2 text-3xl font-bold text-gray-90">{{ report.counts?.invited || 0 }}</p>
         </div>
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <p class="text-sm text-gray-500">{{ t("Answered") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Answered") }}</p>
           <p class="mt-2 text-3xl font-bold text-gray-90">{{ report.counts?.answered || 0 }}</p>
         </div>
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <p class="text-sm text-gray-500">{{ t("Pending") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Pending") }}</p>
           <p class="mt-2 text-3xl font-bold text-gray-90">{{ report.counts?.pending || 0 }}</p>
         </div>
         <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <p class="text-sm text-gray-500">{{ t("Questions") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Questions") }}</p>
           <p class="mt-2 text-3xl font-bold text-gray-90">{{ report.counts?.questions || 0 }}</p>
         </div>
       </div>
@@ -123,7 +107,7 @@
             @click="activeReport = item.key"
           />
         </div>
-        <p class="mt-3 text-sm text-gray-500">
+        <p class="mt-3 text-sm text-gray-90">
           {{ activeReportDescription }}
         </p>
       </div>
@@ -132,9 +116,13 @@
         v-if="activeReport === 'overview'"
         class="space-y-4"
       >
-        <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-xl font-semibold text-gray-90">{{ t("Results summary") }}</h2>
-          <p class="mt-2 text-sm text-gray-600">
+        <div>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Results summary')"
+            size="3"
+          />
+          <p class="text-sm text-gray-90">
             {{ t("This view shows the migrated reporting data for this survey.") }}
           </p>
         </div>
@@ -152,29 +140,19 @@
         v-if="activeReport === 'user'"
         class="space-y-4"
       >
-        <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <label
-            class="mb-2 block text-sm font-semibold text-gray-700"
-            for="survey-report-user"
-          >
-            {{ t("Select user who filled the survey") }}
-          </label>
-          <select
+        <div class="md:w-96">
+          <BaseSelect
             id="survey-report-user"
             v-model="selectedUser"
-            class="w-full rounded border border-gray-300 px-3 py-2 text-sm md:w-96"
+            allow-clear
+            :label="t('Select user who filled the survey')"
             name="survey_report_user"
-            @change="reloadForUser"
-          >
-            <option value="">{{ t("Select user") }}</option>
-            <option
-              v-for="user in report.users || []"
-              :key="user.key"
-              :value="user.key"
-            >
-              {{ user.label }}
-            </option>
-          </select>
+            option-label="label"
+            option-value="key"
+            :options="report.users || []"
+            :placeholder="t('Select user')"
+            @update:model-value="reloadForUser"
+          />
         </div>
 
         <BaseTable
@@ -235,15 +213,20 @@
 <script setup>
 import { computed, defineComponent, h, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -279,7 +262,6 @@ const report = ref({})
 const activeReport = ref(reportTypeFromQuery())
 const selectedUser = ref(route.query.user ? String(route.query.user) : "")
 const isLoading = ref(false)
-const errorMessage = ref("")
 const reportAccessDenied = ref(false)
 
 const reportTypes = computed(() => report.value.reportTypes || [])
@@ -319,10 +301,10 @@ const QuestionReportList = defineComponent({
               h(BaseIcon, { icon: "chart-bar", size: "small" }),
               h("div", null, [
                 h("h3", { class: "text-lg font-semibold text-gray-90" }, displayText(question.title)),
-                question.comment ? h("p", { class: "text-sm text-gray-500" }, displayText(question.comment)) : null,
+                question.comment ? h("p", { class: "text-sm text-gray-90" }, displayText(question.comment)) : null,
                 h(
                   "p",
-                  { class: "text-xs text-gray-500" },
+                  { class: "text-xs text-gray-90" },
                   `${question.typeLabel} · ${question.totalAnswers} ${t("answers")}`,
                 ),
                 question.type === "score" && question.scoreAverage != null
@@ -387,7 +369,7 @@ function renderQuestionBody(question) {
         h("div", { class: "rounded-lg border border-gray-20 p-3" }, [
           h("div", { class: "flex items-center justify-between gap-4" }, [
             h("span", { class: "font-medium" }, displayText(option.label)),
-            h("span", { class: "text-sm text-gray-600" }, `${option.count} · ${option.percentage}%`),
+            h("span", { class: "text-sm text-gray-90" }, `${option.count} · ${option.percentage}%`),
           ]),
           h("div", { class: "mt-2 h-2 rounded bg-gray-15" }, [
             h("div", {
@@ -400,7 +382,7 @@ function renderQuestionBody(question) {
     )
   }
 
-  return h("p", { class: "text-sm text-gray-500" }, t("No answers found"))
+  return h("p", { class: "text-sm text-gray-90" }, t("No answers found"))
 }
 
 function getContextParams() {
@@ -426,7 +408,6 @@ function buildListRoute() {
 
 async function loadReporting() {
   isLoading.value = true
-  errorMessage.value = ""
   reportAccessDenied.value = false
 
   try {
@@ -441,7 +422,7 @@ async function loadReporting() {
       return
     }
 
-    errorMessage.value = detail || t("Could not load survey reporting")
+    showErrorNotification(detail || t("Could not load survey reporting"))
   } finally {
     isLoading.value = false
   }

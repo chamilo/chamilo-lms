@@ -40,6 +40,11 @@ Feature: Wiki tool
     And I press "Save"
     And I wait for the page to be loaded
     Then I should see "New Wiki"
+    # An empty comment must be rejected under its field, before any request.
+    When I follow "Discussion"
+    And I wait for the page content to settle
+    And I press "Send"
+    Then I should see "A comment is required"
 
   Scenario: Admin edits a wiki through the collaborative editor
     Given the Etherpad Wiki editor transport is mocked

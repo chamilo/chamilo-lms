@@ -139,7 +139,7 @@ onMounted(loadConfiguration)
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}...
     </div>
@@ -150,8 +150,12 @@ onMounted(loadConfiguration)
       novalidate
       @submit.prevent="save"
     >
-      <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Basic information") }}</h2>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Basic information')"
+          size="3"
+        />
 
         <div class="grid gap-5 md:grid-cols-2">
           <BaseInputText
@@ -173,8 +177,12 @@ onMounted(loadConfiguration)
         </div>
       </section>
 
-      <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Survey behavior") }}</h2>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey behavior')"
+          size="3"
+        />
 
         <div class="grid gap-4 md:grid-cols-2">
           <BaseCheckbox
@@ -227,8 +235,12 @@ onMounted(loadConfiguration)
         </div>
       </section>
 
-      <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Survey messages") }}</h2>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey messages')"
+          size="3"
+        />
 
         <div class="space-y-5">
           <BaseTinyEditor

@@ -27,7 +27,7 @@
           type="primary-text"
         />
       </SectionHeader>
-      <p class="text-body-2 text-gray-50">
+      <p class="text-body-2 text-gray-90">
         {{ t("Meeting polls let invited users select the dates when they are available.") }}
       </p>
     </div>
@@ -40,7 +40,6 @@
       <div
         v-for="(card, index) in loadingSkeleton"
         :key="index"
-        :class="CARD_CLASS"
       >
         <Skeleton
           v-if="card.heading"
@@ -58,16 +57,13 @@
       novalidate
       @submit.prevent="saveMeeting"
     >
-      <div :class="CARD_CLASS">
-        <div class="mb-6 flex items-center gap-3">
-          <span :class="ICON_BOX_CLASS">
-            <BaseIcon
-              icon="information"
-              size="small"
-            />
-          </span>
-          <h2 class="text-body-1 font-semibold text-gray-90">{{ t("Basic information") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Basic information')"
+          icon="information"
+          size="3"
+        />
 
         <BaseInputText
           id="meeting_title"
@@ -88,21 +84,18 @@
           rows="4"
         />
 
-        <p class="text-body-2 text-gray-50">
+        <p class="text-body-2 text-gray-90">
           {{ t("This will create a survey of type meeting poll. Answers and invitations are handled separately.") }}
         </p>
       </div>
 
-      <div :class="CARD_CLASS">
-        <div class="mb-6 flex items-center gap-3">
-          <span :class="ICON_BOX_CLASS">
-            <BaseIcon
-              icon="agenda-event"
-              size="small"
-            />
-          </span>
-          <h2 class="text-body-1 font-semibold text-gray-90">{{ t("Availability") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Availability')"
+          icon="agenda-event"
+          size="3"
+        />
 
         <div class="grid gap-6 md:grid-cols-2">
           <BaseCalendar
@@ -125,24 +118,20 @@
         </div>
       </div>
 
-      <div :class="CARD_CLASS">
-        <div class="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div class="flex items-center gap-3">
-            <span :class="ICON_BOX_CLASS">
-              <BaseIcon
-                icon="calendar-plus"
-                size="small"
-              />
-            </span>
-            <h2 class="text-body-1 font-semibold text-gray-90">{{ t("Meeting dates") }}</h2>
-          </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Meeting dates')"
+          icon="calendar-plus"
+          size="3"
+        >
           <BaseButton
             :label="t('Add')"
             icon="plus"
             type="success"
             @click="addSlot"
           />
-        </div>
+        </SectionHeader>
 
         <div class="space-y-4">
           <div
@@ -207,56 +196,52 @@
       v-else-if="!loadFailed"
       class="space-y-6"
     >
-      <div :class="CARD_CLASS">
-        <div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-          <div>
-            <h2 class="text-xl font-semibold text-gray-90">{{ displayText(meeting.title, t("Meeting poll")) }}</h2>
-            <p
-              v-if="displayText(meeting.description)"
-              class="mt-2 text-body-2 text-gray-50"
-            >
-              {{ displayText(meeting.description) }}
-            </p>
-          </div>
-          <span
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="displayText(meeting.title, t('Meeting poll'))"
+          size="3"
+        >
+          <BaseTag
             v-if="meeting.isAnswered"
-            class="rounded-full bg-success/10 px-3 py-1 text-caption font-semibold text-success"
-          >
-            {{ t("Answered") }}
-          </span>
-        </div>
+            :label="t('Answered')"
+            type="success"
+          />
+        </SectionHeader>
+        <p
+          v-if="displayText(meeting.description)"
+          class="text-body-2 text-gray-90"
+        >
+          {{ displayText(meeting.description) }}
+        </p>
       </div>
 
       <form
         v-if="meeting.canSubmit"
-        :class="CARD_CLASS"
         @submit.prevent="submitAvailability"
       >
-        <div class="mb-4 flex items-center gap-3">
-          <span :class="ICON_BOX_CLASS">
-            <BaseIcon
-              icon="check"
-              size="small"
-            />
-          </span>
-          <h2 class="text-body-1 font-semibold text-gray-90">{{ t("My availability") }}</h2>
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('My availability')"
+          icon="check"
+          size="3"
+        />
 
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <label
+          <div
             v-for="slot in meeting.slots"
             :key="slot.id"
             :class="selectedSlots.includes(slot.id) ? 'border-primary bg-support-1' : 'border-gray-25 bg-white'"
-            class="flex cursor-pointer items-center gap-3 rounded-lg border p-4 hover:border-primary"
+            class="rounded-lg border p-4 hover:border-primary"
           >
-            <Checkbox
+            <BaseCheckbox
+              :id="`meeting_slot_${slot.id}`"
               v-model="selectedSlots"
-              :input-id="`meeting_slot_${slot.id}`"
+              :label="slot.label"
               :name="`meeting_slot_${slot.id}`"
               :value="slot.id"
             />
-            <span class="text-body-2 font-semibold text-gray-90">{{ slot.label }}</span>
-          </label>
+          </div>
         </div>
 
         <div class="mt-6 flex justify-end">
@@ -270,20 +255,17 @@
         </div>
       </form>
 
-      <div :class="CARD_CLASS">
-        <div class="mb-4 flex items-center gap-3">
-          <span :class="ICON_BOX_CLASS">
-            <BaseIcon
-              icon="tracking"
-              size="small"
-            />
-          </span>
-          <h2 class="text-body-1 font-semibold text-gray-90">{{ t("Meeting poll results") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Meeting poll results')"
+          icon="tracking"
+          size="3"
+        />
 
         <p
           v-if="!meeting.participants.length"
-          class="text-body-2 text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ t("No invitations found") }}
         </p>
@@ -305,9 +287,10 @@
                 >
                   {{ slot.label }}
                   <div class="mt-2">
-                    <span class="rounded-full bg-support-1 px-2 py-1 text-caption font-semibold text-primary">
-                      {{ slotTotal(slot.id) }} {{ t("available") }}
-                    </span>
+                    <BaseTag
+                      :label="`${slotTotal(slot.id)} ${t('available')}`"
+                      type="primary"
+                    />
                   </div>
                 </th>
               </tr>
@@ -326,12 +309,10 @@
                   :key="`${participant.id}_${slot.id}`"
                   class="px-4 py-3 text-center"
                 >
-                  <span
-                    :class="availabilityClass(participant, slot.id)"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-full font-bold"
-                  >
-                    {{ availabilitySymbol(participant, slot.id) }}
-                  </span>
+                  <BaseTag
+                    :label="availabilitySymbol(participant, slot.id)"
+                    :type="availabilityType(participant, slot.id)"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -348,11 +329,11 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
-import Checkbox from "primevue/checkbox"
 import Skeleton from "primevue/skeleton"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
@@ -360,9 +341,6 @@ import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
 const { showSuccessNotification, showErrorNotification } = useNotification()
-
-const CARD_CLASS = "rounded-lg border border-gray-25 bg-white p-6 shadow-sm"
-const ICON_BOX_CLASS = "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-support-1 text-primary"
 
 // One entry per card: heading height, gap under it and body height, as measured on the loaded
 // page at 1440 px with a poll of three dates and three participants. The answer form card is
@@ -670,17 +648,24 @@ function availabilitySymbol(participant, slotId) {
   return "–"
 }
 
-function availabilityClass(participant, slotId) {
+/**
+ * Pick the tag colour of a participant's answer for a slot.
+ *
+ * @param {Object} participant
+ * @param {number|string} slotId
+ * @returns {string} A BaseTag type.
+ */
+function availabilityType(participant, slotId) {
   const value = participantValue(participant, slotId)
   if (value === 1) {
-    return "bg-success/10 text-success"
+    return "success"
   }
 
   if (value === 0) {
-    return "bg-gray-20 text-gray-50"
+    return "neutral"
   }
 
-  return "bg-warning/10 text-warning"
+  return "warning"
 }
 
 function decodeHtml(value) {

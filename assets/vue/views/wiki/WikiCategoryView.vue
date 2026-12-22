@@ -38,60 +38,30 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
-      <div
-        v-if="successMessage"
-        class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-        role="status"
-      >
-        {{ successMessage }}
-      </div>
-
-      <div
+    <template v-else-if="!loadFailed">
+      <BaseMessage
         v-if="!categoryData.enabled"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{ t("Wiki categories are disabled for this course.") }}
-      </div>
+      </BaseMessage>
 
       <template v-else>
-        <BaseCard>
-          <template #title>
-            <div class="flex items-center gap-2">
-              <BaseIcon
-                :icon="editingCategoryId ? 'edit' : 'folder-plus'"
-                size="normal"
-              />
-              <span>
-                {{ editingCategoryId ? t("Edit category") : t("Add a category") }}
-              </span>
-            </div>
-          </template>
+        <section>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="editingCategoryId ? t('Edit category') : t('Add a category')"
+            :icon="editingCategoryId ? 'edit' : 'folder-plus'"
+            size="3"
+          />
 
           <form class="space-y-5" novalidate @submit.prevent="saveCategory">
-            <div
-              v-if="formErrorMessage"
-              class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-              role="alert"
-            >
-              {{ formErrorMessage }}
-            </div>
-
             <BaseInputText
               id="wiki_category_title"
               v-model="categoryForm.title"
@@ -131,15 +101,15 @@
               />
             </div>
           </form>
-        </BaseCard>
+        </section>
 
-        <BaseCard>
-          <template #title>
-            <div class="flex items-center gap-2">
-              <BaseIcon icon="folder-generic" size="normal" />
-              <span>{{ t("Categories") }}</span>
-            </div>
-          </template>
+        <section>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Categories')"
+            icon="folder-generic"
+            size="3"
+          />
 
           <BaseTable
             :is-loading="isLoading"
@@ -161,7 +131,7 @@
                     </p>
                     <p
                       v-if="slotProps.data.parentId"
-                      class="break-words text-xs text-gray-500"
+                      class="break-words text-xs text-gray-90"
                     >
                       {{ slotProps.data.pathTitle }}
                     </p>
@@ -206,7 +176,7 @@
               </template>
             </Column>
           </BaseTable>
-        </BaseCard>
+        </section>
       </template>
     </template>
   </section>
@@ -218,17 +188,19 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { useConfirmation } from "../../composables/useConfirmation";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseTable from "../../components/basecomponents/BaseTable.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 const { requireConfirmation } = useConfirmation();
 
@@ -237,9 +209,7 @@ const isSaving = ref(false);
 const isDeleting = ref(false);
 const formSubmitted = ref(false);
 const editingCategoryId = ref(0);
-const errorMessage = ref("");
-const formErrorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const categoryData = reactive(createEmptyCategoryData());
 const categoryForm = reactive({ title: "", parentId: 0 });
 
@@ -350,8 +320,6 @@ function editCategory(category) {
   categoryForm.title = String(category.title || "");
   categoryForm.parentId = Number(category.parentId || 0);
   formSubmitted.value = false;
-  formErrorMessage.value = "";
-  successMessage.value = "";
 }
 
 function resetForm() {
@@ -359,13 +327,10 @@ function resetForm() {
   categoryForm.title = "";
   categoryForm.parentId = 0;
   formSubmitted.value = false;
-  formErrorMessage.value = "";
 }
 
 async function saveCategory() {
   formSubmitted.value = true;
-  formErrorMessage.value = "";
-  successMessage.value = "";
 
   const title = categoryForm.title.trim();
   if (!title) {
@@ -386,17 +351,17 @@ async function saveCategory() {
         getContextParams(),
         payload,
       );
-      successMessage.value = t("The category has been updated");
+      showSuccessNotification(t("The category has been updated"));
     } else {
       await wikiService.createCategory(getContextParams(), payload);
-      successMessage.value = t("The category has been created");
+      showSuccessNotification(t("The category has been created"));
     }
 
     resetForm();
     await loadCategories(false);
   } catch (error) {
     console.error("Error saving Wiki category", error);
-    formErrorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isSaving.value = false;
   }
@@ -430,19 +395,17 @@ function confirmDeleteCategory(category) {
 
 async function deleteCategory(category) {
   isDeleting.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.deleteCategory(Number(category.id), getContextParams());
     if (Number(editingCategoryId.value) === Number(category.id)) {
       resetForm();
     }
-    successMessage.value = t("The category has been deleted");
+    showSuccessNotification(t("The category has been deleted"));
     await loadCategories(false);
   } catch (error) {
     console.error("Error deleting Wiki category", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isDeleting.value = false;
   }
@@ -461,7 +424,7 @@ async function loadCategories(showLoading = true) {
   if (showLoading) {
     isLoading.value = true;
   }
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getCategories(getContextParams());
@@ -470,7 +433,8 @@ async function loadCategories(showLoading = true) {
     });
   } catch (error) {
     console.error("Error loading Wiki categories", error);
-    errorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }

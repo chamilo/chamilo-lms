@@ -1,7 +1,7 @@
 <template>
   <section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
     <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ title }}</h2>
-    <p class="mb-5 text-sm text-gray-600">
+    <p class="mb-5 text-sm text-gray-90">
       {{ t("Preference scores are descriptive, not grades or a clinical assessment.") }}
     </p>
     <div class="grid gap-5 lg:grid-cols-2">

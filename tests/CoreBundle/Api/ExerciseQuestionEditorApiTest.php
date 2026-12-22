@@ -8,15 +8,11 @@ namespace Chamilo\Tests\CoreBundle\Api;
 
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
-use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
-use Chamilo\CourseBundle\Entity\CQuizQuestion;
-use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
@@ -32,6 +28,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 final class ExerciseQuestionEditorApiTest extends AbstractApiTest
 {
     use ChamiloTestTrait;
+    use ExerciseQuestionEditorApiTestTrait;
 
     private const UNIQUE = 1;
     private const MULTIPLE = 2;
@@ -368,115 +365,5 @@ final class ExerciseQuestionEditorApiTest extends AbstractApiTest
         $this->assertSame(200, $this->get($f['teacher'], $f['course'], $url.'?type=1')['status']);
         $this->assertSame(403, $this->post($f['learner'], $f['course'], $url, $form)['status']);
         $this->assertSame(404, $this->get($f['teacher'], $f['course'], $url.'/987654')['status']);
-    }
-
-    /**
-     * @return array{course: Course, teacher: User, learner: User, quiz: CQuiz}
-     */
-    private function createContext(string $prefix): array
-    {
-        $course = $this->createCourse('Question editor '.$prefix);
-        $teacher = $this->createUser($prefix.'_teacher', '', '', 'ROLE_TEACHER');
-        $learner = $this->createUser($prefix.'_learner');
-        $course->addUserAsTeacher($teacher);
-        $course->addUserAsStudent($learner);
-        self::getContainer()->get(CourseRepository::class)->update($course);
-        $quiz = (new CQuiz())
-            ->setTitle('Editor exercise '.$prefix)
-            ->setCreator($this->getAdmin())
-            ->setParent($course)
-            ->setMaxAttempt(0)
-            ->addCourseLink($course, null, null, ResourceLink::VISIBILITY_PUBLISHED)
-        ;
-        $this->getEntityManager()->getRepository(CQuiz::class)->create($quiz);
-
-        return ['course' => $course, 'teacher' => $teacher, 'learner' => $learner, 'quiz' => $quiz];
-    }
-
-    private function category(Course $course, string $title): CQuizQuestionCategory
-    {
-        $category = (new CQuizQuestionCategory())->setTitle($title)->setDescription('')->setCreator($this->getAdmin())->setParent($course)->addCourseLink($course);
-        $this->getEntityManager()->getRepository(CQuizQuestionCategory::class)->create($category);
-
-        return $category;
-    }
-
-    /**
-     * @param array<string, mixed> $payload
-     *
-     * @return array{status: int, data: array<string, mixed>}
-     */
-    private function post(User $user, Course $course, string $url, array $payload): array
-    {
-        return $this->send($user, $course, 'POST', $url, ['json' => $payload]);
-    }
-
-    /**
-     * @return array{status: int, data: array<string, mixed>}
-     */
-    private function get(User $user, Course $course, string $url): array
-    {
-        return $this->send($user, $course, 'GET', $url, []);
-    }
-
-    /**
-     * @param array<string, mixed> $options
-     *
-     * @return array{status: int, data: array<string, mixed>}
-     */
-    private function send(User $user, Course $course, string $method, string $url, array $options): array
-    {
-        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($user));
-        $response = $client->request($method, $url.(str_contains($url, '?') ? '&' : '?').'cid='.$course->getId().'&sid=0&gid=0', $options);
-        $status = $response->getStatusCode();
-
-        return ['status' => $status, 'data' => $response->toArray(false)];
-    }
-
-    private function question(int $id): CQuizQuestion
-    {
-        $em = $this->getEntityManager();
-        $em->clear();
-        $question = $em->find(CQuizQuestion::class, $id);
-        $this->assertNotNull($question);
-
-        return $question;
-    }
-
-    /**
-     * @return list<CQuizAnswer>
-     */
-    private function answersOf(CQuizQuestion $question): array
-    {
-        return $this->getEntityManager()->getRepository(CQuizAnswer::class)->findBy(['question' => $question], ['position' => 'ASC', 'iid' => 'ASC']);
-    }
-
-    /**
-     * @return list<CQuizRelQuestion>
-     */
-    private function relations(CQuiz $quiz): array
-    {
-        $em = $this->getEntityManager();
-        $em->clear();
-
-        return $em->getRepository(CQuizRelQuestion::class)->findBy(['quiz' => (int) $quiz->getIid()], ['questionOrder' => 'ASC']);
-    }
-
-    private function questionCount(CQuiz $quiz): int
-    {
-        return \count($this->relations($quiz));
-    }
-
-    private function relationCount(CQuiz $quiz, CQuizQuestion $question): int
-    {
-        return \count(array_filter($this->relations($quiz), static fn (CQuizRelQuestion $r): bool => (int) $r->getQuestion()->getIid() === (int) $question->getIid()));
-    }
-
-    private function relationCountAny(int $questionId): int
-    {
-        $em = $this->getEntityManager();
-        $em->clear();
-
-        return (int) $em->createQuery('SELECT COUNT(r.iid) FROM '.CQuizRelQuestion::class.' r WHERE IDENTITY(r.question) = :q')->setParameter('q', $questionId)->getSingleScalarResult();
     }
 }

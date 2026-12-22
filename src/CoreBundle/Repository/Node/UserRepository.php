@@ -318,8 +318,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             ['table' => 'c_lp_category_rel_user', 'field' => 'user_id', 'action' => 'delete'],
             ['table' => 'c_lp_rel_user', 'field' => 'user_id', 'action' => 'delete'],
             ['table' => 'c_lp_view', 'field' => 'user_id', 'action' => 'delete'],
-            ['table' => 'c_student_publication_comment', 'field' => 'user_id', 'action' => 'delete'],
-            ['table' => 'c_student_publication_rel_user', 'field' => 'user_id', 'action' => 'delete'],
+            ['table' => 'c_assignment_comment', 'field' => 'user_id', 'action' => 'delete'],
+            ['table' => 'c_assignment_rel_user', 'field' => 'user_id', 'action' => 'delete'],
             ['table' => 'c_survey_invitation', 'field' => 'user_id', 'action' => 'update'],
             ['table' => 'c_wiki', 'field' => 'user_id', 'action' => 'update'],
             ['table' => 'c_wiki_mailcue', 'field' => 'user_id', 'action' => 'delete'],
@@ -396,7 +396,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     /**
      * Delete assignment submission resource trees owned by the user before the raw user deletion.
      *
-     * Student submissions are course resources. Removing only c_student_publication rows would
+     * Student submissions are course resources. Removing only c_assignment rows would
      * leave ResourceFile storage objects orphaned, so we remove the ResourceNode tree instead.
      * Root assignment folders are kept, because they usually belong to the course activity itself.
      */

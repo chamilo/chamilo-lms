@@ -29,7 +29,7 @@ final readonly class AssignmentSubmissionLimit
     public function count(CAssignment $assignment, int $userId): int
     {
         return (int) $this->entityManager->getConnection()->fetchOne(
-            "SELECT COUNT(iid) FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1)",
+            "SELECT COUNT(iid) FROM c_assignment WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1)",
             [(int) $assignment->getIid(), $userId],
         );
     }
@@ -47,20 +47,20 @@ final readonly class AssignmentSubmissionLimit
         return $this->entityManager->getConnection()->transactional(
             static function (Connection $connection) use ($assignmentId, $userId, $single, $persist): mixed {
                 if (false === $connection->fetchOne(
-                    "SELECT iid FROM c_student_publication WHERE iid = ? AND filetype = 'folder'".RowLock::forUpdate($connection),
+                    "SELECT iid FROM c_assignment WHERE iid = ? AND filetype = 'folder'".RowLock::forUpdate($connection),
                     [$assignmentId]
                 )) {
                     throw new NotFoundHttpException('Assignment not found.');
                 }
 
                 $configuredLimit = (int) $connection->fetchOne(
-                    'SELECT max_submissions FROM c_student_publication_assignment WHERE publication_id = ?'.RowLock::forUpdate($connection),
+                    'SELECT max_submissions FROM c_assignment_settings WHERE publication_id = ?'.RowLock::forUpdate($connection),
                     [$assignmentId]
                 );
                 $limit = self::effectiveLimit($configuredLimit, $single);
                 if ($limit > 0) {
                     $ids = $connection->fetchFirstColumn(
-                        "SELECT iid FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1)".RowLock::forUpdate($connection),
+                        "SELECT iid FROM c_assignment WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1)".RowLock::forUpdate($connection),
                         [$assignmentId, $userId]
                     );
                     if (\count($ids) >= $limit) {

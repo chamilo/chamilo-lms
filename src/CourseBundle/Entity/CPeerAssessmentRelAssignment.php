@@ -11,7 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * CPeerAssessmentRelAssignment.
  */
-#[ORM\Table(name: 'c_peer_assessment_rel_student_publication')]
+#[ORM\Table(name: 'c_peer_assessment_rel_assignment')]
 #[ORM\Entity]
 class CPeerAssessmentRelAssignment
 {
@@ -25,14 +25,14 @@ class CPeerAssessmentRelAssignment
     protected ?CPeerAssessment $peerAssessment = null;
 
     #[ORM\ManyToOne(targetEntity: CAssignment::class)]
-    #[ORM\JoinColumn(name: 'student_publication_id', referencedColumnName: 'iid', nullable: true, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(name: 'assignment_id', referencedColumnName: 'iid', nullable: true, onDelete: 'CASCADE')]
     protected ?CAssignment $assignment = null;
 
     #[ORM\ManyToOne(targetEntity: CGroup::class)]
     #[ORM\JoinColumn(name: 'group_id', referencedColumnName: 'iid', nullable: true, onDelete: 'CASCADE')]
     protected ?CGroup $group = null;
 
-    #[ORM\Column(name: 'student_publication_folder_id', type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'assignment_folder_id', type: 'integer', nullable: true)]
     protected ?int $assignmentFolderId = null;
 
     public function __construct() {}

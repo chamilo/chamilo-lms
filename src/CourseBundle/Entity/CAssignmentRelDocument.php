@@ -36,7 +36,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
     'document' => 'exact',
     'document.iid' => 'exact',
 ])]
-#[ORM\Table(name: 'c_student_publication_rel_document')]
+#[ORM\Table(name: 'c_assignment_rel_document')]
 #[ORM\Entity]
 class CAssignmentRelDocument
 {

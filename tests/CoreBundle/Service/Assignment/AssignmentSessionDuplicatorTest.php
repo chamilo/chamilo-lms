@@ -113,7 +113,7 @@ final class AssignmentSessionDuplicatorTest extends AbstractApiTest
         $id = $source->getIid();
 
         // The legacy soft-delete path writes directly without refreshing managed objects.
-        $em->getConnection()->update('c_student_publication', ['active' => 2], ['iid' => $id]);
+        $em->getConnection()->update('c_assignment', ['active' => 2], ['iid' => $id]);
         self::assertSame(1, $source->getActive());
         $service = self::getContainer()->get(AssignmentSessionDuplicator::class);
 

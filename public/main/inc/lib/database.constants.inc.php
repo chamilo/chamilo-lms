@@ -138,11 +138,11 @@ define('TABLE_LINK_CATEGORY', 'link_category');
 define('TABLE_TOOL_LIST', 'tool');
 define('TABLE_TOOL_INTRO', 'tool_intro');
 define('TABLE_SCORMDOC', 'scormdocument');
-define('TABLE_ASSIGNMENT', 'student_publication');
-define('TABLE_ASSIGNMENT_SETTINGS', 'student_publication_assignment');
-define('TABLE_ASSIGNMENT_REL_DOCUMENT', 'student_publication_rel_document');
-define('TABLE_ASSIGNMENT_REL_USER', 'student_publication_rel_user');
-define('TABLE_ASSIGNMENT_COMMENT', 'student_publication_comment');
+define('TABLE_ASSIGNMENT', 'assignment');
+define('TABLE_ASSIGNMENT_SETTINGS', 'assignment_settings');
+define('TABLE_ASSIGNMENT_REL_DOCUMENT', 'assignment_rel_document');
+define('TABLE_ASSIGNMENT_REL_USER', 'assignment_rel_user');
+define('TABLE_ASSIGNMENT_COMMENT', 'assignment_comment');
 define('TABLE_PLAGIARISM', 'plagiarism_compilatio_docs');
 
 // Course forum tables

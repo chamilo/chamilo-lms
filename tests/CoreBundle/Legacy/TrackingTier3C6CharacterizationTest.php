@@ -102,7 +102,7 @@ final class TrackingTier3C6CharacterizationTest extends KernelTestCase
                 'track_e_lastaccess' => 1,
                 'c_lp_view' => 1,
                 'agenda' => 1,
-                'c_student_publication' => 1,
+                'c_assignment' => 1,
                 'c_dropbox_file' => 1,
             ],
             $lines
@@ -332,12 +332,12 @@ final class TrackingTier3C6CharacterizationTest extends KernelTestCase
         );
         // A publication is owned by its user_id, not by the creator of its node.
         $work = $this->work($o, self::COURSE, $from, 'c6_foreign_node_work', $u);
-        $this->assertSame([$work['link']], array_keys($this->rows('c_student_publication', self::COURSE, $u, $from, 'creator')));
-        $byUser = $this->rows('c_student_publication', self::COURSE, $u, $from, 'user');
+        $this->assertSame([$work['link']], array_keys($this->rows('c_assignment', self::COURSE, $u, $from, 'creator')));
+        $byUser = $this->rows('c_assignment', self::COURSE, $u, $from, 'user');
         $this->assertSame([$mine['workLink']], array_keys($byUser));
         $this->assertSame(
             [$work['link']],
-            array_keys($this->rows('c_student_publication', self::COURSE, $o, $from, 'user'))
+            array_keys($this->rows('c_assignment', self::COURSE, $o, $from, 'user'))
         );
     }
 
@@ -614,7 +614,7 @@ final class TrackingTier3C6CharacterizationTest extends KernelTestCase
     {
         $node = $this->node(6, $title, $nodeCreator ?? $this->creator);
         $this->conn->executeStatement(
-            "INSERT INTO c_student_publication (parent_id, user_id, title, active, post_group_id, filetype, has_properties,
+            "INSERT INTO c_assignment (parent_id, user_id, title, active, post_group_id, filetype, has_properties,
                 qualification, qualificator_id, weight, allow_text_assignment, contains_file, document_id, resource_node_id)
              VALUES (NULL, ?, ?, 1, 0, 'file', 0, 0, 0, 0, 0, 0, 0, ?)",
             [$userId, $title, $node]

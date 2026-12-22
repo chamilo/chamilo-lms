@@ -19,7 +19,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * attachCorrectionToWork(): the correction upload of work/work_list_all.php (inc/ajax/work.ajax.php a=upload_correction_file).
- * It used to UPDATE c_student_publication.url_correction/title_correction, columns that no longer exist: a correction
+ * It used to UPDATE c_assignment.url_correction/title_correction, columns that no longer exist: a correction
  * is now a child resource of the work and the work keeps its name in extensions.
  */
 final class W23WorkCorrectionTest extends AbstractApiTest
@@ -92,7 +92,7 @@ final class W23WorkCorrectionTest extends AbstractApiTest
     private function correctionTitles(int $workNodeId): array
     {
         return $this->getEntityManager()->getConnection()->fetchFirstColumn(
-            'SELECT c.title FROM c_student_publication_correction c
+            'SELECT c.title FROM c_assignment_correction c
              INNER JOIN resource_node n ON n.id = c.resource_node_id
              WHERE n.parent_id = ? ORDER BY c.id',
             [$workNodeId]

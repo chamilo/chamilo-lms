@@ -171,7 +171,7 @@ final readonly class AssignmentSessionDuplicator
             // The row is locked with its own SELECT: the ORM would append FOR UPDATE to a SELECT with the outer joins of
             // the eager associations, which PostgreSQL refuses.
             $connection = $this->entityManager->getConnection();
-            $connection->executeQuery('SELECT iid FROM c_student_publication WHERE iid = ?'.RowLock::forUpdate($connection), [(int) $original->getIid()]);
+            $connection->executeQuery('SELECT iid FROM c_assignment WHERE iid = ?'.RowLock::forUpdate($connection), [(int) $original->getIid()]);
             $this->entityManager->refresh($original);
             $baseLink = $this->findExactCourseLink($original, $course, null);
             if (null === $baseLink || !$this->isDuplicableSource($original, $course)) {

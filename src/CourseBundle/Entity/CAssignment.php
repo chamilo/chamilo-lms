@@ -43,7 +43,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Table(name: 'c_student_publication')]
+#[ORM\Table(name: 'c_assignment')]
 #[ORM\Entity(repositoryClass: CAssignmentRepository::class)]
 #[ApiResource(
     shortName: 'CStudentPublication',

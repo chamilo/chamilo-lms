@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Migrations\Schema\V200;
 
 use Chamilo\CoreBundle\Migrations\AbstractMigrationChamilo;
+use Chamilo\CoreBundle\Migrations\AssignmentTableNames;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Chamilo\CourseBundle\Repository\CAssignmentCommentRepository;
@@ -27,6 +28,12 @@ final class Version20250501000100 extends AbstractMigrationChamilo
     }
 
     public function up(Schema $schema): void
+    {
+        // The entities describe the current table names; at this point of the upgrade the tables have the old ones
+        AssignmentTableNames::runWithExistingTables($this->entityManager, $this->migrate(...));
+    }
+
+    private function migrate(): void
     {
         /** @var CAssignmentRepository $publicationRepository */
         $publicationRepository = $this->container->get(CAssignmentRepository::class);

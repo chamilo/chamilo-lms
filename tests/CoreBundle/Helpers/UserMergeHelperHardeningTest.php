@@ -282,7 +282,7 @@ final class UserMergeHelperHardeningTest extends KernelTestCase
             'gradebook_certificate_expiry_notification.sent_by_user_id', 'gradebook_linkeval_log.user_id_log', 'c_attendance_sheet_log.lastedit_user_id',
             'skill_rel_user_comment.feedback_giver_id', 'skill_rel_user.last_status_update_user_id', 'conference_activity.participant_id',
             'conference_meeting.user_id', 'xapi_internal_log.user_id', 'automatic_unregistration_log.user_id', 'user_activity_status_archive.user_id',
-            'third_party_data_exchange_user.user_id', 'c_peer_assessment_log.user_id', 'c_peer_autogroup_rel_student_publication.user_id',
+            'third_party_data_exchange_user.user_id', 'c_peer_assessment_log.user_id', 'c_peer_autogroup_rel_assignment.user_id',
             'c_attendance_result_comment.user_id', 'c_attendance_result_comment.author_user_id', 'c_dropbox_category.user_id',
             'c_dropbox_feedback.author_user_id', 'c_dropbox_file.uploader_id', 'c_dropbox_person.user_id', 'c_dropbox_post.dest_user_id',
             'c_forum_mailcue.user_id', 'c_forum_notification.user_id', 'c_wiki.user_id', 'c_wiki_mailcue.user_id', 'c_chat_connected.user_id',

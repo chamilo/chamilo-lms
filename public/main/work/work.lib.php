@@ -862,7 +862,7 @@ function deleteDirWork($id, $courseId = 0)
             }
         }*/
 
-        // Gets calendar_id from student_publication_assigment
+        // Gets calendar_id from c_assignment_settings
         $calendarId = $em->createQueryBuilder()
             ->select('a.eventCalendarId')
             ->from(CAssignmentSettings::class, 'a')
@@ -961,7 +961,7 @@ function get_work_path($id)
 }
 
 /**
- * Update the url of a dir in the student_publication table.
+ * Update the url of a dir in the c_assignment table.
  *
  * @param array  $work_data work original data
  * @param string $newPath   Example: "folder1"
@@ -5457,7 +5457,7 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
     field visibility in table item_property :
         0 => eye closed, invisible for all students
         1 => eye open
-    field accepted in table c_student_publication :
+    field accepted in table c_assignment :
         0 => eye closed, invisible for all students
         1 => eye open
     ( We should have visibility == accepted, otherwise there is an
@@ -5917,7 +5917,7 @@ function workBelongsToCourse(int $workId, int $courseId, ?int $sessionId = null)
 
     $found = Database::getManager()->getConnection()->fetchOne(
         'SELECT w.iid
-         FROM c_student_publication w
+         FROM c_assignment w
          INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
          WHERE w.iid = :wid AND link.c_id = :cid '.$sessionCondition.'
          LIMIT 1',
@@ -5941,7 +5941,7 @@ function workIsSameOrDescendantOf(int $workId, int $ancestorId): bool
             return true;
         }
         $seen[$current] = true;
-        $parent = $connection->fetchOne('SELECT parent_id FROM c_student_publication WHERE iid = ?', [$current]);
+        $parent = $connection->fetchOne('SELECT parent_id FROM c_assignment WHERE iid = ?', [$current]);
         $current = (false === $parent || null === $parent) ? 0 : (int) $parent;
     }
 
@@ -5992,7 +5992,7 @@ function workIsInCourse(int $workId, int $courseId): bool
 
     $found = Database::getManager()->getConnection()->fetchOne(
         'SELECT w.iid
-         FROM c_student_publication w
+         FROM c_assignment w
          INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
          WHERE w.iid = :wid AND link.c_id = :cid
          LIMIT 1',
@@ -6005,7 +6005,7 @@ function workIsInCourse(int $workId, int $courseId): bool
 /**
  * Attach a correction file to a submitted work, replacing the previous correction: the file becomes a child resource
  * (CAssignmentCorrection) of the work and the work keeps the correction name in its extensions column (the
- * old url_correction/title_correction columns of c_student_publication are gone). Returns false when the work does not
+ * old url_correction/title_correction columns of c_assignment are gone). Returns false when the work does not
  * exist.
  */
 function attachCorrectionToWork(int $workId, UploadedFile $file, string $title): bool
@@ -6068,7 +6068,7 @@ function workItemIsInFolder(int $itemId, int $folderId): bool
     }
 
     $parent = Database::getManager()->getConnection()->fetchOne(
-        'SELECT parent_id FROM c_student_publication WHERE iid = ?',
+        'SELECT parent_id FROM c_assignment WHERE iid = ?',
         [$itemId]
     );
 
@@ -6086,7 +6086,7 @@ function workCommentFileIsDeletable(int $commentId, int $workId, int $userId, bo
     }
 
     $row = Database::getManager()->getConnection()->fetchAssociative(
-        'SELECT work_id, user_id FROM c_student_publication_comment WHERE iid = ?',
+        'SELECT work_id, user_id FROM c_assignment_comment WHERE iid = ?',
         [$commentId]
     );
     if (false === $row || (int) $row['work_id'] !== $workId) {

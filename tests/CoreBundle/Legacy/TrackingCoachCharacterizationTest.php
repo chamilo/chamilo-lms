@@ -538,7 +538,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
     private function work(int $userId, int $courseId, ?int $sessionId = null, ?int $parentId = null, int $active = 1, bool $linked = true): int
     {
         $this->conn->executeStatement(
-            "INSERT INTO c_student_publication (parent_id, user_id, title, active, post_group_id, filetype, has_properties,
+            "INSERT INTO c_assignment (parent_id, user_id, title, active, post_group_id, filetype, has_properties,
                 qualification, qualificator_id, weight, allow_text_assignment, contains_file, document_id, resource_node_id)
              VALUES (?, ?, 'tc_work', ?, 0, 'file', 0, 0, 0, 0, 0, 0, 0, ?)",
             [$parentId, $userId, $active, $node = $this->node(6, 'tc_work', $userId)]
@@ -1745,7 +1745,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $work = $this->work($s1, self::COURSE, $from, $assignment);
         $untouched = $this->work($s1, self::COURSE, null, $assignment);
         $linkOf = fn (int $workId): array => $this->conn->fetchAssociative(
-            'SELECT rl.id, rl.session_id FROM resource_link rl INNER JOIN c_student_publication w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
+            'SELECT rl.id, rl.session_id FROM resource_link rl INNER JOIN c_assignment w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
             [$workId]
         );
         $untouchedBefore = $linkOf($untouched);
@@ -1778,7 +1778,7 @@ final class TrackingCoachCharacterizationTest extends KernelTestCase
         $this->assertSame(0, (int) $value('track_e_course_access', 'course_access_id', $ids['access']));
         $this->assertSame(0, (int) $value('track_e_attempt_qualify', 'id', $ids['qualify']));
         $this->assertNull($this->conn->fetchOne(
-            'SELECT rl.session_id FROM resource_link rl INNER JOIN c_student_publication w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
+            'SELECT rl.session_id FROM resource_link rl INNER JOIN c_assignment w ON w.resource_node_id = rl.resource_node_id WHERE w.iid = ?',
             [$work]
         ));
     }

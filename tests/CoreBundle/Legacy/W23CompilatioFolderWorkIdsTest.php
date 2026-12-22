@@ -18,7 +18,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * Compilatio::getAnalysedWorkIdsOfFolder(): the ids that work/work_list_all.php hands to the JavaScript that polls the
- * state of the anti-plagiarism analyses. The page selected c_student_publication.c_id and .id, which no longer exist.
+ * state of the anti-plagiarism analyses. The page selected c_assignment.c_id and .id, which no longer exist.
  */
 final class W23CompilatioFolderWorkIdsTest extends AbstractApiTest
 {

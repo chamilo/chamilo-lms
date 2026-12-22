@@ -17,7 +17,7 @@ api_protect_course_script();
 
 // DISABLED: the script let any course member push an arbitrary work id to the external service. The body below
 // was rewritten on the 2.x work model (CAssignment and the file of its resource node, instead of the
-// removed c_student_publication.id/c_id/url columns and the course directory) but it could NOT be run against
+// removed c_assignment.id/c_id/url columns and the course directory) but it could NOT be run against
 // the Compilatio service, so it is not verified end to end. Before removing the denial: restrict the script to
 // teachers (api_is_allowed_to_edit()), then try it against a Compilatio account.
 api_not_allowed(true);

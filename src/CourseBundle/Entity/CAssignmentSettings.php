@@ -17,7 +17,7 @@ use Stringable;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
-#[ORM\Table(name: 'c_student_publication_assignment')]
+#[ORM\Table(name: 'c_assignment_settings')]
 #[ORM\Entity(repositoryClass: CAssignmentSettingsRepository::class)]
 #[ApiResource(
     shortName: 'CStudentPublicationAssignment',

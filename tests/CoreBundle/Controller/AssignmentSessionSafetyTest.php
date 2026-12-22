@@ -363,7 +363,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
             self::assertResponseStatusCodeSame(403);
             self::assertStringContainsString('You have reached the maximum number of submissions.', $response->getContent(false));
             self::assertSame(1, (int) $this->getEntityManager()->getConnection()->fetchOne(
-                "SELECT COUNT(*) FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file'",
+                "SELECT COUNT(*) FROM c_assignment WHERE parent_id = ? AND user_id = ? AND filetype = 'file'",
                 [$assignmentId, $studentId],
             ));
         } finally {

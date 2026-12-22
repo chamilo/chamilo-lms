@@ -49,7 +49,7 @@ final class WorkAccessControlTest extends KernelTestCase
     private function work(?int $parent = null, string $type = 'file'): int
     {
         $admin = $this->getUser('admin')->getId();
-        $this->conn->insert('c_student_publication', [
+        $this->conn->insert('c_assignment', [
             'parent_id' => $parent,
             'user_id' => $admin,
             'title' => 'wa_work_'.(++$this->seq),
@@ -80,7 +80,7 @@ final class WorkAccessControlTest extends KernelTestCase
             [$typeId, $this->getUser('admin')->getId(), 'wa_node_'.$workId, 'wa-node-'.$workId, 'wa-node-'.$workId.'/', $now, $now]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
@@ -176,7 +176,7 @@ final class WorkAccessControlTest extends KernelTestCase
     {
         $a = $this->work(null, 'folder');
         $b = $this->work($a, 'folder');
-        $this->conn->update('c_student_publication', ['parent_id' => $b], ['iid' => $a]);
+        $this->conn->update('c_assignment', ['parent_id' => $b], ['iid' => $a]);
         $other = $this->work(null, 'folder');
 
         $this->assertFalse(workIsSameOrDescendantOf($a, $other));

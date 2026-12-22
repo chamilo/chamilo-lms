@@ -383,7 +383,7 @@ final class AchievementCertificateBatchService
 
                 [$linkType, $resourceTable] = match ($type) {
                     'exercise' => [self::LINK_EXERCISE, 'c_quiz'],
-                    'work' => [self::LINK_ASSIGNMENT, 'c_student_publication'],
+                    'work' => [self::LINK_ASSIGNMENT, 'c_assignment'],
                     'forum' => [self::LINK_FORUM_THREAD, 'c_forum_thread'],
                     default => [null, null],
                 };

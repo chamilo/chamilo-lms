@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Migrations\Schema\V200;
 
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Migrations\AbstractMigrationChamilo;
+use Chamilo\CoreBundle\Migrations\AssignmentTableNames;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAssignmentComment;
@@ -44,6 +45,12 @@ final class Version20201217124011 extends AbstractMigrationChamilo
     }
 
     public function up(Schema $schema): void
+    {
+        // The entities describe the current table names; at this point of the upgrade the tables have the old ones
+        AssignmentTableNames::runWithExistingTables($this->entityManager, $this->migrate(...));
+    }
+
+    private function migrate(): void
     {
         $resourceTypeIds = [
             'publication' => $this->getResourceTypeId('student_publications'),

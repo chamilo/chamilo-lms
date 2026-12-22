@@ -427,7 +427,7 @@ final class ApiLibTier2CharacterizationTest extends AbstractApiTest
 
             case 'work':
                 $this->conn()->executeStatement(
-                    "INSERT INTO c_student_publication (resource_node_id, title, post_group_id, filetype, has_properties, qualification,
+                    "INSERT INTO c_assignment (resource_node_id, title, post_group_id, filetype, has_properties, qualification,
                         qualificator_id, weight, allow_text_assignment, contains_file, document_id)
                      VALUES (?, ?, 0, 'folder', 0, 0, 0, 0, 0, 0, 0)",
                     [$node, $title]

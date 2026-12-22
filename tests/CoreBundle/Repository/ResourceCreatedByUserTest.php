@@ -218,7 +218,7 @@ final class ResourceCreatedByUserTest extends KernelTestCase
     private function work(int $author, ?int $parent): int
     {
         $this->conn->executeStatement(
-            "INSERT INTO c_student_publication (parent_id, user_id, title, active, post_group_id, filetype,
+            "INSERT INTO c_assignment (parent_id, user_id, title, active, post_group_id, filetype,
                 has_properties, qualification, qualificator_id, weight, allow_text_assignment, contains_file, document_id, resource_node_id)
              VALUES (?, ?, 'sw_work', 1, 0, 'file', 0, 0, 0, 0, 0, 0, 0, ?)",
             [$parent, $author, $node = $this->node(self::RT_WORK, $author)]

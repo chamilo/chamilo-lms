@@ -15,12 +15,12 @@ use Doctrine\ORM\Mapping as ORM;
  * A teacher (or session coach) following an assignment: followers are the only
  * users e-mailed when a learner comments on a submission of that assignment.
  *
- * Kept apart from c_student_publication_rel_user on purpose: that table lists the
+ * Kept apart from c_assignment_rel_user on purpose: that table lists the
  * users an assignment is restricted to, and mixing both meanings would change who
  * can see restricted assignments.
  */
-#[ORM\Table(name: 'c_student_publication_follow')]
-#[ORM\UniqueConstraint(name: 'uniq_student_publication_follow', columns: ['publication_id', 'user_id'])]
+#[ORM\Table(name: 'c_assignment_follow')]
+#[ORM\UniqueConstraint(name: 'uniq_assignment_follow', columns: ['publication_id', 'user_id'])]
 #[ORM\Entity(repositoryClass: CAssignmentFollowRepository::class)]
 class CAssignmentFollow
 {

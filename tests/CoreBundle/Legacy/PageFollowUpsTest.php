@@ -51,7 +51,7 @@ final class PageFollowUpsTest extends KernelTestCase
 
     private function work(int $creatorId, ?int $parent, string $type, int $courseId): int
     {
-        $this->conn->insert('c_student_publication', [
+        $this->conn->insert('c_assignment', [
             'parent_id' => $parent,
             'user_id' => $creatorId,
             'title' => 'fu_work_'.(++$this->seq),
@@ -77,7 +77,7 @@ final class PageFollowUpsTest extends KernelTestCase
             [$typeId, $creatorId, 'fu_node_'.$workId, 'fu-node-'.$workId, 'fu-node-'.$workId.'/', $now, $now, hex2bin(str_replace('-', '', (string) Uuid::v4()))]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
@@ -128,7 +128,7 @@ final class PageFollowUpsTest extends KernelTestCase
         $this->assertFalse(deleteWorkItem($itemId, $course1));
         $this->assertSame(
             '1',
-            (string) $this->conn->fetchOne('SELECT active FROM c_student_publication WHERE iid = ?', [$itemId]),
+            (string) $this->conn->fetchOne('SELECT active FROM c_assignment WHERE iid = ?', [$itemId]),
             'the submission of course 2 must not be deleted from course 1'
         );
     }

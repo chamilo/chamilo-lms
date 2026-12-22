@@ -296,8 +296,8 @@ final class PortableSchemaListenerTest extends KernelTestCase
         }
         self::assertGreaterThan(300, \count($sequences));
         self::assertSame($sequences, array_values(array_unique($sequences)), 'Two tables must not share a sequence.');
-        self::assertContains('C_STUDENT_PUBLICATION_REL_USER_SEQ', $sequences, 'The name of a 30-character table is not cut.');
-        self::assertContains('C_STUDENT_PUBLICATION_CORRECTION_SEQ', $sequences);
+        self::assertContains('C_PEER_AUTOGROUP_REL_ASSIGNMENT_SEQ', $sequences, 'The name of a 31-character table is not cut.');
+        self::assertContains('C_PEER_ASSESSMENT_REL_ASSIGNMENT_SEQ', $sequences);
 
         // A title is a VARCHAR2 that can be compared, a description stays a CLOB, and a text that cannot hold the empty
         // string (Oracle makes it NULL) is nullable.

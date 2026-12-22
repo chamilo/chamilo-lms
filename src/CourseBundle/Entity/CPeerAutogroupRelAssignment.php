@@ -14,7 +14,7 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * Represents the link between autogroups and peer assessment related to assignments.
  */
-#[ORM\Table(name: 'c_peer_autogroup_rel_student_publication')]
+#[ORM\Table(name: 'c_peer_autogroup_rel_assignment')]
 #[ORM\Entity]
 class CPeerAutogroupRelAssignment
 {
@@ -39,17 +39,17 @@ class CPeerAutogroupRelAssignment
     protected ?DateTimeInterface $dateVote = null;
 
     #[ORM\ManyToOne(targetEntity: CAssignment::class)]
-    #[ORM\JoinColumn(name: 'student_publication_id', referencedColumnName: 'iid', nullable: true, onDelete: 'SET NULL')]
+    #[ORM\JoinColumn(name: 'assignment_id', referencedColumnName: 'iid', nullable: true, onDelete: 'SET NULL')]
     protected ?CAssignment $assignment = null;
 
     #[ORM\ManyToOne(targetEntity: CGroup::class)]
     #[ORM\JoinColumn(name: 'group_id', referencedColumnName: 'iid', nullable: true, onDelete: 'SET NULL')]
     protected ?CGroup $group = null;
 
-    #[ORM\Column(name: 'student_publication_parent_id', type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'assignment_parent_id', type: 'integer', nullable: true)]
     protected ?int $assignmentParentId = null;
 
-    #[ORM\Column(name: 'student_publication_folder_id', type: 'integer', nullable: true)]
+    #[ORM\Column(name: 'assignment_folder_id', type: 'integer', nullable: true)]
     protected ?int $assignmentFolderId = null;
 
     public function __construct() {}

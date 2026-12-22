@@ -160,7 +160,7 @@ final class RepairGradebookStructureCommand extends Command
 
                     match ($type) {
                         'exercise' => $this->syncExerciseLink($courseId, $categoryId, $sourceId, $resourceId, $weight, $summary, $io),
-                        'work' => $this->syncSimpleLink(self::LINK_ASSIGNMENT, 'work', 'c_student_publication', $courseId, $categoryId, $resourceId, $weight, $summary, $io),
+                        'work' => $this->syncSimpleLink(self::LINK_ASSIGNMENT, 'work', 'c_assignment', $courseId, $categoryId, $resourceId, $weight, $summary, $io),
                         'forum' => $this->syncSimpleLink(self::LINK_FORUM_THREAD, 'forum', 'c_forum_thread', $courseId, $categoryId, $resourceId, $weight, $summary, $io),
                         'evaluation' => $this->validateEvaluation($courseId, $categoryId, $resourceId, $weight, $summary, $io),
                         default => null,
@@ -321,7 +321,7 @@ SQL;
 
                 [$linkType, $resourceTable] = match ($type) {
                     'exercise' => [self::LINK_EXERCISE, 'c_quiz'],
-                    'work' => [self::LINK_ASSIGNMENT, 'c_student_publication'],
+                    'work' => [self::LINK_ASSIGNMENT, 'c_assignment'],
                     'forum' => [self::LINK_FORUM_THREAD, 'c_forum_thread'],
                     default => [null, null],
                 };

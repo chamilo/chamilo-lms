@@ -49,7 +49,7 @@ use Symfony\Component\Uid\Uuid;
 #[ApiFilter(SearchFilter::class, properties: [
     'publication.iid' => 'exact',
 ])]
-#[ORM\Table(name: 'c_student_publication_comment')]
+#[ORM\Table(name: 'c_assignment_comment')]
 #[ORM\Entity(repositoryClass: CAssignmentCommentRepository::class)]
 #[ApiFilter(filterClass: CidFilter::class, arguments: ['linkOwner' => 'publication'])]
 #[ApiFilter(filterClass: SidFilter::class, arguments: ['linkOwner' => 'publication'])]

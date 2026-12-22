@@ -2069,6 +2069,36 @@ HOTSPOT;
     }
 
     /**
+     * Tells whether an attempt (track_e_exercises row) belongs to the given course (the current one by default).
+     * Pages taking an exe_id from the request must call this before reading or writing through it.
+     * When $sessionId is given, the attempt must also belong to that session (0 = no session). Null (default)
+     * skips the session check.
+     *
+     * @param int      $exeId
+     * @param int|null $courseId
+     * @param int|null $sessionId
+     *
+     * @return bool
+     */
+    public static function attemptBelongsToCourse($exeId, $courseId = null, $sessionId = null)
+    {
+        $exeId = (int) $exeId;
+        $courseId = null === $courseId ? (int) api_get_course_int_id() : (int) $courseId;
+        if ($exeId <= 0 || $courseId <= 0) {
+            return false;
+        }
+
+        $sql = 'SELECT exe_id FROM '.Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES)."
+                WHERE exe_id = $exeId AND c_id = $courseId";
+        if (null !== $sessionId) {
+            $sql .= ' AND COALESCE(session_id, 0) = '.(int) $sessionId;
+        }
+        $sql .= ' LIMIT 1';
+
+        return Database::num_rows(Database::query($sql)) > 0;
+    }
+
+    /**
      * @param int $exeId
      *
      * @return array

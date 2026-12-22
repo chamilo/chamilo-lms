@@ -41,6 +41,16 @@ $exercise_id = $track_exercise_info['exe_exo_id'];
 $student_id = (int) $track_exercise_info['exe_user_id'];
 $current_user_id = api_get_user_id();
 
+// The attempt must belong to the current course and, outside of platform admins and the owner of the attempt,
+// to the current session.
+if (!ExerciseLib::attemptBelongsToCourse(
+    $id,
+    null,
+    api_is_platform_admin() || $student_id === (int) $current_user_id ? null : api_get_session_id()
+)) {
+    api_not_allowed($show_headers);
+}
+
 $objExercise = new Exercise();
 if (!empty($exercise_id)) {
     $objExercise->read($exercise_id);

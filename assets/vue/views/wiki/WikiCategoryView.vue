@@ -44,23 +44,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
-      <div
-        v-if="successMessage"
-        class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-        role="status"
-      >
-        {{ successMessage }}
-      </div>
-
+    <template v-else-if="!loadFailed">
       <div
         v-if="!categoryData.enabled"
         class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
@@ -84,14 +68,6 @@
           </template>
 
           <form class="space-y-5" novalidate @submit.prevent="saveCategory">
-            <div
-              v-if="formErrorMessage"
-              class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-              role="alert"
-            >
-              {{ formErrorMessage }}
-            </div>
-
             <BaseInputText
               id="wiki_category_title"
               v-model="categoryForm.title"
@@ -227,8 +203,10 @@ import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 const { requireConfirmation } = useConfirmation();
 
@@ -237,9 +215,7 @@ const isSaving = ref(false);
 const isDeleting = ref(false);
 const formSubmitted = ref(false);
 const editingCategoryId = ref(0);
-const errorMessage = ref("");
-const formErrorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const categoryData = reactive(createEmptyCategoryData());
 const categoryForm = reactive({ title: "", parentId: 0 });
 
@@ -350,8 +326,6 @@ function editCategory(category) {
   categoryForm.title = String(category.title || "");
   categoryForm.parentId = Number(category.parentId || 0);
   formSubmitted.value = false;
-  formErrorMessage.value = "";
-  successMessage.value = "";
 }
 
 function resetForm() {
@@ -359,13 +333,10 @@ function resetForm() {
   categoryForm.title = "";
   categoryForm.parentId = 0;
   formSubmitted.value = false;
-  formErrorMessage.value = "";
 }
 
 async function saveCategory() {
   formSubmitted.value = true;
-  formErrorMessage.value = "";
-  successMessage.value = "";
 
   const title = categoryForm.title.trim();
   if (!title) {
@@ -386,17 +357,17 @@ async function saveCategory() {
         getContextParams(),
         payload,
       );
-      successMessage.value = t("The category has been updated");
+      showSuccessNotification(t("The category has been updated"));
     } else {
       await wikiService.createCategory(getContextParams(), payload);
-      successMessage.value = t("The category has been created");
+      showSuccessNotification(t("The category has been created"));
     }
 
     resetForm();
     await loadCategories(false);
   } catch (error) {
     console.error("Error saving Wiki category", error);
-    formErrorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isSaving.value = false;
   }
@@ -430,19 +401,17 @@ function confirmDeleteCategory(category) {
 
 async function deleteCategory(category) {
   isDeleting.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.deleteCategory(Number(category.id), getContextParams());
     if (Number(editingCategoryId.value) === Number(category.id)) {
       resetForm();
     }
-    successMessage.value = t("The category has been deleted");
+    showSuccessNotification(t("The category has been deleted"));
     await loadCategories(false);
   } catch (error) {
     console.error("Error deleting Wiki category", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isDeleting.value = false;
   }
@@ -461,7 +430,7 @@ async function loadCategories(showLoading = true) {
   if (showLoading) {
     isLoading.value = true;
   }
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getCategories(getContextParams());
@@ -470,7 +439,8 @@ async function loadCategories(showLoading = true) {
     });
   } catch (error) {
     console.error("Error loading Wiki categories", error);
-    errorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }

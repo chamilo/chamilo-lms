@@ -22,24 +22,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ loadErrorMessage }}
-    </div>
-
-    <form v-else class="space-y-6" novalidate @submit.prevent="savePage">
-      <div
-        v-if="formErrorMessage"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        role="alert"
-        aria-live="polite"
-      >
-        {{ formErrorMessage }}
-      </div>
-
+    <form v-else-if="!loadFailed" class="space-y-6" novalidate @submit.prevent="savePage">
       <div
         v-if="form.isInheritedFromCourse"
         class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
@@ -149,14 +132,6 @@
               role="status"
             >
               {{ t("Connecting to Etherpad...") }}
-            </div>
-
-            <div
-              v-else-if="etherpadErrorMessage"
-              class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-              role="alert"
-            >
-              {{ etherpadErrorMessage }}
             </div>
 
             <iframe
@@ -456,8 +431,10 @@ import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue";
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility";
 import wikiService from "../../services/wikiService";
+import { useNotification } from "../../composables/notification";
 
 const { t } = useI18n();
+const { showErrorNotification, showWarningNotification } = useNotification();
 const route = useRoute();
 const router = useRouter();
 const { resourceLanguageEnabled } = useResourceLanguageVisibility();
@@ -465,10 +442,8 @@ const { resourceLanguageEnabled } = useResourceLanguageVisibility();
 const isLoading = ref(false);
 const isSaving = ref(false);
 const formSubmitted = ref(false);
-const loadErrorMessage = ref("");
-const formErrorMessage = ref("");
+const loadFailed = ref(false);
 const etherpadEditorUrl = ref("")
-const etherpadErrorMessage = ref("")
 const isEtherpadLoading = ref(false)
 const showAdvancedSettings = ref(false);
 const isLeavingAfterSave = ref(false);
@@ -678,7 +653,6 @@ async function startEtherpadSession() {
 
   isEtherpadLoading.value = true
   etherpadEditorUrl.value = ""
-  etherpadErrorMessage.value = ""
 
   try {
     const response = await wikiService.startEtherpadSession(form.value.pageId, getContextParams())
@@ -689,7 +663,7 @@ async function startEtherpadSession() {
     etherpadEditorUrl.value = editorUrl
   } catch (error) {
     console.error("Error starting Etherpad Wiki editor", error)
-    etherpadErrorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isEtherpadLoading.value = false
   }
@@ -727,8 +701,7 @@ async function releaseLock() {
 
 async function loadForm() {
   isLoading.value = true;
-  loadErrorMessage.value = "";
-  formErrorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getForm(getFormParams());
@@ -764,7 +737,8 @@ async function loadForm() {
     }
   } catch (error) {
     console.error("Error loading Wiki page form", error);
-    loadErrorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }
@@ -775,15 +749,15 @@ function validateAssignmentLimits() {
   const maxVersions = Number(form.value.maxVersions || 0);
 
   if (!Number.isInteger(maxWords) || maxWords < 0) {
-    formErrorMessage.value = t(
-      "The maximum number of words must be a non-negative integer",
+    showWarningNotification(
+      t("The maximum number of words must be a non-negative integer"),
     );
     return false;
   }
 
   if (!Number.isInteger(maxVersions) || maxVersions < 0) {
-    formErrorMessage.value = t(
-      "The maximum number of versions must be a non-negative integer",
+    showWarningNotification(
+      t("The maximum number of versions must be a non-negative integer"),
     );
     return false;
   }
@@ -793,12 +767,12 @@ function validateAssignmentLimits() {
 
 function validateAssignmentDates() {
   if (useStartDate.value && !(startDateValue.value instanceof Date)) {
-    formErrorMessage.value = t("The start date is invalid");
+    showWarningNotification(t("The start date is invalid"));
     return false;
   }
 
   if (useEndDate.value && !(endDateValue.value instanceof Date)) {
-    formErrorMessage.value = t("The end date is invalid");
+    showWarningNotification(t("The end date is invalid"));
     return false;
   }
 
@@ -807,7 +781,7 @@ function validateAssignmentDates() {
     useEndDate.value &&
     startDateValue.value.getTime() > endDateValue.value.getTime()
   ) {
-    formErrorMessage.value = t("The end date cannot be before the start date");
+    showWarningNotification(t("The end date cannot be before the start date"));
     return false;
   }
 
@@ -816,7 +790,6 @@ function validateAssignmentDates() {
 
 async function savePage() {
   formSubmitted.value = true;
-  formErrorMessage.value = "";
 
   if (form.value.isNew && !form.value.title.trim()) {
     return;
@@ -834,14 +807,14 @@ async function savePage() {
     !form.value.lockAcquired &&
     !form.value.canManage
   ) {
-    formErrorMessage.value = t(
-      "The Wiki page edition lock is required before saving.",
+    showWarningNotification(
+      t("The Wiki page edition lock is required before saving."),
     );
     return;
   }
 
   if (usesEtherpadEditor.value && !etherpadEditorUrl.value) {
-    formErrorMessage.value = t("The collaborative editor could not be loaded.")
+    showWarningNotification(t("The collaborative editor could not be loaded."))
     return
   }
 
@@ -898,7 +871,7 @@ async function savePage() {
     );
   } catch (error) {
     console.error("Error saving Wiki page", error);
-    formErrorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isSaving.value = false;
   }

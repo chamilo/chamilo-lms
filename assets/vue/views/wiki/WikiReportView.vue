@@ -116,15 +116,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
+    <template v-else-if="!loadFailed">
       <BaseCard>
         <template #title>
           <div class="flex min-w-0 items-center gap-2">
@@ -626,15 +618,17 @@ import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification } = useNotification();
 const route = useRoute();
 const router = useRouter();
 const { requireConfirmation } = useConfirmation();
 
 const isLoading = ref(false);
 const isManaging = ref(false);
-const errorMessage = ref("");
+const loadFailed = ref(false);
 const selectedReport = ref("all");
 const rows = ref(20);
 const sortField = ref(null);
@@ -1184,14 +1178,13 @@ function confirmDeletePage(item) {
 
 async function deletePage(item) {
   isManaging.value = true;
-  errorMessage.value = "";
 
   try {
     await wikiService.deletePage(Number(item.pageId), getManagementParams());
     await loadReport();
   } catch (error) {
     console.error("Error deleting Wiki page", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isManaging.value = false;
   }
@@ -1199,7 +1192,6 @@ async function deletePage(item) {
 
 async function changeContextSubscription() {
   isManaging.value = true;
-  errorMessage.value = "";
 
   try {
     await wikiService.setContextSubscription(
@@ -1209,7 +1201,7 @@ async function changeContextSubscription() {
     await loadReport();
   } catch (error) {
     console.error("Error changing Wiki context subscription", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isManaging.value = false;
   }
@@ -1224,14 +1216,13 @@ function confirmDeleteWiki() {
 
 async function deleteWiki() {
   isManaging.value = true;
-  errorMessage.value = "";
 
   try {
     await wikiService.deleteContext(getManagementParams());
     await router.push(getPageRoute("index"));
   } catch (error) {
     console.error("Error deleting Wiki context", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isManaging.value = false;
   }
@@ -1248,7 +1239,7 @@ function getErrorMessage(error) {
 
 async function loadReport() {
   isLoading.value = true;
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getReport(getReportParams());
@@ -1266,7 +1257,8 @@ async function loadReport() {
     searchForm.matchAllCategories = Boolean(reportData.matchAllCategories);
   } catch (error) {
     console.error("Error loading Wiki report", error);
-    errorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }

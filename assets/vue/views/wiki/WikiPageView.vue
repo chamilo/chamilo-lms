@@ -212,14 +212,6 @@
     </BaseToolbar>
 
     <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
       role="status"
@@ -227,15 +219,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
+    <template v-else-if="!loadFailed">
       <div
         v-if="wikiPage.isInheritedFromCourse"
         class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
@@ -444,8 +428,10 @@ import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 const router = useRouter();
 const { requireConfirmation } = useConfirmation();
@@ -454,8 +440,7 @@ const isLoading = ref(false);
 const isManaging = ref(false);
 const isExportingPdf = ref(false);
 const isExportingToDocuments = ref(false);
-const errorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const wikiPage = reactive(createEmptyPage());
 
 const formattedUpdatedAt = computed(() => {
@@ -694,20 +679,14 @@ function handleContentClick(event) {
 
 async function executeManagementAction(action, successText) {
   isManaging.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await action();
-    successMessage.value = t(successText);
+    showSuccessNotification(t(successText));
     await loadPage();
   } catch (error) {
     console.error("Error managing Wiki page", error);
-    errorMessage.value =
-      error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("An error occurred");
+    showErrorNotification(getApiError(error));
   } finally {
     isManaging.value = false;
   }
@@ -762,18 +741,13 @@ function confirmDeletePage() {
 
 async function deletePage() {
   isManaging.value = true;
-  errorMessage.value = "";
 
   try {
     await wikiService.deletePage(Number(wikiPage.pageId), getContextParams());
     await router.push(getReportRoute("all"));
   } catch (error) {
     console.error("Error deleting Wiki page", error);
-    errorMessage.value =
-      error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("An error occurred");
+    showErrorNotification(getApiError(error));
   } finally {
     isManaging.value = false;
   }
@@ -818,7 +792,6 @@ function triggerBlobDownload(blob, filename) {
 
 async function downloadPdf() {
   isExportingPdf.value = true;
-  errorMessage.value = "";
 
   try {
     const response = await wikiService.downloadPagePdf(
@@ -829,7 +802,7 @@ async function downloadPdf() {
     triggerBlobDownload(response.data, filename);
   } catch (error) {
     console.error("Error exporting Wiki page to PDF", error);
-    errorMessage.value = getApiError(error);
+    showErrorNotification(getApiError(error));
   } finally {
     isExportingPdf.value = false;
   }
@@ -837,15 +810,13 @@ async function downloadPdf() {
 
 async function exportToDocuments() {
   isExportingToDocuments.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.exportPageToDocuments(Number(wikiPage.pageId), getContextParams());
-    successMessage.value = t("The page has been exported to the document tool");
+    showSuccessNotification(t("The page has been exported to the document tool"));
   } catch (error) {
     console.error("Error exporting Wiki page to Documents", error);
-    errorMessage.value = getApiError(error);
+    showErrorNotification(getApiError(error));
   } finally {
     isExportingToDocuments.value = false;
   }
@@ -862,7 +833,7 @@ function printPage() {
   const printWindow = window.open("", "_blank", "width=900,height=700");
 
   if (!printWindow) {
-    errorMessage.value = t("The print window could not be opened");
+    showErrorNotification(t("The print window could not be opened"));
     return;
   }
 
@@ -901,18 +872,15 @@ function printPage() {
 
 async function loadPage() {
   isLoading.value = true;
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getPage(getContextParams());
     Object.assign(wikiPage, createEmptyPage(), response);
   } catch (error) {
     console.error("Error loading Wiki page", error);
-    errorMessage.value =
-      error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("An error occurred");
+    loadFailed.value = true;
+    showErrorNotification(getApiError(error));
   } finally {
     isLoading.value = false;
   }

@@ -96,14 +96,6 @@
     </BaseToolbar>
 
     <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
       role="status"
@@ -111,15 +103,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
+    <template v-else-if="!loadFailed">
       <div
         v-if="!discussion.visible && discussion.canManage"
         class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
@@ -304,15 +288,16 @@ import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification();
 const route = useRoute();
 
 const isLoading = ref(false);
 const isManaging = ref(false);
 const isSubmitting = ref(false);
-const errorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const discussion = reactive(createEmptyDiscussion());
 const form = reactive({ comment: "", rating: "" });
 const ratingOptions = Array.from({ length: 11 }, (_, index) => index);
@@ -411,7 +396,7 @@ function getErrorMessage(error) {
 
 async function loadDiscussion() {
   isLoading.value = true;
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getDiscussion(
@@ -421,7 +406,8 @@ async function loadDiscussion() {
     Object.assign(discussion, createEmptyDiscussion(), response);
   } catch (error) {
     console.error("Error loading Wiki discussion", error);
-    errorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }
@@ -433,13 +419,11 @@ async function submitComment() {
   }
 
   if (!form.comment.trim()) {
-    errorMessage.value = t("A comment is required");
+    showWarningNotification(t("A comment is required"));
     return;
   }
 
   isSubmitting.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.addDiscussionComment(Number(route.params.pageId), getContextParams(), {
@@ -448,11 +432,11 @@ async function submitComment() {
     });
     form.comment = "";
     form.rating = "";
-    successMessage.value = t("Comment added");
+    showSuccessNotification(t("Comment added"));
     await loadDiscussion();
   } catch (error) {
     console.error("Error adding Wiki discussion comment", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isSubmitting.value = false;
   }
@@ -460,16 +444,14 @@ async function submitComment() {
 
 async function executeAction(action, message) {
   isManaging.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await action();
-    successMessage.value = t(message);
+    showSuccessNotification(t(message));
     await loadDiscussion();
   } catch (error) {
     console.error("Error managing Wiki discussion", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isManaging.value = false;
   }

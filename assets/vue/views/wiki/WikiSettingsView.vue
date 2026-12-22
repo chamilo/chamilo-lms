@@ -17,14 +17,6 @@
     </BaseToolbar>
 
     <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
       role="status"
@@ -32,15 +24,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <BaseCard v-else>
+    <BaseCard v-else-if="!loadFailed">
       <template #title>
         <div class="flex items-center gap-2">
           <BaseIcon icon="settings" size="small" />
@@ -132,15 +116,16 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
+import { useNotification } from "../../composables/notification";
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 const router = useRouter();
 
 const isLoading = ref(false);
 const isSaving = ref(false);
-const errorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const form = reactive({
   enabled: "1",
   categoriesEnabled: "0",
@@ -204,7 +189,7 @@ function extractError(error) {
 
 async function loadSettings() {
   isLoading.value = true;
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getSettings(getContextParams());
@@ -215,7 +200,8 @@ async function loadSettings() {
     form.htmlStrictFiltering = settings.htmlStrictFiltering ? "1" : "0";
   } catch (error) {
     console.error("Error loading Wiki settings", error);
-    errorMessage.value = extractError(error);
+    loadFailed.value = true;
+    showErrorNotification(extractError(error));
   } finally {
     isLoading.value = false;
   }
@@ -223,8 +209,6 @@ async function loadSettings() {
 
 async function saveSettings() {
   isSaving.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.updateSettings(getContextParams(), {
@@ -232,11 +216,11 @@ async function saveSettings() {
       categoriesEnabled: form.categoriesEnabled === "1",
       htmlStrictFiltering: form.htmlStrictFiltering === "1",
     });
-    successMessage.value = t("Wiki settings updated");
+    showSuccessNotification(t("Wiki settings updated"));
     await loadSettings();
   } catch (error) {
     console.error("Error saving Wiki settings", error);
-    errorMessage.value = extractError(error);
+    showErrorNotification(extractError(error));
   } finally {
     isSaving.value = false;
   }

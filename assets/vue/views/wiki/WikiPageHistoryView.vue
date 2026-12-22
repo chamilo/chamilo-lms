@@ -44,15 +44,7 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
+    <template v-else-if="!loadFailed">
       <div
         v-if="historyData.isInheritedFromCourse"
         class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
@@ -300,15 +292,17 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import wikiService from "../../services/wikiService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
 
 const isLoading = ref(false)
 const isRestoring = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const oldVersionIid = ref(null)
 const newVersionIid = ref(null)
 const historyData = reactive(createEmptyHistory())
@@ -459,7 +453,6 @@ function confirmRestore(version) {
 
 async function restoreVersion(version) {
   isRestoring.value = true
-  errorMessage.value = ""
 
   try {
     const response = await wikiService.restoreVersion(Number(route.params.pageId), Number(version.iid), {
@@ -470,7 +463,7 @@ async function restoreVersion(version) {
     await router.push(getPageRoute(response.reflink || historyData.reflink))
   } catch (error) {
     console.error("Error restoring Wiki version", error)
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isRestoring.value = false
   }
@@ -568,7 +561,7 @@ function getErrorMessage(error) {
 
 async function loadHistory() {
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await wikiService.getHistory(Number(route.params.pageId), getContextParams())
@@ -576,7 +569,8 @@ async function loadHistory() {
     initializeComparisonSelection()
   } catch (error) {
     console.error("Error loading Wiki history", error)
-    errorMessage.value = getErrorMessage(error)
+    loadFailed.value = true
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }

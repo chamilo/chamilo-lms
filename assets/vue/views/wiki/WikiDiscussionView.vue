@@ -97,20 +97,19 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else-if="!loadFailed">
-      <div
+      <BaseMessage
         v-if="!discussion.visible && discussion.canManage"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{ t("This discussion is hidden from learners") }}
-      </div>
+      </BaseMessage>
 
       <BaseCard>
         <template #title>
@@ -126,7 +125,7 @@
 
         <div class="grid gap-4 md:grid-cols-3">
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-600">
+            <div class="text-sm text-gray-90">
               {{ t("Comments on this page") }}
             </div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
@@ -134,7 +133,7 @@
             </div>
           </div>
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-600">
+            <div class="text-sm text-gray-90">
               {{ t("Number of comments scored") }}
             </div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
@@ -142,7 +141,7 @@
             </div>
           </div>
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-600">{{ t("Average rating") }}</div>
+            <div class="text-sm text-gray-90">{{ t("Average rating") }}</div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
               {{ formattedAverage }} / 10
             </div>
@@ -151,7 +150,7 @@
 
         <div
           v-if="discussion.latestAuthorName || formattedLatestUpdatedAt"
-          class="mt-4 text-sm text-gray-600"
+          class="mt-4 text-sm text-gray-90"
         >
           <span v-if="discussion.latestAuthorName">
             {{ t("The latest version was edited by") }}:
@@ -210,7 +209,7 @@
                 {{ rating }}
               </option>
             </select>
-            <p v-if="!discussion.canRate" class="mt-2 text-xs text-gray-500">
+            <p v-if="!discussion.canRate" class="mt-2 text-xs text-gray-90">
               {{ t("Ratings are blocked in this discussion") }}
             </p>
           </div>
@@ -225,12 +224,12 @@
         </form>
       </BaseCard>
 
-      <div
+      <BaseMessage
         v-else-if="!discussion.commentsOpen"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+        type="warning"
       >
         {{ t("New comments are blocked in this discussion") }}
-      </div>
+      </BaseMessage>
 
       <BaseCard>
         <template #title>{{ t("Comments") }}</template>
@@ -242,7 +241,7 @@
             class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
           >
             <div
-              class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600"
+              class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-90"
             >
               <span class="font-semibold text-gray-90">{{
                 comment.authorName
@@ -254,7 +253,7 @@
               <template v-if="comment.rating !== null">
                 <span>·</span>
                 <span
-                  class="inline-flex items-center gap-1 font-medium text-yellow-700"
+                  class="inline-flex items-center gap-1 font-medium text-warning"
                 >
                   <BaseIcon icon="tracking" size="small" />
                   {{ t("Rating") }}: {{ comment.rating }} / 10
@@ -269,7 +268,7 @@
           </article>
         </div>
 
-        <div v-else class="py-8 text-center text-sm italic text-gray-500">
+        <div v-else class="py-8 text-center text-sm italic text-gray-90">
           {{ t("No comments yet.") }}
         </div>
       </BaseCard>
@@ -284,6 +283,7 @@ import { useRoute } from "vue-router";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
 import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"

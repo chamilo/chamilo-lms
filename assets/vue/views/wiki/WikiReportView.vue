@@ -110,7 +110,7 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -206,7 +206,7 @@
             </div>
           </form>
 
-          <p v-if="isBacklinkReport" class="text-sm text-gray-600">
+          <p v-if="isBacklinkReport" class="text-sm text-gray-90">
             {{ t("Pages that link to this page") }}:
             <router-link
               class="font-medium text-primary hover:underline"
@@ -216,22 +216,21 @@
             </router-link>
           </p>
 
-          <p v-if="isUserContributionReport" class="text-sm text-gray-600">
+          <p v-if="isUserContributionReport" class="text-sm text-gray-90">
             {{ t("User contributions") }}:
             <strong>{{ reportData.userName }}</strong>
           </p>
         </div>
       </BaseCard>
 
-      <div
+      <BaseMessage
         v-if="
           isSearchReport && !reportData.search && !reportData.categoryIds.length
         "
-        class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{ t("Enter a search term to find Wiki pages") }}
-      </div>
+      </BaseMessage>
 
       <div v-else-if="isStatisticsReport" class="grid gap-6 xl:grid-cols-2">
         <BaseCard>
@@ -242,7 +241,7 @@
               :key="row.label"
               class="grid gap-2 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(8rem,1fr)]"
             >
-              <dt class="text-sm text-gray-700">{{ t(row.label) }}</dt>
+              <dt class="text-sm text-gray-90">{{ t(row.label) }}</dt>
               <dd class="text-sm font-semibold text-gray-90 sm:text-end">
                 {{ row.value }}
               </dd>
@@ -258,7 +257,7 @@
               :key="row.label"
               class="grid gap-2 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(8rem,1fr)]"
             >
-              <dt class="text-sm text-gray-700">{{ t(row.label) }}</dt>
+              <dt class="text-sm text-gray-90">{{ t(row.label) }}</dt>
               <dd class="text-sm font-semibold text-gray-90 sm:text-end">
                 {{ row.value }}
               </dd>
@@ -291,7 +290,7 @@
                   :key="row.label"
                   class="border-b border-gray-20"
                 >
-                  <td class="px-3 py-2 text-gray-700">{{ t(row.label) }}</td>
+                  <td class="px-3 py-2 text-gray-90">{{ t(row.label) }}</td>
                   <td class="px-3 py-2 text-end font-medium text-gray-90">
                     {{ row.latest }}
                   </td>
@@ -363,7 +362,7 @@
                 <BaseAppLink
                   v-for="category in slotProps.data.categories"
                   :key="category.id"
-                  class="rounded-full border border-primary/20 bg-primary/5 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/10"
+                  class="rounded-full border border-primary-border px-2 py-0.5 text-xs font-medium text-primary hover:underline"
                   :title="category.pathTitle || category.title"
                   :to="getCategorySearchRoute(category.id)"
                 >
@@ -611,6 +610,7 @@ import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseTable from "../../components/basecomponents/BaseTable.vue";

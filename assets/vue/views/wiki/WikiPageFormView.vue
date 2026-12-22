@@ -16,48 +16,45 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <form v-else-if="!loadFailed" class="space-y-6" novalidate @submit.prevent="savePage">
-      <div
+      <BaseMessage
         v-if="form.isInheritedFromCourse"
-        class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{
           t(
             "This page comes from the base course. Saving it will create a version for the current session.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="form.requiresLock && form.lockAcquired"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{
           t(
             "You have 20 minutes to edit this page before the editing lock expires.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="!form.isNew && Number(form.assignment) === 1"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{
           t(
             "You can edit this assignment page, but learner work pages will not be modified.",
           )
         }}
-      </div>
+      </BaseMessage>
 
       <BaseCard>
         <template #title>
@@ -85,7 +82,7 @@
             class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3"
           >
             <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-500"
+              class="text-xs font-semibold uppercase tracking-wide text-gray-90"
             >
               {{ t("Title") }}
             </p>
@@ -95,22 +92,20 @@
             <input name="title" type="hidden" :value="form.title" />
           </div>
 
-          <div
+          <BaseMessage
             v-if="Number(form.assignment) === 2 && form.assignmentOwnerName"
-            class="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
+            type="info"
           >
             {{ t("Learner") }}: {{ form.assignmentOwnerName }}
-          </div>
+          </BaseMessage>
 
-          <div
-            class="rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-          >
+          <BaseMessage type="info">
             {{
               t(
                 "Use [[Page]] or [[Page|Visible text]] to create internal Wiki links.",
               )
             }}
-          </div>
+          </BaseMessage>
 
           <div
             v-if="usesEtherpadEditor"
@@ -128,7 +123,7 @@
 
             <div
               v-if="isEtherpadLoading"
-              class="rounded-lg border border-gray-20 bg-gray-10 p-6 text-center text-sm text-gray-600"
+              class="rounded-lg border border-gray-20 bg-gray-10 p-6 text-center text-sm text-gray-90"
               role="status"
             >
               {{ t("Connecting to Etherpad...") }}
@@ -142,7 +137,7 @@
               referrerpolicy="same-origin"
             ></iframe>
 
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-gray-90">
               {{ t("Save creates a new Chamilo Wiki version from the current Etherpad content.") }}
             </p>
           </div>
@@ -201,20 +196,22 @@
               />
             </div>
 
-            <div
+            <BaseMessage
               v-else
-              class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-              role="status"
+              type="info"
+              :variant="form.canManageCategories ? 'card' : 'filled'"
             >
-              <span>{{ t("No Wiki categories are available yet.") }}</span>
-              <BaseButton
-                v-if="form.canManageCategories"
-                icon="folder-plus"
-                :label="t('Manage categories')"
-                type="primary"
-                :route="getCategoryRoute()"
-              />
-            </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <span>{{ t("No Wiki categories are available yet.") }}</span>
+                <BaseButton
+                  v-if="form.canManageCategories"
+                  icon="folder-plus"
+                  :label="t('Manage categories')"
+                  type="tertiary-alternative"
+                  :route="getCategoryRoute()"
+                />
+              </div>
+            </BaseMessage>
             <input
               name="categoryIds"
               type="hidden"
@@ -253,10 +250,10 @@
                     name="createAssignment"
                   />
 
-                  <div
+                  <BaseMessage
                     v-if="form.isNew && form.createAssignment"
-                    class="mt-4 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-                    role="status"
+                    class="mt-4"
+                    type="info"
                   >
                     {{
                       t(
@@ -264,7 +261,7 @@
                         [Number(form.assignmentTargetCount || 0)],
                       )
                     }}
-                  </div>
+                  </BaseMessage>
                 </div>
 
                 <BaseTinyEditor
@@ -278,7 +275,7 @@
                 <input name="task" type="hidden" :value="form.task" />
 
                 <div class="space-y-4">
-                  <p class="text-sm text-gray-600">
+                  <p class="text-sm text-gray-90">
                     {{
                       t(
                         "Add guidance messages associated with the progress on the page",
@@ -293,7 +290,7 @@
                   >
                     <div>
                       <label
-                        class="mb-1 block text-sm font-medium text-gray-700"
+                        class="mb-1 block text-sm font-medium text-gray-90"
                         :for="`wiki_feedback_${index}`"
                       >
                         {{ feedbackLabel(index) }}
@@ -301,7 +298,7 @@
                       <textarea
                         :id="`wiki_feedback_${index}`"
                         v-model="form[`feedback${index}`]"
-                        class="min-h-24 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                        class="min-h-24 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
                         :name="`feedback${index}`"
                       ></textarea>
                     </div>
@@ -424,6 +421,7 @@ import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue";

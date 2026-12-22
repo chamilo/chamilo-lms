@@ -18,7 +18,7 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -33,28 +33,24 @@
       </template>
 
       <div class="space-y-6">
-        <div
-          class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-          role="status"
-        >
+        <BaseMessage type="info">
           {{
             t(
               "These settings apply to the whole course, including its sessions and groups.",
             )
           }}
-        </div>
+        </BaseMessage>
 
-        <div
+        <BaseMessage
           v-if="form.enabled === '0'"
-          class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-          role="status"
+          type="warning"
         >
           {{
             t(
               "Disabling Wiki blocks normal Wiki pages and actions. This settings page remains available to course teachers.",
             )
           }}
-        </div>
+        </BaseMessage>
 
         <div class="grid gap-5 md:grid-cols-2">
           <BaseSelect
@@ -113,6 +109,7 @@ import { useRoute, useRouter } from "vue-router";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
 import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";

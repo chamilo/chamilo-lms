@@ -213,52 +213,48 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else-if="!loadFailed">
-      <div
+      <BaseMessage
         v-if="wikiPage.isInheritedFromCourse"
-        class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{
           t(
             "This page comes from the base course. Saving it will create a version for the current session.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="wikiPage.assignmentNotStarted"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{ t("The Wiki assignment has not started yet.") }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="wikiPage.assignmentClosed"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-        role="status"
+        type="danger"
       >
         {{ t("The Wiki assignment deadline has passed.") }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-else-if="wikiPage.assignmentLate"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{
           t(
             "The Wiki assignment deadline has passed, but delayed submission is allowed.",
           )
         }}
-      </div>
+      </BaseMessage>
 
       <BaseCard v-if="wikiPage.hasTask">
         <template #title>
@@ -276,7 +272,7 @@
         ></div>
 
         <template #footer>
-          <div class="grid gap-2 text-sm text-gray-600 md:grid-cols-2">
+          <div class="grid gap-2 text-sm text-gray-90 md:grid-cols-2">
             <span v-if="formattedAssignmentStart">
               {{ t("Start date") }}: {{ formattedAssignmentStart }}
             </span>
@@ -305,14 +301,13 @@
         </template>
       </BaseCard>
 
-      <div
+      <BaseMessage
         v-if="wikiPage.feedback"
-        class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
-        role="status"
+        :title="t('Feedback')"
+        type="success"
       >
-        <p class="font-semibold">{{ t("Feedback") }}</p>
-        <p class="mt-1 whitespace-pre-line">{{ wikiPage.feedback }}</p>
-      </div>
+        <p class="whitespace-pre-line">{{ wikiPage.feedback }}</p>
+      </BaseMessage>
 
       <BaseCard>
         <template #title>
@@ -364,8 +359,8 @@
         ></div>
 
         <div v-else class="py-8 text-center">
-          <BaseIcon class="mb-3 text-gray-500" icon="information" size="big" />
-          <p class="text-sm italic text-gray-500">
+          <BaseIcon class="mb-3 text-gray-90" icon="information" size="big" />
+          <p class="text-sm italic text-gray-90">
             {{ t("No content") }}
           </p>
         </div>
@@ -379,13 +374,13 @@
               v-if="wikiPage.categories?.length"
               class="flex flex-wrap items-center gap-2"
             >
-              <span class="text-sm font-medium text-gray-700">
+              <span class="text-sm font-medium text-gray-90">
                 {{ t("Categories") }}:
               </span>
               <router-link
                 v-for="category in wikiPage.categories"
                 :key="category.id"
-                class="rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10"
+                class="rounded-full border border-primary-border px-3 py-1 text-xs font-medium text-primary hover:underline"
                 :title="category.pathTitle || category.title"
                 :to="getCategorySearchRoute(category.id)"
               >
@@ -394,7 +389,7 @@
             </div>
 
             <div
-              class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-600"
+              class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-90"
             >
               <span>{{ t("Progress") }}: {{ wikiPage.progress }}%</span>
               <span>{{ t("Rating") }}: {{ wikiPage.score ?? 0 }}</span>
@@ -424,6 +419,7 @@ import { useConfirmation } from "../../composables/useConfirmation";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
 import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"

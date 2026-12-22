@@ -38,20 +38,19 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else-if="!loadFailed">
-      <div
+      <BaseMessage
         v-if="!categoryData.enabled"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{ t("Wiki categories are disabled for this course.") }}
-      </div>
+      </BaseMessage>
 
       <template v-else>
         <BaseCard>
@@ -137,7 +136,7 @@
                     </p>
                     <p
                       v-if="slotProps.data.parentId"
-                      class="break-words text-xs text-gray-500"
+                      class="break-words text-xs text-gray-90"
                     >
                       {{ slotProps.data.pathTitle }}
                     </p>
@@ -197,6 +196,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue";
 import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseTable from "../../components/basecomponents/BaseTable.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";

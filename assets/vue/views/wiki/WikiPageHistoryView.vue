@@ -38,20 +38,19 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else-if="!loadFailed">
-      <div
+      <BaseMessage
         v-if="historyData.isInheritedFromCourse"
-        class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{ t("This history belongs to the base course. Restore is available after creating a session version.") }}
-      </div>
+      </BaseMessage>
 
       <BaseCard>
         <template #title>
@@ -120,12 +119,11 @@
             <template #body="slotProps">
               <div class="flex items-center gap-2">
                 <span class="font-medium">{{ slotProps.data.version }}</span>
-                <span
+                <BaseTag
                   v-if="slotProps.data.isCurrent"
-                  class="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-700"
-                >
-                  {{ t("Current version") }}
-                </span>
+                  :label="t('Current version')"
+                  type="success"
+                />
               </div>
             </template>
           </Column>
@@ -194,9 +192,9 @@
         </template>
 
         <div class="space-y-4">
-          <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+          <BaseMessage type="info">
             {{ t("You are viewing a historical version of this page") }}.
-          </div>
+          </BaseMessage>
 
           <div
             class="break-words text-gray-90 [&_a]:font-medium [&_img]:max-w-full [&_table]:max-w-full"
@@ -205,7 +203,7 @@
             v-html="historyData.selectedVersion.content"
           ></div>
 
-          <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-gray-20 pt-4 text-sm text-gray-600">
+          <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-gray-20 pt-4 text-sm text-gray-90">
             <span>{{ t("Author") }}: {{ historyData.selectedVersion.authorName }}</span>
             <span>{{ t("Progress") }}: {{ historyData.selectedVersion.progress }}%</span>
             <span>{{ t("Words") }}: {{ historyData.selectedVersion.wordCount }}</span>
@@ -285,8 +283,10 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import wikiService from "../../services/wikiService"

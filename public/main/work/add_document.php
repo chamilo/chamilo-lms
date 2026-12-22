@@ -7,7 +7,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 $workId = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $docId = isset($_GET['document_id']) ? (int) $_GET['document_id'] : null;

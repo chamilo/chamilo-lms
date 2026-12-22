@@ -31,7 +31,7 @@ if (!workBelongsToCourse((int) $workId, api_get_course_int_id(), $sessionId)) {
 }
 $workData = get_work_data_by_id($workId);
 $homework = get_work_assignment_by_id($workId);
-$locked = api_resource_is_locked_by_gradebook($workId, LINK_STUDENTPUBLICATION);
+$locked = api_resource_is_locked_by_gradebook($workId, LINK_ASSIGNMENT);
 
 if (false == api_is_platform_admin() && true == $locked) {
     api_not_allowed(true);
@@ -61,7 +61,7 @@ $there_is_a_end_date = false;
 if (Gradebook::is_active()) {
     $link_info = GradebookUtils::isResourceInCourseGradebook(
         api_get_course_int_id(),
-        LINK_STUDENTPUBLICATION,
+        LINK_ASSIGNMENT,
         $workId
     );
     if (!empty($link_info)) {
@@ -131,7 +131,7 @@ if ($form->validate()) {
         updateWork($workData['iid'], $params, $courseInfo, $sessionId);
         updatePublicationAssignment($workId, $params, $courseInfo, $groupId);
         updateDirName($workData, $params['new_dir']);
-        SkillModel::saveSkills($form, ITEM_TYPE_STUDENT_PUBLICATION, $workData['iid']);
+        SkillModel::saveSkills($form, ITEM_TYPE_ASSIGNMENT, $workData['iid']);
         Display::addFlash(Display::return_message(get_lang('Update successful'), 'success'));
         header('Location: '.$currentUrl);
         exit;

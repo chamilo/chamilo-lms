@@ -998,7 +998,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $withFile = $this->comment($work, 'w2_with_file', true);
         $this->comment($other, 'w2_not_mine');
 
-        $entity = Container::getStudentPublicationRepository()->find($work);
+        $entity = Container::getAssignmentRepository()->find($work);
         $comments = getWorkComments($entity);
 
         $this->assertCount(2, $comments);
@@ -1018,7 +1018,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $work = $this->submission($folder, $this->learner());
         $this->comment($work, 'w2_x');
 
-        $entity = Container::getStudentPublicationRepository()->find($work);
+        $entity = Container::getAssignmentRepository()->find($work);
 
         // getWorkComment() answers [] when there is no course to build the links from.
         $this->assertSame([[]], getWorkComments($entity));
@@ -1055,7 +1055,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $this->setContext($this->admin(), $this->course(1));
         $folder = $this->folder();
         $work = $this->submission($folder, $this->learner());
-        $entity = Container::getStudentPublicationRepository()->find($work);
+        $entity = Container::getAssignmentRepository()->find($work);
         $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication_comment WHERE work_id = ?', [$work]);
 
         $result = addWorkComment(api_get_course_info(), $this->admin()->getId(), ['title' => 'x'], $entity, ['comment' => '']);

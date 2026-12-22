@@ -11,10 +11,10 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -201,7 +201,7 @@ final class CourseGroupToolPrivacyTest extends AbstractApiTest
      * A course with a group in its default state (every tool private), one learner in the group
      * and one outside it, and a document and an assignment of the group.
      *
-     * @return array{course: Course, group: CGroup, teacher: User, member: User, outsider: User, document: CDocument, assignment: CStudentPublication}
+     * @return array{course: Course, group: CGroup, teacher: User, member: User, outsider: User, document: CDocument, assignment: CAssignment}
      */
     private function bootstrapScenario(string $suffix): array
     {
@@ -238,7 +238,7 @@ final class CourseGroupToolPrivacyTest extends AbstractApiTest
         ;
         $em->persist($document);
 
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('group-assignment-'.$suffix)
             ->setParent($course)
             ->setFiletype('folder')

@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -69,12 +69,12 @@ final class W23WorkCorrectionTest extends AbstractApiTest
         return new UploadedFile($path, $name, 'text/plain', null, true);
     }
 
-    private function work(string $title): CStudentPublication
+    private function work(string $title): CAssignment
     {
         $em = $this->getEntityManager();
         $course = $this->createCourse('w23wc-'.$title);
         $teacher = $this->createUser('w23wc-t-'.$title);
-        $work = (new CStudentPublication())
+        $work = (new CAssignment())
             ->setTitle($title)
             ->setParent($course)
             ->setFiletype('folder')
@@ -109,12 +109,12 @@ final class W23WorkCorrectionTest extends AbstractApiTest
         $this->assertTrue(attachCorrectionToWork($workId, $this->upload('fix.txt', 'corrected'), 'fix.txt'));
 
         $this->getEntityManager()->clear();
-        $reloaded = $this->getEntityManager()->getRepository(CStudentPublication::class)->find($workId);
+        $reloaded = $this->getEntityManager()->getRepository(CAssignment::class)->find($workId);
         $this->assertSame('fix.txt', $reloaded->getExtensions());
         $this->assertSame('fix.txt', $reloaded->getCorrectionTitle());
         $this->assertNotNull($reloaded->getCorrection());
         $this->assertSame(['fix.txt'], $this->correctionTitles($nodeId));
-        $this->assertNull($this->getEntityManager()->getRepository(CStudentPublication::class)->find((int) $other->getIid())->getCorrection());
+        $this->assertNull($this->getEntityManager()->getRepository(CAssignment::class)->find((int) $other->getIid())->getCorrection());
     }
 
     public function testANewCorrectionReplacesThePreviousOne(): void
@@ -129,7 +129,7 @@ final class W23WorkCorrectionTest extends AbstractApiTest
 
         $this->assertSame(['second.txt'], $this->correctionTitles($nodeId), 'only one correction is kept');
         $this->getEntityManager()->clear();
-        $this->assertSame('second.txt', $this->getEntityManager()->getRepository(CStudentPublication::class)->find($workId)->getExtensions());
+        $this->assertSame('second.txt', $this->getEntityManager()->getRepository(CAssignment::class)->find($workId)->getExtensions());
     }
 
     public function testAnUnknownWorkIsRefused(): void

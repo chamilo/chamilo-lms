@@ -69,7 +69,7 @@
 <script setup>
 import { ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import documentService from "../../services/documents"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { useRoute, useRouter } from "vue-router"
@@ -107,7 +107,7 @@ function extractIdFromIri(iri) {
 
 async function loadPublicationMetadata() {
   try {
-    const data = await cStudentPublicationService.getPublication(publicationId, buildCidParams())
+    const data = await assignmentService.getPublication(publicationId, buildCidParams())
     publicationTitle.value = data.title
 
     parentResourceNodeId.value = extractIdFromIri(data.resourceLinkListFromEntity?.[0]?.course?.resourceNode?.["@id"])
@@ -122,7 +122,7 @@ async function loadPublicationMetadata() {
 
 async function loadAddedDocuments() {
   try {
-    const { items } = await cStudentPublicationService.getRelDocuments({
+    const { items } = await assignmentService.getRelDocuments({
       ...buildCidParams(),
       "publication.iid": publicationId,
     })
@@ -148,7 +148,7 @@ async function loadAvailableDocuments() {
 
 async function addDocument(documentId) {
   try {
-    await cStudentPublicationService.addRelDocument(
+    await assignmentService.addRelDocument(
       {
         publication: `/api/c_student_publications/${publicationId}`,
         document: `/api/documents/${documentId}`,
@@ -164,7 +164,7 @@ async function addDocument(documentId) {
 
 async function removeDocument(relId) {
   try {
-    await cStudentPublicationService.removeRelDocument(relId, buildCidParams())
+    await assignmentService.removeRelDocument(relId, buildCidParams())
     await loadAddedDocuments()
     notification.showSuccessNotification(t("Document removed"))
   } catch (e) {

@@ -12,7 +12,7 @@ use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\Mobile\MobileAssignmentSubmission;
 use Chamilo\CoreBundle\ApiResource\Mobile\MobileAssignmentSubmissionUpdateInput;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use LogicException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
@@ -26,7 +26,7 @@ use const ENT_SUBSTITUTE;
 final readonly class MobileAssignmentSubmissionUpdateProcessor implements ProcessorInterface
 {
     public function __construct(
-        private CStudentPublicationRepository $studentPublicationRepository,
+        private CAssignmentRepository $assignmentRepository,
         private MobileAssignmentSubmissionAccess $submissionAccess,
     ) {}
 
@@ -82,7 +82,7 @@ final readonly class MobileAssignmentSubmissionUpdateProcessor implements Proces
             ->setDescription($safeDescription)
         ;
 
-        $this->studentPublicationRepository->update($submission);
+        $this->assignmentRepository->update($submission);
 
         return MobileAssignmentSubmission::fromSubmission($submission);
     }

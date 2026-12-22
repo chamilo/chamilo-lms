@@ -191,7 +191,7 @@ class IndexManager
         return $items;
     }
 
-    public static function studentPublicationBlock()
+    public static function assignmentBlock()
     {
         if (api_is_anonymous()) {
             return [];

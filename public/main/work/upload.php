@@ -3,7 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
@@ -51,7 +51,7 @@ if ($onlyOnePublication) {
 }
 
 // Batch-enabled assignments use the modern upload form, not the deprecated simple-upload tab.
-$publication = \Chamilo\CoreBundle\Framework\Container::getStudentPublicationRepository()->find($work_id);
+$publication = \Chamilo\CoreBundle\Framework\Container::getAssignmentRepository()->find($work_id);
 if ('GET' === $_SERVER['REQUEST_METHOD'] && $publication?->getAssignment()?->getAllowMultipleFiles()) {
     $submitUrl = getWorkSubmitUrl($publication, (int) $course_id, (int) $session_id, (int) $group_id);
     if ($submitUrl) {
@@ -155,7 +155,7 @@ if (1 == $workInfo['allow_text_assignment']) {
 if (!empty($work_id)) {
     echo $validationStatus['message'];
     if ($is_allowed_to_edit) {
-        if (api_resource_is_locked_by_gradebook($work_id, LINK_STUDENTPUBLICATION)) {
+        if (api_resource_is_locked_by_gradebook($work_id, LINK_ASSIGNMENT)) {
             echo Display::return_message(get_lang('This option is not available because this activity is contained by an assessment, which is currently locked. To unlock the assessment, ask your platform administrator.'), 'warning');
         } else {
             echo $tabs;

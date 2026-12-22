@@ -44,7 +44,7 @@ final class AchievementCertificateBatchService
         'plugin_gradingelectronic_course_id';
 
     private const int LINK_EXERCISE = 1;
-    private const int LINK_STUDENT_PUBLICATION = 3;
+    private const int LINK_ASSIGNMENT = 3;
     private const int LINK_FORUM_THREAD = 5;
 
     public function __construct(
@@ -383,7 +383,7 @@ final class AchievementCertificateBatchService
 
                 [$linkType, $resourceTable] = match ($type) {
                     'exercise' => [self::LINK_EXERCISE, 'c_quiz'],
-                    'work' => [self::LINK_STUDENT_PUBLICATION, 'c_student_publication'],
+                    'work' => [self::LINK_ASSIGNMENT, 'c_student_publication'],
                     'forum' => [self::LINK_FORUM_THREAD, 'c_forum_thread'],
                     default => [null, null],
                 };

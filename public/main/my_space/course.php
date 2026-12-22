@@ -396,7 +396,7 @@ function get_courses($from, $limit, $column, $direction)
                     $sessionId
                 );
                 $messagesInCourse = Container::getForumPostRepository()->countCourseForumPosts($course, $session);
-                $assignmentsInCourse = Container::getStudentPublicationRepository()->countCoursePublications(
+                $assignmentsInCourse = Container::getAssignmentRepository()->countCoursePublications(
                     $course,
                     $session
                 );

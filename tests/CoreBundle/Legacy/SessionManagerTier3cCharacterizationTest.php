@@ -12,11 +12,11 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -163,9 +163,9 @@ final class SessionManagerTier3cCharacterizationTest extends KernelTestCase
         );
 
         // One assignment, handed in by the learner.
-        $work = (new CStudentPublication())->setTitle('sm3c_work')->setActive(1);
+        $work = (new CAssignment())->setTitle('sm3c_work')->setActive(1);
         $this->linked($work, $course, $session);
-        $submission = (new CStudentPublication())->setTitle('sm3c_submission')->setFiletype('file')->setActive(1)->setUser($student)->setPublicationParent($work);
+        $submission = (new CAssignment())->setTitle('sm3c_submission')->setFiletype('file')->setActive(1)->setUser($student)->setPublicationParent($work);
         $submission->setParent($work)->setCreator($student)->addCourseLink($course, $session);
         $this->getEntityManager()->persist($submission);
         $this->getEntityManager()->flush();

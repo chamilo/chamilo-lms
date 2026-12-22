@@ -27,6 +27,7 @@ use Chamilo\CoreBundle\Service\LearningPath\LearningPathAssignmentResolver;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathFinalItemManager;
 use Chamilo\CoreBundle\Service\LearningPath\ScormRuntimeManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -37,7 +38,6 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
@@ -993,7 +993,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
 
         if (\in_array($type, ['student_publication', 'assignments'], true)) {
             $assignment = $this->assignmentResolver->resolve($item, $course, $session, $group, $canManage);
-            if (!$assignment instanceof CStudentPublication) {
+            if (!$assignment instanceof CAssignment) {
                 return '';
             }
 

@@ -108,7 +108,7 @@
 </template>
 <script setup>
 import { ref, onMounted, watch } from "vue"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import sessionRelCourseRelUserService from "../../services/sessionRelCourseRelUserService"
 import courseRelUserService from "../../services/courseRelUserService"
 import { useRoute, useRouter } from "vue-router"
@@ -157,7 +157,7 @@ function nextPage() {
 
 async function loadPublication() {
   try {
-    const data = await cStudentPublicationService.getPublication(publicationId, { cid, ...(sid && { sid }) })
+    const data = await assignmentService.getPublication(publicationId, { cid, ...(sid && { sid }) })
     publicationTitle.value = data.title
   } catch (e) {
     console.error("Error loading publication", e)
@@ -167,7 +167,7 @@ async function loadPublication() {
 async function loadAddedUsers() {
   isLoadingAdded.value = true
   try {
-    const { items } = await cStudentPublicationService.getRelUsers({
+    const { items } = await assignmentService.getRelUsers({
       publication: `/api/c_student_publications/${publicationId}`,
     })
     addedUsers.value = items
@@ -237,7 +237,7 @@ const debouncedSearch = debounce(() => {
 
 async function addUser(userId) {
   try {
-    await cStudentPublicationService.addRelUser({
+    await assignmentService.addRelUser({
       publication: `/api/c_student_publications/${publicationId}`,
       user: `/api/users/${userId}`,
     })
@@ -251,7 +251,7 @@ async function addUser(userId) {
 
 async function removeUser(relId) {
   try {
-    await cStudentPublicationService.removeRelUser(relId)
+    await assignmentService.removeRelUser(relId)
     notification.showSuccessNotification(t("User removed"))
     await loadAddedUsers()
     await loadAvailableUsers()

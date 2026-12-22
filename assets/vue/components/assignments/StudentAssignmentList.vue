@@ -81,7 +81,7 @@ import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
 import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
@@ -117,7 +117,7 @@ function handleDialogVisibility(newVal) {
 async function loadAssignments() {
   loading.value = true
   try {
-    const response = await cStudentPublicationService.findStudentAssignments()
+    const response = await assignmentService.findStudentAssignments()
     assignments.value = response["hydra:member"].map((item) => ({
       ...item,
       id: item.iid,

@@ -9,12 +9,12 @@ namespace Chamilo\CoreBundle\Migrations\Schema\V200;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Migrations\AbstractMigrationChamilo;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ResourceNodeVoter;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
-use Chamilo\CourseBundle\Repository\CStudentPublicationCommentRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationCorrectionRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Entity\CAssignmentCorrection;
+use Chamilo\CourseBundle\Repository\CAssignmentCommentRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentCorrectionRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Schema\Schema;
@@ -655,8 +655,8 @@ SQL,
 
     private function migratePublicationFiles(): void
     {
-        /** @var CStudentPublicationRepository $repository */
-        $repository = $this->container->get(CStudentPublicationRepository::class);
+        /** @var CAssignmentRepository $repository */
+        $repository = $this->container->get(CAssignmentRepository::class);
 
         $updateRootPath = $this->getUpdateRootPath();
         $lastIid = 0;
@@ -734,7 +734,7 @@ SQL, self::RESOURCE_BATCH_SIZE),
 
                 $resource = $repository->find($iid);
 
-                if (!$resource instanceof CStudentPublication
+                if (!$resource instanceof CAssignment
                     || !$resource->hasResourceNode()
                 ) {
                     continue;
@@ -800,14 +800,14 @@ SQL, self::RESOURCE_BATCH_SIZE),
 
     private function migrateCorrections(int $correctionResourceTypeId): void
     {
-        /** @var CStudentPublicationRepository $publicationRepository */
+        /** @var CAssignmentRepository $publicationRepository */
         $publicationRepository = $this->container->get(
-            CStudentPublicationRepository::class
+            CAssignmentRepository::class
         );
 
-        /** @var CStudentPublicationCorrectionRepository $correctionRepository */
+        /** @var CAssignmentCorrectionRepository $correctionRepository */
         $correctionRepository = $this->container->get(
-            CStudentPublicationCorrectionRepository::class
+            CAssignmentCorrectionRepository::class
         );
 
         $updateRootPath = $this->getUpdateRootPath();
@@ -861,13 +861,13 @@ SQL, self::RESOURCE_BATCH_SIZE),
 
                 $publication = $publicationRepository->find($iid);
 
-                if (!$publication instanceof CStudentPublication
+                if (!$publication instanceof CAssignment
                     || !$publication->hasResourceNode()
                 ) {
                     continue;
                 }
 
-                $correction = new CStudentPublicationCorrection();
+                $correction = new CAssignmentCorrection();
                 $correction->setTitle(
                     (string) $row['title_correction']
                 );
@@ -954,9 +954,9 @@ SQL, self::RESOURCE_BATCH_SIZE),
 
     private function migrateCommentFiles(): void
     {
-        /** @var CStudentPublicationCommentRepository $repository */
+        /** @var CAssignmentCommentRepository $repository */
         $repository = $this->container->get(
-            CStudentPublicationCommentRepository::class
+            CAssignmentCommentRepository::class
         );
 
         $updateRootPath = $this->getUpdateRootPath();
@@ -1035,7 +1035,7 @@ SQL, self::COMMENT_BATCH_SIZE),
 
                 $comment = $repository->find($iid);
 
-                if (!$comment instanceof CStudentPublicationComment
+                if (!$comment instanceof CAssignmentComment
                     || !$comment->hasResourceNode()
                 ) {
                     continue;

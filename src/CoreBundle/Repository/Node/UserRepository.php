@@ -25,8 +25,8 @@ use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use DateTime;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
@@ -176,7 +176,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             if ($destroy) {
                 // Remove student assignment submissions through their resource nodes so
                 // ResourceFile entities are removed by Doctrine/Vich before the user row is deleted.
-                $this->deleteUserStudentPublicationFiles($user);
+                $this->deleteUserAssignmentFiles($user);
 
                 // Call method to delete messages and attachments
                 $this->deleteUserMessagesAndAttachments($user);
@@ -400,7 +400,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
      * leave ResourceFile storage objects orphaned, so we remove the ResourceNode tree instead.
      * Root assignment folders are kept, because they usually belong to the course activity itself.
      */
-    private function deleteUserStudentPublicationFiles(User $user): void
+    private function deleteUserAssignmentFiles(User $user): void
     {
         $userId = $user->getId();
         if (null === $userId) {
@@ -412,7 +412,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
 
         $rows = $qb
             ->select('DISTINCT resourceNode.id AS id')
-            ->from(CStudentPublication::class, 'publication')
+            ->from(CAssignment::class, 'publication')
             ->innerJoin('publication.resourceNode', 'resourceNode')
             ->where('IDENTITY(publication.user) = :userId')
             ->andWhere('publication.filetype = :filetype')

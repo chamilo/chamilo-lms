@@ -92,7 +92,7 @@
 import { ref, onMounted } from "vue"
 import { useRouter, useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
-import cstudentpublication from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import Column from "primevue/column"
@@ -121,8 +121,8 @@ const { requireConfirmation } = useConfirmation()
 onMounted(async () => {
   loading.value = true
   try {
-    users.value = await cstudentpublication.getUnsubmittedUsers(props.id)
-    assignment.value = await cstudentpublication.getAssignmentMetadata(props.id, cid, sid, gid)
+    users.value = await assignmentService.getUnsubmittedUsers(props.id)
+    assignment.value = await assignmentService.getAssignmentMetadata(props.id, cid, sid, gid)
   } catch (error) {
     console.error("Error loading data", error)
   } finally {
@@ -154,7 +154,7 @@ async function sendReminders(userIds = null) {
 
   sending.value = true
   try {
-    await cstudentpublication.sendEmailToUnsubmitted(
+    await assignmentService.sendEmailToUnsubmitted(
       props.id,
       { cid, ...(sid && { sid }), ...(gid && { gid }) },
       userIds,
@@ -165,7 +165,7 @@ async function sendReminders(userIds = null) {
   } finally {
     selectedUsers.value = []
     try {
-      users.value = await cstudentpublication.getUnsubmittedUsers(props.id)
+      users.value = await assignmentService.getUnsubmittedUsers(props.id)
     } catch (error) {
       console.error("Failed to refresh unsubmitted users", error)
     }

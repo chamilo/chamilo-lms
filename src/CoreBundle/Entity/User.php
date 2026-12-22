@@ -208,7 +208,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'user_rel_user:read',
         'session:item:read',
         'course_catalogue:read',
-        'student_publication_comment:read',
+        'assignment_comment:read',
     ])]
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -230,7 +230,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'social_post:read',
         'track_e_exercise:read',
         'user_subscriptions:sessions',
-        'student_publication_rel_user:read',
+        'assignment_rel_user:read',
         'course_catalogue:read',
     ])]
     #[ORM\Column(name: 'username', type: 'string', length: 255, unique: true)]
@@ -247,7 +247,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'track_e_exercise:read',
         'user_rel_user:read',
         'user_subscriptions:sessions',
-        'student_publication_rel_user:read',
+        'assignment_rel_user:read',
         'course_catalogue:read',
     ])]
     #[ORM\Column(name: 'firstname', type: 'string', length: 255, nullable: true)]
@@ -261,7 +261,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'track_e_exercise:read',
         'user_rel_user:read',
         'user_subscriptions:sessions',
-        'student_publication_rel_user:read',
+        'assignment_rel_user:read',
         'course_catalogue:read',
     ])]
     #[ORM\Column(name: 'lastname', type: 'string', length: 255, nullable: true)]
@@ -749,9 +749,9 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         'course_rel_user:read',
         'message:read',
         'user_subscriptions:sessions',
-        'student_publication_rel_user:read',
-        'student_publication:read',
-        'student_publication_comment:read',
+        'assignment_rel_user:read',
+        'assignment:read',
+        'assignment_comment:read',
         'course_catalogue:read',
         'user_rel_user:read',
     ])]

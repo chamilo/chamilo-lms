@@ -535,7 +535,7 @@ class learnpathItem
 
                     return 'document/'.ltrim($document->getFullPath(), '/');
 
-                case TOOL_STUDENTPUBLICATION:
+                case TOOL_ASSIGNMENT:
                 case TOOL_QUIZ:
                 case TOOL_FORUM:
                 case TOOL_THREAD:

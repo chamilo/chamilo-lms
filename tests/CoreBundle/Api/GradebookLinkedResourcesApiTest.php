@@ -10,6 +10,7 @@ use ApiPlatform\Symfony\Bundle\Test\Client;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceResult;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -18,7 +19,6 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CForumThreadQualify;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
@@ -121,14 +121,14 @@ final class GradebookLinkedResourcesApiTest extends AbstractApiTest
     /**
      * @param array<string, mixed> $ctx
      */
-    private function assignment(array $ctx, float $max, ?float $s1Grade): CStudentPublication
+    private function assignment(array $ctx, float $max, ?float $s1Grade): CAssignment
     {
         $em = $this->getEntityManager();
         $course = $this->getCourse($ctx['course']->getId());
         $teacher = $this->getUser($ctx['teacher']->getUsername());
         $student = $this->getUser($ctx['s1']->getUsername());
 
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Essay')
             ->setParent($course)
             ->setFiletype('folder')
@@ -142,7 +142,7 @@ final class GradebookLinkedResourcesApiTest extends AbstractApiTest
         ;
         $em->persist($assignment);
         if (null !== $s1Grade) {
-            $submission = (new CStudentPublication())
+            $submission = (new CAssignment())
                 ->setTitle('Essay by learner')
                 ->setParent($assignment)
                 ->setPublicationParent($assignment)

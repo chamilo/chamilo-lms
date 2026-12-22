@@ -5,10 +5,10 @@
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 api_protect_course_group(GroupManager::GROUP_TOOL_WORK);
@@ -138,13 +138,13 @@ $row++;
 $column = 0;
 $url = api_get_path(WEB_CODE_PATH).'work/';
 
-$repo = Container::getStudentPublicationRepository();
-$works = $repo->getStudentPublicationByUser($user, $course, $session);
+$repo = Container::getAssignmentRepository();
+$works = $repo->getAssignmentByUser($user, $course, $session);
 //$userWorks = getWorkPerUser($studentId, $courseId, $sessionId);
 foreach ($works as $workData) {
-    /** @var CStudentPublication $work */
+    /** @var CAssignment $work */
     $work = $workData['work'];
-    /** @var CStudentPublication[] $results */
+    /** @var CAssignment[] $results */
     $results = $workData['results'];
 
     $scoreWeight = 0 == (int) $work->getQualification() ? null : $work->getQualification();

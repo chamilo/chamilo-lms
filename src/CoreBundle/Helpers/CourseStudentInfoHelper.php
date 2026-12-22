@@ -2020,7 +2020,7 @@ final class CourseStudentInfoHelper
             // Shortcuts: shortcuts + external_tools.
             'shortcuts' => 'shortcuts' === $t || 'external_tools' === $t,
 
-            // Student publications: allow all student_publications* (categories excluded above).
+            // Assignments: allow all student_publications* (categories excluded above).
             'student_publication' => str_starts_with($t, 'student_publications'),
 
             // Default: allow, but mapping may still ignore if no trackTools are defined.

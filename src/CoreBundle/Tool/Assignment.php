@@ -6,10 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Tool;
 
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Entity\CAssignmentCorrection;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 
 class Assignment extends AbstractTool implements ToolInterface
 {
@@ -41,10 +41,10 @@ class Assignment extends AbstractTool implements ToolInterface
     public function getResourceTypes(): ?array
     {
         return [
-            'student_publications' => CStudentPublication::class,
-            'student_publications_assignments' => CStudentPublicationAssignment::class,
-            'student_publications_comments' => CStudentPublicationComment::class,
-            'student_publications_corrections' => CStudentPublicationCorrection::class,
+            'student_publications' => CAssignment::class,
+            'student_publications_assignments' => CAssignmentSettings::class,
+            'student_publications_comments' => CAssignmentComment::class,
+            'student_publications_corrections' => CAssignmentCorrection::class,
         ];
     }
 }

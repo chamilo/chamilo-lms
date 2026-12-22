@@ -203,7 +203,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import CorrectAndRateModal from "../../components/assignments/CorrectAndRateModal.vue"
 import { useNotification } from "../../composables/notification"
 import { useFormatDate } from "../../composables/formatDate"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 
 // Same values as the endpoint (and the legacy work/pending.php ?status=).
 const STATUS_ALL = 1
@@ -325,7 +325,7 @@ async function loadSubmissions() {
   isLoading.value = true
 
   try {
-    const data = await cStudentPublicationService.findPendingSubmissions({
+    const data = await assignmentService.findPendingSubmissions({
       course: filters.course || undefined,
       status: filters.status,
       page: page.value,

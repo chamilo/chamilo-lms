@@ -208,7 +208,7 @@ class Resource
                 return TOOL_ATTENDANCE;
 
             case RESOURCE_WORK:
-                return TOOL_STUDENTPUBLICATION;
+                return TOOL_ASSIGNMENT;
 
             default:
                 return null;
@@ -254,7 +254,7 @@ class Resource
     public static function setClassType(&$resource)
     {
         // If legacy code passes arrays, try to unwrap to the actual resource.
-        if (is_array($resource)) {
+        if (\is_array($resource)) {
             if (isset($resource['resource'])) {
                 $resource = $resource['resource'];
             } elseif (isset($resource[0])) {
@@ -263,14 +263,14 @@ class Resource
         }
 
         // Nothing to do if we still don't have an object.
-        if (!is_object($resource)) {
+        if (!\is_object($resource)) {
             return $resource;
         }
 
         // Extract short class name (handles namespaced classes).
-        $class = get_class($resource);
+        $class = $resource::class;
         $shortClass = $class;
-        if (false !== strpos($class, '\\')) {
+        if (str_contains($class, '\\')) {
             $shortClass = substr($class, strrpos($class, '\\') + 1);
         }
 
@@ -278,7 +278,7 @@ class Resource
             case 'Event':
                 // Avoid notices if properties are missing (legacy objects can vary).
                 $get = static function ($obj, string $prop, $default = null) {
-                    return (is_object($obj) && isset($obj->{$prop})) ? $obj->{$prop} : $default;
+                    return (\is_object($obj) && isset($obj->{$prop})) ? $obj->{$prop} : $default;
                 };
 
                 /** @var CalendarEvent $newResource */
@@ -310,6 +310,7 @@ class Resource
                 }
 
                 $resource = $newResource;
+
                 break;
 
             case 'CourseDescription':
@@ -345,6 +346,7 @@ class Resource
 
                     $resource = $newResource;
                 }
+
                 break;
         }
 

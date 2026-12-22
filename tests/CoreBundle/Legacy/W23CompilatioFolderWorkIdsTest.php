@@ -7,7 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Compilatio;
@@ -41,9 +41,9 @@ final class W23CompilatioFolderWorkIdsTest extends AbstractApiTest
         }
     }
 
-    private function publish(CStudentPublication $parent, string $title, int $active, $course, $user): CStudentPublication
+    private function publish(CAssignment $parent, string $title, int $active, $course, $user): CAssignment
     {
-        $work = (new CStudentPublication())
+        $work = (new CAssignment())
             ->setTitle($title)
             ->setParent($parent)
             ->setPublicationParent($parent)
@@ -71,11 +71,11 @@ final class W23CompilatioFolderWorkIdsTest extends AbstractApiTest
         $em = $this->getEntityManager();
         $course = $this->createCourse('w23cf-course');
         $teacher = $this->createUser('w23cf-teacher');
-        $folder = (new CStudentPublication())
+        $folder = (new CAssignment())
             ->setTitle('w23 folder')->setParent($course)->setFiletype('folder')->setWeight(100)
             ->setCreator($teacher)->setActive(1)->addCourseLink($course, null)
         ;
-        $otherFolder = (new CStudentPublication())
+        $otherFolder = (new CAssignment())
             ->setTitle('w23 other folder')->setParent($course)->setFiletype('folder')->setWeight(100)
             ->setCreator($teacher)->setActive(1)->addCourseLink($course, null)
         ;

@@ -10,7 +10,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -36,7 +36,7 @@ final class AssignmentSessionManualDuplicationTest extends AbstractApiTest
         $sessionRepo->addUserInCourse(Session::STUDENT, $student, $course, $session);
         $other = $this->createCourse('Unrelated manual copy course');
         $teacher = $this->getAdmin();
-        $original = (new CStudentPublication())
+        $original = (new CAssignment())
             ->setTitle('Original manual assignment')
             ->setDescription('Instructions')
             ->setUser($teacher)
@@ -44,7 +44,7 @@ final class AssignmentSessionManualDuplicationTest extends AbstractApiTest
             ->setParent($course)
             ->addCourseLink($course)
         ;
-        $unrelated = (new CStudentPublication())
+        $unrelated = (new CAssignment())
             ->setTitle('Unrelated assignment')
             ->setUser($teacher)
             ->setCreator($teacher)
@@ -93,7 +93,7 @@ final class AssignmentSessionManualDuplicationTest extends AbstractApiTest
 
         $em = $this->getEntityManager();
         $em->clear();
-        $repo = $em->getRepository(CStudentPublication::class);
+        $repo = $em->getRepository(CAssignment::class);
         $copy = $repo->find($copyId);
         self::assertSame($originalId, $copy->getPublicationParent()->getIid());
         self::assertSame($sessionId, $copy->getFirstResourceLink()->getSession()->getId());

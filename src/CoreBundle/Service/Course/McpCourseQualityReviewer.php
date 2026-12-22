@@ -14,12 +14,12 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Service\Mcp\McpCourseAiFeatureManager;
 use Chamilo\CoreBundle\Service\Mcp\McpTextAiService;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
@@ -69,7 +69,7 @@ final readonly class McpCourseQualityReviewer
             'tests' => $this->summarizeResources(CQuiz::class, $course),
             'learning_paths' => $this->summarizeResources(CLp::class, $course),
             'surveys' => $this->summarizeResources(CSurvey::class, $course),
-            'assignments' => $this->summarizeResources(CStudentPublication::class, $course),
+            'assignments' => $this->summarizeResources(CAssignment::class, $course),
             'forums' => $this->summarizeResources(CForum::class, $course),
             'forum_posts' => $this->summarizeResources(CForumPost::class, $course),
         ];
@@ -222,7 +222,7 @@ final readonly class McpCourseQualityReviewer
             ;
         }
 
-        if (CStudentPublication::class === $resourceClass) {
+        if (CAssignment::class === $resourceClass) {
             $queryBuilder->andWhere("resource.filetype = 'folder'");
         }
 

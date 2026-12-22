@@ -166,7 +166,7 @@ import BaseTable from "../basecomponents/BaseTable.vue"
 import CorrectAndRateModal from "./CorrectAndRateModal.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 
 const props = defineProps({
   assignmentId: { type: Number, required: true },
@@ -262,7 +262,7 @@ watch(
 async function loadData() {
   loading.value = true
   try {
-    const response = await cStudentPublicationService.getAssignmentDetail({
+    const response = await assignmentService.getAssignmentDetail({
       assignmentId: props.assignmentId,
       page: loadParams.page,
       itemsPerPage: loadParams.itemsPerPage,
@@ -288,7 +288,7 @@ async function deleteSubmission(item) {
   if (!confirmed) return
 
   try {
-    await cStudentPublicationService.deleteAssignmentSubmission(item.iid)
+    await assignmentService.deleteAssignmentSubmission(item.iid)
     notification.showSuccessNotification(t("Submission deleted successfully!"))
     await loadData()
   } catch (e) {

@@ -396,18 +396,18 @@ final class EventTier2CharacterizationTest extends KernelTestCase
         $this->enableNewTrackingSystem($cid);
 
         foreach ([77, 78] as $work) {
-            $this->seedAccessComplete($uid, $cid, 0, TOOL_STUDENTPUBLICATION, 0, 'add_work_start_'.$work, '01:30:00');
-            $this->seedAccessComplete($uid, $cid, 0, TOOL_STUDENTPUBLICATION, 0, 'add_work_end_'.$work, '01:30:00');
+            $this->seedAccessComplete($uid, $cid, 0, TOOL_ASSIGNMENT, 0, 'add_work_start_'.$work, '01:30:00');
+            $this->seedAccessComplete($uid, $cid, 0, TOOL_ASSIGNMENT, 0, 'add_work_end_'.$work, '01:30:00');
         }
 
         // Same duration but another user's or another duration's logs must stay.
-        $foreign = $this->seedAccessComplete($other->getId(), $cid, 0, TOOL_STUDENTPUBLICATION, 0, 'add_work_start_77', '01:30:00');
-        $otherDuration = $this->seedAccessComplete($uid, $cid, 0, TOOL_STUDENTPUBLICATION, 0, 'add_work_start_77', '02:00:00');
+        $foreign = $this->seedAccessComplete($other->getId(), $cid, 0, TOOL_ASSIGNMENT, 0, 'add_work_start_77', '01:30:00');
+        $otherDuration = $this->seedAccessComplete($uid, $cid, 0, TOOL_ASSIGNMENT, 0, 'add_work_start_77', '02:00:00');
 
         $this->assertTrue(Event::eventRemoveVirtualCourseTime($cid, $uid, 0, '01:30:00', 77));
 
         $left = array_column(
-            $this->rows('track_e_access_complete', 'user_id = ? AND tool = ?', [$uid, TOOL_STUDENTPUBLICATION], 'id'),
+            $this->rows('track_e_access_complete', 'user_id = ? AND tool = ?', [$uid, TOOL_ASSIGNMENT], 'id'),
             'action'
         );
         $this->assertSame(['add_work_start_78', 'add_work_end_78', 'add_work_start_77'], $left, 'only work 77 start/end of that duration are removed');
@@ -427,11 +427,11 @@ final class EventTier2CharacterizationTest extends KernelTestCase
 
         // Only a start log: no connection rows and no end log, so nothing counts as removed (the start log is
         // deleted but does not flip the return value).
-        $start = $this->seedAccessComplete($uid, $cid, 0, TOOL_STUDENTPUBLICATION, 0, 'add_work_start_5', '00:10:00');
+        $start = $this->seedAccessComplete($uid, $cid, 0, TOOL_ASSIGNMENT, 0, 'add_work_start_5', '00:10:00');
         $this->assertFalse(Event::eventRemoveVirtualCourseTime($cid, $uid, 0, '00:10:00', 5));
         $this->assertCount(0, $this->rows('track_e_access_complete', 'id = ?', [$start]));
 
-        $end = $this->seedAccessComplete($uid, $cid, 0, TOOL_STUDENTPUBLICATION, 0, 'add_work_end_5', '00:10:00');
+        $end = $this->seedAccessComplete($uid, $cid, 0, TOOL_ASSIGNMENT, 0, 'add_work_end_5', '00:10:00');
         $this->assertTrue(Event::eventRemoveVirtualCourseTime($cid, $uid, 0, '00:10:00', 5));
         $this->assertCount(0, $this->rows('track_e_access_complete', 'id = ?', [$end]));
     }

@@ -9,8 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -96,7 +96,7 @@ final class PageFollowUpsTest extends KernelTestCase
     public function testStudentAssignmentsAreScopedToTheRequestedLearner(): void
     {
         $em = $this->getEntityManager();
-        $repo = self::getContainer()->get(CStudentPublicationRepository::class);
+        $repo = self::getContainer()->get(CAssignmentRepository::class);
         $adminId = (int) $this->getUser('admin')->getId();
         $folderId = $this->work($adminId, null, 'folder', 1);
         $mine = $this->work($adminId, $folderId, 'file', 1);
@@ -104,7 +104,7 @@ final class PageFollowUpsTest extends KernelTestCase
         $em->clear();
 
         $course = $em->getRepository(Course::class)->find(1);
-        $folder = $em->getRepository(CStudentPublication::class)->find($folderId);
+        $folder = $em->getRepository(CAssignment::class)->find($folderId);
         $admin = $em->getRepository(User::class)->find($adminId);
 
         $all = array_map(static fn ($w) => $w->getIid(), $repo->getStudentAssignments($folder, $course)->getQuery()->getResult());

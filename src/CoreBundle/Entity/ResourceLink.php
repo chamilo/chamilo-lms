@@ -65,7 +65,7 @@ class ResourceLink implements Stringable
     #[ORM\ManyToOne(targetEntity: Session::class, cascade: ['persist'], inversedBy: 'resourceLinks')]
     #[ORM\JoinColumn(name: 'session_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     #[Groups([
-        'resource_link:read', 'resource_link:write', 'student_publication:read', 'student_publication_comment:read',
+        'resource_link:read', 'resource_link:write', 'assignment:read', 'assignment_comment:read',
     ])]
     protected ?Session $session = null;
     #[Gedmo\SortableGroup]
@@ -94,7 +94,7 @@ class ResourceLink implements Stringable
     #[Groups([
         'ctool:read',
         'c_tool_intro:read',
-        'student_publication:read',
+        'assignment:read',
     ])]
     #[ORM\Column(name: 'visibility', type: 'integer', nullable: false)]
     protected int $visibility;

@@ -23,7 +23,7 @@
 import AssignmentsForm from "../../components/assignments/AssignmentsForm.vue"
 import { useI18n } from "vue-i18n"
 import { ref } from "vue"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import lpService from "../../services/lpService"
 import { getCourseContext } from "../../utils/courseContext"
 import { useNotification } from "../../composables/notification"
@@ -87,7 +87,7 @@ async function onSubmit(publicationStudent) {
   isFormLoading.value = true
 
   try {
-    const data = await cStudentPublicationService.createPublication(publicationStudent)
+    const data = await assignmentService.createPublication(publicationStudent)
     showSuccessNotification(t("Assignment created"))
 
     if (isLearningPathContext()) {

@@ -3,21 +3,21 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentCorrection;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 $id = isset($_GET['id']) ? (int) $_GET['id'] : null;
-$repo = Container::getStudentPublicationRepository();
+$repo = Container::getAssignmentRepository();
 
-/** @var CStudentPublication|null $work */
+/** @var CAssignment|null $work */
 $work = $repo->find($id);
 
-if (!$work instanceof CStudentPublication || 'file' !== $work->getFiletype()) {
+if (!$work instanceof CAssignment || 'file' !== $work->getFiletype()) {
     api_not_allowed(true);
 }
 
@@ -257,12 +257,12 @@ switch ($action) {
             }
 
             if (null !== $file) {
-                $correction = (new CStudentPublicationCorrection())
+                $correction = (new CAssignmentCorrection())
                     ->setParent($work)
                     ->setTitle($file->getClientOriginalName())
                 ;
 
-                $correctionRepo = Container::getStudentPublicationCorrectionRepository();
+                $correctionRepo = Container::getAssignmentCorrectionRepository();
                 $correctionRepo->create($correction);
                 $correctionRepo->addFile($correction, $file);
                 $correctionRepo->update($correction);

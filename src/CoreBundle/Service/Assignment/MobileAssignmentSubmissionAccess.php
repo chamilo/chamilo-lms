@@ -14,8 +14,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class MobileAssignmentSubmissionAccess
 {
     public function __construct(
-        private CStudentPublicationRepository $studentPublicationRepository,
+        private CAssignmentRepository $assignmentRepository,
         private EntityManagerInterface $entityManager,
         private SettingsManager $settingsManager,
         private Security $security,
@@ -72,9 +72,9 @@ final readonly class MobileAssignmentSubmissionAccess
         Course $course,
         ?Session $session,
         int $groupId = 0,
-    ): CStudentPublication {
+    ): CAssignment {
         $assignment = $this->findVisibleAssignment($assignmentId, $course, $session, $groupId);
-        if ($assignment instanceof CStudentPublication) {
+        if ($assignment instanceof CAssignment) {
             return $assignment;
         }
 
@@ -87,11 +87,11 @@ final readonly class MobileAssignmentSubmissionAccess
         User $user,
         Course $course,
         ?Session $session,
-    ): CStudentPublication {
+    ): CAssignment {
         $assignment = $this->resolveVisibleAssignment($assignmentId, $course, $session);
-        $submission = $this->studentPublicationRepository->find($submissionId);
+        $submission = $this->assignmentRepository->find($submissionId);
 
-        if (!$submission instanceof CStudentPublication || 'file' !== $submission->getFiletype()) {
+        if (!$submission instanceof CAssignment || 'file' !== $submission->getFiletype()) {
             throw new NotFoundHttpException('Assignment submission not found.');
         }
 
@@ -120,7 +120,7 @@ final readonly class MobileAssignmentSubmissionAccess
      * }
      */
     public function capabilities(
-        CStudentPublication $submission,
+        CAssignment $submission,
         User $user,
         Course $course,
         ?Session $session,
@@ -160,7 +160,7 @@ final readonly class MobileAssignmentSubmissionAccess
     }
 
     public function assertCanEdit(
-        CStudentPublication $submission,
+        CAssignment $submission,
         User $user,
         Course $course,
         ?Session $session,
@@ -173,7 +173,7 @@ final readonly class MobileAssignmentSubmissionAccess
     }
 
     public function assertCanDelete(
-        CStudentPublication $submission,
+        CAssignment $submission,
         User $user,
         Course $course,
         ?Session $session,
@@ -185,7 +185,7 @@ final readonly class MobileAssignmentSubmissionAccess
         }
     }
 
-    public function hasExactCourseSessionLink(CStudentPublication $publication, Course $course, ?Session $session): bool
+    public function hasExactCourseSessionLink(CAssignment $publication, Course $course, ?Session $session): bool
     {
         foreach ($publication->getResourceNode()?->getResourceLinks() ?? [] as $link) {
             if ($link->getCourse()?->getId() === $course->getId()
@@ -204,11 +204,11 @@ final readonly class MobileAssignmentSubmissionAccess
         Course $course,
         ?Session $session,
         int $groupId = 0,
-    ): ?CStudentPublication {
-        foreach ($this->studentPublicationRepository->findVisibleAssignmentsForStudent($course, $session, $groupId) as $row) {
+    ): ?CAssignment {
+        foreach ($this->assignmentRepository->findVisibleAssignmentsForStudent($course, $session, $groupId) as $row) {
             $assignment = \is_array($row) ? ($row[0] ?? null) : $row;
 
-            if ($assignment instanceof CStudentPublication && $assignment->getIid() === $assignmentId) {
+            if ($assignment instanceof CAssignment && $assignment->getIid() === $assignmentId) {
                 return $assignment;
             }
         }

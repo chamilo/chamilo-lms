@@ -476,7 +476,7 @@ final class ApiLibTier2CharacterizationTest extends AbstractApiTest
         $types = [
             'attendance' => [LINK_ATTENDANCE],
             'lp' => [LINK_LEARNPATH],
-            'work' => [LINK_STUDENTPUBLICATION],
+            'work' => [LINK_ASSIGNMENT],
             'thread' => [LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION],
             'survey' => [LINK_SURVEY],
         ];

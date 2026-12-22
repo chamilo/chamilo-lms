@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\GradebookCalculationMode;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CAttendanceResult;
@@ -28,9 +29,8 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CSurveyInvitationRepository;
 use DateTimeInterface;
 use Doctrine\DBAL\ArrayParameterType;
@@ -63,7 +63,7 @@ final class GradebookScoreCalculator
         private readonly EntityManagerInterface $entityManager,
         private readonly SettingsManager $settingsManager,
         private readonly GradebookLinkResourceResolver $linkResourceResolver,
-        private readonly CStudentPublicationRepository $studentPublicationRepository,
+        private readonly CAssignmentRepository $assignmentRepository,
         private readonly CSurveyInvitationRepository $surveyInvitationRepository,
         Connection $connection,
         private readonly LoggerInterface $logger,
@@ -218,7 +218,7 @@ final class GradebookScoreCalculator
         } else {
             $componentType = match ((int) $item->getType()) {
                 GradebookLinkResourceResolver::LINK_FORUM_THREAD => 'forum',
-                GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION => 'work',
+                GradebookLinkResourceResolver::LINK_ASSIGNMENT => 'work',
                 GradebookLinkResourceResolver::LINK_EXERCISE => 'exercise',
                 default => null,
             };
@@ -405,7 +405,7 @@ final class GradebookScoreCalculator
 
         return match ((int) $link->getType()) {
             GradebookLinkResourceResolver::LINK_EXERCISE => $this->calculateExercise($link, $resource, $user, $course, $session),
-            GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION => $this->calculateAssignment($link, $resource, $user, $course, $session),
+            GradebookLinkResourceResolver::LINK_ASSIGNMENT => $this->calculateAssignment($link, $resource, $user, $course, $session),
             GradebookLinkResourceResolver::LINK_LEARNING_PATH => $this->calculateLearningPath($link, $resource, $user, $course, $session),
             GradebookLinkResourceResolver::LINK_FORUM_THREAD => $this->calculateForumThread($link, $resource, $user, $course),
             GradebookLinkResourceResolver::LINK_FORUM_PARTICIPATION => $this->calculateForumParticipation($link, $resource, $user),
@@ -528,11 +528,11 @@ final class GradebookScoreCalculator
         Course $course,
         ?Session $session,
     ): array {
-        if (!$resource instanceof CStudentPublication) {
+        if (!$resource instanceof CAssignment) {
             return $this->buildResult(null, null, 0, null, $this->getLinkWeight($link), false);
         }
 
-        $qb = $this->studentPublicationRepository->getStudentAssignments($resource, $course, $session, null, $user);
+        $qb = $this->assignmentRepository->getStudentAssignments($resource, $course, $session, null, $user);
         $qb
             ->andWhere('IDENTITY(resource.user) = :gradebookUserId')
             ->setParameter('gradebookUserId', (int) $user->getId(), Types::INTEGER)
@@ -546,7 +546,7 @@ final class GradebookScoreCalculator
         }
 
         $submission = $qb->setMaxResults(1)->getQuery()->getOneOrNullResult();
-        if (!$submission instanceof CStudentPublication) {
+        if (!$submission instanceof CAssignment) {
             return $this->buildResult(null, null, 0, null, $this->getLinkWeight($link), false);
         }
 

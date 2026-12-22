@@ -5,11 +5,11 @@
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 $this_section = SECTION_COURSES;
@@ -32,7 +32,7 @@ if (!workBelongsToCourse($workId, api_get_course_int_id(), api_get_session_id())
 $course = api_get_course_entity();
 $work_data = get_work_assignment_by_id($workId);
 
-$repo = Container::getStudentPublicationRepository();
+$repo = Container::getAssignmentRepository();
 $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
     api_get_user_id(),
     api_get_course_info()
@@ -129,7 +129,7 @@ switch ($action) {
         $result = get_work_user_list(null, null, null, null, $workId);
         if ($result) {
             foreach ($result as $item) {
-                /** @var CStudentPublication $work */
+                /** @var CAssignment $work */
                 $work = $repo->find($item['id']);
                 if ($work) {
                     deleteCorrection($work);
@@ -222,7 +222,7 @@ if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !$isDrhOfC
 
     // Follow toggle (#1407): followers are e-mailed when a learner comments on a submission.
     // The click goes to the same POST/DELETE endpoint as the Vue screen, which checks access.
-    $isFollowing = Container::$container->get(CStudentPublicationFollowRepository::class)
+    $isFollowing = Container::$container->get(CAssignmentFollowRepository::class)
         ->isFollowing($repo->find($workId), api_get_user_entity());
     $followTitle = ($isFollowing ? get_lang('Following') : get_lang('Follow')).' - '.
         get_lang('Get an e-mail when a learner comments on a submission of this assignment');
@@ -234,9 +234,9 @@ if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !$isDrhOfC
     $count = get_count_work($workId);
     if ($count > 0) {
         $router = Container::getRouter();
-        /** @var CStudentPublication $studentPublication */
-        $studentPublication = $repo->find($workId);
-        $downloadUrl = $repo->getResourceFileDownloadUrl($studentPublication).'?'.api_get_cidreq();
+        /** @var CAssignment $assignmentEntity */
+        $assignmentEntity = $repo->find($workId);
+        $downloadUrl = $repo->getResourceFileDownloadUrl($assignmentEntity).'?'.api_get_cidreq();
         $displayOutput .= '<a class="btn-toolbar" href="'.$downloadUrl.'?'.api_get_cidreq().'">'.
             Display::getMdiIcon(ActionIcon::EXPORT_ARCHIVE, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Download assignments package')).' '.get_lang('Download assignments package').'</a>';
     }

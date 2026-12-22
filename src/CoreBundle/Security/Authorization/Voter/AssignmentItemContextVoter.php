@@ -9,14 +9,14 @@ namespace Chamilo\CoreBundle\Security\Authorization\Voter;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * @extends Voter<'ASSIGNMENT_ITEM_CONTEXT', CStudentPublication>
+ * @extends Voter<'ASSIGNMENT_ITEM_CONTEXT', CAssignment>
  */
 final class AssignmentItemContextVoter extends Voter
 {
@@ -29,7 +29,7 @@ final class AssignmentItemContextVoter extends Voter
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::ACCESS === $attribute && $subject instanceof CStudentPublication;
+        return self::ACCESS === $attribute && $subject instanceof CAssignment;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool

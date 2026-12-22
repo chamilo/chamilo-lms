@@ -11,9 +11,9 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
@@ -50,7 +50,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
         $sessionRepo->addUserInCourse(Session::COURSE_COACH, $secondCoach, $course, $second);
 
         $teacher = $this->getAdmin();
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Original LP assignment')
             ->setQualification(20.0)
             ->setWeight(20.0)
@@ -99,7 +99,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             $before = $client->request('GET', $url.$query.'&itemId='.$itemId);
             self::assertResponseIsSuccessful();
             self::assertSame('', $before->toArray()['contentUrl']);
-            self::assertSame(\count($copyIds), $this->getEntityManager()->getRepository(CStudentPublication::class)->count(['publicationParent' => $sourceId, 'filetype' => 'folder']));
+            self::assertSame(\count($copyIds), $this->getEntityManager()->getRepository(CAssignment::class)->count(['publicationParent' => $sourceId, 'filetype' => 'folder']));
 
             $client->request('POST', $url.'/item'.$query, ['json' => ['itemId' => $itemId]]);
             self::assertResponseStatusCodeSame(204);
@@ -110,7 +110,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
 
             $em = $this->getEntityManager();
             $em->clear();
-            $copies = $em->getRepository(CStudentPublication::class)->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
+            $copies = $em->getRepository(CAssignment::class)->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
             self::assertCount(\count($copyIds) + 1, $copies);
             $copy = null;
             foreach ($copies as $candidate) {
@@ -118,7 +118,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
                     $copy = $candidate;
                 }
             }
-            self::assertInstanceOf(CStudentPublication::class, $copy);
+            self::assertInstanceOf(CAssignment::class, $copy);
             $copyIds[] = $copy->getIid();
             self::assertStringContainsString('/resources/assignment/'.$copy->getResourceNode()->getId().'/submission/'.$copy->getIid().'?', $response->toArray()['contentUrl']);
             self::assertSame((string) $sourceId, $em->find(CLpItem::class, $itemId)->getPath());
@@ -140,8 +140,8 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             $submissionIds[] = $submissionId;
             $em = $this->getEntityManager();
             $em->clear();
-            $submission = $em->find(CStudentPublication::class, $submissionId);
-            self::assertInstanceOf(CStudentPublication::class, $submission);
+            $submission = $em->find(CAssignment::class, $submissionId);
+            self::assertInstanceOf(CAssignment::class, $submission);
             self::assertSame($copyIds[\count($copyIds) - 1], $submission->getPublicationParent()->getIid());
             self::assertSame($sid, $submission->getFirstResourceLink()->getSession()->getId());
             self::assertSame($studentId, $submission->getUser()->getId());
@@ -197,9 +197,9 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
 
         $em = $this->getEntityManager();
         $em->clear();
-        self::assertSame(15.0, $em->find(CStudentPublication::class, $submissionIds[0])->getQualification());
-        self::assertSame(16.0, $em->find(CStudentPublication::class, $submissionIds[1])->getQualification());
-        self::assertSame(0, $em->getRepository(CStudentPublication::class)->count([
+        self::assertSame(15.0, $em->find(CAssignment::class, $submissionIds[0])->getQualification());
+        self::assertSame(16.0, $em->find(CAssignment::class, $submissionIds[1])->getQualification());
+        self::assertSame(0, $em->getRepository(CAssignment::class)->count([
             'publicationParent' => $sourceId,
             'filetype' => 'file',
         ]));

@@ -28,7 +28,7 @@ class Agenda
     public $course;
     /** @var string */
     public $comment;
-    public $eventStudentPublicationColor;
+    public $eventAssignmentColor;
     /** @var array */
     private $sessionInfo;
     /** @var bool */
@@ -143,7 +143,7 @@ class Agenda
         $this->event_session_color = $agendaColors['session'];
         $this->eventOtherSessionColor = $agendaColors['other_session'];
         $this->event_personal_color = $agendaColors['personal'];
-        $this->eventStudentPublicationColor = $agendaColors['student_publication'];
+        $this->eventAssignmentColor = $agendaColors['student_publication'];
     }
 
     /**

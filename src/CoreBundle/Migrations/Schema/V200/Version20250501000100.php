@@ -7,10 +7,10 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Migrations\Schema\V200;
 
 use Chamilo\CoreBundle\Migrations\AbstractMigrationChamilo;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
-use Chamilo\CourseBundle\Repository\CStudentPublicationCommentRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Repository\CAssignmentCommentRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Schema\Schema;
 use RuntimeException;
@@ -28,11 +28,11 @@ final class Version20250501000100 extends AbstractMigrationChamilo
 
     public function up(Schema $schema): void
     {
-        /** @var CStudentPublicationRepository $publicationRepository */
-        $publicationRepository = $this->container->get(CStudentPublicationRepository::class);
+        /** @var CAssignmentRepository $publicationRepository */
+        $publicationRepository = $this->container->get(CAssignmentRepository::class);
 
-        /** @var CStudentPublicationCommentRepository $commentRepository */
-        $commentRepository = $this->container->get(CStudentPublicationCommentRepository::class);
+        /** @var CAssignmentCommentRepository $commentRepository */
+        $commentRepository = $this->container->get(CAssignmentCommentRepository::class);
 
         $publicationSummary = $this->migratePublicationFiles($publicationRepository);
         $commentSummary = $this->migrateCommentFiles($commentRepository);
@@ -54,7 +54,7 @@ final class Version20250501000100 extends AbstractMigrationChamilo
     /**
      * @return array{seen: int, migrated: int, missing: int, skipped: bool}
      */
-    private function migratePublicationFiles(CStudentPublicationRepository $repository): array
+    private function migratePublicationFiles(CAssignmentRepository $repository): array
     {
         $columns = $this->getTableColumns('c_student_publication');
         $hasUrl = isset($columns['url']);
@@ -160,7 +160,7 @@ SQL,
                     }
 
                     $publication ??= $repository->find($iid);
-                    if (!$publication instanceof CStudentPublication || !$publication->hasResourceNode()) {
+                    if (!$publication instanceof CAssignment || !$publication->hasResourceNode()) {
                         continue;
                     }
 
@@ -199,7 +199,7 @@ SQL,
     /**
      * @return array{seen: int, migrated: int, missing: int}
      */
-    private function migrateCommentFiles(CStudentPublicationCommentRepository $repository): array
+    private function migrateCommentFiles(CAssignmentCommentRepository $repository): array
     {
         $columns = $this->getTableColumns('c_student_publication_comment');
         if (!isset($columns['file'])) {
@@ -272,7 +272,7 @@ SQL,
                 }
 
                 $comment = $repository->find($iid);
-                if (!$comment instanceof CStudentPublicationComment || !$comment->hasResourceNode()) {
+                if (!$comment instanceof CAssignmentComment || !$comment->hasResourceNode()) {
                     continue;
                 }
 

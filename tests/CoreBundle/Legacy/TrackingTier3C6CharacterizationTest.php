@@ -241,7 +241,7 @@ final class TrackingTier3C6CharacterizationTest extends KernelTestCase
         $this->assertStringNotContainsString('Attempt #'.$otherCourseDest, $out);
     }
 
-    public function testPreviewListsTheAgendaAndTheStudentPublicationsOfBothSides(): void
+    public function testPreviewListsTheAgendaAndTheAssignmentsOfBothSides(): void
     {
         $u = $this->user('c6_u');
         $o = $this->user('c6_other');

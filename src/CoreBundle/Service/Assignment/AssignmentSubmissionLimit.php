@@ -8,7 +8,7 @@ namespace Chamilo\CoreBundle\Service\Assignment;
 
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -26,7 +26,7 @@ final readonly class AssignmentSubmissionLimit
         return $singleSubmission ? 1 : $assignmentLimit;
     }
 
-    public function count(CStudentPublication $assignment, int $userId): int
+    public function count(CAssignment $assignment, int $userId): int
     {
         return (int) $this->entityManager->getConnection()->fetchOne(
             "SELECT COUNT(iid) FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file' AND active IN (0, 1)",
@@ -39,7 +39,7 @@ final readonly class AssignmentSubmissionLimit
      * The callback must flush the new submission before returning. Locking reads avoid a stale
      * snapshot on MySQL/MariaDB when a concurrent request has just committed a submission.
      */
-    public function save(CStudentPublication $assignment, int $userId, callable $persist): mixed
+    public function save(CAssignment $assignment, int $userId, callable $persist): mixed
     {
         $assignmentId = (int) $assignment->getIid();
         $single = 'true' === $this->settingsManager->getSetting('work.allow_only_one_student_publication_per_user');

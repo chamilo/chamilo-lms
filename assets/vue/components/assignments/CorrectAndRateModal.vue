@@ -463,7 +463,7 @@ import Textarea from "primevue/textarea"
 import Button from "primevue/button"
 import Dialog from "primevue/dialog"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { useRoute } from "vue-router"
 import { useSecurityStore } from "../../store/securityStore"
 import InputNumber from "primevue/inputnumber"
@@ -522,7 +522,7 @@ function canDeleteComment(commentItem) {
 async function deleteComment(commentItem) {
   if (!confirm(t("Are you sure you want to delete this comment?"))) return
   try {
-    await cStudentPublicationService.deleteComment(commentItem.iid)
+    await assignmentService.deleteComment(commentItem.iid)
     comments.value = comments.value.filter((c) => c.iid !== commentItem.iid)
   } catch (e) {
     console.warn("[Assignments][CorrectAndRateModal] Failed to delete comment", e)
@@ -745,7 +745,7 @@ const aiCanGenerate = computed(() => {
 
 async function loadAiProviders() {
   try {
-    const res = await cStudentPublicationService.getAiTextProviders()
+    const res = await assignmentService.getAiTextProviders()
     providers.value = res?.providers || []
     aiProvider.value = providerOptions.value[0]?.key || ""
   } catch (err) {
@@ -757,7 +757,7 @@ async function loadAiProviders() {
 
 async function loadDefaultAiPrompt() {
   try {
-    const res = await cStudentPublicationService.getAiTaskGraderDefaultPrompt(props.item?.iid, {
+    const res = await assignmentService.getAiTaskGraderDefaultPrompt(props.item?.iid, {
       language: locale.value || "en",
     })
 
@@ -788,7 +788,7 @@ async function runAiTaskGrader() {
   aiUsedMode.value = ""
 
   try {
-    const res = await cStudentPublicationService.aiTaskGrade(props.item?.iid, {
+    const res = await assignmentService.aiTaskGrade(props.item?.iid, {
       ai_provider: aiProvider.value,
       language: locale.value || "en",
       mode: "auto",
@@ -873,7 +873,7 @@ watch(
     if (!isOpen || !id || !isHtmlSubmissionFile.value) return
 
     try {
-      const preview = await cStudentPublicationService.getSubmissionHtmlPreview(id)
+      const preview = await assignmentService.getSubmissionHtmlPreview(id)
       if (requestId === htmlPreviewRequest && props.modelValue && props.item?.iid === id) {
         htmlFilePreview.value = String(preview?.html || "")
       }
@@ -915,7 +915,7 @@ watch(
         ? null
         : Number(props.item.qualification)
 
-    comments.value = await cStudentPublicationService.loadComments(props.item.iid)
+    comments.value = await assignmentService.loadComments(props.item.iid)
 
     if (canUseAiTaskGrader.value) {
       await loadAiProviders()
@@ -969,7 +969,7 @@ async function submit() {
       formData.append("qualification", currentQ === null ? "" : String(currentQ))
       formData.append("ai_assisted_raw", aiAssistedRaw.value ? "1" : "0")
 
-      await cStudentPublicationService.uploadComment(props.item.iid, parentResourceNodeId.value, formData, false)
+      await assignmentService.uploadComment(props.item.iid, parentResourceNodeId.value, formData, false)
 
       notification.showSuccessNotification(t("Score updated successfully"))
       emit("commentSent")
@@ -1006,7 +1006,7 @@ async function submit() {
       formData.append("teacherOnly", "1")
     }
 
-    await cStudentPublicationService.uploadComment(
+    await assignmentService.uploadComment(
       props.item.iid,
       parentResourceNodeId.value,
       formData,
@@ -1014,7 +1014,7 @@ async function submit() {
     )
 
     notification.showSuccessNotification(t("Comment added successfully"))
-    comments.value = await cStudentPublicationService.loadComments(props.item.iid)
+    comments.value = await assignmentService.loadComments(props.item.iid)
     comment.value = ""
     teacherOnly.value = false
     selectedFile.value = null

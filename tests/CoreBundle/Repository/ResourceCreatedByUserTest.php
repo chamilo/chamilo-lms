@@ -9,8 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CForumPostRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -117,9 +117,9 @@ final class ResourceCreatedByUserTest extends KernelTestCase
         return Container::getForumPostRepository();
     }
 
-    private function publications(): CStudentPublicationRepository
+    private function publications(): CAssignmentRepository
     {
-        return Container::getStudentPublicationRepository();
+        return Container::getAssignmentRepository();
     }
 
     private function course(): Course

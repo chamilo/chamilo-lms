@@ -954,7 +954,10 @@ const editorConfig = computed(() => {
           paste_data_images: true,
           block_unsupported_drop: true,
           images_file_types: EDITOR_IMAGE_ALLOWED_EXTENSIONS.join(","),
-          images_upload_handler: uploadEditorImage,
+          // TinyMCE 5 reports the result through callbacks and ignores a returned promise.
+          images_upload_handler: (blobInfo, success, failure, progress) => {
+            uploadEditorImage(blobInfo, progress).then(success, (error) => failure(error?.message || String(error)))
+          },
         }
       : {}),
     ...safeCallerConfig,

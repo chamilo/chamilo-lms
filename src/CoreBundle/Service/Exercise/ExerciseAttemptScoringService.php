@@ -682,11 +682,21 @@ final readonly class ExerciseAttemptScoringService
         $studentScores = [];
         $score = 0.0;
         $blankCount = \count($teacherInfo['words']);
+        // Switchable blanks ("...@1") accept the words in any order, each of them only once.
+        $isSwitchable = '1' === (explode('@', $teacherInfo['system_string'], 2)[1] ?? '');
+        $pendingWords = $teacherInfo['words'];
 
         for ($index = 0; $index < $blankCount; ++$index) {
-            $correctAnswer = (string) ($teacherInfo['words'][$index] ?? '');
             $studentAnswer = (string) ($studentInfo['student_answer'][$index] ?? '');
-            $isCorrect = $this->isFillBlankStudentAnswerGood($studentAnswer, $correctAnswer, $caseInsensitive);
+            $isCorrect = false;
+            foreach ($isSwitchable ? array_keys($pendingWords) : [$index] as $wordIndex) {
+                if ($this->isFillBlankStudentAnswerGood($studentAnswer, (string) $pendingWords[$wordIndex], $caseInsensitive)) {
+                    $isCorrect = true;
+                    unset($pendingWords[$wordIndex]);
+
+                    break;
+                }
+            }
             $studentScores[$index] = $isCorrect ? '1' : '0';
             if ($isCorrect) {
                 $score += (float) ($teacherInfo['weighting'][$index] ?? 0.0);

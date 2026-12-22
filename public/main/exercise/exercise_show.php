@@ -63,6 +63,14 @@ if (!$exportTypeAllResults) {
         if ((int) ($track_exercise_info['c_id'] ?? 0) !== api_get_course_int_id()) {
             api_not_allowed($printHeaders);
         }
+
+        // Outside of platform admins and the owner of the attempt, it must also belong to the current session.
+        if (!api_is_platform_admin()
+            && (int) $student_id !== (int) $currentUserId
+            && !ExerciseLib::attemptBelongsToCourse((int) $id, api_get_course_int_id(), api_get_session_id())
+        ) {
+            api_not_allowed($printHeaders);
+        }
     }
 }
 

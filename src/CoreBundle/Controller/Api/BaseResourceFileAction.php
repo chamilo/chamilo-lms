@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Language;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -612,7 +613,11 @@ class BaseResourceFileAction
             throw new Exception('parentResourceNodeId int value needed');
         }
 
-        $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em, $course);
+        // A personal file never lives in a course tree, even when it is uploaded from a course page.
+        // Its callers check the parent with StorageQuotaService::assertPersonalParent() instead.
+        if (!$resource instanceof PersonalFile) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em, $course);
+        }
 
         $resource->setParentResourceNode($parentResourceNodeId);
 

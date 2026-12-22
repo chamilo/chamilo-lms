@@ -83,7 +83,7 @@ final class ChatController extends AbstractController
         private readonly AiHelper $aiHelper,
     ) {}
 
-    #[Route(path: '/resources/chat/', name: 'chamilo_core_chat_home', options: ['expose' => true])]
+    #[Route(path: '/resources/chat/', name: 'chamilo_core_chat_home')]
     public function index(
         Request $request,
         ManagerRegistry $doctrine,
@@ -141,7 +141,7 @@ final class ChatController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/resources/chat/conversations/', name: 'chamilo_core_chat_ajax', options: ['expose' => true])]
+    #[Route(path: '/resources/chat/conversations/', name: 'chamilo_core_chat_ajax')]
     public function ajax(
         Request $request,
         ManagerRegistry $doctrine,
@@ -308,7 +308,7 @@ final class ChatController extends AbstractController
         return new JsonResponse($json);
     }
 
-    #[Route(path: '/account/chat', name: 'chamilo_core_global_chat_home', options: ['expose' => true])]
+    #[Route(path: '/account/chat', name: 'chamilo_core_global_chat_home')]
     public function globalHome(): Response
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -330,7 +330,7 @@ final class ChatController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/account/chat/api/start', name: 'chamilo_core_chat_api_start', options: ['expose' => true], methods: ['GET'])]
+    #[Route(path: '/account/chat/api/start', name: 'chamilo_core_chat_api_start', methods: ['GET'])]
     public function globalStart(): JsonResponse
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -361,7 +361,7 @@ final class ChatController extends AbstractController
         return new JsonResponse($ret);
     }
 
-    #[Route(path: '/account/chat/api/contacts', name: 'chamilo_core_chat_api_contacts', options: ['expose' => true], methods: ['POST'])]
+    #[Route(path: '/account/chat/api/contacts', name: 'chamilo_core_chat_api_contacts', methods: ['POST'])]
     public function globalContacts(): Response
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -379,7 +379,7 @@ final class ChatController extends AbstractController
         return new Response((string) $html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
-    #[Route(path: '/account/chat/api/heartbeat', name: 'chamilo_core_chat_api_heartbeat', options: ['expose' => true], methods: ['GET'])]
+    #[Route(path: '/account/chat/api/heartbeat', name: 'chamilo_core_chat_api_heartbeat', methods: ['GET'])]
     public function globalHeartbeat(Request $req, VideoChatSignalService $signalService): JsonResponse
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -474,7 +474,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/history_since',
         name: 'chamilo_core_chat_api_history_since',
-        options: ['expose' => true],
         methods: ['GET']
     )]
     public function globalHistorySince(
@@ -562,7 +561,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/send',
         name: 'chamilo_core_chat_api_send',
-        options: ['expose' => true],
         methods: ['POST']
     )]
     public function globalSend(
@@ -845,7 +843,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/tutor/save',
         name: 'chamilo_core_chat_api_tutor_save',
-        options: ['expose' => true],
         methods: ['POST']
     )]
     public function globalTutorSave(
@@ -966,7 +963,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/tutor/reset',
         name: 'chamilo_core_chat_api_tutor_reset',
-        options: ['expose' => true],
         methods: ['POST']
     )]
     public function globalTutorReset(
@@ -1070,7 +1066,7 @@ final class ChatController extends AbstractController
         return $tmpLang;
     }
 
-    #[Route(path: '/account/chat/api/status', name: 'chamilo_core_chat_api_status', options: ['expose' => true], methods: ['POST'])]
+    #[Route(path: '/account/chat/api/status', name: 'chamilo_core_chat_api_status', methods: ['POST'])]
     public function globalStatus(Request $req): JsonResponse
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -1090,7 +1086,7 @@ final class ChatController extends AbstractController
         return new JsonResponse(['ok' => true, 'status' => $status]);
     }
 
-    #[Route(path: '/account/chat/api/history', name: 'chamilo_core_chat_api_history', options: ['expose' => true], methods: ['GET'])]
+    #[Route(path: '/account/chat/api/history', name: 'chamilo_core_chat_api_history', methods: ['GET'])]
     public function globalHistory(
         Request $req,
         AiTutorChatService $aiTutorChatService,
@@ -1176,7 +1172,7 @@ final class ChatController extends AbstractController
         return new JsonResponse([]);
     }
 
-    #[Route(path: '/account/chat/api/preview', name: 'chamilo_core_chat_api_preview', options: ['expose' => true], methods: ['POST'])]
+    #[Route(path: '/account/chat/api/preview', name: 'chamilo_core_chat_api_preview', methods: ['POST'])]
     public function globalPreview(Request $req): Response
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -1193,7 +1189,7 @@ final class ChatController extends AbstractController
         return new Response($html, 200, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
-    #[Route(path: '/account/chat/api/presence', name: 'chamilo_core_chat_api_presence', options: ['expose' => true], methods: ['POST'])]
+    #[Route(path: '/account/chat/api/presence', name: 'chamilo_core_chat_api_presence', methods: ['POST'])]
     public function globalPresence(Request $req): JsonResponse
     {
         $me = $this->getCurrentUserIdOrNull();
@@ -1216,7 +1212,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/video/signals',
         name: 'chamilo_core_chat_api_video_signals',
-        options: ['expose' => true],
         methods: ['GET']
     )]
     public function globalVideoSignals(VideoChatSignalService $signalService): JsonResponse
@@ -1242,7 +1237,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/video/signal',
         name: 'chamilo_core_chat_api_video_signal',
-        options: ['expose' => true],
         methods: ['POST']
     )]
     public function globalVideoSignal(
@@ -1313,7 +1307,7 @@ final class ChatController extends AbstractController
         return new JsonResponse(['ok' => true, 'signal_id' => $signal['id']]);
     }
 
-    #[Route(path: '/account/chat/api/ack', name: 'chamilo_core_chat_api_ack', options: ['expose' => true], methods: ['POST'])]
+    #[Route(path: '/account/chat/api/ack', name: 'chamilo_core_chat_api_ack', methods: ['POST'])]
     public function globalAck(
         Request $req,
         ManagerRegistry $doctrine,
@@ -1378,7 +1372,6 @@ final class ChatController extends AbstractController
     #[Route(
         path: '/account/chat/api/tutor_context',
         name: 'chamilo_core_chat_api_tutor_context',
-        options: ['expose' => true],
         methods: ['GET']
     )]
     public function globalTutorContext(

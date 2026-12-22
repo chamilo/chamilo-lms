@@ -11,6 +11,7 @@
       :value="value"
     />
     <label
+      v-if="label"
       :for="id"
       :class="['ms-2', disabled ? 'cursor-not-allowed text-gray-50' : 'cursor-pointer']"
       >{{ label }}</label

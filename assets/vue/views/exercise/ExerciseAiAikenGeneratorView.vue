@@ -96,7 +96,7 @@
 
       <form
         v-if="activeTab === 'topic'"
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-6"
         @submit.prevent="generateFromTopic"
       >
         <div>
@@ -172,7 +172,7 @@
 
       <form
         v-if="activeTab === 'document' && hasDocumentTab"
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-6"
         @submit.prevent="generateFromDocument"
       >
         <div>
@@ -244,7 +244,7 @@
           </div>
         </div>
 
-        <div class="space-y-3 rounded-xl border border-gray-20 bg-gray-10 p-4">
+        <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-semibold text-gray-90">
@@ -277,13 +277,12 @@
               :key="documentItem.resourceFileId"
               class="flex cursor-pointer items-start gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 hover:border-primary"
             >
-              <input
+              <BaseRadioButton
+                :id="`aiken-document-${documentItem.resourceFileId}`"
                 v-model="documentForm.resourceFileId"
-                class="mt-1 h-4 w-4 rounded border-gray-30"
+                :aria-label="documentItem.title || documentItem.filename"
                 name="resourceFileId"
-                type="radio"
                 :value="Number(documentItem.resourceFileId)"
-                @change="documentForm.documentTitle = documentItem.title || documentItem.filename || ''"
               />
               <span class="min-w-0 flex-1">
                 <span class="block truncate text-sm font-semibold text-gray-90">
@@ -320,7 +319,7 @@
       <section
         v-if="generatedAikenText"
         ref="generatedContentSection"
-        class="space-y-4 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-4"
         tabindex="-1"
       >
         <div>
@@ -332,20 +331,13 @@
           </p>
         </div>
 
-        <div class="space-y-2">
-          <label
-            class="text-sm font-semibold text-gray-90"
-            for="aiken-generated-content"
-          >
-            {{ t("Aiken content") }}
-          </label>
-          <textarea
-            id="aiken-generated-content"
-            v-model="generatedAikenText"
-            class="min-h-80 w-full rounded-xl border border-gray-30 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm focus:border-primary focus:ring-2 focus:ring-support-3"
-            name="aikenText"
-          />
-        </div>
+        <BaseTextArea
+          id="aiken-generated-content"
+          v-model="generatedAikenText"
+          label="Aiken content"
+          name="aikenText"
+          rows="14"
+        />
 
         <div class="grid gap-4 md:grid-cols-2">
           <BaseInputText
@@ -396,7 +388,9 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 

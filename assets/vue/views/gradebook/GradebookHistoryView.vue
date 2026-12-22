@@ -1,13 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -21,7 +13,7 @@
 
     <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
       <h1 class="text-xl font-semibold text-gray-90">{{ t("Assessment history") }}</h1>
-      <p class="mt-1 text-sm text-gray-600">{{ history?.itemTitle || "-" }}</p>
+      <p class="mt-1 text-sm text-gray-90">{{ history?.itemTitle || "-" }}</p>
     </div>
 
     <BaseTable
@@ -53,16 +45,17 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const history = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 const gradebookRoute = computed(() => ({
   name: "GradebookList",
@@ -76,7 +69,6 @@ function getQueryValue(value) {
 
 async function loadHistory() {
   isLoading.value = true
-  errorMessage.value = ""
   try {
     history.value = await gradebookService.getHistory({
       cid: getQueryValue(route.query.cid),
@@ -88,7 +80,7 @@ async function loadHistory() {
       itemId: route.params.itemId,
     })
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available")
+    showErrorNotification(error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available"))
   } finally {
     isLoading.value = false
   }

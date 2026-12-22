@@ -4686,16 +4686,18 @@ When("I fill in matching pair {int} with {string}", async ({ page }, pairNumber:
 })
 
 // Not ported — new, for toolExerciseAdmin.feature's "Try exercise" scenario.
-// ExercisePlayerView.vue's Matching question renders each pair's "Matches To" <select>
-// with NO associated <label> at all (just a plain "Answer A"/"Answer B" header cell, not a
-// real <label for="...">) — resolveField()'s getByLabel fallback can never match it. Only
-// one matching question is ever on screen at a time (one-question-per-page runtime), so
-// targeting by DOM order (the Nth <select> on the whole page) is unambiguous.
+// ExercisePlayerView.vue's Matching question renders each pair's choice as a BaseSelect
+// (PrimeVue Select, no native <select>) whose label is the same "Select" for every pair.
+// Only one matching question is ever on screen at a time (one-question-per-page runtime),
+// so targeting by DOM order (the Nth Select on the whole page) is unambiguous.
 When("I select {string} from matching select {int}", async ({ page }, optionLabel: string, selectNumber: number) => {
-  await page
-    .locator("select")
-    .nth(selectNumber - 1)
-    .selectOption({ label: optionLabel })
+  const trigger = page.locator(".p-select").nth(selectNumber - 1)
+  await trigger.scrollIntoViewIfNeeded()
+  await trigger.click()
+  const overlay = page.locator(".p-select-overlay")
+  await overlay.waitFor({ state: "visible" })
+  await overlay.getByRole("option", { name: optionLabel, exact: true }).click()
+  await overlay.waitFor({ state: "hidden" })
 })
 
 // Not ported — new, for the Fill in blanks question's runtime answer inputs. Their real

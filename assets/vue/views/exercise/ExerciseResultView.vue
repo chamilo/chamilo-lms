@@ -1001,28 +1001,19 @@
                     </div>
 
                     <div class="flex flex-wrap items-end gap-3">
-                      <label class="flex min-w-[220px] flex-col gap-1 text-sm font-semibold text-gray-90">
-                        {{ t("AI provider") }}
-                        <select
-                          v-model="aiCorrectionForms[question.id].provider"
-                          class="rounded border border-gray-30 bg-white px-3 py-2 text-sm font-normal text-gray-90"
-                          :disabled="
-                            aiCorrectionForms[question.id].isLoadingProviders ||
-                            aiCorrectionForms[question.id].isGenerating
-                          "
-                          name="ai_provider"
-                          @change="saveAiCorrectionProvider(question)"
-                        >
-                          <option value="">{{ t("Default") }}</option>
-                          <option
-                            v-for="provider in aiCorrectionForms[question.id].providers"
-                            :key="provider.key"
-                            :value="provider.key"
-                          >
-                            {{ provider.label }}
-                          </option>
-                        </select>
-                      </label>
+                      <BaseSelect
+                        :id="`exercise-ai-provider-${question.id}`"
+                        v-model="aiCorrectionForms[question.id].provider"
+                        class="min-w-[220px]"
+                        :disabled="
+                          aiCorrectionForms[question.id].isLoadingProviders ||
+                          aiCorrectionForms[question.id].isGenerating
+                        "
+                        :label="t('AI provider')"
+                        name="ai_provider"
+                        :options="getAiProviderOptions(question)"
+                        @change="saveAiCorrectionProvider(question)"
+                      />
 
                       <BaseButton
                         :disabled="aiCorrectionForms[question.id].isGenerating"
@@ -1127,17 +1118,14 @@
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
-                      <input
-                        v-model="correctionForms[question.id].sendNotification"
-                        :disabled="correctionSavingQuestionId === question.id"
-                        class="h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary"
-                        name="send_notification"
-                        type="checkbox"
-                        @change="prepareCorrectionNotificationContent(question)"
-                      />
-                      {{ t("Send email") }}
-                    </label>
+                    <BaseCheckbox
+                      :id="`exercise-send-notification-${question.id}`"
+                      v-model="correctionForms[question.id].sendNotification"
+                      :disabled="correctionSavingQuestionId === question.id"
+                      :label="t('Send email')"
+                      name="send_notification"
+                      @update:model-value="prepareCorrectionNotificationContent(question)"
+                    />
                     <div
                       v-if="correctionForms[question.id].sendNotification"
                       class="mt-3"
@@ -1263,28 +1251,19 @@
                     </div>
 
                     <div class="flex flex-wrap items-end gap-3">
-                      <label class="flex min-w-[220px] flex-col gap-1 text-sm font-semibold text-gray-90">
-                        {{ t("AI provider") }}
-                        <select
-                          v-model="aiCorrectionForms[question.id].provider"
-                          class="rounded border border-gray-30 bg-white px-3 py-2 text-sm font-normal text-gray-90"
-                          :disabled="
-                            aiCorrectionForms[question.id].isLoadingProviders ||
-                            aiCorrectionForms[question.id].isGenerating
-                          "
-                          name="ai_provider"
-                          @change="saveAiCorrectionProvider(question)"
-                        >
-                          <option value="">{{ t("Default") }}</option>
-                          <option
-                            v-for="provider in aiCorrectionForms[question.id].providers"
-                            :key="provider.key"
-                            :value="provider.key"
-                          >
-                            {{ provider.label }}
-                          </option>
-                        </select>
-                      </label>
+                      <BaseSelect
+                        :id="`exercise-ai-provider-${question.id}`"
+                        v-model="aiCorrectionForms[question.id].provider"
+                        class="min-w-[220px]"
+                        :disabled="
+                          aiCorrectionForms[question.id].isLoadingProviders ||
+                          aiCorrectionForms[question.id].isGenerating
+                        "
+                        :label="t('AI provider')"
+                        name="ai_provider"
+                        :options="getAiProviderOptions(question)"
+                        @change="saveAiCorrectionProvider(question)"
+                      />
 
                       <BaseButton
                         :disabled="aiCorrectionForms[question.id].isGenerating"
@@ -1389,17 +1368,14 @@
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
-                      <input
-                        v-model="correctionForms[question.id].sendNotification"
-                        :disabled="correctionSavingQuestionId === question.id"
-                        class="h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary"
-                        name="send_notification"
-                        type="checkbox"
-                        @change="prepareCorrectionNotificationContent(question)"
-                      />
-                      {{ t("Send email") }}
-                    </label>
+                    <BaseCheckbox
+                      :id="`exercise-send-notification-${question.id}`"
+                      v-model="correctionForms[question.id].sendNotification"
+                      :disabled="correctionSavingQuestionId === question.id"
+                      :label="t('Send email')"
+                      name="send_notification"
+                      @update:model-value="prepareCorrectionNotificationContent(question)"
+                    />
                     <div
                       v-if="correctionForms[question.id].sendNotification"
                       class="mt-3"
@@ -1515,28 +1491,19 @@
                     </div>
 
                     <div class="flex flex-wrap items-end gap-3">
-                      <label class="flex min-w-[220px] flex-col gap-1 text-sm font-semibold text-gray-90">
-                        {{ t("AI provider") }}
-                        <select
-                          v-model="aiCorrectionForms[question.id].provider"
-                          class="rounded border border-gray-30 bg-white px-3 py-2 text-sm font-normal text-gray-90"
-                          :disabled="
-                            aiCorrectionForms[question.id].isLoadingProviders ||
-                            aiCorrectionForms[question.id].isGenerating
-                          "
-                          name="ai_provider"
-                          @change="saveAiCorrectionProvider(question)"
-                        >
-                          <option value="">{{ t("Default") }}</option>
-                          <option
-                            v-for="provider in aiCorrectionForms[question.id].providers"
-                            :key="provider.key"
-                            :value="provider.key"
-                          >
-                            {{ provider.label }}
-                          </option>
-                        </select>
-                      </label>
+                      <BaseSelect
+                        :id="`exercise-ai-provider-${question.id}`"
+                        v-model="aiCorrectionForms[question.id].provider"
+                        class="min-w-[220px]"
+                        :disabled="
+                          aiCorrectionForms[question.id].isLoadingProviders ||
+                          aiCorrectionForms[question.id].isGenerating
+                        "
+                        :label="t('AI provider')"
+                        name="ai_provider"
+                        :options="getAiProviderOptions(question)"
+                        @change="saveAiCorrectionProvider(question)"
+                      />
 
                       <BaseButton
                         :disabled="aiCorrectionForms[question.id].isGenerating"
@@ -1641,17 +1608,14 @@
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
-                      <input
-                        v-model="correctionForms[question.id].sendNotification"
-                        :disabled="correctionSavingQuestionId === question.id"
-                        class="h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary"
-                        name="send_notification"
-                        type="checkbox"
-                        @change="prepareCorrectionNotificationContent(question)"
-                      />
-                      {{ t("Send email") }}
-                    </label>
+                    <BaseCheckbox
+                      :id="`exercise-send-notification-${question.id}`"
+                      v-model="correctionForms[question.id].sendNotification"
+                      :disabled="correctionSavingQuestionId === question.id"
+                      :label="t('Send email')"
+                      name="send_notification"
+                      @update:model-value="prepareCorrectionNotificationContent(question)"
+                    />
                     <div
                       v-if="correctionForms[question.id].sendNotification"
                       class="mt-3"
@@ -1761,28 +1725,19 @@
                     </div>
 
                     <div class="flex flex-wrap items-end gap-3">
-                      <label class="flex min-w-[220px] flex-col gap-1 text-sm font-semibold text-gray-90">
-                        {{ t("AI provider") }}
-                        <select
-                          v-model="aiCorrectionForms[question.id].provider"
-                          class="rounded border border-gray-30 bg-white px-3 py-2 text-sm font-normal text-gray-90"
-                          :disabled="
-                            aiCorrectionForms[question.id].isLoadingProviders ||
-                            aiCorrectionForms[question.id].isGenerating
-                          "
-                          name="ai_provider"
-                          @change="saveAiCorrectionProvider(question)"
-                        >
-                          <option value="">{{ t("Default") }}</option>
-                          <option
-                            v-for="provider in aiCorrectionForms[question.id].providers"
-                            :key="provider.key"
-                            :value="provider.key"
-                          >
-                            {{ provider.label }}
-                          </option>
-                        </select>
-                      </label>
+                      <BaseSelect
+                        :id="`exercise-ai-provider-${question.id}`"
+                        v-model="aiCorrectionForms[question.id].provider"
+                        class="min-w-[220px]"
+                        :disabled="
+                          aiCorrectionForms[question.id].isLoadingProviders ||
+                          aiCorrectionForms[question.id].isGenerating
+                        "
+                        :label="t('AI provider')"
+                        name="ai_provider"
+                        :options="getAiProviderOptions(question)"
+                        @change="saveAiCorrectionProvider(question)"
+                      />
 
                       <BaseButton
                         :disabled="aiCorrectionForms[question.id].isGenerating"
@@ -1887,17 +1842,14 @@
                     </div>
                   </div>
                   <div class="mt-3 rounded-lg border border-gray-20 bg-gray-10 p-3">
-                    <label class="flex items-center gap-2 text-sm font-semibold text-gray-90">
-                      <input
-                        v-model="correctionForms[question.id].sendNotification"
-                        :disabled="correctionSavingQuestionId === question.id"
-                        class="h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary"
-                        name="send_notification"
-                        type="checkbox"
-                        @change="prepareCorrectionNotificationContent(question)"
-                      />
-                      {{ t("Send email") }}
-                    </label>
+                    <BaseCheckbox
+                      :id="`exercise-send-notification-${question.id}`"
+                      v-model="correctionForms[question.id].sendNotification"
+                      :disabled="correctionSavingQuestionId === question.id"
+                      :label="t('Send email')"
+                      name="send_notification"
+                      @update:model-value="prepareCorrectionNotificationContent(question)"
+                    />
                     <div
                       v-if="correctionForms[question.id].sendNotification"
                       class="mt-3"
@@ -2007,9 +1959,11 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -2728,6 +2682,21 @@ function getSavedAiCorrectionProvider() {
   } catch {
     return ""
   }
+}
+
+/**
+ * Options of the AI provider select of a question: the default provider, then the configured ones.
+ *
+ * @param {object} question
+ * @returns {Array<{label: string, value: string}>}
+ */
+function getAiProviderOptions(question) {
+  const providers = aiCorrectionForms.value[question.id]?.providers || []
+
+  return [
+    { label: t("Default"), value: "" },
+    ...providers.map((provider) => ({ label: provider.label, value: provider.key })),
+  ]
 }
 
 function saveAiCorrectionProvider(question) {

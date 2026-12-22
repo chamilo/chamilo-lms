@@ -146,7 +146,8 @@
 }
 
 // A container with a vertical gap already spaces its children: the field margin would double it.
-:is([class*="gap-"]:not([class*="gap-x-"]), [class*="gap-y-"], [class*="space-y-"]) > :is(.field, .field-checkbox) {
+:is([class*="gap-"]:not([class*="gap-x-"]), [class*="gap-y-"], [class*="space-y-"])
+  > :is(.field, .field-checkbox, .field-radiobutton) {
   @apply mb-0;
 }
 

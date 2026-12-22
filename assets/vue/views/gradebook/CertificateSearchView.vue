@@ -5,17 +5,8 @@
       icon="gradebook"
     />
 
-    <Message
-      v-if="errorMessage"
-      :closable="false"
-      icon="mdi mdi-alert-circle"
-      severity="error"
-    >
-      {{ errorMessage }}
-    </Message>
-
     <form
-      class="grid gap-4 rounded-lg border border-gray-25 bg-white p-4 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-start"
+      class="grid gap-x-4 md:grid-cols-[1fr_1fr_auto] md:items-start"
       @submit.prevent="searchUsers"
     >
       <BaseInputText
@@ -40,14 +31,12 @@
       />
     </form>
 
-    <Message
+    <BaseMessage
       v-if="isTruncated"
-      :closable="false"
-      icon="mdi mdi-alert"
-      severity="warn"
+      type="warning"
     >
       {{ t(result.message) }}
-    </Message>
+    </BaseMessage>
 
     <EmptyState
       v-if="emptyMessage"
@@ -212,16 +201,18 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import EmptyState from "../../components/EmptyState.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
-import Message from "primevue/message"
 import Skeleton from "primevue/skeleton"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 
@@ -231,7 +222,6 @@ const filters = ref({
 })
 const result = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 // Message of the API when the name search exceeds its row limit.
 const TOO_MANY_RESULTS = "Too many results. Please refine your search."
@@ -260,7 +250,6 @@ const sessionCertificates = computed(() => result.value?.sessionCertificates || 
  */
 async function load() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const params = {}
@@ -281,7 +270,7 @@ async function load() {
     result.value = await gradebookService.searchCertificates(params)
   } catch (error) {
     result.value = null
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }

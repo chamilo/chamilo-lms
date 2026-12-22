@@ -8,12 +8,14 @@
         fluid
         :filter="filter"
         :input-id="inputId"
+        :name="name"
         :option-label="optionLabel"
         :option-value="optionValue"
         :placeholder="placeholder"
         :required="required"
         :show-toggle-all="showToggleAll"
         @blur="isFocused = false"
+        @filter="emit('filter', $event)"
         @focus="isFocused = true"
         @update:model-value="updateModelValue"
         :loading="isLoading"
@@ -126,8 +128,13 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  name: {
+    type: String,
+    default: undefined,
+  },
 })
-const emit = defineEmits(["update:modelValue"])
+// "filter": the search text changed, for an options list loaded from the server.
+const emit = defineEmits(["update:modelValue", "filter"])
 
 function normalizeValues(value) {
   if (Array.isArray(value)) {

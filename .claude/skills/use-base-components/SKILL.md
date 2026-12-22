@@ -39,7 +39,7 @@ A small set of components **is** registered globally in `assets/vue/main.js` (th
 
 **Everything else** — `BaseButton`, `BaseDialog`, `BaseSelect`, `BaseTable`, `BaseInputText`,
 `BaseInputNumber`, `BaseCheckbox`, `BaseCalendar`, `BaseAutocomplete`, `BaseMultiSelect`,
-`BaseRadioButtons`, `BaseColorPicker`, `BaseTextArea`, `BaseIcon`, `SectionHeader`, `Fieldset`,
+`BaseRadioButtons`, `BaseRadioButton`, `BaseColorPicker`, `BaseTextArea`, `BaseIcon`, `SectionHeader`, `Fieldset`,
 etc. — **MUST be imported explicitly** in `<script setup>`.
 
 > Note: prefer the `Base*` wrapper over the raw PrimeVue global where one exists. Use
@@ -73,6 +73,7 @@ import BaseIcon         from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber  from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText    from "../../components/basecomponents/BaseInputText.vue"
 import BaseMultiSelect  from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseRadioButton  from "../../components/basecomponents/BaseRadioButton.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseSelect       from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable        from "../../components/basecomponents/BaseTable.vue"
@@ -103,6 +104,7 @@ are `Column` / `ColumnGroup` / `Toolbar` (inside `<BaseTable>`).
 | `<input type="date">`              | `BaseCalendar`     | `../../components/basecomponents/BaseCalendar.vue`     |
 | `<input type="checkbox">` (binary) | `BaseCheckbox`     | `../../components/basecomponents/BaseCheckbox.vue`     |
 | `<input type="radio">` group       | `BaseRadioButtons` | `../../components/basecomponents/BaseRadioButtons.vue` |
+| `<input type="radio">` alone       | `BaseRadioButton`  | `../../components/basecomponents/BaseRadioButton.vue`  |
 | Multi-select list                  | `BaseMultiSelect`  | `../../components/basecomponents/BaseMultiSelect.vue`  |
 | Search-with-suggestions            | `BaseAutocomplete` | `../../components/basecomponents/BaseAutocomplete.vue` |
 | `<input type="color">`             | `BaseColorPicker`  | `../../components/basecomponents/BaseColorPicker.vue`  |
@@ -310,7 +312,7 @@ each checkbox adds or removes its value in a `v-model` array (multi-value select
   name="type"
 />
 ```
-**Props:** `modelValue` (String|Number, required), `name` (required),
+**Props:** `modelValue` (String|Number|Boolean, required), `name` (required),
 `options` (Array `{ label, value }`, required), `title` (optional heading).
 Uses traditional emit pattern (not `defineModel`) — `v-model` works as expected.
 Translate option labels in the computed/data, not inside the component:
@@ -320,6 +322,24 @@ const typeOptions = computed(() => [
   { label: t('External'), value: 'external' },
 ])
 ```
+
+---
+
+### BaseRadioButton
+```vue
+<BaseRadioButton
+  :id="`correct-answer-${index}`"
+  v-model="form.correctAnswer"
+  :aria-label="t('Correct')"
+  name="correct_answer"
+  :value="index"
+/>
+```
+**Props:** `id`, `name`, `value` (required), `label` (optional), `ariaLabel`, `disabled`.
+Uses `defineModel`: the radio is checked when the model equals `value`.
+One radio of a group that `BaseRadioButtons` cannot lay out: one radio per table row or cell, or an
+option with rich content (a card). Prefer `BaseRadioButtons` for a plain list of options. Without
+`label`, pass `ariaLabel`; inside a wrapping `<label>` (a card), leave `label` empty.
 
 ---
 

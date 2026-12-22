@@ -3,24 +3,8 @@
     <SectionHeader :title="t('Assessments')" />
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -32,11 +16,11 @@
         class="rounded-xl border border-gray-20 bg-white px-6 py-10 text-center shadow-sm"
       >
         <BaseIcon
-          class="mb-3 text-gray-500"
+          class="mb-3 text-gray-90"
           icon="gradebook"
           size="big"
         />
-        <p class="text-sm italic text-gray-500">
+        <p class="text-sm italic text-gray-90">
           {{ t("No data available") }}
         </p>
       </div>
@@ -244,7 +228,7 @@
 
         <div
           v-if="canViewAll"
-          class="rounded border border-info/30 bg-support-1 px-4 py-4 text-support-4"
+          class="rounded border border-info-border bg-support-1 px-4 py-4 text-support-4"
           role="status"
         >
           <div class="flex flex-wrap items-center gap-1 text-sm">
@@ -298,31 +282,26 @@
               </div>
               <p
                 v-if="currentCategoryDescription"
-                class="mt-2 whitespace-pre-line text-sm text-gray-600"
+                class="mt-2 whitespace-pre-line text-sm text-gray-90"
               >
                 {{ currentCategoryDescription }}
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-                {{ t("Weight") }}: {{ formatNumber(overview.currentCategory?.weight) }}
-              </span>
-              <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-                {{ calculationModeLabel(overview.currentCategory?.calculationMode) }}
-              </span>
-              <span
+              <BaseTag
+                :label="`${t('Weight')}: ${formatNumber(overview.currentCategory?.weight)}`"
+                type="neutral"
+              />
+              <BaseTag
+                :label="calculationModeLabel(overview.currentCategory?.calculationMode)"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="overview.scoreSummary?.score !== null && overview.scoreSummary?.score !== undefined"
-                class="rounded-full bg-blue-100 px-2 py-1 text-blue-700"
-              >
-                {{ t("Score") }}: {{ formatNumber(overview.scoreSummary.score) }}
-                <template v-if="overview.scoreSummary.maxScore !== null">
-                  / {{ formatNumber(overview.scoreSummary.maxScore) }}
-                </template>
-                <template v-if="overview.scoreSummary.percentage !== null">
-                  ({{ formatNumber(overview.scoreSummary.percentage) }}%)
-                </template>
-              </span>
+                :label="scoreSummaryLabel"
+                type="info"
+              />
             </div>
           </div>
         </div>
@@ -346,7 +325,7 @@
           >
             <span
               v-if="index > 0"
-              class="text-gray-400"
+              class="text-gray-50"
               aria-hidden="true"
             >
               /
@@ -360,7 +339,7 @@
             </RouterLink>
             <span
               v-else
-              class="font-semibold text-gray-800"
+              class="font-semibold text-gray-90"
             >
               {{ categoryDisplayLabel(category) }}
             </span>
@@ -369,7 +348,7 @@
 
         <div
           v-if="tableHiddenForLearner"
-          class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+          class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
         >
           {{ t("No data available") }}
         </div>
@@ -409,36 +388,27 @@
                 <RouterLink
                   v-if="data.kind === 'category'"
                   :to="buildCategoryRoute(data.id)"
-                  :class="[
-                    'break-words font-semibold hover:underline',
-                    data.visible ? 'text-primary' : 'text-gray-500',
-                  ]"
+                  :class="['break-words font-semibold hover:underline', data.visible ? 'text-primary' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </RouterLink>
                 <RouterLink
                   v-else-if="data.kind === 'evaluation' && canViewAll"
                   :to="buildEvaluationResultsRoute(data)"
-                  :class="[
-                    'break-words font-semibold hover:underline',
-                    data.visible ? 'text-primary' : 'text-gray-500',
-                  ]"
+                  :class="['break-words font-semibold hover:underline', data.visible ? 'text-primary' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </RouterLink>
                 <RouterLink
                   v-else-if="data.kind === 'link' && data.url"
                   :to="data.url"
-                  :class="[
-                    'break-words font-semibold hover:underline',
-                    data.visible ? 'text-primary' : 'text-gray-500',
-                  ]"
+                  :class="['break-words font-semibold hover:underline', data.visible ? 'text-primary' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </RouterLink>
                 <span
                   v-else
-                  :class="['break-words font-semibold', data.visible ? 'text-gray-90' : 'text-gray-500']"
+                  :class="['break-words font-semibold', data.visible ? 'text-gray-90' : 'text-gray-50']"
                 >
                   {{ data.title }}
                 </span>
@@ -455,7 +425,7 @@
             <template #body="{ data }">
               <span
                 v-if="data.description"
-                :class="['whitespace-pre-line text-sm', data.visible ? 'text-gray-700' : 'text-gray-500']"
+                :class="['whitespace-pre-line text-sm', data.visible ? 'text-gray-90' : 'text-gray-50']"
               >
                 {{ data.description }}
               </span>
@@ -765,23 +735,20 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveCategory"
       >
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           v-if="!isEditingRootCategory"
           id="gradebook-category-title"
           v-model="categoryForm.title"
-          :error-text="t('Category name')"
-          :form-submitted="categoryFormSubmitted"
-          :is-invalid="categoryFormSubmitted && !categoryForm.title.trim()"
           :label="t('Category name')"
+          :vuelidate-property="categoryValidation.title"
           maxlength="50"
           name="gradebook_category_title"
-          required
         />
 
         <BaseTextArea
           id="gradebook-category-description"
           v-model="categoryForm.description"
-          :label="t('Description')"
+          label="Description"
           name="gradebook_category_description"
           rows="5"
         />
@@ -818,30 +785,20 @@
           option-value="value"
         />
 
-        <div
+        <BaseMultiSelect
           v-if="advancedSettings?.canManageSkills"
-          class="field"
-        >
-          <FloatLabel variant="on">
-            <MultiSelect
-              v-model="categoryForm.skillIds"
-              display="chip"
-              filter
-              fluid
-              input-id="gradebook-category-skills"
-              :loading="isLoadingAdvancedSettings"
-              name="gradebook_category_skills"
-              :options="advancedSkillOptions"
-              option-label="label"
-              option-value="value"
-              @filter="searchSkills"
-            />
-            <label for="gradebook-category-skills">{{ t("Skills") }}</label>
-          </FloatLabel>
-          <p class="mt-1 text-xs text-gray-500">
-            {{ t("Skills obtained when achieving this assessment") }}
-          </p>
-        </div>
+          v-model="categoryForm.skillIds"
+          filter
+          :help-text="t('Skills obtained when achieving this assessment')"
+          input-id="gradebook-category-skills"
+          :is-loading="isLoadingAdvancedSettings"
+          :label="t('Skills')"
+          name="gradebook_category_skills"
+          :options="advancedSkillOptions"
+          option-label="label"
+          option-value="value"
+          @filter="searchSkills"
+        />
 
         <BaseCheckbox
           v-if="!isEditingRootCategory"
@@ -957,16 +914,14 @@
           option-value="value"
         />
 
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           v-else
           id="gradebook-evaluation-title"
           v-model="evaluationForm.title"
-          :form-submitted="evaluationFormSubmitted"
-          :is-invalid="evaluationFormSubmitted && !evaluationForm.title.trim()"
           :label="t('Assessment')"
+          :vuelidate-property="evaluationValidation.title"
           maxlength="50"
           name="gradebook_evaluation_title"
-          required
         />
 
         <BaseSelect
@@ -1008,7 +963,7 @@
         <BaseTextArea
           id="gradebook-evaluation-description"
           v-model="evaluationForm.description"
-          :label="t('Description')"
+          label="Description"
           name="gradebook_evaluation_description"
           rows="5"
         />
@@ -1195,15 +1150,17 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
-import FloatLabel from "primevue/floatlabel"
-import MultiSelect from "primevue/multiselect"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
@@ -1216,6 +1173,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
+const { showErrorNotification, showInfoNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -1228,8 +1186,6 @@ const isSavingCategory = ref(false)
 const isLoadingAdvancedSettings = ref(false)
 const advancedSettings = ref(null)
 const advancedSkillOptions = ref([])
-const errorMessage = ref("")
-const infoMessage = ref("")
 const selectedItems = ref([])
 const bulkAction = ref("")
 const isRunningBulkAction = ref(false)
@@ -1238,14 +1194,12 @@ const isMoveDialogVisible = ref(false)
 const editingCategoryId = ref(null)
 const movingCategory = ref(null)
 const moveTargetCategoryId = ref(null)
-const categoryFormSubmitted = ref(false)
 const isEvaluationDialogVisible = ref(false)
 const isMoveEvaluationDialogVisible = ref(false)
 const isSavingEvaluation = ref(false)
 const editingEvaluationId = ref(null)
 const movingEvaluation = ref(null)
 const moveEvaluationTargetCategoryId = ref(null)
-const evaluationFormSubmitted = ref(false)
 const isLtiEvaluationFlow = ref(false)
 const isLoadingLtiOptions = ref(false)
 const ltiToolOptions = ref([])
@@ -1339,6 +1293,20 @@ const currentCategoryTitle = computed(() => {
   return currentCategory.title || t("Assessments")
 })
 const currentCategoryDescription = computed(() => overview.value?.currentCategory?.description || "")
+const scoreSummaryLabel = computed(() => {
+  const summary = overview.value?.scoreSummary || {}
+  let label = `${t("Score")}: ${formatNumber(summary.score)}`
+
+  if (summary.maxScore !== null && summary.maxScore !== undefined) {
+    label += ` / ${formatNumber(summary.maxScore)}`
+  }
+
+  if (summary.percentage !== null && summary.percentage !== undefined) {
+    label += ` (${formatNumber(summary.percentage)}%)`
+  }
+
+  return label
+})
 const parentCategoryId = computed(() => {
   const parentId = Number(overview.value?.currentCategory?.parentId || 0)
 
@@ -1348,6 +1316,13 @@ const tableHiddenForLearner = computed(() => !canViewAll.value && true === overv
 const isEditingRootCategory = computed(
   () => Number(editingCategoryId.value || 0) === Number(overview.value?.rootCategoryId || 0),
 )
+const requiredField = helpers.withMessage(t("This field is required"), required)
+// The root category has no title field.
+const categoryValidation = useVuelidate(
+  computed(() => ({ title: isEditingRootCategory.value ? {} : { required: requiredField } })),
+  categoryForm,
+)
+const evaluationValidation = useVuelidate({ title: { required: requiredField } }, evaluationForm)
 const currentCategoryLockedForTeacher = computed(() => categoryLockedForTeacher(overview.value?.currentCategory))
 const isCurrentRootCategory = computed(
   () => Number(overview.value?.currentCategory?.id || 0) === Number(overview.value?.rootCategoryId || 0),
@@ -1747,7 +1722,7 @@ async function loadAdvancedSettings(syncForm = false, skillQuery = "") {
     }
   } catch (error) {
     console.error("Error loading Gradebook advanced settings", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoadingAdvancedSettings.value = false
   }
@@ -1780,7 +1755,7 @@ async function initializeGradebook() {
     await loadOverview(false)
   } catch (error) {
     console.error("Error initializing Gradebook", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isInitializing.value = false
   }
@@ -1814,7 +1789,6 @@ async function syncAchievementsIfNeeded() {
 
 async function loadOverview(allowInitialize = true) {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     overview.value = await gradebookService.getOverview(getContextParams())
@@ -1833,7 +1807,7 @@ async function loadOverview(allowInitialize = true) {
   } catch (error) {
     console.error("Error loading Gradebook overview", error)
     overview.value = null
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -1875,19 +1849,17 @@ async function runBulkAction() {
   const selected = [...selectedItems.value]
   const action = bulkAction.value
   isRunningBulkAction.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     for (const item of selected) {
       await runBulkActionForItem(item, action)
     }
 
-    infoMessage.value = "deleted" === action ? t("Deleted") : t("The visibility has been changed.")
+    showSuccessNotification("deleted" === action ? t("Deleted") : t("The visibility has been changed."))
     await loadOverview(false)
   } catch (error) {
     console.error("Error applying Gradebook bulk action", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     selectedItems.value = []
     bulkAction.value = ""
@@ -1967,7 +1939,7 @@ function resetCategoryForm() {
   categoryForm.skillIds = []
   advancedSettings.value = null
   advancedSkillOptions.value = []
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
 }
 
 async function startCreateCategory() {
@@ -1997,20 +1969,17 @@ async function startEditCategory(category) {
   categoryForm.allowSkillsBySubcategory = true === category.allowSkillsBySubcategory
   categoryForm.gradeModelId = -1
   categoryForm.skillIds = Array.isArray(category.skillIds) ? category.skillIds.map(Number) : []
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
   isCategoryDialogVisible.value = true
   await loadAdvancedSettings(true)
 }
 
 async function saveCategory() {
-  categoryFormSubmitted.value = true
-  if ((!isEditingRootCategory.value && !categoryForm.title.trim()) || isSavingCategory.value) {
+  if (isSavingCategory.value || !(await categoryValidation.value.$validate())) {
     return
   }
 
   isSavingCategory.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const action = editingCategoryId.value ? "update" : "create"
@@ -2049,11 +2018,11 @@ async function saveCategory() {
     )
 
     isCategoryDialogVisible.value = false
-    infoMessage.value = t("Category saved")
+    showSuccessNotification(t("Category saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error saving Gradebook category", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingCategory.value = false
   }
@@ -2074,11 +2043,11 @@ async function toggleCategoryVisibility(category) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Visibility of category changed")
+    showSuccessNotification(t("Visibility of category changed"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook category visibility", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2096,11 +2065,11 @@ async function toggleCategoryLock(category) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Category saved")
+    showSuccessNotification(t("Category saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook category lock", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2117,7 +2086,6 @@ function confirmDeleteCategory(category) {
 
 async function deleteCategory(category) {
   isSavingCategory.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runCategoryAction(
@@ -2128,11 +2096,11 @@ async function deleteCategory(category) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Category deleted")
+    showSuccessNotification(t("Category deleted"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error deleting Gradebook category", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingCategory.value = false
   }
@@ -2173,7 +2141,6 @@ async function moveCategory() {
   }
 
   isSavingCategory.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runCategoryAction(
@@ -2187,11 +2154,11 @@ async function moveCategory() {
     )
     isMoveDialogVisible.value = false
     movingCategory.value = null
-    infoMessage.value = t("Category saved")
+    showSuccessNotification(t("Category saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error moving Gradebook category", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingCategory.value = false
   }
@@ -2209,7 +2176,7 @@ function resetEvaluationForm() {
   evaluationForm.minScore = null
   evaluationForm.hasResults = false
   evaluationForm.gradeLearners = false
-  evaluationFormSubmitted.value = false
+  evaluationValidation.value.$reset()
 }
 
 function startCreateEvaluation() {
@@ -2247,15 +2214,13 @@ async function openLtiEvaluationFromQuery() {
   }
 
   isLoadingLtiOptions.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const data = await gradebookService.getLtiOptions(getContextParams(false))
     ltiToolOptions.value = Array.isArray(data?.tools) ? data.tools : []
 
     if (!ltiToolOptions.value.length) {
-      infoMessage.value = t("No data available")
+      showInfoNotification(t("No data available"))
 
       return
     }
@@ -2268,7 +2233,7 @@ async function openLtiEvaluationFromQuery() {
     isEvaluationDialogVisible.value = true
   } catch (error) {
     console.error("Error loading LTI tools for Gradebook", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isLoadingLtiOptions.value = false
   }
@@ -2291,16 +2256,16 @@ function startEditEvaluation(evaluation) {
     evaluation.minScore === null || evaluation.minScore === undefined ? null : Number(evaluation.minScore)
   evaluationForm.hasResults = true === evaluation.hasResults
   evaluationForm.gradeLearners = false
-  evaluationFormSubmitted.value = false
+  evaluationValidation.value.$reset()
   isEvaluationDialogVisible.value = true
 }
 
 async function saveEvaluation() {
-  evaluationFormSubmitted.value = true
   const isCreate = !editingEvaluationId.value
+  const isValid = await evaluationValidation.value.$validate()
 
   if (
-    !evaluationForm.title.trim() ||
+    !isValid ||
     !evaluationForm.categoryId ||
     (isCreate && isLtiEvaluationFlow.value && !evaluationForm.externalToolId) ||
     isSavingEvaluation.value
@@ -2309,8 +2274,6 @@ async function saveEvaluation() {
   }
 
   isSavingEvaluation.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await gradebookService.runEvaluationAction(
@@ -2341,11 +2304,11 @@ async function saveEvaluation() {
       return
     }
 
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error saving Gradebook evaluation", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingEvaluation.value = false
   }
@@ -2366,11 +2329,11 @@ async function toggleEvaluationVisibility(evaluation) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("The visibility has been changed.")
+    showSuccessNotification(t("The visibility has been changed."))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook evaluation visibility", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2388,11 +2351,11 @@ async function toggleEvaluationLock(evaluation) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook evaluation lock", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2409,7 +2372,6 @@ function confirmDeleteEvaluation(evaluation) {
 
 async function deleteEvaluation(evaluation) {
   isSavingEvaluation.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runEvaluationAction(
@@ -2420,11 +2382,11 @@ async function deleteEvaluation(evaluation) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error deleting Gradebook evaluation", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingEvaluation.value = false
   }
@@ -2446,7 +2408,6 @@ async function moveEvaluation() {
   }
 
   isSavingEvaluation.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runEvaluationAction(
@@ -2460,11 +2421,11 @@ async function moveEvaluation() {
     )
     isMoveEvaluationDialogVisible.value = false
     movingEvaluation.value = null
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error moving Gradebook evaluation", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingEvaluation.value = false
   }
@@ -2482,7 +2443,6 @@ function resetLinkForm() {
 
 async function loadLinkOptions(linkId = null) {
   isLoadingLinkOptions.value = true
-  errorMessage.value = ""
 
   try {
     const params = {
@@ -2498,7 +2458,7 @@ async function loadLinkOptions(linkId = null) {
     return linkOptions.value
   } catch (error) {
     console.error("Error loading Gradebook online activity options", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
 
     return null
   } finally {
@@ -2559,8 +2519,6 @@ async function saveLink() {
   }
 
   isSavingLink.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const isCreate = !editingLinkId.value
@@ -2589,11 +2547,11 @@ async function saveLink() {
     isLinkDialogVisible.value = false
     editingLinkId.value = null
     linkOptions.value = null
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error saving Gradebook online activity", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingLink.value = false
   }
@@ -2614,11 +2572,11 @@ async function toggleLinkVisibility(link) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("The visibility has been changed.")
+    showSuccessNotification(t("The visibility has been changed."))
     await loadOverview(false)
   } catch (error) {
     console.error("Error changing Gradebook online activity visibility", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   }
 }
 
@@ -2635,7 +2593,6 @@ function confirmDeleteLink(link) {
 
 async function deleteLink(link) {
   isSavingLink.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runLinkAction(
@@ -2646,11 +2603,11 @@ async function deleteLink(link) {
       },
       getContextParams(false),
     )
-    infoMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error deleting Gradebook online activity", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingLink.value = false
   }
@@ -2672,7 +2629,6 @@ async function moveLink() {
   }
 
   isSavingLink.value = true
-  errorMessage.value = ""
 
   try {
     await gradebookService.runLinkAction(
@@ -2686,11 +2642,11 @@ async function moveLink() {
     )
     isMoveLinkDialogVisible.value = false
     movingLink.value = null
-    infoMessage.value = t("Saved")
+    showSuccessNotification(t("Saved"))
     await loadOverview(false)
   } catch (error) {
     console.error("Error moving Gradebook online activity", error)
-    errorMessage.value = extractErrorMessage(error)
+    showErrorNotification(extractErrorMessage(error))
   } finally {
     isSavingLink.value = false
   }

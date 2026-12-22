@@ -162,15 +162,12 @@
       class="flex flex-wrap items-end gap-3 rounded-xl border border-danger-border bg-danger-light p-4 shadow-sm"
       @submit.prevent="confirmCleanBeforeDate"
     >
-      <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
-        {{ t("Before date") }}
-        <input
-          v-model="cleanBeforeDateValue"
-          class="rounded border border-gray-30 px-3 py-2 text-sm font-normal text-gray-90"
-          name="cleanBeforeDate"
-          type="date"
-        />
-      </label>
+      <BaseCalendar
+        id="exercise-report-clean-before-date"
+        v-model="cleanBeforeDate"
+        :label="t('Before date')"
+        name="cleanBeforeDate"
+      />
       <BaseButton
         :is-loading="isBulkActionLoading"
         :label="t('Delete')"
@@ -214,34 +211,25 @@
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-90">
-          <label class="inline-flex items-center gap-2">
-            <input
-              v-model="exportForm.extraData"
-              class="h-4 w-4 rounded border-gray-30"
-              name="extraData"
-              type="checkbox"
-            />
-            <span>{{ t("Extra fields") }}</span>
-          </label>
-          <label class="inline-flex items-center gap-2">
-            <input
-              v-model="exportForm.includeAllUsers"
-              class="h-4 w-4 rounded border-gray-30"
-              name="includeAllUsers"
-              type="checkbox"
-            />
-            <span>{{ t("Include all users") }}</span>
-          </label>
-          <label class="inline-flex items-center gap-2">
-            <input
-              v-model="exportForm.onlyBestAttempts"
-              class="h-4 w-4 rounded border-gray-30"
-              name="onlyBestAttempts"
-              type="checkbox"
-            />
-            <span>{{ t("Only best attempts") }}</span>
-          </label>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <BaseCheckbox
+            id="exercise-report-extraData"
+            v-model="exportForm.extraData"
+            :label="t('Extra fields')"
+            name="extraData"
+          />
+          <BaseCheckbox
+            id="exercise-report-includeAllUsers"
+            v-model="exportForm.includeAllUsers"
+            :label="t('Include all users')"
+            name="includeAllUsers"
+          />
+          <BaseCheckbox
+            id="exercise-report-onlyBestAttempts"
+            v-model="exportForm.onlyBestAttempts"
+            :label="t('Only best attempts')"
+            name="onlyBestAttempts"
+          />
         </div>
       </div>
     </form>
@@ -600,6 +588,8 @@ import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
@@ -637,7 +627,19 @@ const canCleanResults = ref(false)
 const canBulkRecalculate = ref(false)
 const isCleanFormVisible = ref(false)
 const isExportFormVisible = ref(false)
-const cleanBeforeDateValue = ref("")
+const cleanBeforeDate = ref(null)
+// The API expects the local date picked in the calendar, as YYYY-MM-DD.
+const cleanBeforeDateValue = computed(() => {
+  if (!(cleanBeforeDate.value instanceof Date)) {
+    return ""
+  }
+
+  const date = cleanBeforeDate.value
+
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-")
+})
 const exportForm = reactive({
   format: "csv",
   extraData: false,
@@ -992,7 +994,7 @@ async function runBulkAction(action, extraPayload = {}) {
 
     showSuccessNotification(getBulkActionMessage(response))
     isCleanFormVisible.value = false
-    cleanBeforeDateValue.value = ""
+    cleanBeforeDate.value = null
     selectedAttempts.value = []
     await loadReport()
     if (recycleBinVisible.value) {

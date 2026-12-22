@@ -1,21 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
       <div>
         <h1 class="text-xl font-semibold text-gray-90">{{ t("My certificates") }}</h1>
@@ -32,14 +16,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
     <template v-else>
-      <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600 shadow-sm">
+      <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm">
         {{ t("Publication consent allows an administrator to issue a signed certificate credential and optionally anchor its SHA-256 fingerprint on the Sepolia testnet. No name or personal data is sent on-chain. You can withdraw consent at any time.") }}
       </div>
       <section class="space-y-3">
@@ -53,7 +37,7 @@
           <Column :header="t('Course')">
             <template #body="{ data }">
               <div class="font-semibold text-gray-90">{{ data.course?.title || "-" }}</div>
-              <div class="text-xs text-gray-500">{{ data.course?.code || "" }}</div>
+              <div class="text-xs text-gray-90">{{ data.course?.code || "" }}</div>
             </template>
           </Column>
           <Column :header="t('Score')">
@@ -65,7 +49,7 @@
           <Column :header="t('Publication consent')">
             <template #body="{ data }">
               <div v-if="data.certificate" class="flex items-center gap-2">
-                <span class="text-xs text-gray-600">
+                <span class="text-xs text-gray-90">
                   {{ data.certificate.publicationApprovedAt ? t("Approved") : t("Not approved") }}
                   <span v-if="data.certificate.publicationApprovedAt" class="block">
                     {{ formatDate(data.certificate.publicationApprovedAt) }}
@@ -133,7 +117,7 @@
           <Column :header="t('Course')">
             <template #body="{ data }">
               <div class="font-semibold text-gray-90">{{ data.course?.title || "-" }}</div>
-              <div class="text-xs text-gray-500">{{ data.course?.code || "" }}</div>
+              <div class="text-xs text-gray-90">{{ data.course?.code || "" }}</div>
             </template>
           </Column>
           <Column :header="t('Score')">
@@ -145,7 +129,7 @@
           <Column :header="t('Publication consent')">
             <template #body="{ data }">
               <div v-if="data.certificate" class="flex items-center gap-2">
-                <span class="text-xs text-gray-600">
+                <span class="text-xs text-gray-90">
                   {{ data.certificate.publicationApprovedAt ? t("Approved") : t("Not approved") }}
                   <span v-if="data.certificate.publicationApprovedAt" class="block">
                     {{ formatDate(data.certificate.publicationApprovedAt) }}
@@ -205,17 +189,17 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import gradebookService from "../../services/gradebookService"
 import { useConfirmation } from "../../composables/useConfirmation"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const { requireConfirmation } = useConfirmation()
 const certificates = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const isUpdatingConsent = ref(false)
 
 const courseCertificates = computed(() => certificates.value?.courseCertificates || [])
@@ -223,12 +207,11 @@ const sessionCertificates = computed(() => certificates.value?.sessionCertificat
 
 async function loadCertificates() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     certificates.value = await gradebookService.getMyCertificates()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -250,15 +233,13 @@ function confirmPublicationConsent(row) {
 
 async function updatePublicationConsent(certificateId, approve) {
   isUpdatingConsent.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await gradebookService.setCertificatePublicationConsent(certificateId, approve)
     await loadCertificates()
-    infoMessage.value = approve ? t("Publication approval recorded") : t("Publication approval withdrawn")
+    showSuccessNotification(approve ? t("Publication approval recorded") : t("Publication approval withdrawn"))
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isUpdatingConsent.value = false
   }

@@ -1,22 +1,6 @@
 <template>
   <section class="space-y-6">
     <div
-      v-if="infoMessage"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
     >
       <h1 class="text-xl font-semibold text-gray-90">
@@ -46,7 +30,7 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -216,7 +200,7 @@
         class="space-y-3 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       >
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Signature of official transcripts") }}</h2>
-        <p class="text-sm text-gray-50">
+        <p class="text-sm text-gray-90">
           {{
             t(
               "This image is printed on the official transcripts of this portal, above the signatory name and title set in the certificate settings.",
@@ -229,13 +213,18 @@
           :src="overview.signatureImage"
           class="max-h-24 rounded border border-gray-20 bg-white p-2"
         />
+        <BaseFileUpload
+          id="transcript-signature-image"
+          ref="signatureUpload"
+          accept="image/png,image/jpeg"
+          :error-text="signatureValidation.signatureFile.$errors[0]?.$message"
+          :is-invalid="signatureValidation.signatureFile.$error"
+          :label="t('Select file')"
+          name="signature_image"
+          @file-removed="signatureFile = null"
+          @file-selected="signatureFile = $event"
+        />
         <div class="flex flex-wrap items-center gap-2">
-          <input
-            ref="signatureInput"
-            accept="image/png,image/jpeg"
-            class="text-sm"
-            type="file"
-          />
           <BaseButton
             :is-loading="isSavingSignature"
             :label="t('Upload')"
@@ -259,14 +248,18 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
-import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import transcriptService from "../../services/transcriptService"
 import { useConfirmation } from "../../composables/useConfirmation"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -274,9 +267,16 @@ const overview = ref(null)
 const isLoading = ref(false)
 const isIssuing = ref(false)
 const isSavingSignature = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
-const signatureInput = ref(null)
+const signatureUpload = ref(null)
+const signatureFile = ref(null)
+const signatureValidation = useVuelidate(
+  {
+    signatureFile: {
+      required: helpers.withMessage(t("Select a PNG or JPEG image first."), (value) => Boolean(value)),
+    },
+  },
+  { signatureFile },
+)
 
 const targetUserId = computed(() => Number(route.query.userId) || null)
 const isOwnTranscript = computed(() => !targetUserId.value)
@@ -285,13 +285,12 @@ const officialTranscripts = computed(() => overview.value?.officialTranscripts |
 
 async function loadOverview() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     overview.value = await transcriptService.getOverview(targetUserId.value)
   } catch (error) {
     overview.value = null
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -308,15 +307,13 @@ function confirmIssue() {
 
 async function issue() {
   isIssuing.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await transcriptService.issue(overview.value.user.id)
     await loadOverview()
-    infoMessage.value = t("Official transcript issued")
+    showSuccessNotification(t("Official transcript issued"))
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isIssuing.value = false
   }
@@ -330,48 +327,41 @@ function confirmRevoke(officialTranscript) {
 }
 
 async function revoke(transcriptId) {
-  errorMessage.value = ""
-  infoMessage.value = ""
-
   try {
     await transcriptService.revoke(transcriptId)
     await loadOverview()
-    infoMessage.value = t("Official transcript revoked")
+    showSuccessNotification(t("Official transcript revoked"))
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   }
 }
 
 async function uploadSignature() {
-  const file = signatureInput.value?.files?.[0]
-  if (!file) {
-    errorMessage.value = t("Select a PNG or JPEG image first.")
-
+  if (!(await signatureValidation.value.$validate())) {
     return
   }
 
   isSavingSignature.value = true
-  errorMessage.value = ""
 
   try {
-    const { signatureImage } = await transcriptService.uploadSignatureImage(file)
+    const { signatureImage } = await transcriptService.uploadSignatureImage(signatureFile.value)
     overview.value.signatureImage = signatureImage
-    signatureInput.value.value = ""
+    signatureUpload.value.clear()
+    signatureFile.value = null
+    signatureValidation.value.$reset()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isSavingSignature.value = false
   }
 }
 
 async function deleteSignature() {
-  errorMessage.value = ""
-
   try {
     await transcriptService.deleteSignatureImage()
     overview.value.signatureImage = null
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   }
 }
 

@@ -1,24 +1,8 @@
 <template>
   <section class="space-y-6">
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -72,32 +56,31 @@
             </div>
             <p
               v-if="categorySubtitle"
-              class="mt-2 text-sm text-gray-600"
+              class="mt-2 text-sm text-gray-90"
             >
               {{ categorySubtitle }}
             </p>
           </div>
 
           <div class="flex flex-wrap gap-2 text-xs">
-            <span class="rounded-full bg-gray-100 px-2 py-1 text-gray-700">
-              {{ t("Total") }}: {{ formatNumber(data.expectedTotal) }}
-            </span>
-            <span
-              class="rounded-full px-2 py-1"
-              :class="weightTotalClass"
-            >
-              {{ t("Current") }}: {{ formatNumber(currentTotal) }}
-            </span>
+            <BaseTag
+              :label="`${t('Total')}: ${formatNumber(data.expectedTotal)}`"
+              type="neutral"
+            />
+            <BaseTag
+              :label="`${t('Current')}: ${formatNumber(currentTotal)}`"
+              :type="weightTotalType"
+            />
           </div>
         </div>
       </div>
 
-      <div
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      <BaseMessage
         role="status"
+        type="warning"
       >
         {{ t("Total") }}: {{ formatNumber(currentTotal) }} / {{ formatNumber(data.expectedTotal) }}
-      </div>
+      </BaseMessage>
 
       <BaseTable
         :is-loading="isLoading"
@@ -136,22 +119,24 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const data = ref(null)
 const rows = ref([])
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 
 const backRoute = computed(() => ({
   name: "GradebookList",
@@ -169,10 +154,8 @@ const categorySubtitle = computed(() => {
   return String(data.value?.category?.title || "").trim()
 })
 
-const weightTotalClass = computed(() =>
-  Math.abs(currentTotal.value - Number(data.value?.expectedTotal || 0)) < 0.001
-    ? "bg-green-100 text-green-700"
-    : "bg-red-100 text-red-700",
+const weightTotalType = computed(() =>
+  Math.abs(currentTotal.value - Number(data.value?.expectedTotal || 0)) < 0.001 ? "success" : "danger",
 )
 
 function getQueryValue(value) {
@@ -196,7 +179,6 @@ function getContextParams() {
 
 async function loadData() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     data.value = await gradebookService.getWeights(getContextParams())
@@ -207,7 +189,7 @@ async function loadData() {
     }))
   } catch (error) {
     console.error("Failed to load Gradebook weights:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }
@@ -215,8 +197,6 @@ async function loadData() {
 
 async function runAction(action, weights = []) {
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     await gradebookService.runWeightAction(
@@ -228,11 +208,11 @@ async function runAction(action, weights = []) {
       },
       getContextParams(),
     )
-    infoMessage.value = t("Update successful")
+    showSuccessNotification(t("Update successful"))
     await loadData()
   } catch (error) {
     console.error("Failed to update Gradebook weights:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isSaving.value = false
   }

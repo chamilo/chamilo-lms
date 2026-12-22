@@ -54,7 +54,6 @@
 
     <form
       v-if="isFormVisible"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="saveCategory"
     >
       <div class="grid gap-4 md:grid-cols-2">
@@ -91,7 +90,6 @@
 
     <form
       v-if="isImportVisible && isQuestionCategoryPage"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="importCategories"
     >
       <div class="grid gap-4 md:grid-cols-2">

@@ -242,14 +242,14 @@
             class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 text-sm text-gray-90"
             :class="question.isAnswered ? 'bg-white' : 'border-danger-border bg-danger-light text-gray-90'"
           >
-            <input
+            <BaseCheckbox
               v-if="isReviewAnswersEnabled"
-              :checked="question.isMarked"
-              class="mt-1"
+              :id="`exercise-review-question-${question.id}`"
               :disabled="isReviewFlagSaving"
+              label=""
+              :model-value="question.isMarked"
               :name="`remind_list_${question.id}`"
-              type="checkbox"
-              @change="toggleReviewQuestion(question.id, $event.target.checked)"
+              @update:model-value="toggleReviewQuestion(question.id, $event)"
             />
             <span class="min-w-0 flex-1">
               <span class="block font-semibold text-gray-90">
@@ -466,11 +466,10 @@
                   :key="choice.id"
                   class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 hover:bg-gray-10"
                 >
-                  <input
+                  <BaseRadioButton
+                    :id="`question-${question.id}-choice-${choice.id}`"
                     v-model="answers[question.id].choice"
-                    class="mt-1"
                     :name="`question_${question.id}`"
-                    type="radio"
                     :value="choice.id"
                   />
                   <div
@@ -491,11 +490,11 @@
                 :key="choice.id"
                 class="flex items-start gap-3 rounded-lg border border-gray-20 p-3 hover:bg-gray-10"
               >
-                <input
+                <BaseCheckbox
+                  :id="`question-${question.id}-choice-${choice.id}`"
                   v-model="answers[question.id].choices"
-                  class="mt-1"
+                  label=""
                   :name="`question_${question.id}[]`"
-                  type="checkbox"
                   :value="choice.id"
                 />
                 <div
@@ -553,11 +552,11 @@
                         :key="`${choice.id}-${option.value}`"
                         class="px-3 py-3 text-center align-middle"
                       >
-                        <input
+                        <BaseRadioButton
+                          :id="`question-${question.id}-${choice.id}-${option.value}`"
                           v-model="answers[question.id].trueFalse[choice.id]"
                           :aria-label="`${displayText(choice.answer)} - ${option.label}`"
                           :name="`question_${question.id}_${choice.id}`"
-                          type="radio"
                           :value="option.value"
                         />
                       </td>
@@ -566,11 +565,11 @@
                         :key="`${choice.id}-degree-${option.value}`"
                         class="px-3 py-3 text-center align-middle"
                       >
-                        <input
+                        <BaseRadioButton
+                          :id="`question-${question.id}-${choice.id}-degree-${option.value}`"
                           v-model="answers[question.id].degreeCertainty[choice.id]"
                           :aria-label="`${displayText(choice.answer)} - ${option.label}`"
                           :name="`question_${question.id}_${choice.id}_degree`"
-                          type="radio"
                           :value="option.value"
                         />
                       </td>
@@ -591,19 +590,15 @@
                     v-html="displayTranslatedHtml(choice.answer)"
                   />
                   <div class="flex flex-wrap gap-3">
-                    <label
+                    <BaseRadioButton
                       v-for="option in trueFalseChoiceOptions(question)"
+                      :id="`question-${question.id}-${choice.id}-${option.value}`"
                       :key="`${choice.id}-${option.value}`"
-                      class="inline-flex items-center gap-2 text-sm text-gray-90"
-                    >
-                      <input
-                        v-model="answers[question.id].trueFalse[choice.id]"
-                        :name="`question_${question.id}_${choice.id}`"
-                        type="radio"
-                        :value="option.value"
-                      />
-                      <span>{{ option.label }}</span>
-                    </label>
+                      v-model="answers[question.id].trueFalse[choice.id]"
+                      :label="option.label"
+                      :name="`question_${question.id}_${choice.id}`"
+                      :value="option.value"
+                    />
                   </div>
                 </div>
               </template>
@@ -744,20 +739,14 @@
                   dir="auto"
                   v-html="displayTranslatedHtml(prompt.answer)"
                 />
-                <select
+                <BaseSelect
+                  :id="`question-${question.id}-matching-${prompt.id}`"
                   v-model="answers[question.id].matching[prompt.id]"
-                  class="rounded border border-gray-30 px-3 py-2 text-sm"
+                  allow-clear
+                  :label="t('Select')"
                   :name="`question_${question.id}_matching_${prompt.id}`"
-                >
-                  <option value="">{{ t("Select") }}</option>
-                  <option
-                    v-for="option in question.matching.options"
-                    :key="option.id"
-                    :value="option.id"
-                  >
-                    {{ option.label }}. {{ displayText(option.answer) }}
-                  </option>
-                </select>
+                  :options="matchingSelectOptions(question)"
+                />
               </div>
             </div>
 
@@ -797,22 +786,22 @@
                     </div>
 
                     <div class="flex shrink-0 flex-wrap gap-2">
-                      <button
-                        type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                      <BaseButton
                         :disabled="index === 0"
+                        icon="arrow-left"
+                        :label="t('Move left')"
+                        size="small"
+                        type="secondary"
                         @click="moveDraggableItem(question, index, index - 1)"
-                      >
-                        {{ t("Move left") }}
-                      </button>
-                      <button
-                        type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                      />
+                      <BaseButton
                         :disabled="index === draggableAnswerItems(question).length - 1"
+                        icon="arrow-right"
+                        :label="t('Move right')"
+                        size="small"
+                        type="secondary"
                         @click="moveDraggableItem(question, index, index + 1)"
-                      >
-                        {{ t("Move right") }}
-                      </button>
+                      />
                     </div>
                   </li>
                 </ol>
@@ -846,22 +835,22 @@
                     </div>
 
                     <div class="flex shrink-0 flex-wrap gap-2">
-                      <button
-                        type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                      <BaseButton
                         :disabled="index === 0"
+                        icon="arrow-up"
+                        :label="t('Move up')"
+                        size="small"
+                        type="secondary"
                         @click="moveDraggableItem(question, index, index - 1)"
-                      >
-                        {{ t("Move up") }}
-                      </button>
-                      <button
-                        type="button"
-                        class="rounded border border-gray-30 px-2 py-1 text-xs text-gray-90 transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-40"
+                      />
+                      <BaseButton
                         :disabled="index === draggableAnswerItems(question).length - 1"
+                        icon="arrow-down"
+                        :label="t('Move down')"
+                        size="small"
+                        type="secondary"
                         @click="moveDraggableItem(question, index, index + 1)"
-                      >
-                        {{ t("Move down") }}
-                      </button>
+                      />
                     </div>
                   </div>
                 </li>
@@ -901,12 +890,14 @@
                 dir="auto"
                 v-html="displayTranslatedHtml(currentCalculatedVariation(question).text)"
               />
-              <input
-                v-model="answers[question.id].calculated"
-                class="w-full rounded border border-gray-30 px-3 py-2 text-sm md:w-80"
-                :name="`question_${question.id}_calculated`"
-                type="text"
-              />
+              <div class="md:w-80">
+                <BaseInputText
+                  :id="`question-${question.id}-calculated`"
+                  v-model="answers[question.id].calculated"
+                  :label="t('Answer')"
+                  :name="`question_${question.id}_calculated`"
+                />
+              </div>
             </div>
 
             <div
@@ -921,10 +912,12 @@
               </p>
               <!-- A Scratch answer is a project URL, so it stays plain text -->
               <template v-if="scratchExampleUrls[question.id]">
-                <textarea
+                <BaseTextArea
+                  :id="`question-${question.id}-text`"
                   v-model="answers[question.id].text"
-                  class="min-h-32 w-full rounded border border-gray-30 px-3 py-2 text-sm"
+                  label="Answer"
                   :name="`question_${question.id}_text`"
+                  rows="6"
                 />
                 <ScratchProjectPreview :url="answers[question.id].text" />
               </template>
@@ -941,18 +934,14 @@
               v-else-if="isUploadQuestion(question)"
               class="space-y-2"
             >
-              <input
-                class="block w-full text-sm text-gray-90"
+              <BaseFileUpload
+                :id="`question-${question.id}-file`"
+                :ref="(field) => setFileField(`${question.id}-file`, field)"
+                :label="t('Upload file')"
                 :name="`question_${question.id}_file`"
-                type="file"
-                @change="onUploadAnswerFileChange(question, $event)"
+                @file-removed="onUploadAnswerFileChange(question, null)"
+                @file-selected="onUploadAnswerFileChange(question, $event)"
               />
-              <BaseMessage
-                v-if="answers[question.id]?.uploadFileName"
-                type="info"
-              >
-                {{ t("Selected files") }}: {{ answers[question.id].uploadFileName }}
-              </BaseMessage>
               <BaseMessage
                 v-if="answers[question.id]?.uploadedFiles?.length"
                 type="success"
@@ -1028,13 +1017,15 @@
                 <div class="text-sm font-semibold text-gray-90">
                   {{ t("Or upload an audio file") }}
                 </div>
-                <input
-                  class="block w-full text-sm text-gray-90"
-                  :name="`question_${question.id}_audio`"
-                  :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
-                  type="file"
+                <BaseFileUpload
+                  :id="`question-${question.id}-audio`"
+                  :ref="(field) => setFileField(`${question.id}-audio`, field)"
                   accept=".wav,.ogg,audio/wav,audio/ogg"
-                  @change="onOralFileChange(question, $event)"
+                  :disabled="isQuestionTimeExpired || isTimeExpired || isAutoAdvancingTimedQuestion"
+                  :label="t('Upload file')"
+                  :name="`question_${question.id}_audio`"
+                  @file-removed="onOralFileChange(question, null)"
+                  @file-selected="onOralFileChange(question, $event)"
                 />
               </div>
 
@@ -1227,44 +1218,29 @@
                     {{ t("Annotation tools") }}
                   </div>
                   <div class="grid grid-cols-2 gap-2">
-                    <button
-                      class="rounded border px-3 py-2 text-sm font-semibold"
-                      :class="
-                        answers[question.id]?.annotationMode === 'path'
-                          ? 'border-primary bg-primary-light text-gray-90'
-                          : 'border-gray-30 text-gray-90'
-                      "
-                      type="button"
+                    <BaseButton
+                      :label="t('Add annotation path')"
+                      size="small"
+                      :type="answers[question.id]?.annotationMode === 'path' ? 'primary' : 'tertiary-alternative'"
                       @click="setAnnotationMode(question, 'path')"
-                    >
-                      {{ t("Add annotation path") }}
-                    </button>
-                    <button
-                      class="rounded border px-3 py-2 text-sm font-semibold"
-                      :class="
-                        answers[question.id]?.annotationMode === 'text'
-                          ? 'border-primary bg-primary-light text-gray-90'
-                          : 'border-gray-30 text-gray-90'
-                      "
-                      type="button"
+                    />
+                    <BaseButton
+                      :label="t('Add annotation text')"
+                      size="small"
+                      :type="answers[question.id]?.annotationMode === 'text' ? 'primary' : 'tertiary-alternative'"
                       @click="setAnnotationMode(question, 'text')"
-                    >
-                      {{ t("Add annotation text") }}
-                    </button>
+                    />
                   </div>
 
                   <div
                     v-if="answers[question.id]?.annotationMode === 'text'"
                     class="space-y-2"
                   >
-                    <label class="text-xs font-semibold uppercase tracking-wide text-gray-90">
-                      {{ t("Text to place") }}
-                    </label>
-                    <input
+                    <BaseInputText
+                      :id="`question-${question.id}-annotation-text`"
                       v-model="answers[question.id].annotationTextDraft"
-                      class="w-full rounded border border-gray-30 px-3 py-2 text-sm"
+                      :label="t('Text to place')"
                       :name="`question_${question.id}_annotation_text`"
-                      type="text"
                     />
                     <p class="text-xs text-gray-90">
                       {{ t("Click the image to place the text annotation.") }}
@@ -1278,27 +1254,27 @@
                   </p>
 
                   <div class="flex flex-wrap gap-2">
-                    <button
-                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
-                      type="button"
+                    <BaseButton
+                      icon="plus"
+                      :label="t('Start new path')"
+                      size="small"
+                      type="success"
                       @click="startNewAnnotationPath(question)"
-                    >
-                      {{ t("Start new path") }}
-                    </button>
-                    <button
-                      class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
-                      type="button"
+                    />
+                    <BaseButton
+                      icon="restore"
+                      :label="t('Undo')"
+                      size="small"
+                      type="secondary"
                       @click="undoAnnotation(question)"
-                    >
-                      {{ t("Undo") }}
-                    </button>
-                    <button
-                      class="rounded border border-danger-border px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
-                      type="button"
+                    />
+                    <BaseButton
+                      icon="delete"
+                      :label="t('Clear')"
+                      size="small"
+                      type="danger"
                       @click="clearAnnotation(question)"
-                    >
-                      {{ t("Clear") }}
-                    </button>
+                    />
                   </div>
 
                   <div class="space-y-2 text-xs text-gray-90">
@@ -1384,20 +1360,20 @@
                       </span>
                     </BaseMessage>
                     <div class="flex flex-wrap gap-2">
-                      <button
-                        class="rounded border border-gray-30 px-3 py-2 text-xs font-semibold text-gray-90 hover:bg-gray-10"
-                        type="button"
+                      <BaseButton
+                        icon="restore"
+                        :label="t('Undo')"
+                        size="small"
+                        type="secondary"
                         @click="undoHotspotDelineation(question)"
-                      >
-                        {{ t("Undo") }}
-                      </button>
-                      <button
-                        class="rounded border border-danger-border px-3 py-2 text-xs font-semibold text-danger hover:bg-danger-light"
-                        type="button"
+                      />
+                      <BaseButton
+                        icon="delete"
+                        :label="t('Clear')"
+                        size="small"
+                        type="danger"
                         @click="clearHotspotDelineation(question)"
-                      >
-                        {{ t("Clear") }}
-                      </button>
+                      />
                     </div>
                     <div class="text-xs text-gray-90">
                       {{ t("Points") }}: {{ hotspotPlacedPoints(question).length }}
@@ -1501,16 +1477,14 @@
             v-if="showReviewLaterOption(question) && (!isReadingQuestion(question) || isReadingComplete(question))"
             class="mt-4 rounded-lg border border-info-border bg-support-1 p-3 text-sm text-support-4"
           >
-            <label class="flex items-center gap-2">
-              <input
-                v-model="answers[question.id].reviewLater"
-                :disabled="isReviewFlagSaving"
-                :name="`remind_list_${question.id}`"
-                type="checkbox"
-                @change="onReviewLaterChange(question)"
-              />
-              <span>{{ t("Revise question later") }}</span>
-            </label>
+            <BaseCheckbox
+              :id="`exercise-review-later-${question.id}`"
+              v-model="answers[question.id].reviewLater"
+              :disabled="isReviewFlagSaving"
+              :label="t('Revise question later')"
+              :name="`remind_list_${question.id}`"
+              @update:model-value="onReviewLaterChange(question)"
+            />
           </div>
 
           <div
@@ -1595,20 +1569,15 @@
           v-if="requiresSavedAnswerConfirmation"
           class="rounded-xl border border-info-border bg-support-1 p-4 text-sm text-support-4"
         >
-          <label class="flex items-start gap-3">
-            <input
-              v-model="confirmedSavedAnswers"
-              class="mt-1"
-              name="confirm_saved_answers"
-              type="checkbox"
-            />
-            <span>
-              {{ t("I confirm that my answers were saved.") }}
-              <span class="block text-xs">
-                {{ t("Saved") }} {{ t("answers") }}: {{ savedQuestionIds.size }} / {{ visibleQuestionTotal }}
-              </span>
-            </span>
-          </label>
+          <BaseCheckbox
+            id="exercise-confirm-saved-answers"
+            v-model="confirmedSavedAnswers"
+            :label="t('I confirm that my answers were saved.')"
+            name="confirm_saved_answers"
+          />
+          <p class="ms-6 mt-1 text-caption">
+            {{ t("Saved") }} {{ t("answers") }}: {{ savedQuestionIds.size }} / {{ visibleQuestionTotal }}
+          </p>
         </div>
 
         <div
@@ -1859,13 +1828,13 @@
             :key="`category-reminder-question-${question.id}`"
             class="flex items-start gap-3 rounded-lg border border-gray-20 p-3"
           >
-            <input
-              :checked="reviewQuestionIds.has(Number(question.id))"
-              class="mt-1"
+            <BaseCheckbox
+              :id="`exercise-category-reminder-${question.id}`"
               :disabled="isCategoryReminderProceeding"
+              label=""
+              :model-value="reviewQuestionIds.has(Number(question.id))"
               :name="`category_remind_list_${question.id}`"
-              type="checkbox"
-              @change="toggleReviewQuestion(question.id, $event.target.checked)"
+              @update:model-value="toggleReviewQuestion(question.id, $event)"
             />
             <span class="min-w-0 flex-1">
               <span class="block font-semibold text-gray-90">
@@ -1980,9 +1949,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, watch }
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -2019,6 +1993,7 @@ const canSubmit = ref(false)
 const usesLegacySubmit = ref(true)
 const answers = ref({})
 const oralRecorders = new Map()
+const fileFields = new Map()
 const activeAttempt = ref(null)
 const currentQuestionIndex = ref(0)
 const isStartingAttempt = ref(false)
@@ -3587,6 +3562,7 @@ async function saveUploadQuestionAnswer(question, exerciseId, attemptId, afterFe
 
   if (response?.success) {
     syncReviewQuestionIdsFromResponse(response)
+    clearFileFields(question.id)
     questionAnswer.uploadFile = null
     questionAnswer.uploadFileName = ""
     questionAnswer.oralFile = null
@@ -4288,8 +4264,31 @@ function onlyofficeAttemptFiles(question) {
   return Array.isArray(questionAnswer.onlyofficeFiles) ? questionAnswer.onlyofficeFiles : []
 }
 
-function onUploadAnswerFileChange(question, event) {
-  const file = event?.target?.files?.[0] || null
+/**
+ * Keep the file field of a question, to empty it once its file is sent or replaced.
+ *
+ * @param {string} key Question id and field, e.g. "12-audio".
+ * @param {object|null} field The BaseFileUpload instance, or null when it unmounts.
+ */
+function setFileField(key, field) {
+  if (field) {
+    fileFields.set(key, field)
+  } else {
+    fileFields.delete(key)
+  }
+}
+
+/**
+ * Empty the file fields of a question.
+ *
+ * @param {number} questionId
+ */
+function clearFileFields(questionId) {
+  fileFields.get(`${questionId}-file`)?.clear()
+  fileFields.get(`${questionId}-audio`)?.clear()
+}
+
+function onUploadAnswerFileChange(question, file) {
   const questionAnswer = answers.value[question.id]
   if (!questionAnswer) {
     return
@@ -4319,10 +4318,10 @@ function onOralRecorded(question, audioBlob) {
   questionAnswer.uploadFile = null
   questionAnswer.uploadFileName = ""
   questionAnswer.oralPreviewUrl = window.URL.createObjectURL(audioBlob)
+  clearFileFields(question.id)
 }
 
-function onOralFileChange(question, event) {
-  const file = event?.target?.files?.[0] || null
+function onOralFileChange(question, file) {
   const questionAnswer = answers.value[question.id]
   if (!questionAnswer) {
     return
@@ -4957,6 +4956,19 @@ function dropdownOptions(question) {
       value: Number(option.id || 0),
     }))
     .filter((option) => option.value > 0)
+}
+
+/**
+ * Options of the select of a matching question, with their letter.
+ *
+ * @param {object} question
+ * @returns {Array<{label: string, value: number|string}>}
+ */
+function matchingSelectOptions(question) {
+  return (question?.matching?.options || []).map((option) => ({
+    label: `${option.label}. ${displayText(option.answer)}`,
+    value: option.id,
+  }))
 }
 
 function currentCalculatedVariation(question) {

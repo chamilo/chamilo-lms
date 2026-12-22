@@ -269,26 +269,25 @@
     >
       <Column class="w-12">
         <template #header>
-          <input
-            :checked="areAllEligibleQuestionsSelected"
+          <BaseCheckbox
+            id="question-bank-select-all"
             :aria-label="t('Select all')"
             :disabled="isLoading || isSaving || eligibleQuestionIds.length === 0"
-            class="h-4 w-4 rounded border-gray-25"
+            label=""
+            :model-value="areAllEligibleQuestionsSelected"
             name="selectAllQuestions"
-            type="checkbox"
-            @change="toggleAllQuestions"
+            @update:model-value="toggleAllQuestions"
           />
         </template>
         <template #body="{ data }">
-          <input
+          <BaseCheckbox
             v-if="isEligible(data)"
             :id="`question-bank-select-${data.id}`"
             v-model="selectedQuestionIds"
             :aria-label="displayText(data.title, t('Untitled'))"
             :disabled="isLoading || isSaving"
-            class="h-4 w-4 rounded border-gray-25"
+            label=""
             name="questionIds[]"
-            type="checkbox"
             :value="Number(data.id)"
           />
         </template>
@@ -464,6 +463,7 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -746,8 +746,8 @@ function getReuseBlockedLabel(question) {
   return t(question.blockedReason || "This question cannot be reused here.")
 }
 
-function toggleAllQuestions(event) {
-  selectedQuestionIds.value = event.target.checked ? [...eligibleQuestionIds.value] : []
+function toggleAllQuestions(checked) {
+  selectedQuestionIds.value = checked ? [...eligibleQuestionIds.value] : []
   if (selectedQuestionIds.value.length === 0) scoreEditorOpen.value = false
 }
 

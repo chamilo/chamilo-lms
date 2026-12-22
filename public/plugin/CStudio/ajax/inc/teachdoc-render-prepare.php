@@ -323,8 +323,10 @@ function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl
 
         if (false != $isImgCache) {
             echo " -> Log $filename <br>";
-            $srcFimgCandidate = $allowedRoot.$filename;
-            $srcFimg = oel_resolve_safe_local_path($srcFimgCandidate, $allowedRoot);
+            // Uploaded files are stored in the plugins file system, not next to the plugin code.
+            $pluginFileSystem = Container::getPluginsFileSystem();
+            $srcFimg = 'CStudio/editor/'.$filename;
+            $isSafePath = !in_array('..', explode('/', str_replace('\\', '/', $filename)), true);
 
             if (false == $totempl) {
                 $courseSysFdest = $courseSys.'/'.$filename;
@@ -334,24 +336,24 @@ function pagePrepareFileCopy($filename, $courseSys, $bh, $courseDirImg, $totempl
             }
 
             // process 243
-            if (null !== $srcFimg) {
+            if ($isSafePath && $pluginFileSystem->fileExists($srcFimg)) {
                 if (!$fileSystem->fileExists($courseSysFdest)) {
-                    $stream = fopen($srcFimg, 'r');
+                    $stream = $pluginFileSystem->readStream($srcFimg);
                     $fileSystem->writeStream($courseSysFdest, $stream);
                     fclose($stream);
 
                     echo '<span style="color:gray;" >@copy'.$srcFimg.' <b>to</b> '.$courseSysFdest.'</span></br>';
                 }
             } else {
-                echo '<span style="color:red;" >process 243 '.$srcFimgCandidate.' <b>Not exits</b></span></br>';
+                echo '<span style="color:red;" >process 243 '.$srcFimg.' <b>Not exits</b></span></br>';
             }
 
-            $isSvgFile = strpos($srcFimgCandidate, '.svg');
+            $isSvgFile = strpos($srcFimg, '.svg');
             if (false != $isSvgFile) {
-                $svgNsch = oel_resolve_safe_local_path(str_replace('.svg', '.html', $srcFimgCandidate), $allowedRoot);
-                if (null !== $svgNsch) {
+                $svgNsch = str_replace('.svg', '.html', $srcFimg);
+                if ($isSafePath && $pluginFileSystem->fileExists($svgNsch)) {
                     $courseSysNschdest = str_replace('.svg', '.html', $courseSysFdest);
-                    $stream = fopen($svgNsch, 'r');
+                    $stream = $pluginFileSystem->readStream($svgNsch);
                     $fileSystem->writeStream($courseSysNschdest, $stream);
                     fclose($stream);
 

@@ -274,6 +274,43 @@ if (!is_object($objExercise)) {
 
     exit;
 }
+// Enforce visibility and availability window before creating an attempt or populating session state.
+if (!$is_allowedToEdit) {
+    $earlyVisible = $objExercise->is_visible(
+        $learnpath_id,
+        $learnpath_item_id,
+        $learnpath_item_view_id
+    );
+    $earlyTimeBlocked = false;
+    $nowTs = time();
+    if (!empty($objExercise->start_time)) {
+        $startTs = api_strtotime($objExercise->start_time, 'UTC');
+        if ($startTs > 0 && $nowTs < $startTs) {
+            $earlyTimeBlocked = true;
+        }
+    }
+    if ('POST' !== $_SERVER['REQUEST_METHOD'] && !empty($objExercise->end_time)) {
+        $endTs = api_strtotime($objExercise->end_time, 'UTC');
+        if ($endTs > 0 && $nowTs > $endTs) {
+            $earlyTimeBlocked = true;
+        }
+    }
+    if (empty($earlyVisible['value']) || $earlyTimeBlocked) {
+        Exercise::cleanSessionVariables();
+        $msg = !empty($earlyVisible['message'])
+            ? $earlyVisible['message']
+            : Display::return_message(get_lang('Test not found or not visible'), 'warning', false);
+        if (!in_array($origin, ['learnpath', 'embeddable'])) {
+            Display::display_header();
+        }
+        echo $msg;
+        if (!in_array($origin, ['learnpath', 'embeddable'])) {
+            Display::display_footer();
+        }
+        exit;
+    }
+}
+
 
 $plugin = Positioning::create();
 if ($plugin->isEnabled()) {

@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Event\AssignmentCreatedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\ForumPostPublishedEvent;
 use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
+use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\PluginBundle\Slack\SlackClient;
 use Chamilo\PluginBundle\Slack\SlackLinks;
@@ -46,6 +47,7 @@ class SlackEventSubscriber implements EventSubscriberInterface
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
+        private readonly CourseSettingsPluginStore $courseSettings,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -71,7 +73,7 @@ class SlackEventSubscriber implements EventSubscriberInterface
             || null !== $event->getGroup()
             || $event->isScheduled()
             || ['everyone'] !== $event->getRecipients()
-            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ANNOUNCEMENTS)
+            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ANNOUNCEMENTS, $course)
         ) {
             return;
         }
@@ -85,7 +87,8 @@ class SlackEventSubscriber implements EventSubscriberInterface
             (string) $announcement->getContent(),
         );
 
-        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message));
+        $channel = $this->courseChannel($course);
+        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message, $channel));
     }
 
     public function onAssignmentCreated(AssignmentCreatedEvent $event): void
@@ -98,7 +101,7 @@ class SlackEventSubscriber implements EventSubscriberInterface
             || null !== $event->getGroup()
             || 0 !== $assignment->getGroupCategoryWorkId()
             || !$this->isPublishedToWholeCourse($assignment, $course, $event->getSession())
-            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ASSIGNMENTS)
+            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_ASSIGNMENTS, $course)
         ) {
             return;
         }
@@ -116,7 +119,8 @@ class SlackEventSubscriber implements EventSubscriberInterface
                 : $plugin->get_lang('NoDeadline'),
         );
 
-        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message));
+        $channel = $this->courseChannel($course);
+        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message, $channel));
     }
 
     public function onForumPostPublished(ForumPostPublishedEvent $event): void
@@ -133,7 +137,7 @@ class SlackEventSubscriber implements EventSubscriberInterface
             || null !== $event->getGroup()
             || !$this->isPublishedToWholeCourse($forum, $course, $event->getSession())
             || $this->postIsHiddenFromTheCourse($post, $course, $event->getSession())
-            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_FORUM_POSTS)
+            || !$this->isChannelEventEnabled(SlackPlugin::SETTING_NOTIFY_FORUM_POSTS, $course)
         ) {
             return;
         }
@@ -151,7 +155,8 @@ class SlackEventSubscriber implements EventSubscriberInterface
             sprintf($plugin->get_lang('PostedBy'), $post->getUser()->getFullName()),
         );
 
-        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message));
+        $channel = $this->courseChannel($course);
+        $this->enqueue(static fn (SlackClient $client) => $client->postToChannel($message, $channel));
     }
 
     public function onGradebookResultsSaved(GradebookResultsSavedEvent $event): void
@@ -224,11 +229,21 @@ class SlackEventSubscriber implements EventSubscriberInterface
         }
     }
 
-    private function isChannelEventEnabled(string $setting): bool
+    private function isChannelEventEnabled(string $setting, Course $course): bool
     {
         $plugin = SlackPlugin::create();
 
-        return $plugin->isEnabled() && $plugin->isTrue($setting) && $plugin->canPostToChannel();
+        return $plugin->isEnabled()
+            && $plugin->isTrue($setting)
+            && $plugin->canPostToChannel($this->courseChannel($course));
+    }
+
+    /**
+     * The channel set on the course, or an empty string to use the platform one.
+     */
+    private function courseChannel(Course $course): string
+    {
+        return trim((string) $this->courseSettings->get($course, SlackPlugin::COURSE_SETTING_CHANNEL));
     }
 
     /**

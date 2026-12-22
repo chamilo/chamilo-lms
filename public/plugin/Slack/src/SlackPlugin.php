@@ -33,6 +33,11 @@ class SlackPlugin extends Plugin
     public const SETTING_API_BASE_URL = 'api_base_url';
     public const SETTING_ALLOW_CUSTOM_ENDPOINTS = 'allow_custom_endpoints';
 
+    /**
+     * Course setting (c_course_setting) holding the channel of one course. See SlackCourseSettings.
+     */
+    public const COURSE_SETTING_CHANNEL = 'slack_channel';
+
     public const DEFAULT_DEADLINE_DAYS = 2;
     public const DEFAULT_INACTIVITY_DAYS = 7;
 
@@ -93,10 +98,22 @@ class SlackPlugin extends Plugin
 
     /**
      * Whether course-wide messages can be delivered: a webhook, or a bot token with a channel.
+     * $courseChannel is the channel set on the course, which takes the place of the platform one.
      */
-    public function canPostToChannel(): bool
+    public function canPostToChannel(string $courseChannel = ''): bool
     {
-        return '' !== $this->getWebhookUrl() || ('' !== $this->getBotToken() && '' !== $this->getChannel());
+        $channel = '' !== $courseChannel ? $courseChannel : $this->getChannel();
+
+        return '' !== $this->getWebhookUrl() || ('' !== $this->getBotToken() && '' !== $channel);
+    }
+
+    /**
+     * Whether some course could receive course-wide messages: with a bot token, a course may bring
+     * its own channel even when the platform has none.
+     */
+    public function canPostToAnyChannel(): bool
+    {
+        return '' !== $this->getWebhookUrl() || '' !== $this->getBotToken();
     }
 
     /**
@@ -179,12 +196,14 @@ class SlackPlugin extends Plugin
      */
     public function formatDate(DateTimeInterface|string $date): string
     {
-        $formatted = trim((string) api_convert_and_format_date($date, DATE_TIME_FORMAT_LONG));
+        // The legacy helper takes a string, or a DateTime but not a DateTimeImmutable: give it UTC text.
+        $date = is_string($date) ? new DateTimeImmutable($date, new DateTimeZone('UTC')) : DateTimeImmutable::createFromInterface($date);
+        $date = $date->setTimezone(new DateTimeZone('UTC'));
+
+        $formatted = trim((string) api_convert_and_format_date($date->format('Y-m-d H:i:s'), DATE_TIME_FORMAT_LONG));
         if ('' !== $formatted) {
             return $formatted;
         }
-
-        $date = is_string($date) ? new DateTimeImmutable($date, new DateTimeZone('UTC')) : $date;
 
         return $date->format('Y-m-d H:i').' UTC';
     }

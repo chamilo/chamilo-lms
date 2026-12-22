@@ -440,7 +440,7 @@ async function applyDefaultLanguageFromContext() {
 
   if (!defaultLanguage && cid) {
     try {
-      const response = await fetch(`/api/courses/${cid}`, {
+      const response = await fetch(`/api/courses/${cid}?cid=${cid}&sid=${sid}&gid=${gid}`, {
         credentials: "same-origin",
         headers: { Accept: "application/json" },
       })

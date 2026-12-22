@@ -20,6 +20,14 @@ the learner. That includes group and per-learner assignments, group forum posts,
 closed or hidden course (those courses are not visible to learners). Learners are matched to Slack
 accounts by e-mail address.
 
+### A channel per course
+
+With a bot token, each course can post its channel messages to a channel of its own: in the course
+settings, *Slack* > *Slack channel*, enter the channel ID (the app must be invited to it). A course with
+no channel of its own uses the platform channel. The channel messages are the announcements, assignments,
+forum posts and deadline reminders of that course. This does not apply to a webhook, which is bound
+to the channel chosen when it was created, so the field is only offered when a bot token is set.
+
 Messages are sent after the response has gone to the browser, with short timeouts. A Slack error is
 logged and never breaks the user's action.
 

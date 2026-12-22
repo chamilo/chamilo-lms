@@ -2536,3 +2536,12 @@ msgstr ""
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr ""
+
+msgid "Slack"
+msgstr ""
+
+msgid "Slack channel"
+msgstr ""
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr ""

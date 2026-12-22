@@ -45,12 +45,16 @@ class SlackClient
     /**
      * Posts to the configured channel: chat.postMessage with the bot token, or the webhook.
      *
+     * $channel replaces the configured channel (a course's own one). A webhook is bound to the channel
+     * it was created for, so the override only applies with the bot token.
+     *
      * @param array{text: string, blocks?: array<int, array<string, mixed>>} $message
      */
-    public function postToChannel(array $message): bool
+    public function postToChannel(array $message, string $channel = ''): bool
     {
-        if ('' !== $this->botToken && '' !== $this->channel) {
-            return null !== $this->callApi('chat.postMessage', ['channel' => $this->channel] + $message);
+        $channel = '' !== $channel ? $channel : $this->channel;
+        if ('' !== $this->botToken && '' !== $channel) {
+            return null !== $this->callApi('chat.postMessage', ['channel' => $channel] + $message);
         }
 
         if ('' === $this->webhookUrl) {
@@ -197,7 +201,7 @@ class SlackClient
         }
 
         // @, backslash and control characters are where parse_url and HTTP clients disagree.
-        if (1 === preg_match('/[\x00-\x20\\\\@]/', $url)) {
+        if (1 === preg_match('/[\x00-\x20\\\@]/', $url)) {
             return false;
         }
 

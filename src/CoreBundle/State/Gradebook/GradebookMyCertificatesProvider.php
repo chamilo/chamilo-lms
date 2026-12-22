@@ -89,6 +89,7 @@ final readonly class GradebookMyCertificatesProvider implements ProviderInterfac
             }
 
             $summary = $this->certificateGenerator->normalizeCertificate($certificate, !$allowExport);
+            $summary['canPublish'] = $this->certificateGenerator->canBePublished($certificate);
             // Consent is private account metadata; never add it to public certificate search responses.
             $summary['publicationApprovedAt'] = 'sepolia-hash-only-v1' === $certificate->getUserPublicationConsentScope()
                 ? $certificate->getUserPublicationApprovalDate()?->format(DATE_ATOM) : null;

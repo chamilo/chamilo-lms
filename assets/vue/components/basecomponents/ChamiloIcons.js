@@ -58,6 +58,7 @@ export const chamiloIconToClass = {
   "email-plus": "mdi mdi-email-plus-outline",
   "email-unread": "mdi mdi-email-mark-as-unread",
   "export": "mdi mdi-export",
+  "eye": "mdi mdi-eye",
   "eye-off": "mdi mdi-eye-off",
   "eye-on": "mdi mdi-eye",
   "file-add": "mdi mdi-file-plus",

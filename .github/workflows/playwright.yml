@@ -135,6 +135,12 @@ jobs:
             -   name: Checkout
                 uses: actions/checkout@v7
 
+            # First, as it takes seconds and the setup ~10 min: the script refuses
+            # to run if a feature file uses the TEMP course and is not listed in
+            # ci-partitions.json. It only needs the runner's own Node.
+            -   name: Check the partition lists
+                run: node tests/playwright/scripts/run-partition.mjs ${{ matrix.partition }} --files
+
             -   name: Setup Chamilo for Playwright
                 timeout-minutes: 45
                 uses: ./.github/actions/setup-chamilo-playwright

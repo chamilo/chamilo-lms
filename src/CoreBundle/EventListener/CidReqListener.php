@@ -152,7 +152,8 @@ class CidReqListener
                 /** @var Course $courseFromSession */
                 $courseFromSession = $sessionHandler->get('course');
                 if ($courseFromSession instanceof Course
-                    && ($courseReference === (string) $courseFromSession->getId() || $courseReference === $courseFromSession->getCode())
+                    && ($courseReference === (string) $courseFromSession->getId()
+                        || (!ctype_digit($courseReference) && $courseReference === $courseFromSession->getCode()))
                 ) {
                     // The copy kept in the PHP session holds the members of the course as they were
                     // when it was stored: load the course again.

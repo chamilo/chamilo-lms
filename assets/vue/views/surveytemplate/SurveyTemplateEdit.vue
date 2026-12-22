@@ -151,7 +151,11 @@ onMounted(loadConfiguration)
       @submit.prevent="save"
     >
       <section>
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Basic information") }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Basic information')"
+          size="3"
+        />
 
         <div class="grid gap-5 md:grid-cols-2">
           <BaseInputText
@@ -174,7 +178,11 @@ onMounted(loadConfiguration)
       </section>
 
       <section>
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Survey behavior") }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey behavior')"
+          size="3"
+        />
 
         <div class="grid gap-4 md:grid-cols-2">
           <BaseCheckbox
@@ -228,7 +236,11 @@ onMounted(loadConfiguration)
       </section>
 
       <section>
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Survey messages") }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey messages')"
+          size="3"
+        />
 
         <div class="space-y-5">
           <BaseTinyEditor

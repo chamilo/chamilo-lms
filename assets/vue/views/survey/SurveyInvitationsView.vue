@@ -1,27 +1,23 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-      <div>
-        <h1 class="text-2xl font-semibold text-gray-90">{{ t("Publish survey") }}</h1>
-        <p class="mt-1 text-sm text-gray-90">
-          {{ displayText(survey.title, t("Survey")) }}
-        </p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <BaseButton
-          :label="t('Back to surveys')"
-          :route="buildListRoute()"
-          icon="back"
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          :label="t('Preview')"
-          :route="buildPreviewRoute()"
-          icon="play-box-outline"
-          type="primary"
-        />
-      </div>
-    </div>
+    <SectionHeader :title="t('Publish survey')">
+      <BaseButton
+        :label="t('Back to surveys')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        :label="t('Preview')"
+        :route="buildPreviewRoute()"
+        icon="play-box-outline"
+        type="primary"
+      />
+    </SectionHeader>
+
+    <p class="text-sm text-gray-90">
+      {{ displayText(survey.title, t("Survey")) }}
+    </p>
 
     <div class="grid gap-4 md:grid-cols-3">
       <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
@@ -41,11 +37,13 @@
       </div>
     </div>
 
-    <section class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-      <div class="mb-4 flex items-center gap-2">
-        <BaseIcon icon="send" />
-        <h2 class="text-lg font-semibold text-gray-90">{{ t("Publish survey") }}</h2>
-      </div>
+    <section>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Publish survey')"
+        icon="send"
+        size="3"
+      />
 
       <div class="grid gap-6 lg:grid-cols-2">
         <div class="space-y-4">
@@ -258,40 +256,39 @@
       </div>
     </section>
 
-    <section class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-      <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-center gap-2">
-          <BaseIcon icon="account-multiple" />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey invitations") }}</h2>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <BaseButton
-            :label="t('Invited')"
-            :type="activeTab === 'invited' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'invited'"
-          />
-          <BaseButton
-            v-if="canShowAnsweredDetails"
-            :label="t('Answered')"
-            :type="activeTab === 'answered' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'answered'"
-          />
-          <BaseButton
-            :label="t('Pending')"
-            :type="activeTab === 'pending' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'pending'"
-          />
-          <BaseButton
-            :label="t('Invitation history')"
-            :type="activeTab === 'history' ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            @click="activeTab = 'history'"
-          />
-        </div>
-      </div>
+    <section>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Survey invitations')"
+        icon="account-multiple"
+        size="3"
+      >
+        <BaseButton
+          :label="t('Invited')"
+          :type="activeTab === 'invited' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'invited'"
+        />
+        <BaseButton
+          v-if="canShowAnsweredDetails"
+          :label="t('Answered')"
+          :type="activeTab === 'answered' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'answered'"
+        />
+        <BaseButton
+          :label="t('Pending')"
+          :type="activeTab === 'pending' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'pending'"
+        />
+        <BaseButton
+          :label="t('Invitation history')"
+          :type="activeTab === 'history' ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          @click="activeTab = 'history'"
+        />
+      </SectionHeader>
 
       <div v-if="activeTab === 'history'">
         <p class="mb-3 text-sm text-gray-90">{{ t('Invitation history records messages accepted by Chamilo, not confirmed email delivery.') }}</p>
@@ -421,7 +418,6 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
@@ -429,6 +425,7 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import useVuelidate from "@vuelidate/core"
 import { helpers, requiredIf } from "@vuelidate/validators"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"

@@ -1,43 +1,28 @@
 <template>
   <section class="space-y-6">
-    <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-      <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div class="flex items-start gap-4">
-          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-15">
-            <BaseIcon
-              icon="multiple-marked"
-              size="big"
-            />
-          </div>
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-wide text-primary">{{ t("Surveys") }}</p>
-            <h1 class="mt-1 text-2xl font-bold text-gray-90">
-              {{ isEditMode ? t("Edit survey") : t("Create survey") }}
-            </h1>
-            <p class="mt-2 max-w-3xl text-sm text-gray-90">
-              {{ t("Configure the main survey information before managing questions and invitations.") }}
-            </p>
-          </div>
-        </div>
+    <SectionHeader
+      :title="isEditMode ? t('Edit survey') : t('Create survey')"
+      icon="multiple-marked"
+    >
+      <BaseButton
+        v-if="!isLearningPathContext"
+        :label="t('Back to survey list')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        v-if="isEditMode"
+        :label="t('Edit questions')"
+        :route="buildQuestionsRoute()"
+        icon="edit"
+        type="secondary"
+      />
+    </SectionHeader>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="!isLearningPathContext"
-            :label="t('Back to survey list')"
-            :route="buildListRoute()"
-            icon="back"
-            type="tertiary-alternative"
-          />
-          <BaseButton
-            v-if="isEditMode"
-            :label="t('Edit questions')"
-            :route="buildQuestionsRoute()"
-            icon="edit"
-            type="secondary"
-          />
-        </div>
-      </div>
-    </div>
+    <p class="max-w-3xl text-sm text-gray-90">
+      {{ t("Configure the main survey information before managing questions and invitations.") }}
+    </p>
 
     <div
       v-if="isLoading"
@@ -59,18 +44,15 @@
       @submit.prevent="submitForm"
     >
       <div v-if="!isEditMode && form.surveyType !== 1 && templateOptions.length > 0">
-        <div class="mb-5 flex items-center gap-3">
-          <BaseIcon
-            icon="copy"
-            size="small"
-          />
-          <div>
-            <h2 class="text-lg font-semibold text-gray-90">{{ t("Use template") }}</h2>
-            <p class="mt-1 text-sm text-gray-90">
-              {{ t("Create this survey from a reusable template prepared by an administrator.") }}
-            </p>
-          </div>
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Use template')"
+          icon="copy"
+          size="3"
+        />
+        <p class="mb-5 text-sm text-gray-90">
+          {{ t("Create this survey from a reusable template prepared by an administrator.") }}
+        </p>
 
         <BaseSelect
           id="survey_template"
@@ -85,13 +67,12 @@
       </div>
 
       <div>
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="information"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Basic information") }}</h2>
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Basic information')"
+          icon="information"
+          size="3"
+        />
 
         <div class="grid gap-6 md:grid-cols-2">
           <BaseInputText
@@ -138,13 +119,12 @@
       </div>
 
       <div>
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="agenda-event"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Availability") }}</h2>
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Availability')"
+          icon="agenda-event"
+          size="3"
+        />
 
         <div class="grid gap-6 md:grid-cols-2">
           <BaseCalendar
@@ -168,13 +148,12 @@
       </div>
 
       <div>
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="settings"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey behavior") }}</h2>
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey behavior')"
+          icon="settings"
+          size="3"
+        />
 
         <BaseSelect
           v-if="!isEditMode && options.surveyTypes?.length > 1"
@@ -260,13 +239,12 @@
       </div>
 
       <div>
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="comment"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey messages") }}</h2>
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey messages')"
+          icon="comment"
+          size="3"
+        />
 
         <div class="grid gap-6">
           <BaseTinyEditor
@@ -311,13 +289,12 @@
             v-if="form.surveyType !== 1 && gradebookCategoryOptions.length > 0"
             class="md:col-span-2"
           >
-            <div class="mb-4 flex items-center gap-3">
-              <BaseIcon
-                icon="gradebook"
-                size="small"
-              />
-              <h2 class="text-lg font-semibold text-gray-90">{{ t("Gradebook") }}</h2>
-            </div>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('Gradebook')"
+              icon="gradebook"
+              size="3"
+            />
 
             <div class="grid gap-6 md:grid-cols-3">
               <BaseCheckbox
@@ -445,6 +422,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import surveyService from "../../services/surveyService"

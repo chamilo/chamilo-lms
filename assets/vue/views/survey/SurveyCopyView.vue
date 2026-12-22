@@ -1,22 +1,17 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Copy survey") }}</h1>
-        <p class="mt-1 text-sm text-gray-90">
-          {{ t("Copy this survey to another course or session") }}
-        </p>
-      </div>
-
+    <SectionHeader :title="t('Copy survey')">
       <BaseButton
         :label="t('Back to surveys')"
         :route="buildListRoute()"
         icon="back"
         type="primary-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="border-b border-gray-20" />
+    <p class="text-sm text-gray-90">
+      {{ t("Copy this survey to another course or session") }}
+    </p>
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
       <form
@@ -24,8 +19,12 @@
         novalidate
         @submit.prevent="confirmCopySurvey"
       >
-        <div class="space-y-1">
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Target course") }}</h2>
+        <div>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Target course')"
+            size="3"
+          />
           <p class="text-sm text-gray-90">
             {{ t("The survey will be copied without answers or invitations.") }}
           </p>
@@ -67,12 +66,16 @@
         </div>
       </form>
 
-      <aside class="space-y-4 rounded-xl border border-gray-25 bg-white p-5 shadow-sm">
+      <aside class="space-y-4">
         <div>
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey") }}</h2>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Survey')"
+            size="3"
+          />
           <div
             v-if="survey.iid"
-            class="mt-3 space-y-2 text-sm"
+            class="space-y-2 text-sm"
           >
             <div class="flex items-start gap-2">
               <BaseIcon
@@ -87,7 +90,7 @@
           </div>
           <div
             v-else
-            class="mt-3 text-sm text-gray-90"
+            class="text-sm text-gray-90"
           >
             {{ t("Loading") }}...
           </div>
@@ -122,6 +125,7 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseSearchSelect from "../../components/basecomponents/BaseSearchSelect.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"

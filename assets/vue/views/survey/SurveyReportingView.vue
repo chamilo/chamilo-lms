@@ -1,74 +1,67 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Survey reporting") }}</h1>
-        <p
-          v-if="report.survey?.title"
-          class="mt-1 text-sm text-gray-90"
-        >
-          {{ displayText(report.survey.title) }}
-        </p>
-      </div>
+    <SectionHeader :title="t('Survey reporting')">
+      <BaseButton
+        :label="t('Back to surveys')"
+        :route="buildListRoute()"
+        icon="back"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export CSV')"
+        :to-url="csvExportUrl"
+        icon="file-delimited-outline"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export compact CSV')"
+        :to-url="compactCsvExportUrl"
+        icon="zip-pack"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export Excel')"
+        :to-url="xlsxExportUrl"
+        icon="file-excel"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export by class')"
+        :to-url="byClassXlsxExportUrl"
+        icon="join-group"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+      <BaseButton
+        v-if="report.canExport"
+        :label="t('Export package')"
+        :to-url="zipExportUrl"
+        icon="download"
+        only-icon
+        size="small"
+        type="primary-text"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-1">
-        <BaseButton
-          :label="t('Back to surveys')"
-          :route="buildListRoute()"
-          icon="back"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export CSV')"
-          :to-url="csvExportUrl"
-          icon="file-delimited-outline"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export compact CSV')"
-          :to-url="compactCsvExportUrl"
-          icon="zip-pack"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export Excel')"
-          :to-url="xlsxExportUrl"
-          icon="file-excel"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export by class')"
-          :to-url="byClassXlsxExportUrl"
-          icon="join-group"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="report.canExport"
-          :label="t('Export package')"
-          :to-url="zipExportUrl"
-          icon="download"
-          only-icon
-          size="small"
-          type="primary-text"
-        />
-      </div>
-    </div>
-
-    <div class="border-b border-gray-20" />
+    <p
+      v-if="report.survey?.title"
+      class="text-sm text-gray-90"
+    >
+      {{ displayText(report.survey.title) }}
+    </p>
 
     <BaseMessage
       v-if="reportAccessDenied"
@@ -123,9 +116,13 @@
         v-if="activeReport === 'overview'"
         class="space-y-4"
       >
-        <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <h2 class="text-xl font-semibold text-gray-90">{{ t("Results summary") }}</h2>
-          <p class="mt-2 text-sm text-gray-90">
+        <div>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Results summary')"
+            size="3"
+          />
+          <p class="text-sm text-gray-90">
             {{ t("This view shows the migrated reporting data for this survey.") }}
           </p>
         </div>
@@ -216,6 +213,7 @@
 <script setup>
 import { computed, defineComponent, h, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"

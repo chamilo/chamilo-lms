@@ -1,43 +1,36 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">{{ t("Survey questions") }}</h1>
-        <p
-          v-if="survey.title"
-          class="mt-1 text-sm text-gray-90"
-        >
-          {{ displayText(survey.title, t("Untitled")) }}
-        </p>
-      </div>
+    <SectionHeader :title="t('Survey questions')">
+      <BaseButton
+        v-if="!isLearningPathContext"
+        :label="t('Back to survey list')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        v-if="isLearningPathContext"
+        :disabled="questions.length === 0"
+        :is-loading="isFinishingLearningPath"
+        :label="t('Finish and return to learning path')"
+        icon="check"
+        type="success"
+        @click="finishLearningPathSurvey"
+      />
+      <BaseButton
+        :label="t('Configure')"
+        :route="buildConfigureRoute()"
+        icon="settings"
+        type="secondary"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <BaseButton
-          v-if="!isLearningPathContext"
-          :label="t('Back to survey list')"
-          :route="buildListRoute()"
-          icon="back"
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          v-if="isLearningPathContext"
-          :disabled="questions.length === 0"
-          :is-loading="isFinishingLearningPath"
-          :label="t('Finish and return to learning path')"
-          icon="check"
-          type="success"
-          @click="finishLearningPathSurvey"
-        />
-        <BaseButton
-          :label="t('Configure')"
-          :route="buildConfigureRoute()"
-          icon="settings"
-          type="secondary"
-        />
-      </div>
-    </div>
-
-    <div class="border-b border-gray-20" />
+    <p
+      v-if="survey.title"
+      class="text-sm text-gray-90"
+    >
+      {{ displayText(survey.title, t("Untitled")) }}
+    </p>
 
     <BaseMessage
       v-if="isLearningPathContext && questions.length === 0 && !isLoading"
@@ -53,11 +46,12 @@
       {{ t("This survey already has answers. Question editing is disabled by configuration.") }}
     </BaseMessage>
 
-    <div
-      v-if="isPersonalitySurvey"
-      class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ t("Personality categories") }}</h2>
+    <section v-if="isPersonalitySurvey">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Personality categories')"
+        size="3"
+      />
       <p class="mb-4 text-sm text-gray-90">
         {{ t("Define preference categories before adding personality questions. Each answer option must belong to a category.") }}
       </p>
@@ -97,16 +91,15 @@
           @click="addCategory"
         />
       </div>
-    </div>
+    </section>
 
-    <div
-      v-if="canEdit"
-      class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-    >
-      <div class="mb-4 flex flex-col gap-1">
-        <h2 class="text-lg font-semibold text-gray-90">{{ t("Questions") }}</h2>
-        <p class="text-sm text-gray-90">{{ t("Choose the type of question you want to add.") }}</p>
-      </div>
+    <section v-if="canEdit">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Questions')"
+        size="3"
+      />
+      <p class="mb-4 text-sm text-gray-90">{{ t("Choose the type of question you want to add.") }}</p>
 
       <div class="flex flex-wrap gap-4">
         <button
@@ -127,32 +120,28 @@
           </span>
         </button>
       </div>
-    </div>
+    </section>
 
     <form
       v-if="canEdit && isFormVisible"
       ref="formSection"
-      class="scroll-mt-6 space-y-6 rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
+      class="scroll-mt-6 space-y-6"
       novalidate
       @submit.prevent="submitQuestion"
     >
-      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div class="flex items-center gap-3">
-          <BaseIcon
-            icon="edit"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ isEditing ? t("Edit question") : t("Add a question") }}
-          </h2>
-        </div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="isEditing ? t('Edit question') : t('Add a question')"
+        icon="edit"
+        size="3"
+      >
         <BaseButton
           :label="t('Cancel')"
           icon="close"
           type="tertiary-alternative"
           @click="cancelForm"
         />
-      </div>
+      </SectionHeader>
 
       <div class="grid gap-6 md:grid-cols-2">
         <BaseSelect
@@ -494,6 +483,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"

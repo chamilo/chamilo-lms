@@ -1,12 +1,6 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">
-          {{ t("Pending surveys") }}
-        </h1>
-      </div>
-
+    <SectionHeader :title="t('Pending surveys')">
       <BaseButton
         :is-loading="isLoading"
         :label="t('Refresh')"
@@ -14,9 +8,7 @@
         type="primary"
         @click="loadPendingSurveys"
       />
-    </div>
-
-    <div class="border-b border-gray-20" />
+    </SectionHeader>
 
     <BaseTable
       :is-loading="isLoading"
@@ -112,6 +104,7 @@
 <script setup>
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import surveyService from "../../services/surveyService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"

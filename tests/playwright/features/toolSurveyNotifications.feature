@@ -44,7 +44,7 @@ Feature: Confirmations of the Surveys tool
     And I fill in tinymce field "survey_title" with "Toast survey"
     # The breadcrumb and the page heading also read "Create survey".
     When I click the "button:has-text('Create survey')" element
-    Then I wait up to 60 seconds for the element "h1:has-text('Survey questions')" to appear
+    Then I wait up to 60 seconds for the element "h2:has-text('Survey questions')" to appear
 
   Scenario: Adding a question is confirmed by the platform notification
     Given I am a platform administrator

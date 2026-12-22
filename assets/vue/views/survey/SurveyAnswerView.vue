@@ -1,37 +1,28 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">
-          {{ previewMode ? t("Survey preview") : t("Answer survey") }}
-        </h1>
-        <p
-          v-if="survey.title"
-          class="mt-1 text-sm text-gray-90"
-        >
-          {{ displayText(survey.title, t("Untitled")) }}
-        </p>
-      </div>
+    <SectionHeader :title="previewMode ? t('Survey preview') : t('Answer survey')">
+      <BaseButton
+        v-if="showBackToSurveyList"
+        :label="t('Back to survey list')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        v-if="previewMode"
+        :label="t('Configure')"
+        :route="buildConfigureRoute()"
+        icon="settings"
+        type="secondary"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <BaseButton
-          v-if="showBackToSurveyList"
-          :label="t('Back to survey list')"
-          :route="buildListRoute()"
-          icon="back"
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          v-if="previewMode"
-          :label="t('Configure')"
-          :route="buildConfigureRoute()"
-          icon="settings"
-          type="secondary"
-        />
-      </div>
-    </div>
-
-    <div class="border-b border-gray-20" />
+    <p
+      v-if="survey.title"
+      class="text-sm text-gray-90"
+    >
+      {{ displayText(survey.title, t("Untitled")) }}
+    </p>
 
     <BaseMessage
       v-if="previewMode"
@@ -60,28 +51,25 @@
       novalidate
       @submit.prevent="submitSurvey"
     >
-      <div
-        v-if="survey.intro && currentPageIndex === 0"
-        class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ t("Introduction") }}</h2>
+      <section v-if="survey.intro && currentPageIndex === 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Introduction')"
+          size="3"
+        />
         <p class="whitespace-pre-line text-sm text-gray-90">{{ displayText(survey.intro) }}</p>
-      </div>
+      </section>
 
-      <div
-        v-if="profileFields.length && currentPageIndex === 0"
-        class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <div class="mb-4 flex items-center gap-3">
-          <BaseIcon
-            icon="account"
-            size="small"
-          />
-          <div>
-            <h2 class="text-lg font-semibold text-gray-90">{{ t("Profile information") }}</h2>
-            <p class="text-sm text-gray-90">{{ t("Please review the requested profile fields before answering the survey.") }}</p>
-          </div>
-        </div>
+      <section v-if="profileFields.length && currentPageIndex === 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Profile information')"
+          icon="account"
+          size="3"
+        />
+        <p class="mb-4 text-sm text-gray-90">
+          {{ t("Please review the requested profile fields before answering the survey.") }}
+        </p>
 
         <div class="grid gap-4 md:grid-cols-2">
           <div
@@ -159,7 +147,7 @@
             </p>
           </div>
         </div>
-      </div>
+      </section>
 
       <BaseMessage
         v-if="isAnswered && !canSubmit"
@@ -439,6 +427,7 @@ import Fieldset from "primevue/fieldset"
 import useVuelidate from "@vuelidate/core"
 import { helpers } from "@vuelidate/validators"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"

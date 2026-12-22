@@ -6429,5 +6429,8 @@
     "Your browser has been verified. You can safely proceed.": "Your browser has been verified. You can safely proceed.",
     "to a pro plan to get help from an AI to generate quality questions for you.": "to a pro plan to get help from an AI to generate quality questions for you.",
     "Assign users to URLs from CSV": "Assign users to URLs from CSV",
-    "Remove users from URLs with a CSV file": "Remove users from URLs with a CSV file"
+    "Remove users from URLs with a CSV file": "Remove users from URLs with a CSV file",
+    "Slack": "Slack",
+    "Slack channel": "Slack channel",
+    "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.": "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 }

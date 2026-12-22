@@ -69,6 +69,39 @@ final class SlackClientTest extends TestCase
         self::assertSame(['channel' => 'C123', 'text' => 'Hello'], $requests[0][2]);
     }
 
+    public function testCourseChannelReplacesTheConfiguredOneWithTheBotToken(): void
+    {
+        $requests = [];
+        $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests): MockResponse {
+            $requests[] = [$url, json_decode($options['body'], true)];
+
+            return new MockResponse('{"ok":true}');
+        });
+
+        $client = new SlackClient($http, $this->logger(), self::WEBHOOK, 'xoxb-fake', 'C123');
+
+        self::assertTrue($client->postToChannel(['text' => 'Hello'], 'C0COURSE'));
+        self::assertTrue($client->postToChannel(['text' => 'Again'], ''));
+        self::assertSame('C0COURSE', $requests[0][1]['channel']);
+        self::assertSame('C123', $requests[1][1]['channel'], 'An empty course channel falls back to the platform one.');
+    }
+
+    public function testCourseChannelNeverRedirectsAWebhook(): void
+    {
+        $requests = [];
+        $http = new MockHttpClient(static function (string $method, string $url, array $options) use (&$requests): MockResponse {
+            $requests[] = [$url, json_decode($options['body'], true)];
+
+            return new MockResponse('ok');
+        });
+
+        $client = new SlackClient($http, $this->logger(), self::WEBHOOK, '', '');
+
+        self::assertTrue($client->postToChannel(['text' => 'Hello'], 'C0COURSE'));
+        self::assertSame(self::WEBHOOK, $requests[0][0]);
+        self::assertSame(['text' => 'Hello'], $requests[0][1], 'A webhook is bound to its own channel: the course one is not sent.');
+    }
+
     public function testDirectMessageLooksTheUserUpOnceAndOpensTheConversation(): void
     {
         $urls = [];

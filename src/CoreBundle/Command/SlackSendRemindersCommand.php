@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CStudentPublication;
@@ -72,6 +73,7 @@ class SlackSendRemindersCommand extends Command
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
         private readonly KernelInterface $kernel,
+        private readonly CourseSettingsPluginStore $courseSettings,
     ) {
         parent::__construct();
     }
@@ -109,7 +111,7 @@ class SlackSendRemindersCommand extends Command
         $urlId = (int) $this->accessUrlHelper->getCurrent()?->getId();
 
         $deadlines = 0;
-        if ($plugin->isTrue(SlackPlugin::SETTING_REMIND_DEADLINES) && $plugin->canPostToChannel()) {
+        if ($plugin->isTrue(SlackPlugin::SETTING_REMIND_DEADLINES) && $plugin->canPostToAnyChannel()) {
             $deadlines = $this->sendDeadlineReminders($plugin, $now, $urlId, $dryRun, $output);
         }
 
@@ -141,6 +143,11 @@ class SlackSendRemindersCommand extends Command
             if (!$course instanceof Course) {
                 continue;
             }
+            // A course's own channel takes the place of the platform one.
+            $channel = trim((string) $this->courseSettings->get($course, SlackPlugin::COURSE_SETTING_CHANNEL));
+            if (!$plugin->canPostToChannel($channel)) {
+                continue;
+            }
             $session = $row['sessionId'] > 0 ? $this->entityManager->find(Session::class, $row['sessionId']) : null;
 
             $output->writeln(\sprintf('Deadline: assignment #%d in course #%d', $row['iid'], (int) $course->getId()), OutputInterface::VERBOSITY_VERBOSE);
@@ -158,7 +165,7 @@ class SlackSendRemindersCommand extends Command
                 '',
                 \sprintf($plugin->get_lang('DueOn'), $plugin->formatDate($row['deadline'])),
             );
-            if ($client->postToChannel($message)) {
+            if ($client->postToChannel($message, $channel)) {
                 $sent++;
             }
         }

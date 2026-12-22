@@ -51,17 +51,17 @@ class Result
 
     public function set_id($id)
     {
-        $this->id = $id;
+        $this->id = (int) $id;
     }
 
     public function set_user_id($user_id)
     {
-        $this->user_id = $user_id;
+        $this->user_id = (int) $user_id;
     }
 
     public function set_evaluation_id($evaluation_id)
     {
-        $this->evaluation = $evaluation_id;
+        $this->evaluation = (int) $evaluation_id;
     }
 
     /**
@@ -260,8 +260,8 @@ class Result
     {
         $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
         $sql = 'UPDATE '.$table.'
-                SET user_id = '.$this->get_user_id()
-            .', evaluation_id = '.$this->get_evaluation_id()
+                SET user_id = '.(int) $this->get_user_id()
+            .', evaluation_id = '.(int) $this->get_evaluation_id()
             .', score = ';
         if (isset($this->score)) {
             $sql .= $this->get_score();
@@ -269,11 +269,10 @@ class Result
             $sql .= 'null';
         }
         if (isset($this->id)) {
-            $sql .= " WHERE id = {$this->id}";
+            $sql .= ' WHERE id = '.(int) $this->id;
         } else {
-            $sql .= " WHERE evaluation_id = {$this->evaluation}
-                AND user_id = {$this->user_id}
-            ";
+            $sql .= ' WHERE evaluation_id = '.(int) $this->evaluation.'
+                AND user_id = '.(int) $this->user_id;
         }
 
         // no need to update creation date
@@ -288,12 +287,12 @@ class Result
     public function delete()
     {
         $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT);
-        $sql = 'DELETE FROM '.$table.' WHERE id = '.$this->id;
+        $sql = 'DELETE FROM '.$table.' WHERE id = '.(int) $this->id;
         Database::query($sql);
         $allowMultipleAttempts = ('true' === api_get_setting('gradebook.gradebook_multiple_evaluation_attempts'));
         if ($allowMultipleAttempts) {
             $table = Database::get_main_table(TABLE_MAIN_GRADEBOOK_RESULT_ATTEMPT);
-            $sql = "DELETE FROM $table WHERE result_id = ".$this->id;
+            $sql = "DELETE FROM $table WHERE result_id = ".(int) $this->id;
             Database::query($sql);
         }
 

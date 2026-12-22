@@ -209,6 +209,11 @@ class ResourceNodeVoter extends Voter
             // the submission belongs to. Neither is good enough to hand over somebody
             // else's work, so membership of the submission's own course is required.
             if (self::VIEW === $attribute) {
+                if ($this->isAssignmentFolder($resourceNode, $resourceTypeTitle)) {
+                    return $this->teachesResourceCourse($resourceNode, $user)
+                        || $this->belongsToResourceCourse($resourceNode, $user, true);
+                }
+
                 return $this->belongsToResourceCourse($resourceNode, $user);
             }
 
@@ -790,9 +795,13 @@ class ResourceNodeVoter extends Voter
      * Whether the user takes part in one of the courses the resource is linked to,
      * as a real subscription rather than as a visitor of an open course.
      */
-    private function belongsToResourceCourse(ResourceNode $resourceNode, User $user): bool
+    private function belongsToResourceCourse(ResourceNode $resourceNode, User $user, bool $publishedOnly = false): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($publishedOnly && !$link->isPublished()) {
+                continue;
+            }
+
             // Corrections and feedback are linked to the student they were sent to.
             $linkUser = $link->getUser();
             if ($linkUser instanceof User && $linkUser->getId() === $user->getId()) {
@@ -881,6 +890,23 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
+    }
+
+    /**
+     * An assignment (folder), as opposed to a learner submission, a correction or a comment.
+     */
+    private function isAssignmentFolder(ResourceNode $resourceNode, string $resourceTypeTitle): bool
+    {
+        if ('student_publications' !== $resourceTypeTitle) {
+            return false;
+        }
+
+        $publication = $this->entityManager
+            ->getRepository(CStudentPublication::class)
+            ->findOneBy(['resourceNode' => $resourceNode])
+        ;
+
+        return $publication instanceof CStudentPublication && 'folder' === $publication->getFiletype();
     }
 
     private function canViewOwnStudentPublicationRelatedResource(ResourceNode $resourceNode, TokenInterface $token): bool

@@ -55,3 +55,55 @@
     @apply border-t border-t-gray-25 my-1;
   }
 }
+
+.p-tieredmenu {
+  @apply bg-white border border-gray-25 rounded-lg min-w-52;
+
+  &-root-list,
+  &-submenu {
+    @apply m-0 px-0 py-2 outline-none list-none flex flex-col gap-0;
+  }
+
+  &-submenu {
+    @apply bg-white rounded-lg shadow-xl min-w-52;
+  }
+
+  &-item {
+    &-content {
+      @apply transition-colors text-gray-90;
+    }
+
+    &-link {
+      @apply cursor-pointer flex items-center no-underline relative select-none outline-none py-1 px-4 gap-1;
+    }
+
+    &-label {
+      @apply text-body-1 whitespace-nowrap;
+    }
+
+    &-icon {
+      @apply w-5 shrink-0;
+    }
+
+    &.p-focus > .p-tieredmenu-item-content,
+    &-active > .p-tieredmenu-item-content {
+      @apply bg-gray-15 text-gray-90;
+    }
+
+    &:not(.p-disabled) > .p-tieredmenu-item-content:hover {
+      @apply text-primary bg-support-1;
+    }
+  }
+
+  &-submenu-icon {
+    @apply ms-auto shrink-0 rtl:rotate-180;
+  }
+
+  &-overlay {
+    @apply mt-1 border-0 rounded-lg shadow-xl;
+  }
+
+  &-mobile &-submenu {
+    @apply shadow-none ps-4;
+  }
+}

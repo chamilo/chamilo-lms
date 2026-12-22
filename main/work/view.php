@@ -62,6 +62,21 @@ $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
 );
 
 $isDrhOfSession = !empty(SessionManager::getSessionFollowedByDrh($currentUserId, $work['session_id']));
+
+// The submission must be published in the current session (or in the base course when there is none), except for
+// platform admins, the author, the DRH of the course or of the session, and the base course teacher when the
+// assignment_base_course_teacher_access_to_all_session setting gives them access to every session.
+$isBaseCourseTeacherWithAccess = $allowBaseCourseTeacher
+    && CourseManager::is_course_teacher($currentUserId, $courseInfo['code']);
+if (!api_is_platform_admin()
+    && !$isDrhOfCourse
+    && !$isDrhOfSession
+    && !$isBaseCourseTeacherWithAccess
+    && (int) $work['user_id'] !== (int) $currentUserId
+    && (int) $work['session_id'] !== (int) api_get_session_id()
+) {
+    api_not_allowed(true);
+}
 if (($isDrhOfCourse || $allowEdition || $isDrhOfSession || user_is_author($id)) ||
     (
         0 == $courseInfo['show_score'] &&

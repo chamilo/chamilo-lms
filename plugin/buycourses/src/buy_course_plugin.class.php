@@ -1702,6 +1702,9 @@ class BuyCoursesPlugin extends Plugin
 
         if ($couponId != null) {
             $coupon = $this->getCoupon($couponId, $item['product_type'], $item['product_id']);
+            if (!empty($coupon) && !empty($coupon['max_uses']) && (int) ($coupon['delivered'] ?? 0) >= (int) $coupon['max_uses']) {
+                $coupon = null;
+            }
         }
 
         $couponDiscount = 0;

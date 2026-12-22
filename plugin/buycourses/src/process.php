@@ -39,8 +39,10 @@ $queryString = 'i='.intval($_REQUEST['i']).'&t='.intval($_REQUEST['t']);
 
 $coupon = null;
 
-if (isset($_REQUEST['c'])) {
-    $couponId = (int) $_REQUEST['c'];
+$bcCouponSessionKey = intval($_REQUEST['t']).':'.intval($_REQUEST['i']);
+$redeemedCouponId = (int) ($_SESSION['bc_redeemed_coupons'][$bcCouponSessionKey] ?? 0);
+if (isset($_REQUEST['c']) && (int) $_REQUEST['c'] > 0 && (int) $_REQUEST['c'] === $redeemedCouponId) {
+    $couponId = $redeemedCouponId;
     if ($buyingCourse) {
         $coupon = $plugin->getCoupon($couponId, BuyCoursesPlugin::PRODUCT_TYPE_COURSE, $_REQUEST['i']);
     } else {
@@ -74,7 +76,17 @@ if ($form->validate()) {
         exit;
     }
 
-    $saleId = $plugin->registerSale($item['id'], $formValues['payment_type'], $formValues['c']);
+    $submittedCouponId = isset($formValues['c']) ? (int) $formValues['c'] : 0;
+    if ($submittedCouponId <= 0 || $submittedCouponId !== $redeemedCouponId) {
+        $submittedCouponId = null;
+    } else {
+        $validCoupon = $plugin->getCoupon($submittedCouponId, intval($_REQUEST['t']), intval($_REQUEST['i']));
+        if (empty($validCoupon) || (!empty($validCoupon['max_uses']) && (int) ($validCoupon['delivered'] ?? 0) >= (int) $validCoupon['max_uses'])) {
+            $submittedCouponId = null;
+        }
+    }
+    $formValues['c'] = $submittedCouponId;
+    $saleId = $plugin->registerSale($item['id'], $formValues['payment_type'], $submittedCouponId);
 
     if ($saleId !== false) {
         $_SESSION['bc_sale_id'] = $saleId;
@@ -151,6 +163,7 @@ if ($formCoupon->validate()) {
         exit;
     }
 
+    $_SESSION['bc_redeemed_coupons'][$bcCouponSessionKey] = (int) $coupon['id'];
     Display::addFlash(
         Display::return_message($plugin->get_lang('CouponRedeemed'), 'success', false)
     );

@@ -21,7 +21,7 @@ function extractId(idOrIri) {
 async function updatePublication(idOrIri, payload) {
   const id = extractId(idOrIri)
 
-  return baseService.patch(`/api/c_student_publications/${id}`, payload, { params: buildCidParams() })
+  return baseService.patch(`/api/c_assignments/${id}`, payload, { params: buildCidParams() })
 }
 
 async function findBaseCourseAssignments() {
@@ -44,7 +44,7 @@ async function findStudentAssignments() {
 }
 
 async function getAssignmentMetadata(assignmentId, cid, sid = 0, gid = 0) {
-  return baseService.get(`/api/c_student_publications/${assignmentId}`, {
+  return baseService.get(`/api/c_assignments/${assignmentId}`, {
     cid,
     ...(sid && { sid }),
     ...(gid && { gid }),
@@ -84,7 +84,7 @@ async function getAssignmentSubmissionGroupsForTeacher({ assignmentId, page = 1,
 }
 
 async function uploadStudentAssignment(formData, queryParams) {
-  return baseService.post(`/api/c_student_publications/upload?${queryParams}`, formData)
+  return baseService.post(`/api/c_assignments/upload?${queryParams}`, formData)
 }
 
 async function getSubmissionHtmlPreview(submissionId) {
@@ -120,12 +120,12 @@ async function uploadComment(submissionId, parentResourceNodeId, formData, sendM
   formData.set("filetype", "file")
   formData.set("sendMail", sendMail ? "1" : "0")
 
-  return baseService.post(`/api/c_student_publication_comments/upload`, formData, {}, { params: buildCidParams() })
+  return baseService.post(`/api/c_assignment_comments/upload`, formData, {}, { params: buildCidParams() })
 }
 
 async function loadComments(submissionId) {
   try {
-    const { items } = await baseService.getCollection(`/api/c_student_publication_comments`, {
+    const { items } = await baseService.getCollection(`/api/c_assignment_comments`, {
       "publication.iid": submissionId,
       ...buildCidParams(),
     })
@@ -138,7 +138,7 @@ async function loadComments(submissionId) {
 }
 
 async function deleteComment(commentIid) {
-  await baseService.delete(`/api/c_student_publication_comments/${commentIid}`, { params: buildCidParams() })
+  await baseService.delete(`/api/c_assignment_comments/${commentIid}`, { params: buildCidParams() })
 }
 
 async function moveSubmission(submissionId, newAssignmentId) {
@@ -215,7 +215,7 @@ async function uploadCorrectionsPackage(assignmentId, file) {
 }
 
 async function updateScore(iid, qualification) {
-  return baseService.patch(`/api/c_student_publications/${iid}`, { qualification }, { params: buildCidParams() })
+  return baseService.patch(`/api/c_assignments/${iid}`, { qualification }, { params: buildCidParams() })
 }
 
 async function aiGradeSubmission(submissionId, payload = {}) {
@@ -247,7 +247,7 @@ async function getAiTaskGradeCapabilities(submissionId) {
 
 /** Fetches a single publication by id, with optional query params. */
 async function getPublication(publicationId, params = {}) {
-  return baseService.get(`/api/c_student_publications/${publicationId}`, params)
+  return baseService.get(`/api/c_assignments/${publicationId}`, params)
 }
 
 /** Creates a publication (assignment). */
@@ -265,37 +265,37 @@ async function unfollowAssignment(assignmentId) {
 }
 
 async function createPublication(payload) {
-  return baseService.post(`/api/c_student_publications`, payload)
+  return baseService.post(`/api/c_assignments`, payload)
 }
 
 /** Lists publication-user relations (collection endpoint). */
 async function getRelUsers(params) {
-  return baseService.getCollection(`/api/c_student_publication_rel_users`, params)
+  return baseService.getCollection(`/api/c_assignment_rel_users`, params)
 }
 
 /** Links a user to a publication. */
 async function addRelUser(payload) {
-  return baseService.post(`/api/c_student_publication_rel_users`, payload)
+  return baseService.post(`/api/c_assignment_rel_users`, payload)
 }
 
 /** Removes a publication-user relation. */
 async function removeRelUser(relId) {
-  return baseService.delete(`/api/c_student_publication_rel_users/${relId}`)
+  return baseService.delete(`/api/c_assignment_rel_users/${relId}`)
 }
 
 /** Lists publication-document relations (collection endpoint). */
 async function getRelDocuments(params) {
-  return baseService.getCollection(`/api/c_student_publication_rel_documents`, params)
+  return baseService.getCollection(`/api/c_assignment_rel_documents`, params)
 }
 
 /** Links a document to a publication. */
 async function addRelDocument(payload, params = {}) {
-  return baseService.post(`/api/c_student_publication_rel_documents`, payload, {}, { params })
+  return baseService.post(`/api/c_assignment_rel_documents`, payload, {}, { params })
 }
 
 /** Removes a publication-document relation. */
 async function removeRelDocument(relId, params = {}) {
-  return baseService.delete(`/api/c_student_publication_rel_documents/${relId}`, { params })
+  return baseService.delete(`/api/c_assignment_rel_documents/${relId}`, { params })
 }
 
 /** Uploads a teacher correction file for a submission. */
@@ -306,7 +306,7 @@ async function uploadCorrection(formData, { parentResourceNodeId, submissionId }
   formData.set("filetype", "file")
 
   return baseService.post(
-    `/api/c_student_publication_corrections/upload`,
+    `/api/c_assignment_corrections/upload`,
     formData,
     {},
     { params: { parentResourceNodeId, submissionId, filetype: "file" } },
@@ -314,7 +314,7 @@ async function uploadCorrection(formData, { parentResourceNodeId, submissionId }
 }
 
 export default {
-  ...makeService("c_student_publications"),
+  ...makeService("c_assignments"),
   findStudentAssignments,
   findPendingSubmissions,
   findBaseCourseAssignments,

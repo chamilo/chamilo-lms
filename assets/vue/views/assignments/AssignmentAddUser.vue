@@ -168,7 +168,7 @@ async function loadAddedUsers() {
   isLoadingAdded.value = true
   try {
     const { items } = await assignmentService.getRelUsers({
-      publication: `/api/c_student_publications/${publicationId}`,
+      publication: `/api/c_assignments/${publicationId}`,
     })
     addedUsers.value = items
   } catch (e) {
@@ -238,7 +238,7 @@ const debouncedSearch = debounce(() => {
 async function addUser(userId) {
   try {
     await assignmentService.addRelUser({
-      publication: `/api/c_student_publications/${publicationId}`,
+      publication: `/api/c_assignments/${publicationId}`,
       user: `/api/users/${userId}`,
     })
     notification.showSuccessNotification(t("User added"))

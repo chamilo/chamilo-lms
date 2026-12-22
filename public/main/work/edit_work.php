@@ -15,7 +15,7 @@ if (!api_is_allowed_to_edit()) {
     api_not_allowed(true);
 }
 
-$blockEdition = ('true' === api_get_setting('work.block_student_publication_edition'));
+$blockEdition = ('true' === api_get_setting('work.block_assignment_edition'));
 
 if ($blockEdition && !api_is_platform_admin()) {
     api_not_allowed(true);

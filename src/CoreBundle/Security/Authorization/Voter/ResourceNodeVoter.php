@@ -185,7 +185,7 @@ class ResourceNodeVoter extends Voter
 
         // A teacher-only comment (and its attached file) is out of reach of everyone but the
         // teachers, tutors and coaches of its submission, whatever the links below would grant.
-        if ('student_publications_comments' === $resourceTypeName && !$this->canSeeAssignmentComment($resourceNode, $token)) {
+        if ('assignments_comments' === $resourceTypeName && !$this->canSeeAssignmentComment($resourceNode, $token)) {
             return false;
         }
 
@@ -258,9 +258,9 @@ class ResourceNodeVoter extends Voter
         // A shared group assignment keeps one course/session ResourceLink and is
         // exposed to a learner only while they are inside one of the groups that
         // belongs to the assignment's selected group category. Without this guard,
-        // the generic student-publication rule below would allow any subscribed
+        // the generic assignment rule below would allow any subscribed
         // course learner to open the assignment directly by its resource id.
-        if (self::VIEW === $attribute && 'student_publications' === $resourceTypeTitle && $user instanceof User) {
+        if (self::VIEW === $attribute && 'assignments' === $resourceTypeTitle && $user instanceof User) {
             $publication = $this->entityManager
                 ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
@@ -277,9 +277,9 @@ class ResourceNodeVoter extends Voter
 
         if (
             \in_array($resourceTypeTitle, [
-                'student_publications',
-                'student_publications_corrections',
-                'student_publications_comments',
+                'assignments',
+                'assignments_corrections',
+                'assignments_comments',
             ], true)
         ) {
             if ($creator instanceof UserInterface
@@ -957,11 +957,11 @@ class ResourceNodeVoter extends Voter
     {
         $publicationRepo = $this->entityManager->getRepository(CAssignment::class);
         $publication = match ($resourceTypeTitle) {
-            'student_publications' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
-            'student_publications_corrections' => null !== $resourceNode->getParent()
+            'assignments' => $publicationRepo->findOneBy(['resourceNode' => $resourceNode]),
+            'assignments_corrections' => null !== $resourceNode->getParent()
                 ? $publicationRepo->findOneBy(['resourceNode' => $resourceNode->getParent()])
                 : null,
-            'student_publications_comments' => $this->entityManager
+            'assignments_comments' => $this->entityManager
                 ->getRepository(CAssignmentComment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
                 ?->getPublication(),
@@ -1066,7 +1066,7 @@ class ResourceNodeVoter extends Voter
 
         $resourceTypeTitle = $resourceNode->getResourceType()->getTitle();
 
-        if ('student_publications' === $resourceTypeTitle) {
+        if ('assignments' === $resourceTypeTitle) {
             $publication = $this->entityManager
                 ->getRepository(CAssignment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
@@ -1079,7 +1079,7 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
-        if ('student_publications_comments' === $resourceTypeTitle) {
+        if ('assignments_comments' === $resourceTypeTitle) {
             $comment = $this->entityManager
                 ->getRepository(CAssignmentComment::class)
                 ->findOneBy(['resourceNode' => $resourceNode])
@@ -1092,7 +1092,7 @@ class ResourceNodeVoter extends Voter
             return false;
         }
 
-        if ('student_publications_corrections' === $resourceTypeTitle) {
+        if ('assignments_corrections' === $resourceTypeTitle) {
             $parentNode = $resourceNode->getParent();
             if (!$parentNode instanceof ResourceNode) {
                 return false;
@@ -1207,7 +1207,7 @@ class ResourceNodeVoter extends Voter
             'document', 'video', 'readout_text', 'final_item', CLpItem::TYPE_MANUAL_VALIDATION => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
-            'student_publication', 'assignments' => CAssignment::class,
+            'assignment', 'assignments' => CAssignment::class,
             'forum' => CForum::class,
             'thread' => CForumThread::class,
             'survey' => CSurvey::class,

@@ -380,7 +380,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
         $color = CCalendarEvent::COLOR_ASSIGNMENT;
 
         if ($agendaColors = $this->settingsManager->getSetting('agenda.agenda_colors')) {
-            $color = $agendaColors['student_publication'];
+            $color = $agendaColors['assignment'];
         }
 
         $creator = $publication->getCreator();

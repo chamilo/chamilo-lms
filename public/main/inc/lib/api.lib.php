@@ -171,7 +171,7 @@ define('TOOL_USER', 'user');
 define('TOOL_GROUP', 'group');
 define('TOOL_BLOGS', 'blog_management');
 define('TOOL_CHAT', 'chat');
-define('TOOL_ASSIGNMENT', 'student_publication');
+define('TOOL_ASSIGNMENT', 'assignment');
 define('TOOL_TRACKING', 'tracking');
 define('TOOL_HOMEPAGE_LINK', 'homepage_link');
 define('TOOL_COURSE_SETTING', 'course_setting');

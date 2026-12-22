@@ -46,7 +46,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'c_assignment')]
 #[ORM\Entity(repositoryClass: CAssignmentRepository::class)]
 #[ApiResource(
-    shortName: 'CStudentPublication',
     operations: [
         new Put(
             security: "is_granted('EDIT', object.resourceNode) and is_granted('ASSIGNMENT_ITEM_CONTEXT', object) and (is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER'))",
@@ -92,7 +91,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             processor: CAssignmentPostStateProcessor::class
         ),
         new Post(
-            uriTemplate: '/c_student_publications/upload',
+            uriTemplate: '/c_assignments/upload',
             controller: CreateAssignmentFileAction::class,
             security: "is_granted('ROLE_STUDENT') or is_granted('ROLE_STUDENT_BOSS')",
             validationContext: ['groups' => ['Default', 'assignment:write']],
@@ -516,7 +515,7 @@ class CAssignment extends AbstractResource implements ResourceInterface, Resourc
 
             $name = $resourceType->getTitle();
 
-            if ('student_publications_corrections' === $name) {
+            if ('assignments_corrections' === $name) {
                 return $child;
             }
         }
@@ -783,7 +782,7 @@ class CAssignment extends AbstractResource implements ResourceInterface, Resourc
         if ($correctionNode && $correctionNode->getFirstResourceFile()) {
             $uuid = $correctionNode->getUuid();
             if ($uuid) {
-                return '/r/student_publication/student_publications_corrections/'.$uuid.'/download';
+                return '/r/assignment/assignments_corrections/'.$uuid.'/download';
             }
         }
 

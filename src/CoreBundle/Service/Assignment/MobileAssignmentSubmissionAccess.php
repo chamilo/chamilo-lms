@@ -133,7 +133,7 @@ final readonly class MobileAssignmentSubmissionAccess
             $course,
         );
         $editionBlocked = 'true' === $this->settingsManager->getSetting(
-            'work.block_student_publication_edition',
+            'work.block_assignment_edition',
         );
         $sessionEditingAllowed = null === $session || api_is_allowed_to_session_edit(false, true);
 

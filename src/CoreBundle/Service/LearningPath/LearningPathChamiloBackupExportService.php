@@ -300,7 +300,7 @@ final class LearningPathChamiloBackupExportService
 
                     break;
 
-                case 'student_publication':
+                case 'assignment':
                 case 'work':
                     $works[$resourceId] = $resourceId;
 

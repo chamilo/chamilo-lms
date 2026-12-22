@@ -25,7 +25,7 @@ final class CourseGroupToolFromRequestHelperTest extends KernelTestCase
     {
         $this->assertSame(CourseGroupTool::DOCUMENTS, $this->toolOf('/api/documents', CDocument::class));
         $this->assertSame(CourseGroupTool::CALENDAR, $this->toolOf('/api/c_calendar_events', CCalendarEvent::class));
-        $this->assertSame(CourseGroupTool::WORK, $this->toolOf('/api/c_student_publications/upload', CAssignment::class));
+        $this->assertSame(CourseGroupTool::WORK, $this->toolOf('/api/c_assignments/upload', CAssignment::class));
     }
 
     public function testAResourceWithoutAGroupToolResolvesToNone(): void

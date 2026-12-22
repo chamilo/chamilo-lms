@@ -106,7 +106,7 @@ switch ($action) {
         // Close the session as we don't need it any further
         session_write_close();
 
-        $onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_student_publication_per_user'));
+        $onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_assignment_per_user'));
         if ($onlyOnePublication) {
             $count = get_work_count_by_student($userId, $workId);
             if ($count >= 1) {

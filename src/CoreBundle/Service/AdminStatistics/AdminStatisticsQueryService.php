@@ -64,7 +64,6 @@ final readonly class AdminStatisticsQueryService
         'learnpath',
         'link',
         'quiz',
-        'student_publication',
         'user',
         'forum',
         'glossary',

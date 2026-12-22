@@ -414,7 +414,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
                 $selected['learnpath_category'][$category] = true;
             }
             foreach ($data->linked_resources ?? $lp->linked_resources ?? [] as $type => $ids) {
-                $type = 'student_publication' === $type ? 'work' : $type;
+                $type = 'assignment' === $type ? 'work' : $type;
                 $bucket = $this->findBucket($all, $type);
                 foreach ($ids as $id) {
                     if (isset($bucket[$id])) {

@@ -34,9 +34,9 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'POST',
-            '/api/c_student_publication_rel_documents?cid='.$ctx['courseA']->getId(),
+            '/api/c_assignment_rel_documents?cid='.$ctx['courseA']->getId(),
             ['json' => [
-                'publication' => '/api/c_student_publications/'.$ctx['assignmentA']->getIid(),
+                'publication' => '/api/c_assignments/'.$ctx['assignmentA']->getIid(),
                 'document' => '/api/documents/'.$ctx['documentB'],
             ]]
         );
@@ -58,9 +58,9 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'POST',
-            '/api/c_student_publication_rel_documents?cid='.$ctx['courseA']->getId(),
+            '/api/c_assignment_rel_documents?cid='.$ctx['courseA']->getId(),
             ['json' => [
-                'publication' => '/api/c_student_publications/'.$ctx['assignmentB']->getIid(),
+                'publication' => '/api/c_assignments/'.$ctx['assignmentB']->getIid(),
                 'document' => '/api/documents/'.$ctx['documentA'],
             ]]
         );
@@ -83,9 +83,9 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'POST',
-            '/api/c_student_publication_rel_documents'.$cid,
+            '/api/c_assignment_rel_documents'.$cid,
             ['json' => [
-                'publication' => '/api/c_student_publications/'.$ctx['assignmentA']->getIid(),
+                'publication' => '/api/c_assignments/'.$ctx['assignmentA']->getIid(),
                 'document' => '/api/documents/'.$ctx['documentA'],
             ]]
         );
@@ -119,14 +119,14 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'DELETE',
-            '/api/c_student_publication_rel_documents/'.$relationId.'?cid='.$ctx['courseA']->getId()
+            '/api/c_assignment_rel_documents/'.$relationId.'?cid='.$ctx['courseA']->getId()
         );
         $this->assertResponseStatusCodeSame(403);
         $this->assertSame(1, $this->countRelations($ctx['documentB']));
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherB']))->request(
             'DELETE',
-            '/api/c_student_publication_rel_documents/'.$relationId.'?cid='.$ctx['courseB']->getId()
+            '/api/c_assignment_rel_documents/'.$relationId.'?cid='.$ctx['courseB']->getId()
         );
         $this->assertResponseStatusCodeSame(204);
         $this->assertSame(0, $this->countRelations($ctx['documentB']));
@@ -140,13 +140,13 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'GET',
-            '/api/c_student_publication_rel_documents?cid='.$ctx['courseA']->getId()
+            '/api/c_assignment_rel_documents?cid='.$ctx['courseA']->getId()
         );
 
         $this->assertResponseStatusCodeSame(200);
         $ids = array_column($response->toArray()['hydra:member'], '@id');
-        $this->assertContains('/api/c_student_publication_rel_documents/'.$relationA, $ids);
-        $this->assertNotContains('/api/c_student_publication_rel_documents/'.$relationB, $ids);
+        $this->assertContains('/api/c_assignment_rel_documents/'.$relationA, $ids);
+        $this->assertNotContains('/api/c_assignment_rel_documents/'.$relationB, $ids);
     }
 
     /**
@@ -158,12 +158,12 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
         $ctx = $this->bootstrapSessionScenario('session_collection');
         $baseRelation = $this->createRelation($ctx['baseAssignment'], $ctx['baseDocument']);
         $sessionRelation = $this->createRelation($ctx['sessionAssignment'], $ctx['sessionDocument']);
-        $iri = static fn (int $id): string => '/api/c_student_publication_rel_documents/'.$id;
+        $iri = static fn (int $id): string => '/api/c_assignment_rel_documents/'.$id;
         $cid = $ctx['course']->getId();
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['baseLearner']))->request(
             'GET',
-            '/api/c_student_publication_rel_documents?cid='.$cid
+            '/api/c_assignment_rel_documents?cid='.$cid
         );
         $this->assertResponseStatusCodeSame(200);
         $ids = array_column($response->toArray()['hydra:member'], '@id');
@@ -172,7 +172,7 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['sessionLearner']))->request(
             'GET',
-            '/api/c_student_publication_rel_documents?cid='.$cid.'&sid='.$ctx['session']->getId()
+            '/api/c_assignment_rel_documents?cid='.$cid.'&sid='.$ctx['session']->getId()
         );
         $this->assertResponseStatusCodeSame(200);
         $ids = array_column($response->toArray()['hydra:member'], '@id');
@@ -202,9 +202,9 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['coach']))->request(
             'POST',
-            '/api/c_student_publication_rel_documents?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId(),
+            '/api/c_assignment_rel_documents?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId(),
             ['json' => [
-                'publication' => '/api/c_student_publications/'.$ctx['sessionAssignment']->getIid(),
+                'publication' => '/api/c_assignments/'.$ctx['sessionAssignment']->getIid(),
                 'document' => '/api/documents/'.$ctx['sessionDocument'],
             ]]
         );
@@ -218,9 +218,9 @@ final class CAssignmentRelDocumentSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['coach']))->request(
             'POST',
-            '/api/c_student_publication_rel_documents?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId(),
+            '/api/c_assignment_rel_documents?cid='.$ctx['course']->getId().'&sid='.$ctx['session']->getId(),
             ['json' => [
-                'publication' => '/api/c_student_publications/'.$ctx['sessionAssignment']->getIid(),
+                'publication' => '/api/c_assignments/'.$ctx['sessionAssignment']->getIid(),
                 'document' => '/api/documents/'.$ctx['foreignDocument'],
             ]]
         );

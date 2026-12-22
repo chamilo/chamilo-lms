@@ -1018,7 +1018,7 @@ function itemIcon(itemType) {
     manual_validation: "account-check",
     quiz: "multiple-marked",
     link: "link",
-    student_publication: "file-upload",
+    assignment: "file-upload",
     assignments: "file-upload",
     forum: "comment",
     thread: "comment",

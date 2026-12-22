@@ -197,7 +197,7 @@ class IndexManager
             return [];
         }
 
-        $allow = ('true' === api_get_setting('work.allow_my_student_publication_page'));
+        $allow = ('true' === api_get_setting('work.allow_my_assignment_page'));
         $items = [];
 
         if ($allow) {

@@ -1184,7 +1184,7 @@ class AdminController extends BaseController
 
         return match ($type) {
             'dropbox' => $this->fetchDropboxRecipients($em, $keysMeta),
-            // 'student_publications' => $this->fetchAssignmentsUsers($em, $keysMeta), // TODO
+            // 'assignments' => $this->fetchAssignmentsUsers($em, $keysMeta), // TODO
             default => $this->fetchUsersFromResourceLinks($em, $keysMeta),
         };
     }

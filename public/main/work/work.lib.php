@@ -1564,7 +1564,7 @@ function getWorkListTeacher(
         $assignmentEntities = $qb->getQuery()->getResult();
 
         $url = api_get_path(WEB_CODE_PATH).'work/work_list_all.php?'.api_get_cidreq();
-        $blockEdition = ('true' === api_get_setting('work.block_student_publication_edition'));
+        $blockEdition = ('true' === api_get_setting('work.block_assignment_edition'));
 
         //while ($work = Database::fetch_assoc($result)) {
         $icon = Display::getMdiIcon(ObjectIcon::ASSIGNMENT, 'ch-tool-icon', null, ICON_SIZE_SMALL);
@@ -2113,8 +2113,8 @@ function get_work_user_list(
 
         $rateIcon = Display::getMdiIcon(ActionIcon::GRADE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Correct and rate'));
 
-        $blockEdition = ('true' === api_get_setting('work.block_student_publication_edition'));
-        $blockScoreEdition = ('true' === api_get_setting('work.block_student_publication_score_edition'));
+        $blockEdition = ('true' === api_get_setting('work.block_assignment_edition'));
+        $blockScoreEdition = ('true' === api_get_setting('work.block_assignment_score_edition'));
         $loading = Display::getMdiIcon('loading', 'animate-spin');
         $router = Container::getRouter();
         $studentDeleteOwnPublication = api_get_course_setting('student_delete_own_publication');
@@ -3637,7 +3637,7 @@ function getWorkCommentForm(CAssignment $work, $workParent)
     if ($isCourseManager) {
         $allowEdition = true;
         if (!empty($work->getQualification()) &&
-            ('true' === api_get_setting('work.block_student_publication_score_edition'))
+            ('true' === api_get_setting('work.block_assignment_score_edition'))
         ) {
             $allowEdition = false;
         }

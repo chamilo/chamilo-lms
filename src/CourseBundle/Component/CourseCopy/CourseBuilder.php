@@ -1025,7 +1025,7 @@ class CourseBuilder
                 'document' => [],
                 'quiz' => [],
                 'link' => [],
-                'student_publication' => [],
+                'assignment' => [],
                 'survey' => [],
                 'forum' => [],
             ];
@@ -1069,8 +1069,9 @@ class CourseBuilder
                         break;
 
                     case 'work':
-                    case 'student_publication':
-                        $addLinked($linked, 'student_publication', $raw);
+                    case 'assignment':
+                    case 'student_publication': // backups of older versions
+                        $addLinked($linked, 'assignment', $raw);
 
                         break;
 

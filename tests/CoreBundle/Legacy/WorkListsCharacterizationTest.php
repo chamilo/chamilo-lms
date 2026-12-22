@@ -139,7 +139,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         ]);
         $workId = (int) $this->conn->lastInsertId();
 
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -950,7 +950,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
      */
     private function comment(int $workId, string $text, bool $withFile = false): int
     {
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications_comments'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments_comments'");
         $now = '2020-01-02 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)

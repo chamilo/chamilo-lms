@@ -641,7 +641,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
     private function normalizeResourceType(string $itemType): string
     {
         return match ($itemType) {
-            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $itemType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'assignment', 'forum', 'thread', 'survey', 'toolbox' => $itemType,
             CLpItem::TYPE_MANUAL_VALIDATION => 'document',
             default => '',
         };
@@ -831,7 +831,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             }
             $assignments[] = $this->resourceRow(
                 $resource,
-                'student_publication',
+                'assignment',
                 $course,
                 $session,
                 $group,
@@ -1135,7 +1135,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             return $this->appendQuery('/main/link/link_goto.php', $params);
         }
 
-        if ($resource instanceof CAssignment && 'student_publication' === $resourceType) {
+        if ($resource instanceof CAssignment && 'assignment' === $resourceType) {
             $assignmentNodeId = (int) ($resource->getResourceNode()?->getId() ?? 0);
             if ($assignmentNodeId <= 0) {
                 return '';

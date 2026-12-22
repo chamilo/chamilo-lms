@@ -278,7 +278,10 @@ SQL,
             return $_configuration[$variable];
         }
 
-        return false;
+        // The configuration.php of an older version uses the previous name of the assignments
+        $previousVariable = preg_replace('/^(block_|allow_only_one_|allow_my_)assignment_/', '$1student_publication_', (string) $variable);
+
+        return $_configuration[$previousVariable] ?? false;
     }
 
     public function getMailConfigurationValue(string $variable, array $configuration = []): mixed

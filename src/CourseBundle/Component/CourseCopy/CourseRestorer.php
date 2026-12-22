@@ -5867,7 +5867,7 @@ class CourseRestorer
             'document' => \count($docBag),
             'quiz' => \count($quizBag),
             'link' => \count($linkBag),
-            'student_publication' => \count($workBag),
+            'assignment' => \count($workBag),
             'survey' => \count($survBag),
             'forum' => \count($forumB),
         ]);
@@ -5894,6 +5894,7 @@ class CourseRestorer
             'weblink' => ['link', RESOURCE_LINK],
             'url' => ['link', RESOURCE_LINK],
             'work' => ['works', RESOURCE_WORK],
+            'assignment' => ['works', RESOURCE_WORK],
             'student_publication' => ['works', RESOURCE_WORK],
             'survey' => ['survey', RESOURCE_SURVEY],
             'forum' => ['forum', 'forum'],
@@ -6059,7 +6060,7 @@ class CourseRestorer
             'document' => \count($this->course->resources[RESOURCE_DOCUMENT] ?? []),
             'quiz' => \count($this->course->resources[RESOURCE_QUIZ] ?? []),
             'link' => \count($this->course->resources[RESOURCE_LINK] ?? []),
-            'student_publication' => \count($this->course->resources[RESOURCE_WORK] ?? []),
+            'assignment' => \count($this->course->resources[RESOURCE_WORK] ?? []),
             'survey' => \count($this->course->resources[RESOURCE_SURVEY] ?? []),
             'forum' => \count($this->course->resources['forum'] ?? []),
         ]);
@@ -6135,8 +6136,8 @@ class CourseRestorer
                 'document' => [RESOURCE_DOCUMENT, 'document', 'documents'],
                 RESOURCE_LINK => [RESOURCE_LINK, 'link', 'links'],
                 'link' => [RESOURCE_LINK, 'link', 'links'],
-                RESOURCE_WORK => [RESOURCE_WORK, 'works', 'work', 'student_publication'],
-                'works' => [RESOURCE_WORK, 'works', 'work', 'student_publication'],
+                RESOURCE_WORK => [RESOURCE_WORK, 'works', 'work', 'assignment', 'student_publication'],
+                'works' => [RESOURCE_WORK, 'works', 'work', 'assignment', 'student_publication'],
                 'forum' => ['forum', 'forums'],
             ];
             if (isset($aliasMap[$bag])) {
@@ -6376,7 +6377,8 @@ class CourseRestorer
                     return $nid ? (string) $nid : '';
 
                 case 'work':
-                case 'student_publication':
+                case 'assignment':
+                case 'student_publication': // backups of older versions
                     $id = ctype_digit((string) $raw) ? (int) $raw : 0;
                     $nid = $id ? $getDst(RESOURCE_WORK, $id) : 0;
                     if ($nid) {

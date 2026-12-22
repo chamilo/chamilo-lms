@@ -132,7 +132,7 @@ class AssignmentLink extends AbstractLink
             }
         }
 
-        $order = api_get_setting('student_publication_to_take_in_gradebook');
+        $order = api_get_setting('assignment_to_take_in_gradebook');
 
         if ($qb instanceof QueryBuilder) {
             switch ($order) {

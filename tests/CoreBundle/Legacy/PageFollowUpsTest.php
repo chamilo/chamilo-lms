@@ -69,7 +69,7 @@ final class PageFollowUpsTest extends KernelTestCase
             'document_id' => 0,
         ]);
         $workId = (int) $this->conn->lastInsertId();
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)

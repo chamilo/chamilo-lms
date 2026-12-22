@@ -1065,7 +1065,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             'document', 'video', 'hotpotatoes' => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
-            'student_publication' => CAssignment::class,
+            'assignment' => CAssignment::class,
             'forum' => CForum::class,
             'thread' => CForumThread::class,
             'survey' => CSurvey::class,
@@ -1122,7 +1122,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         }
 
         return match ($resourceType) {
-            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'assignment', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
             default => throw new BadRequestHttpException('Unsupported learning path item type.'),
         };
     }

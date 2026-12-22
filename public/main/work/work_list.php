@@ -70,7 +70,7 @@ $actionsLeft = '<a href="'.api_get_path(WEB_CODE_PATH).'work/work.php?'.api_get_
     Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, sprintf(get_lang('Back to %s'), get_lang('Assignment list'))).'</a>';
 
 $actionsRight = '';
-$onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_student_publication_per_user'));
+$onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_assignment_per_user'));
 if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !api_is_invitee()) {
     $assignment = Container::getAssignmentRepository()->find($workId);
     $url = ($assignment ? getWorkSubmitUrl($assignment, (int) $courseInfo['real_id'], api_get_session_id(), api_get_group_id()) : null)

@@ -27,20 +27,19 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
 
 #[ApiResource(
-    shortName: 'CStudentPublicationComment',
     operations: [
         new GetCollection(
-            uriTemplate: '/c_student_publication_comments',
+            uriTemplate: '/c_assignment_comments',
             security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
         ),
         new Post(
-            uriTemplate: '/c_student_publication_comments/upload',
+            uriTemplate: '/c_assignment_comments/upload',
             controller: CreateAssignmentCommentAction::class,
             security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
             deserialize: false,
         ),
         new Delete(
-            uriTemplate: '/c_student_publication_comments/{iid}',
+            uriTemplate: '/c_assignment_comments/{iid}',
             security: "is_granted('ROLE_USER') and object.getUser().getId() == user.getId()",
         ),
     ],

@@ -76,7 +76,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             ->setLp($lp)
             ->setParent($itemRepo->getRootItem((int) $lp->getIid()))
             ->setTitle('Assignment step')
-            ->setItemType('student_publication')
+            ->setItemType('assignment')
             ->setPath((string) $assignment->getIid())
             ->setRef((string) $assignment->getIid())
             ->setDisplayOrder(1)
@@ -124,7 +124,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             self::assertSame((string) $sourceId, $em->find(CLpItem::class, $itemId)->getPath());
 
             // Submit through the same endpoint as the assignment embedded in the LP player.
-            $response = $client->request('POST', '/api/c_student_publications/upload'.$query, [
+            $response = $client->request('POST', '/api/c_assignments/upload'.$query, [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => ['parameters' => [
                     'title' => 'Session answer '.$sid,
@@ -172,14 +172,14 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             $other = 1 - $index;
             $client->request('GET', '/assignments/'.$copyIds[$other].'/submissions/teacher'.$query);
             self::assertResponseStatusCodeSame(404);
-            $client->request('PATCH', '/api/c_student_publications/'.$submissionIds[$other].$query, [
+            $client->request('PATCH', '/api/c_assignments/'.$submissionIds[$other].$query, [
                 'headers' => ['Content-Type' => 'application/merge-patch+json'],
                 'json' => ['qualification' => 1],
             ]);
             self::assertResponseStatusCodeSame(403);
 
             $score = 15 + $index;
-            $client->request('PATCH', '/api/c_student_publications/'.$submissionIds[$index].$query, [
+            $client->request('PATCH', '/api/c_assignments/'.$submissionIds[$index].$query, [
                 'headers' => ['Content-Type' => 'application/merge-patch+json'],
                 'json' => ['qualification' => $score],
             ]);

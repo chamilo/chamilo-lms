@@ -22,8 +22,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *
  * The advisory reported that authenticated users outside the course/session
  * scope could create comments and overwrite grading fields on arbitrary
- * student-publication submissions via:
- *   - POST /api/c_student_publication_comments/upload
+ * assignment submissions via:
+ *   - POST /api/c_assignment_comments/upload
  *
  * These tests assert that an unrelated authenticated user (the attacker) is
  * denied (403) for both commenting and grading paths, that the submission
@@ -132,7 +132,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request(
             'POST',
-            '/api/c_student_publication_comments/upload',
+            '/api/c_assignment_comments/upload',
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -170,7 +170,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request(
             'POST',
-            '/api/c_student_publication_comments/upload',
+            '/api/c_assignment_comments/upload',
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -207,7 +207,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+            '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -244,7 +244,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+            '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -292,7 +292,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+            '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -327,7 +327,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
 
         $this->createClientWithCredentials($token)->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+            '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -365,7 +365,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
             try {
                 $this->createClientWithCredentials($token)->request(
                     'POST',
-                    '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+                    '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
                     [
                         'headers' => ['Content-Type' => 'multipart/form-data'],
                         'extra' => [
@@ -409,7 +409,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
         try {
             $this->createClientWithCredentials($token)->request(
                 'POST',
-                '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+                '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
                 [
                     'headers' => ['Content-Type' => 'multipart/form-data'],
                     'extra' => [
@@ -454,7 +454,7 @@ final class CAssignmentCommentTest extends AbstractApiTest
         // Default token returned by getUserToken() is admin/admin.
         $this->createClientWithCredentials()->request(
             'POST',
-            '/api/c_student_publication_comments/upload',
+            '/api/c_assignment_comments/upload',
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [

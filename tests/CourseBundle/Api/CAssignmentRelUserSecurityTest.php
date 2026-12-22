@@ -29,10 +29,10 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'POST',
-            '/api/c_student_publication_rel_users?cid='.$ctx['courseA']->getId(),
+            '/api/c_assignment_rel_users?cid='.$ctx['courseA']->getId(),
             [
                 'json' => [
-                    'publication' => '/api/c_student_publications/'.$ctx['assignmentB']->getIid(),
+                    'publication' => '/api/c_assignments/'.$ctx['assignmentB']->getIid(),
                     'user' => '/api/users/'.$ctx['otherStudentB']->getId(),
                 ],
             ]
@@ -49,7 +49,7 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
         // Removing the last restriction would publish the assignment to every learner of course B.
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacherA']))->request(
             'DELETE',
-            '/api/c_student_publication_rel_users/'.$ctx['relB']->getIid().'?cid='.$ctx['courseA']->getId()
+            '/api/c_assignment_rel_users/'.$ctx['relB']->getIid().'?cid='.$ctx['courseA']->getId()
         );
 
         $this->assertResponseStatusCodeSame(403);
@@ -63,7 +63,7 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
 
         $response = $client->request(
             'GET',
-            '/api/c_student_publication_rel_users?cid='.$ctx['courseA']->getId()
+            '/api/c_assignment_rel_users?cid='.$ctx['courseA']->getId()
         );
 
         $this->assertResponseStatusCodeSame(200);
@@ -73,8 +73,8 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
 
         $response = $client->request(
             'GET',
-            '/api/c_student_publication_rel_users?cid='.$ctx['courseA']->getId()
-                .'&publication=/api/c_student_publications/'.$ctx['assignmentB']->getIid()
+            '/api/c_assignment_rel_users?cid='.$ctx['courseA']->getId()
+                .'&publication=/api/c_assignments/'.$ctx['assignmentB']->getIid()
         );
 
         $this->assertResponseStatusCodeSame(200);
@@ -89,10 +89,10 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
 
         $client->request(
             'POST',
-            '/api/c_student_publication_rel_users'.$cid,
+            '/api/c_assignment_rel_users'.$cid,
             [
                 'json' => [
-                    'publication' => '/api/c_student_publications/'.$ctx['assignmentB']->getIid(),
+                    'publication' => '/api/c_assignments/'.$ctx['assignmentB']->getIid(),
                     'user' => '/api/users/'.$ctx['otherStudentB']->getId(),
                 ],
             ]
@@ -101,7 +101,7 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
         $this->assertResponseStatusCodeSame(201);
         $this->assertSame(2, $this->countRestrictions($ctx['assignmentB']));
 
-        $client->request('DELETE', '/api/c_student_publication_rel_users/'.$ctx['relB']->getIid().$cid);
+        $client->request('DELETE', '/api/c_assignment_rel_users/'.$ctx['relB']->getIid().$cid);
 
         $this->assertResponseStatusCodeSame(204);
         $this->assertSame(1, $this->countRestrictions($ctx['assignmentB']));
@@ -210,6 +210,6 @@ final class CAssignmentRelUserSecurityTest extends AbstractApiTest
 
     private function relationIri(CAssignmentRelUser $relation): string
     {
-        return '/api/c_student_publication_rel_users/'.$relation->getIid();
+        return '/api/c_assignment_rel_users/'.$relation->getIid();
     }
 }

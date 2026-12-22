@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Migrations;
 
+use Chamilo\CoreBundle\Tool\Assignment;
 use Doctrine\Migrations\AbstractMigration;
 use Doctrine\Migrations\Version\MigrationFactory as DoctrineMigrationFactory;
 use Doctrine\ORM\EntityManagerInterface;
@@ -13,6 +14,7 @@ class MigrationFactory implements DoctrineMigrationFactory
 {
     private DoctrineMigrationFactory $migrationFactory;
     private ContainerInterface $container;
+    private bool $assignmentNamesChecked = false;
 
     /**
      * @psalm-suppress ContainerDependency
@@ -29,6 +31,11 @@ class MigrationFactory implements DoctrineMigrationFactory
 
     public function createVersion(string $migrationClassName): AbstractMigration
     {
+        if (!$this->assignmentNamesChecked) {
+            $this->assignmentNamesChecked = true;
+            Assignment::useLegacyNames(AssignmentTableNames::hasLegacyNames($this->entityManager->getConnection()));
+        }
+
         $instance = $this->migrationFactory->createVersion($migrationClassName);
 
         if ($instance instanceof AbstractMigrationChamilo) {

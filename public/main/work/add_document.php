@@ -17,7 +17,7 @@ if (empty($workId)) {
     api_not_allowed(true);
 }
 
-$blockAddDocuments = ('true' === api_get_setting('work.block_student_publication_add_documents'));
+$blockAddDocuments = ('true' === api_get_setting('work.block_assignment_add_documents'));
 if ($blockAddDocuments) {
     api_not_allowed(true);
 }

@@ -35,7 +35,7 @@ final class CAssignmentCalendarLinkTest extends AbstractApiTest
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($teacher))->request(
             'POST',
-            '/api/c_student_publications?cid='.$course->getId(),
+            '/api/c_assignments?cid='.$course->getId(),
             [
                 'json' => [
                     'title' => 'Calendar Link Assignment',

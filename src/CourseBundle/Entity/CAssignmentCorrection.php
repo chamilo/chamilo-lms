@@ -20,10 +20,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'c_assignment_correction')]
 #[ORM\Entity(repositoryClass: CAssignmentCorrectionRepository::class)]
 #[ApiResource(
-    shortName: 'CStudentPublicationCorrection',
     operations: [
         new Post(
-            uriTemplate: '/c_student_publication_corrections/upload',
+            uriTemplate: '/c_assignment_corrections/upload',
             controller: CreateAssignmentCorrectionFileAction::class,
             security: "is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
             deserialize: false,

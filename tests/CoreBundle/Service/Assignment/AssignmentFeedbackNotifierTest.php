@@ -60,7 +60,7 @@ final class AssignmentFeedbackNotifierTest extends AbstractApiTest
                     ->setCId((int) $course->getId())
                     ->setVariable(AssignmentFeedbackNotifier::COURSE_SETTING)
                     ->setTitle(AssignmentFeedbackNotifier::COURSE_SETTING)
-                    ->setCategory('student_publication')
+                    ->setCategory('assignment')
                     ->setValue($settingValue)
             );
         }

@@ -13,9 +13,20 @@ use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 
 class Assignment extends AbstractTool implements ToolInterface
 {
+    private static bool $legacyNames = false;
+
+    /**
+     * Only for the migrations: until the database is renamed, the tool and its types keep the names they had before
+     * 3.1. Creating them with the current names would duplicate the tool.
+     */
+    public static function useLegacyNames(bool $legacyNames): void
+    {
+        self::$legacyNames = $legacyNames;
+    }
+
     public function getTitle(): string
     {
-        return 'student_publication';
+        return self::$legacyNames ? 'student_publication' : 'assignment';
     }
 
     public function getTitleToShow(): string
@@ -40,11 +51,20 @@ class Assignment extends AbstractTool implements ToolInterface
 
     public function getResourceTypes(): ?array
     {
+        if (self::$legacyNames) {
+            return [
+                'student_publications' => CAssignment::class,
+                'student_publications_assignments' => CAssignmentSettings::class,
+                'student_publications_comments' => CAssignmentComment::class,
+                'student_publications_corrections' => CAssignmentCorrection::class,
+            ];
+        }
+
         return [
-            'student_publications' => CAssignment::class,
-            'student_publications_assignments' => CAssignmentSettings::class,
-            'student_publications_comments' => CAssignmentComment::class,
-            'student_publications_corrections' => CAssignmentCorrection::class,
+            'assignments' => CAssignment::class,
+            'assignments_settings' => CAssignmentSettings::class,
+            'assignments_comments' => CAssignmentComment::class,
+            'assignments_corrections' => CAssignmentCorrection::class,
         ];
     }
 }

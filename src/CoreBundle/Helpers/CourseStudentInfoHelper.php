@@ -505,7 +505,7 @@ final class CourseStudentInfoHelper
                 'label' => 'Forums',
                 'url' => $this->buildLegacyToolUrl('forums', $courseId, $sessionId),
             ],
-            'student_publication' => [
+            'assignment' => [
                 'key' => 'assignments',
                 'label' => 'Assignments',
                 'url' => $this->buildLegacyToolUrl('assignments', $courseId, $sessionId),
@@ -2020,8 +2020,8 @@ final class CourseStudentInfoHelper
             // Shortcuts: shortcuts + external_tools.
             'shortcuts' => 'shortcuts' === $t || 'external_tools' === $t,
 
-            // Assignments: allow all student_publications* (categories excluded above).
-            'student_publication' => str_starts_with($t, 'student_publications'),
+            // Assignments: allow all assignments* (categories excluded above).
+            'assignment' => str_starts_with($t, 'assignments'),
 
             // Default: allow, but mapping may still ignore if no trackTools are defined.
             default => true,

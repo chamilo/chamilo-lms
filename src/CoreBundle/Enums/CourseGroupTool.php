@@ -17,7 +17,7 @@ enum CourseGroupTool: string
     case DOCUMENTS = 'document';
     case CALENDAR = 'agenda';
     case ANNOUNCEMENTS = 'announcement';
-    case WORK = 'student_publication';
+    case WORK = 'assignment';
     case WIKI = 'wiki';
     case CHAT = 'chat';
 

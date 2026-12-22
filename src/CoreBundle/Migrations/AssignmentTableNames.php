@@ -13,6 +13,7 @@ use Chamilo\CourseBundle\Entity\CAssignmentFollow;
 use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
 use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
 use Chamilo\CourseBundle\Entity\CAssignmentSettings;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 
@@ -46,6 +47,18 @@ final class AssignmentTableNames
         CAssignmentRelDocument::class => 'c_assignment_rel_document',
         CAssignmentRelUser::class => 'c_assignment_rel_user',
     ];
+
+    /**
+     * Whether the tables or the stored names of the tool are still those used before 3.1.
+     */
+    public static function hasLegacyNames(Connection $connection): bool
+    {
+        $schemaManager = $connection->createSchemaManager();
+
+        return $schemaManager->tablesExist([self::LEGACY_TABLES[CAssignment::class]])
+            || ($schemaManager->tablesExist(['tool'])
+                && false !== $connection->fetchOne("SELECT id FROM tool WHERE title = 'student_publication'"));
+    }
 
     /**
      * Run a migration step with the entities mapped to the tables that exist at that point of the upgrade.

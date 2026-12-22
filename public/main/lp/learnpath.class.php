@@ -2841,7 +2841,7 @@ class learnpath
             // then change the lp type to thread it as a normal Chamilo LP not a SCO.
             if (in_array(
                 $lp_item_type,
-                ['quiz', 'document', 'final_item', 'link', 'forum', 'thread', 'student_publication', 'survey']
+                ['quiz', 'document', 'final_item', 'link', 'forum', 'thread', 'assignment', 'survey']
             )
             ) {
                 $lp_type = CLp::LP_TYPE;
@@ -9474,12 +9474,12 @@ document.addEventListener("DOMContentLoaded", function () {
             );
         }
 
-        if (!empty($itemList['student_publication'])) {
+        if (!empty($itemList['assignment'])) {
             $courseBuilder->build_works(
                 api_get_session_id(),
                 $this->get_course_int_id(),
                 true,
-                $itemList['student_publication']
+                $itemList['assignment']
             );
         }
 

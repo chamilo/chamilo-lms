@@ -150,7 +150,7 @@ async function addDocument(documentId) {
   try {
     await assignmentService.addRelDocument(
       {
-        publication: `/api/c_student_publications/${publicationId}`,
+        publication: `/api/c_assignments/${publicationId}`,
         document: `/api/documents/${documentId}`,
       },
       buildCidParams(),

@@ -538,7 +538,7 @@ final class GradebookScoreCalculator
             ->setParameter('gradebookUserId', (int) $user->getId(), Types::INTEGER)
         ;
 
-        $order = $this->getSettingString('gradebook.student_publication_to_take_in_gradebook');
+        $order = $this->getSettingString('gradebook.assignment_to_take_in_gradebook');
         if ('last' === $order) {
             $qb->orderBy('resource.sentDate', 'DESC');
         } else {

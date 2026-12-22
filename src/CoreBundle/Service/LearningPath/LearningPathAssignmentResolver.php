@@ -96,7 +96,7 @@ final readonly class LearningPathAssignmentResolver
     private function getAssignment(CLpItem $item): ?CAssignment
     {
         $path = (string) $item->getPath();
-        if (!\in_array(strtolower(trim($item->getItemType())), ['student_publication', 'assignments'], true)
+        if (!\in_array(strtolower(trim($item->getItemType())), ['assignment', 'assignments'], true)
             || !ctype_digit($path) || (int) $path <= 0
         ) {
             return null;

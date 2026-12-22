@@ -42,7 +42,7 @@ final readonly class AssignmentSubmissionLimit
     public function save(CAssignment $assignment, int $userId, callable $persist): mixed
     {
         $assignmentId = (int) $assignment->getIid();
-        $single = 'true' === $this->settingsManager->getSetting('work.allow_only_one_student_publication_per_user');
+        $single = 'true' === $this->settingsManager->getSetting('work.allow_only_one_assignment_per_user');
 
         return $this->entityManager->getConnection()->transactional(
             static function (Connection $connection) use ($assignmentId, $userId, $single, $persist): mixed {

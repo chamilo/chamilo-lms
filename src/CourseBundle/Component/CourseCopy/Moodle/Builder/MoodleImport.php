@@ -1251,6 +1251,7 @@ class MoodleImport
             'link' => 'link',
             'weblink' => 'link',
             'work' => 'works',
+            'assignment' => 'works',
             'student_publication' => 'works',
             'quiz' => 'quiz',
             'exercise' => 'quiz',
@@ -3904,7 +3905,7 @@ class MoodleImport
                         [
                             'document', 'video', 'quiz', 'quizzes', 'exercise',
                             'survey', 'feedback', 'link', 'weblink', 'url',
-                            'work', 'works', 'student_publication', 'forum',
+                            'work', 'works', 'assignment', 'student_publication', 'forum',
                         ],
                         true
                     )) {
@@ -4349,7 +4350,8 @@ class MoodleImport
 
             case 'work':
             case 'works':
-            case 'student_publication':
+            case 'assignment':
+            case 'student_publication': // backups of older versions
                 $hit = $firstFrom($idx['workBySourceId'] ?? [], $numericCandidates);
                 if (null !== $hit) {
                     return $hit;
@@ -5216,7 +5218,7 @@ class MoodleImport
 
         $WORK_KEY = \defined('RESOURCE_WORK') ? RESOURCE_WORK : 'work';
         $mergedWork = [];
-        foreach (['works', 'work', 'student_publication', $WORK_KEY] as $k) {
+        foreach (['works', 'work', 'assignment', 'student_publication', $WORK_KEY] as $k) {
             if (!empty($res[$k]) && \is_array($res[$k])) {
                 foreach ($res[$k] as $id => $it) {
                     $mergedWork[(int) $id] = $it;

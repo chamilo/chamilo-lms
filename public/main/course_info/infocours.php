@@ -1369,7 +1369,7 @@ $globalGroup = [
 ];
 
 $form->addPanelOption(
-    'student-publication',
+    'assignments',
     get_lang('Assignments'),
     $globalGroup,
     ToolIcon::ASSIGNMENT,

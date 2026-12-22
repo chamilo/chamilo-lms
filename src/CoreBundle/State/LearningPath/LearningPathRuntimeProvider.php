@@ -991,7 +991,7 @@ final readonly class LearningPathRuntimeProvider implements ProviderInterface
             return $this->appendQuery('/main/link/link_goto.php', $params);
         }
 
-        if (\in_array($type, ['student_publication', 'assignments'], true)) {
+        if (\in_array($type, ['assignment', 'assignments'], true)) {
             $assignment = $this->assignmentResolver->resolve($item, $course, $session, $group, $canManage);
             if (!$assignment instanceof CAssignment) {
                 return '';

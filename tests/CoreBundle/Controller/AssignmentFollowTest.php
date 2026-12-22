@@ -54,7 +54,7 @@ final class AssignmentFollowTest extends AbstractApiTest
                 ->setCId((int) $course->getId())
                 ->setVariable(AssignmentFeedbackNotifier::COURSE_SETTING)
                 ->setTitle(AssignmentFeedbackNotifier::COURSE_SETTING)
-                ->setCategory('student_publication')
+                ->setCategory('assignment')
                 ->setValue('1')
         );
 
@@ -194,7 +194,7 @@ final class AssignmentFollowTest extends AbstractApiTest
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']))->request(
             'POST',
-            '/api/c_student_publications?cid='.$ctx['course']->getId(),
+            '/api/c_assignments?cid='.$ctx['course']->getId(),
             [
                 'json' => [
                     'title' => 'Follow Api Created Assignment',
@@ -221,7 +221,7 @@ final class AssignmentFollowTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+            '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -249,7 +249,7 @@ final class AssignmentFollowTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']))->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$ctx['course']->getId(),
+            '/api/c_assignment_comments/upload?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -390,7 +390,7 @@ final class AssignmentFollowTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($learner))->request(
             'POST',
-            '/api/c_student_publication_comments/upload?cid='.$cid.'&sid='.$sid,
+            '/api/c_assignment_comments/upload?cid='.$cid.'&sid='.$sid,
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [

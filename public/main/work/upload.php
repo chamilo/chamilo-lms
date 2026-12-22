@@ -41,7 +41,7 @@ $token = Security::get_token();
 
 $student_can_edit_in_session = api_is_allowed_to_session_edit(false, true);
 
-$onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_student_publication_per_user'));
+$onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_assignment_per_user'));
 
 if ($onlyOnePublication) {
     $count = get_work_count_by_student($user_id, $work_id);

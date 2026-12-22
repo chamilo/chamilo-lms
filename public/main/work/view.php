@@ -153,7 +153,7 @@ if ($isCourseManager) {
 
     if (
         !empty($work->getQualification()) &&
-        'true' === api_get_setting('work.block_student_publication_score_edition')
+        'true' === api_get_setting('work.block_assignment_score_edition')
     ) {
         $allowEdition = false;
     }
@@ -326,8 +326,8 @@ if (null !== $correctionNode) {
             'chamilo_core_resource_download',
             [
                 'id' => $correctionNode->getId(),
-                'tool' => 'student_publication',
-                'type' => 'student_publications_corrections',
+                'tool' => 'assignment',
+                'type' => 'assignments_corrections',
             ]
         ).'?'.api_get_cidreq();
 

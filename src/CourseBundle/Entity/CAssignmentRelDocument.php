@@ -17,7 +17,6 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
-    shortName: 'CStudentPublicationRelDocument',
     operations: [
         new Get(security: "object.getPublication() != null and is_granted('VIEW', object.getPublication().resourceNode)"),
         new Delete(security: "(is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')) and object.getPublication() != null and is_granted('EDIT', object.getPublication().resourceNode)"),

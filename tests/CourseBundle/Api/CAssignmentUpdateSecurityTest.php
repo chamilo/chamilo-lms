@@ -29,7 +29,7 @@ final class CAssignmentUpdateSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))->request(
             'PATCH',
-            '/api/c_student_publications/'.$iid.'?cid='.$ctx['course']->getId(),
+            '/api/c_assignments/'.$iid.'?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'application/merge-patch+json'],
                 'json' => ['qualification' => 100],
@@ -50,7 +50,7 @@ final class CAssignmentUpdateSecurityTest extends AbstractApiTest
 
         $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']))->request(
             'PATCH',
-            '/api/c_student_publications/'.$iid.'?cid='.$ctx['course']->getId(),
+            '/api/c_assignments/'.$iid.'?cid='.$ctx['course']->getId(),
             [
                 'headers' => ['Content-Type' => 'application/merge-patch+json'],
                 'json' => ['qualification' => 20],

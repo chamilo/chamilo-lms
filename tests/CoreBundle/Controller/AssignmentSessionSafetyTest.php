@@ -31,7 +31,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $secondId = $ctx['secondCopy']->getIid();
         $this->createClientWithCredentials()->request(
             'DELETE',
-            '/api/c_student_publications/'.$originalId.'?cid='.$ctx['course']->getId(),
+            '/api/c_assignments/'.$originalId.'?cid='.$ctx['course']->getId(),
         );
         self::assertResponseStatusCodeSame(409);
 
@@ -45,7 +45,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
     public function testDirectItemAccessRequiresTheExactSessionAndDoesNotExposeTheOriginal(): void
     {
         $ctx = $this->createScenario('item_context');
-        $base = '/api/c_student_publications/';
+        $base = '/api/c_assignments/';
         $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId();
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
 
@@ -140,7 +140,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
             foreach ([$ctx['original'], $ctx['secondCopy']] as $assignment) {
                 $client->request(
                     'POST',
-                    '/api/c_student_publications/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
+                    '/api/c_assignments/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
                     [
                         'headers' => ['Content-Type' => 'multipart/form-data'],
                         'extra' => [
@@ -176,7 +176,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
         $response = $client->request(
             'POST',
-            '/api/c_student_publications/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
+            '/api/c_assignments/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -230,7 +230,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         try {
             $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))->request(
                 'POST',
-                '/api/c_student_publications/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
+                '/api/c_assignments/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
                 [
                     'headers' => ['Content-Type' => 'multipart/form-data'],
                     'extra' => [
@@ -273,7 +273,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $assignment->setExtensions('txt');
         $this->getEntityManager()->flush();
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
-        $url = '/api/c_student_publications/upload?cid='.$courseId.'&sid='.$sessionId;
+        $url = '/api/c_assignments/upload?cid='.$courseId.'&sid='.$sessionId;
         $paths = [];
 
         try {

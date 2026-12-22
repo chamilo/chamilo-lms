@@ -173,7 +173,7 @@ final class GlobalReportingAuthorsWorksTest extends KernelTestCase
      */
     private function submission(int $userId, int $courseId, int $sessionId, string $sentAt, ?int $parent): void
     {
-        $node = $this->node('student_publications', 'r3_work_'.$userId.'_'.$sentAt);
+        $node = $this->node('assignments', 'r3_work_'.$userId.'_'.$sentAt);
         $this->insert('c_assignment', ['resource_node_id' => $node, 'parent_id' => $parent, 'user_id' => $userId, 'title' => 'r3_work', 'sent_date' => $sentAt]);
         $this->link($node, $courseId, $sessionId);
     }

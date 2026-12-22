@@ -255,7 +255,7 @@ function readQueryNumber(name, fallback) {
 }
 
 function fileUrl(item) {
-  return `/r/student_publication/student_publications/${encodeURIComponent(item.downloadUuid)}/view`
+  return `/r/assignment/assignments/${encodeURIComponent(item.downloadUuid)}/view`
 }
 
 function downloadUrl(item) {

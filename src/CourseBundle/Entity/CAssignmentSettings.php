@@ -20,7 +20,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'c_assignment_settings')]
 #[ORM\Entity(repositoryClass: CAssignmentSettingsRepository::class)]
 #[ApiResource(
-    shortName: 'CStudentPublicationAssignment',
     operations: [
         new Get(
             controller: NotFoundAction::class,

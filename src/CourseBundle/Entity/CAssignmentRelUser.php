@@ -20,7 +20,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
 #[ORM\Table(name: 'c_assignment_rel_user')]
 #[ORM\Entity]
 #[ApiResource(
-    shortName: 'CStudentPublicationRelUser',
     operations: [
         new Get(security: "object.getPublication() != null and is_granted('VIEW', object.getPublication().resourceNode)"),
         new GetCollection(security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')"),

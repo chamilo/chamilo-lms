@@ -76,7 +76,7 @@ async function addCreatedAssignmentToLearningPath(assignmentId) {
   const context = { cid, sid, gid }
 
   await lpService.addBuilderResource(lpId, context, {
-    resourceType: "student_publication",
+    resourceType: "assignment",
     resourceId: assignmentId,
     parentId: Number(route.query.parent || 0) || null,
     exportAllowed: false,

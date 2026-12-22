@@ -33,7 +33,7 @@ final class CourseGroupToolPrivacyTest extends AbstractApiTest
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['outsider']));
         $query = $this->groupQuery($ctx);
 
-        foreach (['/api/documents', '/api/c_calendar_events', '/api/c_student_publications'] as $endpoint) {
+        foreach (['/api/documents', '/api/c_calendar_events', '/api/c_assignments'] as $endpoint) {
             $client->request('GET', $endpoint.'?'.$query);
             $this->assertResponseStatusCodeSame(403, $endpoint);
         }

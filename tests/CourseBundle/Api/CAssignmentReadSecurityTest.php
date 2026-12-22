@@ -36,7 +36,7 @@ final class CAssignmentReadSecurityTest extends AbstractApiTest
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['peer']))->request(
             'GET',
-            '/api/c_student_publications?cid='.$ctx['course']->getId(),
+            '/api/c_assignments?cid='.$ctx['course']->getId(),
             ['headers' => ['Accept' => 'application/json']]
         );
 
@@ -44,6 +44,70 @@ final class CAssignmentReadSecurityTest extends AbstractApiTest
         $iids = array_column($response->toArray(), 'iid');
         $this->assertNotContains($ctx['submission']->getIid(), $iids);
         $this->assertContains($ctx['assignment']->getIid(), $iids);
+    }
+
+    /**
+     * External applications may still use the paths the API had before 3.1.
+     */
+    public function testThePreviousApiPathsFollowTheSameRules(): void
+    {
+        $ctx = $this->bootstrapScenario('legacy_api', 1);
+        $path = '/api/c_student_publications/'.$ctx['submission']->getIid().'?cid='.$ctx['course']->getId();
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))->request('GET', $path);
+        $this->assertResponseIsSuccessful();
+        $this->assertJsonContains(['@id' => '/api/c_assignments/'.$ctx['submission']->getIid()]);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['peer']))->request('GET', $path);
+        $this->assertResponseStatusCodeSame(403);
+    }
+
+    /**
+     * An IRI with the previous name is accepted in the body of a request too.
+     */
+    public function testThePreviousIriIsAcceptedInARequest(): void
+    {
+        $ctx = $this->bootstrapScenario('legacy_iri', 1);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']))->request(
+            'POST',
+            '/api/c_student_publication_rel_users?cid='.$ctx['course']->getId(),
+            [
+                'headers' => ['Content-Type' => 'application/ld+json'],
+                'json' => [
+                    'publication' => '/api/c_student_publications/'.$ctx['assignment']->getIid(),
+                    'user' => $ctx['student']->getIri(),
+                ],
+            ]
+        );
+        $this->assertResponseStatusCodeSame(201);
+    }
+
+    /**
+     * Contents and e-mails keep links with the previous name of the tool.
+     */
+    public function testThePreviousFileLinksFollowTheSameRules(): void
+    {
+        $ctx = $this->bootstrapScenario('legacy_link', 1);
+        $uuid = $ctx['submission']->getResourceNode()->getUuid();
+
+        $teacherStatus = $peerStatus = [];
+        foreach (['/r/assignment/assignments/', '/r/student_publication/student_publications/'] as $prefix) {
+            $path = $prefix.$uuid.'/link?cid='.$ctx['course']->getId();
+
+            $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['teacher']));
+            $client->request('GET', $path);
+            $teacherStatus[] = $client->getResponse()->getStatusCode();
+
+            $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['peer']));
+            $client->request('GET', $path);
+            $peerStatus[] = $client->getResponse()->getStatusCode();
+        }
+
+        $this->assertSame($teacherStatus[0], $teacherStatus[1]);
+        // The submission has no file here: found, not denied
+        $this->assertSame(404, $teacherStatus[1]);
+        $this->assertSame($peerStatus[0], $peerStatus[1]);
     }
 
     public function testOwnerAndTeacherCanReadSubmission(): void
@@ -77,7 +141,7 @@ final class CAssignmentReadSecurityTest extends AbstractApiTest
     {
         $this->createClientWithCredentials($this->getUserTokenFromUser($user))->request(
             'GET',
-            '/api/c_student_publications/'.$submission->getIid().'?cid='.$course->getId(),
+            '/api/c_assignments/'.$submission->getIid().'?cid='.$course->getId(),
             ['headers' => ['Accept' => 'application/json']]
         );
     }

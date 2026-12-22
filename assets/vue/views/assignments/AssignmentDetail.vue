@@ -313,7 +313,7 @@ const exportPdfDialogVisible = ref(false)
 const includeTeacherOnlyComments = ref(false)
 
 const oneSubmissionPerUser = computed(
-  () => platformConfigStore.getSetting("work.allow_only_one_student_publication_per_user") === "true",
+  () => platformConfigStore.getSetting("work.allow_only_one_assignment_per_user") === "true",
 )
 const maxSubmissions = computed(() =>
   oneSubmissionPerUser.value ? 1 : Number(assignment.value?.assignment?.maxSubmissions ?? 0),

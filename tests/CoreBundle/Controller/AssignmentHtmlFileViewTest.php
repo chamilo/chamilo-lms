@@ -163,15 +163,18 @@ final class AssignmentHtmlFileViewTest extends AbstractApiTest
         $this->assertNotNull($node);
 
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($teacher));
-        $client->request(
-            'GET',
-            '/r/assignment/student_publications/'.$node->getUuid().'/view?cid='.$course->getId()
-        );
-        $this->assertResponseIsSuccessful();
+        // The second one is the link used before 3.1
+        foreach (['/r/assignment/assignments/', '/r/student_publication/student_publications/'] as $prefix) {
+            $client->request(
+                'GET',
+                $prefix.$node->getUuid().'/view?cid='.$course->getId()
+            );
+            $this->assertResponseIsSuccessful();
 
-        $headers = $client->getResponse()->getHeaders(false);
-        $this->assertStringNotContainsString('html', $headers['content-type'][0] ?? '');
-        $this->assertStringNotContainsString('xml', $headers['content-type'][0] ?? '');
-        $this->assertStringStartsWith('attachment', $headers['content-disposition'][0] ?? '');
+            $headers = $client->getResponse()->getHeaders(false);
+            $this->assertStringNotContainsString('html', $headers['content-type'][0] ?? '');
+            $this->assertStringNotContainsString('xml', $headers['content-type'][0] ?? '');
+            $this->assertStringStartsWith('attachment', $headers['content-disposition'][0] ?? '');
+        }
     }
 }

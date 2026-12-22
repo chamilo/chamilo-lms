@@ -129,7 +129,7 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->insert('c_assignment', ['user_id' => $a, 'title' => 'r3_assignment']);
         $assignment = (int) $this->conn()->lastInsertId();
         foreach ([[$assignment, 'r3_work_1'], [$assignment, 'r3_work_2'], [null, 'r3_work_root']] as [$parent, $title]) {
-            $node = $this->node('student_publications', $title);
+            $node = $this->node('assignments', $title);
             $this->insert('c_assignment', ['resource_node_id' => $node, 'user_id' => $a, 'parent_id' => $parent, 'title' => $title]);
             $this->link($node, 1);
         }
@@ -166,7 +166,7 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->insert('c_assignment', ['user_id' => $a, 'title' => 'r3_assignment_gone']);
         $assignment = (int) $this->conn()->lastInsertId();
         foreach ([$a, $gone] as $i => $uid) {
-            $node = $this->node('student_publications', 'r3_gwork'.$i);
+            $node = $this->node('assignments', 'r3_gwork'.$i);
             $this->insert('c_assignment', ['resource_node_id' => $node, 'user_id' => $uid, 'parent_id' => $assignment, 'title' => 'r3_gwork'.$i]);
             $this->link($node, 1);
         }

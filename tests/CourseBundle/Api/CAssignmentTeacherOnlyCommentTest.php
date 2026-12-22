@@ -490,7 +490,7 @@ final class CAssignmentTeacherOnlyCommentTest extends AbstractApiTest
 
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($author))->request(
             'POST',
-            '/api/c_student_publication_comments/upload'.$cidReq,
+            '/api/c_assignment_comments/upload'.$cidReq,
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => ['parameters' => $parameters],
@@ -506,7 +506,7 @@ final class CAssignmentTeacherOnlyCommentTest extends AbstractApiTest
     private function listedComments(User $reader, string $query): array
     {
         $response = $this->createClientWithCredentials($this->getUserTokenFromUser($reader))
-            ->request('GET', '/api/c_student_publication_comments'.$query)
+            ->request('GET', '/api/c_assignment_comments'.$query)
         ;
         $this->assertResponseIsSuccessful();
 

@@ -86,12 +86,12 @@ final class CourseResourceCollectionSecurityTest extends AbstractApiTest
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['studentA']));
         $cid = 'cid='.$ctx['courseA']->getId();
 
-        $ids = $this->getIds($client, '/api/c_student_publication_comments?'.$cid.'&publication.iid='.$submissionB->getIid());
+        $ids = $this->getIds($client, '/api/c_assignment_comments?'.$cid.'&publication.iid='.$submissionB->getIid());
         $this->assertSame([], $ids);
 
-        $ids = $this->getIds($client, '/api/c_student_publication_comments?'.$cid.'&publication.iid='.$submissionA->getIid());
-        $this->assertSame(['/api/c_student_publication_comments/'.$commentA->getIid()], $ids);
-        $this->assertNotContains('/api/c_student_publication_comments/'.$commentB->getIid(), $ids);
+        $ids = $this->getIds($client, '/api/c_assignment_comments?'.$cid.'&publication.iid='.$submissionA->getIid());
+        $this->assertSame(['/api/c_assignment_comments/'.$commentA->getIid()], $ids);
+        $this->assertNotContains('/api/c_assignment_comments/'.$commentB->getIid(), $ids);
     }
 
     public function testGroupsOfAnotherCourseAreNotListed(): void

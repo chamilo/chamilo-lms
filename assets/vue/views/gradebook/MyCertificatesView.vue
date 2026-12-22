@@ -76,6 +76,40 @@
               </div>
             </template>
           </Column>
+          <Column
+            v-if="showVisibility"
+            :header="t('Visibility')"
+          >
+            <template #body="{ data }">
+              <div
+                v-if="data.certificate?.viewUrl && (data.certificate.canPublish || data.certificate.publish)"
+                class="flex items-center gap-2"
+              >
+                <span class="text-xs text-gray-90">
+                  {{ data.certificate.publish ? t("Public") : t("Private") }}
+                </span>
+                <BaseButton
+                  :label="data.certificate.publish ? t('Make private') : t('Make public')"
+                  :icon="data.certificate.publish ? 'unlock' : 'lock'"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  :disabled="isUpdatingVisibility"
+                  :data-testid="`certificate-visibility-${data.id}`"
+                  @click="confirmVisibility(data)"
+                />
+                <BaseButton
+                  v-if="data.certificate.publish"
+                  :label="t('Copy link')"
+                  icon="link"
+                  only-icon
+                  size="small"
+                  type="primary-text"
+                  @click="copyLink(data.certificate.viewUrl)"
+                />
+              </div>
+            </template>
+          </Column>
           <Column :header="t('Actions')">
             <template #body="{ data }">
               <div class="flex justify-end gap-1">
@@ -156,6 +190,40 @@
               </div>
             </template>
           </Column>
+          <Column
+            v-if="showVisibility"
+            :header="t('Visibility')"
+          >
+            <template #body="{ data }">
+              <div
+                v-if="data.certificate?.viewUrl && (data.certificate.canPublish || data.certificate.publish)"
+                class="flex items-center gap-2"
+              >
+                <span class="text-xs text-gray-90">
+                  {{ data.certificate.publish ? t("Public") : t("Private") }}
+                </span>
+                <BaseButton
+                  :label="data.certificate.publish ? t('Make private') : t('Make public')"
+                  :icon="data.certificate.publish ? 'unlock' : 'lock'"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  :disabled="isUpdatingVisibility"
+                  :data-testid="`certificate-visibility-${data.id}`"
+                  @click="confirmVisibility(data)"
+                />
+                <BaseButton
+                  v-if="data.certificate.publish"
+                  :label="t('Copy link')"
+                  icon="link"
+                  only-icon
+                  size="small"
+                  type="primary-text"
+                  @click="copyLink(data.certificate.viewUrl)"
+                />
+              </div>
+            </template>
+          </Column>
           <Column :header="t('Actions')">
             <template #body="{ data }">
               <div class="flex justify-end gap-1">
@@ -201,9 +269,15 @@ const { requireConfirmation } = useConfirmation()
 const certificates = ref(null)
 const isLoading = ref(false)
 const isUpdatingConsent = ref(false)
+const isUpdatingVisibility = ref(false)
 
 const courseCertificates = computed(() => certificates.value?.courseCertificates || [])
 const sessionCertificates = computed(() => certificates.value?.sessionCertificates || [])
+const showVisibility = computed(() =>
+  [...courseCertificates.value, ...sessionCertificates.value].some(
+    ({ certificate }) => certificate?.canPublish || certificate?.publish,
+  ),
+)
 
 async function loadCertificates() {
   isLoading.value = true
@@ -242,6 +316,44 @@ async function updatePublicationConsent(certificateId, approve) {
     showErrorNotification(getErrorMessage(error))
   } finally {
     isUpdatingConsent.value = false
+  }
+}
+
+function confirmVisibility(row) {
+  const publish = !row.certificate.publish
+  requireConfirmation({
+    message: publish
+      ? t(
+          "Anyone with the link will be able to open this certificate without logging in. It may also appear in the public certificate search. Continue?",
+        )
+      : t("Make this certificate private? Its public link will stop working."),
+    accept: () => updateVisibility(row.id, publish),
+  })
+}
+
+async function updateVisibility(certificateId, publish) {
+  isUpdatingVisibility.value = true
+
+  try {
+    await gradebookService.setCertificateVisibility(certificateId, publish)
+    await loadCertificates()
+    showSuccessNotification(publish ? t("The certificate is now public") : t("The certificate is now private"))
+  } catch (error) {
+    showErrorNotification(getErrorMessage(error))
+  } finally {
+    isUpdatingVisibility.value = false
+  }
+}
+
+async function copyLink(viewUrl) {
+  const link = new URL(viewUrl, window.location.origin).href
+
+  try {
+    await navigator.clipboard.writeText(link)
+    showSuccessNotification(t("Link copied"))
+  } catch {
+    // The clipboard is not available on sites without HTTPS.
+    window.prompt(t("Copy link"), link)
   }
 }
 

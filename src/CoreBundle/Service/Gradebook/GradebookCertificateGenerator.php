@@ -441,6 +441,18 @@ final readonly class GradebookCertificateGenerator
         ]);
     }
 
+    /**
+     * Whether the platform and the course of the certificate allow public certificates.
+     */
+    public function canBePublished(GradebookCertificate $certificate): bool
+    {
+        $course = $certificate->getCategory()?->getCourse();
+
+        return $course instanceof Course
+            && 'true' === (string) $this->settingsManager->getSetting('certificate.allow_public_certificates', true)
+            && $this->isPublicCertificateEnabledForCourse($course);
+    }
+
     public function isPublicCertificateEnabledForCourse(Course $course): bool
     {
         $settings = $this->entityManager->getRepository(CCourseSetting::class)->findBy(

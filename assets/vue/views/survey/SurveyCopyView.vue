@@ -18,13 +18,6 @@
 
     <div class="border-b border-gray-20" />
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,24rem)]">
       <form
         class="space-y-5 rounded-xl border border-gray-25 bg-white p-5 shadow-sm"
@@ -135,7 +128,7 @@ import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -145,7 +138,6 @@ const survey = ref({})
 const targets = ref([])
 const selectedTargetKey = ref("")
 const searchQuery = ref("")
-const errorMessage = ref("")
 const isLoading = ref(false)
 const isSaving = ref(false)
 let searchTimer = null
@@ -177,7 +169,6 @@ function buildListRoute() {
 
 async function loadCopyForm() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.getSurveyCopy(
@@ -193,7 +184,7 @@ async function loadCopyForm() {
     }
   } catch (error) {
     console.error("Error loading survey copy form", error)
-    errorMessage.value = error?.response?.data?.["hydra:description"] || t("Could not load copy form")
+    showErrorNotification(error?.response?.data?.["hydra:description"] || t("Could not load copy form"))
   } finally {
     isLoading.value = false
   }
@@ -229,7 +220,6 @@ async function copySurvey() {
   }
 
   isSaving.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.copySurveyToTarget(
@@ -246,7 +236,7 @@ async function copySurvey() {
     await loadCopyForm()
   } catch (error) {
     console.error("Error copying survey", error)
-    errorMessage.value = error?.response?.data?.["hydra:description"] || t("Could not copy survey")
+    showErrorNotification(error?.response?.data?.["hydra:description"] || t("Could not copy survey"))
   } finally {
     isSaving.value = false
   }

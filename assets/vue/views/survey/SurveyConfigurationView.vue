@@ -40,16 +40,6 @@
     </div>
 
     <div
-      v-if="errorMessage"
-      ref="errorAlertRef"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
-      role="alert"
-      tabindex="-1"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
       class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
     >
@@ -462,7 +452,7 @@ import surveyTemplateService from "../../services/surveyTemplateService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -470,8 +460,6 @@ const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 const isLoading = ref(false)
 const isSaving = ref(false)
 const formSubmitted = ref(false)
-const errorMessage = ref("")
-const errorAlertRef = ref(null)
 const firstInvalidFieldId = ref("")
 const questionUrl = ref("")
 const settings = ref({})
@@ -756,7 +744,6 @@ function normalizeForm(data) {
 
 async function loadConfiguration() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getSurveyConfiguration(
@@ -766,7 +753,7 @@ async function loadConfiguration() {
     normalizeForm(data)
   } catch (error) {
     console.error("Error loading survey configuration", error)
-    errorMessage.value = getApiErrorMessage(error, t("Could not load survey configuration"))
+    showErrorNotification(getApiErrorMessage(error, t("Could not load survey configuration")))
   } finally {
     isLoading.value = false
   }
@@ -799,7 +786,6 @@ async function applySelectedTemplate() {
     return
   }
 
-  errorMessage.value = ""
   isApplyingTemplate.value = true
 
   try {
@@ -819,8 +805,7 @@ async function applySelectedTemplate() {
     showSuccessNotification(t("Template applied. Review the survey settings and save to create it."))
   } catch (error) {
     console.error("Error loading survey template", error)
-    errorMessage.value = getApiErrorMessage(error, t("Could not load survey template"))
-    await scrollToFeedback()
+    showErrorNotification(getApiErrorMessage(error, t("Could not load survey template")))
   } finally {
     isApplyingTemplate.value = false
   }
@@ -830,42 +815,42 @@ function validateForm() {
   firstInvalidFieldId.value = ""
 
   if (!isEditMode.value && !form.value.code.trim()) {
-    errorMessage.value = t("The survey code is required.")
+    showWarningNotification(t("The survey code is required."))
     firstInvalidFieldId.value = "survey_code"
 
     return false
   }
 
   if (!stripHtml(form.value.title).trim()) {
-    errorMessage.value = t("The survey title is required.")
+    showWarningNotification(t("The survey title is required."))
     firstInvalidFieldId.value = "survey_title"
 
     return false
   }
 
   if (!form.value.availableFrom) {
-    errorMessage.value = t("Invalid date")
+    showWarningNotification(t("Invalid date"))
     firstInvalidFieldId.value = "available_from"
 
     return false
   }
 
   if (!form.value.availableUntil) {
-    errorMessage.value = t("Invalid date")
+    showWarningNotification(t("Invalid date"))
     firstInvalidFieldId.value = "available_until"
 
     return false
   }
 
   if (form.value.availableFrom > form.value.availableUntil) {
-    errorMessage.value = t("The first date should be before the end date")
+    showWarningNotification(t("The first date should be before the end date"))
     firstInvalidFieldId.value = "available_from"
 
     return false
   }
 
   if (form.value.gradebookEnabled && !form.value.gradebookCategoryId) {
-    errorMessage.value = t("Select assessment")
+    showWarningNotification(t("Select assessment"))
     firstInvalidFieldId.value = "category_id"
     showAdvancedSettings.value = true
 
@@ -900,16 +885,6 @@ function buildPayload() {
   return payload
 }
 
-async function scrollToFeedback() {
-  await nextTick()
-
-  const alert = errorAlertRef.value
-  if (alert?.scrollIntoView) {
-    alert.scrollIntoView({ behavior: "smooth", block: "center" })
-    alert.focus?.({ preventScroll: true })
-  }
-}
-
 async function focusFirstInvalidField() {
   await nextTick()
 
@@ -917,15 +892,14 @@ async function focusFirstInvalidField() {
   const element = document.querySelector(selector)
   const focusTarget = element?.querySelector?.("input, textarea, select, button, [contenteditable='true']") || element
 
+  focusTarget?.scrollIntoView?.({ behavior: "smooth", block: "center" })
   focusTarget?.focus?.({ preventScroll: true })
 }
 
 async function submitForm() {
   formSubmitted.value = true
-  errorMessage.value = ""
 
   if (!validateForm()) {
-    await scrollToFeedback()
     await focusFirstInvalidField()
 
     return
@@ -970,8 +944,7 @@ async function submitForm() {
     showSuccessNotification(t("The survey has been saved successfully"))
   } catch (error) {
     console.error("Error saving survey configuration", error)
-    errorMessage.value = getApiErrorMessage(error, t("Could not save survey configuration"))
-    await scrollToFeedback()
+    showErrorNotification(getApiErrorMessage(error, t("Could not save survey configuration")))
   } finally {
     isSaving.value = false
   }

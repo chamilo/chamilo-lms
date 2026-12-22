@@ -40,13 +40,6 @@
     <div class="border-b border-gray-20" />
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="isLearningPathContext && questions.length === 0 && !isLoading"
       class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
     >
@@ -342,7 +335,6 @@
       </div>
     </form>
 
-
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No questions found')"
@@ -503,7 +495,7 @@ import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -520,7 +512,6 @@ const isSaving = ref(false)
 const isFinishingLearningPath = ref(false)
 const isFormVisible = ref(false)
 const isEditing = ref(false)
-const errorMessage = ref("")
 const form = ref(createEmptyForm())
 const newCategoryLabel = ref("")
 const formSection = ref(null)
@@ -728,7 +719,6 @@ async function finishLearningPathSurvey() {
   }
 
   isFinishingLearningPath.value = true
-  errorMessage.value = ""
 
   try {
     if (learningPathItemId.value <= 0) {
@@ -748,7 +738,7 @@ async function finishLearningPathSurvey() {
     await router.push(buildLearningPathBuilderRoute())
   } catch (error) {
     console.error("Error adding survey to learning path", error)
-    errorMessage.value = error?.response?.data?.detail || t("An error occurred. Please try again.")
+    showErrorNotification(error?.response?.data?.detail || t("An error occurred. Please try again."))
   } finally {
     isFinishingLearningPath.value = false
   }
@@ -772,14 +762,13 @@ function normalizeResponse(data) {
 
 async function loadQuestions() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getSurveyQuestions(getContextParams(), surveyId.value)
     normalizeResponse(data)
   } catch (error) {
     console.error("Error loading survey questions", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey questions")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey questions"))
   } finally {
     isLoading.value = false
   }
@@ -793,27 +782,27 @@ function confirmDeleteCategory(category) {
 }
 
 async function deleteCategory(category) {
-  errorMessage.value = ""
   try {
     await surveyService.deletePersonalityCategory(getContextParams(), surveyId.value, category.id)
     await loadQuestions()
     showSuccessNotification(t("Deleted"))
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.error || t("Could not delete category")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.error || t("Could not delete category"),
+    )
   }
 }
 
 async function addCategory() {
   if (!newCategoryLabel.value.trim()) return
   isSaving.value = true
-  errorMessage.value = ""
   try {
     await surveyService.addPersonalityCategory(getContextParams(), surveyId.value, newCategoryLabel.value.trim())
     newCategoryLabel.value = ""
     await loadQuestions()
     showSuccessNotification(t("Category added"))
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.error || t("Could not add category")
+    showErrorNotification(error?.response?.data?.detail || error?.response?.data?.error || t("Could not add category"))
   } finally {
     isSaving.value = false
   }
@@ -827,7 +816,6 @@ function startCreate(type = "open") {
   if (settings.value.markQuestionAsRequired) {
     form.value.isRequired = true
   }
-  errorMessage.value = ""
   showForm()
 }
 
@@ -846,7 +834,6 @@ function startEdit(question) {
     sort: Number(question.sort || Number.MAX_SAFE_INTEGER),
     options: normalizeOptionsForForm(question.options || []),
   }
-  errorMessage.value = ""
   showForm()
 }
 
@@ -979,24 +966,24 @@ function displayText(value, fallback = "") {
 
 function validateForm() {
   if (!stripHtml(form.value.question).trim()) {
-    errorMessage.value = t("The question text is required.")
+    showWarningNotification(t("The question text is required."))
     return false
   }
 
   if (form.value.type === "score" && Number(form.value.maxValue || 0) <= 0) {
-    errorMessage.value = t("The maximum score is required.")
+    showWarningNotification(t("The maximum score is required."))
     return false
   }
 
   if (Number(form.value.parentQuestionId || 0) > 0 && Number(form.value.parentOptionId || 0) <= 0) {
-    errorMessage.value = t("Please select a parent option.")
+    showWarningNotification(t("Please select a parent option."))
     return false
   }
 
   if (isPersonalityQuestionType.value && editableOptions.value.some(
     (option) => !personalityCategories.value.some((category) => category.id === Number(option.value)),
   )) {
-    errorMessage.value = t("Every personality option must have a valid category.")
+    showWarningNotification(t("Every personality option must have a valid category."))
     return false
   }
 
@@ -1004,7 +991,7 @@ function validateForm() {
     const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
     const minimumOptions = form.value.type === "score" ? 1 : 2
     if (filledOptions.length < minimumOptions) {
-      errorMessage.value = t("Please fill all answer options.")
+      showWarningNotification(t("Please fill all answer options."))
       return false
     }
   }
@@ -1036,7 +1023,6 @@ function buildPayload() {
 }
 
 async function submitQuestion() {
-  errorMessage.value = ""
 
   if (!validateForm()) {
     return
@@ -1057,7 +1043,7 @@ async function submitQuestion() {
     showSuccessNotification(isEditing.value ? t("QuestionUpdated") : t("The question has been added."))
   } catch (error) {
     console.error("Error saving survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not save survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not save survey question"))
   } finally {
     isSaving.value = false
   }
@@ -1077,7 +1063,7 @@ async function deleteQuestion(question) {
     showSuccessNotification(t("Deleted"))
   } catch (error) {
     console.error("Error deleting survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not delete survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not delete survey question"))
   }
 }
 
@@ -1088,7 +1074,7 @@ async function moveQuestion(question, direction) {
     showSuccessNotification(t("The question has been moved"))
   } catch (error) {
     console.error("Error moving survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not move survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not move survey question"))
   }
 }
 
@@ -1099,7 +1085,7 @@ async function copyQuestion(question) {
     showSuccessNotification(t("The question has been added."))
   } catch (error) {
     console.error("Error copying survey question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not copy survey question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not copy survey question"))
   }
 }
 

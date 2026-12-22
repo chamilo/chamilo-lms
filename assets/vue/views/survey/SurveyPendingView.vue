@@ -18,13 +18,6 @@
 
     <div class="border-b border-gray-20" />
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
     <BaseTable
       :is-loading="isLoading"
       :text-for-empty="t('No surveys found')"
@@ -117,6 +110,7 @@
 <script setup>
 import { onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import surveyService from "../../services/surveyService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
@@ -124,11 +118,11 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const pendingSurveys = ref([])
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 function buildAnswerRoute(item) {
   return {
@@ -184,14 +178,13 @@ function formatDate(date) {
 
 async function loadPendingSurveys() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getPendingSurveys()
     pendingSurveys.value = Array.isArray(data.items) ? data.items : []
   } catch (error) {
     console.error("Error loading pending surveys", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey"))
   } finally {
     isLoading.value = false
   }

@@ -31,20 +31,6 @@
 
     <div class="border-b border-gray-20" />
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
-
     <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
       <div class="mb-4 flex flex-col gap-1">
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Questions") }}</h2>
@@ -412,6 +398,7 @@
 <script setup>
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -426,6 +413,7 @@ import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyTemplateService from "../../services/surveyTemplateService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 const { requireConfirmation } = useConfirmation()
@@ -437,8 +425,6 @@ const isLoading = ref(false)
 const isSaving = ref(false)
 const isFormVisible = ref(false)
 const isEditing = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const form = ref(createEmptyForm())
 const formSection = ref(null)
 
@@ -547,20 +533,19 @@ async function loadTemplate() {
     templateTitle.value = data.title || ""
   } catch (error) {
     console.error("Error loading survey template", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey template")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey template"))
   }
 }
 
 async function loadQuestions() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyTemplateService.getQuestions(templateId.value)
     normalizeResponse(data)
   } catch (error) {
     console.error("Error loading survey template questions", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not load survey template questions")
+    showErrorNotification(error?.response?.data?.detail || t("Could not load survey template questions"))
   } finally {
     isLoading.value = false
   }
@@ -571,8 +556,6 @@ function startCreate(type = "open") {
   form.value = createEmptyForm()
   form.value.type = type
   applyTypeDefaults(form.value.type)
-  successMessage.value = ""
-  errorMessage.value = ""
   showForm()
 }
 
@@ -591,8 +574,6 @@ function startEdit(question) {
     sort: Number(question.sort || Number.MAX_SAFE_INTEGER),
     options: normalizeOptionsForForm(question.options || []),
   }
-  successMessage.value = ""
-  errorMessage.value = ""
   showForm()
 }
 
@@ -707,22 +688,22 @@ function displayText(value, fallback = "") {
 
 function validateForm() {
   if (!stripHtml(form.value.question).trim()) {
-    errorMessage.value = t("The question text is required.")
+    showWarningNotification(t("The question text is required."))
     return false
   }
   if (form.value.type === "score" && Number(form.value.maxValue || 0) <= 0) {
-    errorMessage.value = t("The maximum score is required.")
+    showWarningNotification(t("The maximum score is required."))
     return false
   }
   if (Number(form.value.parentQuestionId || 0) > 0 && Number(form.value.parentOptionId || 0) <= 0) {
-    errorMessage.value = t("Please select a parent option.")
+    showWarningNotification(t("Please select a parent option."))
     return false
   }
   if (needsOptions.value) {
     const filledOptions = editableOptions.value.filter((option) => stripHtml(option.text).trim())
     const minimumOptions = form.value.type === "score" ? 1 : 2
     if (filledOptions.length < minimumOptions) {
-      errorMessage.value = t("Please fill all answer options.")
+      showWarningNotification(t("Please fill all answer options."))
       return false
     }
   }
@@ -754,9 +735,6 @@ function buildPayload() {
 }
 
 async function submitQuestion() {
-  errorMessage.value = ""
-  successMessage.value = ""
-
   if (!validateForm()) {
     return
   }
@@ -771,10 +749,10 @@ async function submitQuestion() {
     )
     normalizeResponse(data)
     cancelForm()
-    successMessage.value = wasEditing ? t("QuestionUpdated") : t("The question has been added.")
+    showSuccessNotification(wasEditing ? t("QuestionUpdated") : t("The question has been added."))
   } catch (error) {
     console.error("Error saving survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not save survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not save survey template question"))
   } finally {
     isSaving.value = false
   }
@@ -795,10 +773,10 @@ async function deleteQuestion(question) {
     } else {
       await loadQuestions()
     }
-    successMessage.value = t("Deleted")
+    showSuccessNotification(t("Deleted"))
   } catch (error) {
     console.error("Error deleting survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not delete survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not delete survey template question"))
   }
 }
 
@@ -806,10 +784,10 @@ async function moveQuestion(question, direction) {
   try {
     const data = await surveyTemplateService.moveQuestion(templateId.value, question.id, direction)
     normalizeResponse(data)
-    successMessage.value = t("The question has been moved")
+    showSuccessNotification(t("The question has been moved"))
   } catch (error) {
     console.error("Error moving survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not move survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not move survey template question"))
   }
 }
 
@@ -817,10 +795,10 @@ async function copyQuestion(question) {
   try {
     const data = await surveyTemplateService.copyQuestion(templateId.value, question.id)
     normalizeResponse(data)
-    successMessage.value = t("The question has been added.")
+    showSuccessNotification(t("The question has been added."))
   } catch (error) {
     console.error("Error copying survey template question", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not copy survey template question")
+    showErrorNotification(error?.response?.data?.detail || t("Could not copy survey template question"))
   }
 }
 

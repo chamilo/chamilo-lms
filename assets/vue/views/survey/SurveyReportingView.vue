@@ -81,13 +81,6 @@
       </p>
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
     <template v-if="!reportAccessDenied">
       <PersonalityProfileChart
         v-if="report.personalityProfile?.length"
@@ -235,6 +228,7 @@
 <script setup>
 import { computed, defineComponent, h, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
@@ -244,6 +238,7 @@ import surveyService from "../../services/surveyService"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -279,7 +274,6 @@ const report = ref({})
 const activeReport = ref(reportTypeFromQuery())
 const selectedUser = ref(route.query.user ? String(route.query.user) : "")
 const isLoading = ref(false)
-const errorMessage = ref("")
 const reportAccessDenied = ref(false)
 
 const reportTypes = computed(() => report.value.reportTypes || [])
@@ -426,7 +420,6 @@ function buildListRoute() {
 
 async function loadReporting() {
   isLoading.value = true
-  errorMessage.value = ""
   reportAccessDenied.value = false
 
   try {
@@ -441,7 +434,7 @@ async function loadReporting() {
       return
     }
 
-    errorMessage.value = detail || t("Could not load survey reporting")
+    showErrorNotification(detail || t("Could not load survey reporting"))
   } finally {
     isLoading.value = false
   }

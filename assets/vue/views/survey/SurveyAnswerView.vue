@@ -34,13 +34,6 @@
     <div class="border-b border-gray-20" />
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="previewMode"
       class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
     >
@@ -474,7 +467,7 @@ import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -494,7 +487,6 @@ const isFinished = ref(false)
 const message = ref("")
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
 const currentPageIndex = ref(0)
 
 const surveyId = computed(() => Number(route.params.surveyId || 0))
@@ -600,7 +592,6 @@ function normalizeResponse(data) {
   profileValues.value = buildProfileValues(profileFields.value)
 }
 
-
 function buildProfileValues(fields) {
   const values = {}
   fields.forEach((field) => {
@@ -647,7 +638,6 @@ function extractOtherAnswers(values) {
 
 async function loadSurvey() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getSurveyAnswer(getContextParams(), surveyId.value)
@@ -672,7 +662,7 @@ async function loadSurvey() {
     }
 
     console.error("Error loading survey answer form", error)
-    errorMessage.value = backendMessage || t("Could not load survey")
+    showErrorNotification(backendMessage || t("Could not load survey"))
   } finally {
     isLoading.value = false
   }
@@ -818,7 +808,7 @@ function validateProfileFields() {
     const value = profileValues.value[field.key]
     const hasValue = Array.isArray(value) ? value.length > 0 : String(value ?? "").trim() !== ""
     if (!hasValue) {
-      errorMessage.value = t("Please complete the required profile fields.")
+      showWarningNotification(t("Please complete the required profile fields."))
 
       return false
     }
@@ -848,7 +838,7 @@ function validateCurrentPage() {
     }
 
     if (!hasAnswerValue(question.type, value)) {
-      errorMessage.value = t("Please answer all mandatory questions.")
+      showWarningNotification(t("Please answer all mandatory questions."))
       return false
     }
   }
@@ -889,7 +879,6 @@ function hasAnswerValue(type, value) {
 }
 
 function goToNextPage() {
-  errorMessage.value = ""
   if (!validateCurrentPage()) {
     return
   }
@@ -908,7 +897,6 @@ function goToPreviousPage() {
 }
 
 async function submitSurvey() {
-  errorMessage.value = ""
 
   if (previewMode.value || !canSubmit.value) {
     return
@@ -937,7 +925,7 @@ async function submitSurvey() {
     }
   } catch (error) {
     console.error("Error submitting survey answers", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not save survey answers")
+    showErrorNotification(error?.response?.data?.detail || t("Could not save survey answers"))
   } finally {
     isSaving.value = false
   }

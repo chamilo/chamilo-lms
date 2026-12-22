@@ -112,13 +112,6 @@
     </form>
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="selectedSurveyIds.length > 0"
       class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm shadow-sm"
     >
@@ -484,7 +477,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -496,7 +489,6 @@ const canManage = ref(false)
 const canCreate = ref(false)
 const isLoading = ref(false)
 const isCreatingSatisfactionSurvey = ref(false)
-const errorMessage = ref("")
 const selectedSurveyIds = ref([])
 const searchTerm = ref(getSearchQuery())
 const isSearchVisible = ref(Boolean(getSearchQuery()))
@@ -558,7 +550,6 @@ function buildMeetingCreateRoute() {
 }
 
 async function createSatisfactionSurvey() {
-  errorMessage.value = ""
   isCreatingSatisfactionSurvey.value = true
 
   try {
@@ -578,10 +569,11 @@ async function createSatisfactionSurvey() {
     )
   } catch (error) {
     console.error("Error creating training satisfaction survey", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not create satisfaction survey")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not create satisfaction survey"),
+    )
   } finally {
     isCreatingSatisfactionSurvey.value = false
   }
@@ -752,7 +744,6 @@ async function clearSearch() {
 
 async function loadSurveys() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.getSurveyList(getListParams())
@@ -763,7 +754,7 @@ async function loadSurveys() {
     pruneSelection()
   } catch (error) {
     console.error("Error loading surveys", error)
-    errorMessage.value = t("Could not load surveys")
+    showErrorNotification(t("Could not load surveys"))
   } finally {
     isLoading.value = false
   }
@@ -820,7 +811,6 @@ function confirmBulkDelete() {
 }
 
 async function performBulkDelete() {
-  errorMessage.value = ""
   isLoading.value = true
 
   try {
@@ -831,10 +821,11 @@ async function performBulkDelete() {
     await loadSurveys()
   } catch (error) {
     console.error("Error running survey bulk delete", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not delete selected surveys")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not delete selected surveys"),
+    )
   } finally {
     isLoading.value = false
   }
@@ -891,7 +882,6 @@ function confirmSurveyAction(survey, action) {
 }
 
 async function performSurveyAction(survey, action) {
-  errorMessage.value = ""
   isLoading.value = true
 
   try {
@@ -901,10 +891,11 @@ async function performSurveyAction(survey, action) {
     await loadSurveys()
   } catch (error) {
     console.error("Error running survey action", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not complete survey action")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not complete survey action"),
+    )
   } finally {
     isLoading.value = false
   }

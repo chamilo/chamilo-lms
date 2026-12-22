@@ -23,13 +23,6 @@
       </div>
     </div>
 
-    <div
-      v-if="errorMessage"
-      class="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="grid gap-4 md:grid-cols-3">
       <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
         <p class="text-sm text-gray-500">{{ t("Invited") }}</p>
@@ -454,7 +447,7 @@ import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -483,7 +476,6 @@ const autoInviteNewLearners = ref(false)
 const externalEmails = ref("")
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
 const activeTab = ref("invited")
 
 const surveyId = computed(() => Number(route.params.surveyId || 0))
@@ -630,7 +622,6 @@ function applyHistory(response) {
 async function loadHistoryPage(page) {
   const requestId = ++historyRequestId
   isHistoryLoading.value = true
-  errorMessage.value = ""
   try {
     const response = await surveyService.getSurveyInvitations({ ...getContextParams(), historyPage: page }, surveyId.value)
     if (requestId === historyRequestId) {
@@ -639,7 +630,7 @@ async function loadHistoryPage(page) {
   } catch (error) {
     if (requestId === historyRequestId) {
       console.error("Error loading invitation history", error)
-      errorMessage.value = t("Could not load survey invitations")
+      showErrorNotification(t("Could not load survey invitations"))
     }
   } finally {
     if (requestId === historyRequestId) {
@@ -657,7 +648,6 @@ async function loadInvitationData() {
   isHistoryLoading.value = false
   applyHistory({})
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await surveyService.getSurveyInvitations(getContextParams(), surveyId.value)
@@ -688,17 +678,16 @@ async function loadInvitationData() {
   } catch (error) {
     console.error("Error loading survey invitations", error)
     const detail = error?.response?.data?.detail || error?.response?.data?.message || ""
-    errorMessage.value = detail ? `${t("Could not load survey invitations")}: ${detail}` : t("Could not load survey invitations")
+    showErrorNotification(detail ? `${t("Could not load survey invitations")}: ${detail}` : t("Could not load survey invitations"))
   } finally {
     isLoading.value = false
   }
 }
 
 async function publishSurvey() {
-  errorMessage.value = ""
 
   if (sendMail.value && (!mailSubject.value.trim() || !mailText.value.trim())) {
-    errorMessage.value = t("Mail subject and message are required when sending mail.")
+    showWarningNotification(t("Mail subject and message are required when sending mail."))
     return
   }
 
@@ -738,7 +727,9 @@ async function publishSurvey() {
       externalEmails.value = (response.failedExternalEmails || []).join("\n")
       resendToAll.value = false
       remindUnanswered.value = false
-      errorMessage.value = t('Some external invitations could not be sent. Check the mail configuration and retry the failed recipients.')
+      showErrorNotification(
+        t("Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."),
+      )
     } else {
       externalEmails.value = ""
     }
@@ -751,7 +742,7 @@ async function publishSurvey() {
     showSuccessNotification(t(response.message || "Survey published", response.messageParameters || []))
   } catch (error) {
     console.error("Error publishing survey", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not publish survey")
+    showErrorNotification(error?.response?.data?.detail || t("Could not publish survey"))
   } finally {
     isSaving.value = false
   }
@@ -767,7 +758,7 @@ async function copyText(text) {
     showSuccessNotification(t("Copied"))
   } catch (error) {
     console.error("Error copying survey link", error)
-    errorMessage.value = t("Could not copy the link")
+    showErrorNotification(t("Could not copy the link"))
   }
 }
 

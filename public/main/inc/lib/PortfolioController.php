@@ -1681,11 +1681,20 @@ class PortfolioController
             ;
         }
 
-        return $queryBuilder
+        $items = $queryBuilder
             ->orderBy('node.createdAt', 'DESC')
             ->getQuery()
             ->getResult()
         ;
+
+        if ($currentUserId !== $this->owner->getId()) {
+            $items = array_values(array_filter(
+                $items,
+                fn (Portfolio $item) => $this->canCurrentUserAccessCourseItem($item)
+            ));
+        }
+
+        return $items;
     }
 
     private function getCommentsForIndex(?FormValidator $frmFilterList = null): array
@@ -1769,6 +1778,10 @@ class PortfolioController
         $itemSession = $courseLink?->getSession();
 
         if (!$this->itemBelongToOwner($item)) {
+            if (!$this->course && !$this->canCurrentUserAccessCourseItem($item)) {
+                api_not_allowed(true);
+            }
+
             if ($this->advancedSharingEnabled) {
                 $userLink = $resourceLinkRepo->findLinkForResourceInContext(
                     $item,
@@ -4549,5 +4562,63 @@ class PortfolioController
         }
 
         fclose($stream);
+    }
+
+    private function canCurrentUserAccessCourseItem(Portfolio $item): bool
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        $currentUser = api_get_user_entity();
+        if (!$currentUser) {
+            return false;
+        }
+
+        $courseLinks = [];
+        foreach ($item->getResourceNode()->getResourceLinks() as $link) {
+            if ($link->getCourse()) {
+                $courseLinks[] = $link;
+            }
+        }
+
+        if (empty($courseLinks)) {
+            return true;
+        }
+
+        foreach ($courseLinks as $link) {
+            $linkCourse = $link->getCourse();
+            if (!$linkCourse) {
+                continue;
+            }
+
+            $linkSession = $link->getSession();
+            if ($linkCourse->hasUserAsTeacher($currentUser)) {
+                return true;
+            }
+
+            if ($linkSession) {
+                if ($linkSession->hasUserAsGeneralCoach($currentUser)
+                    || $linkSession->hasCourseCoachInCourse($currentUser, $linkCourse)
+                    || $linkSession->hasUserInCourse($currentUser, $linkCourse)
+                ) {
+                    return true;
+                }
+                continue;
+            }
+
+            if ($linkCourse->isHidden() || $linkCourse->isClosed()) {
+                continue;
+            }
+
+            if ($linkCourse->isPublic()
+                || \Chamilo\CoreBundle\Entity\Course::OPEN_PLATFORM === $linkCourse->getVisibility()
+                || $linkCourse->hasSubscriptionByUser($currentUser)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

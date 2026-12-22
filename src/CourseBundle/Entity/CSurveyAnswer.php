@@ -7,14 +7,16 @@ declare(strict_types=1);
 namespace Chamilo\CourseBundle\Entity;
 
 use DateTime;
-use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
+use Gedmo\Mapping\Annotation as Gedmo;
+use Gedmo\Timestampable\Traits\TimestampableEntity;
 
 #[ORM\Table(name: 'c_survey_answer')]
 #[ORM\Entity]
-#[ORM\HasLifecycleCallbacks]
 class CSurveyAnswer
 {
+    use TimestampableEntity;
+
     #[ORM\Column(name: 'iid', type: 'integer')]
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -43,22 +45,21 @@ class CSurveyAnswer
     #[ORM\Column(name: 'c_lp_item_id', type: 'integer', nullable: false)]
     protected int $lpItemId;
 
-    // Historical answers have unknown creation and modification times.
-    #[ORM\Column(
-        name: 'created_at',
-        type: 'datetime',
-        nullable: true,
-        columnDefinition: 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
-    )]
-    protected ?DateTime $createdAt = null;
+    /**
+     * Nullable, unlike in the trait: the date of the answers given before this column existed is unknown.
+     *
+     * @var DateTime|null
+     */
+    #[Gedmo\Timestampable(on: 'create')]
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    protected $createdAt;
 
-    #[ORM\Column(
-        name: 'updated_at',
-        type: 'datetime',
-        nullable: true,
-        columnDefinition: 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
-    )]
-    protected ?DateTime $updatedAt = null;
+    /**
+     * @var DateTime|null
+     */
+    #[Gedmo\Timestampable(on: 'update')]
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    protected $updatedAt;
 
     public function __construct()
     {
@@ -68,30 +69,6 @@ class CSurveyAnswer
     public function getIid(): ?int
     {
         return $this->iid;
-    }
-
-    public function getCreatedAt(): ?DateTime
-    {
-        return $this->createdAt;
-    }
-
-    public function getUpdatedAt(): ?DateTime
-    {
-        return $this->updatedAt;
-    }
-
-    #[ORM\PrePersist]
-    public function setTimestampsOnCreate(): void
-    {
-        $now = new DateTime('now', new DateTimeZone('UTC'));
-        $this->createdAt ??= $now;
-        $this->updatedAt = $now;
-    }
-
-    #[ORM\PreUpdate]
-    public function setTimestampOnUpdate(): void
-    {
-        $this->updatedAt = new DateTime('now', new DateTimeZone('UTC'));
     }
 
     /**

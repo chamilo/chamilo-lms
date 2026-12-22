@@ -105,7 +105,6 @@ final class PortableSqlTripwireTest extends TestCase
             'DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
             'GREATEST/LEAST' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
         ],
-        'src/CourseBundle/Entity/CSurveyAnswer.php' => ['ON UPDATE CURRENT_TIMESTAMP' => 'A MySQL-only column definition that PortableSchemaListener rewrites for the other platforms.'],
     ];
 
     public function testSelfTestScannerFlagsMysqlOnlySqlAndNothingElse(): void

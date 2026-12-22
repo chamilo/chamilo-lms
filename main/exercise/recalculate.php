@@ -22,6 +22,15 @@ $studentId = (int) $_REQUEST['user'];
 $exerciseId = (int) $_REQUEST['exercise'];
 $exeId = (int) $_REQUEST['id'];
 
+// Only recalculate an attempt of the current course and session.
+if (!ExerciseLib::attemptBelongsToCourse(
+    $exeId,
+    null,
+    api_is_platform_admin() ? null : api_get_session_id()
+)) {
+    exit;
+}
+
 /** @var TrackEExercises $trackedExercise */
 $trackedExercise = ExerciseLib::recalculateResult(
     $_REQUEST['id'],

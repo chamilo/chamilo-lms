@@ -10076,9 +10076,29 @@ class Exercise
         $TBL_LP_ITEM_VIEW = Database::get_course_table(TABLE_LP_ITEM_VIEW);
         $TBL_LP_ITEM = Database::get_course_table(TABLE_LP_ITEM);
 
+        $lpId = (int) $lp->get_id();
+        $sessionId = api_get_session_id();
+        $sessionCondition = $sessionId > 0 ? "session_id = $sessionId" : "(session_id IS NULL OR session_id = 0)";
+
+        $sqlItem = "SELECT path FROM $TBL_LP_ITEM
+                    WHERE iid = $safe_item_id AND lp_id = $lpId AND item_type = 'quiz'";
+        $resItem = Database::query($sqlItem);
+        $rowItem = Database::fetch_array($resItem);
+        if (empty($rowItem)) {
+            return false;
+        }
+        $expectedQuizId = (int) $rowItem['path'];
+
         $sql = "SELECT start_date, exe_date, score, max_score, exe_exo_id, exe_duration
                 FROM $TBL_TRACK_EXERCICES
-                WHERE exe_id = $safe_exe_id AND exe_user_id = $userId";
+                WHERE exe_id = $safe_exe_id
+                    AND exe_user_id = $userId
+                    AND c_id = $course_id
+                    AND $sessionCondition
+                    AND exe_exo_id = $expectedQuizId
+                    AND orig_lp_id = $lpId
+                    AND orig_lp_item_id = $safe_item_id
+                    AND status <> 'incomplete'";
         $res = Database::query($sql);
         $row_dates = Database::fetch_array($res);
 
@@ -10089,11 +10109,6 @@ class Exercise
         $duration = (int) $row_dates['exe_duration'];
         $score = (float) $row_dates['score'];
         $max_score = (float) $row_dates['max_score'];
-
-        $sql = "UPDATE $TBL_LP_ITEM SET
-                    max_score = '$max_score'
-                WHERE iid = $safe_item_id";
-        Database::query($sql);
 
         $sql = "SELECT iid FROM $TBL_LP_ITEM_VIEW
                 WHERE

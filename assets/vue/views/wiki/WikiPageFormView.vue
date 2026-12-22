@@ -56,13 +56,13 @@
         }}
       </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon :icon="form.isNew ? 'plus' : 'edit'" size="normal" />
-            <span>{{ form.isNew ? t("Add new page") : t("Edit page") }}</span>
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="form.isNew ? t('Add new page') : t('Edit page')"
+          :icon="form.isNew ? 'plus' : 'edit'"
+          size="3"
+        />
 
         <div class="space-y-5">
           <BaseInputText
@@ -391,7 +391,7 @@
             </div>
           </BaseAdvancedSettingsButton>
         </div>
-      </BaseCard>
+      </section>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
@@ -418,11 +418,11 @@ import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import useVuelidate from "@vuelidate/core";
 import { helpers } from "@vuelidate/validators";
 import { useI18n } from "vue-i18n";
+import SectionHeader from "../../components/layout/SectionHeader.vue";
 import { useRoute, useRouter } from "vue-router";
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";

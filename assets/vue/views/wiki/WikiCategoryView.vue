@@ -53,18 +53,13 @@
       </BaseMessage>
 
       <template v-else>
-        <BaseCard>
-          <template #title>
-            <div class="flex items-center gap-2">
-              <BaseIcon
-                :icon="editingCategoryId ? 'edit' : 'folder-plus'"
-                size="normal"
-              />
-              <span>
-                {{ editingCategoryId ? t("Edit category") : t("Add a category") }}
-              </span>
-            </div>
-          </template>
+        <section>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="editingCategoryId ? t('Edit category') : t('Add a category')"
+            :icon="editingCategoryId ? 'edit' : 'folder-plus'"
+            size="3"
+          />
 
           <form class="space-y-5" novalidate @submit.prevent="saveCategory">
             <BaseInputText
@@ -106,15 +101,15 @@
               />
             </div>
           </form>
-        </BaseCard>
+        </section>
 
-        <BaseCard>
-          <template #title>
-            <div class="flex items-center gap-2">
-              <BaseIcon icon="folder-generic" size="normal" />
-              <span>{{ t("Categories") }}</span>
-            </div>
-          </template>
+        <section>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Categories')"
+            icon="folder-generic"
+            size="3"
+          />
 
           <BaseTable
             :is-loading="isLoading"
@@ -181,7 +176,7 @@
               </template>
             </Column>
           </BaseTable>
-        </BaseCard>
+        </section>
       </template>
     </template>
   </section>
@@ -193,7 +188,6 @@ import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { useConfirmation } from "../../composables/useConfirmation";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";

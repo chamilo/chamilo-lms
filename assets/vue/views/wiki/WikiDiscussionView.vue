@@ -111,17 +111,13 @@
         {{ t("This discussion is hidden from learners") }}
       </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex min-w-0 items-center gap-2">
-            <BaseIcon icon="comment" size="small" />
-            <h1
-              class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90"
-            >
-              {{ t("Discussion") }}: {{ discussion.title }}
-            </h1>
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${t('Discussion')}: ${discussion.title}`"
+          icon="comment"
+          size="3"
+        />
 
         <div class="grid gap-4 md:grid-cols-3">
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
@@ -163,10 +159,14 @@
             formattedLatestUpdatedAt
           }}</span>
         </div>
-      </BaseCard>
+      </section>
 
-      <BaseCard v-if="discussion.canComment">
-        <template #title>{{ t("Add comment") }}</template>
+      <section v-if="discussion.canComment">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Add comment')"
+          size="3"
+        />
 
         <form class="space-y-4" @submit.prevent="submitComment">
           <BaseTextAreaWithVuelidate
@@ -205,7 +205,7 @@
             @click="submitComment"
           />
         </form>
-      </BaseCard>
+      </section>
 
       <BaseMessage
         v-else-if="!discussion.commentsOpen"
@@ -214,8 +214,12 @@
         {{ t("New comments are blocked in this discussion") }}
       </BaseMessage>
 
-      <BaseCard>
-        <template #title>{{ t("Comments") }}</template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Comments')"
+          size="3"
+        />
 
         <div v-if="discussion.comments.length" class="space-y-4">
           <article
@@ -254,7 +258,7 @@
         <div v-else class="py-8 text-center text-sm italic text-gray-90">
           {{ t("No comments yet.") }}
         </div>
-      </BaseCard>
+      </section>
     </template>
   </section>
 </template>
@@ -266,7 +270,6 @@ import { helpers, required } from "@vuelidate/validators";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";

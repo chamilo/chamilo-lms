@@ -117,17 +117,13 @@
     </div>
 
     <template v-else-if="!loadFailed">
-      <BaseCard>
-        <template #title>
-          <div class="flex min-w-0 items-center gap-2">
-            <BaseIcon :icon="reportIcon" size="normal" />
-            <h1
-              class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90"
-            >
-              {{ reportHeading }}
-            </h1>
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="reportHeading"
+          :icon="reportIcon"
+          size="3"
+        />
 
         <div class="space-y-5">
           <BaseSelect
@@ -221,7 +217,7 @@
             <strong>{{ reportData.userName }}</strong>
           </p>
         </div>
-      </BaseCard>
+      </section>
 
       <BaseMessage
         v-if="
@@ -233,8 +229,12 @@
       </BaseMessage>
 
       <div v-else-if="isStatisticsReport" class="grid gap-6 xl:grid-cols-2">
-        <BaseCard>
-          <template #title>{{ t("General") }}</template>
+        <section>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('General')"
+            size="3"
+          />
           <dl class="divide-y divide-gray-20">
             <div
               v-for="row in generalStatistics"
@@ -247,10 +247,14 @@
               </dd>
             </div>
           </dl>
-        </BaseCard>
+        </section>
 
-        <BaseCard>
-          <template #title>{{ t("Pages") }} / {{ t("Versions") }}</template>
+        <section>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="`${t('Pages')} / ${t('Versions')}`"
+            size="3"
+          />
           <dl class="divide-y divide-gray-20">
             <div
               v-for="row in pageStatistics"
@@ -263,12 +267,14 @@
               </dd>
             </div>
           </dl>
-        </BaseCard>
+        </section>
 
-        <BaseCard class="xl:col-span-2">
-          <template #title>{{
-            t("Information about the content of the pages")
-          }}</template>
+        <section class="xl:col-span-2">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Information about the content of the pages')"
+            size="3"
+          />
           <div class="overflow-x-auto">
             <table class="w-full border-collapse text-sm">
               <thead>
@@ -301,7 +307,7 @@
               </tbody>
             </table>
           </div>
-        </BaseCard>
+        </section>
       </div>
 
       <BaseTable
@@ -606,7 +612,6 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useConfirmation } from "../../composables/useConfirmation";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue";

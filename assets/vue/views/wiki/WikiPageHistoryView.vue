@@ -52,18 +52,13 @@
         {{ t("This history belongs to the base course. Restore is available after creating a session version.") }}
       </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex min-w-0 items-center gap-2">
-            <BaseIcon
-              icon="restore"
-              size="normal"
-            />
-            <h1 class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90">
-              {{ t("History") }}: {{ historyData.title }}
-            </h1>
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${t('History')}: ${historyData.title}`"
+          icon="restore"
+          size="3"
+        />
 
         <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] lg:items-end">
           <BaseSelect
@@ -101,10 +96,14 @@
             @click="compareVersions('word')"
           />
         </div>
-      </BaseCard>
+      </section>
 
-      <BaseCard>
-        <template #title>{{ t("Versions") }}</template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Versions')"
+          size="3"
+        />
 
         <BaseTable
           :text-for-empty="t('No results found')"
@@ -184,12 +183,14 @@
             </template>
           </Column>
         </BaseTable>
-      </BaseCard>
+      </section>
 
-      <BaseCard v-if="historyData.selectedVersion">
-        <template #title>
-          {{ t("Version") }} {{ historyData.selectedVersion.version }}
-        </template>
+      <section v-if="historyData.selectedVersion">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${t('Version')} ${historyData.selectedVersion.version}`"
+          size="3"
+        />
 
         <div class="space-y-4">
           <BaseMessage type="info">
@@ -211,13 +212,14 @@
             <span>{{ t("Date") }}: {{ formatDate(historyData.selectedVersion.updatedAt) }}</span>
           </div>
         </div>
-      </BaseCard>
+      </section>
 
-      <BaseCard v-if="historyData.comparison">
-        <template #title>
-          {{ t("Compare versions") }} {{ historyData.comparison.oldVersion.version }} →
-          {{ historyData.comparison.newVersion.version }}
-        </template>
+      <section v-if="historyData.comparison">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${t('Compare versions')} ${historyData.comparison.oldVersion.version} → ${historyData.comparison.newVersion.version}`"
+          size="3"
+        />
 
         <div
           v-if="'line' === historyData.comparison.mode"
@@ -271,7 +273,7 @@
             <span v-else>{{ change.text }}</span>
           </template>
         </div>
-      </BaseCard>
+      </section>
     </template>
   </section>
 </template>
@@ -281,8 +283,6 @@ import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"

@@ -24,13 +24,13 @@
       {{ t("Loading...") }}
     </div>
 
-    <BaseCard v-else-if="!loadFailed">
-      <template #title>
-        <div class="flex items-center gap-2">
-          <BaseIcon icon="settings" size="small" />
-          <span>{{ t("Wiki settings") }}</span>
-        </div>
-      </template>
+    <section v-else-if="!loadFailed">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Wiki settings')"
+        icon="settings"
+        size="3"
+      />
 
       <div class="space-y-6">
         <BaseMessage type="info">
@@ -52,7 +52,7 @@
           }}
         </BaseMessage>
 
-        <div class="grid gap-5 md:grid-cols-2">
+        <div class="grid gap-x-4 md:grid-cols-2">
           <BaseSelect
             id="wiki-enabled"
             v-model="form.enabled"
@@ -79,36 +79,33 @@
         </div>
       </div>
 
-      <template #footer>
-        <div class="flex flex-wrap justify-end gap-3">
-          <BaseButton
-            icon="back"
-            :label="t('Cancel')"
-            type="secondary"
-            :disabled="isSaving"
-            @click="goBack"
-          />
-          <BaseButton
-            icon="save"
-            :label="t('Save settings')"
-            type="success"
-            :is-loading="isSaving"
-            :disabled="isSaving"
-            @click="saveSettings"
-          />
-        </div>
-      </template>
-    </BaseCard>
+      <div class="flex flex-wrap justify-end gap-3">
+        <BaseButton
+          icon="back"
+          :label="t('Cancel')"
+          type="tertiary-alternative"
+          :disabled="isSaving"
+          @click="goBack"
+        />
+        <BaseButton
+          icon="save"
+          :label="t('Save settings')"
+          type="success"
+          :is-loading="isSaving"
+          :disabled="isSaving"
+          @click="saveSettings"
+        />
+      </div>
+    </section>
   </section>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import SectionHeader from "../../components/layout/SectionHeader.vue";
 import { useRoute, useRouter } from "vue-router";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";

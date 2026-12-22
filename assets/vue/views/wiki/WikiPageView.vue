@@ -256,13 +256,13 @@
         }}
       </BaseMessage>
 
-      <BaseCard v-if="wikiPage.hasTask">
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon icon="file-text" size="small" />
-            <span>{{ t("Description of the assignment") }}</span>
-          </div>
-        </template>
+      <section v-if="wikiPage.hasTask">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Description of the assignment')"
+          icon="file-text"
+          size="3"
+        />
 
         <div
           class="break-words text-gray-90 [&_a]:font-medium [&_img]:max-w-full [&_table]:max-w-full"
@@ -271,35 +271,33 @@
           v-html="wikiPage.task"
         ></div>
 
-        <template #footer>
-          <div class="grid gap-2 text-sm text-gray-90 md:grid-cols-2">
-            <span v-if="formattedAssignmentStart">
-              {{ t("Start date") }}: {{ formattedAssignmentStart }}
-            </span>
-            <span v-if="formattedAssignmentEnd">
-              {{ t("End date") }}: {{ formattedAssignmentEnd }}
-            </span>
-            <span>
-              {{ t("Allow delayed sending") }}:
-              {{ wikiPage.delayedSubmit ? t("Yes") : t("No") }}
-            </span>
-            <span v-if="Number(wikiPage.maxWords) > 0">
-              {{ t("Maximum number of words") }}: {{ wikiPage.maxWords }}
-            </span>
-            <span v-if="Number(wikiPage.maxVersions) > 0">
-              {{ t("Maximum number of versions") }}: {{ wikiPage.maxVersions }}
-            </span>
-            <span
-              v-if="
-                Number(wikiPage.assignment) === 2 &&
-                wikiPage.assignmentOwnerName
-              "
-            >
-              {{ t("Learner") }}: {{ wikiPage.assignmentOwnerName }}
-            </span>
-          </div>
-        </template>
-      </BaseCard>
+        <div class="grid gap-2 text-sm text-gray-90 md:grid-cols-2">
+          <span v-if="formattedAssignmentStart">
+            {{ t("Start date") }}: {{ formattedAssignmentStart }}
+          </span>
+          <span v-if="formattedAssignmentEnd">
+            {{ t("End date") }}: {{ formattedAssignmentEnd }}
+          </span>
+          <span>
+            {{ t("Allow delayed sending") }}:
+            {{ wikiPage.delayedSubmit ? t("Yes") : t("No") }}
+          </span>
+          <span v-if="Number(wikiPage.maxWords) > 0">
+            {{ t("Maximum number of words") }}: {{ wikiPage.maxWords }}
+          </span>
+          <span v-if="Number(wikiPage.maxVersions) > 0">
+            {{ t("Maximum number of versions") }}: {{ wikiPage.maxVersions }}
+          </span>
+          <span
+            v-if="
+              Number(wikiPage.assignment) === 2 &&
+              wikiPage.assignmentOwnerName
+            "
+          >
+            {{ t("Learner") }}: {{ wikiPage.assignmentOwnerName }}
+          </span>
+        </div>
+      </section>
 
       <BaseMessage
         v-if="wikiPage.feedback"
@@ -309,46 +307,43 @@
         <p class="whitespace-pre-line">{{ wikiPage.feedback }}</p>
       </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex min-w-0 items-center gap-2">
-            <BaseIcon
-              v-if="Number(wikiPage.assignment) === 1"
-              icon="human-male-board"
-              size="small"
-              :tooltip="t('Assignment')"
-            />
-            <BaseIcon
-              v-else-if="Number(wikiPage.assignment) === 2"
-              icon="account"
-              size="small"
-              :tooltip="t('Learner')"
-            />
-            <BaseIcon
-              v-if="wikiPage.hasTask"
-              icon="file-text"
-              size="small"
-              :tooltip="t('Task')"
-            />
-            <h1
-              class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90"
-            >
-              {{ wikiPage.title || t("Wiki") }}
-            </h1>
-            <BaseIcon
-              v-if="wikiPage.editLocked"
-              icon="lock"
-              size="small"
-              :tooltip="t('Locked')"
-            />
-            <BaseIcon
-              v-if="wikiPage.exists && !wikiPage.visible"
-              icon="eye-off"
-              size="small"
-              :tooltip="t('Invisible')"
-            />
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="wikiPage.title || t('Wiki')"
+          size="3"
+        >
+          <BaseIcon
+            v-if="Number(wikiPage.assignment) === 1"
+            icon="human-male-board"
+            size="small"
+            :tooltip="t('Assignment')"
+          />
+          <BaseIcon
+            v-else-if="Number(wikiPage.assignment) === 2"
+            icon="account"
+            size="small"
+            :tooltip="t('Learner')"
+          />
+          <BaseIcon
+            v-if="wikiPage.hasTask"
+            icon="file-text"
+            size="small"
+            :tooltip="t('Task')"
+          />
+          <BaseIcon
+            v-if="wikiPage.editLocked"
+            icon="lock"
+            size="small"
+            :tooltip="t('Locked')"
+          />
+          <BaseIcon
+            v-if="wikiPage.exists && !wikiPage.visible"
+            icon="eye-off"
+            size="small"
+            :tooltip="t('Invisible')"
+          />
+        </SectionHeader>
 
         <div
           v-if="wikiPage.exists && wikiPage.content"
@@ -365,48 +360,46 @@
           </p>
         </div>
 
-        <template #footer>
+        <div
+          v-if="wikiPage.exists"
+          class="space-y-3 border-t border-gray-20 pt-4"
+        >
           <div
-            v-if="wikiPage.exists"
-            class="space-y-3 border-t border-gray-20 pt-4"
+            v-if="wikiPage.categories?.length"
+            class="flex flex-wrap items-center gap-2"
           >
-            <div
-              v-if="wikiPage.categories?.length"
-              class="flex flex-wrap items-center gap-2"
+            <span class="text-sm font-medium text-gray-90">
+              {{ t("Categories") }}:
+            </span>
+            <router-link
+              v-for="category in wikiPage.categories"
+              :key="category.id"
+              class="rounded-full border border-primary-border px-3 py-1 text-xs font-medium text-primary hover:underline"
+              :title="category.pathTitle || category.title"
+              :to="getCategorySearchRoute(category.id)"
             >
-              <span class="text-sm font-medium text-gray-90">
-                {{ t("Categories") }}:
-              </span>
-              <router-link
-                v-for="category in wikiPage.categories"
-                :key="category.id"
-                class="rounded-full border border-primary-border px-3 py-1 text-xs font-medium text-primary hover:underline"
-                :title="category.pathTitle || category.title"
-                :to="getCategorySearchRoute(category.id)"
-              >
-                {{ category.title }}
-              </router-link>
-            </div>
-
-            <div
-              class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-90"
-            >
-              <span>{{ t("Progress") }}: {{ wikiPage.progress }}%</span>
-              <span>{{ t("Rating") }}: {{ wikiPage.score ?? 0 }}</span>
-              <span>{{ t("Words") }}: {{ wikiPage.wordCount }}</span>
-              <span v-if="wikiPage.version"
-                >{{ t("Version") }}: {{ wikiPage.version }}</span
-              >
-              <span v-if="wikiPage.authorName"
-                >{{ t("Author") }}: {{ wikiPage.authorName }}</span
-              >
-              <span v-if="formattedUpdatedAt"
-                >{{ t("Updated at") }}: {{ formattedUpdatedAt }}</span
-              >
-            </div>
+              {{ category.title }}
+            </router-link>
           </div>
-        </template>
-      </BaseCard>
+
+          <div
+            class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-90"
+          >
+            <span>{{ t("Progress") }}: {{ wikiPage.progress }}%</span>
+            <span>{{ t("Rating") }}: {{ wikiPage.score ?? 0 }}</span>
+            <span>{{ t("Words") }}: {{ wikiPage.wordCount }}</span>
+            <span v-if="wikiPage.version"
+              >{{ t("Version") }}: {{ wikiPage.version }}</span
+            >
+            <span v-if="wikiPage.authorName"
+              >{{ t("Author") }}: {{ wikiPage.authorName }}</span
+            >
+            <span v-if="formattedUpdatedAt"
+              >{{ t("Updated at") }}: {{ formattedUpdatedAt }}</span
+            >
+          </div>
+        </div>
+      </section>
     </template>
   </section>
 </template>
@@ -417,7 +410,6 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useConfirmation } from "../../composables/useConfirmation";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";

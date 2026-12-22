@@ -94,7 +94,7 @@ final readonly class CourseCreationExtraFieldFormService
         $result = $ids = [];
         foreach ($fields as $field) {
             $result[$field->getVariable()] = '';
-            $ids[] = $field->getId();
+            $ids[] = (int) $field->getId();
         }
         $rows = $this->em->getRepository(ExtraFieldValues::class)
             ->getByItemIdsAndFieldIds([(int) $actor->getId()], $ids, CourseField::USER_FIELD_TYPE)

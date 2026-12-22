@@ -294,8 +294,10 @@ final readonly class CourseEditExtraFieldFormService
         ;
         usort($storedRows, static fn (ExtraFieldValues $a, ExtraFieldValues $b): int => $a->getId() <=> $b->getId());
         foreach ($storedRows as $row) {
-            $values[$row->getField()->getId()][] = $row;
+            $values[(int) $row->getField()->getId()][] = $row;
         }
+
+        /** @var list<ExtraFieldRelTag> $links */
         $links = $this->em->createQueryBuilder()
             ->select('r', 't')
             ->from(ExtraFieldRelTag::class, 'r')
@@ -306,7 +308,7 @@ final readonly class CourseEditExtraFieldFormService
             ->getQuery()->getResult()
         ;
         foreach ($links as $link) {
-            $relations[$link->getField()->getId()][] = $link;
+            $relations[(int) $link->getField()->getId()][] = $link;
         }
 
         return [$values, $relations];

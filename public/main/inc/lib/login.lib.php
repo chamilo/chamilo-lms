@@ -80,7 +80,7 @@ class Login
     /**
      * This function sends the actual password to the user.
      *
-     * @param int $user
+     * @param array $user
      *
      * @return string
      *

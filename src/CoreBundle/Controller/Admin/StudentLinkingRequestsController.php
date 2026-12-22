@@ -175,7 +175,7 @@ final class StudentLinkingRequestsController extends AbstractController
             ->innerJoin('r.user', 'u')->innerJoin('u.portals', 'p')
             ->innerJoin('r.friend', 'h')->innerJoin('h.portals', 'hp')
             ->where('r.friend = :hrm AND p.url = :url AND hp.url = :url AND r.relationType IN (:types)')
-            ->setParameter('hrm', $hrm)->setParameter('url', $url)
+            ->setParameter('hrm', (int) $hrm->getId())->setParameter('url', (int) $url->getId())
             ->setParameter('types', [UserRelUser::USER_RELATION_TYPE_HRM_REQUEST, UserRelUser::USER_RELATION_TYPE_HRM])
         ;
     }

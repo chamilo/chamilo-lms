@@ -13,7 +13,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
-use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
@@ -36,15 +35,14 @@ final class SecurityReportVoterTest extends TestCase
         $urls->method('getFirstId')->willReturn(1);
         $urls->method('find')->willReturn($url);
         $urls->method('isUrlActiveForUser')->willReturn($member);
-        $db = $this->createStub(Connection::class);
-        $db->method('fetchOne')->willReturn($unrestricted ? 1 : false);
+        $urls->method('isUserInRootUrl')->willReturn($unrestricted);
         $view = $this->createStub(StudentViewHelper::class);
         $view->method('isActive')->willReturn($studentView);
         $token = $this->createStub(TokenInterface::class);
         $token->method('getUser')->willReturn($actor);
         $requests = new RequestStack();
         $requests->push(Request::create($matchingHost ? 'https://portal.example.test/' : 'https://other.example.test/'));
-        $voter = new SecurityReportVoter($urls, new AccessUrlScopeHelper($db), $view, new AccessUrlHelper($urls, $requests), $requests);
+        $voter = new SecurityReportVoter($urls, new AccessUrlScopeHelper($urls), $view, new AccessUrlHelper($urls, $requests), $requests);
         self::assertSame($allowed ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED, $voter->vote($token, null, [SecurityReportVoter::VIEW]));
     }
 

@@ -1,6 +1,13 @@
 name: PHP static analysis ✨
 
-on: [push, pull_request]
+# Branches with a pull request are tested by the pull request: also running on
+# their pushes would test the same commit twice. For a branch without one, start
+# the workflow by hand.
+on:
+  push:
+    branches: [ master, '[0-9]+.*' ]
+  pull_request:
+  workflow_dispatch:
 
 # Cancel a still-running job when a newer commit lands on the same branch.
 # Pushes to master are exempt, so every commit there keeps its own result.

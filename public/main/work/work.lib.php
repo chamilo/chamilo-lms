@@ -14,6 +14,7 @@ use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use ChamiloSession as Session;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  *  @author Thomas, Hugues, Christophe - original version
@@ -25,6 +26,43 @@ use ChamiloSession as Session;
  *
  *  @todo   this lib should be convert in a static class and moved to main/inc/lib
  */
+
+/**
+ * Restricts a query on the resource link of a work to the session: the base course (no session) also matches the
+ * links without a session, like api_get_session_condition() did.
+ */
+function workAddLinkSessionCondition(QueryBuilder $qb, int $sessionId, string $link = 'link'): void
+{
+    if (empty($sessionId)) {
+        $qb->andWhere('(IDENTITY('.$link.'.session) = 0 OR '.$link.'.session IS NULL)');
+
+        return;
+    }
+
+    $qb->andWhere('IDENTITY('.$link.'.session) = :linkSessionId')->setParameter('linkSessionId', $sessionId);
+}
+
+/**
+ * Checks the exact course/session link, including the base-course (no session) case.
+ */
+function workIsInCourseSession(int $workId, int $courseId, int $sessionId): bool
+{
+    $qb = Container::getEntityManager()->createQueryBuilder()
+        ->select('w.iid')
+        ->from(CStudentPublication::class, 'w')
+        ->innerJoin('w.resourceNode', 'node')
+        ->innerJoin('node.resourceLinks', 'link')
+        ->where('w.iid = :workId')
+        ->andWhere('IDENTITY(link.course) = :courseId')
+        ->andWhere('link.deletedAt IS NULL')
+        ->setParameter('workId', $workId)
+        ->setParameter('courseId', $courseId)
+        ->setMaxResults(1)
+    ;
+    workAddLinkSessionCondition($qb, $sessionId);
+
+    return null !== $qb->getQuery()->getOneOrNullResult();
+}
 
 /**
  * Displays action links (for admins, authorized groups members and authorized students).

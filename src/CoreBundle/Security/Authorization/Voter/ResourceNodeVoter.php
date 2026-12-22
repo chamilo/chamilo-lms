@@ -303,6 +303,11 @@ class ResourceNodeVoter extends Voter
                     return $this->canViewOthersSubmission($submission, $user);
                 }
 
+                if ($this->isAssignmentFolder($resourceNode, $resourceTypeTitle)) {
+                    return $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
+                        || $this->belongsToResourceCourseAndGroup($resourceNode, $user, true);
+                }
+
                 return $this->resourceAccessResolver->teachesResourceCourse($resourceNode, $user)
                     || $this->belongsToResourceCourseAndGroup($resourceNode, $user);
             }
@@ -1014,9 +1019,13 @@ class ResourceNodeVoter extends Voter
         return $this->groupToolAccess->isCoachInSession($user, $course, $session);
     }
 
-    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
+    private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user, bool $publishedOnly = false): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
+            if ($publishedOnly && !$link->isPublished()) {
+                continue;
+            }
+
             if ($this->resourceAccessResolver->belongsToLink($link, $user)
                 && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
             ) {
@@ -1055,6 +1064,23 @@ class ResourceNodeVoter extends Voter
         }
 
         return false;
+    }
+
+    /**
+     * An assignment (folder), as opposed to a learner submission, a correction or a comment.
+     */
+    private function isAssignmentFolder(ResourceNode $resourceNode, string $resourceTypeTitle): bool
+    {
+        if ('student_publications' !== $resourceTypeTitle) {
+            return false;
+        }
+
+        $publication = $this->entityManager
+            ->getRepository(CStudentPublication::class)
+            ->findOneBy(['resourceNode' => $resourceNode])
+        ;
+
+        return $publication instanceof CStudentPublication && 'folder' === $publication->getFiletype();
     }
 
     private function canViewOwnStudentPublicationRelatedResource(ResourceNode $resourceNode, TokenInterface $token): bool

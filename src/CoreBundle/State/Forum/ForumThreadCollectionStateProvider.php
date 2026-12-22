@@ -116,6 +116,15 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
             throw new AccessDeniedHttpException('You are not allowed to access this forum.');
         }
 
+        $forumGroupId = (int) $forum->getForumOfGroup();
+        if ($forumGroupId > 0) {
+            $forumGroup = $this->entityManager->getRepository(CGroup::class)->find($forumGroupId);
+            if (!$forumGroup instanceof CGroup) {
+                throw new AccessDeniedHttpException('You are not allowed to access this group forum.');
+            }
+            $this->assertGroupForumAccess($this->security, $forumGroup);
+        }
+
         $category = $forum->getForumCategory();
         if ($category instanceof CForumCategory && null !== $category->getResourceNode() && !$this->security->isGranted('VIEW', $category->getResourceNode())) {
             throw new AccessDeniedHttpException('You are not allowed to access this forum category.');
@@ -142,6 +151,10 @@ final class ForumThreadCollectionStateProvider implements ProviderInterface
         $items = [];
         foreach ($threads as $thread) {
             if (!$thread instanceof CForumThread) {
+                continue;
+            }
+
+            if (null === $thread->getResourceNode() || !$this->security->isGranted('VIEW', $thread->getResourceNode())) {
                 continue;
             }
 

@@ -6643,7 +6643,11 @@ function api_set_more_memory_and_time_limits()
 {
     if (function_exists('ini_set')) {
         api_set_memory_limit('256M');
-        ini_set('max_execution_time', 1800);
+        // 0 is no time limit at all: never trade it for 1800 seconds (the new value stays for the rest of the process).
+        $maxExecutionTime = (int) ini_get('max_execution_time');
+        if (0 !== $maxExecutionTime && $maxExecutionTime < 1800) {
+            ini_set('max_execution_time', 1800);
+        }
     }
 }
 
@@ -6666,6 +6670,10 @@ function api_set_memory_limit($mem)
     }
 
     $memory_limit = ini_get('memory_limit');
+    // -1 is no memory limit at all, not a smaller value than any other: there is nothing to raise.
+    if (-1 === (int) $memory_limit) {
+        return false;
+    }
     if (api_get_bytes_memory_limit($mem) > api_get_bytes_memory_limit($memory_limit)) {
         ini_set('memory_limit', $mem);
 

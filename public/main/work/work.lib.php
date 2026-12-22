@@ -6287,6 +6287,33 @@ function getWorkCreatedByUser($userId, $courseId, $sessionId)
 }
 
 /**
+ * Id of the course group a work (assignment) belongs to, 0 when it is not a group work.
+ */
+function getWorkGroupId(int $workId, int $courseId): int
+{
+    if ($workId <= 0) {
+        return 0;
+    }
+
+    $connection = Database::getManager()->getConnection();
+    $linkGroupId = (int) $connection->fetchOne(
+        'SELECT MAX(link.group_id)
+         FROM c_student_publication w
+         INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
+         WHERE w.iid = :wid AND link.c_id = :cid',
+        ['wid' => $workId, 'cid' => $courseId]
+    );
+    if ($linkGroupId > 0) {
+        return $linkGroupId;
+    }
+
+    return (int) $connection->fetchOne(
+        'SELECT post_group_id FROM c_student_publication WHERE iid = :wid',
+        ['wid' => $workId]
+    );
+}
+
+/**
  * @param array $courseInfo
  * @param int   $workId
  *
@@ -6321,6 +6348,15 @@ function protectWork($courseInfo, $workId)
     $isAllow = allowOnlySubscribedUser($userId, $workId, $courseInfo['real_id']);
     if (empty($isAllow)) {
         api_not_allowed(true);
+    }
+    // A group work is only open to the users who have access to the work tool of the group it belongs to,
+    // whatever group (if any) the current request is about.
+    $workGroupId = getWorkGroupId((int) $workId, (int) $courseInfo['real_id']);
+    if ($workGroupId > 0) {
+        $workGroup = api_get_group_entity($workGroupId);
+        if (!GroupManager::userHasAccess($userId, $workGroup, GroupManager::GROUP_TOOL_WORK)) {
+            api_not_allowed(true);
+        }
     }
     if (!empty($groupId)) {
         $group = api_get_group_entity($groupId);

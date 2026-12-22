@@ -83,7 +83,6 @@
     "essence/essence": "~3.0",
     "ezyang/htmlpurifier": "~4.13",
     "firebase/php-jwt": "^7.0",
-    "friendsofsymfony/jsrouting-bundle": "*",
     "graphp/algorithms": "~0.8",
     "graphp/graphviz": "~0.2",
     "gregwar/captcha-bundle": "^2.2",

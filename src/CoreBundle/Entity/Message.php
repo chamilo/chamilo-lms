@@ -28,6 +28,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Gedmo\Mapping\Annotation as Gedmo;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -279,6 +280,10 @@ class Message
     public function addReceiver(MessageRelUser $messageRelUser): self
     {
         if (!$this->receivers->contains($messageRelUser)) {
+            if (null !== $messageRelUser->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message receiver.');
+            }
+
             $this->receivers->add($messageRelUser);
 
             $messageRelUser->setMessage($this);

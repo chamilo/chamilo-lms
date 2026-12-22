@@ -48,6 +48,7 @@ class CSurveyAnswer
         name: 'created_at',
         type: 'datetime',
         nullable: true,
+        options: ['default' => 'CURRENT_TIMESTAMP'],
         columnDefinition: 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     )]
     protected ?DateTime $createdAt = null;
@@ -56,6 +57,7 @@ class CSurveyAnswer
         name: 'updated_at',
         type: 'datetime',
         nullable: true,
+        options: ['default' => 'CURRENT_TIMESTAMP'],
         columnDefinition: 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
     )]
     protected ?DateTime $updatedAt = null;

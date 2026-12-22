@@ -15,6 +15,8 @@ use LogicException;
 #[ORM\Entity]
 #[ORM\Table(name: 'ai_document_recommendation')]
 #[ORM\Index(name: 'idx_ai_doc_rec_scope', columns: ['course_id', 'session_id', 'author_id', 'id'])]
+#[ORM\Index(name: 'idx_ai_original_history', columns: ['original_history_id'])]
+#[ORM\Index(name: 'idx_ai_proposed_history', columns: ['proposed_history_id'])]
 class AiDocumentRecommendation
 {
     #[ORM\Id]

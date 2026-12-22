@@ -11,6 +11,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'conference_bbb_analytics')]
+#[ORM\UniqueConstraint(name: 'uniq_bbb_analytics_meeting', columns: ['meeting_id'])]
 class ConferenceBbbAnalytics
 {
     #[ORM\Id]

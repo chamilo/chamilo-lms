@@ -40,7 +40,11 @@ $interbreadcrumb[] = [
 ];
 
 // The attempt must belong to the current course: exe_id is a sequential integer.
-if (!ExerciseLib::attemptBelongsToCourse((int) ($_GET['exe_id'] ?? 0))) {
+if (!ExerciseLib::attemptBelongsToCourse(
+    (int) ($_GET['exe_id'] ?? 0),
+    null,
+    api_is_platform_admin() ? null : api_get_session_id()
+)) {
     api_not_allowed(true);
 }
 

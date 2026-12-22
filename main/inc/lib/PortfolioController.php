@@ -1140,6 +1140,10 @@ class PortfolioController
         global $interbreadcrumb;
 
         if (!$this->itemBelongToOwner($item)) {
+            if (!$this->course && !$this->canCurrentUserAccessCourseItem($item)) {
+                api_not_allowed(true);
+            }
+
             if ($this->advancedSharingEnabled) {
                 $courseInfo = api_get_course_info_by_id($this->course->getId());
                 $sessionId = $this->session ? $this->session->getId() : 0;
@@ -3985,6 +3989,15 @@ class PortfolioController
             $items = $this->em
                 ->getRepository(Portfolio::class)
                 ->findBy($itemsCriteria, ['creationDate' => 'DESC']);
+
+            if ($currentUserId !== $this->owner->getId()) {
+                $items = array_values(array_filter(
+                    $items,
+                    function (Portfolio $item) {
+                        return $this->canCurrentUserAccessCourseItem($item);
+                    }
+                ));
+            }
         }
 
         return $items;
@@ -4548,5 +4561,47 @@ class PortfolioController
         }
 
         return $dateLabel;
+    }
+
+    private function canCurrentUserAccessCourseItem(Portfolio $item)
+    {
+        if (api_is_platform_admin()) {
+            return true;
+        }
+
+        $itemCourse = $item->getCourse();
+        if (null === $itemCourse) {
+            return true;
+        }
+
+        $currentUserId = api_get_user_id();
+        if (!$currentUserId) {
+            return false;
+        }
+
+        $courseCode = $itemCourse->getCode();
+        $itemSession = $item->getSession();
+        if (null !== $itemSession) {
+            $sessionId = (int) $itemSession->getId();
+            $courseInfo = api_get_course_info($courseCode);
+            if (empty($courseInfo)) {
+                return false;
+            }
+
+            return CourseManager::is_user_subscribed_in_course($currentUserId, $courseCode, true, $sessionId)
+                || SessionManager::isUserSubscribedAsStudent($sessionId, $currentUserId)
+                || api_is_coach($sessionId, (int) $itemCourse->getId());
+        }
+
+        $visibility = (int) $itemCourse->getVisibility();
+        if (COURSE_VISIBILITY_HIDDEN === $visibility || COURSE_VISIBILITY_CLOSED === $visibility) {
+            return CourseManager::is_course_teacher($currentUserId, $courseCode);
+        }
+
+        if (COURSE_VISIBILITY_OPEN_WORLD === $visibility || COURSE_VISIBILITY_OPEN_PLATFORM === $visibility) {
+            return true;
+        }
+
+        return CourseManager::is_user_subscribed_in_course($currentUserId, $courseCode);
     }
 }

@@ -53,11 +53,13 @@ final class DatabaseSessionHandlerFactory
 
         if (\in_array($driver, ['pdo_sqlsrv', 'sqlsrv'], true)) {
             // Needs the pdo_sqlsrv extension, like the connection of the ORM. A self-signed certificate is trusted only
-            // when the URL says so (?TrustServerCertificate=1).
+            // when the URL says so (?trustServerCertificate=1, the spelling the installer writes and the ORM
+            // connection reads; the driver's own spelling is accepted too).
+            $trust = $parsed['trustServerCertificate'] ?? $parsed['TrustServerCertificate'] ?? null;
             $dsn = 'sqlsrv:Server='.($parsed['host'] ?? '')
                 .(isset($parsed['port']) ? ','.$parsed['port'] : '')
                 .';Database='.($parsed['dbname'] ?? '').$nameSuffix
-                .(isset($parsed['TrustServerCertificate']) ? ';TrustServerCertificate='.(int) $parsed['TrustServerCertificate'] : '');
+                .(null !== $trust ? ';TrustServerCertificate='.(int) $trust : '');
 
             return new PdoSessionHandler($dsn, [
                 'db_table' => self::TABLE,
@@ -67,7 +69,9 @@ final class DatabaseSessionHandlerFactory
         }
 
         if (\in_array($driver, ['oci8', 'pdo_oci'], true)) {
-            // Needs the pdo_oci extension (the ORM itself uses oci8): the dbname of the URL is the service name.
+            // Needs the pdo_oci extension (the ORM itself uses oci8) once sessions are stored in the database, which is
+            // off by default. Creating the table does not need it (SessionTableSchemaListener). The dbname of the URL
+            // is the service name.
             $dsn = 'oci:dbname=//'.($parsed['host'] ?? '')
                 .(isset($parsed['port']) ? ':'.$parsed['port'] : '')
                 .'/'.($parsed['dbname'] ?? '').$nameSuffix.';charset=AL32UTF8';

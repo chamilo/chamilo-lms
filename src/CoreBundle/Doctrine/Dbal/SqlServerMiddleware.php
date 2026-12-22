@@ -57,6 +57,16 @@ final class SqlServerMiddleware implements Middleware
                     $params['driverOptions'][\constant('PDO::SQLSRV_ATTR_FETCHES_NUMERIC_TYPE')] = true;
                 }
 
+                // A server that signs its own certificate (the default of the container images) is refused by
+                // ODBC Driver 18 unless it is told to trust it. A DATABASE_URL cannot carry a driver option, so
+                // the installer writes ?trustServerCertificate=1 and the option is set here, as a DSN option
+                // (a string key: DBAL puts those in the connection string).
+                /** @var array<string, mixed> $urlOptions the parameters DBAL did not know, kept by its URL parser */
+                $urlOptions = $params;
+                if (!empty($urlOptions['trustServerCertificate'])) {
+                    $params['driverOptions']['TrustServerCertificate'] = 'yes';
+                }
+
                 return new class(parent::connect($params)) extends AbstractConnectionMiddleware {
                     public function prepare(string $sql): Statement
                     {

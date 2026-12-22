@@ -89,73 +89,53 @@
             :key="field.key"
             class="space-y-1"
           >
-            <label
-              :for="`profile_${field.key}`"
-              class="text-sm font-medium text-gray-90"
-            >
-              {{ t(field.label) }}
-              <span
-                v-if="field.required"
-                class="form_required"
-              >*</span>
-            </label>
-
-            <select
+            <BaseSelect
               v-if="field.type === 'select'"
               :id="`profile_${field.key}`"
               v-model="profileValues[field.key]"
               :disabled="!canInteract || field.readOnly"
+              :label="t(field.label)"
               :name="`profile_${field.key}`"
-              class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
-            >
-              <option value="">{{ t("Select an option") }}</option>
-              <option
-                v-for="option in field.options"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </option>
-            </select>
+              :options="field.options"
+              :placeholder="t('Select an option')"
+              :show-required-marker="field.required"
+            />
 
-            <div
+            <Fieldset
               v-else-if="field.type === 'multiselect'"
-              class="space-y-2 rounded-lg border border-gray-20 p-3"
+              :legend="field.required ? `${t(field.label)} *` : t(field.label)"
             >
-              <label
+              <BaseCheckbox
                 v-for="option in field.options"
+                :id="`profile_${field.key}_${option.value}`"
                 :key="option.value"
-                class="flex items-center gap-2"
-              >
-                <input
-                  :checked="isProfileMultiSelected(field, option.value)"
-                  :disabled="!canInteract || field.readOnly"
-                  :name="`profile_${field.key}[]`"
-                  :value="option.value"
-                  type="checkbox"
-                  @change="toggleProfileMultiValue(field, option.value, $event.target.checked)"
-                />
-                <span>{{ option.label }}</span>
-              </label>
-            </div>
+                :disabled="!canInteract || field.readOnly"
+                :label="option.label"
+                :model-value="isProfileMultiSelected(field, option.value)"
+                :name="`profile_${field.key}[]`"
+                @update:model-value="toggleProfileMultiValue(field, option.value, $event)"
+              />
+            </Fieldset>
 
-            <textarea
+            <BaseTextArea
               v-else-if="field.type === 'textarea'"
               :id="`profile_${field.key}`"
               v-model="profileValues[field.key]"
               :disabled="!canInteract || field.readOnly"
+              :label="field.label"
               :name="`profile_${field.key}`"
-              class="min-h-24 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
+              rows="3"
             />
 
-            <input
+            <BaseInputText
               v-else
               :id="`profile_${field.key}`"
               v-model="profileValues[field.key]"
               :disabled="!canInteract || field.readOnly"
+              :label="t(field.label)"
               :name="`profile_${field.key}`"
+              :show-required-marker="field.required"
               :type="field.inputType || 'text'"
-              class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
             />
 
             <p
@@ -216,36 +196,26 @@
           </div>
 
           <div v-if="question.type === 'personality_agreement'" class="grid gap-4 md:grid-cols-2">
-            <label class="block text-sm font-medium text-gray-90">
-              {{ t('Most like me') }}
-              <select
-                :name="`question_${question.iid}_most`"
-                :value="agreementValue(question, 'most')"
-                :disabled="!canInteract"
-                class="mt-2 w-full rounded-lg border border-gray-30 px-3 py-2"
-                @change="setAgreementValue(question, 'most', $event.target.value)"
-              >
-                <option value="">{{ t('Select an option') }}</option>
-                <option v-for="option in question.options" :key="option.iid" :value="option.iid">
-                  {{ displayText(option.text, option.label) }}
-                </option>
-              </select>
-            </label>
-            <label class="block text-sm font-medium text-gray-90">
-              {{ t('Least like me') }}
-              <select
-                :name="`question_${question.iid}_least`"
-                :value="agreementValue(question, 'least')"
-                :disabled="!canInteract"
-                class="mt-2 w-full rounded-lg border border-gray-30 px-3 py-2"
-                @change="setAgreementValue(question, 'least', $event.target.value)"
-              >
-                <option value="">{{ t('Select an option') }}</option>
-                <option v-for="option in question.options" :key="option.iid" :value="option.iid">
-                  {{ displayText(option.text, option.label) }}
-                </option>
-              </select>
-            </label>
+            <BaseSelect
+              :id="`question_${question.iid}_most`"
+              :disabled="!canInteract"
+              :label="t('Most like me')"
+              :model-value="String(agreementValue(question, 'most'))"
+              :name="`question_${question.iid}_most`"
+              :options="optionChoices(question, String)"
+              :placeholder="t('Select an option')"
+              @update:model-value="setAgreementValue(question, 'most', $event)"
+            />
+            <BaseSelect
+              :id="`question_${question.iid}_least`"
+              :disabled="!canInteract"
+              :label="t('Least like me')"
+              :model-value="String(agreementValue(question, 'least'))"
+              :name="`question_${question.iid}_least`"
+              :options="optionChoices(question, String)"
+              :placeholder="t('Select an option')"
+              @update:model-value="setAgreementValue(question, 'least', $event)"
+            />
           </div>
 
           <div v-else-if="question.type === 'personality_order'" class="space-y-2">
@@ -277,104 +247,92 @@
           </div>
 
           <div v-else-if="question.type === 'personality_scale'" class="space-y-3">
-            <label v-for="option in question.options" :key="option.iid" class="flex flex-col gap-2 rounded-lg border border-gray-20 px-3 py-2 md:flex-row md:items-center">
-              <span class="flex-1">{{ displayText(option.text, option.label) }}</span>
-              <select
-                :name="`question_${question.iid}_${option.iid}`"
-                :value="scoreValue(question, option)"
+            <div
+              v-for="option in question.options"
+              :key="option.iid"
+              class="md:w-96"
+            >
+              <BaseSelect
+                :id="`question_${question.iid}_${option.iid}`"
+                allow-clear
                 :disabled="!canInteract"
-                class="rounded-lg border border-gray-30 px-3 py-2"
-                @change="setScoreValue(question, option, $event.target.value)"
-              >
-                <option value="">{{ t('Select rating') }}</option>
-                <option v-for="rating in [1, 2, 3, 4, 5]" :key="rating" :value="rating">{{ rating }}</option>
-              </select>
-            </label>
+                :label="displayText(option.text, option.label)"
+                :model-value="String(scoreValue(question, option))"
+                :name="`question_${question.iid}_${option.iid}`"
+                :options="valueChoices([1, 2, 3, 4, 5])"
+                :placeholder="t('Select rating')"
+                @update:model-value="setScoreValue(question, option, $event ?? '')"
+              />
+            </div>
           </div>
 
           <div v-else-if="['yesno', 'multiplechoice', 'selectivedisplay', 'personality_choice'].includes(question.type)">
             <div :class="question.display === 'horizontal' ? 'flex flex-wrap gap-4' : 'space-y-2'">
-              <label
+              <BaseRadioButton
                 v-for="option in question.options"
+                :id="`question_${question.iid}_${option.iid}`"
                 :key="option.iid"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-20 px-3 py-2 hover:bg-gray-10"
-              >
-                <input
-                  v-model="answers[String(question.iid)]"
-                  :disabled="!canInteract"
-                  :name="`question_${question.iid}`"
-                  :value="option.iid"
-                  type="radio"
-                />
-                <span>{{ displayText(option.text, option.label) }}</span>
-              </label>
+                v-model="answers[String(question.iid)]"
+                :disabled="!canInteract"
+                :label="displayText(option.text, option.label)"
+                :name="`question_${question.iid}`"
+                :value="option.iid"
+              />
             </div>
           </div>
 
           <div v-else-if="question.type === 'multiplechoiceother'">
             <div :class="question.display === 'horizontal' ? 'flex flex-wrap gap-4' : 'space-y-2'">
-              <label
+              <BaseRadioButton
                 v-for="option in question.options"
+                :id="`question_${question.iid}_${option.iid}`"
                 :key="option.iid"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-20 px-3 py-2 hover:bg-gray-10"
-              >
-                <input
-                  v-model="answers[String(question.iid)]"
-                  :disabled="!canInteract"
-                  :name="`question_${question.iid}`"
-                  :value="option.iid"
-                  type="radio"
-                />
-                <span>{{ option.isOther ? t("Other") : displayText(option.text, option.label) }}</span>
-              </label>
+                v-model="answers[String(question.iid)]"
+                :disabled="!canInteract"
+                :label="option.isOther ? t('Other') : displayText(option.text, option.label)"
+                :name="`question_${question.iid}`"
+                :value="option.iid"
+              />
             </div>
-            <input
+            <BaseInputText
               v-if="isOtherSelected(question)"
+              :id="`other_question_${question.iid}`"
               v-model="otherAnswers[String(question.iid)]"
+              class="mt-3"
               :disabled="!canInteract"
+              :label="t('Please specify')"
               :name="`other_question_${question.iid}`"
-              :placeholder="t('Please specify')"
-              class="mt-3 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
-              type="text"
             />
           </div>
 
           <div v-else-if="question.type === 'multipleresponse'">
             <div :class="question.display === 'horizontal' ? 'flex flex-wrap gap-4' : 'space-y-2'">
-              <label
+              <BaseCheckbox
                 v-for="option in question.options"
+                :id="`question_${question.iid}_${option.iid}`"
                 :key="option.iid"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-20 px-3 py-2 hover:bg-gray-10"
-              >
-                <input
-                  :checked="isChecked(question, option)"
-                  :disabled="!canInteract"
-                  :name="`question_${question.iid}[]`"
-                  :value="option.iid"
-                  type="checkbox"
-                  @change="toggleMultipleAnswer(question, option, $event.target.checked)"
-                />
-                <span>{{ displayText(option.text, option.label) }}</span>
-              </label>
+                :disabled="!canInteract"
+                :label="displayText(option.text, option.label)"
+                :model-value="isChecked(question, option)"
+                :name="`question_${question.iid}[]`"
+                @update:model-value="toggleMultipleAnswer(question, option, $event)"
+              />
             </div>
           </div>
 
-          <div v-else-if="question.type === 'dropdown' || question.type === 'percentage'">
-            <select
+          <div
+            v-else-if="question.type === 'dropdown' || question.type === 'percentage'"
+            class="md:w-96"
+          >
+            <BaseSelect
+              :id="`question_${question.iid}`"
               v-model="answers[String(question.iid)]"
               :disabled="!canInteract"
+              :label="t('Answer')"
               :name="`question_${question.iid}`"
-              class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm md:w-96"
-            >
-              <option value="0">{{ t("Select an option") }}</option>
-              <option
-                v-for="option in question.options"
-                :key="option.iid"
-                :value="option.iid"
-              >
-                {{ displayText(option.text, option.label) }}
-              </option>
-            </select>
+              :options="optionChoices(question)"
+              :placeholder="t('Select an option')"
+            />
           </div>
 
           <div v-else-if="question.type === 'score'">
@@ -382,35 +340,30 @@
               <div
                 v-for="option in question.options"
                 :key="option.iid"
-                class="grid gap-2 rounded-lg border border-gray-20 p-3 md:grid-cols-[1fr_160px] md:items-center"
+                class="md:w-96"
               >
-                <span>{{ displayText(option.text, option.label) }}</span>
-                <select
+                <BaseSelect
+                  :id="`question_${question.iid}_${option.iid}`"
+                  allow-clear
                   :disabled="!canInteract"
+                  :label="displayText(option.text, option.label)"
+                  :model-value="String(scoreValue(question, option))"
                   :name="`question_${question.iid}_${option.iid}`"
-                  :value="scoreValue(question, option)"
-                  class="rounded-lg border border-gray-30 px-3 py-2 text-sm"
-                  @change="setScoreValue(question, option, $event.target.value)"
-                >
-                  <option value="">--</option>
-                  <option
-                    v-for="score in scoreOptions(question)"
-                    :key="score"
-                    :value="score"
-                  >
-                    {{ score }}
-                  </option>
-                </select>
+                  :options="valueChoices(scoreOptions(question))"
+                  @update:model-value="setScoreValue(question, option, $event ?? '')"
+                />
               </div>
             </div>
           </div>
 
-          <textarea
+          <BaseTextArea
             v-else-if="question.type === 'open' || question.type === 'comment'"
+            :id="`question_${question.iid}`"
             v-model="answers[String(question.iid)]"
             :disabled="!canInteract"
+            label="Answer"
             :name="`question_${question.iid}`"
-            class="min-h-32 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
+            rows="5"
           />
 
           <BaseMessage
@@ -460,8 +413,14 @@ import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import Fieldset from "primevue/fieldset"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
@@ -728,6 +687,30 @@ function toggleMultipleAnswer(question, option, checked) {
   }
 
   answers.value[questionId] = values
+}
+
+/**
+ * Build the select options of a question from its answer options.
+ *
+ * @param {Object} question
+ * @param {Function} [toValue] Converts each option id (e.g. String to match string values).
+ * @returns {Array<{label: string, value: *}>}
+ */
+function optionChoices(question, toValue = (id) => id) {
+  return question.options.map((option) => ({
+    label: displayText(option.text, option.label),
+    value: toValue(option.iid),
+  }))
+}
+
+/**
+ * Build select options whose label and value are the same string.
+ *
+ * @param {Array<number|string>} values
+ * @returns {Array<{label: string, value: string}>}
+ */
+function valueChoices(values) {
+  return values.map((value) => ({ label: String(value), value: String(value) }))
 }
 
 function agreementValue(question, key) {

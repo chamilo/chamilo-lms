@@ -2888,16 +2888,15 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
 })
 
 // New, for specialCase2TeacherTools.feature. The recipients of the Vue survey invitation form
-// (SurveyInvitationsView.vue) are checkboxes named survey_user_<id>, each inside a label that
-// also holds the user's name and e-mail: the name is the only thing a scenario knows.
+// (SurveyInvitationsView.vue) are BaseCheckbox inputs named survey_user_<id>, labelled with the
+// user's name: the name is the only thing a scenario knows.
 When("I select the survey recipient {string}", async ({ page }, name: string) => {
   const recipient = page
-    .locator("label")
-    .filter({ has: page.locator("input[type='checkbox'][name^='survey_user_']") })
-    .filter({ hasText: name })
+    .locator("input[type='checkbox'][name^='survey_user_']")
+    .and(page.getByLabel(name))
     .first()
-  await expect(recipient).toBeVisible({ timeout: 60000 })
-  await recipient.locator("input[type='checkbox']").check()
+  await expect(recipient).toBeAttached({ timeout: 60000 })
+  await recipient.check()
 })
 
 // Not ported — new, for specialCase2Registration.feature's diagnosis-form

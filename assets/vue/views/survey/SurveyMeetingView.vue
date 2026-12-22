@@ -242,20 +242,20 @@
         </div>
 
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <label
+          <div
             v-for="slot in meeting.slots"
             :key="slot.id"
             :class="selectedSlots.includes(slot.id) ? 'border-primary bg-support-1' : 'border-gray-25 bg-white'"
-            class="flex cursor-pointer items-center gap-3 rounded-lg border p-4 hover:border-primary"
+            class="rounded-lg border p-4 hover:border-primary"
           >
-            <Checkbox
+            <BaseCheckbox
+              :id="`meeting_slot_${slot.id}`"
               v-model="selectedSlots"
-              :input-id="`meeting_slot_${slot.id}`"
+              :label="slot.label"
               :name="`meeting_slot_${slot.id}`"
               :value="slot.id"
             />
-            <span class="text-body-2 font-semibold text-gray-90">{{ slot.label }}</span>
-          </label>
+          </div>
         </div>
 
         <div class="mt-6 flex justify-end">
@@ -304,9 +304,10 @@
                 >
                   {{ slot.label }}
                   <div class="mt-2">
-                    <span class="rounded-full bg-support-1 px-2 py-1 text-caption font-semibold text-primary">
-                      {{ slotTotal(slot.id) }} {{ t("available") }}
-                    </span>
+                    <BaseTag
+                      :label="`${slotTotal(slot.id)} ${t('available')}`"
+                      type="primary"
+                    />
                   </div>
                 </th>
               </tr>
@@ -345,12 +346,12 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
-import Checkbox from "primevue/checkbox"
 import Skeleton from "primevue/skeleton"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"

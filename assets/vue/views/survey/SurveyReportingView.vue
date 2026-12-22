@@ -143,29 +143,19 @@
         v-if="activeReport === 'user'"
         class="space-y-4"
       >
-        <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-          <label
-            class="mb-2 block text-sm font-semibold text-gray-90"
-            for="survey-report-user"
-          >
-            {{ t("Select user who filled the survey") }}
-          </label>
-          <select
+        <div class="md:w-96">
+          <BaseSelect
             id="survey-report-user"
             v-model="selectedUser"
-            class="w-full rounded border border-gray-30 px-3 py-2 text-sm md:w-96"
+            allow-clear
+            :label="t('Select user who filled the survey')"
             name="survey_report_user"
-            @change="reloadForUser"
-          >
-            <option value="">{{ t("Select user") }}</option>
-            <option
-              v-for="user in report.users || []"
-              :key="user.key"
-              :value="user.key"
-            >
-              {{ user.label }}
-            </option>
-          </select>
+            option-label="label"
+            option-value="key"
+            :options="report.users || []"
+            :placeholder="t('Select user')"
+            @update:model-value="reloadForUser"
+          />
         </div>
 
         <BaseTable
@@ -231,6 +221,7 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"

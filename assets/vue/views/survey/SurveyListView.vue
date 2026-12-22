@@ -155,24 +155,26 @@
         class="w-12"
       >
         <template #header>
-          <input
-            aria-label="Select all surveys"
-            class="h-4 w-4 cursor-pointer rounded border-gray-30"
-            type="checkbox"
-            :checked="areAllSelectableSurveysSelected"
+          <BaseCheckbox
+            id="survey_select_all"
+            :aria-label="t('Select all')"
             :disabled="selectableSurveys.length === 0"
-            :indeterminate.prop="isSelectionIndeterminate"
-            @change="toggleAllSurveySelection($event.target.checked)"
+            :indeterminate="isSelectionIndeterminate"
+            label=""
+            :model-value="areAllSelectableSurveysSelected"
+            name="survey_select_all"
+            @update:model-value="toggleAllSurveySelection"
           />
         </template>
         <template #body="{ data }">
-          <input
+          <BaseCheckbox
             v-if="data.canDelete"
+            :id="`survey_select_${data.iid}`"
             :aria-label="t('Select survey')"
-            class="h-4 w-4 cursor-pointer rounded border-gray-30"
-            type="checkbox"
-            :checked="isSurveySelected(data.iid)"
-            @change="toggleSurveySelection(data, $event.target.checked)"
+            label=""
+            :model-value="isSurveySelected(data.iid)"
+            :name="`survey_select_${data.iid}`"
+            @update:model-value="toggleSurveySelection(data, $event)"
           />
         </template>
       </Column>
@@ -462,6 +464,7 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"

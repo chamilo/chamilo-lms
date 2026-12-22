@@ -51,7 +51,7 @@
         <div class="space-y-4">
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <label class="text-sm font-semibold text-gray-90">{{ t("Course users") }}</label>
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Course users") }}</h3>
               <div class="flex gap-2">
                 <BaseButton
                   :label="t('Select all')"
@@ -68,29 +68,28 @@
               </div>
             </div>
             <div class="max-h-72 overflow-auto rounded border border-gray-25">
-              <label
+              <div
                 v-for="user in users"
                 :key="user.id"
-                class="flex cursor-pointer items-start gap-3 border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
+                class="border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
               >
-                <input
+                <BaseCheckbox
+                  :id="`survey_user_${user.id}`"
                   v-model="selectedUserIds"
+                  :label="user.name"
                   :name="`survey_user_${user.id}`"
                   :value="user.id"
-                  class="mt-1"
-                  type="checkbox"
-                >
-                <span class="min-w-0">
-                  <span class="block font-medium text-gray-90">{{ user.name }}</span>
-                  <span class="block text-xs text-gray-90">{{ user.email || '-' }}</span>
+                />
+                <div class="ms-7 min-w-0">
+                  <span class="block text-caption text-gray-90">{{ user.email || '-' }}</span>
                   <BaseTag
                     v-if="user.invited"
                     class="mt-1"
                     :label="t('Already invited')"
                     type="info"
                   />
-                </span>
-              </label>
+                </div>
+              </div>
               <p
                 v-if="!users.length && !isLoading"
                 class="p-4 text-sm text-gray-90"
@@ -102,7 +101,7 @@
 
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <label class="text-sm font-semibold text-gray-90">{{ t("Groups") }}</label>
+              <h3 class="text-sm font-semibold text-gray-90">{{ t("Groups") }}</h3>
               <BaseButton
                 :label="t('Clear')"
                 size="small"
@@ -111,22 +110,20 @@
               />
             </div>
             <div class="max-h-48 overflow-auto rounded border border-gray-25">
-              <label
+              <div
                 v-for="group in groups"
                 :key="group.id"
-                class="flex cursor-pointer items-center gap-3 border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
+                class="border-b border-gray-15 px-3 py-2 last:border-b-0 hover:bg-gray-10"
               >
-                <input
+                <BaseCheckbox
+                  :id="`survey_group_${group.id}`"
                   v-model="selectedGroupIds"
+                  :label="group.title"
                   :name="`survey_group_${group.id}`"
                   :value="group.id"
-                  type="checkbox"
-                >
-                <span class="min-w-0">
-                  <span class="block font-medium text-gray-90">{{ group.title }}</span>
-                  <span class="block text-xs text-gray-90">{{ t('Members') }}: {{ group.memberCount }}</span>
-                </span>
-              </label>
+                />
+                <span class="ms-7 block text-caption text-gray-90">{{ t("Members") }}: {{ group.memberCount }}</span>
+              </div>
               <p
                 v-if="!groups.length && !isLoading"
                 class="p-4 text-sm text-gray-90"
@@ -138,105 +135,84 @@
         </div>
 
         <div class="space-y-4">
-          <div>
-            <label
-              class="mb-1 block text-sm font-semibold text-gray-90"
-              for="survey_mail_subject"
-            >
-              {{ t("Mail subject") }}
-            </label>
-            <input
-              id="survey_mail_subject"
-              v-model="mailSubject"
-              class="w-full rounded border border-gray-30 px-3 py-2 text-sm"
-              name="survey_mail_subject"
-              type="text"
-            >
-          </div>
+          <BaseInputText
+            id="survey_mail_subject"
+            v-model="mailSubject"
+            :label="t('Mail subject')"
+            name="survey_mail_subject"
+          />
 
           <div>
-            <label
-              class="mb-1 block text-sm font-semibold text-gray-90"
-              for="survey_mail_text"
-            >
-              {{ t("E-mail message") }}
-            </label>
-            <textarea
+            <BaseTextArea
               id="survey_mail_text"
               v-model="mailText"
-              class="min-h-40 w-full rounded border border-gray-30 px-3 py-2 text-sm"
+              label="E-mail message"
               name="survey_mail_text"
+              rows="6"
             />
-            <p class="mt-1 text-xs text-gray-90">
+            <p class="-mt-4 text-caption text-gray-90">
               {{ t("Use **link** where the survey link should appear.") }}
             </p>
           </div>
 
-          <div
-            v-if="settings.externalEmailsSupported"
-            class="space-y-1"
-          >
-            <label for="survey_external_emails" class="block text-sm font-semibold text-gray-90">{{ t('Additional email addresses') }}</label>
-            <textarea
+          <div v-if="settings.externalEmailsSupported">
+            <BaseTextArea
               id="survey_external_emails"
               v-model="externalEmails"
+              label="Additional email addresses"
               name="survey_external_emails"
-              class="w-full rounded border border-gray-30 px-3 py-2 text-sm"
               rows="3"
             />
-            <p class="text-xs text-gray-90">{{ t('Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested.') }}</p>
+            <p class="-mt-4 text-caption text-gray-90">
+              {{
+                t(
+                  "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested.",
+                )
+              }}
+            </p>
           </div>
 
-          <div class="space-y-2 rounded border border-gray-25 bg-gray-10 p-3 text-sm">
-            <label
-              v-if="settings.automaticInvitationsSupported || autoInviteNewLearners"
-              class="flex items-start gap-2"
-            >
-              <input
+          <div>
+            <template v-if="settings.automaticInvitationsSupported || autoInviteNewLearners">
+              <BaseCheckbox
+                id="auto_invite_new_learners"
                 v-model="autoInviteNewLearners"
+                :label="t('Automatically invite newly enrolled learners')"
                 name="auto_invite_new_learners"
-                type="checkbox"
-              >
-              <span>
-                {{ t('Automatically invite newly enrolled learners') }}
-                <span class="block text-xs text-gray-90">{{ t('New enrollments are processed by the scheduled survey invitation command while the survey is open.') }}</span>
-              </span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input
-                v-model="sendMail"
-                name="send_mail"
-                type="checkbox"
-              >
-              <span>{{ t("Send mail") }}</span>
-            </label>
-            <label
+              />
+              <p class="-mt-3 mb-4 ms-7 text-caption text-gray-90">
+                {{
+                  t(
+                    "New enrollments are processed by the scheduled survey invitation command while the survey is open.",
+                  )
+                }}
+              </p>
+            </template>
+            <BaseCheckbox
+              id="send_mail"
+              v-model="sendMail"
+              :label="t('Send mail')"
+              name="send_mail"
+            />
+            <BaseCheckbox
               v-if="canRemindUnanswered"
-              class="flex items-center gap-2"
-            >
-              <input
-                v-model="remindUnanswered"
-                name="remind_unanswered"
-                type="checkbox"
-              >
-              <span>{{ t("Remind only users who didn't answer") }}</span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input
-                v-model="resendToAll"
-                name="resend_to_all"
-                type="checkbox"
-              >
-              <span>{{ t("Remind all selected users") }}</span>
-            </label>
-            <label class="flex items-center gap-2">
-              <input
-                v-model="hideLink"
-                name="hide_link"
-                type="checkbox"
-              >
-              <span>{{ t("Hide survey invitation link") }}</span>
-            </label>
+              id="remind_unanswered"
+              v-model="remindUnanswered"
+              :label="t('Remind only users who didn\'t answer')"
+              name="remind_unanswered"
+            />
+            <BaseCheckbox
+              id="resend_to_all"
+              v-model="resendToAll"
+              :label="t('Remind all selected users')"
+              name="resend_to_all"
+            />
+            <BaseCheckbox
+              id="hide_link"
+              v-model="hideLink"
+              :label="t('Hide survey invitation link')"
+              name="hide_link"
+            />
           </div>
 
           <BaseMessage
@@ -247,14 +223,16 @@
             <p class="mt-1 text-xs">
               {{ t("Users who are not invited can use this link to take the survey.") }}
             </p>
-            <div class="mt-2 flex gap-2">
-              <input
-                :value="autoAnswerUrl"
-                class="min-w-0 flex-1 rounded border border-gray-30 px-2 py-1 text-xs"
-                name="anonymous_link"
-                readonly
-                type="text"
-              >
+            <div class="mt-2 flex items-start gap-2">
+              <div class="min-w-0 flex-1">
+                <BaseInputText
+                  id="anonymous_link"
+                  :label="t('URL')"
+                  :model-value="autoAnswerUrl"
+                  name="anonymous_link"
+                  readonly
+                />
+              </div>
               <BaseButton
                 :label="t('Copy')"
                 icon="copy"
@@ -412,12 +390,12 @@
               v-if="!data.external && !data.answered"
               class="flex gap-2"
             >
-              <input
-                :value="buildAnswerUrl(data)"
-                class="min-w-0 flex-1 rounded border border-gray-25 px-2 py-1 text-xs"
-                readonly
-                type="text"
+              <span
+                class="min-w-0 flex-1 truncate text-caption"
+                :title="buildAnswerUrl(data)"
               >
+                {{ buildAnswerUrl(data) }}
+              </span>
               <BaseButton
                 :label="t('Copy')"
                 icon="copy"
@@ -440,10 +418,13 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"

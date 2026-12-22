@@ -14,7 +14,7 @@
             <h1 class="mt-1 text-2xl font-bold text-gray-90">
               {{ isEditMode ? t("Edit survey") : t("Create survey") }}
             </h1>
-            <p class="mt-2 max-w-3xl text-sm text-gray-600">
+            <p class="mt-2 max-w-3xl text-sm text-gray-90">
               {{ t("Configure the main survey information before managing questions and invitations.") }}
             </p>
           </div>
@@ -43,7 +43,7 @@
       v-if="isLoading"
       class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
     >
-      <div class="flex items-center gap-3 text-sm text-gray-600">
+      <div class="flex items-center gap-3 text-sm text-gray-90">
         <BaseIcon
           icon="refresh"
           size="small"
@@ -69,7 +69,7 @@
           />
           <div>
             <h2 class="text-lg font-semibold text-gray-90">{{ t("Use template") }}</h2>
-            <p class="mt-1 text-sm text-gray-600">
+            <p class="mt-1 text-sm text-gray-90">
               {{ t("Create this survey from a reusable template prepared by an administrator.") }}
             </p>
           </div>
@@ -188,7 +188,7 @@
           name="survey_type"
           class="mb-5 max-w-md"
         />
-        <p v-if="form.surveyType === 1" class="mb-5 text-sm text-gray-600">
+        <p v-if="form.surveyType === 1" class="mb-5 text-sm text-gray-90">
           {{ t("Personality surveys use preference categories and do not generate grades.") }}
         </p>
 
@@ -240,9 +240,11 @@
           />
         </div>
 
-        <div
+        <BaseMessage
           v-if="isAdmin"
-          class="mt-5 rounded-xl border border-orange-200 bg-orange-50 p-4"
+          class="mt-5"
+          type="warning"
+          variant="card"
         >
           <BaseCheckbox
             id="results_hidden_from_teacher"
@@ -250,14 +252,14 @@
             :label="t('Results hidden from teacher/tutor')"
             name="results_hidden_from_teacher"
           />
-          <p class="mt-2 text-xs text-orange-800">
+          <p class="mt-2 text-xs">
             {{
               t(
                 "Teachers and tutors can still see response counts and send reminders, but cannot open or export the survey results.",
               )
             }}
           </p>
-        </div>
+        </BaseMessage>
       </div>
 
       <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
@@ -366,7 +368,7 @@
               v-if="form.showFormProfile"
               class="mt-4 space-y-3"
             >
-              <p class="text-sm text-gray-600">
+              <p class="text-sm text-gray-90">
                 {{ t("Profile fields selected here will be shown before the survey questions.") }}
               </p>
 
@@ -385,21 +387,22 @@
                 />
               </div>
 
-              <div
+              <BaseMessage
                 v-else
-                class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+                type="info"
               >
                 {{ t("No profile fields are currently available.") }}
-              </div>
+              </BaseMessage>
             </div>
           </div>
 
-          <div
+          <BaseMessage
             v-if="isEditMode && form.anonymous"
-            class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700 md:col-span-2"
+            class="md:col-span-2"
+            type="info"
           >
             {{ t("Profile field selection is available only for non-anonymous surveys.") }}
-          </div>
+          </BaseMessage>
         </div>
       </BaseAdvancedSettingsButton>
 
@@ -443,6 +446,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"

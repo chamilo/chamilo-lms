@@ -5,7 +5,7 @@
         <h1 class="text-3xl font-bold text-gray-90">{{ t("Survey questions") }}</h1>
         <p
           v-if="survey.title"
-          class="mt-1 text-sm text-gray-600"
+          class="mt-1 text-sm text-gray-90"
         >
           {{ displayText(survey.title, t("Untitled")) }}
         </p>
@@ -39,26 +39,26 @@
 
     <div class="border-b border-gray-20" />
 
-    <div
+    <BaseMessage
       v-if="isLearningPathContext && questions.length === 0 && !isLoading"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+      type="info"
     >
       {{ t("Add at least one question before returning to the learning path.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="hasAnswers && !settings.allowAnsweredQuestionEdit"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+      type="info"
     >
       {{ t("This survey already has answers. Question editing is disabled by configuration.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isPersonalitySurvey"
       class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
     >
       <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ t("Personality categories") }}</h2>
-      <p class="mb-4 text-sm text-gray-600">
+      <p class="mb-4 text-sm text-gray-90">
         {{ t("Define preference categories before adding personality questions. Each answer option must belong to a category.") }}
       </p>
       <div class="flex flex-wrap gap-2">
@@ -105,7 +105,7 @@
     >
       <div class="mb-4 flex flex-col gap-1">
         <h2 class="text-lg font-semibold text-gray-90">{{ t("Questions") }}</h2>
-        <p class="text-sm text-gray-600">{{ t("Choose the type of question you want to add.") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Choose the type of question you want to add.") }}</p>
       </div>
 
       <div class="flex flex-wrap gap-4">
@@ -122,7 +122,7 @@
             size="big"
             zoom-trigger="group"
           />
-          <span class="text-xs font-semibold leading-tight text-gray-700 group-hover:text-primary">
+          <span class="text-xs font-semibold leading-tight text-gray-90 group-hover:text-primary">
             {{ questionType.label }}
           </span>
         </button>
@@ -174,12 +174,12 @@
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="typeHelpText"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+        type="info"
       >
         {{ typeHelpText }}
-      </div>
+      </BaseMessage>
 
       <BaseTinyEditor
         editor-id="survey_question_text"
@@ -240,7 +240,7 @@
             <h3 class="font-semibold text-gray-90">{{ t("Answer options") }}</h3>
             <p
               v-if="form.type === 'multiplechoiceother'"
-              class="mt-1 text-xs text-gray-600"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ t("The free text option is added automatically.") }}
             </p>
@@ -360,26 +360,25 @@
                 </p>
                 <p
                   v-if="displayText(data.comment)"
-                  class="mt-1 text-xs text-gray-500"
+                  class="mt-1 text-xs text-gray-90"
                 >
                   {{ displayText(data.comment) }}
                 </p>
                 <div class="mt-2 flex flex-wrap gap-2 text-xs">
-                  <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">
-                    {{ t(data.typeLabel || data.type) }}
-                  </span>
-                  <span
+                  <BaseTag
+                    :label="t(data.typeLabel || data.type)"
+                    type="neutral"
+                  />
+                  <BaseTag
                     v-if="data.isRequired"
-                    class="rounded-full bg-red-100 px-2 py-0.5 text-red-700"
-                  >
-                    {{ t("Mandatory") }}
-                  </span>
-                  <span
+                    :label="t('Mandatory')"
+                    type="danger"
+                  />
+                  <BaseTag
                     v-if="!data.isSupported"
-                    class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                  >
-                    {{ t("Unsupported question type") }}
-                  </span>
+                    :label="t('Unsupported question type')"
+                    type="info"
+                  />
                 </div>
               </div>
             </div>
@@ -403,7 +402,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.optionCount || 0 }}</span>
+          <span class="font-semibold text-gray-90">{{ data.optionCount || 0 }}</span>
         </template>
       </Column>
 
@@ -413,7 +412,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-mono text-xs text-gray-700">{{ data.sort }}</span>
+          <span class="font-mono text-xs text-gray-90">{{ data.sort }}</span>
         </template>
       </Column>
 
@@ -486,7 +485,9 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"

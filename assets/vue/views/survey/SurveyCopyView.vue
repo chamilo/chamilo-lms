@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
       <div>
         <h1 class="text-3xl font-bold text-gray-90">{{ t("Copy survey") }}</h1>
-        <p class="mt-1 text-sm text-gray-60">
+        <p class="mt-1 text-sm text-gray-90">
           {{ t("Copy this survey to another course or session") }}
         </p>
       </div>
@@ -26,7 +26,7 @@
       >
         <div class="space-y-1">
           <h2 class="text-lg font-semibold text-gray-90">{{ t("Target course") }}</h2>
-          <p class="text-sm text-gray-60">
+          <p class="text-sm text-gray-90">
             {{ t("The survey will be copied without answers or invitations.") }}
           </p>
         </div>
@@ -46,7 +46,7 @@
           @filter="handleTargetFilter"
         />
 
-        <p class="text-xs text-gray-50">
+        <p class="text-xs text-gray-90">
           {{ t("Use Duplicate survey when you want a copy in the same course.") }}
         </p>
 
@@ -81,19 +81,19 @@
               />
               <div>
                 <div class="font-semibold text-gray-90">{{ displayText(survey.title, t("Untitled")) }}</div>
-                <div class="font-mono text-xs text-gray-50">{{ survey.code || '-' }}</div>
+                <div class="font-mono text-xs text-gray-90">{{ survey.code || '-' }}</div>
               </div>
             </div>
           </div>
           <div
             v-else
-            class="mt-3 text-sm text-gray-50"
+            class="mt-3 text-sm text-gray-90"
           >
             {{ t("Loading") }}...
           </div>
         </div>
 
-        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-60">
+        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-90">
           {{ t("Questions and options will be copied. Answers, invitations and reports will stay only in the original survey.") }}
         </div>
 
@@ -101,11 +101,11 @@
           v-if="selectedTarget"
           class="rounded-lg border border-gray-20 p-3 text-sm"
         >
-          <div class="text-xs font-semibold uppercase text-gray-50">{{ t("Selected target") }}</div>
+          <div class="text-xs font-semibold uppercase text-gray-90">{{ t("Selected target") }}</div>
           <div class="mt-1 font-semibold text-gray-90">{{ selectedTarget.label }}</div>
           <div
             v-if="selectedTarget.sublabel"
-            class="text-xs text-gray-50"
+            class="text-xs text-gray-90"
           >
             {{ selectedTarget.sublabel }}
           </div>

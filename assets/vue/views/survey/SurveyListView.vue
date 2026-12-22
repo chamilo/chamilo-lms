@@ -52,7 +52,7 @@
 
     <div
       v-if="activeSearch && !isSearchVisible"
-      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-700 shadow-sm"
+      class="flex flex-wrap items-center gap-2 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm"
     >
       <span>{{ t("Showing results for: {0}", [activeSearch]) }}</span>
       <BaseButton
@@ -105,7 +105,7 @@
       </div>
       <p
         v-if="activeSearch"
-        class="mt-3 text-sm text-gray-600"
+        class="mt-3 text-sm text-gray-90"
       >
         {{ t("Showing results for: {0}", [activeSearch]) }}
       </p>
@@ -115,7 +115,7 @@
       v-if="selectedSurveyIds.length > 0"
       class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm shadow-sm"
     >
-      <span class="font-semibold text-gray-800">
+      <span class="font-semibold text-gray-90">
         {{ t("{0} surveys selected", [selectedSurveyIds.length]) }}
       </span>
       <div class="flex flex-wrap gap-2">
@@ -206,44 +206,41 @@
             </div>
             <p
               v-if="displayText(data.subtitle)"
-              class="mt-1 text-xs text-gray-500"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ displayText(data.subtitle) }}
             </p>
             <p
               v-if="data.unsupportedReason"
-              class="mt-1 text-xs text-orange-700"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ t(data.unsupportedReason) }}
             </p>
             <div class="mt-2 flex flex-wrap gap-2 text-xs">
-              <span
+              <BaseTag
                 v-if="!data.visible"
-                class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-              >
-                {{ t("Hidden") }}
-              </span>
-              <span
+                :label="t('Hidden')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="data.anonymous"
-                class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-              >
-                {{ t("Anonymous") }}
-              </span>
-              <span
+                :label="t('Anonymous')"
+                type="info"
+              />
+              <BaseTag
                 v-if="data.mandatory"
-                class="rounded-full bg-red-100 px-2 py-0.5 text-red-700"
-              >
-                {{ t("Mandatory") }}
-              </span>
-              <span class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700">
-                {{ t(data.surveyTypeLabel || "Regular survey") }}
-              </span>
-              <span
+                :label="t('Mandatory')"
+                type="danger"
+              />
+              <BaseTag
+                :label="t(data.surveyTypeLabel || 'Regular survey')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="data.isUnsupportedPersonality"
-                class="rounded-full bg-orange-100 px-2 py-0.5 text-orange-700"
-              >
-                {{ t("Unsupported") }}
-              </span>
+                :label="t('Unsupported')"
+                type="warning"
+              />
             </div>
           </div>
         </template>
@@ -255,19 +252,19 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-mono text-xs text-gray-700">{{ data.code || "-" }}</span>
+          <span class="font-mono text-xs text-gray-90">{{ data.code || "-" }}</span>
         </template>
       </Column>
 
       <Column :header="t('Dates')">
         <template #body="{ data }">
-          <div class="space-y-1 text-xs text-gray-600">
+          <div class="space-y-1 text-xs text-gray-90">
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Available from") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Available from") }}:</span>
               {{ formatDate(data.availableFrom) }}
             </div>
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Until") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Until") }}:</span>
               {{ formatDate(data.availableUntil) }}
             </div>
           </div>
@@ -276,11 +273,10 @@
 
       <Column :header="t('Status')">
         <template #body="{ data }">
-          <span
-            :class="['rounded-full px-2 py-1 text-xs font-semibold', availabilityBadgeClass(data.availabilityStatus)]"
-          >
-            {{ availabilityLabel(data.availabilityStatus) }}
-          </span>
+          <BaseTag
+            :label="availabilityLabel(data.availabilityStatus)"
+            :type="availabilityType(data.availabilityStatus)"
+          />
         </template>
       </Column>
 
@@ -291,7 +287,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.questionCount ?? "-" }}</span>
+          <span class="font-semibold text-gray-90">{{ data.questionCount ?? "-" }}</span>
         </template>
       </Column>
 
@@ -468,6 +464,7 @@ import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
@@ -925,14 +922,20 @@ function availabilityLabel(status) {
   }
 }
 
-function availabilityBadgeClass(status) {
+/**
+ * Pick the tag colour of a survey availability status.
+ *
+ * @param {string} status
+ * @returns {string} A BaseTag type.
+ */
+function availabilityType(status) {
   switch (status) {
     case "not_started":
-      return "bg-blue-100 text-blue-700"
+      return "info"
     case "closed":
-      return "bg-gray-100 text-gray-700"
+      return "neutral"
     default:
-      return "bg-green-100 text-green-700"
+      return "success"
   }
 }
 

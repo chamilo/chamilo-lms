@@ -27,7 +27,7 @@
           type="primary-text"
         />
       </SectionHeader>
-      <p class="text-body-2 text-gray-50">
+      <p class="text-body-2 text-gray-90">
         {{ t("Meeting polls let invited users select the dates when they are available.") }}
       </p>
     </div>
@@ -88,7 +88,7 @@
           rows="4"
         />
 
-        <p class="text-body-2 text-gray-50">
+        <p class="text-body-2 text-gray-90">
           {{ t("This will create a survey of type meeting poll. Answers and invitations are handled separately.") }}
         </p>
       </div>
@@ -213,17 +213,16 @@
             <h2 class="text-xl font-semibold text-gray-90">{{ displayText(meeting.title, t("Meeting poll")) }}</h2>
             <p
               v-if="displayText(meeting.description)"
-              class="mt-2 text-body-2 text-gray-50"
+              class="mt-2 text-body-2 text-gray-90"
             >
               {{ displayText(meeting.description) }}
             </p>
           </div>
-          <span
+          <BaseTag
             v-if="meeting.isAnswered"
-            class="rounded-full bg-success/10 px-3 py-1 text-caption font-semibold text-success"
-          >
-            {{ t("Answered") }}
-          </span>
+            :label="t('Answered')"
+            type="success"
+          />
         </div>
       </div>
 
@@ -283,7 +282,7 @@
 
         <p
           v-if="!meeting.participants.length"
-          class="text-body-2 text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ t("No invitations found") }}
         </p>
@@ -326,12 +325,10 @@
                   :key="`${participant.id}_${slot.id}`"
                   class="px-4 py-3 text-center"
                 >
-                  <span
-                    :class="availabilityClass(participant, slot.id)"
-                    class="inline-flex h-8 w-8 items-center justify-center rounded-full font-bold"
-                  >
-                    {{ availabilitySymbol(participant, slot.id) }}
-                  </span>
+                  <BaseTag
+                    :label="availabilitySymbol(participant, slot.id)"
+                    :type="availabilityType(participant, slot.id)"
+                  />
                 </td>
               </tr>
             </tbody>
@@ -350,6 +347,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Checkbox from "primevue/checkbox"
@@ -670,17 +668,24 @@ function availabilitySymbol(participant, slotId) {
   return "–"
 }
 
-function availabilityClass(participant, slotId) {
+/**
+ * Pick the tag colour of a participant's answer for a slot.
+ *
+ * @param {Object} participant
+ * @param {number|string} slotId
+ * @returns {string} A BaseTag type.
+ */
+function availabilityType(participant, slotId) {
   const value = participantValue(participant, slotId)
   if (value === 1) {
-    return "bg-success/10 text-success"
+    return "success"
   }
 
   if (value === 0) {
-    return "bg-gray-20 text-gray-50"
+    return "neutral"
   }
 
-  return "bg-warning/10 text-warning"
+  return "warning"
 }
 
 function decodeHtml(value) {

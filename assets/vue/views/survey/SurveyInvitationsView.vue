@@ -3,7 +3,7 @@
     <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
       <div>
         <h1 class="text-2xl font-semibold text-gray-90">{{ t("Publish survey") }}</h1>
-        <p class="mt-1 text-sm text-gray-600">
+        <p class="mt-1 text-sm text-gray-90">
           {{ displayText(survey.title, t("Survey")) }}
         </p>
       </div>
@@ -25,19 +25,19 @@
 
     <div class="grid gap-4 md:grid-cols-3">
       <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-        <p class="text-sm text-gray-500">{{ t("Invited") }}</p>
+        <p class="text-sm text-gray-90">{{ t("Invited") }}</p>
         <p class="mt-1 text-2xl font-semibold text-gray-90">{{ counts.invited || 0 }}</p>
       </div>
       <div
         v-if="canShowAnsweredDetails"
         class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm"
       >
-        <p class="text-sm text-gray-500">{{ t("Answered") }}</p>
-        <p class="mt-1 text-2xl font-semibold text-green-700">{{ counts.answered || 0 }}</p>
+        <p class="text-sm text-gray-90">{{ t("Answered") }}</p>
+        <p class="mt-1 text-2xl font-semibold text-success">{{ counts.answered || 0 }}</p>
       </div>
       <div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">
-        <p class="text-sm text-gray-500">{{ t("Pending") }}</p>
-        <p class="mt-1 text-2xl font-semibold text-blue-700">{{ counts.unanswered || 0 }}</p>
+        <p class="text-sm text-gray-90">{{ t("Pending") }}</p>
+        <p class="mt-1 text-2xl font-semibold text-info">{{ counts.unanswered || 0 }}</p>
       </div>
     </div>
 
@@ -51,7 +51,7 @@
         <div class="space-y-4">
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <label class="text-sm font-semibold text-gray-700">{{ t("Course users") }}</label>
+              <label class="text-sm font-semibold text-gray-90">{{ t("Course users") }}</label>
               <div class="flex gap-2">
                 <BaseButton
                   :label="t('Select all')"
@@ -82,18 +82,18 @@
                 >
                 <span class="min-w-0">
                   <span class="block font-medium text-gray-90">{{ user.name }}</span>
-                  <span class="block text-xs text-gray-500">{{ user.email || '-' }}</span>
-                  <span
+                  <span class="block text-xs text-gray-90">{{ user.email || '-' }}</span>
+                  <BaseTag
                     v-if="user.invited"
-                    class="mt-1 inline-block rounded-full bg-blue-100 px-2 py-0.5 text-xs text-blue-700"
-                  >
-                    {{ t("Already invited") }}
-                  </span>
+                    class="mt-1"
+                    :label="t('Already invited')"
+                    type="info"
+                  />
                 </span>
               </label>
               <p
                 v-if="!users.length && !isLoading"
-                class="p-4 text-sm text-gray-500"
+                class="p-4 text-sm text-gray-90"
               >
                 {{ t("No users found") }}
               </p>
@@ -102,7 +102,7 @@
 
           <div>
             <div class="mb-2 flex items-center justify-between gap-2">
-              <label class="text-sm font-semibold text-gray-700">{{ t("Groups") }}</label>
+              <label class="text-sm font-semibold text-gray-90">{{ t("Groups") }}</label>
               <BaseButton
                 :label="t('Clear')"
                 size="small"
@@ -124,12 +124,12 @@
                 >
                 <span class="min-w-0">
                   <span class="block font-medium text-gray-90">{{ group.title }}</span>
-                  <span class="block text-xs text-gray-500">{{ t('Members') }}: {{ group.memberCount }}</span>
+                  <span class="block text-xs text-gray-90">{{ t('Members') }}: {{ group.memberCount }}</span>
                 </span>
               </label>
               <p
                 v-if="!groups.length && !isLoading"
-                class="p-4 text-sm text-gray-500"
+                class="p-4 text-sm text-gray-90"
               >
                 {{ t("No groups found") }}
               </p>
@@ -140,7 +140,7 @@
         <div class="space-y-4">
           <div>
             <label
-              class="mb-1 block text-sm font-semibold text-gray-700"
+              class="mb-1 block text-sm font-semibold text-gray-90"
               for="survey_mail_subject"
             >
               {{ t("Mail subject") }}
@@ -148,7 +148,7 @@
             <input
               id="survey_mail_subject"
               v-model="mailSubject"
-              class="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              class="w-full rounded border border-gray-30 px-3 py-2 text-sm"
               name="survey_mail_subject"
               type="text"
             >
@@ -156,7 +156,7 @@
 
           <div>
             <label
-              class="mb-1 block text-sm font-semibold text-gray-700"
+              class="mb-1 block text-sm font-semibold text-gray-90"
               for="survey_mail_text"
             >
               {{ t("E-mail message") }}
@@ -164,10 +164,10 @@
             <textarea
               id="survey_mail_text"
               v-model="mailText"
-              class="min-h-40 w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              class="min-h-40 w-full rounded border border-gray-30 px-3 py-2 text-sm"
               name="survey_mail_text"
             />
-            <p class="mt-1 text-xs text-gray-500">
+            <p class="mt-1 text-xs text-gray-90">
               {{ t("Use **link** where the survey link should appear.") }}
             </p>
           </div>
@@ -176,15 +176,15 @@
             v-if="settings.externalEmailsSupported"
             class="space-y-1"
           >
-            <label for="survey_external_emails" class="block text-sm font-semibold text-gray-700">{{ t('Additional email addresses') }}</label>
+            <label for="survey_external_emails" class="block text-sm font-semibold text-gray-90">{{ t('Additional email addresses') }}</label>
             <textarea
               id="survey_external_emails"
               v-model="externalEmails"
               name="survey_external_emails"
-              class="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              class="w-full rounded border border-gray-30 px-3 py-2 text-sm"
               rows="3"
             />
-            <p class="text-xs text-gray-500">{{ t('Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested.') }}</p>
+            <p class="text-xs text-gray-90">{{ t('Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested.') }}</p>
           </div>
 
           <div class="space-y-2 rounded border border-gray-25 bg-gray-10 p-3 text-sm">
@@ -199,7 +199,7 @@
               >
               <span>
                 {{ t('Automatically invite newly enrolled learners') }}
-                <span class="block text-xs text-gray-500">{{ t('New enrollments are processed by the scheduled survey invitation command while the survey is open.') }}</span>
+                <span class="block text-xs text-gray-90">{{ t('New enrollments are processed by the scheduled survey invitation command while the survey is open.') }}</span>
               </span>
             </label>
             <label class="flex items-center gap-2">
@@ -239,15 +239,18 @@
             </label>
           </div>
 
-          <div class="rounded border border-blue-100 bg-blue-50 p-3 text-sm text-blue-800">
-            <p class="font-semibold">{{ t("Anonymous access link") }}</p>
+          <BaseMessage
+            :title="t('Anonymous access link')"
+            type="info"
+            variant="card"
+          >
             <p class="mt-1 text-xs">
               {{ t("Users who are not invited can use this link to take the survey.") }}
             </p>
             <div class="mt-2 flex gap-2">
               <input
                 :value="autoAnswerUrl"
-                class="min-w-0 flex-1 rounded border border-blue-100 px-2 py-1 text-xs"
+                class="min-w-0 flex-1 rounded border border-gray-30 px-2 py-1 text-xs"
                 name="anonymous_link"
                 readonly
                 type="text"
@@ -256,11 +259,11 @@
                 :label="t('Copy')"
                 icon="copy"
                 size="small"
-                type="primary"
+                type="tertiary-alternative"
                 @click="copyText(autoAnswerUrl)"
               />
             </div>
-          </div>
+          </BaseMessage>
 
           <div class="flex justify-end gap-2">
             <BaseButton
@@ -311,9 +314,9 @@
       </div>
 
       <div v-if="activeTab === 'history'">
-        <p class="mb-3 text-sm text-gray-500">{{ t('Invitation history records messages accepted by Chamilo, not confirmed email delivery.') }}</p>
-        <p v-if="isLoading || isHistoryLoading" class="text-sm text-gray-500">{{ t('Loading...') }}</p>
-        <p v-else-if="history.length === 0" class="text-sm text-gray-500">{{ t('No invitation history found') }}</p>
+        <p class="mb-3 text-sm text-gray-90">{{ t('Invitation history records messages accepted by Chamilo, not confirmed email delivery.') }}</p>
+        <p v-if="isLoading || isHistoryLoading" class="text-sm text-gray-90">{{ t('Loading...') }}</p>
+        <p v-else-if="history.length === 0" class="text-sm text-gray-90">{{ t('No invitation history found') }}</p>
         <div v-else class="space-y-2">
           <details
             v-for="entry in history"
@@ -322,12 +325,12 @@
           >
             <summary class="cursor-pointer break-words text-sm font-medium text-gray-90">
               {{ entry.subject }}
-              <span class="ml-2 text-xs font-normal text-gray-500">{{ formatDate(entry.sentAt) }} · {{ t('Recipients') }}: {{ entry.recipientCount }}</span>
+              <span class="ml-2 text-xs font-normal text-gray-90">{{ formatDate(entry.sentAt) }} · {{ t('Recipients') }}: {{ entry.recipientCount }}</span>
             </summary>
             <div class="mt-3 border-t border-gray-25 pt-3">
-              <p class="mb-1 text-xs font-semibold text-gray-500">{{ t('E-mail message') }}</p>
+              <p class="mb-1 text-xs font-semibold text-gray-90">{{ t('E-mail message') }}</p>
               <div class="whitespace-pre-wrap break-words text-sm">{{ entry.body }}</div>
-              <div v-if="entry.hideLink" class="mt-2 text-xs text-gray-500">{{ t('Hide survey invitation link') }}</div>
+              <div v-if="entry.hideLink" class="mt-2 text-xs text-gray-90">{{ t('Hide survey invitation link') }}</div>
             </div>
           </details>
         </div>
@@ -365,10 +368,10 @@
           <template #body="{ data }">
             <div>
               <div class="font-medium text-gray-90">{{ data.userName }}</div>
-              <div class="text-xs text-gray-500">{{ data.email || '-' }}</div>
+              <div class="text-xs text-gray-90">{{ data.email || '-' }}</div>
               <div
                 v-if="data.groupTitle"
-                class="mt-1 text-xs text-gray-500"
+                class="mt-1 text-xs text-gray-90"
               >
                 {{ t('Group') }}: {{ data.groupTitle }}
               </div>
@@ -384,25 +387,22 @@
 
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
+            <BaseTag
               v-if="data.answered"
-              class="rounded-full bg-green-100 px-2 py-1 text-xs font-semibold text-green-700"
-            >
-              {{ t('Answered') }}
-            </span>
-            <span
+              :label="t('Answered')"
+              type="success"
+            />
+            <BaseTag
               v-else-if="data.answeredHidden"
-              class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700"
-            >
-              {{ t('Answered anonymously') }}
-            </span>
+              :label="t('Answered anonymously')"
+              type="neutral"
+            />
             <span v-else-if="data.external && !canShowAnsweredDetails">—</span>
-            <span
+            <BaseTag
               v-else
-              class="rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-700"
-            >
-              {{ t('Pending') }}
-            </span>
+              :label="t('Pending')"
+              type="info"
+            />
           </template>
         </Column>
 
@@ -441,7 +441,9 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"

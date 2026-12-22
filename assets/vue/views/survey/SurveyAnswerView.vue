@@ -7,7 +7,7 @@
         </h1>
         <p
           v-if="survey.title"
-          class="mt-1 text-sm text-gray-600"
+          class="mt-1 text-sm text-gray-90"
         >
           {{ displayText(survey.title, t("Untitled")) }}
         </p>
@@ -33,12 +33,12 @@
 
     <div class="border-b border-gray-20" />
 
-    <div
+    <BaseMessage
       v-if="previewMode"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+      type="info"
     >
       {{ t("Preview mode does not save answers.") }}
-    </div>
+    </BaseMessage>
 
     <PersonalityProfileChart
       v-if="isAnswered && personalityProfile.length > 0 && !previewMode"
@@ -46,13 +46,13 @@
       :title="t('Your personality profile')"
     />
 
-    <div
+    <BaseMessage
       v-if="isFinished"
-      class="rounded-2xl border border-green-200 bg-green-50 p-6 text-green-800"
+      :title="t('Survey completed')"
+      type="success"
     >
-      <h2 class="text-xl font-semibold">{{ t("Survey completed") }}</h2>
-      <p class="mt-2">{{ displayText(survey.thanks || message || t("Thank you for answering the survey.")) }}</p>
-    </div>
+      {{ displayText(survey.thanks || message || t("Thank you for answering the survey.")) }}
+    </BaseMessage>
 
     <form
       v-else
@@ -65,7 +65,7 @@
         class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
       >
         <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ t("Introduction") }}</h2>
-        <p class="whitespace-pre-line text-sm text-gray-700">{{ displayText(survey.intro) }}</p>
+        <p class="whitespace-pre-line text-sm text-gray-90">{{ displayText(survey.intro) }}</p>
       </div>
 
       <div
@@ -79,7 +79,7 @@
           />
           <div>
             <h2 class="text-lg font-semibold text-gray-90">{{ t("Profile information") }}</h2>
-            <p class="text-sm text-gray-600">{{ t("Please review the requested profile fields before answering the survey.") }}</p>
+            <p class="text-sm text-gray-90">{{ t("Please review the requested profile fields before answering the survey.") }}</p>
           </div>
         </div>
 
@@ -91,12 +91,12 @@
           >
             <label
               :for="`profile_${field.key}`"
-              class="text-sm font-medium text-gray-800"
+              class="text-sm font-medium text-gray-90"
             >
               {{ t(field.label) }}
               <span
                 v-if="field.required"
-                class="text-red-600"
+                class="form_required"
               >*</span>
             </label>
 
@@ -160,13 +160,13 @@
 
             <p
               v-if="field.readOnly"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ t("This profile field is read-only.") }}
             </p>
             <p
               v-if="field.helpText"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ field.helpText }}
             </p>
@@ -174,14 +174,14 @@
         </div>
       </div>
 
-      <div
+      <BaseMessage
         v-if="isAnswered && !canSubmit"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+        type="info"
       >
         {{ t("You already filled this survey.") }}
-      </div>
+      </BaseMessage>
 
-      <div class="flex flex-col gap-2 rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 md:flex-row md:items-center md:justify-between">
+      <div class="flex flex-col gap-2 rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 md:flex-row md:items-center md:justify-between">
         <span>{{ t("Page") }} {{ currentPageIndex + 1 }} / {{ totalPages }}</span>
         <span v-if="survey.anonymous">{{ t("Anonymous") }}</span>
       </div>
@@ -203,12 +203,12 @@
                 <span dir="auto">{{ displayText(question.question, t("Untitled")) }}</span>
                 <span
                   v-if="question.isRequired"
-                  class="text-red-600"
+                  class="form_required"
                 >*</span>
               </h2>
               <p
                 v-if="displayText(question.comment)"
-                class="mt-1 text-sm text-gray-600"
+                class="mt-1 text-sm text-gray-90"
               >
                 {{ displayText(question.comment) }}
               </p>
@@ -216,7 +216,7 @@
           </div>
 
           <div v-if="question.type === 'personality_agreement'" class="grid gap-4 md:grid-cols-2">
-            <label class="block text-sm font-medium text-gray-800">
+            <label class="block text-sm font-medium text-gray-90">
               {{ t('Most like me') }}
               <select
                 :name="`question_${question.iid}_most`"
@@ -231,7 +231,7 @@
                 </option>
               </select>
             </label>
-            <label class="block text-sm font-medium text-gray-800">
+            <label class="block text-sm font-medium text-gray-90">
               {{ t('Least like me') }}
               <select
                 :name="`question_${question.iid}_least`"
@@ -249,7 +249,7 @@
           </div>
 
           <div v-else-if="question.type === 'personality_order'" class="space-y-2">
-            <p class="text-xs text-gray-500">{{ t('Use the arrows to rank these options from most to least preferred.') }}</p>
+            <p class="text-xs text-gray-90">{{ t('Use the arrows to rank these options from most to least preferred.') }}</p>
             <div
               v-for="(option, index) in rankedOptions(question)"
               :key="option.iid"
@@ -413,12 +413,12 @@
             class="min-h-32 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
           />
 
-          <p
+          <BaseMessage
             v-else
-            class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+            type="info"
           >
             {{ t("This question type is not supported in the modern survey view.") }}
-          </p>
+          </BaseMessage>
         </article>
       </div>
 
@@ -461,6 +461,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"

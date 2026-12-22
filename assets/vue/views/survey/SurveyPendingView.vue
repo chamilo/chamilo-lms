@@ -43,24 +43,26 @@
             </div>
             <p
               v-if="displayText(data.subtitle)"
-              class="mt-1 text-xs text-gray-500"
+              class="mt-1 text-xs text-gray-90"
             >
               {{ displayText(data.subtitle) }}
             </p>
-            <span class="mt-2 inline-flex rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-700">
-              {{ t(data.surveyTypeLabel || "Regular survey") }}
-            </span>
+            <BaseTag
+              class="mt-2"
+              :label="t(data.surveyTypeLabel || 'Regular survey')"
+              type="neutral"
+            />
           </div>
         </template>
       </Column>
 
       <Column :header="t('Course')">
         <template #body="{ data }">
-          <div class="text-sm text-gray-700">
+          <div class="text-sm text-gray-90">
             <span class="font-semibold">{{ displayText(data.course?.title, "-") }}</span>
             <p
               v-if="data.course?.code"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ data.course.code }}
             </p>
@@ -70,7 +72,7 @@
 
       <Column :header="t('Session')">
         <template #body="{ data }">
-          <span class="text-sm text-gray-700">
+          <span class="text-sm text-gray-90">
             {{ displayText(data.session?.title, "-") }}
           </span>
         </template>
@@ -78,13 +80,13 @@
 
       <Column :header="t('Dates')">
         <template #body="{ data }">
-          <div class="space-y-1 text-xs text-gray-600">
+          <div class="space-y-1 text-xs text-gray-90">
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Available from") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Available from") }}:</span>
               {{ formatDate(data.availableFrom) }}
             </div>
             <div>
-              <span class="font-semibold text-gray-700">{{ t("Until") }}:</span>
+              <span class="font-semibold text-gray-90">{{ t("Until") }}:</span>
               {{ formatDate(data.availableUntil) }}
             </div>
           </div>
@@ -115,6 +117,7 @@ import surveyService from "../../services/surveyService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()

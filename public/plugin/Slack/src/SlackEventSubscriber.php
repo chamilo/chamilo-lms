@@ -47,7 +47,11 @@ class SlackEventSubscriber implements EventSubscriberInterface
     public function __construct(
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
-        private readonly CourseSettingsPluginStore $courseSettings,
+        // Optional on purpose: plugin subscribers are registered by a compiler pass and the prod container is
+        // not rebuilt when plugin files change. After an upgrade the old container still builds this class
+        // with two arguments, in every console command, including the cache:clear that would rebuild it.
+        // Without the store, courses simply use the platform channel until the cache is rebuilt.
+        private readonly ?CourseSettingsPluginStore $courseSettings = null,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -243,6 +247,10 @@ class SlackEventSubscriber implements EventSubscriberInterface
      */
     private function courseChannel(Course $course): string
     {
+        if (null === $this->courseSettings) {
+            return '';
+        }
+
         return trim((string) $this->courseSettings->get($course, SlackPlugin::COURSE_SETTING_CHANNEL));
     }
 

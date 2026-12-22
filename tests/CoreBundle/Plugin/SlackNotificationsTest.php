@@ -89,6 +89,27 @@ final class SlackNotificationsTest extends AbstractApiTest
         self::assertSame('C0COURSE', $this->singleRequest('/chat.postMessage')['body']['channel']);
     }
 
+    // A container compiled before the upgrade builds the subscriber with two arguments, and every console
+    // command, cache:clear included, instantiates it. It must not crash, and it falls back to the platform channel.
+    public function testSubscriberBuiltWithoutTheCourseSettingsStoreUsesThePlatformChannel(): void
+    {
+        $this->subscriber(['notify_announcements' => 'true']);
+        self::getContainer()->get(CourseSettingsPluginStore::class)->save($this->course, 'slack_channel', 'C0COURSE');
+        $this->getEntityManager()->flush();
+        $http = new MockHttpClient(function (string $method, string $url, array $options): MockResponse {
+            $this->requests[] = ['method' => $method, 'url' => $url, 'body' => json_decode((string) ($options['body'] ?? ''), true)];
+
+            return new MockResponse('{"ok":true}');
+        });
+        $subscriber = new SlackEventSubscriber($http, new NullLogger());
+        $announcement = (new CAnnouncement())->setTitle('Old container')->setContent('x');
+
+        $subscriber->onAnnouncementCreated(new AnnouncementCreatedEvent($this->context(['announcement' => $announcement, 'recipients' => ['everyone']])));
+        $subscriber->flush();
+
+        self::assertSame('C0TEST', $this->singleRequest('/chat.postMessage')['body']['channel']);
+    }
+
     public function testCourseChannelIsEnoughWhenThePlatformHasNone(): void
     {
         $subscriber = $this->subscriber(['notify_announcements' => 'true', 'channel' => '', 'webhook_url' => '']);

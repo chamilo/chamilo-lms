@@ -2028,7 +2028,7 @@ class SessionManager
      *
      * @author Carlos Vargas  from existing code
      *
-     * @param array $idChecked an array to delete sessions
+     * @param array|int $idChecked a session id, or an array of session ids to delete
      * @param bool  $fromWs    optional, true if the function is called
      *                          by a webservice, false otherwise
      *

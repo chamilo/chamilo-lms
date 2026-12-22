@@ -169,10 +169,11 @@
         <template #title>{{ t("Add comment") }}</template>
 
         <form class="space-y-4" @submit.prevent="submitComment">
-          <BaseTextArea
+          <BaseTextAreaWithVuelidate
             id="wiki_discussion_comment"
             v-model="form.comment"
-            label="Comments"
+            :label="t('Comments')"
+            :vuelidate-property="commentValidation.comment"
             name="comment"
             rows="5"
           />
@@ -260,6 +261,8 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue";
+import useVuelidate from "@vuelidate/core";
+import { helpers, required } from "@vuelidate/validators";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
@@ -267,7 +270,7 @@ import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue";
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
@@ -275,7 +278,7 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
-const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 
 const isLoading = ref(false);
@@ -284,6 +287,10 @@ const isSubmitting = ref(false);
 const loadFailed = ref(false);
 const discussion = reactive(createEmptyDiscussion());
 const form = reactive({ comment: "", rating: "" });
+const commentValidation = useVuelidate(
+  { comment: { required: helpers.withMessage(t("A comment is required"), required) } },
+  form,
+);
 const ratingOptions = Array.from({ length: 11 }, (_, index) => ({
   label: String(index),
   value: String(index),
@@ -405,8 +412,7 @@ async function submitComment() {
     return;
   }
 
-  if (!form.comment.trim()) {
-    showWarningNotification(t("A comment is required"));
+  if (!(await commentValidation.value.$validate())) {
     return;
   }
 
@@ -419,6 +425,7 @@ async function submitComment() {
     });
     form.comment = "";
     form.rating = "";
+    commentValidation.value.$reset();
     showSuccessNotification(t("Comment added"));
     await loadDiscussion();
   } catch (error) {

@@ -320,6 +320,8 @@
                       v-if="useStartDate"
                       id="wiki_assignment_start_date"
                       v-model="startDateValue"
+                      :error-text="assignmentValidation.startDate.$errors[0]?.$message"
+                      :is-invalid="assignmentValidation.startDate.$error"
                       :label="t('Start date')"
                       show-time
                     />
@@ -341,6 +343,8 @@
                       v-if="useEndDate"
                       id="wiki_assignment_end_date"
                       v-model="endDateValue"
+                      :error-text="assignmentValidation.endDate.$errors[0]?.$message"
+                      :is-invalid="assignmentValidation.endDate.$error"
                       :label="t('End date')"
                       show-time
                     />
@@ -363,7 +367,10 @@
                   <BaseInputText
                     id="wiki_max_words"
                     v-model="form.maxWords"
+                    :error-text="assignmentValidation.maxWords.$errors[0]?.$message"
+                    :is-invalid="assignmentValidation.maxWords.$error"
                     :label="t('Maximum number of words')"
+                    form-submitted
                     min="0"
                     name="maxWords"
                     type="number"
@@ -371,7 +378,10 @@
                   <BaseInputText
                     id="wiki_max_versions"
                     v-model="form.maxVersions"
+                    :error-text="assignmentValidation.maxVersions.$errors[0]?.$message"
+                    :is-invalid="assignmentValidation.maxVersions.$error"
                     :label="t('Maximum number of versions')"
+                    form-submitted
                     min="0"
                     name="maxVersions"
                     type="number"
@@ -405,6 +415,8 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import useVuelidate from "@vuelidate/core";
+import { helpers } from "@vuelidate/validators";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue";
@@ -445,6 +457,64 @@ const startDateValue = ref(null);
 const endDateValue = ref(null);
 
 const form = ref(createEmptyForm());
+
+/**
+ * Checks that a limit field holds a non-negative integer (empty means no limit).
+ */
+const isNonNegativeInteger = (value) => {
+  const number = Number(value || 0);
+
+  return Number.isInteger(number) && number >= 0;
+};
+
+// The assignment fields exist only for users who can configure the assignment.
+const assignmentRules = computed(() => {
+  const active = Boolean(form.value.canConfigureAssignment);
+
+  return {
+    startDate: {
+      valid: helpers.withMessage(
+        t("The start date is invalid"),
+        (value) => !active || !useStartDate.value || value instanceof Date,
+      ),
+    },
+    endDate: {
+      valid: helpers.withMessage(
+        t("The end date is invalid"),
+        (value) => !active || !useEndDate.value || value instanceof Date,
+      ),
+      afterStart: helpers.withMessage(
+        t("The end date cannot be before the start date"),
+        (value) =>
+          !active ||
+          !useStartDate.value ||
+          !useEndDate.value ||
+          !(startDateValue.value instanceof Date) ||
+          !(value instanceof Date) ||
+          startDateValue.value.getTime() <= value.getTime(),
+      ),
+    },
+    maxWords: {
+      nonNegativeInteger: helpers.withMessage(
+        t("The maximum number of words must be a non-negative integer"),
+        (value) => !active || isNonNegativeInteger(value),
+      ),
+    },
+    maxVersions: {
+      nonNegativeInteger: helpers.withMessage(
+        t("The maximum number of versions must be a non-negative integer"),
+        (value) => !active || isNonNegativeInteger(value),
+      ),
+    },
+  };
+});
+
+const assignmentValidation = useVuelidate(assignmentRules, {
+  startDate: startDateValue,
+  endDate: endDateValue,
+  maxWords: computed(() => form.value.maxWords),
+  maxVersions: computed(() => form.value.maxVersions),
+});
 
 const usesEtherpadEditor = computed(() => !form.value.isNew && Boolean(form.value.settings?.etherpadEnabled))
 
@@ -723,6 +793,7 @@ async function loadForm() {
     useStartDate.value = startDateValue.value instanceof Date;
     useEndDate.value = endDateValue.value instanceof Date;
     showAdvancedSettings.value = hasAssignmentConfiguration();
+    assignmentValidation.value.$reset();
     if (usesEtherpadEditor.value) {
       await startEtherpadSession()
     } else {
@@ -737,50 +808,6 @@ async function loadForm() {
   }
 }
 
-function validateAssignmentLimits() {
-  const maxWords = Number(form.value.maxWords || 0);
-  const maxVersions = Number(form.value.maxVersions || 0);
-
-  if (!Number.isInteger(maxWords) || maxWords < 0) {
-    showWarningNotification(
-      t("The maximum number of words must be a non-negative integer"),
-    );
-    return false;
-  }
-
-  if (!Number.isInteger(maxVersions) || maxVersions < 0) {
-    showWarningNotification(
-      t("The maximum number of versions must be a non-negative integer"),
-    );
-    return false;
-  }
-
-  return true;
-}
-
-function validateAssignmentDates() {
-  if (useStartDate.value && !(startDateValue.value instanceof Date)) {
-    showWarningNotification(t("The start date is invalid"));
-    return false;
-  }
-
-  if (useEndDate.value && !(endDateValue.value instanceof Date)) {
-    showWarningNotification(t("The end date is invalid"));
-    return false;
-  }
-
-  if (
-    useStartDate.value &&
-    useEndDate.value &&
-    startDateValue.value.getTime() > endDateValue.value.getTime()
-  ) {
-    showWarningNotification(t("The end date cannot be before the start date"));
-    return false;
-  }
-
-  return true;
-}
-
 async function savePage() {
   formSubmitted.value = true;
 
@@ -788,10 +815,9 @@ async function savePage() {
     return;
   }
 
-  if (
-    form.value.canConfigureAssignment &&
-    (!validateAssignmentDates() || !validateAssignmentLimits())
-  ) {
+  if (!(await assignmentValidation.value.$validate())) {
+    // The invalid fields are inside the advanced settings.
+    showAdvancedSettings.value = true;
     return;
   }
 

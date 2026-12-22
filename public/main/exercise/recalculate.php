@@ -23,7 +23,11 @@ $exerciseId = (int) $_REQUEST['exercise'];
 $exeId = (int) $_REQUEST['id'];
 
 // Only recalculate an attempt of the current course.
-if (!ExerciseLib::attemptBelongsToCourse($exeId)) {
+if (!ExerciseLib::attemptBelongsToCourse(
+    $exeId,
+    null,
+    api_is_platform_admin() ? null : api_get_session_id()
+)) {
     exit;
 }
 

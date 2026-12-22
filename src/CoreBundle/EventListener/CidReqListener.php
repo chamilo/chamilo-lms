@@ -158,7 +158,8 @@ class CidReqListener
                 /** @var Course $courseFromSession */
                 $courseFromSession = $sessionHandler->get('course');
                 if ($courseFromSession instanceof Course
-                    && ($courseReference === (string) $courseFromSession->getId() || $courseReference === $courseFromSession->getCode())
+                    && ($courseReference === (string) $courseFromSession->getId()
+                        || (!ctype_digit($courseReference) && $courseReference === $courseFromSession->getCode()))
                 ) {
                     // The course kept in the PHP session is a detached copy. Doctrine compares
                     // entities by identity in loaded collections, so SessionVoter's subscription

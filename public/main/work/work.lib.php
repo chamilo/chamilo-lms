@@ -5841,10 +5841,9 @@ function protectWork($courseInfo, $workId)
         api_not_allowed(true);
     }
 
-    /*$visibility = api_get_item_visibility($courseInfo, 'work', $workId, $sessionId);
-    if ($visibility != 1) {
+    if (!workIsPublishedInCourseSession((int) $workId, (int) $courseInfo['real_id'], (int) $sessionId)) {
         api_not_allowed(true);
-    }*/
+    }
 
     $isAllow = allowOnlySubscribedUser($userId, $workId, $courseInfo['real_id']);
     if (empty($isAllow)) {
@@ -5861,6 +5860,42 @@ function protectWork($courseInfo, $workId)
             api_not_allowed(true);
         }
     }
+}
+
+/**
+ * Tells whether the assignment is published (not hidden) in the given course and session context. Inside a session
+ * the session's own links decide when there are some, otherwise the base course links do.
+ */
+function workIsPublishedInCourseSession(int $workId, int $courseId, int $sessionId): bool
+{
+    $work = Container::getStudentPublicationRepository()->find($workId);
+    $node = $work instanceof CStudentPublication ? $work->getResourceNode() : null;
+    if (null === $node) {
+        return false;
+    }
+
+    $sessionLinks = [];
+    $baseLinks = [];
+    foreach ($node->getResourceLinks() as $link) {
+        if (null !== $link->getUser() || $link->getCourse()?->getId() !== $courseId) {
+            continue;
+        }
+        $linkSessionId = (int) $link->getSession()?->getId();
+        if ($sessionId > 0 && $linkSessionId === $sessionId) {
+            $sessionLinks[] = $link;
+        } elseif (0 === $linkSessionId) {
+            $baseLinks[] = $link;
+        }
+    }
+
+    $links = !empty($sessionLinks) ? $sessionLinks : $baseLinks;
+    foreach ($links as $link) {
+        if ($link->isPublished()) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 function deleteCorrection(CStudentPublication $work)

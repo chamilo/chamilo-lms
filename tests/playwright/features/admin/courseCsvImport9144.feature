@@ -5,7 +5,7 @@ Feature: Import courses from a CSV file
 
   Scenario: Reject an invalid course CSV without creating any courses
     Given I am a platform administrator
-    And I am on "/main/admin/course_import.php"
+    And I am on "/admin/course-import"
     And I wait for the element "input[name='import_file']" to appear
     Then the URL should contain "/admin/course-import"
     When I attach the file "tests/playwright/fixtures/admin/course_import_missing_category_9144.csv" to "import_file"
@@ -15,7 +15,7 @@ Feature: Import courses from a CSV file
 
   Scenario: A teacher cannot access the platform course importer
     Given I am a teacher
-    And I am on "/main/admin/course_import.php"
+    And I am on "/admin/course-import"
     And I wait for the page to be loaded
     Then I should not see the "input[name='import_file']" element
 

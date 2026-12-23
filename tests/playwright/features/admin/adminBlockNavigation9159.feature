@@ -61,10 +61,9 @@ Feature: Administration block navigation and breadcrumbs
 
     Examples:
       | path | section |
-      | /main/admin/course_export.php | /admin/courses |
       | /admin/course-export | /admin/courses |
-      | /main/admin/languages.php | /admin/platform |
-      | /main/mail_template/list.php | /admin/platform |
+      | /admin/languages | /admin/platform |
+      | /admin/mail-templates | /admin/platform |
       | /main/admin/settings.php?category=Plugins | /admin/platform |
       | /main/admin/settings.php?category=Regions | /admin/platform |
       | /main/admin/settings.php?category=Templates | /admin/platform |
@@ -72,7 +71,7 @@ Feature: Administration block navigation and breadcrumbs
       | /admin/system-templates/create | /admin/platform |
       | /admin/mail-templates/create | /admin/platform |
       | /main/admin/reports_catalog.php | /admin/analytics |
-      | /main/admin/activities_audit.php | /admin/security |
+      | /admin/activities-audit | /admin/security |
 
   Scenario Outline: Extra fields choose the owning block from the validated type
     Given I am a platform administrator
@@ -88,7 +87,7 @@ Feature: Administration block navigation and breadcrumbs
 
   Scenario: A redirected administration breadcrumb opens the section landing page
     Given I am a platform administrator
-    When I am on "/main/admin/course_export.php"
+    When I am on "/admin/course-export"
     And I wait for the element ".app-breadcrumb a[href$='/admin/courses']" to appear
     And I click the ".app-breadcrumb a[href$='/admin/courses']" element
     And I wait for the element ".block-admin-courses" to appear

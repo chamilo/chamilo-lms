@@ -2,7 +2,7 @@
 Feature: System Announcements
   Scenario: Create, edit and delete a system announcement without sending mail
     Given I am a platform administrator
-    And I am on "/main/admin/system_announcements.php?action=add"
+    And I am on "/admin/system-announcements/create"
     And I wait for the element "[data-testid='announcement-form']" to appear
     When I fill in "title" with "Announcement system test"
     And I fill in tinymce field "content" with "Announcement system description"

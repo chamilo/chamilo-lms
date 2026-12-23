@@ -36,8 +36,6 @@ final class LegacyPageGuardsTripwireTest extends TestCase
     public static function pages(): array
     {
         $min = [
-            // Language writes now live in the protected Symfony controller.
-            'public/main/admin/languages.php' => 1,
             'public/main/attendance/index.php' => 2,
             'public/main/dropbox/index.php' => 1,
             'public/main/exercise/admin.php' => 11,

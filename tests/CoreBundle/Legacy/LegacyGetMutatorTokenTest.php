@@ -50,12 +50,8 @@ final class LegacyGetMutatorTokenTest extends TestCase
         $this->assertStringContainsString('sec_token=', substr($source, (int) $from, 400), $file.': link without token: '.$linkStart);
     }
 
-    public function testScheduledAnnouncementLegacyPageOnlyRedirects(): void
+    public function testScheduledAnnouncementsAreSentByAPostRoute(): void
     {
-        $page = $this->source('public/main/session/scheduled_announcement.php');
-        $this->assertStringContainsString("'GET' !== \$_SERVER['REQUEST_METHOD']", $page);
-        $this->assertStringNotContainsString('sendPendingMessages(', $page);
-        $this->assertStringNotContainsString('->delete(', $page);
         $controller = $this->source('src/CoreBundle/Controller/Admin/SessionScheduledAnnouncementController.php');
         $this->assertStringContainsString("name: 'admin_session_announcements_run', methods: ['POST']", $controller);
     }

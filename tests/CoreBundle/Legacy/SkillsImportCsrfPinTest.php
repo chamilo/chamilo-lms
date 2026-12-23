@@ -13,15 +13,6 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class SkillsImportCsrfPinTest extends TestCase
 {
-    public function testTheLegacyScriptRejectsAllWritesBeforeBootstrap(): void
-    {
-        $source = (string) file_get_contents(__DIR__.'/../../../public/main/skills/skills_import.php');
-        self::assertMatchesRegularExpression('/if \(\x27GET\x27 !== \(\$_SERVER\[\x27REQUEST_METHOD\x27\] \?\? \x27\x27\)\) \{\s*http_response_code\(405\);\s*header\(\x27Allow: GET\x27\);\s*exit;\s*\}/', $source);
-        self::assertLessThan(strpos($source, 'require_once'), strpos($source, 'http_response_code(405)'));
-        self::assertStringNotContainsString('save_data(', $source);
-        self::assertStringNotContainsString('$_FILES', $source);
-    }
-
     public function testImportAndPreviewUseRoutedPostMethods(): void
     {
         foreach (['preview', 'commit'] as $method) {

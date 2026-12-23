@@ -517,7 +517,8 @@ final class LpAccessControlTest extends KernelTestCase
         $this->assertStringContainsString('api_not_allowed(true);', $block);
         $this->assertStringContainsString('$redirectToModernTeacherPage(', $block);
         $this->assertStringNotContainsString('require ', $block);
-        $this->assertContains('public/main/lp/'.$page, json_decode($this->source('UPDATE-METADATA.json'), true)['deprecated']);
+        $this->assertFileDoesNotExist(__DIR__.'/../../../public/main/lp/'.$page);
+        $this->assertContains('public/main/lp/'.$page, json_decode($this->source('UPDATE-METADATA.json'), true)['remove']);
     }
 
     /**

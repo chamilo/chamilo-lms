@@ -22,13 +22,11 @@
         <directory name="public/main/attendance"/>
         <directory name="public/main/auth"/>
         <!--        <directory name="public/main/badge" />-->
-        <directory name="public/main/calendar"/>
         <!--        <directory name="public/main/chat" />-->
         <directory name="public/main/course_description"/>
         <directory name="public/main/course_home"/>
         <directory name="public/main/course_info"/>
         <directory name="public/main/course_progress"/>
-        <directory name="public/main/course_copy"/>
         <!--        <directory name="public/main/cron" />-->
         <directory name="public/main/dashboard"/>
         <!--        <directory name="public/main/dropbox" />-->
@@ -47,7 +45,6 @@
         <directory name="public/main/link"/>
         <!--        <directory name="public/main/lp" />-->
         <!--        <directory name="public/main/my_space" />-->
-        <directory name="public/main/notebook"/>
         <directory name="public/main/session"/>
         <directory name="public/main/social"/>
         <directory name="public/main/survey"/>

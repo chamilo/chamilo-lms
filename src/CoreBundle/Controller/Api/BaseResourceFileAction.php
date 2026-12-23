@@ -1346,12 +1346,15 @@ class BaseResourceFileAction
         $sanitizedParts = [];
 
         foreach ($parts as $idx => $part) {
-            if ('..' === $part) {
+            if ('..' === $part || '.' === trim($part) || '..' === trim($part)) {
                 return null;
             }
 
             $isLast = ($idx === \count($parts) - 1);
             $part = $this->sanitizeZipSegment($part);
+            if ('..' === $part || '.' === $part) {
+                return null;
+            }
             $part = $this->disableDangerousZipName($part);
 
             // Apply extension allow/deny only to files (last segment when not dir)
@@ -1370,8 +1373,8 @@ class BaseResourceFileAction
 
         $safe = implode('/', $sanitizedParts);
 
-        // Avoid empty results
-        if ('' === $safe) {
+        // Avoid empty results or post-sanitization traversal segments
+        if ('' === $safe || preg_match('#(^|/)\.\.(/|$)#', $safe)) {
             return null;
         }
 

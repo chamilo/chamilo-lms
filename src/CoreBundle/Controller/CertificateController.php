@@ -14,7 +14,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\GradebookCertificateRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -67,7 +67,7 @@ class CertificateController extends AbstractController
         $html = str_replace(' media="screen"', '', $html);
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
             ], SafeMpdfHttpClient::container());

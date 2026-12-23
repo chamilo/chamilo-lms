@@ -1707,7 +1707,7 @@ class SessionManager
         if (isset($profile) && !empty($profile)) {
             $where .= sprintf(" AND u.status = %d", $profile);
         }
-        if (!empty($date_to) && !empty($date_from)) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date_from) && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $date_to)) {
             $where .= sprintf(
                 " AND a.login_course_date >= '%s 00:00:00'
                  AND a.login_course_date <= '%s 23:59:59'",

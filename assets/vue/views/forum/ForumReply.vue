@@ -533,7 +533,16 @@ function isFormValid() {
 }
 
 async function loadInitialData() {
-  const threadPostsData = await forumService.getThreadPosts(threadId.value, forumId.value, baseQuery.value)
+  let threadPostsData
+
+  try {
+    threadPostsData = await forumService.getThreadPosts(threadId.value, forumId.value, baseQuery.value)
+  } catch (error) {
+    console.error("Error fetching forum posts:", error)
+    notifications.showErrorNotification(t("Could not retrieve posts"))
+
+    return
+  }
 
   forum.value = threadPostsData.forum
   thread.value = threadPostsData.thread
@@ -565,7 +574,7 @@ async function submitReply() {
   }
 
   if (!canSubmitReply.value) {
-    notifications.showErrorNotification(forumAvailabilityMessage.value || t("The forum is closed."))
+    notifications.showWarningNotification(forumAvailabilityMessage.value || t("The forum is closed."))
 
     return
   }

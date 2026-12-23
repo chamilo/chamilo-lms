@@ -48,7 +48,7 @@
     </div>
 
     <div
-      v-else-if="!forums.length && !categories.length"
+      v-else-if="!loadFailed && !forums.length && !categories.length"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
     >
       <BaseIcon
@@ -83,7 +83,7 @@
     </div>
 
     <div
-      v-else
+      v-else-if="forums.length || categories.length"
       class="flex flex-col gap-4"
     >
       <div
@@ -588,6 +588,7 @@ const { requireConfirmation } = useConfirmation()
 const { isAllowedToEdit } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const isSavingCategory = ref(false)
 const isSavingForum = ref(false)
 const categoryFormSubmitted = ref(false)
@@ -894,7 +895,7 @@ function selectForumImage(file) {
 
   const type = String(file.type || "").toLowerCase()
   if (!type.startsWith("image/") || ["image/svg", "image/svg+xml"].includes(type)) {
-    notifications.showErrorNotification(t("Only image files are allowed."))
+    notifications.showWarningNotification(t("Only image files are allowed."))
 
     return
   }
@@ -964,15 +965,21 @@ function openEditForumDialog(forum) {
 }
 
 async function loadForumSettings() {
-  const response = await forumService.getActionToken()
-  forumSettings.value = {
-    ...forumSettings.value,
-    ...(response.settings || {}),
+  try {
+    const response = await forumService.getActionToken()
+    forumSettings.value = {
+      ...forumSettings.value,
+      ...(response.settings || {}),
+    }
+  } catch (error) {
+    console.error("Error fetching forum settings:", error)
+    notifications.showErrorNotification(t("An error occurred"))
   }
 }
 
 async function loadForums() {
   isLoading.value = true
+  loadFailed.value = false
 
   try {
     const [categoryItems, forumItems] = await Promise.all([
@@ -983,6 +990,7 @@ async function loadForums() {
     categories.value = categoryItems
     forums.value = forumItems
   } catch (error) {
+    loadFailed.value = true
     console.error("Error fetching forums:", error)
     notifications.showErrorNotification(t("Could not retrieve forums"))
   } finally {
@@ -1034,7 +1042,7 @@ async function saveForum() {
   }
 
   if (hasInvalidForumDates()) {
-    notifications.showErrorNotification(t("Start date must be before the end date"))
+    notifications.showWarningNotification(t("Start date must be before the end date"))
 
     return
   }

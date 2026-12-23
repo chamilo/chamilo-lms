@@ -54,7 +54,7 @@
     </div>
 
     <div
-      v-else-if="!threads.length"
+      v-else-if="!loadFailed && !threads.length"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
     >
       <BaseIcon
@@ -66,7 +66,7 @@
     </div>
 
     <div
-      v-else
+      v-else-if="threads.length"
       class="flex flex-col gap-3"
     >
       <article
@@ -655,6 +655,7 @@ const { relativeDatetime } = useFormatDate()
 const { isAllowedToEdit } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const isSavingEdit = ref(false)
 const isSavingMove = ref(false)
 const isLoadingMoveOptions = ref(false)
@@ -1025,6 +1026,7 @@ async function loadMoveForumOptions() {
 
 async function loadThreads() {
   isLoading.value = true
+  loadFailed.value = false
 
   try {
     const [forumItem, threadItems] = await Promise.all([
@@ -1035,6 +1037,7 @@ async function loadThreads() {
     forum.value = forumItem
     threads.value = threadItems
   } catch (error) {
+    loadFailed.value = true
     console.error("Error fetching forum threads:", error)
     notifications.showErrorNotification(t("Could not retrieve threads"))
   } finally {
@@ -1144,7 +1147,7 @@ async function saveStudentScore(student) {
 
   const score = Number(student.scoreInput)
   if (Number.isNaN(score) || score < 0 || score > Number(gradingForm.maxScore || 0)) {
-    notifications.showErrorNotification(t("Grade cannot exceed max score"))
+    notifications.showWarningNotification(t("Grade cannot exceed max score"))
 
     return
   }

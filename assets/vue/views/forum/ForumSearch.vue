@@ -53,7 +53,7 @@
     </div>
 
     <div
-      v-else-if="hasSearched && !results.length"
+      v-else-if="hasSearched && !loadFailed && !results.length"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
     >
       <BaseIcon
@@ -151,6 +151,7 @@ const router = useRouter()
 const notifications = useNotification()
 
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const hasSearched = ref(false)
 const formSubmitted = ref(false)
 const searchQuery = ref(String(route.query.q || ""))
@@ -208,6 +209,7 @@ function formatDate(value) {
 
 async function search() {
   isLoading.value = true
+  loadFailed.value = false
   hasSearched.value = true
 
   try {
@@ -215,6 +217,8 @@ async function search() {
     minLength.value = Number(response.minLength || 3)
     results.value = response.items || []
   } catch (error) {
+    loadFailed.value = true
+    results.value = []
     console.error("Error searching forum:", error)
     notifications.showErrorNotification(t("Could not search forums"))
   } finally {

@@ -211,14 +211,7 @@
     </div>
 
     <div
-      v-else-if="loadError"
-      class="rounded-xl border border-danger bg-white p-6 text-center text-sm text-danger"
-    >
-      {{ t("Could not retrieve posts") }}
-    </div>
-
-    <div
-      v-else-if="!posts.length"
+      v-else-if="!loadFailed && !posts.length"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
     >
       <BaseIcon
@@ -230,7 +223,7 @@
     </div>
 
     <div
-      v-else
+      v-else-if="posts.length"
       class="flex flex-col gap-4"
     >
       <article
@@ -594,7 +587,7 @@ const { requireConfirmation } = useConfirmation()
 
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
-const loadError = ref(false)
+const loadFailed = ref(false)
 const isSavingEdit = ref(false)
 const isSavingMove = ref(false)
 const isLoadingMoveOptions = ref(false)
@@ -1090,7 +1083,7 @@ function mergePosts(currentPosts, newPosts) {
 async function loadPosts() {
   disconnectPostObserver()
   isLoading.value = true
-  loadError.value = false
+  loadFailed.value = false
   currentPage.value = 1
   totalItems.value = 0
   totalPages.value = 0
@@ -1113,7 +1106,8 @@ async function loadPosts() {
         : "flat"
     }
   } catch (error) {
-    loadError.value = true
+    loadFailed.value = true
+    posts.value = []
     console.error("Error fetching forum posts:", error)
     notifications.showErrorNotification(t("Could not retrieve posts"))
   } finally {

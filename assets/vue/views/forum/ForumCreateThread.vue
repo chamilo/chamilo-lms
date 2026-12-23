@@ -348,11 +348,20 @@ async function loadGradingOptions() {
   } catch (error) {
     console.error("Error loading forum grading options:", error)
     gradebookCategories.value = []
+    notifications.showErrorNotification(t("Could not retrieve thread grading"))
   }
 }
 
 async function loadInitialData() {
-  forum.value = await forumService.getForum(forumId.value, baseQuery.value)
+  try {
+    forum.value = await forumService.getForum(forumId.value, baseQuery.value)
+  } catch (error) {
+    console.error("Error fetching forum:", error)
+    notifications.showErrorNotification(t("Could not retrieve forums"))
+
+    return
+  }
+
   if (!showPostNotification.value) {
     form.postNotification = false
   }
@@ -367,7 +376,7 @@ async function submitThread() {
   }
 
   if (!canSubmitThread.value) {
-    notifications.showErrorNotification(forumAvailabilityMessage.value || t("New threads are not allowed in this forum."))
+    notifications.showWarningNotification(forumAvailabilityMessage.value || t("New threads are not allowed in this forum."))
 
     return
   }

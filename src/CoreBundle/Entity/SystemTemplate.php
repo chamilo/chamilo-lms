@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Entity;
 
+use Chamilo\CoreBundle\DataFixtures\SystemTemplateFixtures;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -17,6 +18,34 @@ use Doctrine\ORM\Mapping as ORM;
 class SystemTemplate
 {
     public const DEFAULT_CERTIFICATE_TITLE = 'Chamilo certificate';
+
+    /**
+     * Previews of the templates installed with Chamilo, in public/img/template_thumb.
+     *
+     * @see SystemTemplateFixtures::getDefaultTemplates()
+     */
+    private const array DEFAULT_THUMBNAILS = [
+        self::DEFAULT_CERTIFICATE_TITLE => 'chamilo_certificate.png',
+        'Simple document' => 'simple_document.png',
+        'Text with image' => 'text_with_image.png',
+        'Two-column document' => 'two_column_document.png',
+        'Key points' => 'key_points.png',
+        'Media with text' => 'media_with_text.png',
+        // Installed by 1.11: the upgrade keeps these templates, but not the name of their image
+        'TemplateTitleCourseTitle' => 'coursetitle.gif',
+        'TemplateTitleTeacher' => 'yourinstructor.gif',
+        'TemplateTitleLeftList' => 'leftlist.gif',
+        'TemplateTitleLeftRightList' => 'leftrightlist.gif',
+        'TemplateTitleRightList' => 'rightlist.gif',
+        'TemplateTitleDiagram' => 'diagram.gif',
+        'TemplateTitleDesc' => 'description.gif',
+        'TemplateTitleCycle' => 'cyclechart.gif',
+        'TemplateTitleTimeline' => 'phasetimeline.gif',
+        'TemplateTitleTable' => 'table.gif',
+        'TemplateTitleAudio' => 'audiocomment.gif',
+        'TemplateTitleVideo' => 'video.gif',
+        'TemplateTitleFlash' => 'flash.gif',
+    ];
 
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -93,6 +122,14 @@ class SystemTemplate
     public function hasImage(): bool
     {
         return null !== $this->image;
+    }
+
+    /**
+     * The file shown when no image was uploaded, only for the templates installed with Chamilo.
+     */
+    public function getDefaultThumbnail(): ?string
+    {
+        return self::DEFAULT_THUMBNAILS[$this->title] ?? null;
     }
 
     /**

@@ -129,10 +129,6 @@ async function save() {
     return
   }
   const file = uppy.value.getFiles()[0]
-  if (system.value && !form.value.imageUrl && !file) {
-    error.value = t("Required field")
-    return
-  }
   saving.value = true
   error.value = ""
   const token = generation
@@ -359,7 +355,7 @@ watch(() => [props.kind, props.mode, id.value], load, { immediate: true })
             class="max-h-32 max-w-48 object-contain"
           />
           <BaseCheckbox
-            v-if="form.imageUrl"
+            v-if="form.hasImage"
             id="delete_image"
             v-model="deletePicture"
             name="delete_image"

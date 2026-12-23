@@ -13,7 +13,6 @@ use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
-use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -39,7 +38,6 @@ final class TemplateAdministrationController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly SystemTemplateRepository $templates,
         private readonly SystemTemplatePortalContext $portalContext,
-        private readonly AssetRepository $assets,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -53,7 +51,7 @@ final class TemplateAdministrationController extends AbstractController
                 $items[] = [
                     'id' => $template->getId(),
                     'title' => get_lang($template->getTitle()),
-                    'imageUrl' => $this->imageUrl($template),
+                    'imageUrl' => $this->templates->getImageUrl($template),
                     'manageable' => \in_array((int) $template->getId(), $manageable, true),
                 ];
             }
@@ -83,7 +81,8 @@ final class TemplateAdministrationController extends AbstractController
                 'title' => $template?->getTitle() ?? '',
                 'comment' => $template?->getComment() ?? '',
                 'content' => $template?->getContent() ?? '',
-                'imageUrl' => $template ? $this->imageUrl($template) : null,
+                'imageUrl' => $template ? $this->templates->getImageUrl($template) : null,
+                'hasImage' => $template?->hasImage() ?? false,
             ]);
         }
         $template = $id ? $this->mail($id, $portal) : null;
@@ -202,9 +201,6 @@ final class TemplateAdministrationController extends AbstractController
         if (!\in_array($deletePicture, ['0', '1'], true) || ($file && '1' === $deletePicture)) {
             return $this->reply(['error' => 'Invalid data'], 422);
         }
-        if (!$template->hasImage() && !$file) {
-            return $this->reply(['error' => 'Required field'], 422);
-        }
         if (null !== $file) {
             if (!$file instanceof UploadedFile || !$file->isValid() || $file->getSize() > 10 * 1024 * 1024
                 || !\in_array(strtolower($file->getClientOriginalExtension()), api_get_supported_image_extensions(false), true)
@@ -279,13 +275,6 @@ final class TemplateAdministrationController extends AbstractController
         }
 
         return array_values(array_unique($types));
-    }
-
-    private function imageUrl(SystemTemplate $template): ?string
-    {
-        $asset = $template->getImage();
-
-        return $asset ? $this->assets->getAssetUrl($asset) : null;
     }
 
     private function logSystemChange(): void

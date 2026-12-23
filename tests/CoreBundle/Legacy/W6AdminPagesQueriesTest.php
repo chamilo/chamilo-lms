@@ -421,7 +421,7 @@ final class W6AdminPagesQueriesTest extends KernelTestCase
     public function testConvertedPagesHaveNoRawQueryAndTheUrlFixLinkCarriesAToken(): void
     {
         $root = \dirname(__DIR__, 3).'/public/main/';
-        foreach (['user/user_export.php', 'admin/access_url_check_user_session.php', 'inc/lib/zombie/zombie_manager.class.php'] as $file) {
+        foreach (['admin/course_edit.php', 'admin/user_export.php', 'user/user_export.php', 'admin/user_list_consent.php', 'admin/subscribe_user2course.php', 'admin/access_url_check_user_session.php', 'inc/lib/zombie/zombie_manager.class.php'] as $file) {
             $this->assertStringNotContainsString('Database::query(', (string) file_get_contents($root.$file), $file);
         }
         // The "add this user to the URL" link changes data: it needs the session token, like the consent list links.

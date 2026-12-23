@@ -18,9 +18,9 @@ Feature: Export platform users from the modern administration page
     And I uncheck "addcsvheader"
     And I export users and verify the "csv" file without headers
 
-  Scenario: Users can be exported as XML
+  Scenario: The old URL opens the modern page and XML can be exported
     Given I am a platform administrator
-    When I am on "/admin/user-export"
+    When I am on "/main/admin/user_export.php"
     And I wait for the element "input[name='file_type']" to appear
     Then the URL should contain "/admin/user-export"
     When I check the "file_type" radio button with "xml" value

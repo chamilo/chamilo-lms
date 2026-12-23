@@ -34,6 +34,8 @@ When("I preview skill CSV files without importing", async ({ page }) => {
   expect((await rejected).status()).toBe(422)
   await expect(page.getByTestId("skill-import-commit-button")).toHaveCount(0)
   await expect(page.getByTestId("skill-import-error")).toBeVisible()
+  const legacy = await page.request.post("/main/skills/skills_import.php", { maxRedirects: 0 })
+  expect(legacy.status()).toBe(405)
   // Both previews must be read-only, including the valid one.
   const definitions = await page.request.get("/admin/skill-definition-data")
   expect(definitions.ok()).toBeTruthy()

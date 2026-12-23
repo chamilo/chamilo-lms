@@ -279,6 +279,20 @@ final class SessionAccessControlTest extends AbstractApiTest
     }
 
     /**
+     * The old endpoint is now a navigation-only entry point; the POST controller has integration tests.
+     */
+    public function testCategoryListCannotDeleteFromLegacyRequest(): void
+    {
+        $source = $this->page('session/session_category_list.php');
+        $this->assertStringContainsString('api_protect_admin_script(true)', $source);
+        $this->assertStringContainsString('api_protect_limit_for_session_admin()', $source);
+        $this->assertStringContainsString('http_response_code(405)', $source);
+        $this->assertStringContainsString("isset(\$_GET['action'])", $source);
+        $this->assertStringNotContainsString('SessionManager::delete_session_category(', $source);
+        $this->assertStringContainsString('/admin/session-categories', $source);
+    }
+
+    /**
      * Source-level pin: these pages are protected for ONE session id (or only for the role) but act on lists of
      * session / course ids from the body. A session admin of one session could copy the students of any session,
      * enrol the coaches of any session as TEACHERS of any course, or move any session into a category.
@@ -293,6 +307,12 @@ final class SessionAccessControlTest extends AbstractApiTest
         $teachers = $this->page('session/add_teachers_to_session.php');
         $this->assertStringContainsString("filterManageableSessionIds(\$_POST['sessions'])", $teachers);
         $this->assertStringContainsString('array_intersect(', $teachers, 'Teacher courses of a non-admin are limited to this session.');
+
+        $category = $this->page('session/add_many_session_to_category.php');
+        $this->assertStringContainsString('api_protect_admin_script(true)', $category);
+        $this->assertStringContainsString('http_response_code(405)', $category);
+        $this->assertStringNotContainsString('SessionManager::setSessionsCategory(', $category);
+        $this->assertStringContainsString('/admin/session-category-assign', $category);
     }
 
     /**
@@ -392,6 +412,19 @@ final class SessionAccessControlTest extends AbstractApiTest
     }
 
     /**
+     * Source-level pin: the scheduled announcements page is open to every session admin and edited / deleted any
+     * announcement id (of any session) on a GET without token; the hidden session_id of the form decided which
+     * session a new announcement was saved into.
+     */
+    public function testScheduledAnnouncementsAreBoundToTheManagedSession(): void
+    {
+        $source = $this->page('session/scheduled_announcement.php');
+        $this->assertStringContainsString('SessionManager::canManageSessionId($sessionId)', $source);
+        $this->assertStringContainsString('Location: /admin/session-scheduled-announcements/', $source);
+        $this->assertStringNotContainsString('sendPendingMessages(', $source);
+    }
+
+    /**
      * Source-level pin: the session reports of model.ajax.php and the session export were open to every session
      * admin for any session id, whether or not he manages it.
      */
@@ -432,9 +465,12 @@ final class SessionAccessControlTest extends AbstractApiTest
      */
     public function testAnonymisationImportIsProtectedAndUsesTheTitleColumn(): void
     {
+        $source = $this->page('admin/user_anonymize_import.php');
         $controller = (string) file_get_contents(__DIR__.'/../../../src/CoreBundle/Controller/Admin/UserAnonymizeImportController.php');
         $service = (string) file_get_contents(__DIR__.'/../../../src/CoreBundle/Service/Admin/UserAnonymizeImportService.php');
 
+        $this->assertStringContainsString('Location: ../../admin/user-anonymize-import', $source);
+        $this->assertStringNotContainsString('->anonymize(', $source);
         $this->assertStringContainsString("name: 'admin_user_anonymize_import_process', methods: ['POST']", $controller);
         $this->assertStringContainsString("'session.allow_delete_user_for_session_admin'", $controller);
         $this->assertStringContainsString('$job[\'confirmed\']', $controller);

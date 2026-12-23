@@ -1,10 +1,10 @@
 @administration @admin-user-anonymize-import
 Feature: Administrative bulk user anonymization
 
-  Scenario: Review and anonymize only the selected synthetic account
+  Scenario: Review and anonymize only the selected synthetic account through the legacy URL
     Given I am a platform administrator
     And I create an isolated account for bulk anonymization
-    And I am on "/admin/user-anonymize-import"
+    And I am on "/main/admin/user_anonymize_import.php"
     Then the modern bulk anonymization page is displayed
     When I upload the synthetic anonymization list
     Then the anonymization preview excludes duplicates and unknown users without changing the account

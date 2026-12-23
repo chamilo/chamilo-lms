@@ -14,9 +14,11 @@ When("I inspect skill and gradebook administration", async ({ page }) => {
   expect(new Set(rows.map((row) => row.id)).size).toBe(rows.length)
   const retired = await page.request.get("/main/inc/ajax/model.ajax.php?a=get_gradebooks", { maxRedirects: 0 })
   expect(retired.status()).toBe(410)
+  const legacyPost = await page.request.post("/main/skills/skills_gradebook.php", { maxRedirects: 0 })
+  expect(legacyPost.status()).toBe(405)
   const editable = rows.find((row) => row.hasCertificate)
   if (editable && result.canEdit) {
-    await page.goto(`/admin/skill-gradebooks/${editable.id}/edit`)
+    await page.goto(`/main/skills/skills_gradebook.php?action=add_skill&id=${editable.id}`)
     await expect(page).toHaveURL(new RegExp(`/admin/skill-gradebooks/${editable.id}/edit`))
     await expect(page.getByTestId("skill-gradebook-form")).toBeVisible()
     await expect(page.getByTestId("skill-gradebook-save")).toBeVisible()

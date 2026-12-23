@@ -1,10 +1,10 @@
 @administration @admin-user-update-import
 Feature: Administrative user update import
 
-  Scenario: Update an existing user using historical CSV
+  Scenario: Update an existing user through the legacy URL using historical CSV
     Given I am a platform administrator
     And I create an isolated account for the user update import
-    And I am on "/admin/user-update-import"
+    And I am on "/main/admin/user_update_import.php"
     Then the modern user update import page is displayed
     When I submit a user update import fixture "semicolon"
     Then the user update import finishes with 1 updated account and 0 errors

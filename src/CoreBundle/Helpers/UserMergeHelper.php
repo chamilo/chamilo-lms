@@ -51,6 +51,8 @@ final class UserMergeHelper
      *    user_api_key, user_two_factor_requirement;
      *  - private conversations, preferences and templates of the merged account: ai_tutor_conversation,
      *    support_bot_conversation, block, templates, extra_field_saved_search;
+     *  - AI document recommendations: ai_document_recommendation, whose history is bound to its author (the author id
+     *    is part of the hash in AiDocumentRecommendation::snapshotScope(), so a moved row could not be read);
      *  - subscriptions to notification events: notification_event_rel_user.
      * They stay on the soft-deleted account and are deleted with it on a hard delete.
      */
@@ -65,6 +67,7 @@ final class UserMergeHelper
         'mobile_push_installation.user_id',
         'user_api_key.user_id',
         'user_two_factor_requirement.user_id',
+        'ai_document_recommendation.author_id',
         'ai_tutor_conversation.user_id',
         'support_bot_conversation.user_id',
         'block.user_id',

@@ -667,6 +667,14 @@ final class ReportDefinitions
                 'permission' => 'reports.gradebook',
             ],
             [
+                'id' => 'gradebook_session_certificates',
+                'title' => $translate('Filter certificates in sessions'),
+                'category' => self::CATEGORY_GRADEBOOK,
+                'url' => '/reporting/session-certificates',
+                'roles' => ['ROLE_ADMIN', 'ROLE_GLOBAL_ADMIN', 'ROLE_HR', 'ROLE_TEACHER'],
+                'permission' => 'reports.gradebook',
+            ],
+            [
                 'id' => 'gradebook_expired_certificates',
                 'title' => $translate('Expired certificates'),
                 'description' => $translate('Certificates whose validity period has ended.'),

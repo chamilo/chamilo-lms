@@ -62,7 +62,9 @@
 
     &.p-message-outlined { }
 
-    &.p-message-simple { }
+    &.p-message-simple {
+      @apply text-error;
+    }
   }
 
   &-secondary {
@@ -163,8 +165,9 @@
     @apply bg-transparent outline-none;
   }
 
+  // No background: the white text of the solid notices would be invisible.
   &-simple {
-    @apply bg-transparent outline-none;
+    @apply bg-transparent text-gray-90 outline-none;
 
     & .p-message-content {
       @apply p-0;

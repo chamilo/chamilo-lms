@@ -1,5 +1,19 @@
 <template>
   <section class="space-y-6">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Skills ranking')"
+    >
+      <BaseButton
+        :label="t('Back')"
+        :route="backRoute"
+        icon="back"
+        only-icon
+        size="normal"
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
+
     <div
       v-if="isLoading"
       class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
@@ -9,45 +23,12 @@
     </div>
 
     <template v-else-if="data">
-      <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
-        <BaseButton
-          :label="t('Back')"
-          :route="backRoute"
-          icon="back"
-          only-icon
-          size="normal"
-          type="primary-text"
-        />
-        <BaseButton
-          v-if="data.canManage && data.customEnabled"
-          :disabled="isSaving"
-          :is-loading="isSaving"
-          :label="t('Save')"
-          icon="save"
-          only-icon
-          size="normal"
-          type="success"
-          @click="save"
-        />
-      </div>
-
-      <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-        <div class="flex items-center gap-2">
-          <BaseIcon
-            icon="graph"
-            size="normal"
-          />
-          <h1 class="text-xl font-semibold text-gray-90">
-            {{ t("Skills ranking") }}
-          </h1>
-        </div>
-        <p
-          v-if="categorySubtitle"
-          class="mt-2 text-sm text-gray-90"
-        >
-          {{ categorySubtitle }}
-        </p>
-      </div>
+      <p
+        v-if="categorySubtitle"
+        class="text-sm text-gray-90"
+      >
+        {{ categorySubtitle }}
+      </p>
 
       <BaseMessage
         v-if="!data.customEnabled"
@@ -126,6 +107,20 @@
             </div>
           </div>
         </div>
+
+        <div
+          v-if="data.canManage"
+          class="flex justify-end"
+        >
+          <BaseButton
+            :disabled="isSaving"
+            :is-loading="isSaving"
+            :label="t('Save')"
+            icon="save"
+            type="success"
+            @click="save"
+          />
+        </div>
       </div>
     </template>
   </section>
@@ -137,10 +132,10 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()

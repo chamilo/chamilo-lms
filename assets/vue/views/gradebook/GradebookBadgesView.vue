@@ -1,20 +1,20 @@
 <template>
   <section class="space-y-6">
-    <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Badges')"
+    >
       <BaseButton
         :label="t('Back')"
         :route="backRoute"
         icon="back"
         only-icon
         size="normal"
-        type="primary-text"
+        type="tertiary-alternative-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-      <h1 class="text-xl font-semibold text-gray-90">{{ t("Badges") }}</h1>
-      <p class="mt-1 text-sm text-gray-90">{{ badges?.learner?.fullName || "-" }}</p>
-    </div>
+    <p class="text-sm text-gray-90">{{ badges?.learner?.fullName || "-" }}</p>
 
     <div
       v-if="isLoading"
@@ -85,6 +85,7 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BadgeExportVersions from "../../components/skill/BadgeExportVersions.vue"
 import OpenBadge3CredentialsPanel from "../../components/skill/OpenBadge3CredentialsPanel.vue"
 import gradebookService from "../../services/gradebookService"

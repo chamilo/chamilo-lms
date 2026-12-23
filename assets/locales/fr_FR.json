@@ -4268,5 +4268,7 @@
     "Default visibility for new tests": "Visibilit\u00e9 par d\u00e9faut des nouveaux tests",
     "Temporary password": "Mot de passe temporaire",
     "Assign users to URLs from CSV": "Assigner des utilisateurs aux URLs depuis CSV",
-    "Remove users from URLs with a CSV file": "Retirer les utilisateurs des URLs avec un fichier CSV"
+    "Remove users from URLs with a CSV file": "Retirer les utilisateurs des URLs avec un fichier CSV",
+    "Assign courses to URLs from CSV": "Assigner des cours aux URLs depuis CSV",
+    "Remove courses from URLs with a CSV file": "Retirer les cours des URLs avec un fichier CSV"
 }

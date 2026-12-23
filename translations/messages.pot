@@ -41738,3 +41738,42 @@ msgstr ""
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr ""
+
+msgid "Assign courses to URLs from CSV"
+msgstr ""
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr ""
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr ""
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr ""
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr ""
+
+msgid "Back to course assignment page"
+msgstr ""
+
+msgid "Remove courses"
+msgstr ""
+
+msgid "Line %s: missing course code or URL."
+msgstr ""
+
+msgid "Line %s: course '%s' not found."
+msgstr ""
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr ""
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr ""
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr ""
+
+msgid "Line %s: no relation found between course and URL."
+msgstr ""

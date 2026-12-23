@@ -4270,5 +4270,7 @@
     "Temporary password valid until {0}": "Temporary password valid until {0}",
     "The temporary password could not be generated.": "The temporary password could not be generated.",
     "Assign users to URLs from CSV": "Assign users to URLs from CSV",
-    "Remove users from URLs with a CSV file": "Remove users from URLs with a CSV file"
+    "Remove users from URLs with a CSV file": "Remove users from URLs with a CSV file",
+    "Assign courses to URLs from CSV": "Assign courses to URLs from CSV",
+    "Remove courses from URLs with a CSV file": "Remove courses from URLs with a CSV file"
 }

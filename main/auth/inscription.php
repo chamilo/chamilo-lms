@@ -730,7 +730,7 @@ if ($form->validate()) {
         // Register extra fields
         $extras = [];
         foreach ($values as $key => $value) {
-            if (substr($key, 0, 6) == 'extra_') {
+            if (substr($key, 0, 6) == 'extra_' && $form->elementExists($key)) {
                 //an extra field
                 $extras[substr($key, 6)] = $value;
             } elseif (strpos($key, 'remove_extra_') !== false) {

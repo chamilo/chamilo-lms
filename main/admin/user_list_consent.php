@@ -220,8 +220,8 @@ function get_user_data($from, $number_of_items, $column, $direction)
         );
         $photo = '<img
             src="'.$userPicture.'" width="22" height="22"
-            alt="'.api_get_person_name($user[2], $user[3]).'"
-            title="'.api_get_person_name($user[2], $user[3]).'" />';
+            alt="'.htmlspecialchars(api_get_person_name($user[2], $user[3]), ENT_QUOTES, 'UTF-8').'"
+            title="'.htmlspecialchars(api_get_person_name($user[2], $user[3]), ENT_QUOTES, 'UTF-8').'" />';
 
         if (1 == $user[7] && !empty($user[10])) {
             // check expiration date

@@ -34,9 +34,9 @@
 #   selector. The list also already holds 19+ real superiors on this box, so
 #   scrolling/guessing a row is not reliable either. "I assign the learner
 #   ... to the student's superior ..." (new step, common.steps.ts) exercises
-#   the exact same underlying action (tc_report.php's add_user), just reached
-#   by resolving the superior's id via find_users instead of that filter —
-#   see the step's own comment for the full reasoning.
+#   the exact same underlying action (the endpoint behind "Add learner"), just
+#   reached by resolving the superior's id via find_users instead of that
+#   filter — see the step's own comment for the full reasoning.
 #
 # NOT PORTED FROM THESE SCENARIOS, MATCHING THE SOURCE'S OWN SCOPE:
 # - The Behat source's own commented-out Videoconference/BBB check (its

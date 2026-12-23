@@ -1,13 +1,10 @@
 <?php
+
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
-$cidReset = true;
-require_once __DIR__.'/../inc/global.inc.php';
-$this_section = SECTION_PLATFORM_ADMIN;
+// Deprecated file left here to redirect old links to the statistics in Vue. Should be removed before the next major version.
+header('Location: /admin/statistics');
 
-api_protect_admin_script();
-
-$interbreadcrumb[] = ['url' => 'index.php', "name" => get_lang('Administration')];
-$tool_name = get_lang('Statistics');
-Display::display_header($tool_name);
-Display::display_footer();
+exit;

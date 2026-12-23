@@ -3773,71 +3773,35 @@ Given("I have a friend named {string}", async ({ page }, friendUsername: string)
   }
 })
 
-// Not ported — new, for specialCase2TutorWorkflow.feature's "assign a learner
-// to a student's superior" action (My Space > Student's superior follow-up >
-// "Add learner"). Navigates straight to the legacy tc_report.php add_user
-// action instead of clicking through that reporting page's own UI: its
-// "Language" filter is a PrimeVue Select whose id (`pv_id_<n>`) is assigned
-// sequentially per page load and is NOT stable across runs — confirmed live
-// by reloading the page twice and diffing the id — so no fixed selector can
-// target it reliably, and the follow-up list already has 19+ real superiors
-// on this box, too many to scroll/guess through. The superior's numeric id is
-// resolved the same way "I have a friend named ..." resolves one above
-// (message.ajax.php's find_users, not a hardcoded literal — same reasoning:
-// ids are never stable across runs/boxes).
+// Not ported — new, for specialCase2TutorWorkflow.feature's "assign a learner to a student's superior" action.
+// Calls the endpoints of the "Student's superior follow up" report (/reporting/admin/student-bosses) instead of its
+// page: the superiors are paginated, and studentBossReport.feature already covers the page itself.
 When(
   "I assign the learner {string} to the student's superior {string}",
   async ({ page }, learnerUsername: string, bossUsername: string) => {
-    const searchResponse = await page.request.get(
+    const headers = { Accept: "application/json", "Sec-Fetch-Site": "same-origin" }
+    const bosses = await page.request.get(
       `/main/inc/ajax/message.ajax.php?a=find_users&q=${encodeURIComponent(bossUsername)}&page_limit=10`,
     )
-    const { items } = await searchResponse.json()
-    const bossId = items?.[0]?.id
+    const bossId = (await bosses.json()).items?.[0]?.id
     if (!bossId) {
       throw new Error(`find_users returned no match for username "${bossUsername}"`)
     }
-    const tcReportUrl = `/main/my_space/tc_report.php?a=add_user&boss_id=${encodeURIComponent(String(bossId))}`
-    const userSelect = page.locator("#add_user_user_id")
-    await gotoReliably(page, tcReportUrl)
-    await page.waitForLoadState("domcontentloaded")
-    if (!(await isSoonVisible(userSelect, 10_000))) {
+    const learners = await page.request.get(
+      `/global-reporting/student-bosses/learners-data?q=${encodeURIComponent(learnerUsername)}`,
+      { headers },
+    )
+    const found: { id: number; label: string }[] = await learners.json()
+    if (found.length !== 1) {
       throw new Error(
-        `${tcReportUrl} (superior "${bossUsername}") never rendered its "User" select — current URL: ${page.url()}`,
+        `Expected one learner matching "${learnerUsername}", found ${found.length}. Verify that self-registration completed and the account has the student role.`,
       )
     }
-    // This select2 is SINGLE-mode (select2-selection--single), unlike
-    // "courses"/the tag fields elsewhere in this suite (select2-selection--
-    // multiple) — confirmed live via a DOM dump after a real CI failure here.
-    // A multiple-mode select2 keeps its search `<input>` inline in the DOM at
-    // all times (which is what the generic "ajax select" step above relies
-    // on), but a single-mode one creates its search field only once you open
-    // the dropdown by clicking the visible selection box itself — looking for
-    // `.select2-search__field` beforehand just hangs waiting for an element
-    // that doesn't exist yet, no matter how long you wait.
-    const selectionBox = userSelect.locator("..").locator(".select2-selection")
-    await selectionBox.click()
-    const searchField = page.locator(".select2-search__field:visible")
-    await searchField.fill(learnerUsername)
-    const named = page.locator('[role="option"]', { hasText: learnerUsername })
-    if (await isSoonVisible(named, 3000)) {
-      await named.first().click()
-    } else {
-      // The AJAX search renders full names, not usernames. Only fall back to
-      // its sole selectable result; never assign an unrelated user or wait
-      // for the entire long-scenario timeout when registration failed.
-      const choices = page.locator('.select2-results__option[role="option"][aria-selected]')
-      if (!(await isSoonVisible(choices.first(), 10_000))) {
-        throw new Error(
-          `No selectable learner was returned for "${learnerUsername}". Verify that self-registration completed and the account has the student role.`,
-        )
-      }
-      const choiceCount = await choices.count()
-      if (choiceCount !== 1) {
-        throw new Error(`Expected one learner matching "${learnerUsername}", found ${choiceCount}.`)
-      }
-      await choices.first().click({ timeout: 10_000 })
-    }
-    await pressButton(page, "Add")
+    const assigned = await page.request.post(`/global-reporting/student-bosses/${bossId}/learners`, {
+      headers,
+      data: { learnerId: found[0].id },
+    })
+    expect(assigned.ok(), `Cannot assign "${learnerUsername}" to "${bossUsername}"`).toBeTruthy()
   },
 )
 

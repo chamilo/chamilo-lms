@@ -30,7 +30,7 @@ if (!api_is_platform_admin()) {
         null === $targetUser
         || $targetUser->isAdmin()
         || $targetUser->isSuperAdmin()
-        || [] !== array_diff($targetUser->getRoles(), ['ROLE_USER', 'ROLE_STUDENT', 'ROLE_INVITEE'])
+        || [] !== array_diff($targetUser->getRoles(), ['ROLE_USER', 'ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'])
     ) {
         api_not_allowed(true);
     }

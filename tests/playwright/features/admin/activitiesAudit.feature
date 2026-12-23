@@ -11,7 +11,7 @@ Feature: Activities audit administration
     And I click the "#activities-audit-search" element
     And I wait for the page content to settle
     Then I should not see an error
-    When I am on "/admin/activities-audit?keyword=course_created"
+    When I am on "/main/admin/activities_audit.php?keyword=course_created"
     And I wait for the page content to settle
     Then I should see the "#activities-audit-keyword" element
 

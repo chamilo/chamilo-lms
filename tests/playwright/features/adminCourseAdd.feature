@@ -11,9 +11,9 @@ Feature: Independent administrative course creation
     Given I am a student
     Then the administrative course creation API denies access
 
-  Scenario: Create a synthetic course from the administration
+  Scenario: Create a synthetic course through the legacy bookmark
     Given I am a platform administrator
-    And I am on "/admin/course-add"
+    And I am on "/main/admin/course_add.php"
     Then the independent administrative course creation form is displayed
     When I create a unique synthetic administrative course
     Then the new synthetic administrative course is visible in the course list

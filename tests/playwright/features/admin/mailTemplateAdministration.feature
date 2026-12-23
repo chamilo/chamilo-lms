@@ -2,7 +2,7 @@
 Feature: Mail template administration
   Scenario: A platform administrator can create, edit and delete a mail template
     Given I am a platform administrator
-    And I am on "/admin/mail-templates/create"
+    And I am on "/main/mail_template/list.php?action=add"
     And I wait for the element "[data-testid='template-form']" to appear
     And I fill in "title" with "QA07E mail template"
     And I fill in "email_template" with "<p>QA {{ user.getUsername() }}</p>"

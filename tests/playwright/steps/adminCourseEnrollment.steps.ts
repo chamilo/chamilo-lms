@@ -104,6 +104,8 @@ Then("I can open the modern course enrollment picker", async ({ page }) => {
   await expect(button).toBeDisabled()
   await expect(userList.locator('[role="option"][aria-selected="true"]')).toHaveCount(0)
   await expect(courseList.locator('[role="option"][aria-selected="true"]')).toHaveCount(0)
+  await page.goto("/main/admin/subscribe_user2course.php")
+  await expect(page).toHaveURL(/\/admin\/course-enrollment(?:\?|$)/)
 })
 
 Then("invalid administrative enrollment selections are rejected", async ({ page }) => {

@@ -3,25 +3,15 @@
     <SectionHeader
       :show-student-view-button="false"
       :title="data?.evaluation?.title || t('Assessment')"
-    />
-
-    <div
-      v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
-      role="status"
     >
-      {{ t("Loading...") }}
-    </div>
-
-    <template v-else-if="data">
-      <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+      <template v-if="data">
         <BaseButton
           :label="t('Back')"
           :route="backRoute"
           icon="back"
           only-icon
           size="normal"
-          type="primary-text"
+          type="tertiary-alternative-text"
         />
         <BaseButton
           v-if="data.canManage && hasStoredResults"
@@ -40,7 +30,7 @@
           icon="import"
           only-icon
           size="normal"
-          type="success"
+          type="success-text"
           @click="openImportDialog"
         />
         <BaseButton
@@ -87,8 +77,18 @@
           size="normal"
           type="primary-text"
         />
-      </div>
+      </template>
+    </SectionHeader>
 
+    <div
+      v-if="isLoading"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      role="status"
+    >
+      {{ t("Loading...") }}
+    </div>
+
+    <template v-else-if="data">
       <p
         v-if="data.evaluation?.description"
         class="whitespace-pre-line text-sm text-gray-90"

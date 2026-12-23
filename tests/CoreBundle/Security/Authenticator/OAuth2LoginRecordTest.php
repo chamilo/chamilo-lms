@@ -81,6 +81,32 @@ final class OAuth2LoginRecordTest extends WebTestCase
     }
 
     /**
+     * The blocked user must learn why, and must reach a page that does not send them back to the
+     * provider: its SSO session would log them in again, in a loop.
+     */
+    public function testSimultaneousLoginIsRejectedWithAMessage(): void
+    {
+        $client = $this->createKeycloakClient();
+        $this->logIn($client);
+        self::getContainer()->get(SettingsManager::class)
+            ->updateSetting('security.prevent_multiple_simultaneous_login', 'true')
+        ;
+        $client->getCookieJar()->clear();
+
+        $this->logIn($client);
+
+        self::assertResponseRedirects('/login?skipForcedRedirect=1');
+        self::assertSame([1, 1], $this->countRecords());
+        self::assertNull(self::getContainer()->get('security.token_storage')->getToken());
+
+        $crawler = $client->followRedirect();
+        self::assertStringContainsString(
+            'This user already has an active session.',
+            (string) $crawler->filter('#app')->attr('data-flashes')
+        );
+    }
+
+    /**
      * Drives the real callback route: only the calls to the provider are replaced.
      */
     private function createKeycloakClient(): KernelBrowser

@@ -9,8 +9,8 @@ namespace Chamilo\Tests\CoreBundle\DataProvider\Extension;
 use ApiPlatform\Doctrine\Orm\Util\QueryNameGenerator;
 use Chamilo\CoreBundle\DataProvider\Extension\GroupContextQueryExtension;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -42,7 +42,7 @@ final class GroupContextQueryExtensionTest extends KernelTestCase
 
     public function testAnAssignmentOfAllTheGroupsIsAlsoInTheGroupWhateverItsLink(): void
     {
-        $dql = $this->scopedQuery(CStudentPublication::class, 7)->getDQL();
+        $dql = $this->scopedQuery(CAssignment::class, 7)->getDQL();
 
         self::assertMatchesRegularExpression('/\(IDENTITY\(\w+\.group\) = :gid OR \w+\.groupCategoryWorkId = :allGroupsWorkId/', $dql);
     }
@@ -66,7 +66,7 @@ final class GroupContextQueryExtensionTest extends KernelTestCase
     {
         yield 'a document' => [CDocument::class];
 
-        yield 'an assignment' => [CStudentPublication::class];
+        yield 'an assignment' => [CAssignment::class];
     }
 
     /**

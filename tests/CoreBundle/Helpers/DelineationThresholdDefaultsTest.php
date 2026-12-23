@@ -8,7 +8,6 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
-use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeAnswerProcessor;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
@@ -92,9 +91,8 @@ final class DelineationThresholdDefaultsTest extends TestCase
      */
     public static function judgesProvider(): iterable
     {
+        // The answer being given (ExerciseRuntimeAnswerProcessor) is scored by this same service: there is one judge.
         yield 'the scoring of an attempt' => [ExerciseAttemptScoringService::class, 'entityManager'];
-
-        yield 'the answer being given' => [ExerciseRuntimeAnswerProcessor::class, 'entityManager'];
     }
 
     public function testTheEditorsStartANewDelineationWithTheDefaults(): void

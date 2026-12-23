@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Security\Badge\OAuth2Badge;
 use League\OAuth2\Client\Token\AccessToken;
 use Stevenmaguire\OAuth2\Client\Provider\KeycloakResourceOwner;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 
 class KeycloakAuthenticator extends AbstractAuthenticator
@@ -31,6 +32,7 @@ class KeycloakAuthenticator extends AbstractAuthenticator
 
         $subject = (string) $resourceOwner->getId();
         $username = $resourceOwner->getUsername() ?: $subject;
+        $email = (string) $resourceOwner->getEmail();
 
         $usernameHolder = $this->userRepository->findOneBy(['username' => $username]);
         $claimMatch = $usernameHolder ?: $this->userRepository->findOneBy(['username' => $subject]);
@@ -45,19 +47,27 @@ class KeycloakAuthenticator extends AbstractAuthenticator
         $isNewUser = null === $user;
 
         if ($isNewUser) {
+            // The e-mail is optional in Keycloak.
+            if ('' === $email) {
+                throw new CustomUserMessageAuthenticationException('Keycloak did not return an e-mail address, which is required to create an account.');
+            }
+
+            // This login reads no roles from Keycloak: an existing account keeps its own.
             $user = (new User())
                 ->setCreatorId($this->userRepository->getRootUser()->getId())
                 ->setPlainPassword(bin2hex(random_bytes(32)))
             ;
+            $user->setRoleFromStatus(STUDENT);
         }
 
         $user
             ->setFirstname($resourceOwner->getFirstName())
             ->setLastname($resourceOwner->getLastName())
-            ->setEmail($resourceOwner->getEmail())
-            ->setStatus(STUDENT)
-            ->setRoleFromStatus(STUDENT)
         ;
+
+        if ('' !== $email) {
+            $user->setEmail($email);
+        }
 
         // A username renamed at the provider may belong to another account: keep the current one.
         if (null === $usernameHolder || $usernameHolder === $user) {

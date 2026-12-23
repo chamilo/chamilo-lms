@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Security\Authenticator\OAuth2\KeycloakAuthenticator;
 use Doctrine\ORM\EntityManagerInterface;
 use KnpU\OAuth2ClientBundle\Client\OAuth2ClientInterface;
 use League\OAuth2\Client\Token\AccessToken;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -108,6 +109,68 @@ final class KeycloakAuthenticatorTest extends TestCase
     }
 
     /**
+     * This login reads no roles from Keycloak: it must not turn a teacher into a student.
+     */
+    public function testLoginKeepsTheStatusAndRolesOfAnExistingAccount(): void
+    {
+        $url = $this->url(1);
+        $teacher = $this->member(5, 'teacher', $url);
+        $teacher->setStatus(COURSEMANAGER)->setRoleFromStatus(COURSEMANAGER);
+        $roles = $teacher->getRoles();
+
+        $result = $this->load($teacher, 'subject-teacher', [5], $url);
+
+        self::assertSame($teacher, $result);
+        self::assertSame(COURSEMANAGER, $result->getStatus());
+        self::assertSame($roles, $result->getRoles());
+    }
+
+    public function testNewAccountIsAStudent(): void
+    {
+        $url = $this->url(1);
+
+        $result = $this->load($this->member(5, 'other', $url), 'subject-new', [], $url, preferredUsername: 'new');
+
+        self::assertSame('new', $result->getUsername());
+        self::assertSame(STUDENT, $result->getStatus());
+        self::assertContains('ROLE_STUDENT', $result->getRoles());
+    }
+
+    /**
+     * The e-mail is optional in Keycloak, but a Chamilo account needs one: the login stops with a
+     * message instead of an error 500.
+     */
+    #[DataProvider('missingEmails')]
+    public function testMissingEmailCreatesNoAccount(?string $email): void
+    {
+        $url = $this->url(1);
+
+        $this->expectException(CustomUserMessageAuthenticationException::class);
+
+        $this->load($this->member(5, 'other', $url), 'subject-new', [], $url, preferredUsername: 'new', email: $email);
+    }
+
+    #[DataProvider('missingEmails')]
+    public function testMissingEmailKeepsTheEmailOfABoundAccount(?string $email): void
+    {
+        $url = $this->url(1);
+        $alice = $this->member(5, 'alice', $url);
+
+        $result = $this->load($alice, 'subject-alice', [5], $url, email: $email);
+
+        self::assertSame($alice, $result);
+        self::assertSame('alice@example.com', $result->getEmail());
+    }
+
+    /**
+     * @return array<string, array{0: ?string}>
+     */
+    public static function missingEmails(): array
+    {
+        return ['no e-mail' => [null], 'empty e-mail' => ['']];
+    }
+
+    /**
      * @param array<int, int>  $holderIds  users that hold the subject in keycloak_id
      * @param array<int, User> $otherUsers
      */
@@ -118,6 +181,7 @@ final class KeycloakAuthenticatorTest extends TestCase
         AccessUrl $currentUrl,
         ?string $preferredUsername = null,
         array $otherUsers = [],
+        ?string $email = 'someone@example.com',
     ): User {
         $users = [$existing, ...$otherUsers];
         $userRepo = $this->createStub(UserRepository::class);
@@ -132,6 +196,7 @@ final class KeycloakAuthenticatorTest extends TestCase
                 return null;
             }
         );
+        $userRepo->method('getRootUser')->willReturn($existing);
         $userRepo->method('find')->willReturnCallback(
             static fn (int $id): ?User => $existing->getId() === $id ? $existing : null
         );
@@ -141,7 +206,7 @@ final class KeycloakAuthenticatorTest extends TestCase
             new KeycloakResourceOwner([
                 'sub' => $subject,
                 'preferred_username' => $preferredUsername ?? $existing->getUsername(),
-                'email' => 'someone@example.com',
+                'email' => $email,
                 'given_name' => 'Some',
                 'family_name' => 'One',
             ])

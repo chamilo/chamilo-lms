@@ -715,13 +715,7 @@ final readonly class ExerciseRuntimeResultProvider implements ProviderInterface
             ? '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote><span><div><h1><h2><h3><h4><h5><h6><table><thead><tbody><tr><th><td>>'
             : '<p><br><strong><b><em><i><u><ul><ol><li><a><blockquote>>';
 
-        $text = (string) preg_replace(
-            '/<(script|iframe|object|embed|form|input|button|textarea|select)\b[^>]*>.*?<\/\1>/is',
-            '',
-            $text
-        );
-        $text = (string) preg_replace('/\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $text);
-        $text = (string) preg_replace('/(href|src)\s*=\s*("|\')\s*javascript:[^"\']*("|\')/i', '$1="#"', $text);
+        $text = \Security::remove_XSS($text, STUDENT);
 
         return strip_tags($text, $allowedTags);
     }

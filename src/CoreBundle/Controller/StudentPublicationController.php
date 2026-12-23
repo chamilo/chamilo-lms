@@ -26,7 +26,7 @@ use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use DateTime;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\EntityManagerInterface;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -386,7 +386,7 @@ class StudentPublicationController extends AbstractController
         ]);
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
             ], SafeMpdfHttpClient::container());
             $mpdf->WriteHTML($html);

@@ -317,7 +317,7 @@
 
         <div
           v-if="canManage && gradingForm.enabled"
-          class="grid gap-3 md:grid-cols-2"
+          class="grid gap-4 md:grid-cols-2"
         >
           <BaseSelect
             id="forum-thread-grading-category"

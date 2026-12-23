@@ -12,7 +12,7 @@
       <div
         v-if="vuelidateProperty.$error"
         :id="errorId"
-        class="mt-1 text-error"
+        class="p-error mt-1"
         role="alert"
       >
         <p

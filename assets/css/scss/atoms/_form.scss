@@ -73,6 +73,15 @@
     @apply text-caption text-gray-90 mt-1;
   }
 
+  // Error or help text of BaseSelect and BaseCalendar: same size and gap as the other fields.
+  > .p-message-simple {
+    @apply mt-1;
+
+    .p-message-text {
+      @apply text-caption;
+    }
+  }
+
   &-group {
     @apply flex gap-4 flex-wrap mb-4 items-start;
   }
@@ -185,5 +194,10 @@ select.form-control {
   }
 
   &--filled {
+  }
+
+  &.p-invalid .tox-tinymce {
+    @apply border-danger
+      hover:border-danger;
   }
 }

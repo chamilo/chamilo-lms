@@ -64,7 +64,7 @@ final class LoginAsAuthorizationChecker
 
         // Rule 4: session administrator path.
         if ($impersonator->isSessionAdmin()) {
-            return $this->canSessionAdminLoginAs($target);
+            return $this->canSessionAdminLoginAs($impersonator, $target);
         }
 
         // Rule 5: HR manager (DRH) path.
@@ -125,7 +125,7 @@ final class LoginAsAuthorizationChecker
      * Session admin (ROLE_SESSION_MANAGER) may login as users with status STUDENT,
      * extended to COURSEMANAGER (teacher) when the platform setting allows it.
      */
-    private function canSessionAdminLoginAs(User $target): bool
+    private function canSessionAdminLoginAs(User $impersonator, User $target): bool
     {
         $allowed = [STUDENT];
 
@@ -133,7 +133,11 @@ final class LoginAsAuthorizationChecker
             $allowed[] = COURSEMANAGER;
         }
 
-        return \in_array((int) $target->getStatus(), $allowed, true);
+        if (!\in_array((int) $target->getStatus(), $allowed, true)) {
+            return false;
+        }
+
+        return !$this->targetHasHigherPrivileges($impersonator, $target);
     }
 
     /**

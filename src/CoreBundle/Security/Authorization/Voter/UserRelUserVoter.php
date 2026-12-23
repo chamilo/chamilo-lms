@@ -63,16 +63,27 @@ class UserRelUserVoter extends Voter
         /** @var UserRelUser $userRelUser */
         $userRelUser = $subject;
 
+        $editableSocialTypes = [
+            UserRelUser::USER_RELATION_TYPE_FRIEND,
+            UserRelUser::USER_RELATION_TYPE_GOODFRIEND,
+            UserRelUser::USER_RELATION_TYPE_DELETED,
+            UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST,
+        ];
+
         switch ($attribute) {
             case self::CREATE:
-                if ($userRelUser->getUser() === $user) {
+                if ($userRelUser->getUser() === $user
+                    && \in_array($userRelUser->getRelationType(), $editableSocialTypes, true)
+                ) {
                     return true;
                 }
 
                 break;
 
             case self::EDIT:
-                if ($userRelUser->getUser() === $user) {
+                if ($userRelUser->getUser() === $user
+                    && \in_array($userRelUser->getRelationType(), $editableSocialTypes, true)
+                ) {
                     return true;
                 }
 

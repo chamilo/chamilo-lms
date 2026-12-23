@@ -120,6 +120,14 @@
       @click="showUsageDialog"
     />
     <BaseButton
+      v-if="isCurrentTeacher && !isCertificateMode"
+      :label="t('Version history')"
+      icon="history"
+      only-icon
+      type="tertiary-alternative"
+      @click="goToHistory()"
+    />
+    <BaseButton
       v-if="showDownloadAllButton && !hideDownloadIcon"
       :disabled="isDownloadingAll"
       :label="t('Download all')"
@@ -278,6 +286,19 @@
             size="small"
             type="primary-text"
             @click="btnShowInformationOnClick(slotProps.data)"
+          />
+          <BaseButton
+            v-if="
+              !isCertificateMode &&
+              slotProps.data.filetype === 'file' &&
+              isHtmlFile(slotProps.data) &&
+              canEdit(slotProps.data)
+            "
+            :title="t('Version history')"
+            icon="history"
+            size="small"
+            type="secondary-text"
+            @click="goToHistory(slotProps.data)"
           />
           <BaseButton
             v-if="showOnlyofficeButton(slotProps.data)"
@@ -1344,6 +1365,15 @@ function goToAddVariation(item) {
     name: "DocumentsAddVariation",
     params: { resourceFileId, node: route.params.node },
     query: { cid, sid, gid },
+  })
+}
+
+/** Saved versions of one document, or of all the documents of the course. */
+function goToHistory(document = null) {
+  router.push({
+    name: "DocumentsHistory",
+    params: { node: route.params.node },
+    query: { cid, sid, gid, ...(document ? { documentId: document.iid } : {}) },
   })
 }
 

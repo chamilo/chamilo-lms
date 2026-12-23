@@ -2589,3 +2589,14 @@ msgstr "Línea %s: usuario '%s' eliminado de '%s'."
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Línea %s: usuario '%s' asignado correctamente a '%s'."
 
+msgid "The document will return to this version. Its current content stays in the history."
+msgstr "El documento volverá a esta versión. Su contenido actual se conserva en el historial."
+
+msgid "The document has changed. Reload the page and try again."
+msgstr "El documento ha cambiado. Recargue la página e inténtelo de nuevo."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Solo los documentos HTML guardan versiones, a partir de su primer cambio."
+
+msgid "Initial content"
+msgstr "Contenido inicial"

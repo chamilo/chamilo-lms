@@ -65,16 +65,39 @@ final readonly class ResourceHistoryService
      */
     private function scope(ResourceNode $node): string
     {
-        $links = $this->em->createQueryBuilder()
-            ->select('IDENTITY(l.course) AS courseId', 'IDENTITY(l.session) AS sessionId', 'IDENTITY(l.group) AS groupId', 'IDENTITY(l.userGroup) AS userGroupId', 'IDENTITY(l.user) AS userId')
+        return $this->scopes([(int) $node->getId()])[(int) $node->getId()];
+    }
+
+    /**
+     * Current scope of each node: a stored revision can only be read while its own still matches.
+     *
+     * @param int[] $nodeIds
+     *
+     * @return array<int, string>
+     */
+    public function scopes(array $nodeIds): array
+    {
+        $links = array_fill_keys(array_map('intval', $nodeIds), []);
+        if ([] === $links) {
+            return [];
+        }
+        $rows = $this->em->createQueryBuilder()
+            ->select('IDENTITY(l.resourceNode) AS nodeId', 'IDENTITY(l.course) AS courseId', 'IDENTITY(l.session) AS sessionId', 'IDENTITY(l.group) AS groupId', 'IDENTITY(l.userGroup) AS userGroupId', 'IDENTITY(l.user) AS userId')
             ->from(ResourceLink::class, 'l')
-            ->where('l.resourceNode = :node AND l.deletedAt IS NULL')
-            ->setParameter('node', $node->getId())
+            ->where('l.resourceNode IN (:nodes) AND l.deletedAt IS NULL')
+            ->setParameter('nodes', array_keys($links))
             ->orderBy('l.id', 'ASC')
             ->getQuery()->getArrayResult()
         ;
+        foreach ($rows as $row) {
+            $nodeId = (int) $row['nodeId'];
+            // Not part of the hash: the scopes already stored do not include it.
+            unset($row['nodeId']);
+            $links[$nodeId][] = $row;
+        }
+        $url = $this->accessUrls->getCurrent()?->getId();
 
-        return hash('sha256', json_encode([$this->accessUrls->getCurrent()?->getId(), $links], JSON_THROW_ON_ERROR));
+        return array_map(static fn (array $scope): string => hash('sha256', json_encode([$url, $scope], JSON_THROW_ON_ERROR)), $links);
     }
 
     /**

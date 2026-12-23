@@ -126,7 +126,10 @@ abstract class AbstractTrackingStateProvider
         $targetId = (int) $targetUser->getId();
 
         $isCourseTeacher = $course->hasUserAsTeacher($currentUser)
-            || (null !== $session && $session->hasCourseCoachInCourse($currentUser, $course));
+            || (null !== $session && (
+                ($session->hasUserAsGeneralCoach($currentUser) && $session->hasCourse($course))
+                || $session->hasCourseCoachInCourse($currentUser, $course)
+            ));
 
         $userRepository = $this->entityManager->getRepository(User::class);
         \assert($userRepository instanceof UserRepository);

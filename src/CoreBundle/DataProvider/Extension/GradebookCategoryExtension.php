@@ -54,7 +54,7 @@ final readonly class GradebookCategoryExtension implements QueryCollectionExtens
                 '(EXISTS (SELECT 1 FROM %1$s gcx_teacher WHERE gcx_teacher.course = %2$s.course AND gcx_teacher.user = :gcx_user AND gcx_teacher.status = :gcx_teacher_status)
                 OR (%2$s.session IS NULL AND EXISTS (SELECT 1 FROM %1$s gcx_member WHERE gcx_member.course = %2$s.course AND gcx_member.user = :gcx_user) AND gcx_course.visibility <> :gcx_closed)
                 OR (%2$s.session IS NOT NULL AND (
-                    EXISTS (SELECT 1 FROM %3$s gcx_session_member WHERE gcx_session_member.session = %2$s.session AND gcx_session_member.course = %2$s.course AND gcx_session_member.user = :gcx_user AND (gcx_course.visibility <> :gcx_closed OR gcx_session_member.status = :gcx_course_coach))
+                    EXISTS (SELECT 1 FROM %3$s gcx_session_member WHERE gcx_session_member.session = %2$s.session AND gcx_session_member.course = %2$s.course AND gcx_session_member.user = :gcx_user)
                     OR EXISTS (SELECT 1 FROM %4$s gcx_coach WHERE gcx_coach.session = %2$s.session AND gcx_coach.user = :gcx_user AND gcx_coach.relationType = :gcx_coach_type)
                 )))',
                 CourseRelUser::class,
@@ -66,7 +66,6 @@ final readonly class GradebookCategoryExtension implements QueryCollectionExtens
             ->setParameter('gcx_teacher_status', CourseRelUser::TEACHER)
             ->setParameter('gcx_coach_type', Session::GENERAL_COACH)
             ->setParameter('gcx_closed', Course::CLOSED)
-            ->setParameter('gcx_course_coach', Session::COURSE_COACH)
         ;
     }
 }

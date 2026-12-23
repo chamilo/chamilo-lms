@@ -2589,3 +2589,17 @@ msgstr "Línea %s: usuario '%s' eliminado de '%s'."
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Línea %s: usuario '%s' asignado correctamente a '%s'."
 
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Se restaurará esta versión. El contenido actual se conserva en el historial."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "El contenido ha cambiado. Recargue la página e inténtelo de nuevo."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Solo los documentos HTML guardan versiones, a partir de su primer cambio."
+
+msgid "Initial content"
+msgstr "Contenido inicial"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Recursos con cambios en su título o contenido. Solo se guarda el texto: no incluye fechas, opciones ni los trabajos de los alumnos."

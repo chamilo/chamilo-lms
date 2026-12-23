@@ -212,12 +212,12 @@ final class TemporaryLoginCodeTest extends WebTestCase
 
         $this->client->restart();
         $this->client->loginUser($this->getUser('admin'));
-        $crawler = $this->client->request('GET', '/admin/security/login-attempts');
+        // The page is a Vue view: its rows come from this endpoint.
+        $this->client->request('GET', '/admin/security/login-attempts-data');
 
         $this->assertResponseIsSuccessful();
-        $heading = $crawler->filter('h2')->reduce(fn ($node): bool => 'Logins with a temporary password' === trim($node->text()));
-        $this->assertCount(1, $heading);
-        $this->assertStringContainsString('tlc_listed', $heading->nextAll()->filter('table')->first()->text());
+        $report = json_decode((string) $this->client->getResponse()->getContent(), true);
+        $this->assertContains('tlc_listed', array_column($report['temporaryPasswordLogins'], 'username'));
     }
 
     private function createLearner(string $username): User

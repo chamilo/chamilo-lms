@@ -432,9 +432,8 @@ class TinyEditor extends Editor
         $templateList = [];
 
         foreach ($systemTemplates as $template) {
-            $image = $template->hasImage()
-                ? Container::getAssetRepository()->getAssetUrl($template->getImage())
-                : api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif';
+            $image = $systemTemplateRepository->getImageUrl($template)
+                ?? api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif';
             $templateContent = $template->getContent();
             $content = str_replace($search, $replace, $templateContent);
 

@@ -8,13 +8,11 @@ namespace Chamilo\Tests\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Helpers\DelineationThresholds;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
-use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeAnswerProcessor;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -46,35 +44,23 @@ final class DelineationThresholdDefaultsTest extends TestCase
         $this->assertSame(80, $defaults->minOverlap);
     }
 
-    /**
-     * @param class-string $class
-     */
-    #[DataProvider('judgesProvider')]
-    public function testAQuestionWithoutThresholdsIsJudgedWithTheDefaults(string $class, string $property): void
+    public function testAQuestionWithoutThresholdsIsJudgedWithTheDefaults(): void
     {
-        $this->assertSame($this->defaults(), $this->thresholdsOf($class, $property, null));
+        $this->assertSame($this->defaults(), $this->thresholdsOf(null));
     }
 
-    /**
-     * @param class-string $class
-     */
-    #[DataProvider('judgesProvider')]
-    public function testAThresholdTheQuestionDoesNotHaveFallsBackToItsDefault(string $class, string $property): void
+    public function testAThresholdTheQuestionDoesNotHaveFallsBackToItsDefault(): void
     {
         $relation = (new CQuizRelQuestion())->setDestination('{"thresholds":{"1":{"minOverlap":60}}}');
 
         $this->assertSame(
             ['minOverlap' => 60.0, 'maxExcess' => 20.0, 'maxMissing' => 20.0],
-            $this->thresholdsOf($class, $property, $relation),
+            $this->thresholdsOf($relation),
             'Only the value that is set is kept: the two others are the defaults, not 100',
         );
     }
 
-    /**
-     * @param class-string $class
-     */
-    #[DataProvider('judgesProvider')]
-    public function testThresholdsOfTheQuestionAreKeptAsTheyAre(string $class, string $property): void
+    public function testThresholdsOfTheQuestionAreKeptAsTheyAre(): void
     {
         $relation = (new CQuizRelQuestion())
             ->setDestination('{"thresholds":{"1":{"minOverlap":1,"maxExcess":100,"maxMissing":100}}}')
@@ -82,19 +68,9 @@ final class DelineationThresholdDefaultsTest extends TestCase
 
         $this->assertSame(
             ['minOverlap' => 1.0, 'maxExcess' => 100.0, 'maxMissing' => 100.0],
-            $this->thresholdsOf($class, $property, $relation),
+            $this->thresholdsOf($relation),
             'A teacher who chose the lenient values keeps them',
         );
-    }
-
-    /**
-     * @return iterable<string, array{class-string, string}>
-     */
-    public static function judgesProvider(): iterable
-    {
-        yield 'the scoring of an attempt' => [ExerciseAttemptScoringService::class, 'entityManager'];
-
-        yield 'the answer being given' => [ExerciseRuntimeAnswerProcessor::class, 'entityManager'];
     }
 
     public function testTheEditorsStartANewDelineationWithTheDefaults(): void
@@ -135,20 +111,20 @@ final class DelineationThresholdDefaultsTest extends TestCase
     }
 
     /**
-     * @param class-string $class
+     * The immediate feedback and the final score both go through ExerciseAttemptScoringService.
      *
      * @return array{minOverlap: float, maxExcess: float, maxMissing: float}
      */
-    private function thresholdsOf(string $class, string $property, ?CQuizRelQuestion $relation): array
+    private function thresholdsOf(?CQuizRelQuestion $relation): array
     {
         $repository = $this->createStub(EntityRepository::class);
         $repository->method('findOneBy')->willReturn($relation);
         $entityManager = $this->createStub(EntityManagerInterface::class);
         $entityManager->method('getRepository')->willReturn($repository);
 
-        $reflection = new ReflectionClass($class);
+        $reflection = new ReflectionClass(ExerciseAttemptScoringService::class);
         $judge = $reflection->newInstanceWithoutConstructor();
-        $reflection->getProperty($property)->setValue($judge, $entityManager);
+        $reflection->getProperty('entityManager')->setValue($judge, $entityManager);
 
         return $reflection->getMethod('getDelineationThresholds')->invoke($judge, new CQuiz(), new CQuizQuestion(), 1);
     }

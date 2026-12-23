@@ -73,6 +73,14 @@
           </li>
           <li v-if="isTeacher">
             <BaseButton
+              :label="t('Version history')"
+              icon="history"
+              :type="isActive('CMHistory') ? 'primary-alternative' : 'tertiary-alternative-text'"
+              :route="tabTo('CMHistory')"
+            />
+          </li>
+          <li v-if="isTeacher">
+            <BaseButton
               :label="t('Recycle course')"
               icon="delete"
               :type="isActive('CMRecycle') ? 'primary-alternative' : 'tertiary-alternative-text'"

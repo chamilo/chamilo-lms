@@ -204,7 +204,7 @@ final class LearningPathBuilderApiTest extends AbstractApiTest
 
         $this->assertSame(201, $result['status'], json_encode($result['data']));
         $this->assertSame($expectedItemType, $result['data']['itemType']);
-        $this->assertSame('The '.('thread' === $type ? 'thread' : $type), $result['data']['title']);
+        $this->assertSame('The '.$type, $result['data']['title']);
         $stored = $this->freshItem($result['data']['id']);
         $this->assertSame((string) $resource->getIid(), $stored->getPath());
         $this->assertSame($expectedItemType, $stored->getItemType());

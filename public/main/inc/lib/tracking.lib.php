@@ -818,7 +818,7 @@ class Tracking
                     // Selecting the exe_id from stats attempts tables in order to look the max score value.
                     $sql = 'SELECT * FROM '.$tbl_stats_exercices.'
                             WHERE
-                                exe_exo_id="'.$row['path'].'" AND
+                                exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                 exe_user_id="'.$user_id.'" AND
                                 orig_lp_id = "'.$lp_id.'" AND
                                 orig_lp_item_id = "'.$row['myid'].'" AND
@@ -894,7 +894,7 @@ class Tracking
                             $sql = 'SELECT SUM(exe_duration) exe_duration
                                     FROM '.$tbl_stats_exercices.'
                                     WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$user_id.'" AND
                                         orig_lp_id = "'.$lp_id.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND
@@ -954,7 +954,7 @@ class Tracking
                             $my_url_suffix = '&cid='.$courseId.'&student_id='.$user_id.'&lp_id='.intval($row['mylpid']).'&origin='.$origin;
                             $sql = 'SELECT * FROM '.$tbl_stats_exercices.'
                                      WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$user_id.'" AND
                                         orig_lp_id = "'.$lp_id.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND

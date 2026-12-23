@@ -91,8 +91,6 @@ final class PortableSqlTripwireTest extends TestCase
         'src/CoreBundle/Service/Badge/OpenBadge3IssuerService.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Service/StudentSuccess/StudentSuccessAnalysisStorage.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Repository/SessionRepository.php' => ['DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'DQL built-in DATE_SUB(date, n, \'DAY\'), which Doctrine translates for each platform; not native SQL.'],
-        'src/CoreBundle/Controller/Admin/CareerManagementController.php' => ['FOR UPDATE' => 'Appended only on the MySQL platform (an instanceof AbstractMySQLPlatform guard); the other platforms get no clause.'],
-        'src/CoreBundle/Controller/Admin/SessionCategoryAdminController.php' => ['FOR UPDATE' => 'Appended only on the MySQL platform (an instanceof AbstractMySQLPlatform guard); the other platforms get no clause.'],
         'src/CoreBundle/Doctrine/Dbal/SqlServerSqlRewriter.php' => ['GROUP_CONCAT' => 'Names the MySQL aggregate to recognise it in the SELECT list (it is not SQL that runs).'],
         'src/CoreBundle/Helpers/RowLock.php' => ['FOR UPDATE' => 'The per-platform row lock helper itself: the MySQL and PostgreSQL branches of the clause.'],
         'src/CoreBundle/Service/Reporting/ReportSqlDialect.php' => [

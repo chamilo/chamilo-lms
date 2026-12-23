@@ -1,19 +1,24 @@
 <template>
-  <div class="p-4 space-y-8">
-    <SectionHeader :title="t('Add file variation')">
+  <div class="space-y-8">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Add file variation')"
+    >
       <BaseButton
         :label="t('Back to Documents')"
         icon="back"
-        type="gray"
+        only-icon
+        type="tertiary-alternative-text"
         @click="goBack"
       />
     </SectionHeader>
 
-    <div
-      v-if="originalFile"
-      class="bg-gray-100 p-4 rounded-md shadow-md"
-    >
-      <h3 class="text-lg font-semibold">{{ t("Original file") }}</h3>
+    <section v-if="originalFile">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Original file')"
+        size="3"
+      />
       <p>
         <strong>{{ t("Title:") }}</strong> {{ originalFile.originalName }}
       </p>
@@ -23,10 +28,14 @@
       <p>
         <strong>{{ t("Size:") }}</strong> {{ prettyBytes(originalFile.size) }}
       </p>
-    </div>
+    </section>
 
-    <div class="space-y-6">
-      <h3 class="text-xl font-bold">{{ t("Upload new variation") }}</h3>
+    <div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Upload new variation')"
+        size="3"
+      />
 
       <form
         @submit.prevent="uploadVariation"
@@ -41,13 +50,14 @@
             class="w-full"
           />
 
-          <Dropdown
+          <BaseSelect
+            id="variation-access-url"
             v-model="selectedAccessUrl"
+            :label="t('URL')"
             :options="accessUrls"
-            optionLabel="url"
-            optionValue="id"
-            placeholder="Select a URL"
-            class="w-full"
+            name="access_url"
+            option-label="url"
+            option-value="id"
           />
         </div>
 
@@ -71,7 +81,11 @@
     </div>
 
     <div>
-      <h3 class="text-xl font-bold mb-4">{{ t("Current variations") }}</h3>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Current variations')"
+        size="3"
+      />
       <BaseTable :values="variations">
         <Column
           field="title"
@@ -135,8 +149,10 @@
             <BaseButton
               :label="t('Delete')"
               icon="delete"
+              only-icon
+              size="small"
               type="danger-text"
-              @click="deleteVariant(slotProps.data.id)"
+              @click="confirmDeleteVariant(slotProps.data.id)"
             />
           </template>
         </Column>
@@ -152,21 +168,26 @@ import { useI18n } from "vue-i18n"
 import resourceFileService from "../../services/resourceFileService"
 import { findAll as findAllAccessUrls } from "../../services/accessurlService"
 import Column from "primevue/column"
-import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import prettyBytes from "pretty-bytes"
 import { getCourseContext } from "../../utils/courseContext"
 import { useSecurityStore } from "../../store/securityStore"
+import { useNotification } from "../../composables/notification"
+import { useConfirmation } from "../../composables/useConfirmation"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 
 const securityStore = useSecurityStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
+const { requireConfirmation } = useConfirmation()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 const { cid, sid, gid } = getCourseContext()
 const file = ref(null)
@@ -222,7 +243,10 @@ function normalizeLanguageIso(value) {
     ]
 
     return candidates.some(
-      (candidate) => String(candidate || "").replace("-", "_").toLowerCase() === normalizedRaw,
+      (candidate) =>
+        String(candidate || "")
+          .replace("-", "_")
+          .toLowerCase() === normalizedRaw,
     )
   })
 
@@ -299,6 +323,7 @@ async function fetchVariations() {
     variations.value = await resourceFileService.getVariants(resourceNodeId)
   } catch (error) {
     console.error("Error fetching variations:", error)
+    showErrorNotification(error)
   }
 }
 
@@ -314,6 +339,7 @@ async function fetchAccessUrls() {
     }
   } catch (error) {
     console.error("Error fetching access URLs:", error)
+    showErrorNotification(error)
     accessUrls.value = []
   }
 }
@@ -323,6 +349,7 @@ async function fetchOriginalFile() {
     originalFile.value = await resourceFileService.findById(resourceFileId)
   } catch (error) {
     console.error("Error fetching original file:", error)
+    showErrorNotification(error)
   }
 }
 
@@ -351,7 +378,20 @@ async function uploadVariant(file, resourceNodeId, accessUrlId) {
     selectedLanguage.value = ""
   } catch (error) {
     console.error("Error uploading variant:", error)
+    showErrorNotification(error)
   }
+}
+
+/**
+ * Asks for confirmation before a variation is deleted.
+ *
+ * @param {number} variantId
+ */
+function confirmDeleteVariant(variantId) {
+  requireConfirmation({
+    message: t("Are you sure you want to delete this item?"),
+    accept: () => deleteVariant(variantId),
+  })
 }
 
 async function deleteVariant(variantId) {
@@ -361,6 +401,7 @@ async function deleteVariant(variantId) {
     await fetchVariations()
   } catch (error) {
     console.error("Error deleting variant:", error)
+    showErrorNotification(error)
   }
 }
 
@@ -370,6 +411,6 @@ function onFileSelected(selectedFile) {
 
 function goBack() {
   let queryParams = { cid, sid, gid }
-  router.push({ name: "DocumentsList", params: { node: parent.id }, query: queryParams })
+  router.push({ name: "DocumentsList", params: { node: route.params.node }, query: queryParams })
 }
 </script>

@@ -1,8 +1,16 @@
 <template>
-  <Toolbar
-    :handle-back="handleBack"
-    :handle-reset="resetForm"
-  />
+  <SectionHeader
+    :show-student-view-button="false"
+    :title="isCertificateDocument ? t('Create certificate') : t('New document')"
+  >
+    <BaseButton
+      :label="t('Back')"
+      icon="back"
+      only-icon
+      type="tertiary-alternative-text"
+      @click="handleBack"
+    />
+  </SectionHeader>
 
   <div class="documents-layout">
     <div class="template-list-container">
@@ -21,42 +29,44 @@
         @submit="onSendFormData"
       />
 
-      <Panel
+      <section
         v-if="item.filetype === 'certificate'"
-        :header="$t('Certificate tags')"
-        class="mt-4"
+        class="mt-6"
       >
-        <div class="flex items-start justify-between gap-3 mb-3">
-          <p class="text-sm text-gray-600">
-            {{
-              $t(
-                "Click a tag to insert it into the editor. These placeholders will be replaced when generating the certificate.",
-              )
-            }}
-          </p>
-
-          <button
-            class="shrink-0 px-3 py-2 rounded-lg border border-gray-25 hover:bg-gray-10 text-sm font-medium"
-            type="button"
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Certificate tags')"
+          size="3"
+        >
+          <BaseButton
+            :label="t('Copy all')"
+            icon="copy"
+            size="small"
+            type="tertiary-alternative"
             @click="copyAllCertificateTags"
-          >
-            {{ $t("Copy all") }}
-          </button>
-        </div>
+          />
+        </SectionHeader>
+        <p class="mb-4 text-sm text-gray-90">
+          {{
+            t(
+              "Click a tag to insert it into the editor. These placeholders will be replaced when generating the certificate.",
+            )
+          }}
+        </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-          <button
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <BaseButton
             v-for="tag in certificateTags"
             :key="tag"
-            :title="$t('Click to insert')"
-            class="text-start px-3 py-2 rounded-lg border border-gray-25 hover:border-gray-20 hover:bg-gray-10"
-            type="button"
+            :label="tag"
+            :title="t('Click to insert')"
+            icon="plus"
+            size="small"
+            type="tertiary-alternative"
             @click="insertCertificateTag(tag)"
-          >
-            <code class="text-sm">{{ tag }}</code>
-          </button>
+          />
         </div>
-      </Panel>
+      </section>
     </div>
   </div>
 
@@ -65,16 +75,16 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import DocumentsForm from "../../components/documents/FormNewDocument.vue"
 import Loading from "../../components/Loading.vue"
-import Toolbar from "../../components/Toolbar.vue"
 import TemplateList from "../../components/documents/TemplateList.vue"
 import { useDocumentCreate } from "../../composables/useDocumentCreate"
 import { useCertificateTags } from "../../composables/useCertificateTags"
 import { useDocumentTemplates } from "../../composables/useDocumentTemplates"
-import Panel from "primevue/panel"
 import { usePlatformConfig } from "../../store/platformConfig"
 
 const route = useRoute()
@@ -109,7 +119,11 @@ const item = ref({
 })
 
 const isCertificateDocument = computed(
-  () => "certificate" === String(item.value?.filetype || filetype).trim().toLowerCase(),
+  () =>
+    "certificate" ===
+    String(item.value?.filetype || filetype)
+      .trim()
+      .toLowerCase(),
 )
 
 const { certificateTags, insertCertificateTag, copyAllCertificateTags } = useCertificateTags(item)
@@ -194,7 +208,6 @@ function normalizeAiAssistedState() {
   item.value.ai_assisted = enabled ? 1 : 0
   item.value.ai_assisted_raw = enabled ? 1 : 0
 }
-
 
 function handleBack() {
   router.back()

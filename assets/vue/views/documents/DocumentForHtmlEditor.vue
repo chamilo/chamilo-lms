@@ -1,118 +1,93 @@
 <template>
-  <div class="overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-sm">
-    <BaseToolbar class="border-b border-gray-25 bg-support-2">
-      <div class="flex items-center gap-2">
-        <BaseButton
-          v-if="showNewFolderButton"
-          :label="t('New folder')"
-          :title="t('New folder')"
-          icon="folder-plus"
-          only-icon
-          type="success"
-          class="!flex !h-10 !w-10 !items-center !justify-center !rounded-xl !p-0"
-          @click="openNew"
-        />
-
-        <BaseButton
-          v-if="showUploadButton"
-          :label="t('Upload')"
-          :title="t('Upload')"
-          icon="file-upload"
-          only-icon
-          type="tertiary-alternative"
-          class="!flex !h-10 !w-10 !items-center !justify-center !rounded-xl !p-0"
-          @click="uploadDocumentHandler"
-        />
-
-        <input
-          ref="uploadInput"
-          type="file"
-          class="hidden"
-          :accept="uploadAccept"
-          @change="handleUploadSelected"
-        />
-      </div>
-    </BaseToolbar>
-
-    <div class="border-b border-gray-25 bg-white px-4 py-4">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
-            <BaseButton
-              icon="compass"
-              only-icon
-              type="tertiary-alternative"
-              :disabled="isAtRoot"
-              :title="t('Root')"
-              class="!flex !h-10 !w-10 !items-center !justify-center !rounded-xl !border !border-gray-25 !p-0"
-              @click="goToRoot"
-            />
-
-            <BaseButton
-              icon="back"
-              only-icon
-              type="tertiary-alternative"
-              :disabled="!canGoUp"
-              :title="t('Up')"
-              class="!flex !h-10 !w-10 !items-center !justify-center !rounded-xl !border !border-gray-25 !p-0"
-              @click="goUpOneLevel"
-            />
-
-            <div class="min-w-0 rounded-xl bg-support-2 px-3 py-2">
-              <div class="text-tiny font-semibold uppercase tracking-wide text-gray-50">
-                {{ t("Location") }}
-              </div>
-              <div class="truncate text-body-2 font-semibold text-gray-90">
-                {{ currentFolderLabel }}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div
-          v-if="folderTrail.length"
-          class="min-w-0 max-w-full rounded-xl border border-gray-25 bg-gray-10 px-3 py-2 text-caption text-gray-50"
-          :title="folderTrail.map((c) => c.title).join(' / ')"
-        >
-          <span
-            v-for="(crumb, idx) in folderTrail"
-            :key="`${crumb.id}-${idx}`"
-            class="inline-flex items-center"
-          >
-            <a
-              v-if="idx < folderTrail.length - 1"
-              class="cursor-pointer font-medium text-support-4 hover:text-primary hover:underline"
-              @click="goToNode(crumb.id)"
-            >
-              {{ crumb.title }}
-            </a>
-
-            <span
-              v-else
-              class="font-semibold text-gray-90"
-            >
-              {{ crumb.title }}
-            </span>
-
-            <span
-              v-if="idx < folderTrail.length - 1"
-              class="mx-2 text-gray-50"
-            >
-              /
-            </span>
-          </span>
-        </div>
-      </div>
-    </div>
+  <div class="p-4">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="currentFolderLabel"
+    >
+      <BaseButton
+        :disabled="!canGoUp"
+        :label="t('Up')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goUpOneLevel"
+      />
+      <BaseButton
+        :disabled="isAtRoot"
+        :label="t('Root')"
+        icon="compass"
+        only-icon
+        type="tertiary-alternative"
+        @click="goToRoot"
+      />
+      <BaseButton
+        v-if="showNewFolderButton"
+        :label="t('New folder')"
+        icon="folder-plus"
+        only-icon
+        type="success"
+        @click="openNew"
+      />
+      <BaseButton
+        v-if="showUploadButton"
+        :label="t('Upload')"
+        icon="file-upload"
+        only-icon
+        type="success"
+        @click="uploadDocumentHandler"
+      />
+    </SectionHeader>
+    <input
+      ref="uploadInput"
+      :accept="uploadAccept"
+      class="hidden"
+      type="file"
+      @change="handleUploadSelected"
+    />
 
     <div
-      v-if="showFilteredEmptyNotice"
-      class="mx-4 mt-4 rounded-xl border border-warning bg-support-6 px-4 py-3 text-body-2 text-gray-90"
+      v-if="folderTrail.length"
+      class="mb-4 text-caption text-gray-90"
+      :title="folderTrail.map((c) => c.title).join(' / ')"
     >
-      {{ emptyFilterMessage }}
+      <span
+        v-for="(crumb, idx) in folderTrail"
+        :key="`${crumb.id}-${idx}`"
+        class="inline-flex items-center"
+      >
+        <a
+          v-if="idx < folderTrail.length - 1"
+          class="cursor-pointer font-medium text-primary hover:underline"
+          @click="goToNode(crumb.id)"
+        >
+          {{ crumb.title }}
+        </a>
+
+        <span
+          v-else
+          class="font-semibold text-gray-90"
+        >
+          {{ crumb.title }}
+        </span>
+
+        <span
+          v-if="idx < folderTrail.length - 1"
+          class="mx-2"
+        >
+          /
+        </span>
+      </span>
     </div>
 
-    <div class="px-4 pb-4 pt-4">
+    <BaseMessage
+      v-if="showFilteredEmptyNotice"
+      class="mb-4"
+      type="info"
+    >
+      {{ emptyFilterMessage }}
+    </BaseMessage>
+
+    <div>
       <BaseTable
         v-model:filters="filters"
         v-model:rows="options.itemsPerPage"
@@ -147,16 +122,14 @@
                     </button>
 
                     <div class="mt-1 flex flex-wrap items-center gap-2">
-                      <span
-                        :class="getEntryBadgeClass(slotProps.data)"
-                        class="inline-flex rounded-full px-2.5 py-0.5 text-tiny font-semibold uppercase tracking-wide"
-                      >
-                        {{ getEntryTypeLabel(slotProps.data) }}
-                      </span>
+                      <BaseTag
+                        :label="getEntryTypeLabel(slotProps.data)"
+                        :type="getEntryTagType(slotProps.data)"
+                      />
 
                       <span
                         v-if="getMimeType(slotProps.data)"
-                        class="truncate text-caption text-gray-50"
+                        class="truncate text-caption text-gray-90"
                       >
                         {{ getMimeType(slotProps.data) }}
                       </span>
@@ -173,11 +146,10 @@
                     </button>
 
                     <div class="mt-1">
-                      <span
-                        class="inline-flex rounded-full bg-support-1 px-2.5 py-0.5 text-tiny font-semibold uppercase tracking-wide text-support-4"
-                      >
-                        {{ t("Folder") }}
-                      </span>
+                      <BaseTag
+                        :label="t('Folder')"
+                        type="neutral"
+                      />
                     </div>
                   </template>
                 </div>
@@ -207,12 +179,9 @@
         >
           <template #body="slotProps">
             <div class="py-1">
-              <span
-                v-if="slotProps.data.resourceNode.firstResourceFile"
-                class="inline-flex rounded-full bg-gray-15 px-2.5 py-1 text-caption font-medium text-gray-90"
-              >
+              <template v-if="slotProps.data.resourceNode.firstResourceFile">
                 {{ prettyBytes(slotProps.data.resourceNode.firstResourceFile.size) }}
-              </span>
+              </template>
             </div>
           </template>
         </Column>
@@ -220,10 +189,12 @@
         <Column :exportable="false">
           <template #body="slotProps">
             <div class="flex flex-row justify-end py-1">
-              <Button
+              <BaseButton
                 v-if="slotProps.data?.resourceNode?.firstResourceFile"
-                class="!rounded-xl !border-0 !bg-primary !px-4 !py-2 !text-white hover:!bg-primary"
                 :label="t('Select')"
+                icon="check"
+                size="small"
+                type="primary"
                 @click="returnToEditor(slotProps.data)"
               />
             </div>
@@ -241,29 +212,18 @@
     @confirm-clicked="saveItem"
     @cancel-clicked="hideDialog"
   >
-    <div class="space-y-2">
-      <label
-        for="title"
-        class="block text-body-2 font-semibold text-gray-90"
-      >
-        {{ $t("Name") }}
-      </label>
-      <InputText
-        id="title"
-        v-model.trim="item.title"
-        :class="{ 'p-invalid': submitted && !item.title }"
-        autocomplete="off"
-        autofocus
-        required="true"
-        class="w-full"
-      />
-      <small
-        v-if="submitted && !item.title"
-        class="block text-caption text-danger"
-      >
-        {{ $t("Title is required") }}
-      </small>
-    </div>
+    <BaseInputText
+      id="title"
+      v-model.trim="item.title"
+      :error-text="t('Title is required')"
+      :form-submitted="submitted"
+      :is-invalid="submitted && !item.title"
+      :label="t('Name')"
+      autocomplete="off"
+      autofocus
+      name="title"
+      required
+    />
   </BaseDialogConfirmCancel>
 </template>
 
@@ -271,7 +231,6 @@
 import { mapActions, mapGetters } from "vuex"
 import { mapFields } from "vuex-map-fields"
 import ListMixin from "../../mixins/ListMixin"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import resourceNodeService from "../../services/resourcenode"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
@@ -280,6 +239,10 @@ import prettyBytes from "pretty-bytes"
 import { computed, ref } from "vue"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -292,7 +255,10 @@ export default {
     BaseTable,
     BaseDialogConfirmCancel,
     BaseButton,
-    BaseToolbar,
+    BaseInputText,
+    BaseMessage,
+    BaseTag,
+    SectionHeader,
     DocumentEntryThumbnail,
   },
   mixins: [ListMixin],
@@ -539,22 +505,11 @@ export default {
 
       return this.t("File")
     },
-    getEntryBadgeClass(entry) {
-      const type = this.getEntryType(entry)
-
-      if (type === "image") {
-        return "bg-support-2 text-info"
-      }
-
-      if (type === "video") {
-        return "bg-support-6 text-secondary"
-      }
-
-      if (type === "audio") {
-        return "bg-support-2 text-primary"
-      }
-
-      return "bg-gray-15 text-gray-90"
+    /**
+     * Returns the BaseTag type that shows the kind of a file.
+     */
+    getEntryTagType(entry) {
+      return { image: "info", video: "secondary", audio: "primary" }[this.getEntryType(entry)] ?? "neutral"
     },
     normalizeNodeId(value) {
       if (value == null) return null

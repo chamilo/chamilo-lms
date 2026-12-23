@@ -1,23 +1,12 @@
 <template>
   <div>
-    <div class="field">
-      <FloatLabel variant="on">
-        <InputText
-          id="item_title"
-          v-model="v$.item.title.$model"
-          :class="{ 'p-invalid': v$.item.title.$invalid }"
-        />
-        <label
-          for="item_title"
-          v-text="t('Title')"
-        />
-      </FloatLabel>
-      <small
-        v-if="v$.item.title.$invalid || v$.item.title.$pending.$response"
-        class="p-error"
-        v-text="v$.item.title.required.$message"
-      />
-    </div>
+    <BaseInputTextWithVuelidate
+      id="item_title"
+      v-model="titleModel"
+      :label="t('Title')"
+      :vuelidate-property="v$.item.title"
+      name="title"
+    />
 
     <BaseTextArea
       id="item_comment"
@@ -37,12 +26,10 @@
     <slot />
 
     <div class="text-end">
-      <Button
-        :disabled="v$.item.$invalid"
+      <BaseButton
         :label="t('Save')"
-        class="p-button-secondary"
-        icon="mdi mdi-content-save"
-        type="button"
+        icon="save"
+        type="success"
         @click="btnSaveOnClick"
       />
     </div>
@@ -52,13 +39,12 @@
 <script setup>
 import useVuelidate from "@vuelidate/core"
 import { required } from "@vuelidate/validators"
-import Button from "primevue/button"
-import FloatLabel from "primevue/floatlabel"
-import InputText from "primevue/inputtext"
 import { computed, ref } from "vue"
 import { useI18n } from "vue-i18n"
-import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseInputTextWithVuelidate from "../basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
 import ResourceLanguageSelector from "../resources/ResourceLanguageSelector.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 
@@ -117,6 +103,15 @@ const v$ = useVuelidate(
   },
 )
 
+const titleModel = computed({
+  get() {
+    return v$.value.item.title.$model ?? ""
+  },
+  set(value) {
+    v$.value.item.title.$model = value ?? ""
+  },
+})
+
 const commentModel = computed({
   get() {
     return v$.value.item.comment.$model ?? ""
@@ -162,7 +157,14 @@ const languageModel = computed({
   },
 })
 
-function btnSaveOnClick() {
+/**
+ * Validates the form and, when it is correct, sends the document to the parent view.
+ */
+async function btnSaveOnClick() {
+  if (!(await v$.value.$validate())) {
+    return
+  }
+
   const item = {
     ...props.modelValue,
     ...v$.value.item.$model,

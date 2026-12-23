@@ -1,137 +1,118 @@
 <template>
-  <BaseToolbar>
+  <SectionHeader
+    :show-student-view-button="false"
+    :title="t('Generate media')"
+  >
     <BaseButton
       :label="t('Back')"
       icon="back"
-      type="tertiary-alternative"
+      only-icon
+      type="tertiary-alternative-text"
       @click="router.back()"
     />
-  </BaseToolbar>
+  </SectionHeader>
 
-  <div class="p-4 space-y-4">
-    <h2 class="text-xl font-semibold">{{ t("Generate media") }}</h2>
-
-    <div class="p-3 rounded border border-gray-200 bg-gray-10 text-sm text-gray-700 leading-relaxed">
+  <div class="space-y-4">
+    <p class="text-sm leading-relaxed text-gray-90">
       {{
         t(
           "This generative AI tool allows you to create images and short videos to illustrate your course. By explaining (in text) what you want in the prompt section, you will give the configured AI model the elements necessary to generate an image or a video. Please be patient. The AI model will take some time and generate some result, which you might want to keep by saving the media in your documents folder, and then embed inside an HTML document. Not all AI models are equal in terms of speed or quality. The AI model might also give you a modified prompt, which is a more detailed interpretation of your request. You can then use this modified prompt to finetune your request. Please be aware that this tool, in particular for videos, might generate considerable costs to your organization, even if you decide not to save the generated media. Please use it accordingly. If you have issues obtaining what you are looking for, please take some time to research prompting tricks online for the AI model at your disposal.",
         )
       }}
-    </div>
+    </p>
 
     <div
       v-if="isBooting"
-      class="text-sm text-gray-600"
+      class="text-sm text-gray-90"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="!canEdit"
-      class="p-3 rounded border border-gray-200 text-sm"
+      type="warning"
     >
       {{ t("You do not have permission to generate AI media in this course.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="!aiHelpersEnabled"
-      class="p-3 rounded border border-gray-200 text-sm"
+      type="warning"
     >
       {{ t("AI helpers are disabled at platform level.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="!imageGeneratorEnabled && !videoGeneratorEnabled"
-      class="p-3 rounded border border-gray-200 text-sm"
+      type="warning"
     >
       {{ t("AI media generation is disabled in course settings.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-else-if="isLoadingCaps"
-      class="text-sm text-gray-600"
+      class="text-sm text-gray-90"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="!canUseAnyType"
-      class="p-3 rounded border border-gray-200 text-sm"
+      type="warning"
     >
       {{ t("No AI media providers available.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-else
       class="space-y-4"
     >
       <!-- Type (image/video) -->
-      <div
+      <BaseSelect
         v-if="typeOptions.length > 1"
-        class="space-y-1"
-      >
-        <label class="font-semibold text-sm">{{ t("Type") }}</label>
-        <Dropdown
-          v-model="selectedType"
-          :options="typeOptions"
-          optionLabel="label"
-          optionValue="value"
-          class="w-full"
-        />
-      </div>
+        id="ai-media-type"
+        v-model="selectedType"
+        :label="t('Type')"
+        :options="typeOptions"
+        name="ai_media_type"
+      />
 
       <!-- Provider -->
-      <div
+      <BaseSelect
         v-if="providerOptions.length > 1"
-        class="space-y-1"
-      >
-        <label class="font-semibold text-sm">{{ t("Provider") }}</label>
-        <Dropdown
-          v-model="selectedProvider"
-          :options="providerOptions"
-          optionLabel="label"
-          optionValue="value"
-          :placeholder="t('Select a provider')"
-          class="w-full"
-        />
-      </div>
+        id="ai-media-provider"
+        v-model="selectedProvider"
+        :label="t('Provider')"
+        :options="providerOptions"
+        name="ai_media_provider"
+      />
 
       <!-- Folder -->
-      <div class="space-y-1">
-        <label class="font-semibold text-sm">{{ t("Destination folder") }}</label>
-        <Dropdown
-          v-model="selectedFolderId"
-          :options="folders"
-          optionLabel="label"
-          optionValue="value"
-          :placeholder="t('Select a folder')"
-          class="w-full"
-        />
-      </div>
+      <BaseSelect
+        id="ai-media-folder"
+        v-model="selectedFolderId"
+        :label="t('Destination folder')"
+        :options="folders"
+        name="ai_media_folder"
+      />
 
       <!-- Name -->
-      <div class="space-y-1">
-        <label class="font-semibold text-sm">{{ t("Filename") }}</label>
-        <InputText
-          v-model="fileName"
-          class="w-full"
-          :placeholder="t('Example: generated_media')"
-        />
-        <p class="text-xs text-gray-600">
-          {{ t("The name is not added to the prompt; it is only used to save the file.") }}
-        </p>
-      </div>
+      <BaseInputText
+        id="ai-media-filename"
+        v-model="fileName"
+        :help-text="t('The name is not added to the prompt; it is only used to save the file.')"
+        :label="t('Filename')"
+        name="ai_media_filename"
+      />
 
       <!-- Prompt -->
-      <div class="space-y-1">
-        <label class="font-semibold text-sm">{{ t("Prompt") }}</label>
-        <textarea
-          ref="promptTextareaEl"
-          v-model="prompt"
-          class="w-full border border-gray-300 rounded px-3 py-2 min-h-[140px]"
-          :placeholder="t('Describe what you want to generate...')"
-        />
-      </div>
+      <BaseTextArea
+        id="ai-media-prompt"
+        v-model="prompt"
+        label="Prompt"
+        name="ai_media_prompt"
+        rows="6"
+      />
 
       <!-- Size (image only) -->
       <div
@@ -139,14 +120,14 @@
         class="space-y-1"
       >
         <div class="flex items-center justify-between gap-2">
-          <label class="font-semibold text-sm">{{ t("Size") }}</label>
+          <span class="font-semibold">{{ t("Size") }}</span>
 
           <div class="flex flex-wrap items-center gap-2 text-xs">
             <button
               v-for="s in sizePresets"
               :key="s.label"
               type="button"
-              class="underline opacity-70 hover:opacity-100"
+              class="text-primary hover:underline"
               @click="applySizePreset(s.w, s.h)"
             >
               {{ s.label }}
@@ -154,22 +135,28 @@
           </div>
         </div>
 
-        <div class="flex gap-2">
-          <InputText
-            v-model="widthInput"
-            class="w-28"
-            inputmode="numeric"
-            :placeholder="t('Width')"
-          />
-          <InputText
-            v-model="heightInput"
-            class="w-28"
-            inputmode="numeric"
-            :placeholder="t('Height')"
-          />
+        <div class="mt-3 flex gap-x-4">
+          <div class="w-32">
+            <BaseInputText
+              id="ai-media-width"
+              v-model="widthInput"
+              :label="t('Width')"
+              inputmode="numeric"
+              name="ai_media_width"
+            />
+          </div>
+          <div class="w-32">
+            <BaseInputText
+              id="ai-media-height"
+              v-model="heightInput"
+              :label="t('Height')"
+              inputmode="numeric"
+              name="ai_media_height"
+            />
+          </div>
         </div>
 
-        <p class="text-xs text-gray-600">{{ t("Tip: click a preset to quickly set the size.") }}</p>
+        <p class="text-xs text-gray-90">{{ t("Tip: click a preset to quickly set the size.") }}</p>
       </div>
 
       <BaseAdvancedSettingsButton
@@ -200,54 +187,57 @@
 
         <span
           v-if="statusMessage"
-          class="text-sm text-gray-700"
+          class="text-sm text-gray-90"
           >{{ statusMessage }}</span
         >
       </div>
 
       <!-- Video job status -->
-      <div
+      <BaseMessage
         v-if="selectedType === 'video' && isPollingVideoJob"
-        class="p-3 rounded border border-blue-200 bg-blue-50 text-sm"
+        :title="t('Video generation is in progress')"
+        type="info"
       >
-        <div class="font-semibold">{{ t("Video generation is in progress") }}</div>
-        <div class="mt-1">
+        <div>
           {{ t("Job") }}: <code>{{ videoJobId }}</code>
           <span v-if="videoJobStatus">
             — {{ t("Status") }}: <strong>{{ videoJobStatus }}</strong></span
           >
         </div>
-      </div>
+      </BaseMessage>
 
       <!-- Preview -->
       <div
         v-if="previewUrl"
         class="space-y-2"
       >
-        <h3 class="font-semibold">{{ t("Preview") }}</h3>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Preview')"
+          size="3"
+        />
 
         <div class="relative inline-block max-w-full">
           <img
             v-if="selectedType === 'image'"
             :src="previewUrl"
-            class="block max-w-full rounded border border-gray-200"
+            class="block max-w-full rounded"
             alt="Generated preview"
           />
 
           <video
             v-else
             :src="previewUrl"
-            class="block max-w-full rounded border border-gray-200"
+            class="block max-w-full rounded"
             controls
           />
 
-          <span
+          <BaseTag
             v-if="showPreviewAiGeneratedBadge"
-            class="absolute bottom-2 end-2 rounded px-2 py-1 text-xs font-semibold shadow"
-            style="background-color: rgba(15, 23, 42, 0.82); color: #fff"
-          >
-            {{ t("AI generated") }}
-          </span>
+            :label="t('AI generated')"
+            class="absolute bottom-2 end-2"
+            type="neutral"
+          />
         </div>
       </div>
 
@@ -256,29 +246,35 @@
         v-if="revisedPrompt"
         class="space-y-2"
       >
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-semibold">{{ t("Modified prompt") }}</h3>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Modified prompt')"
+          size="3"
+        >
           <BaseButton
             :label="t('Customize')"
             icon="edit"
-            type="secondary"
             size="small"
+            type="secondary"
             @click="applyRevisedPromptToPrompt"
           />
-        </div>
+        </SectionHeader>
 
-        <textarea
-          :value="revisedPrompt"
-          class="w-full border border-gray-300 rounded px-3 py-2 min-h-[120px] bg-gray-10"
+        <BaseTextArea
+          id="ai-media-revised-prompt"
+          :model-value="revisedPrompt"
+          label="Modified prompt"
           readonly
+          rows="5"
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="savedIri"
-        class="p-3 rounded border border-green-200 bg-green-50 text-sm"
+        :title="t('Saved in Documents')"
+        type="success"
+        variant="card"
       >
-        <div class="font-semibold">{{ t("Saved in Documents") }}</div>
         <div class="mt-1">
           {{ t("Document IRI") }}: <code>{{ savedIri }}</code>
         </div>
@@ -286,32 +282,32 @@
           <BaseButton
             :label="t('Go to folder')"
             icon="folder-open"
-            type="secondary"
+            type="tertiary"
             @click="goToFolder"
           />
         </div>
-      </div>
+      </BaseMessage>
 
       <div
         v-if="providerUsed"
-        class="text-xs text-gray-600"
+        class="text-xs text-gray-90"
       >
         {{ t("Provider used") }}: <strong>{{ providerLabel(providerUsed) }}</strong>
       </div>
 
-      <div
+      <BaseMessage
         v-if="hasGeneratedResult && selectedType === 'video' && !canAccept && !isPollingVideoJob"
-        class="p-3 rounded border border-yellow-200 bg-yellow-50 text-sm"
+        :title="t('This video result cannot be saved yet')"
+        type="warning"
       >
-        <div class="font-semibold">{{ t("This video result cannot be saved yet") }}</div>
-        <div class="mt-1">
+        <div>
           {{
             t(
               "Saving is only supported when the provider returns base64 content. If you only received a URL, saving is disabled to avoid downloading in the browser.",
             )
           }}
         </div>
-      </div>
+      </BaseMessage>
     </div>
   </div>
 </template>
@@ -323,10 +319,16 @@ import aiService from "../../services/aiService"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { getCourseContext } from "../../utils/courseContext"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
-import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import { useNotification } from "../../composables/notification"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { useSecurityStore } from "../../store/securityStore"
@@ -335,13 +337,13 @@ import { checkIsAllowedToEdit } from "../../composables/userPermissions"
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const { cid, sid, gid } = getCourseContext()
 
 const platformConfig = usePlatformConfig()
 const courseSettingsStore = useCourseSettings()
 const securityStore = useSecurityStore()
 
-const promptTextareaEl = ref(null)
 const isBooting = ref(true)
 const isLoadingCaps = ref(false)
 
@@ -411,7 +413,10 @@ function normalizeLanguageIso(value) {
     ]
 
     return candidates.some(
-      (candidate) => String(candidate || "").replace("-", "_").toLowerCase() === normalizedRaw,
+      (candidate) =>
+        String(candidate || "")
+          .replace("-", "_")
+          .toLowerCase() === normalizedRaw,
     )
   })
 
@@ -492,7 +497,7 @@ function applyRevisedPromptToPrompt() {
 
   prompt.value = rp
   nextTick(() => {
-    const el = promptTextareaEl.value
+    const el = document.getElementById("ai-media-prompt")
     if (!el) return
     try {
       el.scrollIntoView({ behavior: "smooth", block: "center" })
@@ -609,16 +614,14 @@ const parsedHeight = computed(() => {
 })
 
 const canGenerate = computed(() => {
-  if (
-    !(
-      canUseAnyType.value &&
-      !!selectedType.value &&
-      hasSelectedProvider.value &&
-      !!selectedFolderId.value &&
-      !!fileName.value?.trim() &&
-      !!prompt.value?.trim()
-    )
-  ) {
+  if (!(
+    canUseAnyType.value &&
+    !!selectedType.value &&
+    hasSelectedProvider.value &&
+    !!selectedFolderId.value &&
+    !!fileName.value?.trim() &&
+    !!prompt.value?.trim()
+  )) {
     return false
   }
 
@@ -633,9 +636,7 @@ const hasGeneratedResult = computed(() => !!generatedResult.value)
 
 // Base64 images are resized locally and receive an embedded AI-generated watermark.
 // Keep the HTML preview badge only when no embedded image watermark is guaranteed.
-const showPreviewAiGeneratedBadge = computed(
-  () => selectedType.value !== "image" || !generatedResult.value?.is_base64,
-)
+const showPreviewAiGeneratedBadge = computed(() => selectedType.value !== "image" || !generatedResult.value?.is_base64)
 
 const canAccept = computed(() => {
   if (!generatedResult.value) return false
@@ -946,7 +947,7 @@ async function pollVideoJob(jobId, providerCode) {
   videoPollAttempts += 1
   if (videoPollAttempts > VIDEO_POLL_MAX_ATTEMPTS) {
     console.warn("[AI Media] Video polling reached maximum attempts.")
-    statusMessage.value = t("Video generation is taking too long. Please try again later.")
+    reportError(t("Video generation is taking too long. Please try again later."))
     stopVideoPolling("Max attempts reached.")
     return
   }
@@ -991,14 +992,12 @@ async function pollVideoJob(jobId, providerCode) {
           statusMessage.value = t("Video generated successfully. You can now save it.")
         } else if (!isBase64 && url) {
           previewUrl.value = url
-          statusMessage.value = t(
-            "Video generated successfully, but saving is disabled because the provider returned a URL.",
-          )
+          reportError(t("Video generated successfully, but saving is disabled because the provider returned a URL."))
         } else {
-          statusMessage.value = t("Video generation completed, but no playable content was returned.")
+          reportError(t("Video generation completed, but no playable content was returned."))
         }
       } else {
-        statusMessage.value = serverError ? serverError : t("Video generation failed.")
+        reportError(serverError ? serverError : t("Video generation failed."))
       }
 
       stopVideoPolling("Terminal status reached.")
@@ -1025,6 +1024,16 @@ function startVideoPolling(jobId, providerCode) {
   scheduleNextVideoPoll(jobId, providerCode)
 }
 
+/**
+ * Shows an error as a toast and clears the progress text.
+ *
+ * @param {string} message
+ */
+function reportError(message) {
+  statusMessage.value = ""
+  showErrorNotification(message)
+}
+
 async function generate() {
   stopVideoPolling("New generation requested.")
   statusMessage.value = ""
@@ -1037,16 +1046,16 @@ async function generate() {
   videoJobStatus.value = ""
 
   if (!canGenerate.value) {
-    statusMessage.value = t("Please complete all fields.")
+    reportError(t("Please complete all fields."))
     return
   }
 
   if (selectedType.value === "image" && !canUseImage.value) {
-    statusMessage.value = t("Image generation is not enabled for this course.")
+    reportError(t("Image generation is not enabled for this course."))
     return
   }
   if (selectedType.value === "video" && !canUseVideo.value) {
-    statusMessage.value = t("Video generation is not enabled for this course.")
+    reportError(t("Video generation is not enabled for this course."))
     return
   }
 
@@ -1079,7 +1088,7 @@ async function generate() {
     if (!data?.success) {
       const msg = String(data?.text || "")
       console.warn("[AI Media] Generation failed:", msg)
-      statusMessage.value = msg ? msg : t("Generation failed.")
+      reportError(msg ? msg : t("Generation failed."))
       return
     }
 
@@ -1130,11 +1139,11 @@ async function generate() {
     }
 
     console.warn("[AI Media] AI returned an empty or unsupported payload:", result)
-    statusMessage.value = t("AI returned an empty response.")
+    reportError(t("AI returned an empty response."))
     generatedResult.value = null
   } catch (e) {
     console.error("[AI Media] Generate failed:", e)
-    statusMessage.value = t("Generation failed.")
+    reportError(t("Generation failed."))
   } finally {
     isGenerating.value = false
   }
@@ -1144,12 +1153,12 @@ async function acceptAndSave() {
   statusMessage.value = ""
 
   if (!generatedResult.value) {
-    statusMessage.value = t("Nothing to save yet.")
+    reportError(t("Nothing to save yet."))
     return
   }
 
   if (!generatedResult.value.is_base64 || !generatedResult.value.content) {
-    statusMessage.value = t("This provider did not return base64 content. Please try another provider.")
+    reportError(t("This provider did not return base64 content. Please try another provider."))
     return
   }
 
@@ -1186,7 +1195,7 @@ async function acceptAndSave() {
     })
   } catch (e) {
     console.error("[AI Media] Save failed:", e)
-    statusMessage.value = t("Saving failed.")
+    reportError(t("Saving failed."))
   } finally {
     isSaving.value = false
   }

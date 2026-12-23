@@ -208,3 +208,34 @@ Feature: Multi URLs admin dashboard
     Then the URL should contain "/access-url/users/remove"
     And I should see "Only existing assignments will be removed."
     And I should not see an error
+
+  # Same batch tools for courses. The file names a course that does not exist,
+  # so both pages run their whole CSV processing and report it, without
+  # changing which URLs the shared courses belong to.
+  Scenario: The course assignment page leads to the CSV import of courses to URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-courses"
+    And wait for the page to be loaded
+    When I follow "Assign courses to URLs from CSV"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/courses/import"
+    And I should see "Back to course assignment page"
+    When I attach the file "tests/playwright/fixtures/access-url-courses-unknown.csv" to "csv_file"
+    And I press "Assign courses"
+    And wait for the page to be loaded
+    Then I should see "Line 2: course 'NO_SUCH_COURSE_CSV' not found."
+    And I should not see an error
+
+  Scenario: The course assignment page leads to the CSV removal of courses from URLs
+    Given I am a platform administrator
+    And I am on "/admin/urls/assign-courses"
+    And wait for the page to be loaded
+    When I follow "Remove courses from URLs with a CSV file"
+    And wait for the page to be loaded
+    Then the URL should contain "/access-url/courses/remove"
+    And I should see "Only existing assignments will be removed."
+    When I attach the file "tests/playwright/fixtures/access-url-courses-unknown.csv" to "csv_file"
+    And I click the "button[type='submit']" element
+    And wait for the page to be loaded
+    Then I should see "Line 2: course 'NO_SUCH_COURSE_CSV' not found."
+    And I should not see an error

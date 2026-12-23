@@ -6438,5 +6438,7 @@
     "The content has changed. Reload the page and try again.": "The content has changed. Reload the page and try again.",
     "Only HTML documents keep versions, from their first change on.": "Only HTML documents keep versions, from their first change on.",
     "Initial content": "Initial content",
-    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.",
+    "Assign courses to URLs from CSV": "Assign courses to URLs from CSV",
+    "Remove courses from URLs with a CSV file": "Remove courses from URLs with a CSV file"
 }

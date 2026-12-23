@@ -46928,3 +46928,42 @@ msgstr "Keine Dokumente zum Exportieren."
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Teilnote: Einige Antworten wurden noch nicht bewertet."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Kurse aus CSV zu URLs zuweisen"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Kurse aus URLs mit CSV-Datei entfernen"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Laden Sie eine CSV-Datei mit zwei Spalten hoch: code und url. Jede URL muss mit https:// beginnen und mit / enden. Bestehende Zuweisungen werden nicht entfernt."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Laden Sie eine CSV-Datei mit zwei Spalten hoch: code und url. Jede URL muss mit https:// beginnen und mit / enden. Nur bestehende Zuweisungen werden entfernt."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Möchten Sie die Kurse wirklich stapelweise aus den URLs entfernen?"
+
+msgid "Back to course assignment page"
+msgstr "Zurück zur Kurszuweisungsseite"
+
+msgid "Remove courses"
+msgstr "Kurse entfernen"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Zeile %s: Kurscode oder URL fehlt."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Zeile %s: Kurs '%s' nicht gefunden."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Zeile %s: Kurs '%s' ist bereits '%s' zugewiesen."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Zeile %s: Kurs '%s' erfolgreich '%s' zugewiesen."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Zeile %s: Kurs '%s' aus '%s' entfernt."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Zeile %s: keine Zuweisung zwischen Kurs und URL gefunden."

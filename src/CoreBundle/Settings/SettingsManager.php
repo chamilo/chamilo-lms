@@ -1291,7 +1291,7 @@ class SettingsManager implements SettingsManagerInterface
             'hide_logout_button' => 'Platform',
             'redirect_admin_to_courses_list' => 'Platform',
             'course_images_in_courses_list' => 'Course',
-            'student_publication_to_take_in_gradebook' => 'Gradebook',
+            'assignment_to_take_in_gradebook' => 'Gradebook',
             'certificate_filter_by_official_code' => 'Gradebook',
             'exercise_max_editors_in_page' => 'Tools',
             'document_if_file_exists_option' => 'Tools',
@@ -1917,6 +1917,21 @@ class SettingsManager implements SettingsManagerInterface
         ];
 
         return array_values(array_unique($variants));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function enabledAiDefaultsForNewCourse(): array
+    {
+        if ('true' !== (string) $this->getSetting('ai_helpers.enable_ai_helpers', true)) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            self::COURSE_SETTINGS_PROPAGATION['ai_helpers'],
+            fn (string $variable): bool => 'true' === (string) $this->getSetting('ai_helpers.'.$variable, true),
+        ));
     }
 
     /**

@@ -1,51 +1,35 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 class="text-3xl font-bold text-gray-90">
-          {{ previewMode ? t("Survey preview") : t("Answer survey") }}
-        </h1>
-        <p
-          v-if="survey.title"
-          class="mt-1 text-sm text-gray-600"
-        >
-          {{ displayText(survey.title, t("Untitled")) }}
-        </p>
-      </div>
+    <SectionHeader :title="previewMode ? t('Survey preview') : t('Answer survey')">
+      <BaseButton
+        v-if="showBackToSurveyList"
+        :label="t('Back to survey list')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        v-if="previewMode"
+        :label="t('Configure')"
+        :route="buildConfigureRoute()"
+        icon="settings"
+        type="secondary"
+      />
+    </SectionHeader>
 
-      <div class="flex flex-wrap items-center justify-end gap-2">
-        <BaseButton
-          v-if="showBackToSurveyList"
-          :label="t('Back to survey list')"
-          :route="buildListRoute()"
-          icon="back"
-          type="tertiary-alternative"
-        />
-        <BaseButton
-          v-if="previewMode"
-          :label="t('Configure')"
-          :route="buildConfigureRoute()"
-          icon="settings"
-          type="secondary"
-        />
-      </div>
-    </div>
-
-    <div class="border-b border-gray-20" />
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+    <p
+      v-if="survey.title"
+      class="text-sm text-gray-90"
     >
-      {{ errorMessage }}
-    </div>
+      {{ displayText(survey.title, t("Untitled")) }}
+    </p>
 
-    <div
+    <BaseMessage
       v-if="previewMode"
-      class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+      type="info"
     >
       {{ t("Preview mode does not save answers.") }}
-    </div>
+    </BaseMessage>
 
     <PersonalityProfileChart
       v-if="isAnswered && personalityProfile.length > 0 && !previewMode"
@@ -53,13 +37,13 @@
       :title="t('Your personality profile')"
     />
 
-    <div
+    <BaseMessage
       v-if="isFinished"
-      class="rounded-2xl border border-green-200 bg-green-50 p-6 text-green-800"
+      :title="t('Survey completed')"
+      type="success"
     >
-      <h2 class="text-xl font-semibold">{{ t("Survey completed") }}</h2>
-      <p class="mt-2">{{ displayText(survey.thanks || message || t("Thank you for answering the survey.")) }}</p>
-    </div>
+      {{ displayText(survey.thanks || message || t("Thank you for answering the survey.")) }}
+    </BaseMessage>
 
     <form
       v-else
@@ -67,28 +51,25 @@
       novalidate
       @submit.prevent="submitSurvey"
     >
-      <div
-        v-if="survey.intro && currentPageIndex === 0"
-        class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <h2 class="mb-2 text-lg font-semibold text-gray-90">{{ t("Introduction") }}</h2>
-        <p class="whitespace-pre-line text-sm text-gray-700">{{ displayText(survey.intro) }}</p>
-      </div>
+      <section v-if="survey.intro && currentPageIndex === 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Introduction')"
+          size="3"
+        />
+        <p class="whitespace-pre-line text-sm text-gray-90">{{ displayText(survey.intro) }}</p>
+      </section>
 
-      <div
-        v-if="profileFields.length && currentPageIndex === 0"
-        class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <div class="mb-4 flex items-center gap-3">
-          <BaseIcon
-            icon="account"
-            size="small"
-          />
-          <div>
-            <h2 class="text-lg font-semibold text-gray-90">{{ t("Profile information") }}</h2>
-            <p class="text-sm text-gray-600">{{ t("Please review the requested profile fields before answering the survey.") }}</p>
-          </div>
-        </div>
+      <section v-if="profileFields.length && currentPageIndex === 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Profile information')"
+          icon="account"
+          size="3"
+        />
+        <p class="mb-4 text-sm text-gray-90">
+          {{ t("Please review the requested profile fields before answering the survey.") }}
+        </p>
 
         <div class="grid gap-4 md:grid-cols-2">
           <div
@@ -96,99 +77,86 @@
             :key="field.key"
             class="space-y-1"
           >
-            <label
-              :for="`profile_${field.key}`"
-              class="text-sm font-medium text-gray-800"
-            >
-              {{ t(field.label) }}
-              <span
-                v-if="field.required"
-                class="text-red-600"
-              >*</span>
-            </label>
-
-            <select
+            <BaseSelect
               v-if="field.type === 'select'"
               :id="`profile_${field.key}`"
               v-model="profileValues[field.key]"
               :disabled="!canInteract || field.readOnly"
+              :label="t(field.label)"
               :name="`profile_${field.key}`"
-              class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
-            >
-              <option value="">{{ t("Select an option") }}</option>
-              <option
-                v-for="option in field.options"
-                :key="option.value"
-                :value="option.value"
-              >
-                {{ option.label }}
-              </option>
-            </select>
+              :options="field.options"
+              :placeholder="t('Select an option')"
+              :show-required-marker="field.required"
+            />
 
-            <div
+            <Fieldset
               v-else-if="field.type === 'multiselect'"
-              class="space-y-2 rounded-lg border border-gray-20 p-3"
+              :legend="field.required ? `${t(field.label)} *` : t(field.label)"
             >
-              <label
+              <BaseCheckbox
                 v-for="option in field.options"
+                :id="`profile_${field.key}_${option.value}`"
                 :key="option.value"
-                class="flex items-center gap-2"
-              >
-                <input
-                  :checked="isProfileMultiSelected(field, option.value)"
-                  :disabled="!canInteract || field.readOnly"
-                  :name="`profile_${field.key}[]`"
-                  :value="option.value"
-                  type="checkbox"
-                  @change="toggleProfileMultiValue(field, option.value, $event.target.checked)"
-                />
-                <span>{{ option.label }}</span>
-              </label>
-            </div>
+                :disabled="!canInteract || field.readOnly"
+                :label="option.label"
+                :model-value="isProfileMultiSelected(field, option.value)"
+                :name="`profile_${field.key}[]`"
+                @update:model-value="toggleProfileMultiValue(field, option.value, $event)"
+              />
+            </Fieldset>
 
-            <textarea
+            <BaseTextArea
               v-else-if="field.type === 'textarea'"
               :id="`profile_${field.key}`"
               v-model="profileValues[field.key]"
               :disabled="!canInteract || field.readOnly"
+              :label="field.label"
               :name="`profile_${field.key}`"
-              class="min-h-24 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
+              rows="3"
             />
 
-            <input
+            <BaseInputText
               v-else
               :id="`profile_${field.key}`"
               v-model="profileValues[field.key]"
               :disabled="!canInteract || field.readOnly"
+              :label="t(field.label)"
               :name="`profile_${field.key}`"
+              :show-required-marker="field.required"
               :type="field.inputType || 'text'"
-              class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
             />
 
             <p
               v-if="field.readOnly"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ t("This profile field is read-only.") }}
             </p>
             <p
               v-if="field.helpText"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ field.helpText }}
             </p>
+            <p
+              v-if="profileValidation[field.key]?.$error"
+              class="text-error"
+              data-validation-error
+            >
+              {{ profileValidation[field.key].$errors[0].$message }}
+            </p>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div
+      <BaseMessage
         v-if="isAnswered && !canSubmit"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+        type="info"
       >
         {{ t("You already filled this survey.") }}
-      </div>
+      </BaseMessage>
 
-      <div class="flex flex-col gap-2 rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 md:flex-row md:items-center md:justify-between">
+      <div class="flex flex-col gap-2 rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 md:flex-row md:items-center md:justify-between">
         <span>{{ t("Page") }} {{ currentPageIndex + 1 }} / {{ totalPages }}</span>
         <span v-if="survey.anonymous">{{ t("Anonymous") }}</span>
       </div>
@@ -210,12 +178,12 @@
                 <span dir="auto">{{ displayText(question.question, t("Untitled")) }}</span>
                 <span
                   v-if="question.isRequired"
-                  class="text-red-600"
+                  class="form_required"
                 >*</span>
               </h2>
               <p
                 v-if="displayText(question.comment)"
-                class="mt-1 text-sm text-gray-600"
+                class="mt-1 text-sm text-gray-90"
               >
                 {{ displayText(question.comment) }}
               </p>
@@ -223,40 +191,30 @@
           </div>
 
           <div v-if="question.type === 'personality_agreement'" class="grid gap-4 md:grid-cols-2">
-            <label class="block text-sm font-medium text-gray-800">
-              {{ t('Most like me') }}
-              <select
-                :name="`question_${question.iid}_most`"
-                :value="agreementValue(question, 'most')"
-                :disabled="!canInteract"
-                class="mt-2 w-full rounded-lg border border-gray-30 px-3 py-2"
-                @change="setAgreementValue(question, 'most', $event.target.value)"
-              >
-                <option value="">{{ t('Select an option') }}</option>
-                <option v-for="option in question.options" :key="option.iid" :value="option.iid">
-                  {{ displayText(option.text, option.label) }}
-                </option>
-              </select>
-            </label>
-            <label class="block text-sm font-medium text-gray-800">
-              {{ t('Least like me') }}
-              <select
-                :name="`question_${question.iid}_least`"
-                :value="agreementValue(question, 'least')"
-                :disabled="!canInteract"
-                class="mt-2 w-full rounded-lg border border-gray-30 px-3 py-2"
-                @change="setAgreementValue(question, 'least', $event.target.value)"
-              >
-                <option value="">{{ t('Select an option') }}</option>
-                <option v-for="option in question.options" :key="option.iid" :value="option.iid">
-                  {{ displayText(option.text, option.label) }}
-                </option>
-              </select>
-            </label>
+            <BaseSelect
+              :id="`question_${question.iid}_most`"
+              :disabled="!canInteract"
+              :label="t('Most like me')"
+              :model-value="String(agreementValue(question, 'most'))"
+              :name="`question_${question.iid}_most`"
+              :options="optionChoices(question, String)"
+              :placeholder="t('Select an option')"
+              @update:model-value="setAgreementValue(question, 'most', $event)"
+            />
+            <BaseSelect
+              :id="`question_${question.iid}_least`"
+              :disabled="!canInteract"
+              :label="t('Least like me')"
+              :model-value="String(agreementValue(question, 'least'))"
+              :name="`question_${question.iid}_least`"
+              :options="optionChoices(question, String)"
+              :placeholder="t('Select an option')"
+              @update:model-value="setAgreementValue(question, 'least', $event)"
+            />
           </div>
 
           <div v-else-if="question.type === 'personality_order'" class="space-y-2">
-            <p class="text-xs text-gray-500">{{ t('Use the arrows to rank these options from most to least preferred.') }}</p>
+            <p class="text-xs text-gray-90">{{ t('Use the arrows to rank these options from most to least preferred.') }}</p>
             <div
               v-for="(option, index) in rankedOptions(question)"
               :key="option.iid"
@@ -284,104 +242,92 @@
           </div>
 
           <div v-else-if="question.type === 'personality_scale'" class="space-y-3">
-            <label v-for="option in question.options" :key="option.iid" class="flex flex-col gap-2 rounded-lg border border-gray-20 px-3 py-2 md:flex-row md:items-center">
-              <span class="flex-1">{{ displayText(option.text, option.label) }}</span>
-              <select
-                :name="`question_${question.iid}_${option.iid}`"
-                :value="scoreValue(question, option)"
+            <div
+              v-for="option in question.options"
+              :key="option.iid"
+              class="md:w-96"
+            >
+              <BaseSelect
+                :id="`question_${question.iid}_${option.iid}`"
+                allow-clear
                 :disabled="!canInteract"
-                class="rounded-lg border border-gray-30 px-3 py-2"
-                @change="setScoreValue(question, option, $event.target.value)"
-              >
-                <option value="">{{ t('Select rating') }}</option>
-                <option v-for="rating in [1, 2, 3, 4, 5]" :key="rating" :value="rating">{{ rating }}</option>
-              </select>
-            </label>
+                :label="displayText(option.text, option.label)"
+                :model-value="String(scoreValue(question, option))"
+                :name="`question_${question.iid}_${option.iid}`"
+                :options="valueChoices([1, 2, 3, 4, 5])"
+                :placeholder="t('Select rating')"
+                @update:model-value="setScoreValue(question, option, $event ?? '')"
+              />
+            </div>
           </div>
 
           <div v-else-if="['yesno', 'multiplechoice', 'selectivedisplay', 'personality_choice'].includes(question.type)">
             <div :class="question.display === 'horizontal' ? 'flex flex-wrap gap-4' : 'space-y-2'">
-              <label
+              <BaseRadioButton
                 v-for="option in question.options"
+                :id="`question_${question.iid}_${option.iid}`"
                 :key="option.iid"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-20 px-3 py-2 hover:bg-gray-10"
-              >
-                <input
-                  v-model="answers[String(question.iid)]"
-                  :disabled="!canInteract"
-                  :name="`question_${question.iid}`"
-                  :value="option.iid"
-                  type="radio"
-                />
-                <span>{{ displayText(option.text, option.label) }}</span>
-              </label>
+                v-model="answers[String(question.iid)]"
+                :disabled="!canInteract"
+                :label="displayText(option.text, option.label)"
+                :name="`question_${question.iid}`"
+                :value="option.iid"
+              />
             </div>
           </div>
 
           <div v-else-if="question.type === 'multiplechoiceother'">
             <div :class="question.display === 'horizontal' ? 'flex flex-wrap gap-4' : 'space-y-2'">
-              <label
+              <BaseRadioButton
                 v-for="option in question.options"
+                :id="`question_${question.iid}_${option.iid}`"
                 :key="option.iid"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-20 px-3 py-2 hover:bg-gray-10"
-              >
-                <input
-                  v-model="answers[String(question.iid)]"
-                  :disabled="!canInteract"
-                  :name="`question_${question.iid}`"
-                  :value="option.iid"
-                  type="radio"
-                />
-                <span>{{ option.isOther ? t("Other") : displayText(option.text, option.label) }}</span>
-              </label>
+                v-model="answers[String(question.iid)]"
+                :disabled="!canInteract"
+                :label="option.isOther ? t('Other') : displayText(option.text, option.label)"
+                :name="`question_${question.iid}`"
+                :value="option.iid"
+              />
             </div>
-            <input
+            <BaseInputText
               v-if="isOtherSelected(question)"
+              :id="`other_question_${question.iid}`"
               v-model="otherAnswers[String(question.iid)]"
+              class="mt-3"
               :disabled="!canInteract"
+              :label="t('Please specify')"
               :name="`other_question_${question.iid}`"
-              :placeholder="t('Please specify')"
-              class="mt-3 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
-              type="text"
             />
           </div>
 
           <div v-else-if="question.type === 'multipleresponse'">
             <div :class="question.display === 'horizontal' ? 'flex flex-wrap gap-4' : 'space-y-2'">
-              <label
+              <BaseCheckbox
                 v-for="option in question.options"
+                :id="`question_${question.iid}_${option.iid}`"
                 :key="option.iid"
-                class="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-20 px-3 py-2 hover:bg-gray-10"
-              >
-                <input
-                  :checked="isChecked(question, option)"
-                  :disabled="!canInteract"
-                  :name="`question_${question.iid}[]`"
-                  :value="option.iid"
-                  type="checkbox"
-                  @change="toggleMultipleAnswer(question, option, $event.target.checked)"
-                />
-                <span>{{ displayText(option.text, option.label) }}</span>
-              </label>
+                :disabled="!canInteract"
+                :label="displayText(option.text, option.label)"
+                :model-value="isChecked(question, option)"
+                :name="`question_${question.iid}[]`"
+                @update:model-value="toggleMultipleAnswer(question, option, $event)"
+              />
             </div>
           </div>
 
-          <div v-else-if="question.type === 'dropdown' || question.type === 'percentage'">
-            <select
+          <div
+            v-else-if="question.type === 'dropdown' || question.type === 'percentage'"
+            class="md:w-96"
+          >
+            <BaseSelect
+              :id="`question_${question.iid}`"
               v-model="answers[String(question.iid)]"
               :disabled="!canInteract"
+              :label="t('Answer')"
               :name="`question_${question.iid}`"
-              class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm md:w-96"
-            >
-              <option value="0">{{ t("Select an option") }}</option>
-              <option
-                v-for="option in question.options"
-                :key="option.iid"
-                :value="option.iid"
-              >
-                {{ displayText(option.text, option.label) }}
-              </option>
-            </select>
+              :options="optionChoices(question)"
+              :placeholder="t('Select an option')"
+            />
           </div>
 
           <div v-else-if="question.type === 'score'">
@@ -389,42 +335,45 @@
               <div
                 v-for="option in question.options"
                 :key="option.iid"
-                class="grid gap-2 rounded-lg border border-gray-20 p-3 md:grid-cols-[1fr_160px] md:items-center"
+                class="md:w-96"
               >
-                <span>{{ displayText(option.text, option.label) }}</span>
-                <select
+                <BaseSelect
+                  :id="`question_${question.iid}_${option.iid}`"
+                  allow-clear
                   :disabled="!canInteract"
+                  :label="displayText(option.text, option.label)"
+                  :model-value="String(scoreValue(question, option))"
                   :name="`question_${question.iid}_${option.iid}`"
-                  :value="scoreValue(question, option)"
-                  class="rounded-lg border border-gray-30 px-3 py-2 text-sm"
-                  @change="setScoreValue(question, option, $event.target.value)"
-                >
-                  <option value="">--</option>
-                  <option
-                    v-for="score in scoreOptions(question)"
-                    :key="score"
-                    :value="score"
-                  >
-                    {{ score }}
-                  </option>
-                </select>
+                  :options="valueChoices(scoreOptions(question))"
+                  @update:model-value="setScoreValue(question, option, $event ?? '')"
+                />
               </div>
             </div>
           </div>
 
-          <textarea
+          <BaseTextArea
             v-else-if="question.type === 'open' || question.type === 'comment'"
+            :id="`question_${question.iid}`"
             v-model="answers[String(question.iid)]"
             :disabled="!canInteract"
+            label="Answer"
             :name="`question_${question.iid}`"
-            class="min-h-32 w-full rounded-lg border border-gray-30 px-3 py-2 text-sm"
+            rows="5"
           />
 
-          <p
+          <BaseMessage
             v-else
-            class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+            type="info"
           >
             {{ t("This question type is not supported in the modern survey view.") }}
+          </BaseMessage>
+
+          <p
+            v-if="answerValidation[String(question.iid)]?.$error"
+            class="mt-2 text-error"
+            data-validation-error
+          >
+            {{ answerValidation[String(question.iid)].$errors[0].$message }}
           </p>
         </article>
       </div>
@@ -463,18 +412,28 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue"
+import { computed, nextTick, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import Fieldset from "primevue/fieldset"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import PersonalityProfileChart from "../../components/survey/PersonalityProfileChart.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import surveyService from "../../services/surveyService"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -494,7 +453,6 @@ const isFinished = ref(false)
 const message = ref("")
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
 const currentPageIndex = ref(0)
 
 const surveyId = computed(() => Number(route.params.surveyId || 0))
@@ -526,6 +484,50 @@ const totalPages = computed(() => Math.max(1, pages.value.length))
 const currentQuestionIds = computed(() => pages.value[currentPageIndex.value] || [])
 const currentQuestions = computed(() => questions.value.filter((question) => currentQuestionIds.value.includes(Number(question.iid))))
 const currentVisibleQuestions = computed(() => currentQuestions.value.filter((question) => isQuestionVisible(question)))
+
+const profileRules = computed(() => {
+  if (previewMode.value || currentPageIndex.value !== 0) {
+    return {}
+  }
+
+  return Object.fromEntries(
+    profileFields.value
+      .filter((field) => field.required)
+      .map((field) => [
+        field.key,
+        {
+          required: helpers.withMessage(t("Required field"), (value) =>
+            Array.isArray(value) ? value.length > 0 : String(value ?? "").trim() !== "",
+          ),
+        },
+      ]),
+  )
+})
+const profileValidation = useVuelidate(profileRules, profileValues)
+
+const answerRules = computed(() => {
+  if (previewMode.value) {
+    return {}
+  }
+
+  return Object.fromEntries(
+    currentVisibleQuestions.value
+      .filter((question) => isMandatoryQuestionType(question.type) && question.isRequired)
+      .map((question) => [
+        String(question.iid),
+        {
+          required: helpers.withMessage(
+            t("Required field"),
+            (value) =>
+              hasAnswerValue(question.type, value) ||
+              ("multiplechoiceother" === question.type &&
+                String(otherAnswers.value[String(question.iid)] || "").trim() !== ""),
+          ),
+        },
+      ]),
+  )
+})
+const answerValidation = useVuelidate(answerRules, answers)
 const canGoNext = computed(() => currentPageIndex.value < totalPages.value - 1)
 const canGoBack = computed(() => settings.value.backwardsEnabled && currentPageIndex.value > 0)
 
@@ -600,7 +602,6 @@ function normalizeResponse(data) {
   profileValues.value = buildProfileValues(profileFields.value)
 }
 
-
 function buildProfileValues(fields) {
   const values = {}
   fields.forEach((field) => {
@@ -647,7 +648,6 @@ function extractOtherAnswers(values) {
 
 async function loadSurvey() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getSurveyAnswer(getContextParams(), surveyId.value)
@@ -672,7 +672,7 @@ async function loadSurvey() {
     }
 
     console.error("Error loading survey answer form", error)
-    errorMessage.value = backendMessage || t("Could not load survey")
+    showErrorNotification(backendMessage || t("Could not load survey"))
   } finally {
     isLoading.value = false
   }
@@ -737,6 +737,30 @@ function toggleMultipleAnswer(question, option, checked) {
   }
 
   answers.value[questionId] = values
+}
+
+/**
+ * Build the select options of a question from its answer options.
+ *
+ * @param {Object} question
+ * @param {Function} [toValue] Converts each option id (e.g. String to match string values).
+ * @returns {Array<{label: string, value: *}>}
+ */
+function optionChoices(question, toValue = (id) => id) {
+  return question.options.map((option) => ({
+    label: displayText(option.text, option.label),
+    value: toValue(option.iid),
+  }))
+}
+
+/**
+ * Build select options whose label and value are the same string.
+ *
+ * @param {Array<number|string>} values
+ * @returns {Array<{label: string, value: string}>}
+ */
+function valueChoices(values) {
+  return values.map((value) => ({ label: String(value), value: String(value) }))
 }
 
 function agreementValue(question, key) {
@@ -805,55 +829,26 @@ function isMandatoryQuestionType(type) {
   return ["yesno", "multiplechoice", "personality_choice", "personality_agreement", "personality_scale", "personality_order"].includes(type)
 }
 
-function validateProfileFields() {
-  if (!profileFields.value.length) {
+/**
+ * Validate the profile fields and the mandatory questions of the current page,
+ * and scroll to the first error.
+ *
+ * @returns {Promise<boolean>} True when the page is valid.
+ */
+async function validateCurrentPage() {
+  const results = await Promise.all([profileValidation.value.$validate(), answerValidation.value.$validate()])
+
+  if (results.every(Boolean)) {
+    profileValidation.value.$reset()
+    answerValidation.value.$reset()
+
     return true
   }
 
-  for (const field of profileFields.value) {
-    if (!field.required) {
-      continue
-    }
+  await nextTick()
+  document.querySelector("[data-validation-error]")?.scrollIntoView({ behavior: "smooth", block: "center" })
 
-    const value = profileValues.value[field.key]
-    const hasValue = Array.isArray(value) ? value.length > 0 : String(value ?? "").trim() !== ""
-    if (!hasValue) {
-      errorMessage.value = t("Please complete the required profile fields.")
-
-      return false
-    }
-  }
-
-  return true
-}
-
-function validateCurrentPage() {
-  if (previewMode.value) {
-    return true
-  }
-
-  if (currentPageIndex.value === 0 && !validateProfileFields()) {
-    return false
-  }
-
-  for (const question of currentVisibleQuestions.value) {
-    if (!isMandatoryQuestionType(question.type) || !question.isRequired) {
-      continue
-    }
-
-    const questionId = String(question.iid)
-    const value = answers.value[questionId]
-    if (question.type === "multiplechoiceother" && String(otherAnswers.value[questionId] || "").trim() !== "") {
-      continue
-    }
-
-    if (!hasAnswerValue(question.type, value)) {
-      errorMessage.value = t("Please answer all mandatory questions.")
-      return false
-    }
-  }
-
-  return true
+  return false
 }
 
 function hasAnswerValue(type, value) {
@@ -888,9 +883,8 @@ function hasAnswerValue(type, value) {
   return value !== undefined && value !== null && String(value).trim() !== "" && Number(value || 0) !== 0
 }
 
-function goToNextPage() {
-  errorMessage.value = ""
-  if (!validateCurrentPage()) {
+async function goToNextPage() {
+  if (!(await validateCurrentPage())) {
     return
   }
 
@@ -908,13 +902,12 @@ function goToPreviousPage() {
 }
 
 async function submitSurvey() {
-  errorMessage.value = ""
 
   if (previewMode.value || !canSubmit.value) {
     return
   }
 
-  if (!validateAllPages()) {
+  if (!(await validateAllPages())) {
     return
   }
 
@@ -937,16 +930,18 @@ async function submitSurvey() {
     }
   } catch (error) {
     console.error("Error submitting survey answers", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not save survey answers")
+    showErrorNotification(error?.response?.data?.detail || t("Could not save survey answers"))
   } finally {
     isSaving.value = false
   }
 }
 
-function validateAllPages() {
+async function validateAllPages() {
   for (let pageIndex = 0; pageIndex < pages.value.length; pageIndex++) {
     currentPageIndex.value = pageIndex
-    if (!validateCurrentPage()) {
+    // The validation rules follow the current page.
+    await nextTick()
+    if (!(await validateCurrentPage())) {
       return false
     }
   }

@@ -15,9 +15,9 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceRestrictToGroupContextInterface;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
@@ -82,7 +82,7 @@ final readonly class GroupContextQueryExtension implements QueryCollectionExtens
         }
 
         $rootAlias = $rootAliases[0];
-        $isAssignment = is_a($effectiveClass, CStudentPublication::class, true);
+        $isAssignment = is_a($effectiveClass, CAssignment::class, true);
 
         $rnAlias = $queryNameGenerator->generateJoinAlias('resourceNode');
         $queryBuilder->join(\sprintf('%s.resourceNode', $rootAlias), $rnAlias);

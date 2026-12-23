@@ -142,8 +142,8 @@ class AddCourse
         $tables[] = 'announcement';
         $tables[] = 'announcement_attachment';
         //$tables[] = 'resource';
-        $tables[] = 'student_publication';
-        $tables[] = 'student_publication_assignment';
+        $tables[] = 'assignment';
+        $tables[] = 'assignment_settings';
         $tables[] = 'document';
         /*$tables[] = 'forum_category';
         $tables[] = 'forum_forum';

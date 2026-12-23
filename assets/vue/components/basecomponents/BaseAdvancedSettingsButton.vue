@@ -1,8 +1,8 @@
 <template>
-  <div class="my-3">
+  <div class="advanced-settings">
     <button
       type="button"
-      class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80"
+      class="advanced-settings__toggle"
       @click="$emit('update:modelValue', !modelValue)"
     >
       <span
@@ -15,7 +15,7 @@
 
     <div
       v-if="modelValue && hasDefaultSlot"
-      class="mt-3 rounded-lg border border-gray-25 bg-gray-10 p-4"
+      class="advanced-settings__panel"
     >
       <slot />
     </div>

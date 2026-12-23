@@ -3,7 +3,7 @@
   @apply max-h-[90%] max-w-[calc(100vw-2rem)] scale-100 shadow-xl rounded-lg border-0 border-none;
 
   &-mask {
-    @apply bg-gray-30;
+    @apply bg-overlay;
   }
 
   &-header {

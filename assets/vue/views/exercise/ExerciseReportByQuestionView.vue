@@ -51,55 +51,51 @@
             <h1 class="text-2xl font-semibold text-gray-90">
               {{ displayText(title, t("Report by question")) }}
             </h1>
-            <p class="text-sm font-semibold text-gray-700">
+            <p class="text-sm font-semibold text-gray-90">
               {{ t("Answer distribution") }}
             </p>
             <div
               v-if="description"
-              class="exercise-report-by-question-html text-sm text-gray-700"
+              class="exercise-report-by-question-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Questions") }}: {{ summary.totalQuestions || 0 }}
-            </span>
-            <span class="rounded-full bg-success/10 px-3 py-1 text-sm font-semibold text-success">
-              {{ t("Configured answers") }}: {{ summary.totalAnswers || 0 }}
-            </span>
-            <span class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning">
-              {{ t("Selection") }}: {{ summary.totalSelections || 0 }}
-            </span>
+            <BaseTag
+              :label="`${t('Questions')}: ${summary.totalQuestions || 0}`"
+              type="info"
+            />
+            <BaseTag
+              :label="`${t('Configured answers')}: ${summary.totalAnswers || 0}`"
+              type="success"
+            />
+            <BaseTag
+              :label="`${t('Selection')}: ${summary.totalSelections || 0}`"
+              type="warning"
+            />
           </div>
         </div>
       </div>
     </header>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
+    <BaseMessage
       v-if="summary.specialCountingQuestions"
-      class="rounded-xl border border-info/30 bg-info/10 p-4 text-sm text-info"
+      type="info"
     >
       {{ t("Detailed answer counting for some question types is not available in the migrated report yet.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}...
     </div>
 
     <div
-      v-else-if="questions.length === 0 && !errorMessage"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      v-else-if="questions.length === 0 && !loadFailed"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("No report by question data found") }}
     </div>
@@ -116,23 +112,25 @@
               <h2 class="text-lg font-semibold text-gray-90">
                 {{ displayText(question.title, "-") }}
               </h2>
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-gray-90">
                 #{{ question.questionId }} · {{ t(question.typeLabel || "Question") }} · {{ t("Score") }}:
                 {{ formatNumber(question.maxScore) }}
               </p>
             </div>
-            <span class="w-fit rounded-full bg-gray-15 px-3 py-1 text-sm font-semibold text-gray-700">
-              {{ t("Selection") }}: {{ question.totalSelections || 0 }}
-            </span>
+            <BaseTag
+              class="w-fit"
+              :label="`${t('Selection')}: ${question.totalSelections || 0}`"
+              type="neutral"
+            />
           </div>
         </div>
 
-        <div
+        <BaseMessage
           v-if="question.usesSpecialCounting && !question.countingAvailable"
-          class="border-t border-gray-20 bg-info/5 px-4 py-3 text-sm text-info"
+          type="info"
         >
           {{ t("Detailed answer counting for this question type is not available in the migrated report yet.") }}
-        </div>
+        </BaseMessage>
 
         <BaseTable
           :text-for-empty="t('No answer distribution found')"
@@ -150,7 +148,7 @@
                 <div class="font-semibold text-gray-90">
                   {{ displayText(data.answer, "-") }}
                 </div>
-                <div class="text-xs text-gray-500">
+                <div class="text-xs text-gray-90">
                   #{{ data.answerId }} · {{ t("Score") }}: {{ formatNumber(data.score) }}
                 </div>
               </div>
@@ -162,16 +160,10 @@
             sortable
           >
             <template #body="{ data }">
-              <span
-                class="rounded-full px-2 py-1 text-xs font-semibold"
-                :class="
-                  !question.usesSpecialCounting && data.correct
-                    ? 'bg-success/10 text-success'
-                    : 'bg-gray-15 text-gray-700'
-                "
-              >
-                {{ question.usesSpecialCounting ? "—" : data.correct ? t("Yes") : t("No") }}
-              </span>
+              <BaseTag
+                :label="question.usesSpecialCounting ? '—' : data.correct ? t('Yes') : t('No')"
+                :type="!question.usesSpecialCounting && data.correct ? 'success' : 'neutral'"
+              />
             </template>
           </Column>
           <Column
@@ -203,19 +195,23 @@
 <script setup>
 import { onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const { displayTranslatedHtml } = useTranslatedHtml()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const description = ref("")
 const questions = ref([])
@@ -267,12 +263,13 @@ function getExerciseId() {
 async function loadReportByQuestion() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseReportByQuestion(getContextParams(), exerciseId)
@@ -283,7 +280,8 @@ async function loadReportByQuestion() {
     actionUrls.value = response.actionUrls || {}
   } catch (error) {
     console.error("Error loading exercise report by question", error)
-    errorMessage.value = t("Could not load report by question")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load report by question"))
   } finally {
     isLoading.value = false
   }

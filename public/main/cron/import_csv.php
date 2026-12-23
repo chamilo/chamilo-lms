@@ -3098,7 +3098,7 @@ class ImportCsv
             Database::get_main_table(TABLE_MAIN_GRADEBOOK_LINK),
             Database::get_main_table(TABLE_MAIN_GRADEBOOK_SCORE_DISPLAY),
             Database::get_main_table(TABLE_MAIN_GRADEBOOK_CERTIFICATE),
-            Database::get_course_table(TABLE_STUDENT_PUBLICATION),
+            Database::get_course_table(TABLE_ASSIGNMENT),
             Database::get_course_table(TABLE_QUIZ_QUESTION),
             Database::get_course_table(TABLE_QUIZ_TEST),
             Database::get_course_table(TABLE_QUIZ_ORDER),

@@ -28,16 +28,11 @@
     </SectionHeader>
 
     <!-- Tabs -->
-    <div class="flex gap-2 border-b border-gray-200">
+    <div class="tab-bar">
       <button
         v-for="tab in tabs"
         :key="tab.value"
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          listType === tab.value
-            ? 'border-blue-600 text-blue-600'
-            : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': listType === tab.value }]"
         @click="switchTab(tab.value)"
       >
         {{ t(tab.label) }}
@@ -113,7 +108,7 @@
         <template #body="{ data }">
           <span
             v-if="data.isChild"
-            class="text-gray-500"
+            class="text-gray-90"
           >
             {{ data.title }}
           </span>
@@ -189,11 +184,10 @@
         field="statusLabel"
       >
         <template #body="{ data }">
-          <span
-            :class="statusClass(data.status)"
-            class="inline-block px-2 py-0.5 rounded text-xs font-medium"
-            >{{ t(data.statusLabel) }}</span
-          >
+          <BaseTag
+            :label="t(data.statusLabel)"
+            :type="statusType(data.status)"
+          />
         </template>
       </Column>
       <Column
@@ -267,7 +261,7 @@
         @click="load"
       />
       <template v-if="selectedItems.length > 0">
-        <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+        <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
         <BaseButton
           v-if="viewer.isPlatformAdmin"
           :label="t('Delete selected')"
@@ -303,6 +297,7 @@
 </template>
 
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, reactive, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -353,18 +348,18 @@ function isValidTab(value) {
   return tabs.some((tab) => tab.value === value)
 }
 
-function statusClass(status) {
+function statusType(status) {
   switch (status) {
     case 1:
-      return "bg-blue-100 text-blue-700"
+      return "info"
     case 2:
-      return "bg-green-100 text-green-700"
+      return "success"
     case 3:
-      return "bg-gray-100 text-gray-700"
+      return "neutral"
     case 4:
-      return "bg-red-100 text-red-700"
+      return "danger"
     default:
-      return "bg-gray-100 text-gray-500"
+      return "neutral"
   }
 }
 

@@ -12,20 +12,20 @@ use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CAttendanceRepository;
 use Chamilo\CourseBundle\Repository\CForumThreadRepository;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\CourseBundle\Repository\CQuizRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
 use Chamilo\CourseBundle\Repository\CSurveyRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,7 +37,7 @@ final readonly class GradebookLinkResourceResolver
 {
     public const LINK_EXERCISE = 1;
     public const LINK_DROPBOX = 2;
-    public const LINK_STUDENT_PUBLICATION = 3;
+    public const LINK_ASSIGNMENT = 3;
     public const LINK_LEARNING_PATH = 4;
     public const LINK_FORUM_THREAD = 5;
     public const LINK_ATTENDANCE = 7;
@@ -51,7 +51,7 @@ final readonly class GradebookLinkResourceResolver
     private const SUPPORTED_TYPES = [
         self::LINK_EXERCISE,
         self::LINK_HOTPOTATOES,
-        self::LINK_STUDENT_PUBLICATION,
+        self::LINK_ASSIGNMENT,
         self::LINK_LEARNING_PATH,
         self::LINK_FORUM_THREAD,
         self::LINK_ATTENDANCE,
@@ -61,7 +61,7 @@ final readonly class GradebookLinkResourceResolver
 
     public function __construct(
         private CQuizRepository $quizRepository,
-        private CStudentPublicationRepository $studentPublicationRepository,
+        private CAssignmentRepository $assignmentRepository,
         private CLpRepository $lpRepository,
         private CLpItemRepository $lpItemRepository,
         private CForumThreadRepository $forumThreadRepository,
@@ -166,7 +166,7 @@ final readonly class GradebookLinkResourceResolver
         $resource = match ($type) {
             self::LINK_EXERCISE => $this->quizRepository->find($refId),
             self::LINK_HOTPOTATOES => $this->entityManager->getRepository(CDocument::class)->find($refId),
-            self::LINK_STUDENT_PUBLICATION => $this->studentPublicationRepository->find($refId),
+            self::LINK_ASSIGNMENT => $this->assignmentRepository->find($refId),
             self::LINK_LEARNING_PATH => $this->lpRepository->find($refId),
             self::LINK_FORUM_THREAD, self::LINK_FORUM_PARTICIPATION => $this->forumThreadRepository->find($refId),
             self::LINK_ATTENDANCE => $this->attendanceRepository->find($refId),
@@ -196,7 +196,7 @@ final readonly class GradebookLinkResourceResolver
         $resource = match ($type) {
             self::LINK_EXERCISE => $this->quizRepository->findOneBy(['resourceNode' => $resourceNode]),
             self::LINK_HOTPOTATOES => $this->entityManager->getRepository(CDocument::class)->findOneBy(['resourceNode' => $resourceNode]),
-            self::LINK_STUDENT_PUBLICATION => $this->studentPublicationRepository->findOneBy(['resourceNode' => $resourceNode]),
+            self::LINK_ASSIGNMENT => $this->assignmentRepository->findOneBy(['resourceNode' => $resourceNode]),
             self::LINK_LEARNING_PATH => $this->lpRepository->findOneBy(['resourceNode' => $resourceNode]),
             self::LINK_FORUM_THREAD, self::LINK_FORUM_PARTICIPATION => $this->forumThreadRepository->findOneBy(['resourceNode' => $resourceNode]),
             self::LINK_ATTENDANCE => $this->attendanceRepository->findOneBy(['resourceNode' => $resourceNode]),
@@ -279,7 +279,7 @@ final readonly class GradebookLinkResourceResolver
             self::LINK_EXERCISE => 'Tests',
             self::LINK_DROPBOX => 'Dropbox',
             self::LINK_HOTPOTATOES => 'HotPotatoes',
-            self::LINK_STUDENT_PUBLICATION => 'Assignments',
+            self::LINK_ASSIGNMENT => 'Assignments',
             self::LINK_LEARNING_PATH => 'Learning paths',
             self::LINK_FORUM_THREAD => 'Forum threads',
             self::LINK_ATTENDANCE => 'Attendance',
@@ -310,7 +310,7 @@ final readonly class GradebookLinkResourceResolver
                 ->getResult(),
             // The Hot Potatoes archives of the course (and session), as listed by the Hot Potatoes tool.
             self::LINK_HOTPOTATOES => $this->hotPotatoesArchives->listDocuments($course, $session, null),
-            self::LINK_STUDENT_PUBLICATION => $this->studentPublicationRepository
+            self::LINK_ASSIGNMENT => $this->assignmentRepository
                 ->findAllByCourse($course, $session, null, 1, 'folder', $withBaseAssignments ?: null)
                 ->getQuery()
                 ->getResult(),
@@ -339,7 +339,7 @@ final readonly class GradebookLinkResourceResolver
         return match ($type) {
             self::LINK_EXERCISE => $this->normalizeQuiz($resource),
             self::LINK_HOTPOTATOES => $this->normalizeHotPotatoes($resource),
-            self::LINK_STUDENT_PUBLICATION => $this->normalizeStudentPublication($resource),
+            self::LINK_ASSIGNMENT => $this->normalizeAssignment($resource),
             self::LINK_LEARNING_PATH => $this->normalizeLearningPath($resource),
             self::LINK_FORUM_THREAD => $this->normalizeForumThread($resource, true),
             self::LINK_FORUM_PARTICIPATION => $this->normalizeForumThread($resource, false),
@@ -384,9 +384,9 @@ final readonly class GradebookLinkResourceResolver
     /**
      * @return array{id: int, title: string, description: string}
      */
-    private function normalizeStudentPublication(object $resource): array
+    private function normalizeAssignment(object $resource): array
     {
-        if (!$resource instanceof CStudentPublication) {
+        if (!$resource instanceof CAssignment) {
             throw new NotFoundHttpException('The linked assignment was not found.');
         }
 
@@ -477,7 +477,7 @@ final readonly class GradebookLinkResourceResolver
     {
         if ($resource instanceof CQuiz
             || $resource instanceof CDocument
-            || $resource instanceof CStudentPublication
+            || $resource instanceof CAssignment
             || $resource instanceof CLp
             || $resource instanceof CForumThread
             || $resource instanceof CAttendance
@@ -500,7 +500,7 @@ final readonly class GradebookLinkResourceResolver
     {
         if ($resource instanceof CQuiz
             || $resource instanceof CDocument
-            || $resource instanceof CStudentPublication
+            || $resource instanceof CAssignment
             || $resource instanceof CLp
             || $resource instanceof CForumThread
             || $resource instanceof CAttendance
@@ -540,7 +540,7 @@ final readonly class GradebookLinkResourceResolver
             self::LINK_HOTPOTATOES => $resource instanceof CDocument
                 ? '/resources/exercise/'.$courseNodeId.'/hotpotatoes/'.(int) $resource->getIid().'?'.$query
                 : null,
-            self::LINK_STUDENT_PUBLICATION => $resource instanceof CStudentPublication
+            self::LINK_ASSIGNMENT => $resource instanceof CAssignment
                 && null !== $resource->getResourceNode()
                 ? '/resources/assignment/'.(int) $resource->getResourceNode()->getId()
                     .'/submission/'.(int) $resource->getIid().'?'.$query

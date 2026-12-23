@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 use AppPlugin;
 use Chamilo\CoreBundle\Entity\Plugin as PluginEntity;
 use Chamilo\CoreBundle\Helpers\PluginAdministrationAccess;
+use Chamilo\CoreBundle\Helpers\PluginAdministrationCatalogHelper;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
@@ -20,12 +21,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+/**
+ * @psalm-import-type PluginMetadata from PluginAdministrationCatalogHelper
+ */
 #[IsGranted('ROLE_ADMIN')]
 class PluginsController extends AbstractController
 {
     public function __construct(
         private readonly PluginRepository $plugins,
         private readonly EntityManagerInterface $em,
+        private readonly PluginAdministrationCatalogHelper $catalog,
     ) {}
 
     #[Route('/plugins/', name: 'chamilo_core_plugins_index', methods: ['GET'])]
@@ -44,11 +49,10 @@ class PluginsController extends AbstractController
     public function list(Request $request): JsonResponse
     {
         $url = PluginAdministrationAccess::requireCurrentPortal($request);
-        $this->loadLegacyMetadataHelpers();
         $items = [];
         $allPlugins = (new AppPlugin())->read_plugins_from_path();
 
-        foreach (plugin_get_admin_rows($allPlugins) as $row) {
+        foreach ($this->catalog->getRows($allPlugins) as $row) {
             $name = $row['name'];
             $plugin = $row['plugin'];
             $metadata = $row['metadata'];
@@ -63,7 +67,7 @@ class PluginsController extends AbstractController
                     $options[] = [
                         'value' => $value,
                         'label' => $label,
-                        'description' => plugin_get_region_description($value),
+                        'description' => $this->catalog->getRegionDescription($value),
                     ];
                 }
             }
@@ -100,7 +104,6 @@ class PluginsController extends AbstractController
     public function saveRegions(Request $request): JsonResponse
     {
         $url = PluginAdministrationAccess::requireCurrentPortal($request);
-        $this->loadLegacyMetadataHelpers();
 
         try {
             $data = $request->toArray();
@@ -120,7 +123,7 @@ class PluginsController extends AbstractController
             $originalRegions = \is_array($change) ? ($change['originalRegions'] ?? null) : null;
 
             if (!\is_string($name) || isset($updates[$name]) || !AppPlugin::isValidPluginName($name)
-                || !is_file(api_get_path(SYS_PLUGIN_PATH).$name.'/plugin.php') || plugin_has_no_regions($name)
+                || !is_file(api_get_path(SYS_PLUGIN_PATH).$name.'/plugin.php') || $this->catalog->hasNoRegions($name)
                 || !$this->isRegionList($regions) || !$this->isRegionList($originalRegions)
             ) {
                 return $this->reply(['error' => 'Invalid data'], 422);
@@ -139,7 +142,7 @@ class PluginsController extends AbstractController
                 return $this->reply(['error' => 'The configuration has changed. Please reload the page.'], 409);
             }
 
-            $allowed = array_keys($this->regionOptions($name, plugin_get_admin_metadata($name), $existing));
+            $allowed = array_keys($this->regionOptions($name, $this->catalog->getMetadata($name), $existing));
             if (array_diff($regions, $allowed)) {
                 return $this->reply(['error' => 'Invalid data'], 422);
             }
@@ -158,11 +161,6 @@ class PluginsController extends AbstractController
         Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Regions', api_get_utc_datetime(), api_get_user_id());
 
         return $this->reply(['saved' => true]);
-    }
-
-    private function loadLegacyMetadataHelpers(): void
-    {
-        require_once (string) $this->getParameter('kernel.project_dir').'/public/main/admin/settings.lib.php';
     }
 
     /**
@@ -203,15 +201,16 @@ class PluginsController extends AbstractController
      * Keep existing assignments selectable even when plugin metadata changes.
      * New assignments must come from the plugin-specific legacy allowlist.
      *
-     * @param list<string> $existing
+     * @param PluginMetadata $metadata
+     * @param list<string>   $existing
      *
      * @return array<string, string>
      */
     private function regionOptions(string $name, array $metadata, array $existing): array
     {
-        $options = plugin_get_available_region_options($metadata, $name);
+        $options = $this->catalog->getAvailableRegionOptions($metadata, $name);
         foreach ($existing as $region) {
-            $options[$region] ??= plugin_get_region_label($region).' ('.$region.')';
+            $options[$region] ??= $this->catalog->getRegionLabel($region).' ('.$region.')';
         }
 
         return $options;

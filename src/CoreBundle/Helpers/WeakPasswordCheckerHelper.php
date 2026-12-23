@@ -212,6 +212,51 @@ final class WeakPasswordCheckerHelper
         return $qb->getQuery()->getResult();
     }
 
+    /**
+     * @param int[] $userIds empty means all scannable users
+     *
+     * @return array{total: int, maxId: int}
+     */
+    public function getScanBounds(User $actor, array $userIds): array
+    {
+        $qb = $this->entityManager->getRepository(User::class)->createQueryBuilder('u')
+            ->select('COUNT(DISTINCT u.id) AS total', 'MAX(u.id) AS maxId')
+        ;
+        $this->applyScannableUserFilters($qb, $actor);
+        if ([] !== $userIds) {
+            $qb->andWhere('u.id IN (:ids)')->setParameter('ids', $this->normalizeUserIds($userIds));
+        }
+        $bounds = $qb->getQuery()->getSingleResult();
+
+        return ['total' => (int) $bounds['total'], 'maxId' => (int) $bounds['maxId']];
+    }
+
+    /**
+     * @param int[] $userIds empty means all scannable users
+     *
+     * @return array{scanned_users: User[], weak_users: User[]}
+     */
+    public function scanUsersAfterId(User $actor, array $userIds, int $cursor, int $maxId, int $limit): array
+    {
+        $qb = $this->entityManager->getRepository(User::class)->createQueryBuilder('u')
+            ->distinct()
+            ->andWhere('u.id > :cursor AND u.id <= :maxId')
+            ->setParameter('cursor', $cursor)
+            ->setParameter('maxId', $maxId)
+            ->orderBy('u.id', 'ASC')
+            ->setMaxResults(max(1, $limit))
+        ;
+        $this->applyScannableUserFilters($qb, $actor);
+        if ([] !== $userIds) {
+            $qb->andWhere('u.id IN (:ids)')->setParameter('ids', $this->normalizeUserIds($userIds));
+        }
+
+        /** @var User[] $users */
+        $users = $qb->getQuery()->getResult();
+
+        return ['scanned_users' => $users, 'weak_users' => $this->filterUsersWithCommonPasswords($users)];
+    }
+
     private function applyScannableUserFilters(QueryBuilder $qb, User $actor): void
     {
         $qb

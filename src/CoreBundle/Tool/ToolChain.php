@@ -53,6 +53,8 @@ class ToolChain
 {
     private const array COURSE_TOOL_ALIASES = [
         'user' => 'member',
+        // Name used before 3.1
+        'student_publication' => 'assignment',
     ];
 
     protected EntityManagerInterface $entityManager;
@@ -163,7 +165,7 @@ class ToolChain
             'member',
             'group',
             'chat',
-            'student_publication',
+            'assignment',
             'survey',
             'wiki',
             'notebook',

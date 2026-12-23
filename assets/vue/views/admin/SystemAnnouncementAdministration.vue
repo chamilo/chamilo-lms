@@ -1,4 +1,5 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -275,11 +276,10 @@ watch(
           sortable
         >
           <template #body="{ data }">
-            <span
-              class="badge"
-              :class="data.active ? 'badge--success' : 'badge--warning'"
-              >{{ t(data.active ? "The announcement is available" : "The announcement is not available") }}</span
-            >
+            <BaseTag
+              :label="t(data.active ? 'The announcement is available' : 'The announcement is not available')"
+              :type="data.active ? 'success' : 'warning'"
+            />
           </template>
         </Column>
         <Column
@@ -336,7 +336,7 @@ watch(
     </template>
     <form
       v-else-if="form"
-      class="flex flex-col gap-4 rounded-lg border border-gray-25 p-6"
+      class="flex flex-col gap-4"
       data-testid="announcement-form"
       @submit.prevent="requestSave"
     >

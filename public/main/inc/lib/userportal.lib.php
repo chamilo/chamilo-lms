@@ -191,13 +191,13 @@ class IndexManager
         return $items;
     }
 
-    public static function studentPublicationBlock()
+    public static function assignmentBlock()
     {
         if (api_is_anonymous()) {
             return [];
         }
 
-        $allow = ('true' === api_get_setting('work.allow_my_student_publication_page'));
+        $allow = ('true' === api_get_setting('work.allow_my_assignment_page'));
         $items = [];
 
         if ($allow) {

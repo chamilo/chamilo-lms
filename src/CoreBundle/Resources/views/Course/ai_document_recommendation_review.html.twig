@@ -1,0 +1,128 @@
+{% extends '@ChamiloCore/Layout/no_layout.html.twig' %}
+
+{% block content %}
+    {% autoescape 'html' %}
+    <main class="min-h-screen bg-gray-15 px-4 py-6 text-gray-90 md:px-8">
+        <div class="mx-auto max-w-[1120px]">
+            <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h1 class="text-2xl font-bold">{{ 'Review AI document changes'|trans }}</h1>
+                    {% set status_label = record.status == 'restored' ? 'Restored' : (record.status == 'applied' ? 'Applied' : (record.status == 'preview' ? 'Preview available' : 'Pending review')) %}
+                    <span class="inline-flex rounded-lg border border-gray-25 px-2 py-1 text-sm font-semibold {{ record.status in ['applied', 'restored'] ? 'text-success-dark' : 'text-gray-90' }}">{{ status_label|trans }}</span>
+                </div>
+                <h2 class="mt-2 break-words text-lg font-semibold">{{ record.document.title }}</h2>
+                <p class="mt-1 text-sm text-gray-60">{{ record.course.title }} · {{ (record.source == 'course_analyser' ? 'Course analyzer' : 'Content analyzer')|trans }} · {{ record.createdAt|date('Y-m-d H:i') }} · {{ record.provider }}</p>
+                {% if record.appliedAt %}<p class="mt-2 text-sm">{{ 'Applied'|trans }}: {{ record.appliedAt|date('Y-m-d H:i') }} · {{ record.author.username }}</p>{% endif %}
+                {% if record.restoredAt %}<p class="mt-2 text-sm">{{ 'Restored'|trans }}: {{ record.restoredAt|date('Y-m-d H:i') }} · {{ record.author.username }}</p>{% endif %}
+            </section>
+            {% for error in errors %}<p role="alert" class="mb-4 rounded-xl border-s-4 border-danger bg-danger/10 p-4 text-danger-dark">{{ error|trans }}</p>{% endfor %}
+            {% if stale and record.status != 'restored' and 'The document has changed since the analysis. Run a new analysis before editing it.' not in errors %}
+                <p role="alert" class="mb-4 rounded-xl border-s-4 border-warning bg-warning/10 p-4 text-warning-dark">{{ 'The document has changed since the analysis. Run a new analysis before editing it.'|trans }}</p>
+            {% endif %}
+            {% if not enabled %}
+                <p class="mb-4 rounded-xl border-s-4 border-warning bg-warning/10 p-4 text-warning-dark">{{ 'This AI feature is not enabled for this course.'|trans }}</p>
+            {% endif %}
+            <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
+                <h2 class="mb-3 text-lg font-bold">{{ 'Actionable recommendations'|trans }}</h2>
+                {% if enabled and not stale and record.status in ['recommended', 'preview'] %}
+                    <form method="post" class="space-y-4" data-ai-recommendation-form>
+                        <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                        <input type="hidden" name="version" value="{{ record.version }}">
+                        <input type="hidden" name="action" value="preview">
+                        {% for recommendation in record.recommendations %}
+                            <label class="flex items-start gap-3 rounded-lg border border-gray-25 p-3">
+                                <input class="mt-1" type="checkbox" name="selected[]" value="{{ loop.index0 }}" {% if record.status == 'recommended' or recommendation in record.selectedRecommendations %}checked{% endif %}>
+                                <span>{{ recommendation }}</span>
+                            </label>
+                        {% endfor %}
+                        <p class="text-sm text-warning-dark">{{ 'Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm.'|trans }}</p>
+                        <button class="inline-flex rounded-xl bg-primary px-5 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60" type="submit" data-loading-text="{{ 'In progress'|trans }}">{{ 'Generate preview'|trans }}</button>
+                    </form>
+                {% else %}
+                    <ul class="list-disc space-y-2 ps-5">
+                        {% for recommendation in record.recommendations %}<li>{{ recommendation }}</li>{% endfor %}
+                    </ul>
+                {% endif %}
+            </section>
+            {% if proposedHtml is not null %}
+                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
+                    <h2 class="mb-3 text-lg font-bold">{{ 'Compare document versions'|trans }}</h2>
+                    <p class="mb-4 text-sm text-gray-60">{{ 'Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved.'|trans }}</p>
+                    <div class="mb-3 flex flex-wrap gap-4 text-sm">
+                        <span class="rounded bg-danger/10 px-2 py-1 text-danger-dark"><span aria-hidden="true">−</span> {{ 'Removed'|trans }}</span>
+                        <span class="rounded bg-success/10 px-2 py-1 text-success-dark"><span aria-hidden="true">+</span> {{ 'Added'|trans }}</span>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                        {% for version in [{label: 'Original document', html: originalHtml, segments: comparison.original|default([])}, {label: 'Proposed document', html: proposedHtml, segments: comparison.proposed|default([])}] %}
+                            <div class="min-w-0 rounded-lg border border-gray-25 p-4">
+                                <h3 class="mb-3 text-base font-bold">{{ version.label|trans }}</h3>
+                                <div class="max-h-[440px] overflow-auto whitespace-pre-wrap break-words text-sm leading-relaxed">{%- for segment in version.segments -%}
+                                    {%- if segment.type == 'deleted' -%}<del class="bg-danger/10 text-danger-dark">{{ segment.text }}</del>
+                                    {%- elseif segment.type == 'added' -%}<ins class="bg-success/10 text-success-dark no-underline">{{ segment.text }}</ins>
+                                    {%- else -%}{{ segment.text }}{%- endif -%}
+                                {%- endfor -%}</div>
+                                <details class="mt-4 border-t border-gray-25 pt-3">
+                                    <summary class="cursor-pointer font-semibold text-primary">{{ 'HTML source'|trans }}</summary>
+                                    <pre class="mt-3 max-h-[440px] overflow-auto whitespace-pre-wrap break-words text-xs">{{ version.html }}</pre>
+                                </details>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="mt-4">
+                        <h3 class="text-base font-semibold">{{ 'Selected recommendations'|trans }}</h3>
+                        <ul class="mt-2 list-disc space-y-1 ps-5 text-sm">{% for recommendation in record.selectedRecommendations %}<li>{{ recommendation }}</li>{% endfor %}</ul>
+                    </div>
+                    {% if enabled and not stale and record.status in ['preview', 'applied'] %}
+                        <form method="post" class="mt-5 space-y-3" data-ai-recommendation-form>
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrf_token_id) }}">
+                            <input type="hidden" name="version" value="{{ record.version }}">
+                            <input type="hidden" name="action" value="{{ record.status == 'applied' ? 'restore' : 'apply' }}">
+                            <label class="flex items-start gap-3">
+                                <input class="mt-1" type="checkbox" name="confirmed" value="1" required>
+                                <span>{{ (record.status == 'applied' ? 'I confirm that I want to restore the original version.' : 'I have reviewed the proposed changes and confirm that I want to update this document.')|trans }}</span>
+                            </label>
+                            <button class="inline-flex rounded-xl bg-primary px-5 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60" type="submit" data-loading-text="{{ 'In progress'|trans }}">{{ (record.status == 'applied' ? 'Restore original version' : 'Apply recommendations')|trans }}</button>
+                        </form>
+                    {% endif %}
+                </section>
+            {% endif %}
+        </div>
+    </main>
+    <script>
+      (() => {
+        const forms = Array.from(document.querySelectorAll('[data-ai-recommendation-form]'))
+        let submitting = false
+        const sync = () => {
+          forms.forEach((form) => {
+            const button = form.querySelector('button[type="submit"]')
+            const inputs = form.querySelectorAll('input[type="checkbox"]')
+            if (button) button.disabled = submitting || !Array.from(inputs).some((input) => input.checked)
+          })
+        }
+        forms.forEach((form) => {
+          const button = form.querySelector('button[type="submit"]')
+          if (!button) return
+          const label = button.textContent
+          form.addEventListener('change', sync)
+          form.addEventListener('submit', (event) => {
+            if (submitting || !Array.from(form.querySelectorAll('input[type="checkbox"]')).some((input) => input.checked)) {
+              event.preventDefault()
+              return
+            }
+            submitting = true
+            sync()
+            button.textContent = button.dataset.loadingText
+            button.setAttribute('aria-busy', 'true')
+          })
+          window.addEventListener('pageshow', () => {
+            submitting = false
+            button.textContent = label
+            button.removeAttribute('aria-busy')
+            sync()
+          })
+        })
+        sync()
+      })()
+    </script>
+    {% endautoescape %}
+{% endblock %}

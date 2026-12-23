@@ -10,6 +10,9 @@ $current_course_tool = TOOL_GRADEBOOK;
 api_protect_course_script(true);
 
 api_block_anonymous_users();
+
+// Learners who completed a manual validation item (gradebook.gradebook_highlight_manual_validation, FlatViewTable)
+$htmlHeadXtra[] = '<style>.gradebook-manual-validation > td { background-color: #fef08a !important; }</style>';
 $isDrhOfCourse = CourseManager::isUserSubscribedInCourseAsDrh(
     api_get_user_id(),
     api_get_course_info()

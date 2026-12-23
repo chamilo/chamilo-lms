@@ -45,7 +45,7 @@
               <div
                 class="mt-1 rounded-2xl bg-gray-20 px-3 py-2 text-sm leading-relaxed ring-1 ring-gray-50"
                 dir="auto"
-                v-html="item.text"
+                v-html="sanitizeHtml(item.text)"
               />
             </div>
           </div>
@@ -98,6 +98,7 @@
 </template>
 
 <script setup>
+import { sanitizeHtml } from "../../utils/sanitizeHtml"
 import { computed, ref, watch, nextTick, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"

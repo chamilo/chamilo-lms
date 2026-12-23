@@ -102,10 +102,10 @@ if (api_is_platform_admin()) {
     $items[] = ['url' => '/admin/user-extra-fields', 'label' => get_lang('Profiling')];
     $items[] = ['url' => 'usergroups.php', 'label' => get_lang('Classes')];
     if ('true' !== api_get_setting('privacy.disable_gdpr')) {
-        $items[] = ['url' => 'user_list_consent.php', 'label' => get_lang('Users in consent list')];
+        $items[] = ['url' => '/admin/gdpr/requests', 'label' => get_lang('Users in consent list')];
     }
     if ('true' === api_get_setting('admin.show_link_request_hrm_user')) {
-        $items[] = ['url' => 'user_linking_requests.php', 'label' => get_lang('Student linking requests')];
+        $items[] = ['url' => '/admin/student-linking-requests', 'label' => get_lang('Student linking requests')];
     }
 } else {
     $items = [
@@ -182,7 +182,7 @@ if (api_is_platform_admin()) {
     $items[] = ['url' => '/admin/course-user-import', 'label' => get_lang('Import users list')];
 
     if ('true' === api_get_setting('gradebook_enable_grade_model')) {
-        $items[] = ['url' => 'grade_models.php', 'label' => get_lang('Grading model')];
+        $items[] = ['url' => '/admin/grade-models', 'label' => get_lang('Grading model')];
     }
 
     if (isset($extAuthSource) && isset($extAuthSource['ldap']) && count($extAuthSource['ldap']) > 0) {
@@ -191,7 +191,7 @@ if (api_is_platform_admin()) {
 
     $items[] = ['url' => '/admin/course-extra-fields', 'label' => get_lang('Manage extra fields for courses')];
     $items[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'admin/teacher_time_report.php',
+        'url' => '/admin/teacher-time',
         'label' => get_lang('Teachers time report'),
     ];
 
@@ -304,17 +304,17 @@ if (api_is_platform_admin()) {
             'label' => get_lang('Skills ranking'),
         ];
         $items[] = [
-            'url' => api_get_path(WEB_CODE_PATH).'skills/skills_gradebook.php',
+            'url' => '/admin/skill-gradebooks',
             'label' => get_lang('Skills and assessments'),
         ];
         /*$items[] = array(
             'url' => api_get_path(WEB_CODE_PATH).'skills/skill_badge.php',
             'label' => get_lang('Badges')
         );*/
-        $allow = ('true' === api_get_setting('gradebook.gradebook_dependency'));
-        if (!$allow) {
+        $allow = in_array(api_get_setting('gradebook.gradebook_dependency'), ['true', true], true);
+        if ($allow) {
             $items[] = [
-                'url' => 'gradebook_list.php',
+                'url' => '/admin/gradebooks',
                 'label' => get_lang('Gradebooks'),
             ];
         }
@@ -373,7 +373,7 @@ if (api_is_platform_admin()) {
         'label' => get_lang('Reports'),
     ];
     $items[] = [
-        'url' => api_get_path(WEB_CODE_PATH).'admin/teacher_time_report.php',
+        'url' => '/admin/teacher-time',
         'label' => get_lang('Teachers time report'),
     ];
 
@@ -425,7 +425,7 @@ if (api_is_platform_admin()) {
     ];
 
     $items[] = [
-        'url' => 'special_exports.php',
+        'url' => '/admin/special-exports',
         'label' => get_lang('Special exports'),
     ];
     $items[] = [

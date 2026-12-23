@@ -25,14 +25,20 @@
         <span
           v-if="showRequiredMarker"
           aria-hidden="true"
-          class="text-red-500"
+          class="form_required"
         >
           *
         </span>
       </label>
     </FloatLabel>
     <small
-      v-if="helpText"
+      v-if="isInvalid && errorText"
+      class="p-error"
+      role="alert"
+      v-text="errorText"
+    />
+    <small
+      v-else-if="helpText"
       v-text="helpText"
     />
   </div>
@@ -48,6 +54,7 @@ import { useCidReqStore } from "../../store/cidReq"
 import { storeToRefs } from "pinia"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
+import { getCourseContext } from "../../utils/courseContext"
 import FloatLabel from "primevue/floatlabel"
 import { useLocale } from "../../composables/locale"
 import { useI18n } from "vue-i18n"
@@ -67,6 +74,8 @@ const props = defineProps({
   title: { type: String, default: "", required: true },
   editorConfig: { type: Object, default: () => ({}) },
   helpText: { type: String, default: "" },
+  isInvalid: { type: Boolean, default: false },
+  errorText: { type: String, default: "" },
   // If true: use Chamilo file manager; if false: use system file picker.
   useFileManager: { type: Boolean, default: false },
   // When true, includes TinyMCE "fullpage" plugin/button.
@@ -121,6 +130,19 @@ function resolveParentNodeId() {
  */
 function resolvePersonalParentNodeId() {
   return Number(securityStore.user?.resourceNode?.id || 0)
+}
+
+/**
+ * Teachers store the images of a course in its documents, so that learners can see them. The files of
+ * the personal space are only visible to their owner.
+ */
+function resolveCourseDocumentsNodeId() {
+  const { cid } = getCourseContext()
+  if (!cid || cid !== Number(course.value?.id || 0) || !securityStore.isCurrentTeacher) {
+    return 0
+  }
+
+  return Number(course.value?.resourceNode?.id || 0)
 }
 
 parentResourceNodeId.value = resolveParentNodeId()
@@ -691,10 +713,10 @@ async function uploadEditorImage(blobInfo, progress) {
   }
 
   const filename = blobInfo?.filename?.() || `editor-image-${Date.now()}.png`
-  // Always upload into the current user's personal space (/api/personal_files).
   // Do not reuse resolveParentNodeId() here: that prefers course/route nodes and
   // ResourceListener rejects PersonalFile parents outside the user's tree.
-  const nodeId = resolvePersonalParentNodeId()
+  const courseNodeId = resolveCourseDocumentsNodeId()
+  const nodeId = courseNodeId || resolvePersonalParentNodeId()
 
   if (nodeId <= 0) {
     throw new Error("A valid personal resource node is required for image upload.")
@@ -708,7 +730,7 @@ async function uploadEditorImage(blobInfo, progress) {
   formData.append("parentResourceNode", `/api/resource_nodes/${nodeId}`)
   formData.append("resourceNode.parent", String(nodeId))
 
-  const response = await api.post("/api/personal_files", formData, {
+  const response = await api.post(courseNodeId ? "/api/documents" : "/api/personal_files", formData, {
     onUploadProgress: (event) => {
       if (typeof progress === "function" && event?.total) {
         progress(Math.round((event.loaded * 100) / event.total))
@@ -946,7 +968,10 @@ const editorConfig = computed(() => {
           paste_data_images: true,
           block_unsupported_drop: true,
           images_file_types: EDITOR_IMAGE_ALLOWED_EXTENSIONS.join(","),
-          images_upload_handler: uploadEditorImage,
+          // TinyMCE 5 reports the result through callbacks and ignores a returned promise.
+          images_upload_handler: (blobInfo, success, failure, progress) => {
+            uploadEditorImage(blobInfo, progress).then(success, (error) => failure(error?.message || String(error)))
+          },
         }
       : {}),
     ...safeCallerConfig,

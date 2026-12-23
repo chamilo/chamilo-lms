@@ -1,4 +1,5 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
@@ -37,7 +38,7 @@ const tabs = [
   { value: "all", label: "All plugins" },
 ]
 const tab = computed(() =>
-  tabs.some((item) => item.value === route.query.plugin_tab) ? route.query.plugin_tab : "all",
+  tabs.some((item) => item.value === route.query.plugin_tab) ? route.query.plugin_tab : "included",
 )
 const sourceLabels = { official: "Official", third_party: "Third party" }
 const modelLabels = {
@@ -55,10 +56,33 @@ const statusOptions = computed(() => options("All statuses", { ...statusLabels, 
 const sourceOptions = computed(() => options("All sources", sourceLabels))
 const modelOptions = computed(() => options("All types", modelLabels))
 
+const showAll = computed(() => route.query.show_all_plugins === "1")
+// Plugins pending verification stay hidden unless installed or requested with show_all_plugins=1.
+const visibleRows = computed(() =>
+  rows.value.filter((row) => showAll.value || row.stable || row.installed || row.enabled),
+)
+const hiddenCount = computed(() => rows.value.length - visibleRows.value.length)
+
+/**
+ * Tells whether a plugin belongs to the given catalog tab.
+ */
 function matchesTab(row, value) {
   if (value === "all") return true
   if (value === "commercial") return row.commercialModel !== "free"
-  return row.commercialModel === "free"
+  return row.stable && row.commercialModel === "free"
+}
+
+/**
+ * Shows or hides the plugins that are pending verification.
+ */
+function toggleShowAll(value) {
+  const query = { ...route.query }
+  if (value) {
+    query.show_all_plugins = "1"
+  } else {
+    delete query.show_all_plugins
+  }
+  router.replace({ query })
 }
 
 function rowStatus(row) {
@@ -71,7 +95,7 @@ function priority(row) {
 
 const filtered = computed(() => {
   const term = search.value.trim().toLocaleLowerCase()
-  return rows.value
+  return visibleRows.value
     .filter((row) => matchesTab(row, tab.value))
     .filter((row) => [row.name, row.title, row.comment, row.version].join(" ").toLocaleLowerCase().includes(term))
     .filter((row) => !status.value || (status.value === "installed" ? row.installed : rowStatus(row) === status.value))
@@ -200,6 +224,31 @@ onMounted(load)
     >
       {{ t("Only an unrestricted global administrator can install or uninstall plugins on a multi-portal platform.") }}
     </Message>
+    <Message
+      v-if="loaded && (showAll || hiddenCount > 0)"
+      :severity="showAll ? 'info' : 'warn'"
+      :closable="false"
+      data-testid="plugin-visibility-notice"
+    >
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div v-if="showAll">
+          <strong>{{ t("Showing all plugins.") }}</strong>
+          {{ t("Some plugins are still pending functional verification.") }}
+        </div>
+        <div v-else>
+          <strong>{{ t("Showing verified plugins only.") }}</strong>
+          {{ t("Pending plugins are temporarily hidden until they are adapted and tested.") }}
+        </div>
+        <BaseButton
+          :label="showAll ? t('Show verified plugins only') : t('Show all plugins')"
+          :icon="showAll ? 'filter' : 'eye-on'"
+          type="primary"
+          size="small"
+          data-testid="plugin-show-all-toggle"
+          @click="toggleShowAll(!showAll)"
+        />
+      </div>
+    </Message>
     <div class="rounded-lg border border-gray-25 p-4">
       <p class="mb-3 text-sm text-gray-50">
         {{
@@ -212,7 +261,7 @@ onMounted(load)
         <BaseButton
           v-for="item in tabs"
           :key="item.value"
-          :label="`${t(item.label)} (${rows.filter((row) => matchesTab(row, item.value)).length})`"
+          :label="`${t(item.label)} (${visibleRows.filter((row) => matchesTab(row, item.value)).length})`"
           :type="tab === item.value ? 'primary' : 'tertiary-alternative'"
           :aria-pressed="tab === item.value"
           :data-testid="`plugin-tab-${item.value}`"
@@ -269,7 +318,7 @@ onMounted(load)
         />
       </div>
       <div class="flex flex-wrap justify-between text-sm text-gray-50">
-        <span>{{ filtered.length }} / {{ rows.filter((row) => matchesTab(row, tab)).length }}</span>
+        <span>{{ filtered.length }} / {{ visibleRows.filter((row) => matchesTab(row, tab)).length }}</span>
         <span>{{ t("Installed plugins are shown first") }}</span>
       </div>
     </div>
@@ -291,11 +340,10 @@ onMounted(load)
             <div class="flex flex-col gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <strong>{{ data.title }}</strong>
-                <span
-                  class="badge"
-                  :class="data.source === 'official' ? 'badge--success' : 'badge--warning'"
-                  >{{ t(sourceLabels[data.source]) }}</span
-                >
+                <BaseTag
+                  :label="t(sourceLabels[data.source])"
+                  :type="data.source === 'official' ? 'success' : 'warning'"
+                />
               </div>
               <p
                 v-if="data.comment"
@@ -320,13 +368,10 @@ onMounted(load)
         </Column>
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
-              class="badge"
-              :class="
-                data.enabled && data.installed ? 'badge--success' : data.installed ? 'badge--warning' : 'badge--default'
-              "
-              >{{ t(statusLabels[rowStatus(data)]) }}</span
-            >
+            <BaseTag
+              :label="t(statusLabels[rowStatus(data)])"
+              :type="data.enabled && data.installed ? 'success' : data.installed ? 'warning' : 'neutral'"
+            />
           </template>
         </Column>
         <Column :header="t('Actions')">

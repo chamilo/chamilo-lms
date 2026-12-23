@@ -268,7 +268,7 @@ watch(
         sortable
       >
         <template #body="{ data }">
-          <span :class="data.status === 1 ? 'text-green-700' : 'text-gray-50'">{{
+          <span :class="data.status === 1 ? 'text-success' : 'text-gray-50'">{{
             t(data.status === 1 ? (promotion ? "Active" : "Unarchived") : promotion ? "Inactive" : "Archived")
           }}</span>
         </template>

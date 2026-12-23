@@ -9,11 +9,15 @@ namespace Chamilo\CoreBundle\State\CourseGroup;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
+use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
+use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\CourseBundle\Repository\CGroupCategoryRepository;
 use Chamilo\CourseBundle\Repository\CGroupRepository;
 use CourseManager;
@@ -41,6 +45,9 @@ final readonly class CourseGroupManager
         private CGroupRepository $groupRepository,
         private CGroupCategoryRepository $categoryRepository,
         private UrlGeneratorInterface $router,
+        private CForumRepository $forumRepository,
+        private CourseGroupToolAccessHelper $groupToolAccess,
+        private IsAllowedToEditHelper $editAccess,
     ) {}
 
     /**
@@ -806,7 +813,7 @@ final readonly class CourseGroupManager
                 'label' => 'Assignments',
                 'icon' => 'file-text',
                 'url' => $courseRedirect($this->router->generate('chamilo_core_course_redirect_tool', [
-                    'toolName' => 'student_publication',
+                    'toolName' => 'assignment',
                     'cid' => (int) $course->getId(),
                 ]), $query),
             ],
@@ -829,6 +836,34 @@ final readonly class CourseGroupManager
             $tools[] = $definition;
         }
 
+        if ($resourceNodeId > 0
+            && CGroup::TOOL_NOT_AVAILABLE !== $group->getForumState()
+            && ($canManage || $this->groupToolAccess->isToolOpenTo($user, $group, CourseGroupTool::FORUM))
+        ) {
+            $forums = $this->forumRepository->getResourcesByCourse($course, $session, $group, null, true, true);
+            foreach ($forums->getQuery()->getResult() as $forum) {
+                // A public tool must not disclose an individual private forum to an outsider.
+                if (!$canManage && !$group->hasMember($user) && 'public' !== $forum->getForumGroupPublicPrivate()) {
+                    continue;
+                }
+                $ownerGroupId = (int) $forum->getForumOfGroup();
+                if ($ownerGroupId > 0 && $ownerGroupId !== $groupId) {
+                    continue;
+                }
+
+                $tools[] = [
+                    'label' => 'Forum',
+                    'icon' => 'add-topic',
+                    'subtitle' => $forum->getTitle(),
+                    'url' => '/resources/forum/'.$resourceNodeId.'/forum/'.$forum->getIid().'?'.$query.'&origin=group',
+                ];
+            }
+        }
+
+        // Group management alone does not grant access to member email addresses.
+        $showEmail = $this->isEnabled($this->settingsManager->getSetting('show_email_addresses', true))
+            || $this->editAccess->check(course: $course, session: $session);
+
         return [
             'groupId' => $groupId,
             'title' => $group->getTitle(),
@@ -842,7 +877,9 @@ final readonly class CourseGroupManager
                 GroupManager::getTutors(['iid' => (int) $group->getIid()]),
             )),
             'members' => array_values(array_map(
-                fn (array $item): array => $this->normalizeLegacyUser($item),
+                fn (array $item): array => $this->normalizeLegacyUser($item)
+                    + ['active' => $item['active']]
+                    + ($showEmail ? ['email' => (string) $item['email']] : []),
                 $this->getSubscribedUsers($group, $course),
             )),
         ];
@@ -1170,6 +1207,7 @@ final readonly class CourseGroupManager
                 'firstname' => $user->getFirstname(),
                 'lastname' => $user->getLastname(),
                 'complete_name' => api_get_person_name($user->getFirstname(), $user->getLastname()),
+                'active' => $user->isActive(),
                 'email' => $user->getEmail(),
                 'username' => $user->getUsername(),
                 'official_code' => (string) $user->getOfficialCode(),

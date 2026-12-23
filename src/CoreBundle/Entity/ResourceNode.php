@@ -121,7 +121,7 @@ class ResourceNode implements Stringable
      */
     #[Groups([
         'resource_node:read', 'resource_node:write', 'document:read', 'document:write', 'personal_file:read',
-        'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[ORM\ManyToOne(targetEntity: Language::class)]
     #[ORM\JoinColumn(name: 'language_id', referencedColumnName: 'id', nullable: true, onDelete: 'SET NULL')]
@@ -143,7 +143,7 @@ class ResourceNode implements Stringable
     #[ORM\JoinColumn(name: 'creator_id', referencedColumnName: 'id', nullable: true, onDelete: 'CASCADE')]
     protected ?User $creator = null;
 
-    #[Groups(['resource_node:read', 'student_publication:read'])]
+    #[Groups(['resource_node:read', 'assignment:read'])]
     #[MaxDepth(1)]
     #[ORM\JoinColumn(name: 'parent_id', onDelete: 'CASCADE')]
     #[ORM\ManyToOne(targetEntity: self::class, cascade: ['persist'], inversedBy: 'children')]

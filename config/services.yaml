@@ -172,7 +172,7 @@ services:
             - '@.inner'
             - '@security.helper'
 
-    Chamilo\CoreBundle\State\CStudentPublicationPostStateProcessor:
+    Chamilo\CoreBundle\State\CAssignmentPostStateProcessor:
         bind:
             $persistProcessor: '@api_platform.doctrine.orm.state.persist_processor'
 

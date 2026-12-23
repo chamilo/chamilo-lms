@@ -159,18 +159,15 @@
 
     <form
       v-if="isCleanFormVisible"
-      class="flex flex-wrap items-end gap-3 rounded-xl border border-danger/20 bg-danger/5 p-4 shadow-sm"
+      class="flex flex-wrap items-end gap-3 rounded-xl border border-danger-border bg-danger-light p-4 shadow-sm"
       @submit.prevent="confirmCleanBeforeDate"
     >
-      <label class="flex flex-col gap-1 text-sm font-semibold text-gray-700">
-        {{ t("Before date") }}
-        <input
-          v-model="cleanBeforeDateValue"
-          class="rounded border border-gray-30 px-3 py-2 text-sm font-normal text-gray-90"
-          name="cleanBeforeDate"
-          type="date"
-        />
-      </label>
+      <BaseCalendar
+        id="exercise-report-clean-before-date"
+        v-model="cleanBeforeDate"
+        :label="t('Before date')"
+        name="cleanBeforeDate"
+      />
       <BaseButton
         :is-loading="isBulkActionLoading"
         :label="t('Delete')"
@@ -214,34 +211,25 @@
           />
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-gray-700">
-          <label class="inline-flex items-center gap-2">
-            <input
-              v-model="exportForm.extraData"
-              class="h-4 w-4 rounded border-gray-30"
-              name="extraData"
-              type="checkbox"
-            />
-            <span>{{ t("Extra fields") }}</span>
-          </label>
-          <label class="inline-flex items-center gap-2">
-            <input
-              v-model="exportForm.includeAllUsers"
-              class="h-4 w-4 rounded border-gray-30"
-              name="includeAllUsers"
-              type="checkbox"
-            />
-            <span>{{ t("Include all users") }}</span>
-          </label>
-          <label class="inline-flex items-center gap-2">
-            <input
-              v-model="exportForm.onlyBestAttempts"
-              class="h-4 w-4 rounded border-gray-30"
-              name="onlyBestAttempts"
-              type="checkbox"
-            />
-            <span>{{ t("Only best attempts") }}</span>
-          </label>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <BaseCheckbox
+            id="exercise-report-extraData"
+            v-model="exportForm.extraData"
+            :label="t('Extra fields')"
+            name="extraData"
+          />
+          <BaseCheckbox
+            id="exercise-report-includeAllUsers"
+            v-model="exportForm.includeAllUsers"
+            :label="t('Include all users')"
+            name="includeAllUsers"
+          />
+          <BaseCheckbox
+            id="exercise-report-onlyBestAttempts"
+            v-model="exportForm.onlyBestAttempts"
+            :label="t('Only best attempts')"
+            name="onlyBestAttempts"
+          />
         </div>
       </div>
     </form>
@@ -257,21 +245,21 @@
             </h1>
             <div
               v-if="description"
-              class="exercise-report-html text-sm text-gray-700"
+              class="exercise-report-html text-sm text-gray-90"
               dir="auto"
               v-html="displayTranslatedHtml(description)"
             />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-info/10 px-3 py-1 text-sm font-semibold text-info">
-              {{ t("Attempts") }}: {{ attempts.length }}
-            </span>
-            <span
+            <BaseTag
+              :label="`${t('Attempts')}: ${attempts.length}`"
+              type="info"
+            />
+            <BaseTag
               v-if="pendingCorrectionCount > 0"
-              class="rounded-full bg-warning/10 px-3 py-1 text-sm font-semibold text-warning"
-            >
-              {{ t("Pending corrections") }}: {{ pendingCorrectionCount }}
-            </span>
+              :label="`${t('Pending corrections')}: ${pendingCorrectionCount}`"
+              type="warning"
+            />
           </div>
         </div>
       </div>
@@ -334,26 +322,12 @@
       </div>
     </form>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-success/30 bg-success/10 p-4 text-sm text-success"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
+    <BaseMessage
       v-if="lockedByGradebook"
-      class="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning"
+      type="warning"
     >
       {{ t("This exercise is locked by gradebook. Attempt cleanup actions are disabled.") }}
-    </div>
+    </BaseMessage>
 
     <section
       v-if="recycleBinVisible"
@@ -371,7 +345,7 @@
           @click="loadRecycleBin"
         />
       </header>
-      <p class="text-sm text-gray-60">
+      <p class="text-sm text-gray-90">
         {{ t("Deleted exercise attempts can be restored with their saved answers.") }}
       </p>
       <BaseTable
@@ -430,7 +404,7 @@
           <div class="font-semibold text-gray-90">{{ displayText(data.firstName, "-") }}</div>
           <div
             v-if="showUsername"
-            class="text-xs text-gray-500"
+            class="text-xs text-gray-90"
           >
             {{ data.username }}
           </div>
@@ -512,12 +486,10 @@
         sortable
       >
         <template #body="{ data }">
-          <span
-            class="rounded-full px-3 py-1 text-xs font-semibold"
-            :class="statusClass(data.status)"
-          >
-            {{ t(data.statusLabel || "Completed") }}
-          </span>
+          <BaseTag
+            :label="t(data.statusLabel || 'Completed')"
+            :type="statusType(data.status)"
+          />
         </template>
       </Column>
       <Column
@@ -602,7 +574,7 @@
     <p
       v-if="hasPartialAttemptScore"
       id="exercise-partial-score-footnote"
-      class="text-xs text-gray-600"
+      class="text-xs text-gray-90"
     >
       * {{ t("Partial score: some answers have not been reviewed yet.") }}
     </p>
@@ -612,17 +584,23 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useConfirmation } from "../../composables/useConfirmation"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -634,8 +612,6 @@ const isEmailActionLoading = ref(false)
 const recycleBinVisible = ref(false)
 const recycleBinLoading = ref(false)
 const recycledAttempts = ref([])
-const errorMessage = ref("")
-const successMessage = ref("")
 const title = ref("")
 const description = ref("")
 const attempts = ref([])
@@ -651,7 +627,19 @@ const canCleanResults = ref(false)
 const canBulkRecalculate = ref(false)
 const isCleanFormVisible = ref(false)
 const isExportFormVisible = ref(false)
-const cleanBeforeDateValue = ref("")
+const cleanBeforeDate = ref(null)
+// The API expects the local date picked in the calendar, as YYYY-MM-DD.
+const cleanBeforeDateValue = computed(() => {
+  if (!(cleanBeforeDate.value instanceof Date)) {
+    return ""
+  }
+
+  const date = cleanBeforeDate.value
+
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-")
+})
 const exportForm = reactive({
   format: "csv",
   extraData: false,
@@ -793,12 +781,11 @@ function getAttemptPdfUrl(attempt) {
 async function loadReport() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseRuntimeReport(getReportParams(), exerciseId)
@@ -817,7 +804,7 @@ async function loadReport() {
     canBulkRecalculate.value = true === response.canBulkRecalculate
   } catch (error) {
     console.error("Error loading exercise report", error)
-    errorMessage.value = t("Could not load exercise report")
+    showErrorNotification(t("Could not load exercise report"))
   } finally {
     isLoading.value = false
   }
@@ -910,7 +897,7 @@ function getReportExportUrl() {
 
 function confirmDeleteSelected() {
   if (!hasSelectedAttempts.value) {
-    errorMessage.value = t("Select at least one attempt")
+    showWarningNotification(t("Select at least one attempt"))
     return
   }
 
@@ -922,7 +909,7 @@ function confirmDeleteSelected() {
 
 function confirmCleanBeforeDate() {
   if (!cleanBeforeDateValue.value) {
-    errorMessage.value = t("Select a date from the calendar")
+    showWarningNotification(t("Select a date from the calendar"))
     return
   }
 
@@ -952,8 +939,6 @@ async function emailAllAttempts() {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   isEmailActionLoading.value = true
 
   try {
@@ -968,10 +953,10 @@ async function emailAllAttempts() {
       throw new Error(response?.message || "Could not send emails")
     }
 
-    successMessage.value = formatEmailActionMessage(response)
+    showSuccessNotification(formatEmailActionMessage(response))
   } catch (error) {
     console.error("Error sending exercise report emails", error)
-    errorMessage.value = t("Could not send emails")
+    showErrorNotification(t("Could not send emails"))
   } finally {
     isEmailActionLoading.value = false
   }
@@ -992,8 +977,6 @@ async function runBulkAction(action, extraPayload = {}) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   isBulkActionLoading.value = true
 
   try {
@@ -1009,9 +992,9 @@ async function runBulkAction(action, extraPayload = {}) {
       throw new Error(response?.message || "Could not load data")
     }
 
-    successMessage.value = getBulkActionMessage(response)
+    showSuccessNotification(getBulkActionMessage(response))
     isCleanFormVisible.value = false
-    cleanBeforeDateValue.value = ""
+    cleanBeforeDate.value = null
     selectedAttempts.value = []
     await loadReport()
     if (recycleBinVisible.value) {
@@ -1019,7 +1002,7 @@ async function runBulkAction(action, extraPayload = {}) {
     }
   } catch (error) {
     console.error("Error running exercise report bulk action", error)
-    errorMessage.value = t("Could not load data")
+    showErrorNotification(t("Could not load data"))
   } finally {
     isBulkActionLoading.value = false
   }
@@ -1049,19 +1032,17 @@ async function closeAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.closeExerciseRuntimeAttempt({}, getContextParams(), exerciseId, attemptId)
     if (!response?.success) {
       throw new Error(response?.message || "Could not close attempt")
     }
 
-    successMessage.value = t("Attempt closed")
+    showSuccessNotification(t("Attempt closed"))
     await loadReport()
   } catch (error) {
     console.error("Error closing exercise attempt", error)
-    errorMessage.value = t("Could not close attempt")
+    showErrorNotification(t("Could not close attempt"))
   }
 }
 
@@ -1079,8 +1060,6 @@ async function recalculateAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.recalculateExerciseRuntimeAttempt(
       {},
@@ -1092,11 +1071,11 @@ async function recalculateAttempt(attempt) {
       throw new Error(response?.message || "Could not load data")
     }
 
-    successMessage.value = t("Results recalculated")
+    showSuccessNotification(t("Results recalculated"))
     await loadReport()
   } catch (error) {
     console.error("Error recalculating exercise attempt", error)
-    errorMessage.value = t("Could not load data")
+    showErrorNotification(t("Could not load data"))
   }
 }
 
@@ -1114,8 +1093,6 @@ async function emailAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.emailExerciseRuntimeAttempt(
       { node: String(route.params.node || "") },
@@ -1127,10 +1104,10 @@ async function emailAttempt(attempt) {
       throw new Error(response?.message || "Could not send email")
     }
 
-    successMessage.value = t("Email sent")
+    showSuccessNotification(t("Email sent"))
   } catch (error) {
     console.error("Error sending exercise attempt email", error)
-    errorMessage.value = t("Could not send email")
+    showErrorNotification(t("Could not send email"))
   }
 }
 
@@ -1148,7 +1125,7 @@ async function loadRecycleBin() {
     recycledAttempts.value = Array.isArray(response?.items) ? response.items : []
   } catch (error) {
     console.error("Error loading exercise recycle bin", error)
-    errorMessage.value = t("Could not load recycle bin")
+    showErrorNotification(t("Could not load recycle bin"))
   } finally {
     recycleBinLoading.value = false
   }
@@ -1163,15 +1140,14 @@ function confirmRestoreAttempt(archive) {
 
 async function restoreAttempt(archive) {
   recycleBinLoading.value = true
-  errorMessage.value = ""
   try {
     await exerciseService.restoreExerciseAttempt(getContextParams(), getExerciseId(), Number(archive.id))
-    successMessage.value = t("Attempt restored")
+    showSuccessNotification(t("Attempt restored"))
     await loadReport()
     await loadRecycleBin()
   } catch (error) {
     console.error("Error restoring exercise attempt", error)
-    errorMessage.value = error?.response?.data?.detail || t("Could not restore attempt")
+    showErrorNotification(error?.response?.data?.detail || t("Could not restore attempt"))
   } finally {
     recycleBinLoading.value = false
   }
@@ -1191,35 +1167,33 @@ async function deleteAttempt(attempt) {
     return
   }
 
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     const response = await exerciseService.deleteExerciseRuntimeAttempt({}, getContextParams(), exerciseId, attemptId)
     if (!response?.success) {
       throw new Error(response?.message || "Could not delete attempt")
     }
 
-    successMessage.value = t("Attempt moved to recycle bin")
+    showSuccessNotification(t("Attempt moved to recycle bin"))
     await loadReport()
     if (recycleBinVisible.value) {
       await loadRecycleBin()
     }
   } catch (error) {
     console.error("Error deleting exercise attempt", error)
-    errorMessage.value = t("Could not delete attempt")
+    showErrorNotification(t("Could not delete attempt"))
   }
 }
 
-function statusClass(status) {
+function statusType(status) {
   if (status === "pending_correction") {
-    return "bg-warning/10 text-warning"
+    return "warning"
   }
 
   if (status === "incomplete") {
-    return "bg-danger/10 text-danger"
+    return "danger"
   }
 
-  return "bg-success/10 text-success"
+  return "success"
 }
 
 function formatNumber(value) {

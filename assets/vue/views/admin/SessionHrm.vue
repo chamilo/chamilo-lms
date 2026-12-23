@@ -195,7 +195,7 @@ watch(
     </p>
     <template v-if="data">
       <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
-        <p class="text-sm text-gray-70">{{ t("User") }}</p>
+        <p class="text-sm text-gray-90">{{ t("User") }}</p>
         <p class="font-semibold">{{ data.userLabel }}</p>
       </div>
       <div class="grid gap-4 lg:grid-cols-2">
@@ -289,7 +289,7 @@ watch(
               <span class="min-w-0 break-words">{{ item.label }}</span>
               <span
                 v-if="item.protected"
-                class="text-sm text-gray-70"
+                class="text-sm text-gray-90"
                 >{{ t("Read only") }}</span
               >
               <BaseButton

@@ -80,7 +80,7 @@ class Login
     /**
      * This function sends the actual password to the user.
      *
-     * @param int $user
+     * @param array $user
      *
      * @return string
      *
@@ -180,7 +180,7 @@ class Login
         }
     }
 
-    public static function sendResetEmail(User $user)
+    public static function sendResetEmail(User $user, bool $addFlash = true)
     {
         $uniqueId = api_generate_secure_token();
         $user->setConfirmationToken($uniqueId);
@@ -202,7 +202,9 @@ class Login
             $mailSubject,
             $mailBody
         );
-        Display::addFlash(Display::return_message(get_lang('Check your e-mail and follow the instructions.')));
+        if ($addFlash) {
+            Display::addFlash(Display::return_message(get_lang('Check your e-mail and follow the instructions.')));
+        }
     }
 
     /**
@@ -378,17 +380,18 @@ class Login
     /**
      * Returns true if user exists in the platform when asking the password.
      *
-     * @param string $username (email or username)
+     * @param string $username    email or username
+     * @param int    $accessUrlId restrict the lookup to this access URL when greater than zero
      *
      * @return array|bool
      * @throws \Doctrine\DBAL\Exception
      */
-    public static function get_user_accounts_by_username($username)
+    public static function get_user_accounts_by_username($username, int $accessUrlId = 0)
     {
         $username = api_strtolower($username);
         $field = strpos($username, '@') ? 'u.email' : 'u.username';
 
-        $userId = Container::getEntityManager()->createQueryBuilder()
+        $qb = Container::getEntityManager()->createQueryBuilder()
             ->select('u.id')
             ->from(User::class, 'u')
             ->where('LOWER('.$field.') = :login')
@@ -397,6 +400,17 @@ class Login
             ->setParameter('active', User::ACTIVE)
             ->orderBy('u.id')
             ->setMaxResults(1)
+        ;
+
+        if ($accessUrlId > 0) {
+            $qb
+                ->innerJoin('u.portals', 'portal')
+                ->andWhere('portal.url = :accessUrlId')
+                ->setParameter('accessUrlId', $accessUrlId)
+            ;
+        }
+
+        $userId = $qb
             ->getQuery()
             ->getOneOrNullResult();
         if (null !== $userId) {

@@ -342,6 +342,8 @@ final class W6AdminPagesQueriesTest extends KernelTestCase
         $all = $rows([]);
         $this->assertSame([(int) $alice->getId(), (int) $bob->getId()], array_column($all, 0));
         $this->assertCount(14, $all[0]);
+        $this->assertGreaterThan(0, (int) $all[0][11], 'The old password slot now contains the request record ID');
+        $this->assertSame(1, $count(['request_field_id' => $fields[0]]));
         $this->assertSame($fields[0], (int) $all[0][12]);
         $this->assertSame($fields[1], (int) $all[1][12]);
 

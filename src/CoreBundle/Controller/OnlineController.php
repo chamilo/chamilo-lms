@@ -27,7 +27,7 @@ class OnlineController extends BaseController
         private readonly UserHelper $userHelper,
     ) {}
 
-    #[Route(path: '/', name: 'users_online', methods: ['GET'], options: ['expose' => true])]
+    #[Route(path: '/', name: 'users_online', methods: ['GET'])]
     public function index(): Response
     {
         // @todo don't use legacy code
@@ -42,7 +42,7 @@ class OnlineController extends BaseController
         );
     }
 
-    #[Route(path: '/in_course/{code}', name: 'online_users_in_course', methods: ['GET', 'POST'], options: ['expose' => true])]
+    #[Route(path: '/in_course/{code}', name: 'online_users_in_course', methods: ['GET', 'POST'])]
     public function onlineUsersInCourses(Course $course): Response
     {
         // The {code} route parameter maps to Course::$code via the EntityValueResolver
@@ -68,7 +68,7 @@ class OnlineController extends BaseController
         );
     }
 
-    #[Route(path: '/in_sessions', name: 'online_users_in_session', methods: ['GET', 'POST'], options: ['expose' => true])]
+    #[Route(path: '/in_sessions', name: 'online_users_in_session', methods: ['GET', 'POST'])]
     public function onlineUsersInCoursesSession(Request $request, EntityManagerInterface $em, int $id = 0): Response
     {
         // Read the course CODE from a filtered query parameter (never raw $_GET) and

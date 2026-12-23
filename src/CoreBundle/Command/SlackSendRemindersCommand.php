@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Component\LegacyCliBootstrapper;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ResourceLink;
@@ -14,10 +15,11 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\TrackECourseAccess;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
 use Chamilo\PluginBundle\Slack\SlackLinks;
 use Chamilo\PluginBundle\Slack\SlackMessageBuilder;
 use DateTimeImmutable;
@@ -34,6 +36,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 use const FILTER_VALIDATE_INT;
@@ -69,6 +72,8 @@ class SlackSendRemindersCommand extends Command
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly HttpClientInterface $httpClient,
         private readonly LoggerInterface $logger,
+        private readonly KernelInterface $kernel,
+        private readonly CourseSettingsPluginStore $courseSettings,
     ) {
         parent::__construct();
     }
@@ -83,6 +88,10 @@ class SlackSendRemindersCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        // The plugin reads its enabled state and settings through the legacy static Container, which
+        // is not set in CLI. See LegacyCliBootstrapper.
+        LegacyCliBootstrapper::bootstrap($this->kernel, $this->entityManager);
+
         $plugin = SlackPlugin::create();
         if (!$plugin->isEnabled()) {
             $output->writeln('<comment>The Slack plugin is not enabled on this access URL.</comment>');
@@ -102,7 +111,7 @@ class SlackSendRemindersCommand extends Command
         $urlId = (int) $this->accessUrlHelper->getCurrent()?->getId();
 
         $deadlines = 0;
-        if ($plugin->isTrue(SlackPlugin::SETTING_REMIND_DEADLINES) && $plugin->canPostToChannel()) {
+        if ($plugin->isTrue(SlackPlugin::SETTING_REMIND_DEADLINES) && $plugin->canPostToAnyChannel()) {
             $deadlines = $this->sendDeadlineReminders($plugin, $now, $urlId, $dryRun, $output);
         }
 
@@ -134,6 +143,11 @@ class SlackSendRemindersCommand extends Command
             if (!$course instanceof Course) {
                 continue;
             }
+            // A course's own channel takes the place of the platform one.
+            $channel = trim((string) $this->courseSettings->get($course, SlackPlugin::COURSE_SETTING_CHANNEL));
+            if (!$plugin->canPostToChannel($channel)) {
+                continue;
+            }
             $session = $row['sessionId'] > 0 ? $this->entityManager->find(Session::class, $row['sessionId']) : null;
 
             $output->writeln(\sprintf('Deadline: assignment #%d in course #%d', $row['iid'], (int) $course->getId()), OutputInterface::VERBOSITY_VERBOSE);
@@ -151,7 +165,7 @@ class SlackSendRemindersCommand extends Command
                 '',
                 \sprintf($plugin->get_lang('DueOn'), $plugin->formatDate($row['deadline'])),
             );
-            if ($client->postToChannel($message)) {
+            if ($client->postToChannel($message, $channel)) {
                 $sent++;
             }
         }
@@ -233,7 +247,7 @@ class SlackSendRemindersCommand extends Command
         $qb = $this->entityManager->createQueryBuilder();
         $assignedToUsers = $this->entityManager->createQueryBuilder()
             ->select('1')
-            ->from(CStudentPublicationRelUser::class, 'relUser')
+            ->from(CAssignmentRelUser::class, 'relUser')
             ->where('relUser.publication = publication')
             ->getDQL()
         ;
@@ -245,7 +259,7 @@ class SlackSendRemindersCommand extends Command
             ->addSelect('assignment.expiresOn AS expiresOn')
             ->addSelect('assignment.endsOn AS endsOn')
             ->addSelect('COALESCE(assignment.expiresOn, assignment.endsOn) AS HIDDEN deadlineSort')
-            ->from(CStudentPublication::class, 'publication')
+            ->from(CAssignment::class, 'publication')
             ->innerJoin('publication.assignment', 'assignment')
             ->innerJoin('publication.resourceNode', 'node')
             ->innerJoin('node.resourceLinks', 'link')

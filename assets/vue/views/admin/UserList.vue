@@ -10,21 +10,15 @@
     </SectionHeader>
 
     <!-- Tabs -->
-    <div class="flex gap-2 border-b border-gray-200">
+    <div class="tab-bar">
       <button
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          view === 'all' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': view === 'all' }]"
         @click="switchView('all')"
       >
         {{ t("All users") }}
       </button>
       <button
-        :class="[
-          'px-4 py-2 text-sm font-medium border-b-2 transition-colors',
-          view === 'deleted' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700',
-        ]"
+        :class="['tab-bar__tab', { 'tab-bar__tab--active': view === 'deleted' }]"
         @click="switchView('deleted')"
       >
         {{ t("Deleted users") }}
@@ -37,13 +31,12 @@
         class="flex gap-4 items-end"
         @submit.prevent="onSearch"
       >
-        <div class="flex flex-col gap-1 flex-1 max-w-md">
-          <input
+        <div class="flex-1 max-w-md">
+          <BaseInputText
+            id="user-list-keyword"
             v-model="simpleKeyword"
-            :placeholder="t('Search users')"
-            class="form-control w-full"
+            :label="t('Search users')"
             name="keyword"
-            type="text"
           />
         </div>
         <BaseButton
@@ -68,96 +61,76 @@
       <!-- Advanced search form -->
       <div
         v-if="showAdvanced"
-        class="border border-gray-200 rounded p-4 bg-gray-50"
+        class="border border-gray-25 rounded p-4 bg-gray-10"
       >
         <h3 class="text-lg font-medium mb-4">{{ t("Advanced search") }}</h3>
         <form
-          class="grid grid-cols-1 md:grid-cols-3 gap-4"
+          class="grid grid-cols-1 md:grid-cols-3 gap-x-4"
           @submit.prevent="onAdvancedSearch"
         >
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("First name") }}</label>
-            <input
-              v-model="advancedFilters.keyword_firstname"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Last name") }}</label>
-            <input
-              v-model="advancedFilters.keyword_lastname"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Login") }}</label>
-            <input
-              v-model="advancedFilters.keyword_username"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Roles") }}</label>
-            <select
-              v-model="advancedFilters.keyword_roles"
-              class="form-control"
-              multiple
-              size="6"
-            >
-              <option
-                v-for="(label, code) in roleOptions"
-                :key="code"
-                :value="code"
-              >
-                {{ t(label) }}
-              </option>
-            </select>
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("E-mail") }}</label>
-            <input
-              v-model="advancedFilters.keyword_email"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-1">
-            <label class="text-sm text-gray-600">{{ t("Official code") }}</label>
-            <input
-              v-model="advancedFilters.keyword_officialcode"
-              class="form-control"
-              type="text"
-            />
-          </div>
-          <div class="flex flex-col gap-2">
-            <label class="text-sm text-gray-600">{{ t("Account") }}</label>
-            <label class="flex items-center gap-2 text-sm">
-              <input
+          <BaseInputText
+            id="user-list-firstname"
+            v-model="advancedFilters.keyword_firstname"
+            :label="t('First name')"
+            name="keyword_firstname"
+          />
+          <BaseInputText
+            id="user-list-lastname"
+            v-model="advancedFilters.keyword_lastname"
+            :label="t('Last name')"
+            name="keyword_lastname"
+          />
+          <BaseInputText
+            id="user-list-username"
+            v-model="advancedFilters.keyword_username"
+            :label="t('Login')"
+            name="keyword_username"
+          />
+          <BaseMultiSelect
+            v-model="advancedFilters.keyword_roles"
+            :label="t('Roles')"
+            :options="roleSelectOptions"
+            input-id="user-list-roles"
+            option-label="label"
+            option-value="value"
+          />
+          <BaseInputText
+            id="user-list-email"
+            v-model="advancedFilters.keyword_email"
+            :label="t('E-mail')"
+            name="keyword_email"
+          />
+          <BaseInputText
+            id="user-list-officialcode"
+            v-model="advancedFilters.keyword_officialcode"
+            :label="t('Official code')"
+            name="keyword_officialcode"
+          />
+          <Fieldset
+            :legend="t('Account')"
+            class="mb-5"
+          >
+            <div>
+              <BaseCheckbox
+                id="user-list-active"
                 v-model="advancedFilters.keyword_active"
-                type="checkbox"
+                :label="t('Active')"
+                name="keyword_active"
               />
-              {{ t("Active") }}
-            </label>
-            <label class="flex items-center gap-2 text-sm">
-              <input
+              <BaseCheckbox
+                id="user-list-inactive"
                 v-model="advancedFilters.keyword_inactive"
-                type="checkbox"
+                :label="t('Inactive')"
+                name="keyword_inactive"
               />
-              {{ t("Inactive") }}
-            </label>
-          </div>
-          <div class="flex flex-col gap-2">
-            <label class="flex items-center gap-2 text-sm mt-6">
-              <input
-                v-model="advancedFilters.check_easy_passwords"
-                type="checkbox"
-              />
-              {{ t("Check passwords too easy to guess") }}
-            </label>
-          </div>
+            </div>
+          </Fieldset>
+          <BaseCheckbox
+            id="user-list-easy-passwords"
+            v-model="advancedFilters.check_easy_passwords"
+            :label="t('Check passwords too easy to guess')"
+            name="check_easy_passwords"
+          />
           <div class="flex items-end md:col-span-3">
             <BaseButton
               :label="t('Search users')"
@@ -278,19 +251,19 @@
           <span
             v-if="data.active === -1"
             :title="t('Account expired')"
-            class="mdi mdi-timer-alert-outline ch-tool-icon text-orange-500 cursor-default"
+            class="mdi mdi-timer-alert-outline ch-tool-icon text-warning cursor-default"
           />
           <!-- Soft deleted: non-clickable -->
           <span
             v-else-if="data.active === -2"
             :title="t('The account has been removed temporarily.')"
-            class="mdi mdi-cancel ch-tool-icon text-red-500 cursor-default"
+            class="mdi mdi-cancel ch-tool-icon text-danger cursor-default"
           />
           <!-- Active: clickable to lock (unless current user) -->
           <span
             v-else-if="data.active === 1"
             :class="[
-              'mdi mdi-check-circle ch-tool-icon text-green-600',
+              'mdi mdi-check-circle ch-tool-icon text-success',
               canToggleActive(data) ? 'cursor-pointer' : 'cursor-default',
             ]"
             :title="t('Lock')"
@@ -300,7 +273,7 @@
           <span
             v-else
             :class="[
-              'mdi mdi-alert ch-tool-icon text-yellow-600',
+              'mdi mdi-alert ch-tool-icon text-warning',
               canToggleActive(data) ? 'cursor-pointer' : 'cursor-default',
             ]"
             :title="t('Unlock')"
@@ -467,7 +440,8 @@
               <BaseButton
                 v-if="data.isHR || data.isAdmin || data.isStudentBoss"
                 :label="t('Assign users')"
-                :to-url="`/main/admin/dashboard_add_users_to_user.php?user=${data.id}`"
+                :route="{ name: 'AdminHrmUsers', params: { userId: data.id } }"
+                :disabled="data.active !== 1"
                 icon="assign-users"
                 only-icon
                 size="small"
@@ -476,7 +450,8 @@
               <BaseButton
                 v-if="data.isHR || data.isAdmin"
                 :label="t('Assign courses')"
-                :to-url="`/main/admin/dashboard_add_courses_to_user.php?user=${data.id}`"
+                :route="{ name: 'AdminHrmCourses', params: { userId: data.id } }"
+                :disabled="data.active !== 1"
                 icon="courses"
                 only-icon
                 size="small"
@@ -503,7 +478,7 @@
       v-if="selectedItems.length > 0 && view !== 'deleted' && viewer.isPlatformAdmin"
       class="flex items-center gap-4"
     >
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
       <BaseButton
         :label="t('Remove from portal')"
         icon="delete"
@@ -532,7 +507,7 @@
       v-if="selectedItems.length > 0 && view === 'deleted' && viewer.isPlatformAdmin"
       class="flex items-center gap-4"
     >
-      <span class="text-sm text-gray-600">{{ selectedItems.length }} {{ t("selected") }}</span>
+      <span class="text-sm text-gray-90">{{ selectedItems.length }} {{ t("selected") }}</span>
       <BaseButton
         :label="t('Restore')"
         icon="restore"
@@ -560,6 +535,10 @@ import { useConfirmation } from "../../composables/useConfirmation"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import Fieldset from "primevue/fieldset"
 import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import baseService from "../../services/baseService"
 import { usePlatformConfig } from "../../store/platformConfig"
@@ -612,6 +591,10 @@ const roleOptions = {
   ROLE_QUESTION_MANAGER: "Question manager",
   ROLE_PLATFORM_ADMIN: "Administrator",
 }
+
+const roleSelectOptions = computed(() =>
+  Object.entries(roleOptions).map(([value, label]) => ({ label: t(label), value })),
+)
 
 function formatRole(role) {
   const upper = role.toUpperCase()

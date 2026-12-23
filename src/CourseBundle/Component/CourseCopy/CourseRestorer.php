@@ -25,12 +25,13 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\AssetRepository;
-use Chamilo\CoreBundle\Repository\CStudentPublicationRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Tool\User;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAnnouncementAttachment;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
@@ -57,8 +58,6 @@ use Chamilo\CourseBundle\Entity\CQuizQuestionCategory;
 use Chamilo\CourseBundle\Entity\CQuizQuestionOption;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestion;
 use Chamilo\CourseBundle\Entity\CQuizRelQuestionCategory;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
@@ -71,6 +70,7 @@ use Chamilo\CourseBundle\Entity\CWiki;
 use Chamilo\CourseBundle\Entity\CWikiCategory;
 use Chamilo\CourseBundle\Entity\CWikiConf;
 use Chamilo\CourseBundle\Entity\CWikiDiscuss;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\CourseBundle\Repository\CGlossaryCategoryRepository;
 use Chamilo\CourseBundle\Repository\CGlossaryRepository;
 use Chamilo\CourseBundle\Repository\CLinkCategoryRepository;
@@ -105,12 +105,14 @@ use const ENT_HTML5;
 use const ENT_QUOTES;
 use const FILEINFO_MIME_TYPE;
 use const FILTER_VALIDATE_BOOLEAN;
+use const FILTER_VALIDATE_INT;
 use const GLOB_ONLYDIR;
 use const JSON_PARTIAL_OUTPUT_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 use const JSON_UNESCAPED_UNICODE;
 use const PATHINFO_EXTENSION;
 use const PHP_URL_PATH;
+use const SORT_NUMERIC;
 
 /**
  * Class CourseRestorer.
@@ -130,26 +132,22 @@ class CourseRestorer
 
     /**
      * The course-object.
-     *
-     * @var object
      */
-    public $course;
+    public object $course;
 
-    /** @var array<string, mixed>|null */
-    public $destination_course_info;
+    /**
+     * @var array<string, mixed>|null
+     */
+    public ?array $destination_course_info = null;
 
     /**
      * What to do with files with same name (FILE_SKIP, FILE_RENAME, FILE_OVERWRITE).
-     *
-     * @var int
      */
-    public $file_option;
+    public int $file_option;
 
-    /** @var bool */
-    public $set_tools_invisible_by_default;
+    public bool $set_tools_invisible_by_default;
 
-    /** @var array */
-    public $skip_content;
+    public array $skip_content;
 
     // Track if documents were already restored during this restore run.
     private bool $documentsRestored = false;
@@ -164,7 +162,7 @@ class CourseRestorer
      *
      * @var string[]
      */
-    public $tools_to_restore = [
+    public array $tools_to_restore = [
         'documents',
         'announcements',
         'attendance',
@@ -195,32 +193,25 @@ class CourseRestorer
      *
      * @var array<string, mixed>
      */
-    public $tool_copy_settings = [];
+    public array $tool_copy_settings = [];
 
     /**
      * If true adds the text "copy" in the title of an item (only for LPs right now).
-     *
-     * @var bool
      */
-    public $add_text_in_items = false;
+    public bool $add_text_in_items = false;
 
-    /** @var int|null */
-    public $destination_course_id;
+    public ?int $destination_course_id = null;
     public bool $copySessionContent = false;
 
     /**
      * Optional course origin id (legacy).
-     *
-     * @var int|string|null
      */
-    private $course_origin_id;
+    private int|string|null $course_origin_id = null;
 
     /**
      * First teacher (owner) used for forums/posts.
-     *
-     * @var int
      */
-    private $first_teacher_id = 0;
+    private int $first_teacher_id = 0;
 
     private array $htmlFoldersByCourseDir = [];
 
@@ -5879,7 +5870,7 @@ class CourseRestorer
             'document' => \count($docBag),
             'quiz' => \count($quizBag),
             'link' => \count($linkBag),
-            'student_publication' => \count($workBag),
+            'assignment' => \count($workBag),
             'survey' => \count($survBag),
             'forum' => \count($forumB),
         ]);
@@ -5906,6 +5897,7 @@ class CourseRestorer
             'weblink' => ['link', RESOURCE_LINK],
             'url' => ['link', RESOURCE_LINK],
             'work' => ['works', RESOURCE_WORK],
+            'assignment' => ['works', RESOURCE_WORK],
             'student_publication' => ['works', RESOURCE_WORK],
             'survey' => ['survey', RESOURCE_SURVEY],
             'forum' => ['forum', 'forum'],
@@ -6071,7 +6063,7 @@ class CourseRestorer
             'document' => \count($this->course->resources[RESOURCE_DOCUMENT] ?? []),
             'quiz' => \count($this->course->resources[RESOURCE_QUIZ] ?? []),
             'link' => \count($this->course->resources[RESOURCE_LINK] ?? []),
-            'student_publication' => \count($this->course->resources[RESOURCE_WORK] ?? []),
+            'assignment' => \count($this->course->resources[RESOURCE_WORK] ?? []),
             'survey' => \count($this->course->resources[RESOURCE_SURVEY] ?? []),
             'forum' => \count($this->course->resources['forum'] ?? []),
         ]);
@@ -6117,7 +6109,7 @@ class CourseRestorer
         $linkRepo = method_exists(Container::class, 'getLinkRepository') ? Container::getLinkRepository() : null;
         $forumRepo = method_exists(Container::class, 'getForumRepository') ? Container::getForumRepository() : null;
         $surveyRepo = method_exists(Container::class, 'getSurveyRepository') ? Container::getSurveyRepository() : null;
-        $workRepo = method_exists(Container::class, 'getStudentPublicationRepository') ? Container::getStudentPublicationRepository() : null;
+        $workRepo = method_exists(Container::class, 'getAssignmentRepository') ? Container::getAssignmentRepository() : null;
 
         /**
          * Resolve source/backup resource id → destination iid after restore.
@@ -6147,8 +6139,8 @@ class CourseRestorer
                 'document' => [RESOURCE_DOCUMENT, 'document', 'documents'],
                 RESOURCE_LINK => [RESOURCE_LINK, 'link', 'links'],
                 'link' => [RESOURCE_LINK, 'link', 'links'],
-                RESOURCE_WORK => [RESOURCE_WORK, 'works', 'work', 'student_publication'],
-                'works' => [RESOURCE_WORK, 'works', 'work', 'student_publication'],
+                RESOURCE_WORK => [RESOURCE_WORK, 'works', 'work', 'assignment', 'student_publication'],
+                'works' => [RESOURCE_WORK, 'works', 'work', 'assignment', 'student_publication'],
                 'forum' => ['forum', 'forums'],
             ];
             if (isset($aliasMap[$bag])) {
@@ -6388,7 +6380,8 @@ class CourseRestorer
                     return $nid ? (string) $nid : '';
 
                 case 'work':
-                case 'student_publication':
+                case 'assignment':
+                case 'student_publication': // backups of older versions
                     $id = ctype_digit((string) $raw) ? (int) $raw : 0;
                     $nid = $id ? $getDst(RESOURCE_WORK, $id) : 0;
                     if ($nid) {
@@ -8320,7 +8313,7 @@ class CourseRestorer
     }
 
     /**
-     * Restore Student Publications (works) from backup selection.
+     * Restore Assignments (works) from backup selection.
      * - Honors file policy: FILE_SKIP (1), FILE_RENAME (2), FILE_OVERWRITE (3)
      * - Dedupe across multiple restore calls: if the same item was already restored, reuse it and adjust links.
      * - If "copy only session items" is enabled: skip base restore (sid=0) and enforce session-only link.
@@ -8378,8 +8371,8 @@ class CourseRestorer
 
         $sessionEntity = $sessionId ? api_get_session_entity((int) $sessionId) : null;
 
-        /** @var CStudentPublicationRepository $pubRepo */
-        $pubRepo = Container::getStudentPublicationRepository();
+        /** @var CAssignmentRepository $pubRepo */
+        $pubRepo = Container::getAssignmentRepository();
 
         $FILE_SKIP = \defined('FILE_SKIP') ? (int) FILE_SKIP : 1;
         $FILE_RENAME = \defined('FILE_RENAME') ? (int) FILE_RENAME : 2;
@@ -8389,7 +8382,7 @@ class CourseRestorer
 
         $mappedBySource = [];
         // enforce session-only link when copy_only_session_items is enabled.
-        $ensureSessionOnlyLink = function (CStudentPublication $pub) use ($em, $courseEntity, $sessionEntity, $copyOnlySessionItems): void {
+        $ensureSessionOnlyLink = function (CAssignment $pub) use ($em, $courseEntity, $sessionEntity, $copyOnlySessionItems): void {
             if (!$copyOnlySessionItems || !$sessionEntity) {
                 return;
             }
@@ -8432,11 +8425,11 @@ class CourseRestorer
         };
 
         // strict "exists" check, avoiding "session IS NULL" when we are restoring session-only.
-        $findExistingStrict = function (string $title) use ($em, $courseEntity, $sessionEntity, $sessionId): ?CStudentPublication {
+        $findExistingStrict = function (string $title) use ($em, $courseEntity, $sessionEntity, $sessionId): ?CAssignment {
             $qb = $em->createQueryBuilder();
             $qb
                 ->select('w')
-                ->from(CStudentPublication::class, 'w')
+                ->from(CAssignment::class, 'w')
                 ->innerJoin('w.resourceNode', 'rn')
                 ->innerJoin('rn.resourceLinks', 'rl')
                 ->andWhere('w.filetype = :ft')
@@ -8510,8 +8503,8 @@ class CourseRestorer
                 // If already restored earlier (even in another call), don't create again.
                 $alreadyDst = (int) (($obj->destination_id ?? -1) ?: -1);
                 if ($alreadyDst > 0) {
-                    $pub = $em->find(CStudentPublication::class, $alreadyDst);
-                    if ($pub instanceof CStudentPublication) {
+                    $pub = $em->find(CAssignment::class, $alreadyDst);
+                    if ($pub instanceof CAssignment) {
                         $ensureSessionOnlyLink($pub);
                     }
 
@@ -8646,7 +8639,7 @@ class CourseRestorer
                 }
 
                 if (!$existing) {
-                    $pub = (new CStudentPublication())
+                    $pub = (new CAssignment())
                         ->setTitle($title)
                         ->setDescription($rewrittenDescription)
                         ->setFiletype('folder')
@@ -8667,7 +8660,7 @@ class CourseRestorer
 
                     $em->persist($pub);
 
-                    $assignment = (new CStudentPublicationAssignment())
+                    $assignment = (new CAssignmentSettings())
                         ->setPublication($pub)
                         ->setEnableQualification($enableQualification || $qualification > 0.0)
                         ->setAllowMultipleFiles($allowMultipleFiles)
@@ -8700,7 +8693,7 @@ class CourseRestorer
                                     ->addLink(clone $link)
                                     ->setStartDate($start)
                                     ->setEndDate($end)
-                                    ->setColor(CCalendarEvent::COLOR_STUDENT_PUBLICATION)
+                                    ->setColor(CCalendarEvent::COLOR_ASSIGNMENT)
                                 ;
 
                                 $em->persist($event);
@@ -9954,8 +9947,8 @@ class CourseRestorer
             LINK_EXERCISE => RESOURCE_QUIZ,
             LINK_HOTPOTATOES => RESOURCE_QUIZ,
 
-            // Student publications / works (assignments)
-            LINK_STUDENTPUBLICATION => RESOURCE_WORK,
+            // Assignments / works
+            LINK_ASSIGNMENT => RESOURCE_WORK,
 
             // Learning paths
             LINK_LEARNPATH => RESOURCE_LEARNPATH,
@@ -9981,7 +9974,7 @@ class CourseRestorer
     {
         $resourceClass = match ($linkType) {
             LINK_EXERCISE, LINK_HOTPOTATOES => CQuiz::class,
-            LINK_STUDENTPUBLICATION => CStudentPublication::class,
+            LINK_ASSIGNMENT => CAssignment::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,
             LINK_ATTENDANCE => CAttendance::class,

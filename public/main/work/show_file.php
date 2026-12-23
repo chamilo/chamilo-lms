@@ -10,7 +10,7 @@
  */
 require_once __DIR__.'/../inc/global.inc.php';
 
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 $this_section = SECTION_COURSES;
 
 // Course protection

@@ -44,11 +44,6 @@ final class PortableSchemaListenerTest extends KernelTestCase
             $ddl,
             'resource_node.title keeps its LONGTEXT columnDefinition on MySQL.'
         );
-        self::assertStringContainsString(
-            'updated_at DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
-            $ddl,
-            'c_survey_answer.updated_at keeps ON UPDATE CURRENT_TIMESTAMP on MySQL.'
-        );
         self::assertStringNotContainsString(
             'idx_c_lp_',
             $ddl,
@@ -118,9 +113,6 @@ final class PortableSchemaListenerTest extends KernelTestCase
 
         $resourceNode = $this->statementFor($statements, 'resource_node');
         self::assertMatchesRegularExpression('/\btitle (TEXT|CLOB) NOT NULL\b/i', $resourceNode);
-
-        $surveyAnswer = $this->statementFor($statements, 'c_survey_answer');
-        self::assertMatchesRegularExpression('/\bcreated_at DATETIME DEFAULT CURRENT_TIMESTAMP|\bcreated_at TIMESTAMP\(0\) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP/i', $surveyAnswer);
     }
 
     /**
@@ -277,8 +269,8 @@ final class PortableSchemaListenerTest extends KernelTestCase
         }
         self::assertGreaterThan(300, \count($sequences));
         self::assertSame($sequences, array_values(array_unique($sequences)), 'Two tables must not share a sequence.');
-        self::assertContains('C_STUDENT_PUBLICATION_REL_USER_SEQ', $sequences, 'The name of a 30-character table is not cut.');
-        self::assertContains('C_STUDENT_PUBLICATION_CORRECTION_SEQ', $sequences);
+        self::assertContains('C_PEER_AUTOGROUP_REL_ASSIGNMENT_SEQ', $sequences, 'The name of a 31-character table is not cut.');
+        self::assertContains('C_PEER_ASSESSMENT_REL_ASSIGNMENT_SEQ', $sequences);
 
         // A title is a VARCHAR2 that can be compared, a description stays a CLOB, and a text that cannot hold the empty
         // string (Oracle makes it NULL) is nullable.

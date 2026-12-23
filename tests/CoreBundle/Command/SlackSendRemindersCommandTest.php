@@ -20,9 +20,10 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CLp;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -80,6 +81,29 @@ final class SlackSendRemindersCommandTest extends AbstractApiTest
         self::assertCount(1, $dm);
         self::assertStringContainsString('You have not finished', $dm[0]['body']['text']);
         self::assertStringContainsString('email=slack_reminder_learner@example.com', implode(' ', array_column($all, 'query')));
+    }
+
+    public function testDeadlineReminderGoesToTheCourseChannelWhenOneIsSet(): void
+    {
+        $this->enablePlugin();
+        $own = $this->createCourse('Slack own channel course');
+        $this->createAssignment($own, 'Own channel work', '+2 days +1 hour');
+        $shared = $this->createCourse('Slack platform channel course');
+        $this->createAssignment($shared, 'Platform channel work', '+2 days +1 hour');
+        self::getContainer()->get(CourseSettingsPluginStore::class)->save($own, 'slack_channel', ' C0OWN ');
+        $this->getEntityManager()->flush();
+
+        /** @var ArrayObject<int, array{path: string, query: string, body: mixed}> $requests */
+        $requests = new ArrayObject();
+        $tester = new CommandTester($this->command($this->mockSlack($requests)));
+        $tester->execute([]);
+
+        $channelByText = [];
+        foreach ($requests as $request) {
+            $channelByText[(string) ($request['body']['text'] ?? '')] = $request['body']['channel'] ?? null;
+        }
+        self::assertSame('C0OWN', $channelByText['Assignment due soon in Slack own channel course: Own channel work'] ?? null);
+        self::assertSame('C0TEST', $channelByText['Assignment due soon in Slack platform channel course: Platform channel work'] ?? null);
     }
 
     public function testSessionLearnerGetsAnUnfinishedCourseReminderForThatSession(): void
@@ -220,13 +244,15 @@ final class SlackSendRemindersCommandTest extends AbstractApiTest
             self::getContainer()->get(AccessUrlHelper::class),
             $http,
             new NullLogger(),
+            self::getContainer()->get('kernel'),
+            self::getContainer()->get(CourseSettingsPluginStore::class),
         );
     }
 
     private function createAssignment(Course $course, string $title, string $dueIn): void
     {
         $em = $this->getEntityManager();
-        $publication = (new CStudentPublication())
+        $publication = (new CAssignment())
             ->setTitle($title)
             ->setParent($course)
             ->setFiletype('folder')
@@ -236,7 +262,7 @@ final class SlackSendRemindersCommandTest extends AbstractApiTest
             ->addCourseLink($course)
         ;
         $em->persist($publication);
-        $assignment = (new CStudentPublicationAssignment())
+        $assignment = (new CAssignmentSettings())
             ->setPublication($publication)
             ->setExpiresOn(new DateTime($dueIn, new DateTimeZone('UTC')))
         ;

@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\CourseSettingPolicyManager;
 use Chamilo\CoreBundle\Helpers\MailHelper;
 use Chamilo\CoreBundle\Helpers\PermissionHelper;
+use Chamilo\CoreBundle\Helpers\RuntimeLimitsHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
 use Chamilo\CourseBundle\Entity\CAttendance;
@@ -36,7 +37,7 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CTool;
 use ChamiloSession as Session;
@@ -142,6 +143,7 @@ define('SURVEY_VISIBLE_PUBLIC', 2);
 /* When you add a new tool you must add it into function api_get_tools_lists() too */
 define('TOOL_DOCUMENT', 'document');
 define('TOOL_LP_FINAL_ITEM', 'final_item');
+define('TOOL_LP_MANUAL_VALIDATION', 'manual_validation');
 define('TOOL_READOUT_TEXT', 'readout_text');
 define('TOOL_THUMBNAIL', 'thumbnail');
 define('TOOL_HOTPOTATOES', 'hotpotatoes');
@@ -169,7 +171,7 @@ define('TOOL_USER', 'user');
 define('TOOL_GROUP', 'group');
 define('TOOL_BLOGS', 'blog_management');
 define('TOOL_CHAT', 'chat');
-define('TOOL_STUDENTPUBLICATION', 'student_publication');
+define('TOOL_ASSIGNMENT', 'assignment');
 define('TOOL_TRACKING', 'tracking');
 define('TOOL_HOMEPAGE_LINK', 'homepage_link');
 define('TOOL_COURSE_SETTING', 'course_setting');
@@ -412,7 +414,7 @@ define('GRADEBOOK_ITEM_LIMIT', 1000);
 
 define('LINK_EXERCISE', 1);
 define('LINK_DROPBOX', 2);
-define('LINK_STUDENTPUBLICATION', 3);
+define('LINK_ASSIGNMENT', 3);
 define('LINK_LEARNPATH', 4);
 define('LINK_FORUM_THREAD', 5);
 //define('LINK_WORK',6);
@@ -564,7 +566,7 @@ define('ITEM_TYPE_HOTPOTATOES', 2);
 define('ITEM_TYPE_LINK', 3);
 define('ITEM_TYPE_LEARNPATH', 4);
 define('ITEM_TYPE_GRADEBOOK', 5);
-define('ITEM_TYPE_STUDENT_PUBLICATION', 6);
+define('ITEM_TYPE_ASSIGNMENT', 6);
 //define('ITEM_TYPE_FORUM', 7);
 define('ITEM_TYPE_ATTENDANCE', 8);
 define('ITEM_TYPE_SURVEY', 9);
@@ -5641,7 +5643,7 @@ function api_get_tools_lists($my_tool = null)
         TOOL_GROUP,
         TOOL_BLOGS,
         TOOL_CHAT,
-        TOOL_STUDENTPUBLICATION,
+        TOOL_ASSIGNMENT,
         TOOL_TRACKING,
         TOOL_HOMEPAGE_LINK,
         TOOL_COURSE_SETTING,
@@ -6185,7 +6187,7 @@ function api_generate_secure_token($bytes = 32)
 
 /**
  * @param int Course id
- * @param int tool id: TOOL_QUIZ, TOOL_FORUM, TOOL_STUDENTPUBLICATION, TOOL_LEARNPATH
+ * @param int tool id: TOOL_QUIZ, TOOL_FORUM, TOOL_ASSIGNMENT, TOOL_LEARNPATH
  * @param int the item id (tool id, exercise id, lp id)
  *
  * @return bool
@@ -6203,7 +6205,7 @@ function api_resource_is_locked_by_gradebook($item_id, $link_type, $course_code 
         $resourceClass = match ((int) $link_type) {
             LINK_EXERCISE => CQuiz::class,
             LINK_HOTPOTATOES => CDocument::class,
-            LINK_STUDENTPUBLICATION => CStudentPublication::class,
+            LINK_ASSIGNMENT => CAssignment::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,
             LINK_ATTENDANCE => CAttendance::class,
@@ -6262,7 +6264,7 @@ function api_resource_is_locked_by_gradebook($item_id, $link_type, $course_code 
  * Blocks a page if the item was added in a gradebook.
  *
  * @param int       exercise id, work id, thread id,
- * @param int       LINK_EXERCISE, LINK_STUDENTPUBLICATION, LINK_LEARNPATH LINK_FORUM_THREAD, LINK_ATTENDANCE
+ * @param int       LINK_EXERCISE, LINK_ASSIGNMENT, LINK_LEARNPATH LINK_FORUM_THREAD, LINK_ATTENDANCE
  * see gradebook/lib/be/linkfactory
  * @param string    course code
  *
@@ -6642,12 +6644,7 @@ function api_get_js_simple($file)
 function api_set_more_memory_and_time_limits()
 {
     if (function_exists('ini_set')) {
-        api_set_memory_limit('256M');
-        // 0 is no time limit at all: never trade it for 1800 seconds (the new value stays for the rest of the process).
-        $maxExecutionTime = (int) ini_get('max_execution_time');
-        if (0 !== $maxExecutionTime && $maxExecutionTime < 1800) {
-            ini_set('max_execution_time', 1800);
-        }
+        RuntimeLimitsHelper::raiseFor(1800, '256M');
     }
 }
 

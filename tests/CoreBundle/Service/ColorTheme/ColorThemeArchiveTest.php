@@ -40,6 +40,48 @@ final class ColorThemeArchiveTest extends TestCase
         self::assertSame('My Theme', $result['name']);
         self::assertSame($vars, $result['variables']);
         self::assertSame([], $result['assets']);
+        self::assertFalse($result['customCss']);
+    }
+
+    public function testCustomCssRoundTripKeepsSafeRulesAndDropsImports(): void
+    {
+        $css = "@import url('https://evil.example/a.css');\n.ok { color: red; }\n@keyframes spin { from { opacity: 0; } to { opacity: 1; } }\n";
+        ColorThemeArchive::write($this->archive, 'My Theme', ['--color-primary-base' => '46 117 163'], [
+            'custom.css' => $css,
+        ]);
+
+        $result = ColorThemeArchive::read($this->archive);
+
+        self::assertTrue($result['customCss']);
+        self::assertArrayHasKey('custom.css', $result['assets']);
+        self::assertStringContainsString('.ok', $result['assets']['custom.css']);
+        self::assertStringContainsString('@keyframes spin', $result['assets']['custom.css']);
+        self::assertStringNotContainsString('@import', strtolower($result['assets']['custom.css']));
+        self::assertStringNotContainsString('evil.example', $result['assets']['custom.css']);
+    }
+
+    public function testOversizedCustomCssIsRejected(): void
+    {
+        $this->writeRawPackage([
+            'theme.json' => $this->manifest(),
+            'custom.css' => str_repeat('a', 256 * 1024 + 1),
+        ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('256 KB');
+        ColorThemeArchive::read($this->archive);
+    }
+
+    public function testInvalidCustomCssIsRejected(): void
+    {
+        $this->writeRawPackage([
+            'theme.json' => $this->manifest(),
+            'custom.css' => '{{{{',
+        ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('not valid CSS');
+        ColorThemeArchive::read($this->archive);
     }
 
     public function testUnsafeColorValuesCannotBecomeCss(): void

@@ -31,15 +31,6 @@
           type="primary-text"
           :route="{ name: 'AdminCourseInformation', params: { id: data.id } }"
         />
-        <BaseButton
-          v-if="data"
-          :label="t('Legacy editor')"
-          icon="pencil"
-          only-icon
-          size="small"
-          type="secondary-text"
-          :to-url="`/main/admin/course_edit.php?id=${data.id}`"
-        />
       </div>
     </SectionHeader>
     <p
@@ -48,11 +39,10 @@
     >
       {{ t("Loading...") }}
     </p>
-    <Message
+    <BaseMessage
       v-if="errorMessage"
-      severity="error"
-      :closable="false"
-      >{{ errorMessage }}</Message
+      type="danger"
+      >{{ errorMessage }}</BaseMessage
     >
     <div
       v-if="data"
@@ -63,10 +53,9 @@
         :tabs="tabs"
         :selected-tab="catalogueView ? 1 : 0"
       />
-      <Message
+      <BaseMessage
         v-if="data.shared && !catalogueView"
-        severity="warn"
-        :closable="false"
+        type="warning"
       >
         {{ t("This course is shared by several portals. General changes affect the shared course.") }}
         <div
@@ -75,11 +64,13 @@
         >
           {{ url }}
         </div>
-      </Message>
+      </BaseMessage>
       <template v-if="!catalogueView">
         <form
           class="flex flex-col gap-6"
-          @submit.prevent="saveGeneral"
+          ref="generalForm"
+          :inert="busy"
+          @submit.prevent="saveChanges"
         >
           <Fieldset :legend="t('Course information')">
             <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -167,13 +158,12 @@
                 :disabled="!data.canPropagate && !form.add_teachers_to_sessions_courses"
               />
             </div>
-            <Message
+            <BaseMessage
               v-if="!data.canPropagate"
-              severity="warn"
-              :closable="false"
+              type="warning"
             >
               {{ t("Some sessions belong to another portal. Automatic tutor updates are unavailable.") }}
-            </Message>
+            </BaseMessage>
           </Fieldset>
           <Fieldset :legend="t('Course access')">
             <div class="flex flex-col gap-4">
@@ -241,19 +231,11 @@
               />
             </div>
           </Fieldset>
-
-          <LayoutFormButtons class="flex-wrap">
-            <BaseButton
-              :label="t('Edit course information')"
-              icon="save"
-              type="success"
-              :disabled="busy || !generalDirty"
-              :is-loading="busy"
-              is-submit
-            />
-          </LayoutFormButtons>
         </form>
-        <Fieldset :legend="t('Course picture')">
+        <Fieldset
+          :legend="t('Course picture')"
+          :inert="busy"
+        >
           <div class="flex flex-col gap-4">
             <div class="grid items-start gap-4 lg:grid-cols-2">
               <div class="min-w-0">
@@ -269,8 +251,15 @@
                 />
               </div>
               <div class="min-w-0 rounded-lg border border-gray-25 bg-white p-3">
-                <div class="mb-3 font-semibold text-gray-800">{{ t("Preview") }}</div>
+                <div class="mb-3 font-semibold text-gray-90">{{ t("Preview") }}</div>
+                <BaseMessage
+                  v-if="removePicture"
+                  type="warning"
+                >
+                  {{ t("Pending") }} · {{ t("Delete picture") }}
+                </BaseMessage>
                 <img
+                  v-else
                   :src="stagedPreview || pictureUrl"
                   :alt="t('Course picture')"
                   class="aspect-video w-full rounded-lg object-cover"
@@ -279,25 +268,27 @@
             </div>
             <LayoutFormButtons class="flex-wrap">
               <BaseButton
-                v-if="data.pictureRevision.length"
-                :label="t('Delete picture')"
+                v-if="stagedPreview"
+                :label="t('Cancel')"
                 icon="delete"
                 type="danger-text"
                 :disabled="busy"
-                @click="confirmDeletePicture"
+                @click="resetPicture"
               />
               <BaseButton
-                :label="t('Save')"
-                icon="save"
-                type="success"
-                :disabled="busy || !stagedPreview"
-                @click="savePicture(false)"
+                v-else-if="data.pictureRevision.length"
+                :label="removePicture ? t('Undo') : t('Delete picture')"
+                :icon="removePicture ? 'back' : 'delete'"
+                type="danger-text"
+                :disabled="busy"
+                @click="togglePictureRemoval"
               />
             </LayoutFormButtons>
           </div>
         </Fieldset>
         <Fieldset
           v-if="data.sessions.length"
+          :inert="busy"
           :legend="t('Tutors')"
         >
           <div
@@ -305,11 +296,12 @@
             :key="session.id"
             class="flex flex-col gap-4 border-b border-gray-25 py-4"
           >
-            <a
+            <BaseAppLink
               class="font-semibold text-primary"
-              :href="`/main/session/resume_session.php?id_session=${session.id}`"
-              >{{ session.title }}</a
+              :to="{ name: 'AdminSessionOverview', query: { id_session: session.id } }"
             >
+              {{ session.title }}
+            </BaseAppLink>
             <BaseAutocomplete
               :id="`session_coaches_${session.id}`"
               v-model="sessionValues[session.id]"
@@ -318,19 +310,11 @@
               option-label="label"
               is-multiple
             />
-            <LayoutFormButtons class="flex-wrap">
-              <BaseButton
-                :label="t('Save')"
-                icon="save"
-                type="success"
-                :disabled="busy || !coachesDirty(session.id)"
-                @click="saveCoaches(session.id)"
-              />
-            </LayoutFormButtons>
           </div>
         </Fieldset>
         <Fieldset
           v-if="data.extraFields.length"
+          :inert="busy"
           :legend="t('Extra fields')"
         >
           <div class="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
@@ -343,7 +327,9 @@
               <div v-if="field.readOnly && 9 !== field.valueType">
                 <label class="block font-semibold">{{ field.displayText }}</label>
                 <p>{{ field.fileExists ? t("Current file") : frozenLabel(field) || "—" }}</p>
-                <small>{{ t("Use the legacy editor to modify this field.") }}</small>
+                <small class="text-caption text-gray-90">
+                  {{ readOnlyMessage(field.readOnlyReason) }}
+                </small>
               </div>
               <BaseMultiSelect
                 v-else-if="5 === field.valueType"
@@ -369,7 +355,7 @@
               />
               <small
                 v-if="!field.readOnly && [16, 18].includes(field.valueType)"
-                class="text-caption text-gray-60"
+                class="text-caption text-gray-90"
               >
                 {{
                   t("Allowed file formats: {0}", [
@@ -387,38 +373,77 @@
               >
             </div>
           </div>
-          <LayoutFormButtons class="flex-wrap">
-            <BaseButton
-              :label="t('Save extra fields')"
-              icon="save"
-              type="success"
-              :disabled="busy || !extraDirty"
-              @click="saveExtras"
-            />
-          </LayoutFormButtons>
         </Fieldset>
+        <div
+          class="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-3 border-t border-gray-25 bg-white p-3 shadow"
+        >
+          <div
+            class="me-auto min-w-0 flex-1"
+            aria-live="polite"
+          >
+            <p
+              v-if="errorMessage"
+              class="p-error"
+            >
+              {{ errorMessage }}
+            </p>
+            <p
+              v-if="completedSections.length"
+              class="text-sm"
+            >
+              {{ t("Changes saved") }} · {{ completedSections.join(", ") }}
+            </p>
+            <p
+              v-if="pendingSections.length"
+              class="text-sm"
+            >
+              {{ t("Pending") }} · {{ pendingSections.join(", ") }}
+            </p>
+          </div>
+          <BaseButton
+            id="save-course-changes"
+            :label="busy ? t('Saving...') : t('Save changes')"
+            icon="save"
+            type="success"
+            :disabled="busy || !editorDirty"
+            :is-loading="busy"
+            @click="saveChanges"
+          />
+        </div>
       </template>
       <form
         v-else
         class="flex flex-col gap-4"
         @submit.prevent="saveCatalogue"
       >
-        <Message
-          severity="info"
-          :closable="false"
-        >
+        <BaseMessage type="info">
           {{
             t(
               "Select classes for which this course will be visible for subscription in the catalogue. Subscription rules still apply apart from it being visible in the catalogue.",
             )
           }}
-        </Message>
-        <Message
+        </BaseMessage>
+        <BaseMessage
           v-if="!data.canEditCatalogue"
-          severity="warn"
-          :closable="false"
-          >{{ t("Some catalogue classes are outside this portal. Use the legacy editor to review them.") }}</Message
+          type="warning"
         >
+          {{ t("Some classes are outside this portal. Catalogue access is read-only. Only local classes are listed.") }}
+        </BaseMessage>
+        <div v-if="!data.canEditCatalogue">
+          <strong>{{ t("User groups") }}</strong>
+          <ul
+            v-if="localCatalogueGroups.length"
+            class="list-disc ps-6"
+          >
+            <li
+              v-for="group in localCatalogueGroups"
+              :key="group.value"
+            >
+              {{ group.label }}
+            </li>
+          </ul>
+          <p v-else>—</p>
+        </div>
         <BaseCheckbox
           :disabled="!data.canEditCatalogue"
           id="catalogue_global"
@@ -458,13 +483,14 @@ import Uppy from "@uppy/core"
 import { Dashboard } from "@uppy/vue"
 import ImageEditor from "@uppy/image-editor"
 import Fieldset from "primevue/fieldset"
-import Message from "primevue/message"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
+import BaseAppLink from "../../components/basecomponents/BaseAppLink.vue"
 import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseRouteTabs from "../../components/basecomponents/BaseRouteTabs.vue"
@@ -499,8 +525,9 @@ const catalogueGroups = ref([])
 const catalogueGlobal = ref(false)
 const loading = ref(false)
 const busy = ref(false)
-onBeforeRouteLeave(() => !busy.value)
-onBeforeRouteUpdate(() => !busy.value)
+const generalForm = ref(null)
+const removePicture = ref(false)
+const completedSections = ref([])
 const errorMessage = ref("")
 const pictureUrl = ref("")
 const stagedPreview = ref("")
@@ -551,7 +578,13 @@ function revokePreview() {
   stagedPreview.value = ""
 }
 
+uppy.value.on("restriction-failed", (_file, error) => {
+  removePicture.value = false
+  displayError(error)
+})
 uppy.value.on("file-added", (file) => {
+  removePicture.value = false
+  errorMessage.value = ""
   revokePreview()
   stagedPreview.value = URL.createObjectURL(file.data)
 })
@@ -564,11 +597,13 @@ uppy.value.on("file-editor:complete", (file) => {
 })
 
 onBeforeUnmount(() => {
+  window.removeEventListener("beforeunload", warnBeforeUnload)
   revokePreview()
   if (typeof uppy.value.close === "function") uppy.value.close({ reason: "unmount" })
 })
 
 function resetPicture() {
+  removePicture.value = false
   uppy.value.getFiles().forEach((file) => uppy.value.removeFile(file.id))
   revokePreview()
 }
@@ -617,6 +652,7 @@ watch(
   () => route.params.id,
   async (id) => {
     const generation = ++loadGeneration
+    completedSections.value = []
     data.value = null
     loading.value = true
     errorMessage.value = ""
@@ -665,6 +701,11 @@ function generalChanges() {
 }
 
 const generalDirty = computed(() => !!data.value && Object.keys(generalChanges().changes).length > 0)
+const localCatalogueGroups = computed(() => {
+  const selected = new Set(data.value?.selectedGroups ?? [])
+  return (data.value?.groups ?? []).filter((group) => selected.has(group.value))
+})
+
 const catalogueDirty = computed(
   () =>
     !!data.value &&
@@ -685,32 +726,97 @@ function coachesDirty(id) {
   return !same(teacherIds(sessionValues[id] || []), sessionOriginal[id] || [])
 }
 
-async function saveGeneral() {
-  if (busy.value || !generalDirty.value) return
+const dirtySessions = computed(() => (data.value?.sessions || []).filter((session) => coachesDirty(session.id)))
+const pendingSections = computed(() => {
+  const labels = []
+  if (generalDirty.value) labels.push(t("Course information"))
+  if (extraDirty.value) labels.push(t("Extra fields"))
+  if (dirtySessions.value.length) labels.push(t("Tutors"))
+  if (removePicture.value || stagedPreview.value) labels.push(t("Course picture"))
+  return labels
+})
+const editorDirty = computed(() => pendingSections.value.length > 0)
+const unsaved = computed(() => editorDirty.value || catalogueDirty.value)
+
+function warnBeforeUnload(event) {
+  if (!unsaved.value && !busy.value) return
+  event.preventDefault()
+  event.returnValue = true
+}
+window.addEventListener("beforeunload", warnBeforeUnload)
+
+function confirmNavigation() {
+  if (busy.value) return false
+  if (!unsaved.value) return true
+  return new Promise((resolve) =>
+    requireConfirmation({
+      message: t("You have unsaved changes. Leave anyway?"),
+      accept: () => resolve(true),
+      reject: () => resolve(false),
+    }),
+  )
+}
+onBeforeRouteLeave(confirmNavigation)
+onBeforeRouteUpdate(confirmNavigation)
+
+async function saveChanges() {
+  if (busy.value || !editorDirty.value || !generalForm.value?.reportValidity()) return
   busy.value = true
   errorMessage.value = ""
+  completedSections.value = []
+  Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
+  let section = ""
+  const completed = []
   try {
-    const result = await post("action", generalChanges())
-    const fresh = await getData(data.value.id)
-    // Other sections may contain unsaved values; refresh only the saved section.
-    copyGeneral(fresh)
-    copySessions(fresh, true)
-    Object.assign(data.value, {
-      course: fresh.course,
-      teachers: fresh.teachers,
-      categories: fresh.categories,
-      rooms: fresh.rooms,
-      languages: fresh.languages,
-      sessions: fresh.sessions,
-      canPropagate: fresh.canPropagate,
-    })
-    if (result.visualCodeInUse) showWarningNotification(t("This visual code is already used by another course."))
-    showSuccessNotification(t("Saved."))
+    // Save explicit tutor selections before automatic propagation adds course teachers.
+    for (const session of dirtySessions.value) {
+      section = t("Tutors") + " · " + session.title
+      await saveCoaches(session.id)
+      completed.push(section)
+    }
+    if (generalDirty.value) {
+      section = t("Course information")
+      await saveGeneral()
+      completed.push(section)
+    }
+    if (extraDirty.value) {
+      section = t("Extra fields")
+      await saveExtras()
+      completed.push(section)
+    }
+    // Never delete an existing picture until all preceding changes have succeeded.
+    if (removePicture.value || stagedPreview.value) {
+      section = t("Course picture")
+      await savePicture()
+      completed.push(section)
+    }
+    showSuccessNotification(t("Changes saved"))
   } catch (error) {
-    displayError(error)
+    completedSections.value = completed
+    if (error?.response?.data?.fieldErrors) Object.assign(fieldErrors, error.response.data.fieldErrors)
+    const reason = error?.response?.data?.error || (error?.response ? t("Saving failed.") : error?.message)
+    errorMessage.value = [section, reason || t("Saving failed.")].join(" · ")
+    showErrorNotification(errorMessage.value)
   } finally {
     busy.value = false
   }
+}
+
+async function saveGeneral() {
+  const result = await post("action", generalChanges())
+  const fresh = await getData(data.value.id)
+  copyGeneral(fresh)
+  copySessions(fresh, true)
+  Object.assign(data.value, {
+    course: fresh.course,
+    teachers: fresh.teachers,
+    categories: fresh.categories,
+    rooms: fresh.rooms,
+    languages: fresh.languages,
+    sessions: fresh.sessions,
+    canPropagate: fresh.canPropagate,
+  })
+  if (result.visualCodeInUse) showWarningNotification(t("This visual code is already used by another course."))
 }
 
 async function saveCatalogue() {
@@ -737,19 +843,9 @@ async function saveCatalogue() {
 }
 
 async function saveCoaches(id) {
-  if (busy.value || !coachesDirty(id)) return
-  busy.value = true
-  errorMessage.value = ""
-  try {
-    const selected = teacherIds(sessionValues[id])
-    await post("coaches-action", { sessionId: id, coaches: selected, original: sessionOriginal[id] })
-    sessionOriginal[id] = selected
-    showSuccessNotification(t("Saved."))
-  } catch (error) {
-    displayError(error)
-  } finally {
-    busy.value = false
-  }
+  const selected = teacherIds(sessionValues[id])
+  await post("coaches-action", { sessionId: id, coaches: selected, original: sessionOriginal[id] })
+  sessionOriginal[id] = selected
 }
 
 function searchTeachers(query) {
@@ -757,6 +853,23 @@ function searchTeachers(query) {
 }
 function searchCoaches(query) {
   return baseService.get(endpoint("search-data"), { ...context, q: query, type: "coaches" }, requestConfig)
+}
+
+function readOnlyMessage(reason) {
+  switch (reason) {
+    case "duplicate_rows":
+      return t("This field has multiple stored values. Review the duplicate records before editing.")
+    case "checkbox_options":
+      return t("The stored checkbox value does not identify individual options.")
+    case "asset_url":
+      return t("This file has no safe local preview.")
+    case "missing_options":
+      return t("No choices are configured for this field.")
+    case "unknown_option":
+      return t("A saved choice is no longer available. The original value has been preserved.")
+    default:
+      return t("Read only")
+  }
 }
 
 function frozenLabel(field) {
@@ -801,57 +914,52 @@ function appendExtra(payload, field) {
 }
 
 async function saveExtras() {
-  if (busy.value || !extraDirty.value) return
-  busy.value = true
-  errorMessage.value = ""
-  Object.keys(fieldErrors).forEach((key) => delete fieldErrors[key])
-  try {
-    const payload = new FormData()
-    const original = {}
-    for (const field of changedExtras.value) {
-      payload.append("changed_fields[]", field.variable)
-      original[field.variable] = extraOriginal[field.variable]
-      appendExtra(payload, field)
-    }
-    payload.set("original", JSON.stringify(original))
-    await post("extra-action", payload)
-    const fresh = await getData(data.value.id)
-    data.value.extraFields = fresh.extraFields
-    copyExtras(fresh)
-    showSuccessNotification(t("Saved."))
-  } catch (error) {
-    if (error?.response?.data?.fieldErrors) Object.assign(fieldErrors, error.response.data.fieldErrors)
-    displayError(error)
-  } finally {
-    busy.value = false
+  const payload = new FormData()
+  const original = {}
+  for (const field of changedExtras.value) {
+    payload.append("changed_fields[]", field.variable)
+    original[field.variable] = extraOriginal[field.variable]
+    appendExtra(payload, field)
   }
+  payload.set("original", JSON.stringify(original))
+  await post("extra-action", payload)
+  const fresh = await getData(data.value.id)
+  data.value.extraFields = fresh.extraFields
+  copyExtras(fresh)
 }
 
-function confirmDeletePicture() {
-  requireConfirmation({ message: t("Delete picture"), accept: () => savePicture(true) })
+function togglePictureRemoval() {
+  if (removePicture.value) {
+    removePicture.value = false
+    return
+  }
+  requireConfirmation({
+    message: t("Delete picture"),
+    accept: () => {
+      if (!busy.value && !stagedPreview.value) removePicture.value = true
+    },
+  })
 }
 
-async function savePicture(remove) {
-  if (busy.value) return
+async function savePicture() {
   const file = uppy.value.getFiles()[0]
-  if (!remove && !file) return
-  busy.value = true
-  errorMessage.value = ""
-  try {
-    const payload = new FormData()
-    payload.set("original", JSON.stringify(data.value.pictureRevision))
-    if (remove) payload.set("delete", "1")
-    else payload.set("picture", file.data, file.name)
-    const result = await post("picture-action", payload)
-    data.value.pictureRevision = result.pictureRevision
-    data.value.pictureUrl = result.pictureUrl
-    pictureUrl.value = `${result.pictureUrl}${result.pictureUrl.includes("?") ? "&" : "?"}v=${Date.now()}`
-    resetPicture()
-    showSuccessNotification(t("Saved."))
-  } catch (error) {
-    displayError(error)
-  } finally {
-    busy.value = false
+  const payload = new FormData()
+  const revision = data.value.pictureRevision
+  payload.set("original", JSON.stringify(revision))
+  if (file) payload.set("picture", file.data, file.name)
+  else if (removePicture.value) payload.set("delete", "1")
+  else throw new Error(t("The picture could not be uploaded"))
+  const result = await post("picture-action", payload)
+  if (
+    !Array.isArray(result?.pictureRevision) ||
+    !result.pictureUrl ||
+    (file ? !result.pictureRevision.length || same(result.pictureRevision, revision) : result.pictureRevision.length)
+  ) {
+    throw new Error(t("The picture could not be uploaded"))
   }
+  data.value.pictureRevision = result.pictureRevision
+  data.value.pictureUrl = result.pictureUrl
+  pictureUrl.value = `${result.pictureUrl}${result.pictureUrl.includes("?") ? "&" : "?"}v=${Date.now()}`
+  resetPicture()
 }
 </script>

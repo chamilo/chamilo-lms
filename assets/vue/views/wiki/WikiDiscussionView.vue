@@ -96,53 +96,32 @@
     </BaseToolbar>
 
     <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
-      <div
+    <template v-else-if="!loadFailed">
+      <BaseMessage
         v-if="!discussion.visible && discussion.canManage"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{ t("This discussion is hidden from learners") }}
-      </div>
+      </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex min-w-0 items-center gap-2">
-            <BaseIcon icon="comment" size="small" />
-            <h1
-              class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90"
-            >
-              {{ t("Discussion") }}: {{ discussion.title }}
-            </h1>
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${t('Discussion')}: ${discussion.title}`"
+          icon="comment"
+          size="3"
+        />
 
         <div class="grid gap-4 md:grid-cols-3">
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-600">
+            <div class="text-sm text-gray-90">
               {{ t("Comments on this page") }}
             </div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
@@ -150,7 +129,7 @@
             </div>
           </div>
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-600">
+            <div class="text-sm text-gray-90">
               {{ t("Number of comments scored") }}
             </div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
@@ -158,7 +137,7 @@
             </div>
           </div>
           <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-600">{{ t("Average rating") }}</div>
+            <div class="text-sm text-gray-90">{{ t("Average rating") }}</div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
               {{ formattedAverage }} / 10
             </div>
@@ -167,7 +146,7 @@
 
         <div
           v-if="discussion.latestAuthorName || formattedLatestUpdatedAt"
-          class="mt-4 text-sm text-gray-600"
+          class="mt-4 text-sm text-gray-90"
         >
           <span v-if="discussion.latestAuthorName">
             {{ t("The latest version was edited by") }}:
@@ -180,53 +159,40 @@
             formattedLatestUpdatedAt
           }}</span>
         </div>
-      </BaseCard>
+      </section>
 
-      <BaseCard v-if="discussion.canComment">
-        <template #title>{{ t("Add comment") }}</template>
+      <section v-if="discussion.canComment">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Add comment')"
+          size="3"
+        />
 
         <form class="space-y-4" @submit.prevent="submitComment">
-          <div>
-            <label
-              for="wiki_discussion_comment"
-              class="mb-2 block text-sm font-medium text-gray-90"
-            >
-              {{ t("Comments") }}
-            </label>
-            <textarea
-              id="wiki_discussion_comment"
-              v-model="form.comment"
-              name="comment"
-              rows="5"
-              class="w-full rounded-lg border border-gray-30 bg-white px-3 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none"
-              :placeholder="t('Comments')"
-            ></textarea>
-          </div>
+          <BaseTextAreaWithVuelidate
+            id="wiki_discussion_comment"
+            v-model="form.comment"
+            :label="t('Comments')"
+            :vuelidate-property="commentValidation.comment"
+            name="comment"
+            rows="5"
+          />
 
           <div class="max-w-xs">
-            <label
-              for="wiki_discussion_rating"
-              class="mb-2 block text-sm font-medium text-gray-90"
-            >
-              {{ t("Rating") }}
-            </label>
-            <select
+            <BaseSelect
               id="wiki_discussion_rating"
-              v-model="form.rating"
-              name="rating"
-              class="w-full rounded-lg border border-gray-30 bg-white px-3 py-2 text-sm text-gray-90 focus:border-primary focus:outline-none disabled:bg-gray-20"
+              :model-value="form.rating"
               :disabled="!discussion.canRate"
+              :label="t('Rating')"
+              :options="ratingOptions"
+              allow-clear
+              name="rating"
+              @update:model-value="form.rating = $event ?? ''"
+            />
+            <p
+              v-if="!discussion.canRate"
+              class="-mt-4 text-xs text-gray-90"
             >
-              <option value="">-</option>
-              <option
-                v-for="rating in ratingOptions"
-                :key="rating"
-                :value="String(rating)"
-              >
-                {{ rating }}
-              </option>
-            </select>
-            <p v-if="!discussion.canRate" class="mt-2 text-xs text-gray-500">
               {{ t("Ratings are blocked in this discussion") }}
             </p>
           </div>
@@ -239,17 +205,21 @@
             @click="submitComment"
           />
         </form>
-      </BaseCard>
+      </section>
 
-      <div
+      <BaseMessage
         v-else-if="!discussion.commentsOpen"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+        type="warning"
       >
         {{ t("New comments are blocked in this discussion") }}
-      </div>
+      </BaseMessage>
 
-      <BaseCard>
-        <template #title>{{ t("Comments") }}</template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Comments')"
+          size="3"
+        />
 
         <div v-if="discussion.comments.length" class="space-y-4">
           <article
@@ -258,7 +228,7 @@
             class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
           >
             <div
-              class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-600"
+              class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-90"
             >
               <span class="font-semibold text-gray-90">{{
                 comment.authorName
@@ -270,7 +240,7 @@
               <template v-if="comment.rating !== null">
                 <span>·</span>
                 <span
-                  class="inline-flex items-center gap-1 font-medium text-yellow-700"
+                  class="inline-flex items-center gap-1 font-medium text-warning"
                 >
                   <BaseIcon icon="tracking" size="small" />
                   {{ t("Rating") }}: {{ comment.rating }} / 10
@@ -285,37 +255,49 @@
           </article>
         </div>
 
-        <div v-else class="py-8 text-center text-sm italic text-gray-500">
+        <div v-else class="py-8 text-center text-sm italic text-gray-90">
           {{ t("No comments yet.") }}
         </div>
-      </BaseCard>
+      </section>
     </template>
   </section>
 </template>
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue";
+import useVuelidate from "@vuelidate/core";
+import { helpers, required } from "@vuelidate/validators";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 
 const isLoading = ref(false);
 const isManaging = ref(false);
 const isSubmitting = ref(false);
-const errorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const discussion = reactive(createEmptyDiscussion());
 const form = reactive({ comment: "", rating: "" });
-const ratingOptions = Array.from({ length: 11 }, (_, index) => index);
+const commentValidation = useVuelidate(
+  { comment: { required: helpers.withMessage(t("A comment is required"), required) } },
+  form,
+);
+const ratingOptions = Array.from({ length: 11 }, (_, index) => ({
+  label: String(index),
+  value: String(index),
+}));
 
 const formattedAverage = computed(() =>
   Number(discussion.averageRating || 0).toFixed(2),
@@ -411,7 +393,7 @@ function getErrorMessage(error) {
 
 async function loadDiscussion() {
   isLoading.value = true;
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getDiscussion(
@@ -421,7 +403,8 @@ async function loadDiscussion() {
     Object.assign(discussion, createEmptyDiscussion(), response);
   } catch (error) {
     console.error("Error loading Wiki discussion", error);
-    errorMessage.value = getErrorMessage(error);
+    loadFailed.value = true;
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isLoading.value = false;
   }
@@ -432,14 +415,11 @@ async function submitComment() {
     return;
   }
 
-  if (!form.comment.trim()) {
-    errorMessage.value = t("A comment is required");
+  if (!(await commentValidation.value.$validate())) {
     return;
   }
 
   isSubmitting.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.addDiscussionComment(Number(route.params.pageId), getContextParams(), {
@@ -448,11 +428,12 @@ async function submitComment() {
     });
     form.comment = "";
     form.rating = "";
-    successMessage.value = t("Comment added");
+    commentValidation.value.$reset();
+    showSuccessNotification(t("Comment added"));
     await loadDiscussion();
   } catch (error) {
     console.error("Error adding Wiki discussion comment", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isSubmitting.value = false;
   }
@@ -460,16 +441,14 @@ async function submitComment() {
 
 async function executeAction(action, message) {
   isManaging.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await action();
-    successMessage.value = t(message);
+    showSuccessNotification(t(message));
     await loadDiscussion();
   } catch (error) {
     console.error("Error managing Wiki discussion", error);
-    errorMessage.value = getErrorMessage(error);
+    showErrorNotification(getErrorMessage(error));
   } finally {
     isManaging.value = false;
   }

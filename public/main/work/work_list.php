@@ -4,10 +4,10 @@
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
@@ -20,12 +20,12 @@ if (empty($workId) || empty($courseInfo)) {
 }
 $course = api_get_course_entity();
 
-// Student publications are saved with the iid in a LP
+// Assignments are saved with the iid in a LP
 $origin = api_get_origin();
 if ('learnpath' === $origin) {
     $em = Database::getManager();
-    /** @var CStudentPublication $work */
-    $work = $em->getRepository(CStudentPublication::class)->find($workId);
+    /** @var CAssignment $work */
+    $work = $em->getRepository(CAssignment::class)->find($workId);
     if ($work) {
         $workId = $work->getIid();
     }
@@ -70,9 +70,9 @@ $actionsLeft = '<a href="'.api_get_path(WEB_CODE_PATH).'work/work.php?'.api_get_
     Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, sprintf(get_lang('Back to %s'), get_lang('Assignment list'))).'</a>';
 
 $actionsRight = '';
-$onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_student_publication_per_user'));
+$onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_assignment_per_user'));
 if (api_is_allowed_to_session_edit(false, true) && !empty($workId) && !api_is_invitee()) {
-    $assignment = Container::getStudentPublicationRepository()->find($workId);
+    $assignment = Container::getAssignmentRepository()->find($workId);
     $url = ($assignment ? getWorkSubmitUrl($assignment, (int) $courseInfo['real_id'], api_get_session_id(), api_get_group_id()) : null)
         ?? api_get_path(WEB_CODE_PATH).'work/upload.php?'.api_get_cidreq().'&id='.$workId;
     $actionsRight = Display::url(

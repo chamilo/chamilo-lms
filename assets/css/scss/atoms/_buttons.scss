@@ -450,3 +450,24 @@
     }
   }
 }
+
+// Borderless on/off button (BaseToggleButton with without-borders): a primary tint marks the "on" state.
+.p-button.toggle-button {
+  @apply border-none;
+
+  &--off {
+    @apply bg-white text-black;
+
+    &:not(:disabled) {
+      @apply hover:bg-primary-light hover:text-primary;
+    }
+  }
+
+  &--on {
+    @apply bg-primary-light text-primary;
+
+    &:not(:disabled) {
+      @apply hover:bg-primary-border hover:text-primary;
+    }
+  }
+}

@@ -6,14 +6,18 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Admin;
 
+use Chamilo\CoreBundle\Entity\ExtraField as CourseField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const FILTER_VALIDATE_INT;
 
@@ -23,7 +27,92 @@ final readonly class CourseCreationExtraFieldFormService
     public function __construct(
         private UserExtraFieldFormService $form,
         private TranslatorInterface $translator,
+        private LanguageRepository $languages,
+        private SettingsManager $settings,
+        private EntityManagerInterface $em,
     ) {}
+
+    /**
+     * @return array{array<int, CourseField>, array<string, array<string, mixed>>}
+     */
+    public function courseMetadata(): array
+    {
+        $fields = $this->em->createQueryBuilder()
+            ->select('f', 'o')
+            ->from(CourseField::class, 'f')
+            ->leftJoin('f.options', 'o')
+            ->where('f.itemType = :type')
+            ->setParameter('type', CourseField::COURSE_FIELD_TYPE)
+            ->orderBy('f.fieldOrder', 'ASC')
+            ->addOrderBy('f.id', 'ASC')
+            ->addOrderBy('o.optionOrder', 'ASC')
+            ->addOrderBy('o.id', 'ASC')
+            ->getQuery()->getResult()
+        ;
+        $entities = $metadata = [];
+        foreach ($fields as $entity) {
+            $entities[$entity->getId()] = $entity;
+            $options = [];
+            foreach ($entity->getOptions() as $option) {
+                $options[] = [
+                    'id' => $option->getId(),
+                    'option_value' => $option->getValue(),
+                    'display_text' => $option->getDisplayText(),
+                ];
+            }
+            $metadata[$entity->getVariable()] = [
+                'id' => $entity->getId(),
+                'variable' => $entity->getVariable(),
+                'value_type' => $entity->getValueType(),
+                'display_text' => $entity->getDisplayText(),
+                'helper_text' => $entity->getHelperText(),
+                'default_value' => $entity->getDefaultValue(),
+                'visible_to_self' => $entity->isVisibleToSelf(),
+                'changeable' => $entity->isChangeable(),
+                'options' => $options,
+            ];
+        }
+
+        return [$entities, $metadata];
+    }
+
+    /**
+     * @param array<string, mixed> $mapping
+     *
+     * @return array<string, mixed>
+     */
+    private function prefillValues(User $actor, array $mapping): array
+    {
+        $sources = array_values(array_unique(array_filter($mapping, 'is_string')));
+        if ([] === $sources) {
+            return [];
+        }
+        $fields = $this->em->getRepository(CourseField::class)->findBy([
+            'itemType' => CourseField::USER_FIELD_TYPE,
+            'variable' => $sources,
+        ]);
+        $result = $ids = [];
+        foreach ($fields as $field) {
+            $result[$field->getVariable()] = '';
+            $ids[] = (int) $field->getId();
+        }
+        $rows = $this->em->getRepository(ExtraFieldValues::class)
+            ->getByItemIdsAndFieldIds([(int) $actor->getId()], $ids, CourseField::USER_FIELD_TYPE)
+        ;
+        $seen = [];
+        foreach ($rows as $row) {
+            $field = $row->getField();
+            $key = $field->getVariable();
+            if (isset($seen[$key]) && $seen[$key] < $row->getId()) {
+                continue;
+            }
+            $seen[$key] = $row->getId();
+            $value = $row->getFieldValue() ?? '';
+            $result[$key] = CourseField::FIELD_TYPE_SELECT_MULTIPLE === $field->getValueType() ? explode(';', $value) : $value;
+        }
+
+        return $result;
+    }
 
     /**
      * @return list<array<string, mixed>>
@@ -34,26 +123,23 @@ final readonly class CourseCreationExtraFieldFormService
         $required = \is_array($mandatory) && \is_array($mandatory['fields'] ?? null) ? $mandatory['fields'] : [];
         $prefill = api_get_setting('course.course_creation_user_course_extra_field_relation_to_prefill', true);
         $prefill = \is_array($prefill) && \is_array($prefill['fields'] ?? null) ? $prefill['fields'] : [];
-        $metadata = [];
-        foreach ((new ExtraField('course'))->get_all([], 'option_order') as $field) {
-            if (!empty($field['visible_to_self'])) {
-                $metadata[$field['variable']] = $field;
-            }
-        }
-
+        [, $metadata] = $this->courseMetadata();
+        $metadata = array_filter($metadata, static fn (array $field): bool => $field['visible_to_self']);
+        $values = $this->prefillValues($actor, array_intersect_key($prefill, $metadata));
         $definitions = [];
-        foreach ($this->form->buildDefinitions(array_keys($metadata), 'course') as $field) {
+        foreach ($this->form->buildDefinitionsFromRows($metadata) as $field) {
             $variable = $field['variable'];
             $type = $field['valueType'];
+            $field['id'] = $metadata[$variable]['id'];
             $field['required'] = ExtraField::FIELD_TYPE_DIVIDER !== $type && \in_array($variable, $required, true);
             $field['readOnly'] = empty($metadata[$variable]['changeable']);
             $field = $this->withRadioDefaults($field);
             $value = $field['defaultValue'];
             if ('multiple_language' === $variable && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $type
-                && 'true' === api_get_setting('language.allow_course_multiple_languages')
+                && 'true' === $this->settings->getSetting('language.allow_course_multiple_languages', true)
             ) {
                 $options = [];
-                foreach (api_get_languages() as $locale => $name) {
+                foreach ($this->languages->getAllAvailableToArray() as $locale => $name) {
                     $options[] = ['value' => $locale, 'label' => $name];
                 }
                 $field['options'] = $options;
@@ -62,7 +148,6 @@ final readonly class CourseCreationExtraFieldFormService
                 && !\in_array($type, [ExtraField::FIELD_TYPE_FILE, ExtraField::FIELD_TYPE_FILE_IMAGE, ExtraField::FIELD_TYPE_DIVIDER], true)
             ) {
                 $source = $prefill[$variable];
-                $values = UserManager::get_extra_user_data_by_field((int) $actor->getId(), $source);
                 if (\array_key_exists($source, $values)) {
                     $value = $values[$source];
                 }
@@ -85,10 +170,10 @@ final readonly class CourseCreationExtraFieldFormService
     {
         $field = $this->withRadioDefaults($field);
         if ('multiple_language' === $field['variable'] && ExtraField::FIELD_TYPE_SELECT_MULTIPLE === $field['valueType']
-            && 'true' === api_get_setting('language.allow_course_multiple_languages')
+            && 'true' === $this->settings->getSetting('language.allow_course_multiple_languages', true)
         ) {
             $field['options'] = [];
-            foreach (api_get_languages() as $locale => $name) {
+            foreach ($this->languages->getAllAvailableToArray() as $locale => $name) {
                 $field['options'][] = ['value' => $locale, 'label' => $name];
             }
         }
@@ -183,7 +268,7 @@ final readonly class CourseCreationExtraFieldFormService
             $params[$key] = $value;
         }
         $filtered = new Request([], $params, [], [], $files);
-        $errors += $this->form->validate($filtered, $definitions);
+        $errors += $this->form->validate($filtered, $definitions, true);
         if ([] !== $errors) {
             return ['values' => [], 'errors' => $errors];
         }

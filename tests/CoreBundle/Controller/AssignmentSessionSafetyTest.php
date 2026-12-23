@@ -13,7 +13,7 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -31,21 +31,21 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $secondId = $ctx['secondCopy']->getIid();
         $this->createClientWithCredentials()->request(
             'DELETE',
-            '/api/c_student_publications/'.$originalId.'?cid='.$ctx['course']->getId(),
+            '/api/c_assignments/'.$originalId.'?cid='.$ctx['course']->getId(),
         );
         self::assertResponseStatusCodeSame(409);
 
         $em = $this->getEntityManager();
         $em->clear();
-        self::assertNotNull($em->find(CStudentPublication::class, $originalId));
-        self::assertSame($originalId, $em->find(CStudentPublication::class, $firstId)->getPublicationParent()->getIid());
-        self::assertSame($originalId, $em->find(CStudentPublication::class, $secondId)->getPublicationParent()->getIid());
+        self::assertNotNull($em->find(CAssignment::class, $originalId));
+        self::assertSame($originalId, $em->find(CAssignment::class, $firstId)->getPublicationParent()->getIid());
+        self::assertSame($originalId, $em->find(CAssignment::class, $secondId)->getPublicationParent()->getIid());
     }
 
     public function testDirectItemAccessRequiresTheExactSessionAndDoesNotExposeTheOriginal(): void
     {
         $ctx = $this->createScenario('item_context');
-        $base = '/api/c_student_publications/';
+        $base = '/api/c_assignments/';
         $query = '?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId();
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
 
@@ -66,11 +66,11 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         self::assertNull($data['publicationParent'] ?? null);
 
         $em = $this->getEntityManager();
-        $copy = $em->find(CStudentPublication::class, $ctx['firstCopy']->getIid());
+        $copy = $em->find(CAssignment::class, $ctx['firstCopy']->getIid());
         $course = $em->find(Course::class, $ctx['course']->getId());
         $session = $em->find(Session::class, $ctx['first']->getId());
         $student = $em->find(User::class, $ctx['student']->getId());
-        $submission = (new CStudentPublication())
+        $submission = (new CAssignment())
             ->setTitle('Session answer for item context')
             ->setFiletype('file')
             ->setUser($student)
@@ -91,7 +91,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $client = $this->createClientWithCredentials($this->getUserToken([], true));
         $client->request('DELETE', $base.$ctx['secondCopy']->getIid().$query);
         self::assertResponseStatusCodeSame(403);
-        self::assertNotNull($this->getEntityManager()->find(CStudentPublication::class, $ctx['secondCopy']->getIid()));
+        self::assertNotNull($this->getEntityManager()->find(CAssignment::class, $ctx['secondCopy']->getIid()));
     }
 
     public function testCustomAssignmentEndpointsNeverFallBackToBaseOrAnotherSession(): void
@@ -140,7 +140,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
             foreach ([$ctx['original'], $ctx['secondCopy']] as $assignment) {
                 $client->request(
                     'POST',
-                    '/api/c_student_publications/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
+                    '/api/c_assignments/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
                     [
                         'headers' => ['Content-Type' => 'multipart/form-data'],
                         'extra' => [
@@ -164,7 +164,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
 
         $em = $this->getEntityManager();
         $em->clear();
-        $repo = $em->getRepository(CStudentPublication::class);
+        $repo = $em->getRepository(CAssignment::class);
         foreach ([$ctx['original'], $ctx['firstCopy'], $ctx['secondCopy']] as $assignment) {
             self::assertSame(0, $repo->count(['publicationParent' => $assignment->getIid(), 'filetype' => 'file']));
         }
@@ -176,7 +176,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
         $response = $client->request(
             'POST',
-            '/api/c_student_publications/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
+            '/api/c_assignments/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
             [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => [
@@ -197,8 +197,8 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $id = (int) $response->toArray()['iid'];
         $em = $this->getEntityManager();
         $em->clear();
-        $submission = $em->find(CStudentPublication::class, $id);
-        self::assertInstanceOf(CStudentPublication::class, $submission);
+        $submission = $em->find(CAssignment::class, $id);
+        self::assertInstanceOf(CAssignment::class, $submission);
         self::assertSame($ctx['firstCopy']->getIid(), $submission->getPublicationParent()->getIid());
         self::assertSame($ctx['firstCopy']->getResourceNode()->getId(), $submission->getResourceNode()->getParent()->getId());
         self::assertSame($ctx['first']->getId(), $submission->getFirstResourceLink()->getSession()->getId());
@@ -230,7 +230,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         try {
             $response = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']))->request(
                 'POST',
-                '/api/c_student_publications/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
+                '/api/c_assignments/upload?cid='.$ctx['course']->getId().'&sid='.$ctx['first']->getId(),
                 [
                     'headers' => ['Content-Type' => 'multipart/form-data'],
                     'extra' => [
@@ -254,8 +254,8 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
 
         $em = $this->getEntityManager();
         $em->clear();
-        $submission = $em->find(CStudentPublication::class, $id);
-        self::assertInstanceOf(CStudentPublication::class, $submission);
+        $submission = $em->find(CAssignment::class, $id);
+        self::assertInstanceOf(CAssignment::class, $submission);
         self::assertSame($ctx['firstCopy']->getIid(), $submission->getPublicationParent()->getIid());
         self::assertSame($ctx['firstCopy']->getResourceNode()->getId(), $submission->getResourceNode()->getParent()->getId());
         self::assertSame($ctx['first']->getId(), $submission->getFirstResourceLink()->getSession()->getId());
@@ -273,7 +273,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $assignment->setExtensions('txt');
         $this->getEntityManager()->flush();
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['student']));
-        $url = '/api/c_student_publications/upload?cid='.$courseId.'&sid='.$sessionId;
+        $url = '/api/c_assignments/upload?cid='.$courseId.'&sid='.$sessionId;
         $paths = [];
 
         try {
@@ -315,8 +315,8 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
             $submissionId = (int) $response->toArray()['iid'];
             $em = $this->getEntityManager();
             $em->clear();
-            $submission = $em->find(CStudentPublication::class, $submissionId);
-            self::assertInstanceOf(CStudentPublication::class, $submission);
+            $submission = $em->find(CAssignment::class, $submissionId);
+            self::assertInstanceOf(CAssignment::class, $submission);
             self::assertSame($assignmentId, $submission->getPublicationParent()->getIid());
             self::assertSame($studentId, $submission->getUser()->getId());
             $file = $submission->getResourceNode()->getFirstResourceFile();
@@ -363,7 +363,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
             self::assertResponseStatusCodeSame(403);
             self::assertStringContainsString('You have reached the maximum number of submissions.', $response->getContent(false));
             self::assertSame(1, (int) $this->getEntityManager()->getConnection()->fetchOne(
-                "SELECT COUNT(*) FROM c_student_publication WHERE parent_id = ? AND user_id = ? AND filetype = 'file'",
+                "SELECT COUNT(*) FROM c_assignment WHERE parent_id = ? AND user_id = ? AND filetype = 'file'",
                 [$assignmentId, $studentId],
             ));
         } finally {
@@ -376,7 +376,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
     }
 
     /**
-     * @return array{course: Course, first: Session, student: User, original: CStudentPublication, firstCopy: CStudentPublication, secondCopy: CStudentPublication}
+     * @return array{course: Course, first: Session, student: User, original: CAssignment, firstCopy: CAssignment, secondCopy: CAssignment}
      */
     private function createScenario(string $suffix): array
     {
@@ -399,7 +399,7 @@ final class AssignmentSessionSafetyTest extends AbstractApiTest
         $sessionRepo->addUserInCourse(Session::STUDENT, $student, $course, $first);
 
         $teacher = $this->getUser('admin');
-        $original = (new CStudentPublication())
+        $original = (new CAssignment())
             ->setTitle('Original assignment '.$suffix)
             ->setDescription('Instructions')
             ->setUser($teacher)

@@ -6,7 +6,7 @@
       :to="{ name: item.route }"
       class="flex items-center gap-3 px-4 py-2 rounded-xl transition-colors duration-200 group"
       :class="{
-        'bg-primary/10 text-primary font-semibold border border-primary': route.name === item.route,
+        'bg-primary-light text-primary font-semibold border border-primary': route.name === item.route,
         'text-gray-90 hover:bg-gray-15 hover:text-primary': route.name !== item.route
       }"
     >

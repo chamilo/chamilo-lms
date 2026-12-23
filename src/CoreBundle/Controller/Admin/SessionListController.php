@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Admin;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Event\AbstractEvent;
@@ -136,6 +137,18 @@ class SessionListController extends AbstractController
         ;
 
         $this->applyListTypeFilter($qb, $listType);
+
+        // With several access URLs, only list the sessions of the current one, as the legacy list did
+        if (api_is_multiple_url_enabled()) {
+            $accessUrlId = (int) api_get_current_access_url_id();
+            if (-1 !== $accessUrlId) {
+                $qb->andWhere(
+                    'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' aurs WHERE aurs.session = s AND aurs.url = :accessUrlId)'
+                )
+                    ->setParameter('accessUrlId', $accessUrlId)
+                ;
+            }
+        }
 
         // Keyword search
         if ('' !== $keyword) {

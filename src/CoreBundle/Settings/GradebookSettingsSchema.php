@@ -30,7 +30,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             'gradebook_locking_enabled' => 'false',
             'gradebook_default_grade_model_id' => '',
             'my_display_coloring' => 'false',
-            'student_publication_to_take_in_gradebook' => 'first',
+            'assignment_to_take_in_gradebook' => 'first',
             'gradebook_detailed_admin_view' => 'false',
             'gradebook_hide_graph' => 'false',
             'gradebook_hide_pdf_report_button' => 'false',
@@ -48,6 +48,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             'gradebook_flatview_extrafields_columns' => '',
             'gradebook_pdf_export_settings' => '',
             'allow_gradebook_comments' => 'false',
+            'gradebook_highlight_manual_validation' => 'false',
             'gradebook_display_extra_stats' => '',
             'gradebook_hide_table' => 'false',
             'gradebook_hide_link_to_item_for_student' => 'false',
@@ -58,7 +59,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             'gradebook_enable' => ['string'],
             'gradebook_number_decimals' => ['string'],
             'gradebook_default_weight' => ['string'],
-            'student_publication_to_take_in_gradebook' => ['string'],
+            'assignment_to_take_in_gradebook' => ['string'],
             'gradebook_detailed_admin_view' => ['string'],
         ];
 
@@ -80,7 +81,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             ->add('gradebook_locking_enabled', YesNoType::class)
             ->add('gradebook_default_grade_model_id')
             ->add('my_display_coloring', YesNoType::class)
-            ->add('student_publication_to_take_in_gradebook', ChoiceType::class, [
+            ->add('assignment_to_take_in_gradebook', ChoiceType::class, [
                 'choices' => [
                     'First' => 'first',
                     'Last' => 'last',
@@ -103,6 +104,7 @@ class GradebookSettingsSchema extends AbstractSettingsSchema
             ->add('gradebook_flatview_extrafields_columns', TextareaType::class)
             ->add('gradebook_pdf_export_settings', TextareaType::class)
             ->add('allow_gradebook_comments', YesNoType::class)
+            ->add('gradebook_highlight_manual_validation', YesNoType::class)
             ->add('gradebook_display_extra_stats', TextareaType::class)
             ->add('gradebook_hide_table', YesNoType::class)
             ->add('gradebook_hide_link_to_item_for_student', YesNoType::class)

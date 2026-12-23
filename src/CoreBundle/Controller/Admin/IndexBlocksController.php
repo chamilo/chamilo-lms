@@ -24,6 +24,9 @@ use Chamilo\CoreBundle\Repository\PageCategoryRepository;
 use Chamilo\CoreBundle\Repository\PageRepository;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\ContactCategoryVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SecurityReportVoter;
+use Chamilo\CoreBundle\Security\Authorization\Voter\SkillAdministrationVoter;
 use Chamilo\CoreBundle\Security\Authorization\Voter\SkillLevelAdministrationVoter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Plugin;
@@ -165,7 +168,7 @@ class IndexBlocksController extends BaseController
                 ];
             }
 
-            if ('true' === $this->settingsManager->getSetting('gradebook.gradebook_dependency')) {
+            if (\in_array($this->settingsManager->getSetting('gradebook.gradebook_dependency', true), ['true', true], true)) {
                 $json['gradebook'] = [
                     'id' => 'block-admin-gradebook',
                     'editable' => false,
@@ -231,7 +234,7 @@ class IndexBlocksController extends BaseController
 
     private function getItemsSecurity(): array
     {
-        return [
+        $items = [
             [
                 'class' => 'item-security-open-badges3',
                 'route' => ['name' => 'AdminOpenBadge3'],
@@ -244,30 +247,35 @@ class IndexBlocksController extends BaseController
             ],
             [
                 'class' => 'item-security-activities-audit',
-                'url' => '/main/admin/activities_audit.php',
+                'url' => '/admin/activities-audit',
                 'label' => $this->translator->trans('Activities audit'),
             ],
             [
                 'class' => 'item-security-login-attempts',
-                'url' => $this->generateUrl('admin_security_login_attempts'),
+                'route' => ['name' => 'AdminLoginAttempts'],
                 'label' => $this->translator->trans('Login attempts'),
             ],
             [
                 'class' => 'item-security-simple-ids',
-                'url' => $this->generateUrl('admin_security_simple_ids'),
+                'route' => ['name' => 'AdminSimpleIds'],
                 'label' => $this->translator->trans('Simple IDS'),
             ],
             [
                 'class' => 'item-security-password-strength',
-                'url' => $this->generateUrl('admin_security_password_strength'),
+                'route' => ['name' => 'AdminPasswordStrength'],
                 'label' => $this->translator->trans('Password strength checker'),
             ],
             [
                 'class' => 'item-security-file-integrity',
-                'url' => $this->generateUrl('admin_security_file_integrity'),
+                'route' => ['name' => 'AdminFileIntegrity'],
                 'label' => $this->translator->trans('File integrity'),
             ],
         ];
+        if (!$this->isGranted(SecurityReportVoter::VIEW)) {
+            $items = array_values(array_filter($items, static fn (array $item): bool => !\in_array($item['class'], ['item-security-login-attempts', 'item-security-simple-ids', 'item-security-file-integrity'], true)));
+        }
+
+        return $items;
     }
 
     private function getItemsUsers(): array
@@ -325,10 +333,10 @@ class IndexBlocksController extends BaseController
                 'label' => $this->translator->trans('Classes'),
             ];
 
-            if ('true' === $this->settingsManager->getSetting('admin.show_link_request_hrm_user')) {
+            if (\in_array($this->settingsManager->getSetting('admin.show_link_request_hrm_user', true), ['true', true], true)) {
                 $items[] = [
                     'class' => 'item-user-linking-requests',
-                    'url' => '/main/admin/user_linking_requests.php',
+                    'route' => ['name' => 'AdminStudentLinkingRequests'],
                     'label' => $this->translator->trans('Student linking requests'),
                 ];
             }
@@ -466,7 +474,7 @@ class IndexBlocksController extends BaseController
         if ('true' === $this->settingsManager->getSetting('gradebook.gradebook_enable_grade_model')) {
             $items[] = [
                 'class' => 'item-grade-model',
-                'url' => '/main/admin/grade_models.php',
+                'url' => '/admin/grade-models',
                 'label' => $this->translator->trans('Grading model'),
             ];
         }
@@ -662,7 +670,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-reports-catalog',
-            'url' => '/main/admin/reports_catalog.php',
+            'route' => ['name' => 'AdminReportsCatalog'],
             'label' => $this->translator->trans('Reports catalog'),
         ];
         $items[] = [
@@ -677,7 +685,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-teacher-time-report',
-            'url' => '/main/admin/teacher_time_report.php',
+            'route' => ['name' => 'AdminTeacherTime'],
             'label' => $this->translator->trans('Teachers time report'),
         ];
         $items[] = [
@@ -687,7 +695,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-special-export',
-            'url' => '/main/admin/special_exports.php',
+            'url' => '/admin/special-exports',
             'label' => $this->translator->trans('Special exports'),
         ];
         $items[] = [
@@ -785,14 +793,16 @@ class IndexBlocksController extends BaseController
             'route' => ['name' => 'SkillWheel'],
             'label' => $this->translator->trans('Skills wheel'),
         ];
-        $items[] = [
-            'class' => 'item-skill-import',
-            'url' => '/main/skills/skills_import.php',
-            'label' => $this->translator->trans('Skills import'),
-        ];
+        if ($this->isGranted(SkillAdministrationVoter::WRITE)) {
+            $items[] = [
+                'class' => 'item-skill-import',
+                'route' => ['name' => 'AdminSkillImport'],
+                'label' => $this->translator->trans('Skills import'),
+            ];
+        }
         $items[] = [
             'class' => 'item-skill-list',
-            'url' => '/main/skills/skill_list.php',
+            'route' => ['name' => 'AdminSkillDefinitions'],
             'label' => $this->translator->trans('Manage skills'),
         ];
         if ($this->isGranted(SkillLevelAdministrationVoter::MANAGE)) {
@@ -810,7 +820,7 @@ class IndexBlocksController extends BaseController
         ];
         $items[] = [
             'class' => 'item-skill-gradebook',
-            'url' => '/main/skills/skills_gradebook.php',
+            'route' => ['name' => 'AdminSkillGradebooks'],
             'label' => $this->translator->trans('Skills and assessments'),
         ];
 
@@ -827,7 +837,7 @@ class IndexBlocksController extends BaseController
         $items = [];
         $items[] = [
             'class' => 'item-gradebook-list',
-            'url' => '/main/admin/gradebook_list.php',
+            'route' => ['name' => 'AdminGradebooks'],
             'label' => $this->translator->trans('List'),
         ];
 
@@ -837,16 +847,20 @@ class IndexBlocksController extends BaseController
     private function getItemsPrivacy(): array
     {
         $items = [];
-        $items[] = [
-            'class' => 'item-privacy-consent',
-            'url' => '/main/admin/user_list_consent.php',
-            'label' => $this->translator->trans('User list'),
-        ];
-        $items[] = [
-            'class' => 'item-gdpr-parties',
-            'route' => ['name' => 'ThirdPartyManager'],
-            'label' => $this->translator->trans('Third parties (GDPR)'),
-        ];
+        if ($this->isGranted(GdprAdministrationVoter::VIEW)) {
+            $items[] = [
+                'class' => 'item-privacy-consent',
+                'route' => ['name' => 'AdminGdprRequests'],
+                'label' => $this->translator->trans('User list'),
+            ];
+        }
+        if ($this->isGranted(GdprAdministrationVoter::SHARED)) {
+            $items[] = [
+                'class' => 'item-gdpr-parties',
+                'route' => ['name' => 'ThirdPartyManager'],
+                'label' => $this->translator->trans('Third parties (GDPR)'),
+            ];
+        }
 
         return $items;
     }

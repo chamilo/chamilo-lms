@@ -818,7 +818,6 @@ class Statistics
             'learnpath',
             'link',
             'quiz',
-            'student_publication',
             'user',
             'forum',
             'glossary',

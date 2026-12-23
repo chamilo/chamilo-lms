@@ -449,7 +449,7 @@ final class CourseReportingQueryService
                 ['key' => 'title', 'label' => 'Name', 'type' => 'text'],
                 ['key' => 'timeSeconds', 'label' => 'Time', 'type' => 'duration'],
                 ['key' => 'averageTimeSeconds', 'label' => 'Average time in the course', 'type' => 'duration'],
-                ['key' => 'learningPathProgress', 'label' => 'Course progress', 'type' => 'percent'],
+                ['key' => 'learningPathProgress', 'label' => 'Progress', 'type' => 'percent'],
                 ['key' => 'exerciseAverage', 'label' => 'Exercise average', 'type' => 'percent'],
             ],
             'items' => $items,
@@ -1429,7 +1429,7 @@ final class CourseReportingQueryService
     private function getCourseWideCounts(CourseReportingContext $context): array
     {
         return [
-            'assignments' => $this->countLinkedResources('c_student_publication', $context),
+            'assignments' => $this->countLinkedResources('c_assignment', $context),
             'messages' => $this->countLinkedResources('c_forum_post', $context),
         ];
     }
@@ -1442,7 +1442,7 @@ final class CourseReportingQueryService
             return 0;
         }
 
-        if (!\in_array($resourceTable, ['c_student_publication', 'c_forum_post'], true)) {
+        if (!\in_array($resourceTable, ['c_assignment', 'c_forum_post'], true)) {
             return 0;
         }
 

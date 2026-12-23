@@ -212,77 +212,57 @@
     </BaseToolbar>
 
     <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <template v-else>
-      <div
+    <template v-else-if="!loadFailed">
+      <BaseMessage
         v-if="wikiPage.isInheritedFromCourse"
-        class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{
           t(
             "This page comes from the base course. Saving it will create a version for the current session.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="wikiPage.assignmentNotStarted"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
-        role="status"
+        type="info"
       >
         {{ t("The Wiki assignment has not started yet.") }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="wikiPage.assignmentClosed"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-        role="status"
+        type="danger"
       >
         {{ t("The Wiki assignment deadline has passed.") }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-else-if="wikiPage.assignmentLate"
-        class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
-        role="status"
+        type="warning"
       >
         {{
           t(
             "The Wiki assignment deadline has passed, but delayed submission is allowed.",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <BaseCard v-if="wikiPage.hasTask">
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon icon="file-text" size="small" />
-            <span>{{ t("Description of the assignment") }}</span>
-          </div>
-        </template>
+      <section v-if="wikiPage.hasTask">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Description of the assignment')"
+          icon="file-text"
+          size="3"
+        />
 
         <div
           class="break-words text-gray-90 [&_a]:font-medium [&_img]:max-w-full [&_table]:max-w-full"
@@ -291,85 +271,79 @@
           v-html="wikiPage.task"
         ></div>
 
-        <template #footer>
-          <div class="grid gap-2 text-sm text-gray-600 md:grid-cols-2">
-            <span v-if="formattedAssignmentStart">
-              {{ t("Start date") }}: {{ formattedAssignmentStart }}
-            </span>
-            <span v-if="formattedAssignmentEnd">
-              {{ t("End date") }}: {{ formattedAssignmentEnd }}
-            </span>
-            <span>
-              {{ t("Allow delayed sending") }}:
-              {{ wikiPage.delayedSubmit ? t("Yes") : t("No") }}
-            </span>
-            <span v-if="Number(wikiPage.maxWords) > 0">
-              {{ t("Maximum number of words") }}: {{ wikiPage.maxWords }}
-            </span>
-            <span v-if="Number(wikiPage.maxVersions) > 0">
-              {{ t("Maximum number of versions") }}: {{ wikiPage.maxVersions }}
-            </span>
-            <span
-              v-if="
-                Number(wikiPage.assignment) === 2 &&
-                wikiPage.assignmentOwnerName
-              "
-            >
-              {{ t("Learner") }}: {{ wikiPage.assignmentOwnerName }}
-            </span>
-          </div>
-        </template>
-      </BaseCard>
+        <div class="grid gap-2 text-sm text-gray-90 md:grid-cols-2">
+          <span v-if="formattedAssignmentStart">
+            {{ t("Start date") }}: {{ formattedAssignmentStart }}
+          </span>
+          <span v-if="formattedAssignmentEnd">
+            {{ t("End date") }}: {{ formattedAssignmentEnd }}
+          </span>
+          <span>
+            {{ t("Allow delayed sending") }}:
+            {{ wikiPage.delayedSubmit ? t("Yes") : t("No") }}
+          </span>
+          <span v-if="Number(wikiPage.maxWords) > 0">
+            {{ t("Maximum number of words") }}: {{ wikiPage.maxWords }}
+          </span>
+          <span v-if="Number(wikiPage.maxVersions) > 0">
+            {{ t("Maximum number of versions") }}: {{ wikiPage.maxVersions }}
+          </span>
+          <span
+            v-if="
+              Number(wikiPage.assignment) === 2 &&
+              wikiPage.assignmentOwnerName
+            "
+          >
+            {{ t("Learner") }}: {{ wikiPage.assignmentOwnerName }}
+          </span>
+        </div>
+      </section>
 
-      <div
+      <BaseMessage
         v-if="wikiPage.feedback"
-        class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
-        role="status"
+        :title="t('Feedback')"
+        type="success"
       >
-        <p class="font-semibold">{{ t("Feedback") }}</p>
-        <p class="mt-1 whitespace-pre-line">{{ wikiPage.feedback }}</p>
-      </div>
+        <p class="whitespace-pre-line">{{ wikiPage.feedback }}</p>
+      </BaseMessage>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex min-w-0 items-center gap-2">
-            <BaseIcon
-              v-if="Number(wikiPage.assignment) === 1"
-              icon="human-male-board"
-              size="small"
-              :tooltip="t('Assignment')"
-            />
-            <BaseIcon
-              v-else-if="Number(wikiPage.assignment) === 2"
-              icon="account"
-              size="small"
-              :tooltip="t('Learner')"
-            />
-            <BaseIcon
-              v-if="wikiPage.hasTask"
-              icon="file-text"
-              size="small"
-              :tooltip="t('Task')"
-            />
-            <h1
-              class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90"
-            >
-              {{ wikiPage.title || t("Wiki") }}
-            </h1>
-            <BaseIcon
-              v-if="wikiPage.editLocked"
-              icon="lock"
-              size="small"
-              :tooltip="t('Locked')"
-            />
-            <BaseIcon
-              v-if="wikiPage.exists && !wikiPage.visible"
-              icon="eye-off"
-              size="small"
-              :tooltip="t('Invisible')"
-            />
-          </div>
-        </template>
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="wikiPage.title || t('Wiki')"
+          size="3"
+        >
+          <BaseIcon
+            v-if="Number(wikiPage.assignment) === 1"
+            icon="human-male-board"
+            size="small"
+            :tooltip="t('Assignment')"
+          />
+          <BaseIcon
+            v-else-if="Number(wikiPage.assignment) === 2"
+            icon="account"
+            size="small"
+            :tooltip="t('Learner')"
+          />
+          <BaseIcon
+            v-if="wikiPage.hasTask"
+            icon="file-text"
+            size="small"
+            :tooltip="t('Task')"
+          />
+          <BaseIcon
+            v-if="wikiPage.editLocked"
+            icon="lock"
+            size="small"
+            :tooltip="t('Locked')"
+          />
+          <BaseIcon
+            v-if="wikiPage.exists && !wikiPage.visible"
+            icon="eye-off"
+            size="small"
+            :tooltip="t('Invisible')"
+          />
+        </SectionHeader>
 
         <div
           v-if="wikiPage.exists && wikiPage.content"
@@ -380,54 +354,52 @@
         ></div>
 
         <div v-else class="py-8 text-center">
-          <BaseIcon class="mb-3 text-gray-500" icon="information" size="big" />
-          <p class="text-sm italic text-gray-500">
+          <BaseIcon class="mb-3 text-gray-90" icon="information" size="big" />
+          <p class="text-sm italic text-gray-90">
             {{ t("No content") }}
           </p>
         </div>
 
-        <template #footer>
+        <div
+          v-if="wikiPage.exists"
+          class="space-y-3 border-t border-gray-20 pt-4"
+        >
           <div
-            v-if="wikiPage.exists"
-            class="space-y-3 border-t border-gray-20 pt-4"
+            v-if="wikiPage.categories?.length"
+            class="flex flex-wrap items-center gap-2"
           >
-            <div
-              v-if="wikiPage.categories?.length"
-              class="flex flex-wrap items-center gap-2"
+            <span class="text-sm font-medium text-gray-90">
+              {{ t("Categories") }}:
+            </span>
+            <router-link
+              v-for="category in wikiPage.categories"
+              :key="category.id"
+              class="rounded-full border border-primary-border px-3 py-1 text-xs font-medium text-primary hover:underline"
+              :title="category.pathTitle || category.title"
+              :to="getCategorySearchRoute(category.id)"
             >
-              <span class="text-sm font-medium text-gray-700">
-                {{ t("Categories") }}:
-              </span>
-              <router-link
-                v-for="category in wikiPage.categories"
-                :key="category.id"
-                class="rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-xs font-medium text-primary hover:bg-primary/10"
-                :title="category.pathTitle || category.title"
-                :to="getCategorySearchRoute(category.id)"
-              >
-                {{ category.title }}
-              </router-link>
-            </div>
-
-            <div
-              class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-600"
-            >
-              <span>{{ t("Progress") }}: {{ wikiPage.progress }}%</span>
-              <span>{{ t("Rating") }}: {{ wikiPage.score ?? 0 }}</span>
-              <span>{{ t("Words") }}: {{ wikiPage.wordCount }}</span>
-              <span v-if="wikiPage.version"
-                >{{ t("Version") }}: {{ wikiPage.version }}</span
-              >
-              <span v-if="wikiPage.authorName"
-                >{{ t("Author") }}: {{ wikiPage.authorName }}</span
-              >
-              <span v-if="formattedUpdatedAt"
-                >{{ t("Updated at") }}: {{ formattedUpdatedAt }}</span
-              >
-            </div>
+              {{ category.title }}
+            </router-link>
           </div>
-        </template>
-      </BaseCard>
+
+          <div
+            class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-90"
+          >
+            <span>{{ t("Progress") }}: {{ wikiPage.progress }}%</span>
+            <span>{{ t("Rating") }}: {{ wikiPage.score ?? 0 }}</span>
+            <span>{{ t("Words") }}: {{ wikiPage.wordCount }}</span>
+            <span v-if="wikiPage.version"
+              >{{ t("Version") }}: {{ wikiPage.version }}</span
+            >
+            <span v-if="wikiPage.authorName"
+              >{{ t("Author") }}: {{ wikiPage.authorName }}</span
+            >
+            <span v-if="formattedUpdatedAt"
+              >{{ t("Updated at") }}: {{ formattedUpdatedAt }}</span
+            >
+          </div>
+        </div>
+      </section>
     </template>
   </section>
 </template>
@@ -438,14 +410,16 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { useConfirmation } from "../../composables/useConfirmation";
 import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCard from "../../components/basecomponents/BaseCard.vue";
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
 import wikiService from "../../services/wikiService";
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n();
+const { showErrorNotification, showSuccessNotification } = useNotification();
 const route = useRoute();
 const router = useRouter();
 const { requireConfirmation } = useConfirmation();
@@ -454,8 +428,7 @@ const isLoading = ref(false);
 const isManaging = ref(false);
 const isExportingPdf = ref(false);
 const isExportingToDocuments = ref(false);
-const errorMessage = ref("");
-const successMessage = ref("");
+const loadFailed = ref(false);
 const wikiPage = reactive(createEmptyPage());
 
 const formattedUpdatedAt = computed(() => {
@@ -694,20 +667,14 @@ function handleContentClick(event) {
 
 async function executeManagementAction(action, successText) {
   isManaging.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await action();
-    successMessage.value = t(successText);
+    showSuccessNotification(t(successText));
     await loadPage();
   } catch (error) {
     console.error("Error managing Wiki page", error);
-    errorMessage.value =
-      error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("An error occurred");
+    showErrorNotification(getApiError(error));
   } finally {
     isManaging.value = false;
   }
@@ -762,18 +729,13 @@ function confirmDeletePage() {
 
 async function deletePage() {
   isManaging.value = true;
-  errorMessage.value = "";
 
   try {
     await wikiService.deletePage(Number(wikiPage.pageId), getContextParams());
     await router.push(getReportRoute("all"));
   } catch (error) {
     console.error("Error deleting Wiki page", error);
-    errorMessage.value =
-      error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("An error occurred");
+    showErrorNotification(getApiError(error));
   } finally {
     isManaging.value = false;
   }
@@ -818,7 +780,6 @@ function triggerBlobDownload(blob, filename) {
 
 async function downloadPdf() {
   isExportingPdf.value = true;
-  errorMessage.value = "";
 
   try {
     const response = await wikiService.downloadPagePdf(
@@ -829,7 +790,7 @@ async function downloadPdf() {
     triggerBlobDownload(response.data, filename);
   } catch (error) {
     console.error("Error exporting Wiki page to PDF", error);
-    errorMessage.value = getApiError(error);
+    showErrorNotification(getApiError(error));
   } finally {
     isExportingPdf.value = false;
   }
@@ -837,15 +798,13 @@ async function downloadPdf() {
 
 async function exportToDocuments() {
   isExportingToDocuments.value = true;
-  errorMessage.value = "";
-  successMessage.value = "";
 
   try {
     await wikiService.exportPageToDocuments(Number(wikiPage.pageId), getContextParams());
-    successMessage.value = t("The page has been exported to the document tool");
+    showSuccessNotification(t("The page has been exported to the document tool"));
   } catch (error) {
     console.error("Error exporting Wiki page to Documents", error);
-    errorMessage.value = getApiError(error);
+    showErrorNotification(getApiError(error));
   } finally {
     isExportingToDocuments.value = false;
   }
@@ -862,7 +821,7 @@ function printPage() {
   const printWindow = window.open("", "_blank", "width=900,height=700");
 
   if (!printWindow) {
-    errorMessage.value = t("The print window could not be opened");
+    showErrorNotification(t("The print window could not be opened"));
     return;
   }
 
@@ -901,18 +860,15 @@ function printPage() {
 
 async function loadPage() {
   isLoading.value = true;
-  errorMessage.value = "";
+  loadFailed.value = false;
 
   try {
     const response = await wikiService.getPage(getContextParams());
     Object.assign(wikiPage, createEmptyPage(), response);
   } catch (error) {
     console.error("Error loading Wiki page", error);
-    errorMessage.value =
-      error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      error?.response?.data?.error ||
-      t("An error occurred");
+    loadFailed.value = true;
+    showErrorNotification(getApiError(error));
   } finally {
     isLoading.value = false;
   }

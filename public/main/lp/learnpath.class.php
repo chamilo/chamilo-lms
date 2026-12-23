@@ -37,7 +37,7 @@ use Chamilo\CourseBundle\Entity\CLpIvObjective;
 use Chamilo\CourseBundle\Entity\CLpRelUser;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
@@ -2841,7 +2841,7 @@ class learnpath
             // then change the lp type to thread it as a normal Chamilo LP not a SCO.
             if (in_array(
                 $lp_item_type,
-                ['quiz', 'document', 'final_item', 'link', 'forum', 'thread', 'student_publication', 'survey']
+                ['quiz', 'document', 'final_item', 'link', 'forum', 'thread', 'assignment', 'survey']
             )
             ) {
                 $lp_type = CLp::LP_TYPE;
@@ -5322,13 +5322,13 @@ class learnpath
                 $return .= $this->displayItemMenu($lpItem);
                 $return .= $this->display_quiz_form('edit', $lpItem, $resource);
                 break;
-            case TOOL_STUDENTPUBLICATION:
+            case TOOL_ASSIGNMENT:
                 if (!empty($path)) {
-                    $repo = Container::getStudentPublicationRepository();
+                    $repo = Container::getAssignmentRepository();
                     $resource = $repo->find($path);
                 }
                 $return .= $this->displayItemMenu($lpItem);
-                $return .= $this->display_student_publication_form('edit', $lpItem, $resource);
+                $return .= $this->display_assignment_form('edit', $lpItem, $resource);
                 break;
             case TOOL_FORUM:
                 if (!empty($path)) {
@@ -5368,8 +5368,8 @@ class learnpath
         // Get all the links.
         $links = $this->get_links();
 
-        // Get all the student publications.
-        $works = $this->get_student_publications();
+        // Get all the assignments.
+        $works = $this->get_assignments();
 
         // Get all the forums.
         $forums = $this->get_forums();
@@ -5763,18 +5763,18 @@ class learnpath
     }
 
     /**
-     * Return HTML form to add/edit a student publication (work).
+     * Return HTML form to add/edit an assignment (work).
      *
      * @param string              $action
-     * @param CStudentPublication $resource
+     * @param CAssignment $resource
      *
      * @throws Exception
      *
      * @return string HTML form
      */
-    public function display_student_publication_form($action, CLpItem $lpItem, $resource)
+    public function display_assignment_form($action, CLpItem $lpItem, $resource)
     {
-        $form = new FormValidator('frm_student_publication', 'post', '#');
+        $form = new FormValidator('frm_assignment', 'post', '#');
         LearnPathItemForm::setForm($form, 'edit', $this, $lpItem);
 
         $form->addButtonSave(get_lang('Save'), 'submit_button');
@@ -7146,11 +7146,11 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     /**
-     * Creates a list with all the student publications in it.
+     * Creates a list with all the assignments in it.
      *
      * @return string
      */
-    public function get_student_publications()
+    public function get_assignments()
     {
         $return = '<ul class="mt-2 bg-white list-group list-group-flush border border-gray-25 rounded lp_resource">';
         $return .= '<li class="list-group-item border-gray-25 lp_resource_element">';
@@ -7178,11 +7178,11 @@ document.addEventListener("DOMContentLoaded", function () {
                 $return .= Display::url(
                     Security::remove_XSS(cut(strip_tags($work['title']), 80)).' '.$link,
                     api_get_self().'?'.
-                    api_get_cidreq().'&action=add_item&type='.TOOL_STUDENTPUBLICATION.'&file='.$work['iid'].'&lp_id='.$this->lp_id,
+                    api_get_cidreq().'&action=add_item&type='.TOOL_ASSIGNMENT.'&file='.$work['iid'].'&lp_id='.$this->lp_id,
                     [
                         'class' => 'moved link_with_id',
                         'data-id' => $work['iid'],
-                        'data_type' => TOOL_STUDENTPUBLICATION,
+                        'data_type' => TOOL_ASSIGNMENT,
                         'title' => Security::remove_XSS(cut(strip_tags($work['title']), 80)),
                     ]
                 );
@@ -9161,8 +9161,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 return $main_dir_path.'group/group.php?'.$extraParams;
             case TOOL_USER:
                 return CourseManager::getCourseUsersUrl((int) $course_id, (int) $session_id);
-            case TOOL_STUDENTPUBLICATION:
-                $repo = Container::getStudentPublicationRepository();
+            case TOOL_ASSIGNMENT:
+                $repo = Container::getAssignmentRepository();
                 $publication = $repo->find($rowItem->getPath());
                 if ($publication && $publication->hasResourceNode()) {
                     $nodeId = $publication->getResourceNode()->getId();
@@ -9474,12 +9474,12 @@ document.addEventListener("DOMContentLoaded", function () {
             );
         }
 
-        if (!empty($itemList['student_publication'])) {
+        if (!empty($itemList['assignment'])) {
             $courseBuilder->build_works(
                 api_get_session_id(),
                 $this->get_course_int_id(),
                 true,
-                $itemList['student_publication']
+                $itemList['assignment']
             );
         }
 

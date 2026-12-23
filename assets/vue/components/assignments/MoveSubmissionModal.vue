@@ -46,7 +46,7 @@ import { computed, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import Button from "primevue/button"
 import Dialog from "primevue/dialog"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
 import { getCourseContext } from "../../utils/courseContext"
 
@@ -90,7 +90,7 @@ function resetForm() {
 
 async function loadAssignments() {
   try {
-    const response = await cStudentPublicationService.findAll({
+    const response = await assignmentService.findAll({
       params: {
         cid,
         sid,
@@ -116,7 +116,7 @@ async function move() {
   }
 
   try {
-    await cStudentPublicationService.moveSubmission(props.submission.iid, selectedTargetId.value)
+    await assignmentService.moveSubmission(props.submission.iid, selectedTargetId.value)
     notification.showSuccessNotification(t("Submission moved successfully"))
     emit("moved")
     emit("update:modelValue", false)

@@ -1614,8 +1614,9 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
     private function getQuestionOptionPositionsByIid(CQuizQuestion $question): array
     {
         $items = [];
-        foreach ($question->getOptions() as $option) {
-            if (!$option instanceof CQuizQuestionOption || null === $option->getIid()) {
+        // Read them from the database: the options of a question created in this request are not in its collection.
+        foreach ($this->entityManager->getRepository(CQuizQuestionOption::class)->findBy(['question' => $question]) as $option) {
+            if (null === $option->getIid()) {
                 continue;
             }
 

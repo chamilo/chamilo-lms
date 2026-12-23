@@ -442,7 +442,8 @@ abstract class ActivityExport
     private function normalizeLpItemTypeForComparison(string $type): string
     {
         switch ($type) {
-            case 'student_publication':
+            case 'assignment':
+            case 'student_publication': // backups of older versions
             case 'work':
             case 'assign':
                 return 'work';

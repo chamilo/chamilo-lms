@@ -759,7 +759,7 @@ foreach ($questionList as $questionId) {
                         'marks',
                         get_lang('Assign a grade'),
                         [],
-                        ['disable_js' => true, 'extra_class' => 'grade_select']
+                        ['disable_js' => true, 'extra_class' => 'grade_select', 'id' => "select_marks_$questionId"]
                     );
 
                     if (empty($model)) {

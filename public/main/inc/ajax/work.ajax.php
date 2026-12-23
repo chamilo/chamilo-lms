@@ -15,7 +15,7 @@ $action = $_REQUEST['a'] ?? null;
 $isAllowedToEdit = api_is_allowed_to_edit();
 $courseInfo = api_get_course_info();
 $courseEntity = api_get_course_entity();
-$repo = Container::getStudentPublicationRepository();
+$repo = Container::getAssignmentRepository();
 
 switch ($action) {
     case 'show_student_work':
@@ -106,7 +106,7 @@ switch ($action) {
         // Close the session as we don't need it any further
         session_write_close();
 
-        $onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_student_publication_per_user'));
+        $onlyOnePublication = ('true' === api_get_setting('work.allow_only_one_assignment_per_user'));
         if ($onlyOnePublication) {
             $count = get_work_count_by_student($userId, $workId);
             if ($count >= 1) {
@@ -136,7 +136,7 @@ switch ($action) {
                     'description' => '',
                 ];
 
-                $studentPublication = processWorkForm(
+                $assignmentEntity = processWorkForm(
                     $workInfo,
                     $values,
                     $courseInfo,
@@ -149,11 +149,11 @@ switch ($action) {
                 );
 
                 $json = [];
-                if (null !== $studentPublication) {
-                    $url = $repo->getResourceFileDownloadUrl($studentPublication).'?'.api_get_cidreq();
-                    $json['name'] = api_htmlentities($studentPublication->getTitle());
+                if (null !== $assignmentEntity) {
+                    $url = $repo->getResourceFileDownloadUrl($assignmentEntity).'?'.api_get_cidreq();
+                    $json['name'] = api_htmlentities($assignmentEntity->getTitle());
                     $json['link'] = Display::url(
-                        api_htmlentities($studentPublication->getTitle()),
+                        api_htmlentities($assignmentEntity->getTitle()),
                         api_htmlentities($url),
                         ['target' => '_blank']
                     );

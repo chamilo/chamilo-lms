@@ -207,8 +207,6 @@ class CourseToolAccessTracker
             'documents' => 'document',
             'assignment' => 'work',
             'assignments' => 'work',
-            'student_publication' => 'work',
-            'student_publications' => 'work',
             'work' => 'work',
             'works' => 'work',
             'attendance' => 'attendance',

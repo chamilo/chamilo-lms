@@ -208,7 +208,7 @@ class SkillRelItem
 
         return match ($this->getItemType()) {
             ITEM_TYPE_EXERCISE => 'exercise/exercise_show.php?action=qualify&'.$cidReq,
-            ITEM_TYPE_STUDENT_PUBLICATION => 'work/view.php?'.$cidReq,
+            ITEM_TYPE_ASSIGNMENT => 'work/view.php?'.$cidReq,
             default => $url,
         };
     }
@@ -231,7 +231,7 @@ class SkillRelItem
 
         return match ($this->getItemType()) {
             ITEM_TYPE_EXERCISE => 'exercise/exercise_report.php?'.$cidReq.'&id='.$this->getItemId(),
-            ITEM_TYPE_STUDENT_PUBLICATION => 'work/work_list_all.php?'.$cidReq.'&id='.$this->getItemId(),
+            ITEM_TYPE_ASSIGNMENT => 'work/work_list_all.php?'.$cidReq.'&id='.$this->getItemId(),
             default => $url,
         };
     }

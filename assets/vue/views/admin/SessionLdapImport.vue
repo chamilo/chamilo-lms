@@ -157,7 +157,7 @@ onMounted(async () => {
         :closable="false"
         >{{ t("Select a filter to find a matching string at the end of the OU attribute") }}</Message
       >
-      <div class="rounded-lg border border-gray-200 p-4 flex flex-col gap-4">
+      <div class="flex flex-col gap-4">
         <BaseInputText
           id="ldap-ou"
           v-model="ou"

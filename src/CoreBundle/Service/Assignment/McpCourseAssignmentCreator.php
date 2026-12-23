@@ -9,10 +9,10 @@ namespace Chamilo\CoreBundle\Service\Assignment;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
-use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
+use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use DateTime;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -24,9 +24,9 @@ use const DATE_ATOM;
 final readonly class McpCourseAssignmentCreator
 {
     public function __construct(
-        private CStudentPublicationRepository $publicationRepository,
+        private CAssignmentRepository $publicationRepository,
         private EntityManagerInterface $entityManager,
-        private CStudentPublicationFollowRepository $followRepository,
+        private CAssignmentFollowRepository $followRepository,
     ) {}
 
     /**
@@ -71,7 +71,7 @@ final readonly class McpCourseAssignmentCreator
         }
 
         $existing = $this->findExistingAssignment($course, $title);
-        if ($existing instanceof CStudentPublication) {
+        if ($existing instanceof CAssignment) {
             $updated = $this->synchronizeExistingAssignment(
                 $existing,
                 $description,
@@ -89,7 +89,7 @@ final readonly class McpCourseAssignmentCreator
             ? ResourceLink::VISIBILITY_PUBLISHED
             : ResourceLink::VISIBILITY_DRAFT;
 
-        $publication = (new CStudentPublication())
+        $publication = (new CAssignment())
             ->setTitle($title)
             ->setDescription($description)
             ->setUser($user)
@@ -107,7 +107,7 @@ final readonly class McpCourseAssignmentCreator
             ->addCourseLink($course, null, null, $visibility)
         ;
 
-        $assignment = (new CStudentPublicationAssignment())
+        $assignment = (new CAssignmentSettings())
             ->setPublication($publication)
             ->setEnableQualification(true)
             ->setEventCalendarId(0)
@@ -125,7 +125,7 @@ final readonly class McpCourseAssignmentCreator
     }
 
     private function synchronizeExistingAssignment(
-        CStudentPublication $publication,
+        CAssignment $publication,
         string $description,
         float $maximumScore,
         bool $publish,
@@ -149,8 +149,8 @@ final readonly class McpCourseAssignmentCreator
         }
 
         $assignment = $publication->getAssignment();
-        if (!$assignment instanceof CStudentPublicationAssignment) {
-            $assignment = (new CStudentPublicationAssignment())
+        if (!$assignment instanceof CAssignmentSettings) {
+            $assignment = (new CAssignmentSettings())
                 ->setPublication($publication)
                 ->setEnableQualification(true)
                 ->setEventCalendarId(0)
@@ -194,11 +194,11 @@ final readonly class McpCourseAssignmentCreator
         return $updated;
     }
 
-    private function findExistingAssignment(Course $course, string $title): ?CStudentPublication
+    private function findExistingAssignment(Course $course, string $title): ?CAssignment
     {
         $result = $this->entityManager->createQueryBuilder()
             ->select('publication', 'assignment')
-            ->from(CStudentPublication::class, 'publication')
+            ->from(CAssignment::class, 'publication')
             ->innerJoin('publication.assignment', 'assignment')
             ->innerJoin('publication.resourceNode', 'node')
             ->innerJoin('node.resourceLinks', 'resourceLink')
@@ -218,14 +218,14 @@ final readonly class McpCourseAssignmentCreator
             ->getOneOrNullResult()
         ;
 
-        return $result instanceof CStudentPublication ? $result : null;
+        return $result instanceof CAssignment ? $result : null;
     }
 
     /**
      * @return array<string, mixed>
      */
     private function normalize(
-        CStudentPublication $publication,
+        CAssignment $publication,
         Course $course,
         bool $created,
         bool $updatedExisting,

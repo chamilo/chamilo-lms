@@ -21,7 +21,7 @@
           dialog-mode
         />
 
-        <template v-if="hasCourseTMenuItems">
+        <template v-if="isAllowedToEdit">
           <BaseButton
             :label="t('More actions')"
             icon="cog"
@@ -31,10 +31,10 @@
             @click="toggleCourseTMenu"
           />
 
-          <BaseMenu
+          <BaseTieredMenu
             id="course-tmenu"
             ref="courseTMenu"
-            :model="courseItems"
+            :model="courseTMenuItems"
           />
         </template>
 
@@ -105,13 +105,6 @@
         ]"
       >
         <div class="course-home__intro">
-          <IntroductionPositionPicker
-            v-if="isAllowedToEdit"
-            v-model="introductionPosition"
-            :disabled="isSavingIntroductionPosition"
-            :error="introductionPositionError"
-            @change="saveIntroductionPosition"
-          />
           <CourseIntroduction ref="courseIntroEl" />
         </div>
 
@@ -331,10 +324,11 @@ import Skeleton from "primevue/skeleton"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
-import BaseMenu from "../../components/basecomponents/BaseMenu.vue"
+import BaseTieredMenu from "../../components/basecomponents/BaseTieredMenu.vue"
 import BaseToggleButton from "../../components/basecomponents/BaseToggleButton.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Sortable from "sortablejs"
+import { useNotification } from "../../composables/notification"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
 import { useCidReqStore } from "../../store/cidReq"
 import { useSecurityStore } from "../../store/securityStore"
@@ -342,7 +336,6 @@ import { storeToRefs } from "pinia"
 import courseService from "../../services/courseService"
 import baseService from "../../services/baseService"
 import CourseIntroduction from "../../components/course/CourseIntroduction.vue"
-import IntroductionPositionPicker from "../../components/course/IntroductionPositionPicker.vue"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { useCourseHomeToolsStore } from "../../store/courseHomeToolsStore"
@@ -350,6 +343,7 @@ import NextCourseSequence from "../../components/course/NextCourseSequence.vue"
 import courseSettingsService from "../../services/courseSettingsService"
 import {
   INTRODUCTION_POSITION_DEFAULT,
+  introductionPositionOptions,
   normalizeIntroductionPosition,
   resolveIntroductionLayout,
 } from "../../utils/introductionPosition"
@@ -359,6 +353,7 @@ import PluginRegion from "../../components/layout/PluginRegion.vue"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const cidReqStore = useCidReqStore()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
@@ -452,7 +447,7 @@ const routerTools = [
   "link",
   "glossary",
   "agenda",
-  "student_publication",
+  "assignment",
   "course_homepage",
   "announcement",
   "attendance",
@@ -472,7 +467,6 @@ const routerTools = [
 const courseSettingsStore = useCourseSettings()
 
 const introductionPosition = ref(INTRODUCTION_POSITION_DEFAULT)
-const introductionPositionError = ref("")
 const isSavingIntroductionPosition = ref(false)
 
 watch(
@@ -487,7 +481,6 @@ async function saveIntroductionPosition(position) {
   const next = normalizeIntroductionPosition(position)
   const previous = normalizeIntroductionPosition(courseSettingsStore.getSetting("introduction_position"))
 
-  introductionPositionError.value = ""
   introductionPosition.value = next
   isSavingIntroductionPosition.value = true
 
@@ -501,7 +494,7 @@ async function saveIntroductionPosition(position) {
     courseSettingsStore.setSetting("introduction_position", saved)
   } catch (error) {
     introductionPosition.value = previous
-    introductionPositionError.value = error?.response?.data?.detail || t("An error occurred")
+    showErrorNotification(error)
   } finally {
     isSavingIntroductionPosition.value = false
   }
@@ -629,7 +622,7 @@ const aiCourseAnalyzerUrl = computed(() => {
 
   const sid = session.value?.id || 0
 
-  return `/ai/course/${cid}/analyzer?sid=${sid}`
+  return `/ai/course/${cid}/analyzer?cid=${cid}&sid=${sid}&gid=0`
 })
 
 function isSettingEnabled(value) {
@@ -779,9 +772,18 @@ courseService
 
 const courseTMenu = ref(null)
 
-const hasCourseTMenuItems = computed(() => {
-  return isAllowedToEdit.value && Array.isArray(courseItems.value) && courseItems.value.length > 0
-})
+const courseTMenuItems = computed(() => [
+  ...courseItems.value,
+  {
+    label: t("Introduction position"),
+    disabled: isSavingIntroductionPosition.value,
+    items: introductionPositionOptions(t).map(({ label, value }) => ({
+      label,
+      icon: value === introductionPosition.value ? "mdi mdi-check" : "mdi mdi-blank",
+      command: () => saveIntroductionPosition(value),
+    })),
+  },
+])
 
 const toggleCourseTMenu = (event) => {
   if (!courseTMenu.value) {

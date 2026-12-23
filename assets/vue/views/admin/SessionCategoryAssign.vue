@@ -237,7 +237,7 @@ watch(id, load, { immediate: true })
           <section
             v-for="(panel, index) in panels"
             :key="panel.label"
-            class="flex flex-col gap-3 rounded-lg border border-gray-20 p-4"
+            class="flex flex-col gap-3"
           >
             <div class="flex items-center justify-between gap-2">
               <h3 class="font-semibold">{{ t(panel.label) }}</h3>

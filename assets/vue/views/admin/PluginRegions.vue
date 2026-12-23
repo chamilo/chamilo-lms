@@ -1,4 +1,5 @@
 <script setup>
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { computed, nextTick, onMounted, ref } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -155,24 +156,27 @@ onMounted(load)
         <div class="flex flex-col gap-3">
           <div class="flex flex-wrap items-center gap-2">
             <h3 class="text-lg font-semibold">{{ row.title }}</h3>
-            <span class="badge badge--default">v{{ row.version }}</span>
+            <BaseTag
+              :label="`v${row.version}`"
+              type="neutral"
+            />
           </div>
           <div class="flex flex-wrap gap-2">
-            <span
+            <BaseTag
               v-if="row.adminPlugin"
-              class="badge badge--info"
-              >{{ t("Admin menu") }}</span
-            >
-            <span
+              :label="t('Admin menu')"
+              type="info"
+            />
+            <BaseTag
               v-if="row.coursePlugin"
-              class="badge badge--success"
-              >{{ t("Course tool") }}</span
-            >
-            <span
+              :label="t('Course tool')"
+              type="success"
+            />
+            <BaseTag
               v-if="!row.adminPlugin && !row.coursePlugin"
-              class="badge badge--default"
-              >{{ t("Global regions") }}</span
-            >
+              :label="t('Global regions')"
+              type="neutral"
+            />
           </div>
           <p
             v-if="row.comment"
@@ -183,17 +187,17 @@ onMounted(load)
           <div>
             <h4 class="mb-2 font-semibold">{{ t("Assigned regions") }}</h4>
             <div class="flex flex-wrap gap-2">
-              <span
+              <BaseTag
                 v-if="!row.regions.length"
-                class="badge badge--default"
-                >{{ t("No regions assigned") }}</span
-              >
-              <span
+                :label="t('No regions assigned')"
+                type="neutral"
+              />
+              <BaseTag
                 v-for="region in row.regions"
                 :key="region"
-                class="badge badge--info"
-                >{{ row.regionOptions.find((option) => option.value === region)?.label || region }}</span
-              >
+                :label="row.regionOptions.find((option) => option.value === region)?.label || region"
+                type="info"
+              />
             </div>
           </div>
           <div class="flex flex-wrap gap-2">

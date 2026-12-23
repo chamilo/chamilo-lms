@@ -17,24 +17,10 @@
       <h1 class="text-xl font-semibold text-gray-90">
         {{ t("Recycle existing questions") }}
       </h1>
-      <p class="text-sm text-gray-600">
+      <p class="text-sm text-gray-90">
         {{ isGlobalMode ? t("Manage all questions") : t("Add question to test") }}
       </p>
     </section>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-info/30 bg-support-1 p-4 text-sm text-support-4"
-    >
-      {{ infoMessage }}
-    </div>
 
     <form
       class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
@@ -137,7 +123,7 @@
     </form>
 
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 shadow-sm">
-      <div class="space-y-1 text-sm text-gray-700">
+      <div class="space-y-1 text-sm text-gray-90">
         <div>{{ t("Questions") }}: {{ totalItems }}</div>
         <div v-if="!isGlobalMode" id="question-bank-exercise-count">
           {{ t("Questions in test") }}: {{ exerciseQuestionCount }}
@@ -157,7 +143,7 @@
         />
       </div>
       <div v-else class="flex flex-wrap items-center gap-2">
-        <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
+        <span class="text-sm text-gray-90">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
         <BaseButton
           :disabled="0 === selectedQuestionIds.length || isSaving || isLoading"
           :label="t('Assign scores')"
@@ -168,10 +154,10 @@
       </div>
     </div>
 
-    <p class="text-sm text-gray-600">
+    <p class="text-sm text-gray-90">
       {{ t("Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score.") }}
     </p>
-    <p v-if="isGlobalMode" class="text-sm text-gray-600">
+    <p v-if="isGlobalMode" class="text-sm text-gray-90">
       {{ t("Only unused single-answer questions owned by this context can receive bulk scores.") }}
     </p>
 
@@ -283,26 +269,25 @@
     >
       <Column class="w-12">
         <template #header>
-          <input
-            :checked="areAllEligibleQuestionsSelected"
+          <BaseCheckbox
+            id="question-bank-select-all"
             :aria-label="t('Select all')"
             :disabled="isLoading || isSaving || eligibleQuestionIds.length === 0"
-            class="h-4 w-4 rounded border-gray-25"
+            label=""
+            :model-value="areAllEligibleQuestionsSelected"
             name="selectAllQuestions"
-            type="checkbox"
-            @change="toggleAllQuestions"
+            @update:model-value="toggleAllQuestions"
           />
         </template>
         <template #body="{ data }">
-          <input
+          <BaseCheckbox
             v-if="isEligible(data)"
             :id="`question-bank-select-${data.id}`"
             v-model="selectedQuestionIds"
             :aria-label="displayText(data.title, t('Untitled'))"
             :disabled="isLoading || isSaving"
-            class="h-4 w-4 rounded border-gray-25"
+            label=""
             name="questionIds[]"
-            type="checkbox"
             :value="Number(data.id)"
           />
         </template>
@@ -316,13 +301,13 @@
             </div>
             <div
               v-if="displayText(data.description)"
-              class="text-xs text-gray-600"
+              class="text-xs text-gray-90"
             >
               {{ displayText(data.description) }}
             </div>
-            <p v-if="data.alreadyInExercise" class="text-xs font-semibold text-gray-600">{{ t("Already in test") }}</p>
+            <p v-if="data.alreadyInExercise" class="text-xs font-semibold text-gray-90">{{ t("Already in test") }}</p>
             <template v-for="field in questionFields" :key="field.id">
-              <p v-if="data.fieldValues?.[field.id]" class="break-words text-xs text-gray-600">
+              <p v-if="data.fieldValues?.[field.id]" class="break-words text-xs text-gray-90">
                 <span class="font-semibold">{{ field.label }}:</span> {{ formatFieldValue(field, data.fieldValues[field.id]) }}
               </p>
             </template>
@@ -344,7 +329,7 @@
               @error="useFallbackIcon"
             />
           </div>
-          <div class="mt-1 text-center text-xs text-gray-600">
+          <div class="mt-1 text-center text-xs text-gray-90">
             {{ translatedQuestionTypeLabel(data.typeLabel) }}
           </div>
         </template>
@@ -363,7 +348,7 @@
         sortable
       >
         <template #body="{ data }">
-          <span class="font-semibold text-gray-800">{{ data.difficulty }}</span>
+          <span class="font-semibold text-gray-90">{{ data.difficulty }}</span>
         </template>
       </Column>
 
@@ -475,8 +460,10 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
@@ -486,6 +473,7 @@ import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import exerciseService from "../../services/exerciseService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification, showWarningNotification } = useNotification()
 
 function translatedQuestionTypeLabel(label) {
   return label === "True / False" ? `${t("True")} / ${t("False")}` : t(label)
@@ -514,8 +502,6 @@ const sortFields = ["title", "category", "difficulty", "score", "occurrences", "
 let loadVersion = 0
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
-const infoMessage = ref("")
 const filters = reactive({
   page: Number(getQueryValue(route.query.page) || 1),
   itemsPerPage: Number(getQueryValue(route.query.itemsPerPage) || 20),
@@ -760,8 +746,8 @@ function getReuseBlockedLabel(question) {
   return t(question.blockedReason || "This question cannot be reused here.")
 }
 
-function toggleAllQuestions(event) {
-  selectedQuestionIds.value = event.target.checked ? [...eligibleQuestionIds.value] : []
+function toggleAllQuestions(checked) {
+  selectedQuestionIds.value = checked ? [...eligibleQuestionIds.value] : []
   if (selectedQuestionIds.value.length === 0) scoreEditorOpen.value = false
 }
 
@@ -795,13 +781,11 @@ async function runBankAction(action, questionIds, extra = {}) {
 
   const safeQuestionIds = [...new Set(questionIds.map((id) => Number(id)).filter((id) => id > 0))]
   if (0 === safeQuestionIds.length) {
-    errorMessage.value = t("Select at least one question.")
+    showWarningNotification(t("Select at least one question."))
     return
   }
 
   isSaving.value = true
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
     const response = await exerciseService.saveExerciseQuestionBankAction(
@@ -814,7 +798,7 @@ async function runBankAction(action, questionIds, extra = {}) {
       getContextParams(),
       isGlobalMode.value ? null : exerciseId,
     )
-    infoMessage.value = response?.message ? t(response.message) : t("Question bank updated")
+    showSuccessNotification(response?.message ? t(response.message) : t("Question bank updated"))
     clearEditors()
     if (action === "assign_scores" || action === "classify") {
       filters.page = 1
@@ -823,7 +807,11 @@ async function runBankAction(action, questionIds, extra = {}) {
     await loadQuestionBank()
   } catch (error) {
     console.error("Error processing exercise question bank action", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not update the question bank")
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not update the question bank"),
+    )
   } finally {
     isSaving.value = false
   }
@@ -832,7 +820,6 @@ async function runBankAction(action, questionIds, extra = {}) {
 async function loadQuestionBank() {
   const version = ++loadVersion
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseQuestionBank(getBankParams(), isGlobalMode.value ? null : exerciseId)
@@ -859,7 +846,11 @@ async function loadQuestionBank() {
     questionFields.value = []
     fieldFilters.value = {}
     console.error("Error loading exercise question bank", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not load the question bank")
+    showErrorNotification(
+      error?.response?.data?.detail ||
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not load the question bank"),
+    )
   } finally {
     if (version === loadVersion) isLoading.value = false
   }

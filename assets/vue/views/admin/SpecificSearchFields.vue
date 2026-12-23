@@ -258,7 +258,7 @@ watch(() => [props.mode, id.value], load, { immediate: true })
     </template>
     <form
       v-else-if="form"
-      class="flex max-w-2xl flex-col gap-5 rounded-lg border border-gray-20 p-6"
+      class="flex max-w-2xl flex-col gap-5"
       data-testid="specific-search-field-form"
       @submit.prevent="save"
     >

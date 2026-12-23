@@ -515,7 +515,7 @@ final class CourseReportingSectionQueryService
             $this->toolMetric('Forum posts', 'c_forum_post', $context),
             $this->toolMetric('Documents', 'c_document', $context),
             $this->toolMetric('Links', 'c_link', $context),
-            $this->toolMetric('Assignments', 'c_student_publication', $context),
+            $this->toolMetric('Assignments', 'c_assignment', $context),
         ];
         $metrics = array_values(array_filter(
             $metrics,
@@ -2193,7 +2193,7 @@ final class CourseReportingSectionQueryService
     {
         if (
             !$this->tableExists('c_group_rel_user')
-            || !$this->tableExists('c_student_publication')
+            || !$this->tableExists('c_assignment')
             || !$this->tableExists('resource_link')
         ) {
             return 0;
@@ -2210,13 +2210,13 @@ final class CourseReportingSectionQueryService
             $params['sessionId'] = $context->sessionId();
         }
 
-        $parentCondition = $this->columnExists('c_student_publication', 'parent_id')
+        $parentCondition = $this->columnExists('c_assignment', 'parent_id')
             ? 'AND publication.parent_id IS NOT NULL AND publication.parent_id > 0'
             : '';
 
         return (int) $this->connection->fetchOne(
             'SELECT COUNT(DISTINCT publication.iid)
-               FROM c_student_publication publication
+               FROM c_assignment publication
                INNER JOIN c_group_rel_user group_user
                        ON group_user.user_id = publication.user_id
                       AND group_user.group_id = :groupId

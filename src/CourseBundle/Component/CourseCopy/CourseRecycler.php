@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course as CoreCourse;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
@@ -24,7 +25,6 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizCategory;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CThematic;
 use Chamilo\CourseBundle\Entity\CWiki;
@@ -84,7 +84,7 @@ final class CourseRecycler
             }
             $this->recycleGeneric($isFull, CThematic::class, $selected['thematic'] ?? [], cascadeHeavy: true);
             $this->recycleGeneric($isFull, CAttendance::class, $selected['attendance'] ?? [], cascadeHeavy: true);
-            $this->recycleGeneric($isFull, CStudentPublication::class, $selected['work'] ?? [], cascadeHeavy: true);
+            $this->recycleGeneric($isFull, CAssignment::class, $selected['work'] ?? [], cascadeHeavy: true);
 
             if ($isFull) {
                 // If you keep cleaning course picture:
@@ -428,7 +428,9 @@ final class CourseRecycler
         }
     }
 
-    /** @param CDocument $doc */
+    /**
+     * @param CDocument $doc
+     */
     private function physicallyDeleteDocumentFiles(AbstractResource $doc): void
     {
         // This generic example traverses node->resourceFiles and removes them from disk.

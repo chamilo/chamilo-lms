@@ -1,0 +1,14 @@
+// Underlined tabs (Figma "Tabs", version 4): primary for the active tab, gray-50 for the others.
+@layer components {
+  .tab-bar {
+    @apply flex gap-2 border-b border-gray-30;
+
+    &__tab {
+      @apply -mb-px border-b-2 border-transparent px-4 py-2 text-body-1 text-gray-50 transition-colors hover:text-gray-90;
+
+      &--active {
+        @apply border-primary font-semibold text-primary hover:text-primary;
+      }
+    }
+  }
+}

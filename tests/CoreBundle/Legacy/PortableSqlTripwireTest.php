@@ -79,6 +79,7 @@ final class PortableSqlTripwireTest extends TestCase
         'src/CoreBundle/Command/RepairQuizRelationsFromLegacyCommand.php' => ['information_schema' => 'Reads the EXTERNAL legacy 1.11 database (MySQL by definition) given on the command line, to check it exists and which columns it has; not the platform database.'],
         'src/CoreBundle/EventSubscriber/IntrusionDetectionSubscriber.php' => ['information_schema' => 'Not a query: a detection pattern that flags an SQL-injection attempt in a request.'],
         'src/CoreBundle/Controller/AccountController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
+        'src/CoreBundle/Controller/Admin/SkillAdministrationController.php' => ['CURDATE/NOW' => 'Not SQL: the private PHP method now(), which returns a UTC DateTime.'],
         'src/CoreBundle/Controller/SecurityController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Controller/StudentSuccessLearnerController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
         'src/CoreBundle/Controller/TwoFactorController.php' => ['CURDATE/NOW' => self::PHP_CLOCK_NOW],
@@ -102,11 +103,11 @@ final class PortableSqlTripwireTest extends TestCase
             'GROUP_CONCAT' => 'The dialect class itself: the MySQL branch of a per-platform SQL fragment builder.',
             'GREATEST/LEAST' => 'The dialect class itself: the MySQL and PostgreSQL branches of a per-platform SQL fragment builder.',
         ],
+        'src/CoreBundle/Service/Reporting/ActivitiesAuditQuery.php' => ['REGEXP/RLIKE' => 'The MySQL branch of a per-platform match (PostgreSQL uses ~); other platforms disable the value search.'],
         'src/CoreBundle/Service/Reporting/SessionTimeLimit.php' => [
             'DATE_ADD/DATE_SUB/DATEDIFF/TIMESTAMPDIFF' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
             'GREATEST/LEAST' => 'The MySQL fallback of the duration expression; other platforms go through the dialect class.',
         ],
-        'src/CourseBundle/Entity/CSurveyAnswer.php' => ['ON UPDATE CURRENT_TIMESTAMP' => 'A MySQL-only column definition that PortableSchemaListener rewrites for the other platforms.'],
     ];
 
     public function testSelfTestScannerFlagsMysqlOnlySqlAndNothingElse(): void

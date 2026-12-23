@@ -204,7 +204,7 @@ final class AgendaCharacterizationTest extends KernelTestCase
         $this->assertSame([], $agenda->events);
         $this->assertSame('red', $agenda->event_platform_color);
         $this->assertSame('#458B00', $agenda->event_course_color);
-        $this->assertSame('#FF8C00', $agenda->eventStudentPublicationColor);
+        $this->assertSame('#FF8C00', $agenda->eventAssignmentColor);
     }
 
     // ---------------------------------------------------------------- parseSendToArray

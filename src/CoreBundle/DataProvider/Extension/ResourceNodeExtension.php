@@ -13,7 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -89,7 +89,7 @@ final class ResourceNodeExtension implements QueryCollectionExtensionInterface
             ->andWhere(
                 $queryBuilder->expr()->orX(
                     "$rootAlias.creator = :rn_acl_user",
-                    'NOT EXISTS (SELECT rn_acl_private_comment.iid FROM '.CStudentPublicationComment::class.' rn_acl_private_comment'
+                    'NOT EXISTS (SELECT rn_acl_private_comment.iid FROM '.CAssignmentComment::class.' rn_acl_private_comment'
                     ." WHERE rn_acl_private_comment.resourceNode = $rootAlias AND rn_acl_private_comment.teacherOnly = true)"
                 )
             )

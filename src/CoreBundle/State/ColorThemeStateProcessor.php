@@ -101,6 +101,7 @@ final readonly class ColorThemeStateProcessor implements ProcessorInterface
                 if (!$this->filesystem->directoryExists($slug)) {
                     $this->filesystem->createDirectory($slug);
                 }
+                // Only the generated palette is replaced. custom.css stays beside it.
                 $this->filesystem->write(
                     $slug.DIRECTORY_SEPARATOR.'colors.css',
                     $css

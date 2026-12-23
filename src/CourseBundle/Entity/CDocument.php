@@ -43,6 +43,7 @@ use Chamilo\CoreBundle\Entity\ResourceShowCourseResourcesInSessionInterface;
 use Chamilo\CoreBundle\Filter\CidFilter;
 use Chamilo\CoreBundle\Filter\SidFilter;
 use Chamilo\CoreBundle\State\DocumentCollectionStateProvider;
+use Chamilo\CoreBundle\State\DocumentUpdateProcessor;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -61,7 +62,8 @@ use Symfony\Component\Validator\Constraints as Assert;
             validationContext: [
                 'groups' => ['media_object_create', 'document:write'],
             ],
-            deserialize: false
+            deserialize: false,
+            processor: DocumentUpdateProcessor::class,
         ),
         new Patch(
             uriTemplate: '/documents/{iid}/toggle_visibility',
@@ -366,7 +368,7 @@ class CDocument extends AbstractResource implements ResourceInterface, ResourceS
     #[ORM\GeneratedValue]
     protected ?int $iid = null;
 
-    #[Groups(['document:read', 'document:write', 'document:browse', 'student_publication_rel_document:read'])]
+    #[Groups(['document:read', 'document:write', 'document:browse', 'assignment_rel_document:read'])]
     #[Assert\NotBlank]
     #[ORM\Column(name: 'title', type: 'text', nullable: false)]
     protected string $title;

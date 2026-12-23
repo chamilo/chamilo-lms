@@ -32,7 +32,7 @@ use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
@@ -1518,7 +1518,7 @@ class SessionManager
 
         // Assignments: the root publications of the course (or of the session), not the deleted ones.
         $assignments_total = self::countCourseResources(
-            CStudentPublication::class,
+            CAssignment::class,
             $courseRealId,
             $sessionId,
             $getAllSessions,
@@ -1641,7 +1641,7 @@ class SessionManager
 
             //Assignments
             $assignments_done = (null !== $userEntity && null !== $courseEntity)
-                ? Container::getStudentPublicationRepository()->countUserPublications(
+                ? Container::getAssignmentRepository()->countUserPublications(
                     $userEntity,
                     $courseEntity,
                     $userSession
@@ -2221,7 +2221,7 @@ class SessionManager
      *
      * @author Carlos Vargas  from existing code
      *
-     * @param array $idChecked an array to delete sessions
+     * @param array|int $idChecked a session id, or an array of session ids to delete
      * @param bool  $fromWs    optional, true if the function is called
      *                          by a webservice, false otherwise
      *
@@ -2522,14 +2522,15 @@ class SessionManager
                     $content
                 );
 
-                // Record message in system.
+                // Record message in system, without a second email.
                 MessageManager::send_message_simple(
                     $user_id,
                     $subject,
                     $content,
                     api_get_user_id(),
                     false,
-                    true
+                    true,
+                    sendEmailNotification: false
                 );
             }
         }
@@ -2705,14 +2706,15 @@ class SessionManager
             $content
         );
 
-        // Record message in system
+        // Record message in system, without a second email
         MessageManager::send_message_simple(
             $boss->getId(),
             $subject,
             $content,
             api_get_user_id(),
             false,
-            true
+            true,
+            sendEmailNotification: false
         );
     }
 
@@ -3392,9 +3394,9 @@ class SessionManager
                                         /** @var AbstractLink $link */
                                         foreach ($links as $link) {
                                             //$newCategoryId = $newCategoryIdList[$link->get_category_id()];
-                                            if (LINK_STUDENTPUBLICATION === (int) $link->get_type()) {
-                                                $originalAssignment = Container::getStudentPublicationRepository()->find($link->get_ref_id());
-                                                if (!$originalAssignment instanceof CStudentPublication) {
+                                            if (LINK_ASSIGNMENT === (int) $link->get_type()) {
+                                                $originalAssignment = Container::getAssignmentRepository()->find($link->get_ref_id());
+                                                if (!$originalAssignment instanceof CAssignment) {
                                                     throw new InvalidArgumentException('The gradebook assignment could not be found.');
                                                 }
                                                 $copy = $duplicator->getOrCreate($originalAssignment, $course, $session);
@@ -11315,7 +11317,7 @@ class SessionManager
             get_lang('Last name'),
             get_lang('Login'),
             get_lang('Time'),
-            get_lang('Course progress'),
+            get_lang('Progress'),
             get_lang('Exercise progress'),
             get_lang('Exercise average'),
             get_lang('Score'),

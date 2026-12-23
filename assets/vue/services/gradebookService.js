@@ -112,6 +112,19 @@ export default {
   },
 
   /**
+   * Publishes or unpublishes the page of a certificate of the current user.
+   * @param {number} certificateId Certificate identifier.
+   * @param {boolean} publish Whether anyone with the link can open the certificate.
+   * @returns {Promise<Object>} Current visibility.
+   */
+  async setCertificateVisibility(certificateId, publish) {
+    return await baseService.post("/api/gradebook/certificates/visibility", {
+      certificateId,
+      publish,
+    })
+  },
+
+  /**
    * Synchronizes skills and certificate generation for the current learner.
    * @param {Object} payload Achievement synchronization payload.
    * @param {Object} params Course context.

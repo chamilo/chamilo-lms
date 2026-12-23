@@ -143,7 +143,7 @@ final class ExerciseRuntimeAttemptLifecycleApiTest extends AbstractApiTest
     }
 
     /**
-     * @param array{course: Course, quiz: CQuiz, attemptId: int} $context
+     * @param array{course: Course, quiz: CQuiz, teacher: User, learner: User, attemptId: int} $context
      */
     private function post(User $user, array $context, string $action, ?Course $asCourse = null): ResponseInterface
     {

@@ -59,7 +59,7 @@
 <script setup>
 import { ref, watch } from "vue"
 import { useNotification } from "../../composables/notification"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import { useI18n } from "vue-i18n"
 import Textarea from "primevue/textarea"
@@ -104,7 +104,7 @@ function onHide() {
 
 async function submit() {
   try {
-    await cStudentPublicationService.updateSubmission(props.item.iid, {
+    await assignmentService.updateSubmission(props.item.iid, {
       title: form.value.title,
       description: form.value.description,
       sendMail: form.value.sendMail,

@@ -15,7 +15,7 @@
    <issue><![CDATA[Creation of dynamic property AttendanceLink::$locked is deprecated]]></issue>
    <issue><![CDATA[Creation of dynamic property ExerciseLink::$locked is deprecated]]></issue>
    <issue><![CDATA[Creation of dynamic property ForumThreadLink::$locked is deprecated]]></issue>
-   <issue><![CDATA[Creation of dynamic property StudentPublicationLink::$locked is deprecated]]></issue>
+   <issue><![CDATA[Creation of dynamic property AssignmentLink::$locked is deprecated]]></issue>
   </line>
  </file>
  <file path="../public/main/gradebook/lib/be/forumthreadlink.class.php">
@@ -202,10 +202,10 @@
    <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLinkCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
    <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLp" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
    <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CLpCategory" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
-   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublication" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
-   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublicationComment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
-   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
-   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CStudentPublicationRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CAssignment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CAssignmentComment" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CAssignmentRelDocument" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
+   <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CAssignmentRelUser" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
    <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CTool" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
    <issue><![CDATA[Since api-platform/core 4.4: Declaring filters on "Chamilo\CourseBundle\Entity\CToolIntro" with the "#[ApiFilter]" attribute is deprecated, use the "#[QueryParameter]" attribute instead. The "#[ApiFilter]" attribute will be removed in 6.0.]]></issue>
   </line>

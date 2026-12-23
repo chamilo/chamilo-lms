@@ -1,13 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -125,6 +117,18 @@
       }}
     </p>
 
+    <p
+      v-if="report?.settings?.highlightManualValidation"
+      id="gradebook-flat-manual-validation-legend"
+      class="flex items-center gap-2 text-sm text-gray-90"
+    >
+      <span
+        aria-hidden="true"
+        class="gradebook-flat-manual-validation-swatch"
+      />
+      {{ t("Learners who validated at least one manual validation item are highlighted in yellow.") }}
+    </p>
+
     <BaseTable
       v-model:rows="itemsPerPage"
       class="gradebook-flat-table"
@@ -234,7 +238,7 @@
     >
       <div
         v-if="isGraphLoading"
-        class="py-4 text-center text-sm text-gray-600"
+        class="py-4 text-center text-sm text-gray-90"
       >
         {{ t("Loading...") }}
       </div>
@@ -249,7 +253,7 @@
 
       <div
         v-else-if="graph && !graph.enabled"
-        class="py-4 text-center text-sm text-gray-700"
+        class="py-4 text-center text-sm text-gray-90"
       >
         {{ t("To view graph score rule must be enabled") }}
       </div>
@@ -273,6 +277,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -281,13 +286,13 @@ import GradebookDistributionChart from "../../components/gradebook/GradebookDist
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 
 const report = ref(null)
 const graph = ref(null)
 const isLoading = ref(false)
 const isGraphLoading = ref(false)
-const errorMessage = ref("")
 const graphErrorMessage = ref("")
 const page = ref(1)
 const itemsPerPage = ref(20)
@@ -310,6 +315,11 @@ const tableRows = computed(() =>
 const certificateMinScore = computed(() => Number(report.value?.category?.certificateMinScore || 0))
 
 function getRowClass(row) {
+  // manualValidation is only true when the gradebook_highlight_manual_validation setting is on
+  if (true === row?.manualValidation) {
+    return "gradebook-flat-row--manual-validation"
+  }
+
   return true === row?.reachedCertificateMinScore ? "gradebook-flat-row--certified" : ""
 }
 
@@ -407,7 +417,6 @@ function buildLearnerRoute(userId) {
 
 async function loadReport() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await gradebookService.getReport(getContextParams())
@@ -419,7 +428,7 @@ async function loadReport() {
     }
   } catch (error) {
     console.error("Failed to load Gradebook list view:", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     isLoading.value = false
   }
@@ -560,6 +569,23 @@ watch(
   /* Opaque, so that the scrolled cells do not show through the frozen ones */
   background-image: linear-gradient(rgb(var(--color-success-base) / 0.2), rgb(var(--color-success-base) / 0.2));
   background-color: var(--p-datatable-row-background, #fff);
+}
+
+/* Learners who completed a manual validation item of a learning path (gradebook_highlight_manual_validation). */
+:deep(.gradebook-flat-table .p-datatable-tbody > tr.gradebook-flat-row--manual-validation > td),
+:deep(
+  .gradebook-flat-table .p-datatable-tbody > tr.gradebook-flat-row--manual-validation > .p-datatable-frozen-column
+) {
+  background-color: #fef08a;
+}
+
+.gradebook-flat-manual-validation-swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.25rem;
+  background-color: #fef08a;
+  border: 1px solid #ca8a04;
 }
 
 .gradebook-flat-certified-swatch {

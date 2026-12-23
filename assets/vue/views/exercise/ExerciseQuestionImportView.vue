@@ -5,7 +5,7 @@
         <h2 class="text-h2 font-semibold text-gray-90">
           {{ t(title || defaultTitle) }}
         </h2>
-        <p class="mt-1 text-body-2 text-gray-60">
+        <p class="mt-1 text-body-2 text-gray-90">
           {{ t(descriptionText) }}
         </p>
       </div>
@@ -17,67 +17,48 @@
       />
     </div>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+    <BaseMessage
+      v-if="createdExerciseId"
+      type="success"
+      variant="card"
     >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      <p class="font-semibold">{{ successMessage }}</p>
-      <p
-        v-if="importedQuestionCount > 0"
-        class="mt-1"
-      >
-        {{ t("Imported questions") }}: {{ importedQuestionCount }}
-      </p>
-      <p
-        v-if="skippedQuestionCount > 0"
-        class="mt-1"
-      >
-        {{ t("Skipped questions") }}: {{ skippedQuestionCount }}
-      </p>
-      <p
-        v-if="learningPathMessage"
-        class="mt-1"
-      >
-        {{ t(learningPathMessage) }}
-      </p>
-      <div
-        v-if="createdExerciseId"
-        class="mt-3 flex flex-wrap gap-2"
-      >
-        <BaseButton
-          :label="t('Edit questions')"
-          icon="edit"
-          type="primary"
-          :route="{
-            name: 'ExerciseQuestions',
-            params: { ...route.params, exerciseId: createdExerciseId },
-            query: getContextParams(),
-          }"
-        />
-        <BaseButton
-          :label="t('Configure')"
-          icon="settings"
-          type="secondary"
-          :route="{
-            name: 'ExerciseEdit',
-            params: { ...route.params, exerciseId: createdExerciseId },
-            query: getContextParams(),
-          }"
-        />
+      <div class="space-y-3">
+        <div>
+          <p
+            v-if="importedQuestionCount > 0"
+            class="font-medium"
+          >
+            {{ t("Imported questions") }}: {{ importedQuestionCount }}
+          </p>
+          <p v-if="skippedQuestionCount > 0">{{ t("Skipped questions") }}: {{ skippedQuestionCount }}</p>
+          <p v-if="learningPathMessage">{{ t(learningPathMessage) }}</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <BaseButton
+            :label="t('Configure')"
+            :route="{
+              name: 'ExerciseEdit',
+              params: { ...route.params, exerciseId: createdExerciseId },
+              query: getContextParams(),
+            }"
+            icon="settings"
+            type="tertiary-alternative"
+          />
+          <BaseButton
+            :label="t('Edit questions')"
+            :route="{
+              name: 'ExerciseQuestions',
+              params: { ...route.params, exerciseId: createdExerciseId },
+              query: getContextParams(),
+            }"
+            icon="edit"
+            type="tertiary"
+          />
+        </div>
       </div>
-    </div>
+    </BaseMessage>
 
-    <form
-      class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-      @submit.prevent="submitImport"
-    >
+    <form @submit.prevent="submitImport">
       <div class="space-y-4">
         <BaseInputText
           v-if="isAikenImport"
@@ -90,7 +71,7 @@
 
         <div
           v-if="isExcelImport"
-          class="space-y-3 rounded-xl border border-gray-20 bg-gray-10 p-4"
+          class="space-y-3"
         >
           <BaseCheckbox
             id="excel-use-custom-score"
@@ -124,6 +105,7 @@
           <BaseFileUpload
             :accept="acceptedFileTypes"
             :label="t('Choose file')"
+            @file-removed="selectedFile = null"
             @file-selected="selectFile"
           />
           <p class="text-caption text-gray-50">
@@ -151,14 +133,14 @@
       </div>
     </form>
 
-    <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700">
+    <BaseMessage type="info">
       <p class="font-semibold">{{ t(sampleTitle) }}</p>
-      <pre class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-4 text-xs text-gray-800">{{ sample }}</pre>
-    </div>
+      <pre class="mt-3 overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-4 text-xs text-gray-90">{{ sample }}</pre>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="rowErrors.length > 0"
-      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
+      type="warning"
     >
       <p class="font-semibold">{{ t("Import warnings") }}</p>
       <ul class="mt-2 list-disc space-y-1 ps-5">
@@ -169,18 +151,20 @@
           {{ rowError }}
         </li>
       </ul>
-    </div>
+    </BaseMessage>
   </section>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import exerciseService from "../../services/exerciseService"
 
 const props = defineProps({
@@ -191,6 +175,7 @@ const props = defineProps({
 })
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 
 const title = ref("")
@@ -202,8 +187,6 @@ const correctScore = ref("")
 const incorrectScore = ref("")
 const selectedFile = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const rowErrors = ref([])
 const createdExerciseId = ref(null)
 const importedQuestionCount = ref(0)
@@ -290,12 +273,10 @@ function getContextParams() {
 
 function selectFile(file) {
   selectedFile.value = file || null
-  errorMessage.value = ""
 }
 
 async function loadImportData() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await exerciseService.getExerciseQuestionImport(props.importType, getContextParams())
@@ -304,22 +285,16 @@ async function loadImportData() {
     actionUrls.value = response.actionUrls || {}
   } catch (error) {
     console.error("Error loading exercise question import data", error)
-    errorMessage.value = t("Could not load data")
+    showErrorNotification(t("Could not load data"))
   } finally {
     isLoading.value = false
   }
 }
 
 async function submitImport() {
-  if (!selectedFile.value) {
-    errorMessage.value = t("This field is required")
-    return
-  }
-
   isLoading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
   rowErrors.value = []
+  createdExerciseId.value = null
 
   const formData = new FormData()
   formData.append("file", selectedFile.value)
@@ -336,7 +311,7 @@ async function submitImport() {
 
   try {
     const response = await exerciseService.importExerciseQuestions(props.importType, formData, getContextParams())
-    successMessage.value = t(response.message || defaultSuccessMessage())
+    showSuccessNotification(t(response.message || defaultSuccessMessage()))
     createdExerciseId.value = response.exerciseId || null
     importedQuestionCount.value = Number(response.importedQuestionCount || 0)
     skippedQuestionCount.value = Number(response.skippedQuestionCount || 0)
@@ -345,7 +320,9 @@ async function submitImport() {
     learningPathItemId.value = response.learningPathItemId || null
   } catch (error) {
     console.error("Error importing exercise questions", error)
-    errorMessage.value = error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import questions")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("Could not import questions"),
+    )
   } finally {
     isLoading.value = false
   }

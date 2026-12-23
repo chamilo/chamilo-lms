@@ -39,7 +39,7 @@ import { computed, ref, watch } from "vue"
 
 const props = defineProps({
   modelValue: {
-    type: [String, Number],
+    type: [String, Number, Boolean],
     required: true,
   },
   name: {

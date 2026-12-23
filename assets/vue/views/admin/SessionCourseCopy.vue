@@ -242,7 +242,7 @@ onMounted(async () => {
       }}</Message
     >
     <div class="grid gap-4 md:grid-cols-2">
-      <section class="flex flex-col gap-4 rounded-lg border border-gray-25 p-4">
+      <section class="flex flex-col gap-4">
         <h2 class="font-semibold">{{ t("Source") }}</h2>
         <BaseSelect
           id="origin_session"
@@ -264,7 +264,7 @@ onMounted(async () => {
           :disabled="locked || !originSession || loadingOrigin"
         />
       </section>
-      <section class="flex flex-col gap-4 rounded-lg border border-gray-25 p-4">
+      <section class="flex flex-col gap-4">
         <h2 class="font-semibold">{{ t("Destination") }}</h2>
         <BaseSelect
           id="destination_session"
@@ -287,7 +287,7 @@ onMounted(async () => {
         />
       </section>
     </div>
-    <section class="flex flex-col gap-4 rounded-lg border border-gray-25 p-4">
+    <section class="flex flex-col gap-4">
       <BaseCheckbox
         id="copy_only_session_items"
         v-model="onlySession"

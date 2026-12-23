@@ -44,6 +44,7 @@ class AiHelpersSettingsSchema extends AbstractSettingsSchema
                 'student_success_self_service_retention_days' => '365',
                 'toolbox' => 'false',
                 'disclose_ai_assistance' => 'true',
+                'pdf_processing_order' => 'document_api,text_api,local_parser',
             ])
         ;
     }
@@ -96,7 +97,34 @@ class AiHelpersSettingsSchema extends AbstractSettingsSchema
             ]);
         }
         $builder->add('disclose_ai_assistance', YesNoType::class);
+        $builder->add('pdf_processing_order', ChoiceType::class, ['choices' => self::getPdfProcessingOrderChoices()]);
 
         $this->updateFormFieldsFromSettingsInfo($builder);
+    }
+
+    /**
+     * @return array<string, string> label => comma separated order, for every ordering of the three methods
+     */
+    public static function getPdfProcessingOrderChoices(): array
+    {
+        $labels = [
+            'document_api' => 'Provider document API',
+            'text_api' => 'Provider text API',
+            'local_parser' => 'Local PDF parser',
+        ];
+
+        $choices = [];
+        foreach ([
+            ['document_api', 'text_api', 'local_parser'],
+            ['document_api', 'local_parser', 'text_api'],
+            ['text_api', 'document_api', 'local_parser'],
+            ['text_api', 'local_parser', 'document_api'],
+            ['local_parser', 'document_api', 'text_api'],
+            ['local_parser', 'text_api', 'document_api'],
+        ] as $order) {
+            $choices[implode(' > ', array_map(static fn (string $m): string => $labels[$m], $order))] = implode(',', $order);
+        }
+
+        return $choices;
     }
 }

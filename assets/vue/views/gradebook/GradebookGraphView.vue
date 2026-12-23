@@ -1,13 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -23,7 +15,7 @@
       <h1 class="text-xl font-semibold text-gray-90">{{ t("Graphical view") }}</h1>
       <p
         v-if="categorySubtitle"
-        class="mt-1 text-sm text-gray-600"
+        class="mt-1 text-sm text-gray-90"
       >
         {{ categorySubtitle }}
       </p>
@@ -31,14 +23,14 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading...") }}
     </div>
 
     <div
       v-else-if="graph && !graph.enabled"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-sm text-gray-90 shadow-sm"
     >
       {{ t("To view graph score rule must be enabled") }}
     </div>
@@ -61,16 +53,17 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import GradebookDistributionChart from "../../components/gradebook/GradebookDistributionChart.vue"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const graph = ref(null)
 const isLoading = ref(false)
-const errorMessage = ref("")
 
 const categorySubtitle = computed(() => {
   const categoryId = Number(getQueryValue(route.query.categoryId) || 0)
@@ -93,7 +86,6 @@ function getQueryValue(value) {
 
 async function loadGraph() {
   isLoading.value = true
-  errorMessage.value = ""
   try {
     graph.value = await gradebookService.getGraph({
       cid: getQueryValue(route.query.cid),
@@ -103,8 +95,9 @@ async function loadGraph() {
       categoryId: getQueryValue(route.query.categoryId),
     })
   } catch (error) {
-    errorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("No data available"),
+    )
   } finally {
     isLoading.value = false
   }

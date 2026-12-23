@@ -163,7 +163,7 @@ watch(id, load, { immediate: true })
     />
     <form
       v-if="fields"
-      class="flex max-w-2xl flex-col gap-6 rounded-lg border border-gray-20 p-6"
+      class="flex max-w-2xl flex-col gap-6"
       @submit.prevent="save"
     >
       <BaseInputText

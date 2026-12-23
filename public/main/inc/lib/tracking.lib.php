@@ -18,7 +18,7 @@ use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CTool;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
@@ -217,7 +217,7 @@ class Tracking
                         [],
                         $session
                     );
-                    $work += Container::getStudentPublicationRepository()->countUserPublications(
+                    $work += Container::getAssignmentRepository()->countUserPublications(
                         $user,
                         $course,
                         $session
@@ -3534,7 +3534,7 @@ class Tracking
             return 0;
         }
 
-        $publicationTable = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+        $publicationTable = Database::get_course_table(TABLE_ASSIGNMENT);
 
         $row = self::dbalQueryBuilder()
             ->select('COUNT(iid) AS total')
@@ -7049,9 +7049,9 @@ class Tracking
      * @param string              $tool
      * @param SessionEntity |null $session
      *
-     * @return CStudentPublication|null
+     * @return CAssignment|null
      */
-    public static function getLastStudentPublication(
+    public static function getLastAssignment(
         User $user,
              $tool,
         Course $course,
@@ -7063,7 +7063,7 @@ class Tracking
         return Database::getManager()
             ->createQuery("
                 SELECT csp
-                FROM Chamilo\CourseBundle\Entity\CStudentPublication csp
+                FROM Chamilo\CourseBundle\Entity\CAssignment csp
                 INNER JOIN Chamilo\CourseBundle\Entity\CItemProperty cip
                     ON (
                         csp.iid = cip.ref AND
@@ -7470,8 +7470,8 @@ class Tracking
         $TBL_TRACK_E_LAST_ACCESS = Database::get_main_table(TABLE_STATISTIC_TRACK_E_LASTACCESS);
         $TBL_LP_VIEW = Database::get_course_table(TABLE_LP_VIEW);
         $TBL_NOTEBOOK = Database::get_course_table(TABLE_NOTEBOOK);
-        $TBL_STUDENT_PUBLICATION = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
-        $TBL_STUDENT_PUBLICATION_ASSIGNMENT = Database::get_course_table(TABLE_STUDENT_PUBLICATION_ASSIGNMENT);
+        $TBL_ASSIGNMENT = Database::get_course_table(TABLE_ASSIGNMENT);
+        $TBL_ASSIGNMENT_SETTINGS = Database::get_course_table(TABLE_ASSIGNMENT_SETTINGS);
         $TBL_RESOURCE_LINK = Database::get_main_table('resource_link');
         $TBL_RESOURCE_NODE = Database::get_main_table('resource_node');
 
@@ -7754,10 +7754,10 @@ class Tracking
 
         // 7. Forum. Not moved here.
 
-        // 8. Student publications.
+        // 8. Assignments.
         // Chamilo 2 assignments use resource_link for course/session visibility.
         $originPublicationRows = self::getSessionResourceRows(
-            $TBL_STUDENT_PUBLICATION,
+            $TBL_ASSIGNMENT,
             $TBL_RESOURCE_LINK,
             $TBL_RESOURCE_NODE,
             $course_id,
@@ -7775,16 +7775,16 @@ class Tracking
                 );
 
                 if ($updatedRows > 0) {
-                    $result_message[$TBL_STUDENT_PUBLICATION] = $updatedRows;
+                    $result_message[$TBL_ASSIGNMENT] = $updatedRows;
                 }
             } else {
-                $result_message['STUDENT_PUBLICATION'] = $originPublicationRows;
+                $result_message['ASSIGNMENT'] = $originPublicationRows;
             }
         }
 
         if (!$update_database) {
             $destinationPublicationRows = self::getSessionResourceRows(
-                $TBL_STUDENT_PUBLICATION,
+                $TBL_ASSIGNMENT,
                 $TBL_RESOURCE_LINK,
                 $TBL_RESOURCE_NODE,
                 $course_id,
@@ -7794,7 +7794,7 @@ class Tracking
             );
 
             if (!empty($destinationPublicationRows)) {
-                $result_message_compare['STUDENT_PUBLICATION'] = $destinationPublicationRows;
+                $result_message_compare['ASSIGNMENT'] = $destinationPublicationRows;
             }
         }
 
@@ -8376,17 +8376,17 @@ class Tracking
     }
 
     /**
-     * Counts the number of student publications for a given course, session, and group.
+     * Counts the number of assignments for a given course, session, and group.
      *
      * @param int $courseId
      * @param int|null $sessionId
      * @param int|null $groupId
      *
-     * @return int The number of student publications.
+     * @return int The number of assignments.
      */
-    public static function countStudentPublications(int $courseId, ?int $sessionId = null, ?int $groupId = null): int
+    public static function countAssignments(int $courseId, ?int $sessionId = null, ?int $groupId = null): int
     {
-        $repo = Container::getStudentPublicationRepository();
+        $repo = Container::getAssignmentRepository();
 
         $course = api_get_course_entity($courseId);
         $session = api_get_session_entity($sessionId);

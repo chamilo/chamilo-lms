@@ -21,10 +21,10 @@
         <h1 class="text-2xl font-semibold text-gray-90">
           {{ t("Grade by question") }}
         </h1>
-        <p class="text-sm font-semibold text-gray-700">
+        <p class="text-sm font-semibold text-gray-90">
           {{ title }}
         </p>
-        <p class="text-sm text-gray-600">
+        <p class="text-sm text-gray-90">
           {{
             t(
               "Scores saved here only update the answer and the attempt total. Learners are not notified and the attempts stay pending until you validate the full review.",
@@ -34,23 +34,16 @@
       </div>
     </header>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
+    <BaseMessage
       v-if="lockedByGradebook"
-      class="rounded-xl border border-warning/30 bg-warning/10 p-4 text-sm text-warning"
+      type="warning"
     >
       {{ t("This exercise is locked by gradebook.") }}
-    </div>
+    </BaseMessage>
 
     <div
-      v-if="!isLoading && questions.length === 0 && !errorMessage"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      v-if="!isLoading && questions.length === 0 && !loadFailed"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
     >
       {{ t("This exercise has no question to grade manually.") }}
     </div>
@@ -83,14 +76,14 @@
 
       <div
         v-if="isLoading"
-        class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+        class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       >
         {{ t("Loading") }}...
       </div>
 
       <div
         v-else-if="items.length === 0"
-        class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+        class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       >
         {{ onlyUnscored ? t("All answers to this question have a score.") : t("No answer to this question yet.") }}
       </div>
@@ -104,7 +97,7 @@
           <div class="flex flex-col gap-2 border-b border-gray-20 p-4 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <h2 class="text-base font-semibold text-gray-90">{{ item.lastName }}, {{ item.firstName }}</h2>
-              <p class="text-xs text-gray-500">{{ t("Submitted on") }} {{ formatDate(item.submittedAt) }}</p>
+              <p class="text-xs text-gray-90">{{ t("Submitted on") }} {{ formatDate(item.submittedAt) }}</p>
               <p class="mt-1 text-sm font-semibold text-gray-90">
                 {{ t("Score") }}: {{ formatNumber(item.score) }} / {{ formatNumber(item.maxScore)
                 }}<sup
@@ -115,12 +108,11 @@
                 >
               </p>
             </div>
-            <span
-              class="w-fit rounded-full px-3 py-1 text-xs font-semibold"
-              :class="item.scored ? 'bg-success/10 text-success' : 'bg-warning/10 text-warning'"
-            >
-              {{ item.scored ? t("Scored") : t("Not scored yet") }}
-            </span>
+            <BaseTag
+              class="w-fit"
+              :label="item.scored ? t('Scored') : t('Not scored yet')"
+              :type="item.scored ? 'success' : 'warning'"
+            />
           </div>
 
           <div class="space-y-3 p-4">
@@ -158,13 +150,13 @@
             </template>
             <p
               v-else-if="['annotation', 'onlyoffice'].includes(item.answer.kind)"
-              class="text-sm text-gray-600"
+              class="text-sm text-gray-90"
             >
               {{ t("Open the full review to see this answer.") }}
             </p>
             <p
               v-else
-              class="text-sm text-gray-600"
+              class="text-sm text-gray-90"
             >
               {{ t("No answer") }}
             </p>
@@ -209,7 +201,7 @@
         <p
           v-if="hasPartialAttemptScore"
           id="exercise-partial-score-footnote"
-          class="text-xs text-gray-600"
+          class="text-xs text-gray-90"
         >
           * {{ t("Partial score: some answers have not been reviewed yet.") }}
         </p>
@@ -226,7 +218,7 @@
             type="primary-text"
             @click="goToPage(page - 1)"
           />
-          <span class="text-sm text-gray-700">{{ t("Page {0} of {1}", [page, pageCount]) }}</span>
+          <span class="text-sm text-gray-90">{{ t("Page {0} of {1}", [page, pageCount]) }}</span>
           <BaseButton
             :disabled="page >= pageCount"
             :label="t('Next')"
@@ -248,7 +240,9 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import { useNotification } from "../../composables/notification"
 import exerciseService from "../../services/exerciseService"
@@ -261,7 +255,7 @@ const route = useRoute()
 const { showErrorNotification, showSuccessNotification } = useNotification()
 
 const isLoading = ref(false)
-const errorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const questions = ref([])
 const items = ref([])
@@ -339,12 +333,13 @@ function getExerciseId() {
 async function loadAnswers() {
   const exerciseId = getExerciseId()
   if (!exerciseId) {
-    errorMessage.value = t("Invalid exercise")
+    loadFailed.value = true
+    showErrorNotification(t("Invalid exercise"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseRuntimeQuestionGrading(
@@ -368,7 +363,8 @@ async function loadAnswers() {
     scores.value = Object.fromEntries(items.value.map((item) => [item.attemptId, Number(item.marks || 0)]))
   } catch (error) {
     console.error("Error loading the answers to grade", error)
-    errorMessage.value = t("Could not load the answers to grade")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load the answers to grade"))
   } finally {
     isLoading.value = false
   }

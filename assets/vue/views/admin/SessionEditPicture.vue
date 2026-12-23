@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
         />
       </div>
       <div class="min-w-0 rounded-lg border border-gray-25 bg-white p-3">
-        <div class="mb-3 font-semibold text-gray-800">{{ t("Preview") }}</div>
+        <div class="mb-3 font-semibold text-gray-90">{{ t("Preview") }}</div>
         <img
           v-if="visibleUrl"
           :src="visibleUrl"
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
         />
         <p
           v-else
-          class="text-gray-70"
+          class="text-gray-90"
         >
           {{ t("No image") }}
         </p>

@@ -265,8 +265,8 @@ watch(
       class="grid grid-cols-3 gap-2 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm"
     >
       <div class="text-primary">1. {{ t("Session information") }}</div>
-      <div :class="isCourses ? 'font-semibold text-primary' : 'text-gray-70'">2. {{ t("Courses") }}</div>
-      <div :class="!isCourses ? 'font-semibold text-primary' : 'text-gray-70'">3. {{ t("Users") }}</div>
+      <div :class="isCourses ? 'font-semibold text-primary' : 'text-gray-90'">2. {{ t("Courses") }}</div>
+      <div :class="!isCourses ? 'font-semibold text-primary' : 'text-gray-90'">3. {{ t("Users") }}</div>
     </div>
     <Message
       v-if="error"
@@ -293,7 +293,7 @@ watch(
         </h3>
         <p
           v-if="isCopy"
-          class="text-sm text-gray-70"
+          class="text-sm text-gray-90"
         >
           {{
             t(
@@ -307,7 +307,7 @@ watch(
       <div class="flex flex-wrap items-center justify-end gap-3">
         <span
           v-if="data && !isCopy"
-          class="text-sm text-gray-70"
+          class="text-sm text-gray-90"
         >
           {{ t(isCourses ? "Courses" : isClasses ? "Classes" : "Users") }}: {{ data.existingCount }}
         </span>
@@ -448,7 +448,7 @@ watch(
           >
             <p
               v-if="!data.items.length && !loading"
-              class="p-3 text-sm text-gray-70"
+              class="p-3 text-sm text-gray-90"
             >
               {{ t("No results found") }}
             </p>
@@ -507,7 +507,7 @@ watch(
           >
             <p
               v-if="!chosen.length"
-              class="p-3 text-sm text-gray-70"
+              class="p-3 text-sm text-gray-90"
             >
               {{ t(isCourses ? "No courses selected" : isClasses ? "No classes selected" : "No users selected") }}
             </p>
@@ -542,7 +542,7 @@ watch(
       </div>
       <div
         v-if="isCourses"
-        class="flex flex-col gap-3 rounded-lg border border-gray-20 p-4"
+        class="flex flex-col gap-3"
       >
         <h3 class="font-semibold">{{ t("Import options") }}</h3>
         <BaseCheckbox

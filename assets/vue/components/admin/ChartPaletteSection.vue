@@ -1,9 +1,11 @@
 <script setup>
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import { ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import themePaletteService from "../../services/themePaletteService"
 
 const props = defineProps({
@@ -42,14 +44,18 @@ watch(
     selectedFile.value = null
     hasCustomPalette.value = false
     themeDirectoryExists.value = null
-    if (fileInput.value) fileInput.value.value = ""
+    fileInput.value?.clear()
     refresh()
   },
   { immediate: true },
 )
 
-function selectFile(event) {
-  selectedFile.value = event.target.files?.[0] || null
+/**
+ * Keep the picked palette file for the upload.
+ * @param {File} file - The picked file.
+ */
+function selectFile(file) {
+  selectedFile.value = file || null
 }
 
 async function upload() {
@@ -63,7 +69,7 @@ async function upload() {
   try {
     await themePaletteService.upload(props.slug, selectedFile.value)
     selectedFile.value = null
-    if (fileInput.value) fileInput.value.value = ""
+    fileInput.value?.clear()
     await refresh()
     showSuccessNotification(t("Chart palette uploaded"))
   } catch (error) {
@@ -94,7 +100,7 @@ function remove() {
 </script>
 
 <template>
-  <div class="rounded-xl border border-gray-100 bg-white p-5 space-y-3">
+  <div class="rounded-xl border border-gray-20 bg-white p-5 space-y-3">
     <p class="text-sm">
       {{ t("Upload a .color file to customize chart colors in the current visual theme.") }}
       <code>palettes/pchart/default.color</code>
@@ -107,25 +113,26 @@ function remove() {
       <span v-else-if="hasCustomPalette">{{ t("Custom chart palette") }}</span>
       <span v-else>{{ t("Default chart palette") }}</span>
     </p>
-    <p
+    <BaseMessage
       v-if="!isLoading && themeDirectoryExists === false"
       role="alert"
-      class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+      type="warning"
     >
       {{
         t(
           "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette.",
         )
       }}
-    </p>
-    <input
+    </BaseMessage>
+    <BaseFileUpload
+      id="chart-palette-file"
       ref="fileInput"
-      type="file"
-      name="chart-palette-file"
       accept=".color"
-      class="block w-full text-sm"
       :disabled="isSaving || themeDirectoryExists !== true"
-      @change="selectFile"
+      :label="t('Choose file')"
+      name="chart-palette-file"
+      @file-selected="selectFile"
+      @file-removed="selectFile(null)"
     />
     <div class="flex flex-wrap gap-2">
       <BaseButton

@@ -127,11 +127,11 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $view = (int) $this->conn()->lastInsertId();
         $this->lpItemView($view, $this->newLpItem($lp), 3, '4');
         $this->lpItemView($view, $this->newLpItem($lp, 'document'), 0, '100');
-        $this->insert('c_student_publication', ['user_id' => $a, 'title' => 'r3_assignment']);
+        $this->insert('c_assignment', ['user_id' => $a, 'title' => 'r3_assignment']);
         $assignment = (int) $this->conn()->lastInsertId();
         foreach ([[$assignment, 'r3_work_1'], [$assignment, 'r3_work_2'], [null, 'r3_work_root']] as [$parent, $title]) {
-            $node = $this->node('student_publications', $title);
-            $this->insert('c_student_publication', ['resource_node_id' => $node, 'user_id' => $a, 'parent_id' => $parent, 'title' => $title]);
+            $node = $this->node('assignments', $title);
+            $this->insert('c_assignment', ['resource_node_id' => $node, 'user_id' => $a, 'parent_id' => $parent, 'title' => $title]);
             $this->link($node, 1);
         }
         $forumNode = $this->node('forums', 'r3_forum_grp');
@@ -164,11 +164,11 @@ final class CourseReportingSectionsMoreTest extends KernelTestCase
         $this->groupMember($g, $gone);
         $this->courseVisit($a, '2001-01-01 10:00:00', '2001-01-01 10:10:00');
         $this->courseVisit($gone, '2001-01-01 10:00:00', '2001-01-01 12:00:00');
-        $this->insert('c_student_publication', ['user_id' => $a, 'title' => 'r3_assignment_gone']);
+        $this->insert('c_assignment', ['user_id' => $a, 'title' => 'r3_assignment_gone']);
         $assignment = (int) $this->conn()->lastInsertId();
         foreach ([$a, $gone] as $i => $uid) {
-            $node = $this->node('student_publications', 'r3_gwork'.$i);
-            $this->insert('c_student_publication', ['resource_node_id' => $node, 'user_id' => $uid, 'parent_id' => $assignment, 'title' => 'r3_gwork'.$i]);
+            $node = $this->node('assignments', 'r3_gwork'.$i);
+            $this->insert('c_assignment', ['resource_node_id' => $node, 'user_id' => $uid, 'parent_id' => $assignment, 'title' => 'r3_gwork'.$i]);
             $this->link($node, 1);
         }
         $forumNode = $this->node('forums', 'r3_forum_gone');

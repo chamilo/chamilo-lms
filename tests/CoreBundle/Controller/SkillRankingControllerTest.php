@@ -6,11 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelGradebook;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
+use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SkillRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -78,7 +80,7 @@ class SkillRankingControllerTest extends WebTestCase
         $em->flush();
 
         $client->loginUser($this->getAdmin());
-        $client->request('GET', '/skill/ranking-data');
+        $client->request('GET', rtrim($this->getAccessUrl()->getUrl(), '/').'/skill/ranking-data');
         $this->assertResponseIsSuccessful();
 
         $rows = array_values(array_filter(
@@ -89,5 +91,39 @@ class SkillRankingControllerTest extends WebTestCase
         $this->assertCount(1, $rows);
         $this->assertSame(1, $rows[0]['skillsAcquired']);
         $this->assertSame(2, $rows[0]['currentlyLearning'], 'the 2 skills of the course, not 4');
+    }
+
+    public function testRankingExcludesAwardsFromAnotherPortalForSharedLearners(): void
+    {
+        $client = static::createClient();
+        $em = $this->getEntityManager();
+        $root = $this->getAccessUrl();
+        $admin = $this->getAdmin();
+        $suffix = bin2hex(random_bytes(6));
+        $child = (new AccessUrl())
+            ->setUrl('https://ranking-'.$suffix.'.example.org/')
+            ->setActive(1)->setCreator($admin)->setSuperior($root)
+        ;
+        self::getContainer()->get(AccessUrlRepository::class)->create($child);
+        $learner = $this->createUser('ranking_shared_'.$suffix);
+        $learner->setCurrentUrl($child);
+        foreach ([$root, $child] as $portal) {
+            $skill = (new Skill())->setTitle('ranking-'.$suffix.'-'.$portal->getId())
+                ->setShortCode('ranking')->setAccessUrlId((int) $portal->getId())
+            ;
+            $em->persist($skill);
+            $em->persist((new SkillRelUser())->setSkill($skill)->setUser($learner)
+                ->setArgumentation('argumentation')->setArgumentationAuthorId((int) $admin->getId()));
+        }
+        $em->flush();
+        $client->loginUser($admin);
+        $client->request('GET', rtrim($root->getUrl(), '/').'/skill/ranking-data');
+        self::assertResponseIsSuccessful();
+        $rows = array_values(array_filter(
+            json_decode((string) $client->getResponse()->getContent(), true),
+            static fn (array $row): bool => 'ranking_shared_'.$suffix === $row['firstname'],
+        ));
+        self::assertCount(1, $rows);
+        self::assertSame(1, $rows[0]['skillsAcquired']);
     }
 }

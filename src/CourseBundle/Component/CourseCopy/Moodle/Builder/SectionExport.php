@@ -368,7 +368,8 @@ class SectionExport
     private function normalizeItemTypeForLpComparison(string $type): string
     {
         switch ($type) {
-            case 'student_publication':
+            case 'assignment':
+            case 'student_publication': // backups of older versions
             case 'work':
             case 'assign':
                 return 'work';
@@ -495,7 +496,7 @@ class SectionExport
 
         if ('link' === $itemType) {
             $itemType = 'url';
-        } elseif ('work' === $itemType || 'student_publication' === $itemType) {
+        } elseif (\in_array($itemType, ['assignment', 'student_publication', 'work'], true)) {
             $itemType = 'assign';
         } elseif ('survey' === $itemType) {
             $itemType = 'feedback';

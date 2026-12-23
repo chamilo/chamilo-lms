@@ -568,7 +568,7 @@ const diagram = computed(() => {
                 width="210"
                 height="50"
                 rx="6"
-                class="fill-white dark:fill-gray-900"
+                class="fill-white dark:fill-gray-90"
                 stroke="currentColor"
               />
               <text

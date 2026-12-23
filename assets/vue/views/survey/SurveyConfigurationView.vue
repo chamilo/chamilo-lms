@@ -1,59 +1,34 @@
 <template>
   <section class="space-y-6">
-    <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-      <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div class="flex items-start gap-4">
-          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-gray-15">
-            <BaseIcon
-              icon="multiple-marked"
-              size="big"
-            />
-          </div>
-          <div>
-            <p class="text-sm font-semibold uppercase tracking-wide text-primary">{{ t("Surveys") }}</p>
-            <h1 class="mt-1 text-2xl font-bold text-gray-90">
-              {{ isEditMode ? t("Edit survey") : t("Create survey") }}
-            </h1>
-            <p class="mt-2 max-w-3xl text-sm text-gray-600">
-              {{ t("Configure the main survey information before managing questions and invitations.") }}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="!isLearningPathContext"
-            :label="t('Back to survey list')"
-            :route="buildListRoute()"
-            icon="back"
-            type="tertiary-alternative"
-          />
-          <BaseButton
-            v-if="isEditMode"
-            :label="t('Edit questions')"
-            :route="buildQuestionsRoute()"
-            icon="edit"
-            type="secondary"
-          />
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-if="errorMessage"
-      ref="errorAlertRef"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700"
-      role="alert"
-      tabindex="-1"
+    <SectionHeader
+      :title="isEditMode ? t('Edit survey') : t('Create survey')"
+      icon="multiple-marked"
     >
-      {{ errorMessage }}
-    </div>
+      <BaseButton
+        v-if="!isLearningPathContext"
+        :label="t('Back to survey list')"
+        :route="buildListRoute()"
+        icon="back"
+        type="tertiary-alternative"
+      />
+      <BaseButton
+        v-if="isEditMode"
+        :label="t('Edit questions')"
+        :route="buildQuestionsRoute()"
+        icon="edit"
+        type="secondary"
+      />
+    </SectionHeader>
+
+    <p class="max-w-3xl text-sm text-gray-90">
+      {{ t("Configure the main survey information before managing questions and invitations.") }}
+    </p>
 
     <div
       v-if="isLoading"
       class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
     >
-      <div class="flex items-center gap-3 text-sm text-gray-600">
+      <div class="flex items-center gap-3 text-sm text-gray-90">
         <BaseIcon
           icon="refresh"
           size="small"
@@ -68,22 +43,16 @@
       novalidate
       @submit.prevent="submitForm"
     >
-      <div
-        v-if="!isEditMode && form.surveyType !== 1 && templateOptions.length > 0"
-        class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <div class="mb-5 flex items-center gap-3">
-          <BaseIcon
-            icon="copy"
-            size="small"
-          />
-          <div>
-            <h2 class="text-lg font-semibold text-gray-90">{{ t("Use template") }}</h2>
-            <p class="mt-1 text-sm text-gray-600">
-              {{ t("Create this survey from a reusable template prepared by an administrator.") }}
-            </p>
-          </div>
-        </div>
+      <div v-if="!isEditMode && form.surveyType !== 1 && templateOptions.length > 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Use template')"
+          icon="copy"
+          size="3"
+        />
+        <p class="mb-5 text-sm text-gray-90">
+          {{ t("Create this survey from a reusable template prepared by an administrator.") }}
+        </p>
 
         <BaseSelect
           id="survey_template"
@@ -97,14 +66,13 @@
         />
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="information"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Basic information") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Basic information')"
+          icon="information"
+          size="3"
+        />
 
         <div class="grid gap-6 md:grid-cols-2">
           <BaseInputText
@@ -113,10 +81,10 @@
             :disabled="isEditMode"
             :form-submitted="formSubmitted"
             :help-text="isEditMode ? t('The survey code cannot be changed after creation.') : ''"
-            :is-invalid="isCodeInvalid"
+            :is-invalid="v$.code.$error"
             :label="isEditMode ? t('Code') : requiredLabel(t('Code'))"
             :required="!isEditMode"
-            :error-text="t('Required field')"
+            :error-text="v$.code.$errors[0]?.$message"
             aria-required="true"
             maxlength="40"
             name="survey_code"
@@ -133,10 +101,10 @@
               :title="requiredLabel(t('Survey title'))"
             />
             <p
-              v-if="isTitleInvalid"
+              v-if="v$.title.$error"
               class="mt-1 text-sm text-danger"
             >
-              {{ t("Required field") }}
+              {{ v$.title.$errors[0]?.$message }}
             </p>
           </div>
 
@@ -150,21 +118,20 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="agenda-event"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Availability") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Availability')"
+          icon="agenda-event"
+          size="3"
+        />
 
         <div class="grid gap-6 md:grid-cols-2">
           <BaseCalendar
             id="available_from"
             v-model="form.availableFrom"
-            :error-text="t('Invalid date')"
-            :is-invalid="isAvailableFromInvalid"
+            :error-text="v$.availableFrom.$errors[0]?.$message"
+            :is-invalid="v$.availableFrom.$error"
             :label="requiredLabel(t('Start Date'))"
             :show-time="true"
           />
@@ -172,22 +139,21 @@
           <BaseCalendar
             id="available_until"
             v-model="form.availableUntil"
-            :error-text="t('Invalid date')"
-            :is-invalid="isAvailableUntilInvalid"
+            :error-text="v$.availableUntil.$errors[0]?.$message"
+            :is-invalid="v$.availableUntil.$error"
             :label="requiredLabel(t('End date'))"
             :show-time="true"
           />
         </div>
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="settings"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey behavior") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey behavior')"
+          icon="settings"
+          size="3"
+        />
 
         <BaseSelect
           v-if="!isEditMode && options.surveyTypes?.length > 1"
@@ -198,7 +164,7 @@
           name="survey_type"
           class="mb-5 max-w-md"
         />
-        <p v-if="form.surveyType === 1" class="mb-5 text-sm text-gray-600">
+        <p v-if="form.surveyType === 1" class="mb-5 text-sm text-gray-90">
           {{ t("Personality surveys use preference categories and do not generate grades.") }}
         </p>
 
@@ -250,9 +216,11 @@
           />
         </div>
 
-        <div
+        <BaseMessage
           v-if="isAdmin"
-          class="mt-5 rounded-xl border border-orange-200 bg-orange-50 p-4"
+          class="mt-5"
+          type="warning"
+          variant="card"
         >
           <BaseCheckbox
             id="results_hidden_from_teacher"
@@ -260,24 +228,23 @@
             :label="t('Results hidden from teacher/tutor')"
             name="results_hidden_from_teacher"
           />
-          <p class="mt-2 text-xs text-orange-800">
+          <p class="mt-2 text-xs">
             {{
               t(
                 "Teachers and tutors can still see response counts and send reminders, but cannot open or export the survey results.",
               )
             }}
           </p>
-        </div>
+        </BaseMessage>
       </div>
 
-      <div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="mb-6 flex items-center gap-3">
-          <BaseIcon
-            icon="comment"
-            size="small"
-          />
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Survey messages") }}</h2>
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Survey messages')"
+          icon="comment"
+          size="3"
+        />
 
         <div class="grid gap-6">
           <BaseTinyEditor
@@ -320,15 +287,14 @@
 
           <div
             v-if="form.surveyType !== 1 && gradebookCategoryOptions.length > 0"
-            class="rounded-xl border border-gray-20 bg-white p-4 md:col-span-2"
+            class="md:col-span-2"
           >
-            <div class="mb-4 flex items-center gap-3">
-              <BaseIcon
-                icon="gradebook"
-                size="small"
-              />
-              <h2 class="text-lg font-semibold text-gray-90">{{ t("Gradebook") }}</h2>
-            </div>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('Gradebook')"
+              icon="gradebook"
+              size="3"
+            />
 
             <div class="grid gap-6 md:grid-cols-3">
               <BaseCheckbox
@@ -343,8 +309,9 @@
                 id="category_id"
                 v-model="form.gradebookCategoryId"
                 :disabled="!form.gradebookEnabled"
-                :is-invalid="isGradebookCategoryInvalid"
+                :is-invalid="v$.gradebookCategoryId.$error"
                 :label="t('Select assessment')"
+                :message-text="v$.gradebookCategoryId.$errors[0]?.$message"
                 :options="gradebookCategoryOptions"
                 name="category_id"
               />
@@ -363,7 +330,7 @@
 
           <div
             v-if="isEditMode && !form.anonymous && settings.showProfileFormSupported"
-            class="rounded-xl border border-gray-20 bg-white p-4 md:col-span-2"
+            class="md:col-span-2"
           >
             <BaseCheckbox
               id="show_form_profile"
@@ -376,7 +343,7 @@
               v-if="form.showFormProfile"
               class="mt-4 space-y-3"
             >
-              <p class="text-sm text-gray-600">
+              <p class="text-sm text-gray-90">
                 {{ t("Profile fields selected here will be shown before the survey questions.") }}
               </p>
 
@@ -395,27 +362,26 @@
                 />
               </div>
 
-              <div
+              <BaseMessage
                 v-else
-                class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700"
+                type="info"
               >
                 {{ t("No profile fields are currently available.") }}
-              </div>
+              </BaseMessage>
             </div>
           </div>
 
-          <div
+          <BaseMessage
             v-if="isEditMode && form.anonymous"
-            class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-700 md:col-span-2"
+            class="md:col-span-2"
+            type="info"
           >
             {{ t("Profile field selection is available only for non-anonymous surveys.") }}
-          </div>
+          </BaseMessage>
         </div>
       </BaseAdvancedSettingsButton>
 
-      <div
-        class="flex flex-col-reverse gap-3 rounded-2xl border border-gray-20 bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-end"
-      >
+      <div class="flex flex-col-reverse gap-3 md:flex-row md:items-center md:justify-end">
         <BaseButton
           v-if="isLearningPathContext"
           :label="t('Cancel')"
@@ -453,16 +419,20 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import surveyService from "../../services/surveyService"
 import surveyTemplateService from "../../services/surveyTemplateService"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required, requiredIf } from "@vuelidate/validators"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
-const { showSuccessNotification } = useNotification()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -470,8 +440,6 @@ const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 const isLoading = ref(false)
 const isSaving = ref(false)
 const formSubmitted = ref(false)
-const errorMessage = ref("")
-const errorAlertRef = ref(null)
 const firstInvalidFieldId = ref("")
 const questionUrl = ref("")
 const settings = ref({})
@@ -486,13 +454,44 @@ const form = ref(createEmptyForm())
 
 const isEditMode = computed(() => Number(route.params.surveyId || 0) > 0)
 const surveyId = computed(() => Number(route.params.surveyId || 0))
-const isCodeInvalid = computed(() => formSubmitted.value && !isEditMode.value && !form.value.code.trim())
-const isTitleInvalid = computed(() => formSubmitted.value && !stripHtml(form.value.title).trim())
-const isAvailableFromInvalid = computed(() => formSubmitted.value && !form.value.availableFrom)
-const isAvailableUntilInvalid = computed(() => formSubmitted.value && !form.value.availableUntil)
-const isGradebookCategoryInvalid = computed(
-  () => formSubmitted.value && form.value.gradebookEnabled && !form.value.gradebookCategoryId,
-)
+
+const rules = computed(() => ({
+  code: {
+    required: helpers.withMessage(
+      t("The survey code is required."),
+      requiredIf(() => !isEditMode.value),
+    ),
+  },
+  title: {
+    required: helpers.withMessage(t("The survey title is required."), (value) => "" !== stripHtml(value).trim()),
+  },
+  availableFrom: {
+    required: helpers.withMessage(t("Invalid date"), required),
+    beforeEnd: helpers.withMessage(
+      t("The first date should be before the end date"),
+      (value) => !value || !form.value.availableUntil || !(value > form.value.availableUntil),
+    ),
+  },
+  availableUntil: {
+    required: helpers.withMessage(t("Invalid date"), required),
+  },
+  gradebookCategoryId: {
+    required: helpers.withMessage(
+      t("Select assessment"),
+      requiredIf(() => form.value.gradebookEnabled),
+    ),
+  },
+}))
+const v$ = useVuelidate(rules, form)
+
+// Field ids in display order, to focus the first invalid one.
+const FIELD_IDS = {
+  code: "survey_code",
+  title: "survey_title",
+  availableFrom: "available_from",
+  availableUntil: "available_until",
+  gradebookCategoryId: "category_id",
+}
 
 const visibleResultOptions = computed(() => translateOptions(options.value.visibleResults || []))
 const surveyTypeOptions = computed(() => translateOptions(options.value.surveyTypes || []))
@@ -756,7 +755,6 @@ function normalizeForm(data) {
 
 async function loadConfiguration() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     const data = await surveyService.getSurveyConfiguration(
@@ -766,7 +764,7 @@ async function loadConfiguration() {
     normalizeForm(data)
   } catch (error) {
     console.error("Error loading survey configuration", error)
-    errorMessage.value = getApiErrorMessage(error, t("Could not load survey configuration"))
+    showErrorNotification(getApiErrorMessage(error, t("Could not load survey configuration")))
   } finally {
     isLoading.value = false
   }
@@ -799,7 +797,6 @@ async function applySelectedTemplate() {
     return
   }
 
-  errorMessage.value = ""
   isApplyingTemplate.value = true
 
   try {
@@ -819,60 +816,28 @@ async function applySelectedTemplate() {
     showSuccessNotification(t("Template applied. Review the survey settings and save to create it."))
   } catch (error) {
     console.error("Error loading survey template", error)
-    errorMessage.value = getApiErrorMessage(error, t("Could not load survey template"))
-    await scrollToFeedback()
+    showErrorNotification(getApiErrorMessage(error, t("Could not load survey template")))
   } finally {
     isApplyingTemplate.value = false
   }
 }
 
-function validateForm() {
-  firstInvalidFieldId.value = ""
+/**
+ * Validate the form and remember the first invalid field.
+ *
+ * @returns {Promise<boolean>} True when the form is valid.
+ */
+async function validateForm() {
+  const isValid = await v$.value.$validate()
+  const firstInvalidKey = Object.keys(FIELD_IDS).find((key) => v$.value[key].$error)
 
-  if (!isEditMode.value && !form.value.code.trim()) {
-    errorMessage.value = t("The survey code is required.")
-    firstInvalidFieldId.value = "survey_code"
+  firstInvalidFieldId.value = firstInvalidKey ? FIELD_IDS[firstInvalidKey] : ""
 
-    return false
-  }
-
-  if (!stripHtml(form.value.title).trim()) {
-    errorMessage.value = t("The survey title is required.")
-    firstInvalidFieldId.value = "survey_title"
-
-    return false
-  }
-
-  if (!form.value.availableFrom) {
-    errorMessage.value = t("Invalid date")
-    firstInvalidFieldId.value = "available_from"
-
-    return false
-  }
-
-  if (!form.value.availableUntil) {
-    errorMessage.value = t("Invalid date")
-    firstInvalidFieldId.value = "available_until"
-
-    return false
-  }
-
-  if (form.value.availableFrom > form.value.availableUntil) {
-    errorMessage.value = t("The first date should be before the end date")
-    firstInvalidFieldId.value = "available_from"
-
-    return false
-  }
-
-  if (form.value.gradebookEnabled && !form.value.gradebookCategoryId) {
-    errorMessage.value = t("Select assessment")
-    firstInvalidFieldId.value = "category_id"
+  if ("gradebookCategoryId" === firstInvalidKey) {
     showAdvancedSettings.value = true
-
-    return false
   }
 
-  return true
+  return isValid
 }
 
 function buildPayload() {
@@ -900,16 +865,6 @@ function buildPayload() {
   return payload
 }
 
-async function scrollToFeedback() {
-  await nextTick()
-
-  const alert = errorAlertRef.value
-  if (alert?.scrollIntoView) {
-    alert.scrollIntoView({ behavior: "smooth", block: "center" })
-    alert.focus?.({ preventScroll: true })
-  }
-}
-
 async function focusFirstInvalidField() {
   await nextTick()
 
@@ -917,15 +872,14 @@ async function focusFirstInvalidField() {
   const element = document.querySelector(selector)
   const focusTarget = element?.querySelector?.("input, textarea, select, button, [contenteditable='true']") || element
 
+  focusTarget?.scrollIntoView?.({ behavior: "smooth", block: "center" })
   focusTarget?.focus?.({ preventScroll: true })
 }
 
 async function submitForm() {
   formSubmitted.value = true
-  errorMessage.value = ""
 
-  if (!validateForm()) {
-    await scrollToFeedback()
+  if (!(await validateForm())) {
     await focusFirstInvalidField()
 
     return
@@ -970,8 +924,7 @@ async function submitForm() {
     showSuccessNotification(t("The survey has been saved successfully"))
   } catch (error) {
     console.error("Error saving survey configuration", error)
-    errorMessage.value = getApiErrorMessage(error, t("Could not save survey configuration"))
-    await scrollToFeedback()
+    showErrorNotification(getApiErrorMessage(error, t("Could not save survey configuration")))
   } finally {
     isSaving.value = false
   }

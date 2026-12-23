@@ -163,6 +163,19 @@ onMounted(() => {
         type="tertiary-alternative"
         :route="{ name: 'AccessUrlManage' }"
       />
+      <!-- CSV pages served by AccessUrlController (Twig), outside the SPA -->
+      <BaseButton
+        :label="t('Assign users to URLs from CSV')"
+        icon="file-upload"
+        type="success"
+        to-url="/access-url/users/import"
+      />
+      <BaseButton
+        :label="t('Remove users from URLs with a CSV file')"
+        icon="delete-multiple-user"
+        type="danger"
+        to-url="/access-url/users/remove"
+      />
     </SectionHeader>
 
     <Tabs value="0">

@@ -447,6 +447,15 @@ const router = createRouter({
       },
     },
     {
+      path: "/lost-password",
+      name: "LostPassword",
+      component: () => import("../views/auth/LostPassword.vue"),
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
       path: "/register",
       name: "Register",
       component: () => import("../views/auth/RegisterForm.vue"),
@@ -500,6 +509,32 @@ const router = createRouter({
         showBreadcrumb: true,
         preserveLegacyContent: true,
         breadcrumb: "AI analyzer",
+      },
+    },
+    {
+      path: "/ai/document-recommendations",
+      name: "AiDocumentRecommendationHistory",
+      // Symfony renders the page; Vue provides the shared course layout and breadcrumb.
+      component: { render: () => null },
+      meta: {
+        requiresAuth: true,
+        requiresCourseContext: true,
+        showBreadcrumb: true,
+        preserveLegacyContent: true,
+        breadcrumb: "AI recommendations and change history",
+      },
+    },
+    {
+      path: "/ai/document-recommendations/:id",
+      name: "AiDocumentRecommendationReview",
+      // Symfony renders the page; Vue provides the shared course layout and breadcrumb.
+      component: { render: () => null },
+      meta: {
+        requiresAuth: true,
+        requiresCourseContext: true,
+        showBreadcrumb: true,
+        preserveLegacyContent: true,
+        breadcrumb: "Review AI document changes",
       },
     },
     {
@@ -609,6 +644,18 @@ const router = createRouter({
     },
     fileManagerRoutes,
     ...portfolio,
+    {
+      path: "/social/request-linking",
+      name: "RequestStudentLinking",
+      component: () => import("../views/social/RequestStudentLinking.vue"),
+      meta: {
+        requiresAuth: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Request linking to student",
+        breadcrumbParents: [{ label: "Home", route: { name: "Home" } }],
+      },
+    },
     socialNetworkRoutes,
     catalogue,
     adminRoutes,

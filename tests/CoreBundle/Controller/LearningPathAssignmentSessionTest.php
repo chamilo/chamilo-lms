@@ -11,9 +11,9 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\AbstractApiTest;
@@ -50,7 +50,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
         $sessionRepo->addUserInCourse(Session::COURSE_COACH, $secondCoach, $course, $second);
 
         $teacher = $this->getAdmin();
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Original LP assignment')
             ->setQualification(20.0)
             ->setWeight(20.0)
@@ -76,7 +76,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             ->setLp($lp)
             ->setParent($itemRepo->getRootItem((int) $lp->getIid()))
             ->setTitle('Assignment step')
-            ->setItemType('student_publication')
+            ->setItemType('assignment')
             ->setPath((string) $assignment->getIid())
             ->setRef((string) $assignment->getIid())
             ->setDisplayOrder(1)
@@ -99,7 +99,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             $before = $client->request('GET', $url.$query.'&itemId='.$itemId);
             self::assertResponseIsSuccessful();
             self::assertSame('', $before->toArray()['contentUrl']);
-            self::assertSame(\count($copyIds), $this->getEntityManager()->getRepository(CStudentPublication::class)->count(['publicationParent' => $sourceId, 'filetype' => 'folder']));
+            self::assertSame(\count($copyIds), $this->getEntityManager()->getRepository(CAssignment::class)->count(['publicationParent' => $sourceId, 'filetype' => 'folder']));
 
             $client->request('POST', $url.'/item'.$query, ['json' => ['itemId' => $itemId]]);
             self::assertResponseStatusCodeSame(204);
@@ -110,7 +110,7 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
 
             $em = $this->getEntityManager();
             $em->clear();
-            $copies = $em->getRepository(CStudentPublication::class)->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
+            $copies = $em->getRepository(CAssignment::class)->findBy(['publicationParent' => $sourceId, 'filetype' => 'folder']);
             self::assertCount(\count($copyIds) + 1, $copies);
             $copy = null;
             foreach ($copies as $candidate) {
@@ -118,13 +118,13 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
                     $copy = $candidate;
                 }
             }
-            self::assertInstanceOf(CStudentPublication::class, $copy);
+            self::assertInstanceOf(CAssignment::class, $copy);
             $copyIds[] = $copy->getIid();
             self::assertStringContainsString('/resources/assignment/'.$copy->getResourceNode()->getId().'/submission/'.$copy->getIid().'?', $response->toArray()['contentUrl']);
             self::assertSame((string) $sourceId, $em->find(CLpItem::class, $itemId)->getPath());
 
             // Submit through the same endpoint as the assignment embedded in the LP player.
-            $response = $client->request('POST', '/api/c_student_publications/upload'.$query, [
+            $response = $client->request('POST', '/api/c_assignments/upload'.$query, [
                 'headers' => ['Content-Type' => 'multipart/form-data'],
                 'extra' => ['parameters' => [
                     'title' => 'Session answer '.$sid,
@@ -140,8 +140,8 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             $submissionIds[] = $submissionId;
             $em = $this->getEntityManager();
             $em->clear();
-            $submission = $em->find(CStudentPublication::class, $submissionId);
-            self::assertInstanceOf(CStudentPublication::class, $submission);
+            $submission = $em->find(CAssignment::class, $submissionId);
+            self::assertInstanceOf(CAssignment::class, $submission);
             self::assertSame($copyIds[\count($copyIds) - 1], $submission->getPublicationParent()->getIid());
             self::assertSame($sid, $submission->getFirstResourceLink()->getSession()->getId());
             self::assertSame($studentId, $submission->getUser()->getId());
@@ -172,14 +172,14 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
             $other = 1 - $index;
             $client->request('GET', '/assignments/'.$copyIds[$other].'/submissions/teacher'.$query);
             self::assertResponseStatusCodeSame(404);
-            $client->request('PATCH', '/api/c_student_publications/'.$submissionIds[$other].$query, [
+            $client->request('PATCH', '/api/c_assignments/'.$submissionIds[$other].$query, [
                 'headers' => ['Content-Type' => 'application/merge-patch+json'],
                 'json' => ['qualification' => 1],
             ]);
             self::assertResponseStatusCodeSame(403);
 
             $score = 15 + $index;
-            $client->request('PATCH', '/api/c_student_publications/'.$submissionIds[$index].$query, [
+            $client->request('PATCH', '/api/c_assignments/'.$submissionIds[$index].$query, [
                 'headers' => ['Content-Type' => 'application/merge-patch+json'],
                 'json' => ['qualification' => $score],
             ]);
@@ -197,9 +197,9 @@ final class LearningPathAssignmentSessionTest extends AbstractApiTest
 
         $em = $this->getEntityManager();
         $em->clear();
-        self::assertSame(15.0, $em->find(CStudentPublication::class, $submissionIds[0])->getQualification());
-        self::assertSame(16.0, $em->find(CStudentPublication::class, $submissionIds[1])->getQualification());
-        self::assertSame(0, $em->getRepository(CStudentPublication::class)->count([
+        self::assertSame(15.0, $em->find(CAssignment::class, $submissionIds[0])->getQualification());
+        self::assertSame(16.0, $em->find(CAssignment::class, $submissionIds[1])->getQualification());
+        self::assertSame(0, $em->getRepository(CAssignment::class)->count([
             'publicationParent' => $sourceId,
             'filetype' => 'file',
         ]));

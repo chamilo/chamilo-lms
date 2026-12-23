@@ -105,12 +105,12 @@ class LanguageRepository extends ServiceEntityRepository
 
     public function getPlatformDefaultIso(): ?string
     {
-        $iso = trim($this->settingsManager->getSetting('language.platform_language', true));
+        $iso = trim((string) $this->settingsManager->getSetting('language.platform_language', true));
         if ('' !== $iso) {
             return $iso;
         }
 
-        $englishName = trim($this->settingsManager->getSetting('language.platformLanguage'));
+        $englishName = trim((string) $this->settingsManager->getSetting('language.platformLanguage'));
         if ('' === $englishName) {
             return null;
         }

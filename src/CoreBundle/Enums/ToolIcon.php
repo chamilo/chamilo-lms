@@ -12,7 +12,7 @@ enum ToolIcon: string
     case AGENDA = 'calendar-text';
     // Announcement
     case ANNOUNCEMENT = 'bullhorn';
-    // Assignment/Work/Student publication
+    // Assignment/Work
     case ASSIGNMENT = 'inbox-full';
     // Attendance
     case ATTENDANCE = 'av-timer';

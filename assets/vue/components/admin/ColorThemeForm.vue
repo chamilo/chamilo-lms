@@ -6,7 +6,10 @@ import SectionHeader from "../layout/SectionHeader.vue"
 import ColorThemeSelector from "../platform/ColorThemeSelector.vue"
 import BaseColorPicker from "../basecomponents/BaseColorPicker.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseDialogConfirmCancel from "../basecomponents/BaseDialogConfirmCancel.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import colorThemeService from "../../services/colorThemeService"
 import { useNotification } from "../../composables/notification"
@@ -76,6 +79,12 @@ const newThemeTitle = ref("")
 const importThemeName = ref("")
 const importThemeFile = ref(null)
 const importFileInput = ref(null)
+const importWarningVisible = ref(false)
+const importTrustChecked = ref(false)
+const customCssExists = ref(false)
+const customCssDisabled = ref(false)
+const customCssStatusLoading = ref(false)
+let applyingCustomCssStatus = false
 const selectedThemeId = computed(() => {
   const match = selectedThemeIri.value.match(/\/(\d+)$/)
   return match ? Number(match[1]) : 0
@@ -182,12 +191,66 @@ function onChangeTheme(colorTheme) {
   newThemeSelected.value = colorTheme
   if (!colorTheme) {
     themeTitle.value = ""
+    customCssExists.value = false
+    customCssDisabled.value = false
     emit("selected", null)
     return
   }
   safeApplyColors(colorTheme.variables)
   themeTitle.value = colorTheme.title || ""
   emit("selected", colorTheme)
+  loadCustomCssStatus(colorTheme)
+}
+
+let customCssRequest = 0
+
+async function loadCustomCssStatus(colorTheme) {
+  const match = String(colorTheme?.["@id"] || "").match(/\/(\d+)$/)
+  const id = match ? Number(match[1]) : 0
+  const requestId = ++customCssRequest
+  if (!id) {
+    customCssExists.value = false
+    customCssDisabled.value = false
+    return
+  }
+  customCssStatusLoading.value = true
+  applyingCustomCssStatus = true
+  try {
+    const status = await colorThemeService.customCssStatus(id)
+    if (requestId !== customCssRequest || selectedThemeId.value !== id) return
+    customCssExists.value = !!status.exists
+    customCssDisabled.value = !!status.disabled
+  } catch {
+    if (requestId === customCssRequest && selectedThemeId.value === id) {
+      customCssExists.value = false
+      customCssDisabled.value = false
+    }
+  } finally {
+    if (requestId === customCssRequest) {
+      applyingCustomCssStatus = false
+      customCssStatusLoading.value = false
+    }
+  }
+}
+
+async function onCustomCssDisabledChange(value) {
+  if (applyingCustomCssStatus || !selectedThemeId.value || isSavingTheme.value) return
+  const previous = !value
+  isSavingTheme.value = true
+  try {
+    const status = await colorThemeService.setCustomCssDisabled(selectedThemeId.value, value)
+    applyingCustomCssStatus = true
+    customCssDisabled.value = !!status.disabled
+    applyingCustomCssStatus = false
+    showSuccessNotification(t("Custom CSS setting saved"))
+  } catch (error) {
+    applyingCustomCssStatus = true
+    customCssDisabled.value = previous
+    applyingCustomCssStatus = false
+    notifyWriteError(error)
+  } finally {
+    isSavingTheme.value = false
+  }
 }
 
 onMounted(() => {
@@ -253,8 +316,57 @@ async function onClickCreate() {
   }
 }
 
-function onImportFileChange(event) {
-  importThemeFile.value = event.target.files?.[0] || null
+/**
+ * Keep the picked theme archive for the import.
+ * @param {File} file - The picked ZIP file.
+ */
+function onImportFileChange(file) {
+  importThemeFile.value = file || null
+}
+
+function findZipEndOfCentralDirectory(bytes) {
+  const min = Math.max(0, bytes.length - 22 - 65535)
+  for (let offset = bytes.length - 22; offset >= min; offset -= 1) {
+    if (
+      bytes[offset] === 0x50 &&
+      bytes[offset + 1] === 0x4b &&
+      bytes[offset + 2] === 0x05 &&
+      bytes[offset + 3] === 0x06
+    ) {
+      return {
+        size: bytes[offset + 12] | (bytes[offset + 13] << 8) | (bytes[offset + 14] << 16) | (bytes[offset + 15] << 24),
+        start: bytes[offset + 16] | (bytes[offset + 17] << 8) | (bytes[offset + 18] << 16) | (bytes[offset + 19] << 24),
+      }
+    }
+  }
+  return null
+}
+
+async function zipHasCustomCss(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const directory = findZipEndOfCentralDirectory(bytes)
+  if (!directory) return false
+  const decoder = new TextDecoder()
+  let offset = directory.start
+  const end = Math.min(bytes.length, directory.start + directory.size)
+  while (offset + 46 <= end) {
+    if (
+      bytes[offset] !== 0x50 ||
+      bytes[offset + 1] !== 0x4b ||
+      bytes[offset + 2] !== 0x01 ||
+      bytes[offset + 3] !== 0x02
+    ) {
+      break
+    }
+    const nameLength = bytes[offset + 28] | (bytes[offset + 29] << 8)
+    const extraLength = bytes[offset + 30] | (bytes[offset + 31] << 8)
+    const commentLength = bytes[offset + 32] | (bytes[offset + 33] << 8)
+    const nameStart = offset + 46
+    const name = decoder.decode(bytes.subarray(nameStart, nameStart + nameLength))
+    if (name === "custom.css") return true
+    offset = nameStart + nameLength + extraLength + commentLength
+  }
+  return false
 }
 
 async function onImportTheme() {
@@ -263,15 +375,46 @@ async function onImportTheme() {
     showErrorNotification(t("Select a ZIP file smaller than 10 MB."))
     return
   }
+  let hasCustomCss = false
+  try {
+    hasCustomCss = await zipHasCustomCss(importThemeFile.value)
+  } catch {
+    hasCustomCss = false
+  }
+  if (hasCustomCss) {
+    importTrustChecked.value = false
+    importWarningVisible.value = true
+    return
+  }
+  await submitImport(false)
+}
+
+async function confirmCustomCssImport() {
+  if (!importTrustChecked.value || isSavingTheme.value) return
+  importWarningVisible.value = false
+  await submitImport(true)
+}
+
+async function submitImport(trustCustomCss) {
   isSavingTheme.value = true
   try {
-    const created = await colorThemeService.importPackage(importThemeFile.value, importThemeName.value.trim())
+    const created = await colorThemeService.importPackage(
+      importThemeFile.value,
+      importThemeName.value.trim(),
+      trustCustomCss,
+    )
     await themeSelectorEl.value?.loadThemes(created.iri)
     importThemeFile.value = null
     importThemeName.value = ""
-    if (importFileInput.value) importFileInput.value.value = ""
+    importTrustChecked.value = false
+    importFileInput.value?.clear()
     showSuccessNotification(t("Color theme imported"))
   } catch (error) {
+    if (error?.response?.data?.code === "custom_css_confirmation_required") {
+      importTrustChecked.value = false
+      importWarningVisible.value = true
+      return
+    }
     notifyWriteError(error)
   } finally {
     isSavingTheme.value = false
@@ -395,7 +538,7 @@ watch(colorDanger, (nv) => {
     />
   </SectionHeader>
 
-  <p class="text-sm text-gray-600 mb-3">
+  <p class="text-sm text-gray-90 mb-3">
     {{ t("Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it.") }}
   </p>
 
@@ -580,8 +723,8 @@ watch(colorDanger, (nv) => {
           v-if="selectedThemeId"
           :href="colorThemeService.exportUrl(selectedThemeId)"
           data-testid="gh3793-export"
-          title="Export theme ZIP"
-          class="inline-flex items-center rounded-md border border-gray-300 px-3 py-2 text-sm text-primary hover:underline"
+          :title="t('Export theme ZIP')"
+          class="inline-flex items-center rounded-md border border-gray-25 px-3 py-2 text-sm text-primary hover:underline"
         >
           {{ t("Export theme ZIP") }}
         </a>
@@ -594,9 +737,22 @@ watch(colorDanger, (nv) => {
           @click="onDeleteTheme"
         />
       </div>
+      <div
+        v-if="customCssExists || customCssDisabled"
+        class="mt-3"
+      >
+        <BaseCheckbox
+          id="disable-custom-css"
+          v-model="customCssDisabled"
+          name="disableCustomCss"
+          :label="t('Disable custom CSS')"
+          :disabled="isSavingTheme || customCssStatusLoading"
+          @update:model-value="onCustomCssDisabledChange"
+        />
+      </div>
     </div>
 
-    <div class="field-group mt-4 rounded-md border border-gray-200 p-4 space-y-3">
+    <div class="field-group mt-4 space-y-3">
       <p class="font-medium">{{ t("Import color theme ZIP") }}</p>
       <BaseInputText
         id="color-theme-import-name"
@@ -604,13 +760,14 @@ watch(colorDanger, (nv) => {
         name="importThemeName"
         :label="t('New theme name')"
       />
-      <input
+      <BaseFileUpload
+        id="theme-archive"
         ref="importFileInput"
-        type="file"
-        name="themeArchive"
         accept=".zip,application/zip"
-        class="block w-full text-sm"
-        @change="onImportFileChange"
+        :label="t('Choose file')"
+        name="themeArchive"
+        @file-selected="onImportFileChange"
+        @file-removed="onImportFileChange(null)"
       />
       <BaseButton
         :disabled="!importThemeName.trim() || !importThemeFile || isSavingTheme"
@@ -645,6 +802,58 @@ watch(colorDanger, (nv) => {
       />
     </div>
   </form>
+
+  <BaseDialog
+    v-model:is-visible="importWarningVisible"
+    :title="t('This theme contains custom CSS')"
+    :style="{ width: '42rem' }"
+  >
+    <div class="space-y-3 text-sm">
+      <p>
+        {{
+          t(
+            "Custom CSS can change how any page of the platform looks, for every user, including the login page. A malicious theme could use it to hide or fake buttons, links or messages, for example to trick users into entering their password on a fake form, or to make administration pages unusable. Such changes can be limited to specific pages, roles or devices, so they may not show up in a quick preview.",
+          )
+        }}
+      </p>
+      <p>
+        {{
+          t(
+            "Chamilo removes external resources and known dangerous instructions from this file, but cannot detect misleading visual changes.",
+          )
+        }}
+      </p>
+      <p>
+        {{
+          t(
+            "Only import themes from a source you trust. The theme is added as inactive: preview it on several pages before making it the current theme. If a theme breaks the interface, you can disable its custom CSS from Administration > System > Colors, or by adding ?nocustomcss=1 to any page URL as an administrator.",
+          )
+        }}
+      </p>
+      <BaseCheckbox
+        id="trust-theme-source"
+        v-model="importTrustChecked"
+        name="trustThemeSource"
+        :label="t('I trust the source of this theme')"
+      />
+    </div>
+    <template #footer>
+      <BaseButton
+        :label="t('Cancel')"
+        icon="close"
+        type="plain"
+        @click="importWarningVisible = false"
+      />
+      <BaseButton
+        :disabled="!importTrustChecked || isSavingTheme"
+        :label="t('Import theme ZIP')"
+        name="confirmCustomCssImport"
+        icon="import"
+        type="success"
+        @click="confirmCustomCssImport"
+      />
+    </template>
+  </BaseDialog>
 
   <BaseDialogConfirmCancel
     v-model:is-visible="dialogCreateVisible"

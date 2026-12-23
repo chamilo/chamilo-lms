@@ -20,6 +20,7 @@ const emit = defineEmits([
   "select",
   "edit",
   "prerequisite",
+  "manual-validation",
   "delete",
   "structure-changed",
   "resource-drop",
@@ -42,10 +43,11 @@ function iconFor(item) {
     video: "file-video",
     quiz: "multiple-marked",
     link: "link",
-    student_publication: "inbox",
+    assignment: "inbox",
     forum: "comment",
     thread: "comment",
     survey: "form-dropdown",
+    manual_validation: "account-check",
   }
 
   return icons[String(item?.itemType || "")] || "file-text"
@@ -236,6 +238,20 @@ async function handleStructureChanged() {
               @click="emit('prerequisite', element.id)"
             />
             <BaseButton
+              v-if="['document', 'manual_validation'].includes(element.itemType)"
+              :label="
+                'manual_validation' === element.itemType
+                  ? $t('Turn into a standard document')
+                  : $t('Turn into a manual validation item')
+              "
+              icon="account-check"
+              name="lp_item_manual_validation"
+              only-icon
+              size="small"
+              :type="'manual_validation' === element.itemType ? 'success-text' : 'secondary-text'"
+              @click="emit('manual-validation', element.id)"
+            />
+            <BaseButton
               :label="$t('Delete')"
               icon="delete"
               only-icon
@@ -257,6 +273,7 @@ async function handleStructureChanged() {
             :selected-id="selectedId"
             @delete="emit('delete', $event)"
             @edit="emit('edit', $event)"
+            @manual-validation="emit('manual-validation', $event)"
             @prerequisite="emit('prerequisite', $event)"
             @resource-drop="emit('resource-drop', $event)"
             @select="emit('select', $event)"

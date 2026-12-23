@@ -86,7 +86,7 @@
         },
         {
             "variable": "course_create_active_tools",
-            "subkey": "student_publications",
+            "subkey": "assignments",
             "selected_value": "false"
         },
         {

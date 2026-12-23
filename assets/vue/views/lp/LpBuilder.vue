@@ -490,6 +490,25 @@ async function createSection() {
   }
 }
 
+async function toggleManualValidation(item) {
+  if (!item || addingResourceKey.value) {
+    return
+  }
+
+  try {
+    await lpService.updateBuilderItemManualValidation(
+      lpId.value,
+      item.id,
+      context.value,
+      "manual_validation" !== item.itemType,
+    )
+    showSuccessNotification(t("Updated"))
+    await loadBuilder(false)
+  } catch (error) {
+    showErrorNotification(error)
+  }
+}
+
 function confirmDeleteItem(id) {
   if (addingResourceKey.value) {
     return
@@ -867,6 +886,7 @@ function goBack() {
                 :selected-id="selectedId"
                 @delete="confirmDeleteItem"
                 @edit="openItemEditor"
+                @manual-validation="toggleManualValidation(findItem(tree, $event))"
                 @prerequisite="openItemPrerequisite"
                 @resource-drop="handleResourceDrop"
                 @select="selectItem"
@@ -930,6 +950,19 @@ function goBack() {
                   size="small"
                   type="primary-text"
                   @click="openItemPrerequisite(selectedItem.id)"
+                />
+                <BaseButton
+                  v-if="['document', 'manual_validation'].includes(selectedItem.itemType)"
+                  :label="
+                    'manual_validation' === selectedItem.itemType
+                      ? t('Turn into a standard document')
+                      : t('Turn into a manual validation item')
+                  "
+                  icon="account-check"
+                  only-icon
+                  size="small"
+                  type="secondary-text"
+                  @click="toggleManualValidation(selectedItem)"
                 />
                 <BaseButton
                   v-if="!selectedItem.isSection && !selectedItem.isFinal"

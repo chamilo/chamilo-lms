@@ -84,33 +84,39 @@ class SysAnnouncementRepositoryTest extends WebTestCase
 
         $em = $this->getEntityManager();
         $repo = self::getContainer()->get(SysAnnouncementRepository::class);
-        $user = $this->getUser('admin');
-        $items = $repo->getAnnouncements($user, $this->getAccessUrl(), '');
-        $this->assertCount(1, $items);
+        $user = $this->getAdmin();
+        $portal = $this->getAccessUrl();
 
-        $session = $this->createSession('session');
+        // The welcome announcement can expire independently of this test.
+        $announcement = (new SysAnnouncement())
+            ->setTitle('Announcement visibility')
+            ->setContent('content')
+            ->setUrl($portal)
+            ->setDateStart(new DateTime('-2 days'))
+            ->setDateEnd(new DateTime('-1 day'))
+            ->addRole('ROLE_ADMIN')
+        ;
+        $em->persist($announcement);
+        $em->flush();
+
+        $id = $announcement->getId();
+        $items = $repo->getAnnouncements($user, $portal, '');
+        self::assertNotContains($id, array_column($items, 'id'));
+
+        $announcement->setDateEnd(new DateTime('+1 day'));
+        $em->flush();
+        $items = $repo->getAnnouncements($user, $portal, '');
+        self::assertContains($id, array_column($items, 'id'));
 
         $career = (new Career())
             ->setTitle('Doctor')
         ;
         $em->persist($career);
-
-        $sysAnnouncement = (new SysAnnouncement())
-            ->setTitle('Welcome to Chamilo!')
-            ->setContent('content')
-            ->setUrl($this->getAccessUrl())
-            ->setDateStart(new DateTime())
-            ->setDateEnd(new DateTime('now +30 days'))
-            ->setCareer($career)
-            ->addRole('ROLE_ANONYMOUS')
-            ->addRole('ROLE_USER') // connected users
-        ;
-        $em->persist($sysAnnouncement);
+        $announcement->setCareer($career);
         $em->flush();
 
-        // Test with no promotions.
-        $items = $repo->getAnnouncements($user, $this->getAccessUrl(), '');
-        $this->assertCount(1, $items);
+        $items = $repo->getAnnouncements($user, $portal, '');
+        self::assertNotContains($id, array_column($items, 'id'));
 
         $promotion = (new Promotion())
             ->setTitle('2000')
@@ -119,23 +125,21 @@ class SysAnnouncementRepositoryTest extends WebTestCase
             ->setStatus(1)
         ;
         $em->persist($promotion);
+        $announcement->setPromotion($promotion);
         $em->flush();
 
-        $sysAnnouncement = $repo->find($sysAnnouncement->getId());
+        $items = $repo->getAnnouncements($user, $portal, '');
+        self::assertNotContains($id, array_column($items, 'id'));
 
-        $sysAnnouncement->setPromotion($promotion);
-        $em->persist($sysAnnouncement);
+        // createSession() subscribes the admin as a general coach.
+        $session = $this->createSession('session');
+        $session->setPromotion($promotion);
         $em->flush();
-        $promotion->getSessions()->add($session);
 
-        $em->persist($promotion);
-        $em->flush();
-        $this->assertSame(1, $promotion->getSessions()->count());
-
-        // Test with promotions.
-        $items = $repo->getAnnouncements($user, $this->getAccessUrl(), '');
-        $this->assertCount(1, $items);
+        $items = $repo->getAnnouncements($user, $portal, '');
+        self::assertContains($id, array_column($items, 'id'));
     }
+
     public function testGroupAndCareerRestrictionsAreIntersected(): void
     {
         self::bootKernel();

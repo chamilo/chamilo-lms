@@ -264,9 +264,7 @@ const scopeCards = computed(() => [
     icon: "account",
     color: "#30a5ff",
     route: { name: "GlobalReportingUsers", query: { returnTo: "global-reporting-overview" } },
-    manageUrl: dashboard.canManageFollowedScope
-      ? `/main/admin/dashboard_add_users_to_user.php?user=${dashboard.currentUserId}`
-      : null,
+    manageUrl: dashboard.canManageFollowedScope ? `/admin/hrm-users/${dashboard.currentUserId}?from=reporting` : null,
     manageLabel: "Assign users",
   },
   {

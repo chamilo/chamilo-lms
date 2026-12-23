@@ -118,6 +118,98 @@ export default {
     },
     ...sectionRoutes,
     {
+      name: "AdminTeacherTime",
+      path: "teacher-time",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Teachers time report",
+        breadcrumbParents: sectionCrumbs("tracking"),
+      },
+      component: () => import("../views/globalReporting/TeacherTime.vue"),
+    },
+    {
+      name: "AdminReportsCatalog",
+      path: "reports-catalog",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Reports catalog",
+        breadcrumbParents: sectionCrumbs("tracking"),
+      },
+      component: () => import("../views/admin/ReportsCatalog.vue"),
+    },
+    {
+      name: "AdminStudentLinkingRequests",
+      path: "student-linking-requests",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Student linking requests",
+        breadcrumbParents: sectionCrumbs("users"),
+      },
+      component: () => import("../views/admin/StudentLinkingRequests.vue"),
+    },
+    {
+      name: "AdminGradebooks",
+      path: "gradebooks",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "list",
+        breadcrumb: "Gradebooks",
+        breadcrumbParents: sectionCrumbs("gradebook"),
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradebookAdd",
+      path: "gradebooks/add",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "add",
+        breadcrumb: "Add",
+        breadcrumbParents: [...sectionCrumbs("gradebook"), { label: "Gradebooks", route: { name: "AdminGradebooks" } }],
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradebookEdit",
+      path: "gradebooks/:id(\\d+)/edit",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "edit",
+        breadcrumb: "Edit",
+        breadcrumbParents: [...sectionCrumbs("gradebook"), { label: "Gradebooks", route: { name: "AdminGradebooks" } }],
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradebookDetail",
+      path: "gradebooks/:id(\\d+)/dependencies",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        gradebookMode: "detail",
+        breadcrumb: "Course list",
+        breadcrumbParents: [...sectionCrumbs("gradebook"), { label: "Gradebooks", route: { name: "AdminGradebooks" } }],
+      },
+      component: () => import("../views/admin/AdminGradebooks.vue"),
+    },
+    {
+      name: "AdminGradeModels",
+      path: "grade-models",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Grading model",
+        breadcrumbParents: sectionCrumbs("courses"),
+      },
+      component: () => import("../views/admin/GradeModels.vue"),
+    },
+    {
       name: "AdminLanguages",
       path: "languages",
       meta: {
@@ -196,6 +288,63 @@ export default {
         breadcrumbParents: sectionCrumbs("security"),
       },
       component: () => import("../views/admin/OpenBadge3Admin.vue"),
+    },
+    {
+      name: "AdminLoginAttempts",
+      path: "security/login-attempts",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Login attempts",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/SecurityReports.vue"),
+      props: { mode: "login" },
+    },
+    {
+      name: "AdminSimpleIds",
+      path: "security/simple-ids",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Simple IDS",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/SecurityReports.vue"),
+      props: { mode: "ids" },
+    },
+    {
+      name: "AdminPasswordStrength",
+      path: "security/password-strength",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Password strength checker",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/PasswordStrength.vue"),
+    },
+    {
+      name: "AdminFileIntegrity",
+      path: "security/file-integrity",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "File integrity",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/FileIntegrity.vue"),
+    },
+    {
+      name: "AdminActivitiesAudit",
+      path: "activities-audit",
+      meta: {
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Activities audit",
+        breadcrumbParents: sectionCrumbs("security"),
+      },
+      component: () => import("../views/admin/ActivitiesAudit.vue"),
     },
     {
       name: "AdminAntivirusScans",
@@ -318,6 +467,17 @@ export default {
         breadcrumbParents: adminOnlyCrumbs("settings"),
       },
       component: () => import("../views/admin/AdminConfigureColors.vue"),
+    },
+    {
+      path: "gdpr/requests",
+      name: "AdminGdprRequests",
+      meta: {
+        breadcrumbParents: sectionCrumbs("data_privacy"),
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "User consent list",
+      },
+      component: () => import("../views/admin/GdprRequests.vue"),
     },
     {
       path: "gdpr/third-parties",
@@ -517,6 +677,18 @@ export default {
         breadcrumb: "Import courses list",
       },
       component: () => import("../views/admin/CourseImport.vue"),
+    },
+    {
+      name: "AdminSpecialExports",
+      path: "special-exports",
+      meta: {
+        breadcrumbParents: adminOnlyCrumbs("tracking"),
+        requiresAdmin: true,
+        requiresSessionAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Special exports",
+      },
+      component: () => import("../views/admin/SpecialExports.vue"),
     },
     {
       name: "AdminCourseExport",
@@ -836,6 +1008,165 @@ export default {
       },
       component: () => import("../views/admin/SessionExtraFields.vue"),
       props: { mode: "options" },
+    },
+    {
+      name: "AdminSkillDefinitions",
+      path: "skill-definitions",
+      meta: {
+        breadcrumbParents: () =>
+          useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Manage skills",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSkillBadges",
+      path: "skill-badges",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Badges",
+      },
+      component: () => import("../views/admin/SkillBadgeAdministration.vue"),
+      props: { mode: "info" },
+    },
+    {
+      name: "AdminSkillBadgeEdit",
+      path: "skill-badges/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create badge",
+      },
+      component: () => import("../views/admin/SkillBadgeAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
+      name: "AdminSkillGradebooks",
+      path: "skill-gradebooks",
+      meta: {
+        breadcrumbParents: () =>
+          useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills and assessments",
+      },
+      component: () => import("../views/admin/SkillGradebookAdministration.vue"),
+      props: { mode: "list" },
+    },
+    {
+      name: "AdminSkillGradebookEdit",
+      path: "skill-gradebooks/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin
+            ? sectionCrumbs("skills")
+            : [{ label: "Skills wheel", route: { name: "SkillWheel" } }]),
+          { label: "Skills and assessments", route: { name: "AdminSkillGradebooks" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Link a skill to this gradebook",
+      },
+      component: () => import("../views/admin/SkillGradebookAdministration.vue"),
+      props: { mode: "edit" },
+    },
+    {
+      name: "AdminSkillImport",
+      path: "skill-import",
+      meta: {
+        breadcrumbParents: () => [
+          ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+        ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Skills import",
+      },
+      component: () => import("../views/admin/SkillImport.vue"),
+    },
+    {
+      name: "AdminSkillDefinitionCreate",
+      path: "skill-definitions/create",
+      meta: {
+        breadcrumbParents: (route) =>
+          route.query.origin === "skill-wheel"
+            ? [
+                {
+                  label: "Skills wheel",
+                  route: { name: "SkillWheel", query: { skillId: route.query.return_skill || route.query.parent } },
+                },
+              ]
+            : [
+                ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+                { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+              ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Create skill",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSkillDefinitionEdit",
+      path: "skill-definitions/:id(\\d+)/edit",
+      meta: {
+        breadcrumbParents: (route) =>
+          route.query.origin === "skill-wheel"
+            ? [{ label: "Skills wheel", route: { name: "SkillWheel", query: { skillId: route.params.id } } }]
+            : [
+                ...(useSecurityStore().isAdmin ? sectionCrumbs("skills") : []),
+                { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+              ],
+        requiresAdmin: true,
+        requiresHR: true,
+        showBreadcrumb: true,
+        breadcrumb: "Edit skill",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "form" },
+    },
+    {
+      name: "AdminSkillDefinitionTranslate",
+      path: "skill-definitions/:id(\\d+)/translations/:field(name|code)",
+      meta: {
+        breadcrumbParents: (route) => [
+          ...sectionCrumbs("skills"),
+          { label: "Manage skills", route: { name: "AdminSkillDefinitions" } },
+          {
+            label: "Edit skill",
+            route: { name: "AdminSkillDefinitionEdit", params: { id: route.params.id }, query: route.query },
+          },
+        ],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Translate this term",
+      },
+      component: () => import("../views/admin/SkillAdministration.vue"),
+      props: { mode: "translation" },
     },
     {
       name: "AdminSkillLevelAssignments",
@@ -1637,6 +1968,28 @@ export default {
       },
       component: () => import("../views/admin/SessionMembershipImport.vue"),
       props: { hrm: true },
+    },
+    {
+      name: "AdminHrmUsers",
+      path: "hrm-users/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users"), { label: "User list", route: { name: "AdminUserList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Assign users",
+      },
+      component: () => import("../views/admin/HrmAssignments.vue"),
+    },
+    {
+      name: "AdminHrmCourses",
+      path: "hrm-courses/:userId(\\d+)",
+      meta: {
+        breadcrumbParents: [...sectionCrumbs("users"), { label: "User list", route: { name: "AdminUserList" } }],
+        requiresAdmin: true,
+        showBreadcrumb: true,
+        breadcrumb: "Assign courses",
+      },
+      component: () => import("../views/admin/HrmAssignments.vue"),
     },
     {
       name: "AdminSessionHrm",

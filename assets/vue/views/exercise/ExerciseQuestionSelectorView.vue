@@ -51,26 +51,19 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-700 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}
     </div>
 
-    <div
-      v-if="errorMessage || actionErrorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-    >
-      {{ errorMessage || actionErrorMessage }}
-    </div>
-
-    <template v-if="!isLoading && !errorMessage">
+    <template v-if="!isLoading && !loadFailed">
       <section class="space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="space-y-1">
             <h1 class="text-xl font-semibold text-gray-90">
               {{ displayText(title, t("Questions")) }}
             </h1>
-            <p class="text-sm text-gray-600">
+            <p class="text-sm text-gray-90">
               {{
                 isReadOnlyFromLearningPath
                   ? t("This exercise is read-only because it is included in a learning path.")
@@ -103,16 +96,20 @@
           </div>
         </div>
 
-        <div
+        <BaseMessage
           v-if="isReadOnlyFromLearningPath"
-          class="rounded-lg border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm font-medium text-yellow-800"
+          type="warning"
         >
-          {{ t(learningPathReadOnlyMessage) }}
-        </div>
+          <div class="font-medium">
+            {{ t(learningPathReadOnlyMessage) }}
+          </div>
+        </BaseMessage>
 
-        <div class="rounded-lg border border-info/30 bg-support-1 px-4 py-3 text-sm font-medium text-support-4">
-          {{ summaryText }}
-        </div>
+        <BaseMessage type="info">
+          <div class="font-medium">
+            {{ summaryText }}
+          </div>
+        </BaseMessage>
 
         <div class="rounded-xl border border-gray-20 bg-white px-3 py-3 shadow-sm">
           <div class="flex flex-wrap items-center gap-3">
@@ -164,14 +161,14 @@
             type="danger"
             @click="confirmDeleteSelectedQuestions"
           />
-          <span class="text-sm text-gray-600">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
+          <span class="text-sm text-gray-90">{{ t("Selected") }}: {{ selectedQuestionIds.length }}</span>
         </div>
-        <div
+        <BaseMessage
           v-if="0 === questions.length"
-          class="rounded-lg border border-yellow-100 bg-yellow-50 px-4 py-3 text-sm text-yellow-800"
+          type="warning"
         >
           {{ t("Questions list (there is no question so far).") }}
-        </div>
+        </BaseMessage>
 
         <div
           v-else
@@ -227,17 +224,15 @@
                     />
                   </td>
                   <td class="px-3 py-3 align-middle">
-                    <button
-                      class="cursor-move text-gray-70 hover:text-primary"
+                    <span
+                      class="cursor-move text-gray-90"
                       :title="t('Drag to reorder')"
-                      type="button"
-                      @click.stop
                     >
                       <BaseIcon
                         icon="cursor-move"
                         size="normal"
                       />
-                    </button>
+                    </span>
                   </td>
                   <td
                     class="cursor-pointer px-3 py-3 align-middle"
@@ -247,14 +242,16 @@
                       <div class="font-semibold text-gray-90">
                         {{ displayText(question.title, t("Untitled")) }}
                       </div>
-                      <div
+                      <BaseMessage
                         v-if="question.delineationThresholdsMissing"
-                        class="rounded border border-yellow-200 bg-yellow-50 px-2 py-1 text-xs font-medium text-yellow-800"
                         data-test="delineation-thresholds-warning"
+                        type="warning"
                       >
-                        {{ t("Thresholds need to be set for the question validation to work.") }}
-                      </div>
-                      <div class="text-xs text-gray-500">
+                        <div class="font-medium">
+                          {{ t("Thresholds need to be set for the question validation to work.") }}
+                        </div>
+                      </BaseMessage>
+                      <div class="text-xs text-gray-90">
                         {{ t("Click to preview") }}
                       </div>
                     </div>
@@ -359,14 +356,14 @@
                             v-html="displayTranslatedHtml(question.title)"
                           />
                         </div>
-                        <div class="text-sm font-semibold text-gray-70">
+                        <div class="text-sm font-semibold text-gray-90">
                           {{ t("Score") }}: {{ formatScore(question.score) }}
                         </div>
                       </div>
 
                       <div
                         v-if="hasHtmlContent(question.description)"
-                        class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-80"
+                        class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-90"
                         dir="auto"
                         v-html="displayTranslatedHtml(question.description)"
                       />
@@ -377,7 +374,7 @@
                       >
                         <p
                           v-if="question.annotation?.imageName"
-                          class="text-sm font-semibold text-gray-80"
+                          class="text-sm font-semibold text-gray-90"
                         >
                           {{ question.annotation.imageName }}
                         </p>
@@ -394,7 +391,7 @@
                       >
                         <p
                           v-if="question.hotspot?.imageName"
-                          class="text-sm font-semibold text-gray-80"
+                          class="text-sm font-semibold text-gray-90"
                         >
                           {{ question.hotspot.imageName }}
                         </p>
@@ -457,26 +454,25 @@
                         class="space-y-3"
                       >
                         <div
-                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-80"
+                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-90"
                           dir="auto"
                           v-html="displayTranslatedHtml(question.fillBlanks.text)"
                         />
                         <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-80">
-                            {{ t("Blanks") }}: {{ question.fillBlanks.items?.length || 0 }}
-                          </span>
-                          <span
+                          <BaseTag
+                            :label="`${t('Blanks')}: ${question.fillBlanks.items?.length || 0}`"
+                            type="neutral"
+                          />
+                          <BaseTag
                             v-if="question.fillBlanks.switchable"
-                            class="rounded-full bg-blue-50 px-2 py-1 text-blue-800"
-                          >
-                            {{ t("Switchable blanks") }}
-                          </span>
-                          <span
+                            :label="t('Switchable blanks')"
+                            type="info"
+                          />
+                          <BaseTag
                             v-if="question.fillBlanks.caseInsensitive"
-                            class="rounded-full bg-blue-50 px-2 py-1 text-blue-800"
-                          >
-                            {{ t("Case insensitive") }}
-                          </span>
+                            :label="t('Case insensitive')"
+                            type="info"
+                          />
                         </div>
                         <div
                           v-if="Array.isArray(question.fillBlanks.items) && question.fillBlanks.items.length"
@@ -512,7 +508,7 @@
                         </div>
                         <div
                           v-if="hasHtmlContent(question.fillBlanks.comment)"
-                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-80"
+                          class="prose prose-sm max-w-none rounded bg-white p-3 text-gray-90"
                           dir="auto"
                           v-html="displayTranslatedHtml(question.fillBlanks.comment)"
                         />
@@ -526,13 +522,12 @@
                           v-if="Array.isArray(question.matching.options) && question.matching.options.length"
                           class="flex flex-wrap gap-2 text-xs font-semibold"
                         >
-                          <span
+                          <BaseTag
                             v-for="option in question.matching.options"
                             :key="`${question.id}-matching-option-${option.position}`"
-                            class="rounded-full bg-gray-15 px-2 py-1 text-gray-80"
-                          >
-                            {{ option.label }}: {{ displayText(option.answer, t("Option")) }}
-                          </span>
+                            :label="`${option.label}: ${displayText(option.answer, t('Option'))}`"
+                            type="neutral"
+                          />
                         </div>
 
                         <div
@@ -599,10 +594,10 @@
                         class="space-y-3"
                       >
                         <div class="flex flex-wrap gap-2 text-xs font-semibold">
-                          <span class="rounded-full bg-gray-15 px-2 py-1 text-gray-80">
-                            {{ t("Orientation") }}:
-                            {{ question.draggable.orientation === "v" ? t("Vertical") : t("Horizontal") }}
-                          </span>
+                          <BaseTag
+                            :label="`${t('Orientation')}: ${question.draggable.orientation === 'v' ? t('Vertical') : t('Horizontal')}`"
+                            type="neutral"
+                          />
                         </div>
 
                         <div
@@ -664,12 +659,11 @@
                               :key="`${question.id}-${answer.position}`"
                             >
                               <td class="border border-gray-20 px-2 py-2 align-top">
-                                <span
+                                <BaseTag
                                   v-if="isTrueFalseQuestionType(question.type)"
-                                  class="rounded-full bg-gray-15 px-2 py-1 text-xs font-semibold text-gray-80"
-                                >
-                                  {{ trueFalseChoiceLabel(answer) }}
-                                </span>
+                                  :label="trueFalseChoiceLabel(answer)"
+                                  type="neutral"
+                                />
                                 <input
                                   v-else
                                   :checked="answer.correct"
@@ -713,15 +707,19 @@
 <script setup>
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import exerciseService from "../../services/exerciseService"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useTranslatedHtml } from "../../composables/useTranslatedHtml"
 
 const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { displayTranslatedHtml } = useTranslatedHtml()
@@ -730,8 +728,7 @@ const { requireConfirmation } = useConfirmation()
 const isLoading = ref(false)
 const isActionSaving = ref(false)
 const isAttachingToLearningPath = ref(false)
-const errorMessage = ref("")
-const actionErrorMessage = ref("")
+const loadFailed = ref(false)
 const title = ref("")
 const questionCount = ref(0)
 const totalScore = ref(0)
@@ -968,7 +965,7 @@ function isQuestionTypeDisabled(questionType) {
 
 function questionTypeCardClass(questionType) {
   return [
-    "group inline-flex h-20 w-20 items-center justify-center rounded-md border-2 border-transparent text-center transition hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/30",
+    "group inline-flex h-20 w-20 items-center justify-center rounded-md border-2 border-transparent text-center transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border",
     isQuestionTypeDisabled(questionType) ? "pointer-events-none opacity-50" : "",
   ]
 }
@@ -1208,7 +1205,6 @@ async function runQuestionAction(payload) {
   }
 
   isActionSaving.value = true
-  actionErrorMessage.value = ""
 
   try {
     await exerciseService.saveExerciseQuestionAction(
@@ -1223,10 +1219,11 @@ async function runQuestionAction(payload) {
     await loadQuestionSelector()
   } catch (error) {
     console.error("Error processing exercise question action", error)
-    actionErrorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not update exercise questions")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not update exercise questions"),
+    )
     await loadQuestionSelector()
   } finally {
     isActionSaving.value = false
@@ -1234,14 +1231,12 @@ async function runQuestionAction(payload) {
 }
 
 async function finishLearningPathCreation() {
-  errorMessage.value = ""
-
   if (!learningPathContext.value) {
     return
   }
 
   if (questionCount.value <= 0) {
-    errorMessage.value = t("Add at least one question before returning to the learning path.")
+    showWarningNotification(t("Add at least one question before returning to the learning path."))
     return
   }
 
@@ -1258,10 +1253,11 @@ async function finishLearningPathCreation() {
     await router.push(learningPathBackRoute.value)
   } catch (error) {
     console.error("Error adding exercise to learning path", error)
-    errorMessage.value =
+    showErrorNotification(
       error?.response?.data?.detail ||
-      error?.response?.data?.["hydra:description"] ||
-      t("Could not add the exercise to the learning path")
+        error?.response?.data?.["hydra:description"] ||
+        t("Could not add the exercise to the learning path"),
+    )
   } finally {
     isAttachingToLearningPath.value = false
   }
@@ -1269,12 +1265,13 @@ async function finishLearningPathCreation() {
 
 async function loadQuestionSelector() {
   if (!exerciseId) {
-    errorMessage.value = t("A valid exercise id is required.")
+    loadFailed.value = true
+    showErrorNotification(t("A valid exercise id is required."))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
+  loadFailed.value = false
 
   try {
     const response = await exerciseService.getExerciseQuestions(getContextParams(), exerciseId)
@@ -1292,7 +1289,8 @@ async function loadQuestionSelector() {
     canRecycleQuestions.value = response.canRecycleQuestions !== false
   } catch (error) {
     console.error("Error loading exercise questions", error)
-    errorMessage.value = t("Could not load exercise questions")
+    loadFailed.value = true
+    showErrorNotification(t("Could not load exercise questions"))
   } finally {
     isLoading.value = false
   }

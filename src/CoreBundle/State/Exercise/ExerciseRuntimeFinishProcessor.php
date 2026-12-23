@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseAttemptScoringService;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseCertificateManager;
 use Chamilo\CoreBundle\Service\Exercise\ExerciseNotificationManager;
+use Chamilo\CoreBundle\Service\Exercise\ExerciseReachedQuestionResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CLpItemView;
@@ -57,8 +58,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
     private const LP_ITEM_TYPE_QUIZ = 'quiz';
     private const LP_STATUS_FAILED = 'failed';
     private const LP_STATUS_PASSED = 'passed';
-    private const FEEDBACK_TYPE_DIRECT = 1;
-    private const FEEDBACK_TYPE_POPUP = 3;
     private const FEEDBACK_TYPE_PROGRESSIVE_ADAPTIVE = 4;
     private const UNIQUE_ANSWER = 1;
     private const MULTIPLE_ANSWER = 2;
@@ -108,6 +107,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         private ExerciseAttemptScoringService $exerciseAttemptScoringService,
         private ExerciseCertificateManager $exerciseCertificateManager,
         private ExerciseNotificationManager $exerciseNotificationManager,
+        private ExerciseReachedQuestionResolver $reachedQuestionResolver,
     ) {}
 
     /**
@@ -153,7 +153,7 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
             throw new BadRequestHttpException('The attempt does not contain a persisted question list.');
         }
 
-        $questionIds = $this->normalizeCompletedQuestionIds($quiz, $attempt, $questionIds);
+        $questionIds = $this->reachedQuestionResolver->resolve($quiz, $attempt, $questionIds);
         if ([] === $questionIds) {
             throw new BadRequestHttpException('The attempt does not contain answered questions.');
         }
@@ -595,35 +595,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
     }
 
     /**
-     * In direct feedback/adaptive exercises, only questions really reached by the learner must be scored.
-     * Branch-only questions that were not visited must not lower the final score.
-     *
-     * @param array<int, int> $questionIds
-     *
-     * @return array<int, int>
-     */
-    private function normalizeCompletedQuestionIds(CQuiz $quiz, TrackEExercise $attempt, array $questionIds): array
-    {
-        if (!\in_array(
-            (int) $quiz->getFeedbackType(),
-            [self::FEEDBACK_TYPE_DIRECT, self::FEEDBACK_TYPE_POPUP, self::FEEDBACK_TYPE_PROGRESSIVE_ADAPTIVE],
-            true,
-        )) {
-            return $questionIds;
-        }
-
-        $answeredQuestionIds = $this->getAnsweredQuestionIds((int) $attempt->getExeId());
-        if ([] === $answeredQuestionIds) {
-            return $questionIds;
-        }
-
-        return array_values(array_filter(
-            $questionIds,
-            static fn (int $questionId): bool => \in_array($questionId, $answeredQuestionIds, true)
-        ));
-    }
-
-    /**
      * @param array<int, CQuizQuestion> $questions
      * @param array<int, int>           $questionIds
      */
@@ -684,35 +655,6 @@ final readonly class ExerciseRuntimeFinishProcessor implements ProcessorInterfac
         }
 
         return null;
-    }
-
-    /**
-     * @return array<int, int>
-     */
-    private function getAnsweredQuestionIds(int $attemptId): array
-    {
-        $rows = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT saved.questionId AS questionId')
-            ->from(TrackEAttempt::class, 'saved')
-            ->andWhere('IDENTITY(saved.trackExercise) = :attemptId')
-            ->setParameter('attemptId', $attemptId, Types::INTEGER)
-            ->getQuery()
-            ->getArrayResult()
-        ;
-
-        $questionIds = [];
-        foreach ($rows as $row) {
-            if (!\is_array($row)) {
-                continue;
-            }
-
-            $questionId = (int) ($row['questionId'] ?? 0);
-            if ($questionId > 0 && !\in_array($questionId, $questionIds, true)) {
-                $questionIds[] = $questionId;
-            }
-        }
-
-        return $questionIds;
     }
 
     private function getFinishedAt(TrackEExercise $attempt): DateTime

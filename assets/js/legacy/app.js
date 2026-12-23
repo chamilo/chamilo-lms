@@ -7,8 +7,6 @@ window.$ = $
 global.jQuery = $
 global.$ = global.jQuery = $
 
-//Routing.setRoutingData(routes);
-
 const locale = document.documentElement.dataset.lang
 // moment
 const { DateTime } = require("luxon")
@@ -75,7 +73,6 @@ window.Sortable = Sortable
 window.Swal = Swal
 
 // @todo rework url naming
-//const homePublicUrl = Routing.generate('index');
 const homePublicUrl = "/"
 const mainUrl = homePublicUrl + "main/"
 const webAjax = homePublicUrl + "main/inc/ajax/"

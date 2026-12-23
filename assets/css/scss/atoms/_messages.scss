@@ -82,7 +82,21 @@
   }
 
   &-text {
-    @apply text-body-2 font-normal;
+    @apply min-w-0 grow text-body-2 font-normal;
+  }
+
+  &-title {
+    @apply mb-1 font-semibold;
+  }
+
+  // Card (BaseMessage variant="card", Figma "Alerts"): white card with a shadow, no border nor icon.
+  // For a notice that holds a question, buttons or a field; its actions use the tertiary buttons.
+  &.p-message-card {
+    @apply rounded-lg bg-white text-gray-90 shadow-md;
+
+    .p-message-content {
+      @apply items-start p-5;
+    }
   }
 
   &-enter-from {
@@ -156,4 +170,11 @@
       @apply p-0;
     }
   }
+}
+
+// The theme colour of a notice is only for its icon, title and description. A block inside it (a
+// sample, a table, a white panel) keeps the page text colour. :where() keeps the specificity at 0, so a
+// text-* class on the block still wins.
+:where(.p-message-text) :where(pre, table, .bg-white) {
+  @apply text-gray-90;
 }

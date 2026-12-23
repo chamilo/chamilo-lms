@@ -25,7 +25,7 @@ import { Dashboard } from "@uppy/vue"
 import Uppy from "@uppy/core"
 import Dialog from "primevue/dialog"
 import { useNotification } from "../../composables/notification"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import "@uppy/core/dist/style.css"
 import "@uppy/dashboard/dist/style.css"
 import { useUppyLocale } from "../../composables/uppyLocale"
@@ -84,7 +84,7 @@ function setupUppy() {
       const formData = new FormData()
       formData.append("uploadFile", file.data)
 
-      await cStudentPublicationService.uploadCorrection(formData, {
+      await assignmentService.uploadCorrection(formData, {
         parentResourceNodeId: props.parentResourceNodeId,
         submissionId: props.submissionId,
       })

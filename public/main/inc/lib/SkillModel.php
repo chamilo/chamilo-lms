@@ -24,7 +24,7 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMException;
@@ -758,7 +758,7 @@ class SkillModel extends Model
 
             // Cannot change parent of root
             if (1 == $skillId) {
-                $params['parent_id'] = 0;
+                $params['parent_id'] = [];
             }
 
             foreach ($params['parent_id'] as $parent_id) {
@@ -2264,9 +2264,9 @@ class SkillModel extends Model
             case ITEM_TYPE_GRADEBOOK:
                 break;
 
-            case ITEM_TYPE_STUDENT_PUBLICATION:
-                /** @var CStudentPublication $item */
-                $item = $em->getRepository(CStudentPublication::class)->find($itemId);
+            case ITEM_TYPE_ASSIGNMENT:
+                /** @var CAssignment $item */
+                $item = $em->getRepository(CAssignment::class)->find($itemId);
                 if ($item) {
                     $itemInfo['name'] = $item->getTitle();
                 }

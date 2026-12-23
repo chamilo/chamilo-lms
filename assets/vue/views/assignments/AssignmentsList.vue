@@ -89,7 +89,7 @@ import { ref, computed } from "vue"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useIsAllowedToEdit } from "../../composables/userPermissions"
-import cstudentpublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -128,7 +128,7 @@ async function openProgressDialog() {
     isDialogVisible.value = true
     loadingProgress.value = true
 
-    const result = await cstudentpublicationService.getStudentProgress(route.query)
+    const result = await assignmentService.getStudentProgress(route.query)
     studentProgress.value = Array.isArray(result["hydra:member"]) ? result["hydra:member"] : []
   } catch (error) {
     console.warn("[Assignments] Failed to load student progress", error)

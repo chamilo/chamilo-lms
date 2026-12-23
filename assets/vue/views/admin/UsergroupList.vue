@@ -1,10 +1,17 @@
 <script setup>
-import { ref, onMounted } from "vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import { computed, ref, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import usergroupAdminService from "../../services/usergroupAdminService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import UsergroupMembersDialog from "../../components/usergroup/UsergroupMembersDialog.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -41,6 +48,22 @@ const form = ref({
   pictureUrl: "",
   pictureFile: null,
   deletePicture: false,
+})
+
+const visibilityOptions = computed(() => [
+  { label: t("Open"), value: "1" },
+  { label: t("Closed"), value: "2" },
+])
+
+// The API stores these flags as 1/0; BaseCheckbox needs a boolean.
+const isSocialGroup = computed({
+  get: () => 1 === Number(form.value.groupType),
+  set: (value) => (form.value.groupType = value ? 1 : 0),
+})
+
+const allowMembersToLeave = computed({
+  get: () => 1 === Number(form.value.allowMembersToLeaveGroup),
+  set: (value) => (form.value.allowMembersToLeaveGroup = value ? 1 : 0),
 })
 
 async function loadData() {
@@ -180,10 +203,6 @@ function groupTypeLabel(type) {
   return 1 === type ? t("Social") : t("Class")
 }
 
-function groupTypeBadgeClass(type) {
-  return 1 === type ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"
-}
-
 onMounted(() => {
   loadData()
 })
@@ -218,29 +237,29 @@ onMounted(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded bg-green-100 px-4 py-2 text-green-800 text-sm"
+      type="success"
     >
       {{ successMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="errorMessage && !showDialog"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="flex gap-4 items-end"
       @submit.prevent="onSearch"
     >
-      <div class="flex flex-col gap-1 flex-1 max-w-md">
-        <input
+      <div class="flex-1 max-w-md">
+        <BaseInputText
+          id="usergroup-search"
           v-model="search"
-          :placeholder="t('Search classes')"
-          class="border border-gray-300 rounded px-3 py-1.5 text-sm"
-          type="text"
+          :label="t('Search classes')"
+          name="search"
         />
       </div>
       <BaseButton
@@ -294,9 +313,10 @@ onMounted(() => {
       />
       <Column :header="t('Type')">
         <template #body="{ data }">
-          <span :class="['inline-block rounded px-2 py-0.5 text-xs font-medium', groupTypeBadgeClass(data.groupType)]">
-            {{ groupTypeLabel(data.groupType) }}
-          </span>
+          <BaseTag
+            :label="groupTypeLabel(data.groupType)"
+            :type="1 === data.groupType ? 'success' : 'info'"
+          />
         </template>
       </Column>
       <Column :header="t('Actions')">
@@ -361,150 +381,103 @@ onMounted(() => {
       :usergroup-id="membersDialog.id"
     />
 
-    <!-- Create / Edit dialog -->
-    <div
-      v-if="showDialog"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+    <BaseDialog
+      v-model:is-visible="showDialog"
+      :title="isEditing ? t('Edit') : t('Add a class')"
+      :style="{ width: '32rem' }"
     >
-      <div class="bg-white rounded-lg shadow-xl w-full max-w-lg mx-4">
-        <div class="flex items-center justify-between border-b px-6 py-4">
-          <h2 class="text-lg font-semibold text-gray-800">
-            {{ isEditing ? t("Edit") : t("Add a class") }}
-          </h2>
-          <button
-            class="text-gray-400 hover:text-gray-600"
-            @click="showDialog = false"
-          >
-            <BaseIcon icon="close" />
-          </button>
-        </div>
+      <div>
+        <BaseMessage
+          v-if="errorMessage"
+          class="mb-4"
+          type="danger"
+        >
+          {{ errorMessage }}
+        </BaseMessage>
 
-        <div class="px-6 py-4 flex flex-col gap-4">
-          <div
-            v-if="errorMessage"
-            class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
-          >
-            {{ errorMessage }}
-          </div>
+        <BaseInputText
+          id="usergroup-title"
+          v-model="form.title"
+          :label="t('Title')"
+          maxlength="255"
+          name="title"
+          show-required-marker
+        />
 
-          <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">
-              {{ t("Title") }} <span class="text-red-500">*</span>
-            </label>
-            <input
-              v-model="form.title"
-              name="title"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
-              type="text"
-              maxlength="255"
-            />
-          </div>
+        <BaseTextArea
+          id="usergroup-description"
+          v-model="form.description"
+          label="Description"
+          name="description"
+          rows="3"
+        />
 
-          <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("Description") }}</label>
-            <textarea
-              v-model="form.description"
-              name="description"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
-              rows="3"
-            />
-          </div>
+        <BaseInputText
+          id="usergroup-url"
+          v-model="form.url"
+          :label="t('URL')"
+          name="url"
+        />
 
-          <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("URL") }}</label>
-            <input
-              v-model="form.url"
-              name="url"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
-              type="text"
-            />
-          </div>
+        <BaseSelect
+          id="usergroup-visibility"
+          v-model="form.visibility"
+          :label="t('Group permissions')"
+          :options="visibilityOptions"
+          name="visibility"
+        />
 
-          <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("Group permissions") }}</label>
-            <select
-              v-model="form.visibility"
-              name="visibility"
-              class="border border-gray-300 rounded px-3 py-1.5 text-sm"
-            >
-              <option value="1">{{ t("Open") }}</option>
-              <option value="2">{{ t("Closed") }}</option>
-            </select>
-          </div>
+        <BaseCheckbox
+          id="usergroup-group-type"
+          v-model="isSocialGroup"
+          :label="t('Social group')"
+          name="groupType"
+        />
 
-          <div class="flex items-center gap-2">
-            <input
-              v-model="form.groupType"
-              name="groupType"
-              :true-value="1"
-              :false-value="0"
-              class="w-4 h-4"
-              type="checkbox"
-            />
-            <label class="text-sm text-gray-700">{{ t("Social group") }}</label>
-          </div>
+        <BaseCheckbox
+          id="usergroup-allow-leave"
+          v-model="allowMembersToLeave"
+          :label="t('Allow members to leave group')"
+          name="allowMembersToLeaveGroup"
+        />
 
-          <div class="flex items-center gap-2">
-            <input
-              v-model="form.allowMembersToLeaveGroup"
-              name="allowMembersToLeaveGroup"
-              :true-value="1"
-              :false-value="0"
-              class="w-4 h-4"
-              type="checkbox"
-            />
-            <label class="text-sm text-gray-700">{{ t("Allow members to leave group") }}</label>
-          </div>
-
-          <div class="flex flex-col gap-1">
-            <label class="text-sm font-medium text-gray-700">{{ t("Picture") }}</label>
-            <div
-              v-if="isEditing && form.pictureUrl && !form.deletePicture"
-              class="flex items-center gap-3 mb-1"
-            >
-              <img
-                :src="form.pictureUrl"
-                class="w-16 h-16 rounded object-cover border border-gray-200"
-                alt=""
-              />
-              <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
-                <input
-                  v-model="form.deletePicture"
-                  name="deletePicture"
-                  type="checkbox"
-                  class="w-4 h-4"
-                />
-                {{ t("Remove picture") }}
-              </label>
-            </div>
-            <input
-              name="picture"
-              class="text-sm"
-              type="file"
-              accept="image/*"
-              @change="
-                (e) => {
-                  form.pictureFile = e.target.files[0] ?? null
-                }
-              "
-            />
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-3 border-t px-6 py-4">
-          <BaseButton
-            :label="t('Cancel')"
-            type="tertiary-alternative"
-            @click="showDialog = false"
+        <div
+          v-if="isEditing && form.pictureUrl && !form.deletePicture"
+          class="mb-4 flex items-center gap-3"
+        >
+          <img
+            :src="form.pictureUrl"
+            class="w-16 h-16 rounded object-cover border border-gray-25"
+            alt=""
           />
-          <BaseButton
-            :label="isEditing ? t('Save') : t('Add')"
-            :is-loading="isSaving"
-            :type="isEditing ? 'secondary' : 'success'"
-            @click="saveForm"
+          <BaseCheckbox
+            id="usergroup-delete-picture"
+            v-model="form.deletePicture"
+            :label="t('Remove picture')"
+            name="deletePicture"
           />
         </div>
+
+        <BaseFileUpload
+          id="usergroup-picture"
+          :field-label="t('Picture')"
+          :label="t('Choose file')"
+          accept="image/*"
+          name="picture"
+          size="small"
+          @file-selected="(file) => (form.pictureFile = file)"
+        />
       </div>
-    </div>
+
+      <template #footer>
+        <BaseButton
+          :label="isEditing ? t('Save') : t('Add')"
+          :is-loading="isSaving"
+          :type="isEditing ? 'secondary' : 'success'"
+          icon="save"
+          @click="saveForm"
+        />
+      </template>
+    </BaseDialog>
   </div>
 </template>

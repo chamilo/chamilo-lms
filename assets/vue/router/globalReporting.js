@@ -89,6 +89,18 @@ export default {
       ...sectionView("courses", "Courses"),
     },
     {
+      path: "teacher-time",
+      name: "GlobalReportingTeacherTime",
+      meta: {
+        requiresAuth: true,
+        showBreadcrumb: true,
+        breadcrumb: "Teachers time report by session",
+        breadcrumbParents: [{ label: "Course sessions", route: { name: "GlobalReportingSessions" } }],
+      },
+      component: () => import("../views/globalReporting/TeacherTime.vue"),
+      props: { bySession: true },
+    },
+    {
       path: "sessions",
       name: "GlobalReportingSessions",
       meta: { breadcrumb: "Course sessions" },
@@ -142,6 +154,15 @@ export default {
       name: "GlobalReportingCurrentCourses",
       meta: { breadcrumb: "Current courses report" },
       ...sectionView("current-courses", "Current courses report"),
+    },
+    {
+      path: "session-certificates",
+      name: "GlobalReportingSessionCertificates",
+      meta: {
+        breadcrumb: "Filter certificates in sessions",
+        breadcrumbParents: [{ label: "Course sessions", route: { name: "GlobalReportingSessions" } }],
+      },
+      component: () => import("../views/globalReporting/SessionCertificates.vue"),
     },
     {
       path: "certificates",

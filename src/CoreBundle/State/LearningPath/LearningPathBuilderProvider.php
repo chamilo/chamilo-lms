@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Service\Gradebook\GradebookLinkManager;
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -33,7 +34,6 @@ use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
@@ -285,7 +285,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
                 }
             }
 
-            if (\in_array($type, ['document', 'video', 'readout_text', 'final_item'], true) && $resourceId > 0) {
+            if (\in_array($type, ['document', 'video', 'readout_text', 'final_item', CLpItem::TYPE_MANUAL_VALIDATION], true) && $resourceId > 0) {
                 $document = $this->documentRepository->find($resourceId);
                 if ($document instanceof CDocument
                     && $this->getContextResourceLink($document, $course, $session, $group) instanceof ResourceLink
@@ -641,7 +641,8 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
     private function normalizeResourceType(string $itemType): string
     {
         return match ($itemType) {
-            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $itemType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'assignment', 'forum', 'thread', 'survey', 'toolbox' => $itemType,
+            CLpItem::TYPE_MANUAL_VALIDATION => 'document',
             default => '',
         };
     }
@@ -824,13 +825,13 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
         }
 
         $assignments = [];
-        foreach ($this->findContextResources(CStudentPublication::class, $course, $session, $group) as $resource) {
-            if (!$resource instanceof CStudentPublication || 'folder' !== $resource->getFiletype()) {
+        foreach ($this->findContextResources(CAssignment::class, $course, $session, $group) as $resource) {
+            if (!$resource instanceof CAssignment || 'folder' !== $resource->getFiletype()) {
                 continue;
             }
             $assignments[] = $this->resourceRow(
                 $resource,
-                'student_publication',
+                'assignment',
                 $course,
                 $session,
                 $group,
@@ -1042,7 +1043,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             $resource instanceof CDocument,
             $resource instanceof CQuiz,
             $resource instanceof CLink,
-            $resource instanceof CStudentPublication,
+            $resource instanceof CAssignment,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
             $resource instanceof CSurvey,
@@ -1053,7 +1054,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             $resource instanceof CDocument,
             $resource instanceof CQuiz,
             $resource instanceof CLink,
-            $resource instanceof CStudentPublication,
+            $resource instanceof CAssignment,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
             $resource instanceof CSurvey,
@@ -1101,7 +1102,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
         $resourceId = match (true) {
             $resource instanceof CQuiz,
             $resource instanceof CLink,
-            $resource instanceof CStudentPublication,
+            $resource instanceof CAssignment,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
             $resource instanceof CSurvey => (int) $resource->getIid(),
@@ -1134,7 +1135,7 @@ final readonly class LearningPathBuilderProvider implements ProviderInterface
             return $this->appendQuery('/main/link/link_goto.php', $params);
         }
 
-        if ($resource instanceof CStudentPublication && 'student_publication' === $resourceType) {
+        if ($resource instanceof CAssignment && 'assignment' === $resourceType) {
             $assignmentNodeId = (int) ($resource->getResourceNode()?->getId() ?? 0);
             if ($assignmentNodeId <= 0) {
                 return '';

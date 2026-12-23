@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Symfony\Component\HttpKernel\EventListener\AbstractSessionListener;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -476,6 +477,10 @@ class ThemeController extends AbstractController
         }
 
         $strict = $request->query->getBoolean('strict', false);
+        // custom.css belongs to the requested theme only. Do not fall back to another theme.
+        if ('custom.css' === $path) {
+            $strict = true;
+        }
 
         $candidates = [];
 
@@ -539,6 +544,7 @@ class ThemeController extends AbstractController
         $conditionalResponse->setEtag($etag);
         $conditionalResponse->setPublic();
 
+        $this->applyCustomCssHeaders($conditionalResponse, $filePath);
         if ($conditionalResponse->isNotModified($request)) {
             return $conditionalResponse;
         }
@@ -578,10 +584,20 @@ class ThemeController extends AbstractController
 
         $response->headers->set('Content-Disposition', $disposition);
         $response->headers->set('Content-Type', $mimeType);
+        $this->applyCustomCssHeaders($response, $filePath);
         $response->setLastModified((new DateTimeImmutable())->setTimestamp($lastModifiedTimestamp));
         $response->setEtag($etag);
         $response->setPublic();
         $response->setMaxAge(86400);
+
+        // A URL carrying the version of the file (see ThemeHelper::getAssetVersion()) never changes
+        // its content: it can be cached for a year without revalidation. The session listener would
+        // otherwise replace these headers with "private, max-age=0, must-revalidate".
+        if (1 === preg_match('/^[a-f0-9]{12}$/D', (string) $request->query->get('v', ''))) {
+            $response->setMaxAge(31536000);
+            $response->headers->addCacheControlDirective('immutable');
+            $response->headers->set(AbstractSessionListener::NO_AUTO_CACHE_CONTROL_HEADER, 'true');
+        }
 
         return $response;
     }
@@ -602,6 +618,20 @@ class ThemeController extends AbstractController
                 'hidden' => $choices[$slot]['hidden'] ?? false,
             ],
             ThemeHelper::PAGE_BACKGROUND_SLOTS,
+        );
+    }
+
+    private function applyCustomCssHeaders(Response $response, string $filePath): void
+    {
+        if ('custom.css' !== basename($filePath)) {
+            return;
+        }
+
+        $response->headers->set('Content-Type', 'text/css; charset=UTF-8');
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
+        $response->headers->set(
+            'Content-Security-Policy',
+            "default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; script-src 'none'; base-uri 'none'; form-action 'none'"
         );
     }
 

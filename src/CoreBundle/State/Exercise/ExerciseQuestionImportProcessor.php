@@ -263,6 +263,10 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
         }
 
         $lp = $this->getLearningPathFromCurrentContext($request, $course, $session);
+        // The exercise has no id until it is written: flush only once the learning path is known to be allowed.
+        $this->entityManager->flush();
+        // The question links were persisted on their own: reload the exercise so its maximum score counts them.
+        $this->entityManager->refresh($quiz);
         $exerciseId = (int) $quiz->getIid();
         if ($exerciseId <= 0) {
             return null;

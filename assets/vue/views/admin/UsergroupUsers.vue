@@ -1,4 +1,5 @@
 <script setup>
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { ref, computed, onMounted } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
@@ -72,18 +73,18 @@ onMounted(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      class="rounded bg-green-100 px-4 py-2 text-green-800 text-sm"
+      type="success"
     >
       {{ successMessage }}
-    </div>
-    <div
+    </BaseMessage>
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseTable
       :values="users"
@@ -107,7 +108,7 @@ onMounted(() => {
         </template>
       </Column>
       <template #empty>
-        <div class="text-center text-gray-500 py-6">
+        <div class="text-center text-gray-90 py-6">
           {{ t("No users in this class") }}
         </div>
       </template>

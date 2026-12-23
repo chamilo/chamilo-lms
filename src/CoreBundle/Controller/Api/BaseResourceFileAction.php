@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller\Api;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Language;
+use Chamilo\CoreBundle\Entity\PersonalFile;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
@@ -612,7 +613,11 @@ class BaseResourceFileAction
             throw new Exception('parentResourceNodeId int value needed');
         }
 
-        $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em, $course);
+        // A personal file never lives in a course tree, even when it is uploaded from a course page.
+        // Its callers check the parent with StorageQuotaService::assertPersonalParent() instead.
+        if (!$resource instanceof PersonalFile) {
+            $this->assertParentNodeIsInCurrentCourse($cidReqHelper, $parentResourceNodeId, $em, $course);
+        }
 
         $resource->setParentResourceNode($parentResourceNodeId);
 
@@ -945,11 +950,17 @@ class BaseResourceFileAction
             $content = $this->sanitizeContentFileForUpdate((string) $content, $request, $resourceNode);
 
             if ($resource instanceof CDocument && $repo instanceof CDocumentRepository) {
-                $repo->updateStoredFileContent(
-                    $resource,
-                    $content,
-                    $this->resolveUpdatedContentMimeType($request, $resourceNode, $content),
-                );
+                $mime = $this->resolveUpdatedContentMimeType($request, $resourceNode, $content);
+                $file = $resourceNode->getFirstResourceFile();
+                if ('text/html' === $mime && $file instanceof ResourceFile) {
+                    if ($resourceNode->hasDocumentAlternativeFormats()) {
+                        throw new BadRequestHttpException('Remove the alternative formats before replacing the original file.');
+                    }
+                    // The PUT processor writes sanitized HTML only after link, move and validation checks.
+                    $request->attributes->set('_chamilo_document_html', [$resource->getIid(), $file->getId(), $content]);
+                } else {
+                    $repo->updateStoredFileContent($resource, $content, $mime);
+                }
             } else {
                 $repo->updateResourceFileContent($resource, $content);
             }

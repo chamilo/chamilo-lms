@@ -2120,6 +2120,11 @@ registerSettingsGuard("@settings-sessionManagement", [
   { path: "/admin/settings/search_settings?keyword=show_session_description", field: "form_show_session_description" },
 ])
 
+// lpManualValidation.feature switches the highlight of the gradebook list view on and off.
+registerSettingsGuard("@settings-lpManualValidation", [
+  { path: "/admin/settings/gradebook", field: "form_gradebook_highlight_manual_validation" },
+])
+
 // toolLp.feature's two "Check the PDF export..." scenarios toggle this
 // between No and Yes to exercise the LP list's PDF-export icon under both
 // states. The prerequisite scenarios below do the same for
@@ -2896,16 +2901,15 @@ When("I search the inbox for {string}", async ({ page }, text: string) => {
 })
 
 // New, for specialCase2TeacherTools.feature. The recipients of the Vue survey invitation form
-// (SurveyInvitationsView.vue) are checkboxes named survey_user_<id>, each inside a label that
-// also holds the user's name and e-mail: the name is the only thing a scenario knows.
+// (SurveyInvitationsView.vue) are BaseCheckbox inputs named survey_user_<id>, labelled with the
+// user's name: the name is the only thing a scenario knows.
 When("I select the survey recipient {string}", async ({ page }, name: string) => {
   const recipient = page
-    .locator("label")
-    .filter({ has: page.locator("input[type='checkbox'][name^='survey_user_']") })
-    .filter({ hasText: name })
+    .locator("input[type='checkbox'][name^='survey_user_']")
+    .and(page.getByLabel(name))
     .first()
-  await expect(recipient).toBeVisible({ timeout: 60000 })
-  await recipient.locator("input[type='checkbox']").check()
+  await expect(recipient).toBeAttached({ timeout: 60000 })
+  await recipient.check()
 })
 
 // Not ported — new, for specialCase2Registration.feature's diagnosis-form
@@ -4694,16 +4698,18 @@ When("I fill in matching pair {int} with {string}", async ({ page }, pairNumber:
 })
 
 // Not ported — new, for toolExerciseAdmin.feature's "Try exercise" scenario.
-// ExercisePlayerView.vue's Matching question renders each pair's "Matches To" <select>
-// with NO associated <label> at all (just a plain "Answer A"/"Answer B" header cell, not a
-// real <label for="...">) — resolveField()'s getByLabel fallback can never match it. Only
-// one matching question is ever on screen at a time (one-question-per-page runtime), so
-// targeting by DOM order (the Nth <select> on the whole page) is unambiguous.
+// ExercisePlayerView.vue's Matching question renders each pair's choice as a BaseSelect
+// (PrimeVue Select, no native <select>) whose label is the same "Select" for every pair.
+// Only one matching question is ever on screen at a time (one-question-per-page runtime),
+// so targeting by DOM order (the Nth Select on the whole page) is unambiguous.
 When("I select {string} from matching select {int}", async ({ page }, optionLabel: string, selectNumber: number) => {
-  await page
-    .locator("select")
-    .nth(selectNumber - 1)
-    .selectOption({ label: optionLabel })
+  const trigger = page.locator(".p-select").nth(selectNumber - 1)
+  await trigger.scrollIntoViewIfNeeded()
+  await trigger.click()
+  const overlay = page.locator(".p-select-overlay")
+  await overlay.waitFor({ state: "visible" })
+  await overlay.getByRole("option", { name: optionLabel, exact: true }).click()
+  await overlay.waitFor({ state: "hidden" })
 })
 
 // Not ported — new, for the Fill in blanks question's runtime answer inputs. Their real
@@ -5411,7 +5417,7 @@ Given("I open the GH8083 assignment reminder page with mock recipients", async (
   // Axios sends reminders from the page. Page routing takes precedence over
   // context routing; either interception path fulfills without real mail.
   await page.route(`**${reminderPath}*`, recordReminder)
-  await page.route(`**/api/c_student_publications/${assignmentId}*`, (route) =>
+  await page.route(`**/api/c_assignments/${assignmentId}*`, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",

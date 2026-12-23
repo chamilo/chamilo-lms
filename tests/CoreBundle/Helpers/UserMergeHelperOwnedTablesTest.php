@@ -182,7 +182,7 @@ final class UserMergeHelperOwnedTablesTest extends KernelTestCase
         $this->assertSame(['attendance_id'], $moves['c_attendance_result']);
 
         $updates = array_map(static fn (array $r): string => $r['table'].'.'.$r['field'], $this->rules('getUpdateRules'));
-        foreach (['c_blog_post.author_id', 'c_notebook.user_id', 'c_student_publication.user_id', 'gradebook_result_log.user_id', 'ticket_ticket.assigned_last_user', 'course_invitation.created_by', 'message.user_sender_id', 'track_e_login.login_user_id'] as $entry) {
+        foreach (['c_blog_post.author_id', 'c_notebook.user_id', 'c_assignment.user_id', 'gradebook_result_log.user_id', 'ticket_ticket.assigned_last_user', 'course_invitation.created_by', 'message.user_sender_id', 'track_e_login.login_user_id'] as $entry) {
             $this->assertContains($entry, $updates);
         }
         foreach (['user_auth_source', 'oauth_access_token', 'reset_password_request', 'push_subscription', 'user_api_key', 'ai_tutor_conversation'] as $table) {

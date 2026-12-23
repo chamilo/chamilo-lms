@@ -28,7 +28,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  *
  * It lives under Mcp/Dto/ because the MCP surface is being gathered in one place,
  * not because it is MCP-only: handleCreateFile() takes it on every path, including
- * the personal-file, student-publication and link actions.
+ * the personal-file, assignment and link actions.
  */
 final readonly class ResourceFileInput
 {

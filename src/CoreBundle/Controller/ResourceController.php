@@ -801,7 +801,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // Same for the files learners submit to an assignment, or attach to its comments.
         $isAssignmentFile = \in_array(
             $resourceNode->getResourceType()?->getTitle(),
-            ['student_publications', 'student_publications_comments'],
+            ['assignments', 'assignments_comments'],
             true
         );
 
@@ -848,7 +848,9 @@ class ResourceController extends AbstractResourceController implements CourseCon
                 $forceDownload = $forceSocialHtmlDownload;
 
                 // If it's an image then send it to Glide.
-                if (str_contains($mimeType, 'image')) {
+                if (str_contains($mimeType, 'image')
+                    && !$this->isUnmodifiedGif($request, $resourceFile, $mimeType, $filter)
+                ) {
                     $glide = $this->getGlide();
                     $server = $glide->getServer();
                     $params = $request->query->all();
@@ -1115,6 +1117,20 @@ class ResourceController extends AbstractResourceController implements CourseCon
         }
 
         return [$start, $end, $end - $start + 1, true];
+    }
+
+    /**
+     * Whether a GIF is requested as it is, without any Glide parameter, filter or manual crop.
+     *
+     * Glide encodes the image again even when there is nothing to change, and GD builds a new GIF
+     * palette with slightly different colors. The stored file is streamed instead.
+     */
+    private function isUnmodifiedGif(Request $request, ResourceFile $resourceFile, string $mimeType, string $filter): bool
+    {
+        return 'image/gif' === $mimeType
+            && '' === $filter
+            && empty($resourceFile->getCrop())
+            && [] === $this->getGlide()->getServer()->getAllParams($request->query->all());
     }
 
     /**

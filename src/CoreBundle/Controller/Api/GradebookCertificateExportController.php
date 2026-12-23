@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller\Api;
 
+use Chamilo\CoreBundle\Component\Mpdf\CertificatePdfLayout;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
@@ -138,7 +139,8 @@ final class GradebookCertificateExportController extends AbstractController
                 if ($index > 0) {
                     $mpdf->AddPage();
                 }
-                $mpdf->WriteHTML(str_replace(' media="screen"', '', $html));
+                $html = str_replace(' media="screen"', '', $html);
+                $mpdf->WriteHTML(CertificatePdfLayout::prepare($html));
             }
 
             $binary = $mpdf->Output('', Destination::STRING_RETURN);

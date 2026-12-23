@@ -7,8 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CLp;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
@@ -67,7 +67,7 @@ final class W23GradebookLinkResourceNameTest extends AbstractApiTest
             ->setLpType(CLp::LP_TYPE)
         ;
         $em->persist($lp);
-        $work = (new CStudentPublication())
+        $work = (new CAssignment())
             ->setTitle('w23 Assignment title')
             ->setParent($course)
             ->setFiletype('folder')
@@ -80,7 +80,7 @@ final class W23GradebookLinkResourceNameTest extends AbstractApiTest
         $em->flush();
 
         $lpLink = $this->link(LINK_LEARNPATH, (int) $lp->getResourceNode()->getId(), (int) $course->getId());
-        $workLink = $this->link(LINK_STUDENTPUBLICATION, (int) $work->getResourceNode()->getId(), (int) $course->getId());
+        $workLink = $this->link(LINK_ASSIGNMENT, (int) $work->getResourceNode()->getId(), (int) $course->getId());
         $em->clear();
 
         $this->assertSame('w23 Lesson title', GradebookUtils::getLinkResourceName($lpLink));

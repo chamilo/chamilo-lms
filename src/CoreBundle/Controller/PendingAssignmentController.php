@@ -19,7 +19,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -154,7 +154,7 @@ final class PendingAssignmentController extends AbstractController
     private function createPendingQueryBuilder(int $accessUrlId, int $courseId, int $status): QueryBuilder
     {
         $qb = $this->em->createQueryBuilder()
-            ->from(CStudentPublication::class, 'w')
+            ->from(CAssignment::class, 'w')
             ->innerJoin('w.publicationParent', 'parent')
             ->innerJoin('w.user', 'u')
             ->innerJoin('w.resourceNode', 'rn')

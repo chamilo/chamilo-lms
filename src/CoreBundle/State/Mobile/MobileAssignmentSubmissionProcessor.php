@@ -20,8 +20,8 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use finfo;
@@ -45,7 +45,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
     private const int MAX_FILE_BYTES = 5 * 1024 * 1024;
 
     public function __construct(
-        private CStudentPublicationRepository $studentPublicationRepository,
+        private CAssignmentRepository $assignmentRepository,
         private EntityManagerInterface $entityManager,
         private AssignmentSubmissionLimit $submissionLimit,
         private Security $security,
@@ -100,7 +100,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
             ? $this->prepareFileSubmission($assignment, $data)
             : $this->prepareTextSubmission($assignment, $data, $title);
 
-        $submission = (new CStudentPublication())
+        $submission = (new CAssignment())
             ->setTitle($title)
             ->setDescription($description)
             ->setFiletype('file')
@@ -115,9 +115,9 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
         ;
 
         $this->submissionLimit->save($assignment, (int) $user->getId(), function () use ($submission, $fileName, $mimeType, $fileContent): void {
-            $this->studentPublicationRepository->create($submission);
+            $this->assignmentRepository->create($submission);
 
-            $file = $this->studentPublicationRepository->addFileFromString(
+            $file = $this->assignmentRepository->addFileFromString(
                 $submission,
                 $fileName,
                 $mimeType,
@@ -135,7 +135,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
      * @return array{string, string, string, string}
      */
     private function prepareTextSubmission(
-        CStudentPublication $assignment,
+        CAssignment $assignment,
         MobileAssignmentSubmissionInput $data,
         string $title,
     ): array {
@@ -161,7 +161,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
      * @return array{string, string, string, string}
      */
     private function prepareFileSubmission(
-        CStudentPublication $assignment,
+        CAssignment $assignment,
         MobileAssignmentSubmissionInput $data,
     ): array {
         if (!\in_array($assignment->getAllowTextAssignment(), [0, 2], true)) {
@@ -271,9 +271,9 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
         int $assignmentId,
         Course $course,
         ?Session $session,
-    ): CStudentPublication {
+    ): CAssignment {
         foreach (
-            $this->studentPublicationRepository->findVisibleAssignmentsForStudent(
+            $this->assignmentRepository->findVisibleAssignmentsForStudent(
                 $course,
                 $session,
             ) as $row
@@ -281,7 +281,7 @@ final readonly class MobileAssignmentSubmissionProcessor implements ProcessorInt
             $assignment = \is_array($row) ? ($row[0] ?? null) : $row;
 
             if (
-                $assignment instanceof CStudentPublication
+                $assignment instanceof CAssignment
                 && $assignment->getIid() === $assignmentId
             ) {
                 return $assignment;

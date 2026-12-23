@@ -15,18 +15,18 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class IndexController extends BaseController
 {
-    #[Route('/', name: 'index', options: ['expose' => true], methods: ['GET', 'POST'])]
+    #[Route('/', name: 'index', methods: ['GET', 'POST'])]
     #[Route('/sessions', name: 'sessions')]
     #[Route('/sessions/{extra}', name: 'sessions_options')]
     #[Route('/admin/{vueRouting}', name: 'admin_vue_entrypoint', requirements: ['vueRouting' => '.+'])]
-    #[Route('/home', name: 'home', options: ['expose' => true], methods: ['GET', 'POST'])]
-    #[Route('/login', name: 'login', options: ['expose' => true], methods: ['GET', 'POST'])]
-    #[Route('/faq', name: 'faq', options: ['expose' => true], methods: ['GET', 'POST'])]
-    #[Route('/demo', name: 'demo', options: ['expose' => true], methods: ['GET', 'POST'])]
+    #[Route('/home', name: 'home', methods: ['GET', 'POST'])]
+    #[Route('/login', name: 'login', methods: ['GET', 'POST'])]
+    #[Route('/faq', name: 'faq', methods: ['GET', 'POST'])]
+    #[Route('/demo', name: 'demo', methods: ['GET', 'POST'])]
     #[Route('/course/{cid}/home', name: 'chamilo_core_course_home')]
-    #[Route('/courses', name: 'courses', options: ['expose' => true], methods: ['GET', 'POST'])]
+    #[Route('/courses', name: 'courses', methods: ['GET', 'POST'])]
     #[Route('/courses/{vueRouting}', name: 'courses_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
-    #[Route('/catalogue/{slug}', name: 'catalogue', options: ['expose' => true], methods: ['GET', 'POST'])]
+    #[Route('/catalogue/{slug}', name: 'catalogue', methods: ['GET', 'POST'])]
     #[Route('/resources/ccalendarevent', name: 'resources_ccalendarevent', methods: ['GET'])]
     #[Route('/resources/courses', name: 'resources_courses', methods: ['GET'])]
     #[Route('/resources/courses/{vueRouting}', name: 'resources_courses_vue_entrypoint', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
@@ -72,17 +72,17 @@ class IndexController extends BaseController
     #[Route('/transcript', name: 'transcript_vue_entrypoint', methods: ['GET'])]
     #[Route('/certificates/search', name: 'certificate_search_vue_entrypoint', methods: ['GET'])]
     #[Route('/resources/accessurl/{id}/delete', name: 'access_url_delete', methods: ['GET'])]
-    #[Route('/account/home', name: 'chamilo_core_account_home', options: ['expose' => true])]
-    #[Route('/social', name: 'chamilo_core_socialnetwork', options: ['expose' => true])]
-    #[Route('/social/{vueRouting}', name: 'chamilo_core_socialnetwork_vue_entrypoint', requirements: ['vueRouting' => '.+'], options: ['expose' => true])]
-    #[Route('/admin', name: 'admin', options: ['expose' => true])]
-    #[Route('/admin-dashboard', name: 'admin_dashboard_entry', options: ['expose' => true])]
+    #[Route('/account/home', name: 'chamilo_core_account_home')]
+    #[Route('/social', name: 'chamilo_core_socialnetwork')]
+    #[Route('/social/{vueRouting}', name: 'chamilo_core_socialnetwork_vue_entrypoint', requirements: ['vueRouting' => '.+'])]
+    #[Route('/admin', name: 'admin')]
+    #[Route('/admin-dashboard', name: 'admin_dashboard_entry')]
     #[Route('/admin-dashboard/{vueRouting}', name: 'admin_dashboard_vue_entry', requirements: ['vueRouting' => '.+'])]
-    #[Route('/course-sessions', name: 'course_sessions_entry', options: ['expose' => true], methods: ['GET'])]
-    #[Route('/course-sessions/{vueRouting}', name: 'course_sessions_vue_entry', requirements: ['vueRouting' => '.+'], options: ['expose' => true], methods: ['GET'])]
-    #[Route('/my-classes', name: 'my_classes_entry', options: ['expose' => true], methods: ['GET'])]
-    #[Route('/my-services', name: 'my_services_entry', options: ['expose' => true])]
-    #[Route('/my-services/{vueRouting}', name: 'my_services_vue_entry', requirements: ['vueRouting' => '.+'], options: ['expose' => true])]
+    #[Route('/course-sessions', name: 'course_sessions_entry', methods: ['GET'])]
+    #[Route('/course-sessions/{vueRouting}', name: 'course_sessions_vue_entry', requirements: ['vueRouting' => '.+'], methods: ['GET'])]
+    #[Route('/my-classes', name: 'my_classes_entry', methods: ['GET'])]
+    #[Route('/my-services', name: 'my_services_entry')]
+    #[Route('/my-services/{vueRouting}', name: 'my_services_vue_entry', requirements: ['vueRouting' => '.+'])]
     #[Route('/p/{slug}', name: 'public_page')]
     #[Route('/skill/wheel', name: 'skill_wheel')]
     #[Route('/skill/ranking', name: 'skill_ranking')]
@@ -102,7 +102,7 @@ class IndexController extends BaseController
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
-    #[Route('/register', name: 'custom_register', options: ['expose' => true], methods: ['GET'])]
+    #[Route('/register', name: 'custom_register', methods: ['GET'])]
     public function register(Request $request, PageHelper $pageHelper): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
@@ -122,7 +122,7 @@ class IndexController extends BaseController
         return $response;
     }
 
-    #[Route('/registration', name: 'custom_registration', options: ['expose' => true], methods: ['GET'])]
+    #[Route('/registration', name: 'custom_registration', methods: ['GET'])]
     public function registration(Request $request): Response
     {
         $target = $request->getBasePath().'/register';
@@ -134,7 +134,7 @@ class IndexController extends BaseController
         return $this->redirect($target);
     }
 
-    #[Route('/registration-feedback', name: 'custom_registration_feedback', options: ['expose' => true], methods: ['GET'])]
+    #[Route('/registration-feedback', name: 'custom_registration_feedback', methods: ['GET'])]
     public function registrationFeedback(Request $request, PageHelper $pageHelper): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
@@ -150,7 +150,7 @@ class IndexController extends BaseController
         return $this->redirect($request->getBasePath().'/login?normal=1');
     }
 
-    #[Route('/lost-password', name: 'custom_lost_password', options: ['expose' => true], methods: ['GET'])]
+    #[Route('/lost-password', name: 'custom_lost_password', methods: ['GET'])]
     public function lostPassword(Request $request, PageHelper $pageHelper): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
@@ -163,7 +163,20 @@ class IndexController extends BaseController
             }
         }
 
-        return $this->redirect($request->getBasePath().'/main/auth/lostPassword.php');
+        if ('false' === api_get_setting('allow_lostpassword')) {
+            return new Response(get_lang('You are not allowed to see this page.'), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
+        if (null !== $this->getUser()) {
+            return $this->redirect($request->getBasePath().'/');
+        }
+
+        $customPasswordReminderLink = trim((string) api_get_setting('profile.pass_reminder_custom_link'));
+        if ('' !== $customPasswordReminderLink && $this->isSafePasswordReminderCustomLink($customPasswordReminderLink)) {
+            return $this->redirect($customPasswordReminderLink);
+        }
+
+        return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
     }
 
     /**
@@ -215,5 +228,25 @@ class IndexController extends BaseController
 
         // Keep a plain text response to avoid breaking existing callers.
         return new Response($next);
+    }
+
+    private function isSafePasswordReminderCustomLink(string $url): bool
+    {
+        $url = trim($url);
+
+        if ('' === $url || preg_match('/[\r\n]/', $url)) {
+            return false;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return !str_starts_with($url, '//');
+        }
+
+        $parts = parse_url($url);
+        if (false === $parts || empty($parts['scheme']) || empty($parts['host'])) {
+            return false;
+        }
+
+        return \in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true);
     }
 }

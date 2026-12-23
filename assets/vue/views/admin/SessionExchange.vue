@@ -307,7 +307,7 @@ watch(overwrite, (enabled) => {
         {{ t("CSV imports use existing resources. XML imports can also create new users and courses.") }}
       </Message>
       <form
-        class="flex flex-col gap-4 rounded-lg border border-gray-20 p-4"
+        class="flex flex-col gap-4"
         @submit.prevent="submit"
       >
         <BaseSelect

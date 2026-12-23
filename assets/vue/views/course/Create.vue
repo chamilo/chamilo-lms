@@ -71,7 +71,10 @@
       </div>
 
       <div
-        v-if="standardPlanOverview.hasDetailedLimits && (standardPlanOverview.hostingLimit > 0 || standardPlanOverview.documentQuotaMb > 0)"
+        v-if="
+          standardPlanOverview.hasDetailedLimits &&
+          (standardPlanOverview.hostingLimit > 0 || standardPlanOverview.documentQuotaMb > 0)
+        "
         class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-50"
       >
         <span v-if="standardPlanOverview.hostingLimit > 0">
@@ -90,7 +93,13 @@
     </section>
 
     <Message
-      v-if="!isLoading && showCourseForm && !standardPlanOverview && !hasBuyCoursesCourseTypeOptions && buyCoursesOptionsError"
+      v-if="
+        !isLoading &&
+        showCourseForm &&
+        !standardPlanOverview &&
+        !hasBuyCoursesCourseTypeOptions &&
+        buyCoursesOptionsError
+      "
       severity="warn"
       class="mb-4"
     >
@@ -102,6 +111,7 @@
       ref="createForm"
       :buy-courses-options="buyCoursesOptions"
       :requires-approval="requiresApproval"
+      :allow-request-examples="createCapabilityDetails?.allowRequestExamples === true"
       :terms-and-conditions-url="termsAndConditionsUrl"
       :errors="violations"
       :values="item"
@@ -119,6 +129,8 @@ import Message from "primevue/message"
 import CourseForm from "../../components/course/Form.vue"
 import courseService from "../../services/courseService"
 import { useNotification } from "../../composables/notification"
+
+defineOptions({ name: "CourseCreateView" })
 
 const router = useRouter()
 const { t, locale } = useI18n()
@@ -191,9 +203,9 @@ const showStandardCourseSummary = computed(() => {
     return false
   }
 
-  return standard.maxCourses > 0 || (
-    standard.hasDetailedLimits &&
-    (standard.hostingLimit > 0 || standard.documentQuotaMb > 0)
+  return (
+    standard.maxCourses > 0 ||
+    (standard.hasDetailedLimits && (standard.hostingLimit > 0 || standard.documentQuotaMb > 0))
   )
 })
 
@@ -211,7 +223,6 @@ function formatStandardLimit(value, unit) {
   return limit <= 0 ? t("Unlimited") : `${limit} ${unit}`
 }
 
-
 const hasBuyCoursesCourseTypeOptions = computed(() => {
   return !!buyCoursesOptions.value?.enabled && !!buyCoursesOptions.value?.hasServiceOptions
 })
@@ -221,7 +232,10 @@ const isCreationRestrictedByPolicy = computed(() => {
 })
 
 const showGlobalBlockedMessage = computed(() => {
-  return capabilityStatus.value === "blocked" && (isCreationRestrictedByPolicy.value || !hasBuyCoursesCourseTypeOptions.value)
+  return (
+    capabilityStatus.value === "blocked" &&
+    (isCreationRestrictedByPolicy.value || !hasBuyCoursesCourseTypeOptions.value)
+  )
 })
 
 const showCourseForm = computed(() => {
@@ -244,7 +258,6 @@ function sanitizeCoursePayload(data) {
   const payload = { ...data }
 
   const demoKeys = [
-    "fillDemoContent",
     "includeSampleContent",
     "include_sample_content",
     "addExampleContent",
@@ -258,6 +271,11 @@ function sanitizeCoursePayload(data) {
       payload[key] = false
     }
   }
+
+  payload.fillDemoContent =
+    requiresApproval.value &&
+    createCapabilityDetails.value?.allowRequestExamples === true &&
+    data.fillDemoContent === true
 
   return payload
 }

@@ -1,21 +1,5 @@
 <template>
   <section class="space-y-6">
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-danger/30 bg-danger/10 p-4 text-sm text-danger"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="infoMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ infoMessage }}
-    </div>
-
     <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
       <BaseButton
         :label="t('Back')"
@@ -44,7 +28,11 @@
         type="secondary-text"
       />
       <BaseButton
-        v-if="certificates?.canManage && hasAttachedCertificateTemplate && !certificates?.settings?.customCertificateFallback"
+        v-if="
+          certificates?.canManage &&
+          hasAttachedCertificateTemplate &&
+          !certificates?.settings?.customCertificateFallback
+        "
         :disabled="isRunningAction"
         :is-loading="isRunningAction && currentAction === 'use_system_template'"
         :label="t('Use system default certificate')"
@@ -127,25 +115,26 @@
           </h1>
           <p
             v-if="categorySubtitle"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             {{ categorySubtitle }}
           </p>
           <p
             v-if="certificates?.canManage && !certificates?.settings?.customCertificateFallback"
-            class="mt-1 text-sm text-gray-600"
+            class="mt-1 text-sm text-gray-90"
           >
             <span class="font-semibold">{{ t("Default certificate") }}:</span>
             {{ certificates?.category?.certificateTemplate?.title || t("No data available") }}
           </p>
-          <p
+          <BaseMessage
             v-if="certificates?.canManage && certificates?.category?.certificateTemplate?.fallback"
-            class="mt-2 text-sm text-yellow-700"
+            class="mt-2"
             role="status"
+            type="warning"
           >
             <span class="font-semibold">{{ t("Warning") }}:</span>
             {{ t("The attached certificate is unavailable. The system default certificate will be used.") }}
-          </p>
+          </BaseMessage>
         </div>
 
         <div
@@ -165,19 +154,19 @@
       </div>
     </div>
 
-    <div
+    <BaseMessage
       v-if="certificates?.canManage && certificates?.category?.weightWarning"
-      class="rounded-xl border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800"
       role="alert"
+      type="warning"
     >
       <span class="font-semibold">{{ t("Warning") }}:</span>
       {{ t("Weight") }} {{ formatNumber(certificates.category.resourceWeight) }} /
       {{ formatNumber(certificates.category.weight) }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
       role="status"
     >
       {{ t("Loading...") }}
@@ -196,7 +185,7 @@
           <div class="font-semibold text-gray-90">
             {{ data.user?.fullName || "-" }}
           </div>
-          <div class="text-xs text-gray-500">
+          <div class="text-xs text-gray-90">
             {{ data.user?.username || "-" }}
           </div>
         </template>
@@ -238,14 +227,16 @@
         :header="t('Signed credential')"
       >
         <template #body="{ data }">
-          <span
+          <BaseTag
             v-if="data.certificate"
-            class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium"
-            :class="credentialStatus(data.certificate).className"
+            :label="credentialStatus(data.certificate).label"
+            :type="credentialStatus(data.certificate).type"
+          />
+          <span
+            v-else
+            class="text-gray-90"
+            >—</span
           >
-            {{ credentialStatus(data.certificate).label }}
-          </span>
-          <span v-else class="text-gray-500">—</span>
         </template>
       </Column>
 
@@ -286,7 +277,11 @@
               :aria-label="t('Signed credential')"
             >
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.consentForCredential && (!data.certificate.credentialUrl || data.certificate.credentialRevoked)"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.consentForCredential &&
+                  (!data.certificate.credentialUrl || data.certificate.credentialRevoked)
+                "
                 :label="t('Issue signed credential')"
                 icon="shield-star"
                 only-icon
@@ -305,7 +300,13 @@
                 :to-url="data.certificate.credentialUrl"
               />
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.consentForCredential && data.certificate?.credentialUrl && !data.certificate.credentialRevoked && !data.certificate.credentialTxHash"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.consentForCredential &&
+                  data.certificate?.credentialUrl &&
+                  !data.certificate.credentialRevoked &&
+                  !data.certificate.credentialTxHash
+                "
                 :label="t('Anchor on Sepolia testnet')"
                 icon="link-add"
                 only-icon
@@ -315,7 +316,13 @@
                 @click="confirmCredentialAction(data, 'anchor')"
               />
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.consentForCredential && data.certificate?.credentialUrl && !data.certificate.credentialRevoked && !data.certificate.credentialTxHash"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.consentForCredential &&
+                  data.certificate?.credentialUrl &&
+                  !data.certificate.credentialRevoked &&
+                  !data.certificate.credentialTxHash
+                "
                 :label="t('Confirm existing Sepolia transaction')"
                 icon="check"
                 only-icon
@@ -325,7 +332,11 @@
                 @click="openAnchorRetry(data)"
               />
               <BaseButton
-                v-if="certificates?.settings?.credentialActionsEnabled && data.certificate?.credentialUrl && !data.certificate.credentialRevoked"
+                v-if="
+                  certificates?.settings?.credentialActionsEnabled &&
+                  data.certificate?.credentialUrl &&
+                  !data.certificate.credentialRevoked
+                "
                 :label="t('Revoke signed credential')"
                 icon="xmark"
                 only-icon
@@ -408,7 +419,7 @@
           name="gradebook_certificate_notification_message"
           rows="8"
         />
-        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-600">
+        <div class="rounded-lg bg-gray-10 p-3 text-xs text-gray-90">
           <div class="mb-1 font-semibold">{{ t("Tags") }}</div>
           <div class="flex flex-wrap gap-x-3 gap-y-1">
             <code
@@ -458,18 +469,22 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
+import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { requireConfirmation } = useConfirmation()
 
@@ -482,8 +497,6 @@ const officialCode = ref("")
 const isLoading = ref(false)
 const isRunningAction = ref(false)
 const currentAction = ref("")
-const errorMessage = ref("")
-const infoMessage = ref("")
 const isNotificationDialogVisible = ref(false)
 const isPreviewDialogVisible = ref(false)
 const isExpiryDialogVisible = ref(false)
@@ -540,25 +553,26 @@ const categorySubtitle = computed(() => {
 // Display a meaningful, non-interactive status so users do not need to guess from icons.
 // The API deliberately omits credential details for non-admin users; do not infer
 // a credential's state from a missing property in that context.
-const showCredentialStatusColumn = computed(() =>
-  Boolean(certificates.value?.settings?.credentialActionsEnabled) ||
-  (certificates.value?.learners || []).some((row) => Boolean(row?.certificate?.credentialUrl)),
+const showCredentialStatusColumn = computed(
+  () =>
+    Boolean(certificates.value?.settings?.credentialActionsEnabled) ||
+    (certificates.value?.learners || []).some((row) => Boolean(row?.certificate?.credentialUrl)),
 )
 
 function credentialStatus(certificate) {
   if (certificate?.credentialUrl) {
     if (certificate.credentialRevoked) {
-      return { label: t("Revoked"), className: "border-danger/30 bg-danger/10 text-danger" }
+      return { label: t("Revoked"), type: "danger" }
     }
     if (certificate.credentialTxHash) {
-      return { label: t("Anchored"), className: "border-success/30 bg-success/10 text-success" }
+      return { label: t("Anchored"), type: "success" }
     }
-    return { label: t("Issued"), className: "border-info/30 bg-info/10 text-info" }
+    return { label: t("Issued"), type: "info" }
   }
   if (certificate?.consentForCredential) {
-    return { label: t("Not issued"), className: "border-gray-30 bg-gray-10 text-gray-700" }
+    return { label: t("Not issued"), type: "neutral" }
   }
-  return { label: t("Consent required"), className: "border-gray-30 bg-gray-10 text-gray-700" }
+  return { label: t("Consent required"), type: "neutral" }
 }
 
 const officialCodeOptions = computed(() => [
@@ -640,12 +654,11 @@ function getContextParams() {
 
 async function loadCertificates() {
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     certificates.value = await gradebookService.getCertificates(getContextParams())
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isLoading.value = false
   }
@@ -658,11 +671,9 @@ async function runAction(action, userId = null, extra = {}) {
 
   isRunningAction.value = true
   currentAction.value = action
-  errorMessage.value = ""
-  infoMessage.value = ""
 
   try {
-    await gradebookService.runCertificateAction(
+    const result = await gradebookService.runCertificateAction(
       {
         action,
         categoryId: Number(certificates.value?.category?.id || 0),
@@ -674,10 +685,16 @@ async function runAction(action, userId = null, extra = {}) {
       },
       getContextParams(),
     )
-    infoMessage.value = t("Success")
+    showSuccessNotification(
+      action === "generate_all" ? t("Certificates generated: {count}", { count: result.affected }) : t("Success"),
+    )
     await loadCertificates()
+
+    return true
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
+
+    return false
   } finally {
     isRunningAction.value = false
     currentAction.value = ""
@@ -695,15 +712,16 @@ async function retryAnchorConfirmation() {
   if (!id || !/^0x[0-9a-fA-F]{64}$/.test(retryAnchorHash.value)) return
   isAnchorRetryVisible.value = false
   isRunningAction.value = true
-  errorMessage.value = ""
   try {
     await gradebookService.runCertificateCredentialAction({
-      certificateId: id, action: "confirm_anchor", txHash: retryAnchorHash.value,
+      certificateId: id,
+      action: "confirm_anchor",
+      txHash: retryAnchorHash.value,
     })
-    infoMessage.value = t("Sepolia transaction confirmed and verified")
+    showSuccessNotification(t("Sepolia transaction confirmed and verified"))
     await loadCertificates()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    showErrorNotification(getErrorMessage(error))
   } finally {
     isRunningAction.value = false
   }
@@ -713,11 +731,18 @@ function confirmCredentialAction(row, action) {
   const certificateId = Number(row?.certificate?.id || 0)
   if (certificateId <= 0 || isRunningAction.value) return
   requireConfirmation({
-    message: action === "anchor"
-      ? t("The Sepolia testnet wallet will ask you to sign a transaction. Only the certificate fingerprint will be anchored. Proceed?")
-      : action === "revoke"
-        ? t("Revoke this signed credential? Any blockchain transaction remains permanent, but the verification page will report revocation.")
-        : t("Issue a signed certificate credential for this learner? This makes the approved personal details verifiable with a private link."),
+    message:
+      action === "anchor"
+        ? t(
+            "The Sepolia testnet wallet will ask you to sign a transaction. Only the certificate fingerprint will be anchored. Proceed?",
+          )
+        : action === "revoke"
+          ? t(
+              "Revoke this signed credential? Any blockchain transaction remains permanent, but the verification page will report revocation.",
+            )
+          : t(
+              "Issue a signed certificate credential for this learner? This makes the approved personal details verifiable with a private link.",
+            ),
     accept: () => runCredentialAction(certificateId, action, row.certificate),
   })
 }
@@ -726,8 +751,6 @@ async function runCredentialAction(certificateId, action, certificate) {
   let submittedTxHash = null
   isRunningAction.value = true
   currentAction.value = `credential_${action}`
-  errorMessage.value = ""
-  infoMessage.value = ""
   try {
     if (action === "anchor") {
       if (!window.ethereum?.request) {
@@ -752,26 +775,30 @@ async function runCredentialAction(certificateId, action, certificate) {
       let receipt = null
       for (let attempt = 0; attempt < 15; attempt++) {
         receipt = await window.ethereum.request({
-          method: "eth_getTransactionReceipt", params: [txHash],
+          method: "eth_getTransactionReceipt",
+          params: [txHash],
         })
         if (receipt?.blockNumber) break
         await new Promise((resolve) => setTimeout(resolve, 4000))
       }
       if (!receipt?.blockNumber) {
-        throw new Error(`${t("Transaction pending")}: ${txHash}. ${t("Use Confirm existing Sepolia transaction later.")}`)
+        throw new Error(
+          `${t("Transaction pending")}: ${txHash}. ${t("Use Confirm existing Sepolia transaction later.")}`,
+        )
       }
       await gradebookService.runCertificateCredentialAction({ certificateId, action: "confirm_anchor", txHash })
-      infoMessage.value = t("Sepolia transaction confirmed and verified")
+      showSuccessNotification(t("Sepolia transaction confirmed and verified"))
     } else {
       await gradebookService.runCertificateCredentialAction({ certificateId, action })
-      infoMessage.value = action === "issue" ? t("Signed credential issued") : t("Credential revoked")
+      showSuccessNotification(action === "issue" ? t("Signed credential issued") : t("Credential revoked"))
     }
     await loadCertificates()
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    let message = getErrorMessage(error)
     if (action === "anchor" && submittedTxHash) {
-      errorMessage.value += ` ${t("Transaction hash")}: ${submittedTxHash}. ${t("Use Confirm existing Sepolia transaction later.")}`
+      message += ` ${t("Transaction hash")}: ${submittedTxHash}. ${t("Use Confirm existing Sepolia transaction later.")}`
     }
+    showErrorNotification(message)
   } finally {
     isRunningAction.value = false
     currentAction.value = ""
@@ -786,11 +813,10 @@ function openCertificatePreview(row) {
   const url = String(row?.certificate?.viewUrl || "").trim()
 
   if (!isSafeCertificatePreviewUrl(url)) {
-    errorMessage.value = t("An error occurred")
+    showErrorNotification(t("An error occurred"))
     return
   }
 
-  errorMessage.value = ""
   previewUrl.value = url
   previewLearnerName.value = String(row?.user?.fullName || "").trim()
   previewCacheKey.value = Date.now()
@@ -807,8 +833,7 @@ async function sendNotifications() {
     return
   }
 
-  await runAction("notify_all")
-  if (!errorMessage.value) {
+  if (await runAction("notify_all")) {
     isNotificationDialogVisible.value = false
   }
 }
@@ -889,10 +914,10 @@ async function saveExpiryDate() {
     return
   }
 
-  await runAction("set_expiry_date", row.user.id, {
+  const saved = await runAction("set_expiry_date", row.user.id, {
     expiryDate: formatDateOnlyForSubmit(expiryDateForm.value),
   })
-  if (!errorMessage.value) {
+  if (saved) {
     isExpiryDialogVisible.value = false
   }
 }

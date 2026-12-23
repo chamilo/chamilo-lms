@@ -2658,7 +2658,7 @@ class Exercise
                 foreach ($items as $item) {
                     $itemId = $item['iid'];
                     $sql = "UPDATE $table
-                            SET title = '".$this->title."'
+                            SET title = '".Database::escape_string((string) $this->title)."'
                             WHERE iid = $itemId ";
                     Database::query($sql);
                 }

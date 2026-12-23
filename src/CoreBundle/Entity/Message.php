@@ -29,6 +29,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -406,6 +407,10 @@ class Message
     public function addAttachment(MessageAttachment $attachment): static
     {
         if (!$this->attachments->contains($attachment)) {
+            if (null !== $attachment->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message attachment.');
+            }
+
             $this->attachments->add($attachment);
             $attachment
                 ->setMessage($this)

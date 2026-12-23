@@ -13,12 +13,13 @@
       />
     </BaseToolbar>
 
-    <div
+    <BaseMessage
       v-if="forumAvailabilityMessage"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ forumAvailabilityMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
@@ -45,7 +46,7 @@
           />
           <p
             v-if="formSubmitted && !hasMessage"
-            class="mt-1 text-sm font-medium text-red-700"
+            class="mt-1 text-sm font-medium text-danger"
           >
             {{ t('Message is required') }}
           </p>
@@ -57,10 +58,10 @@
               v-if="isAllowedToEdit"
               class="rounded-lg border border-gray-20 bg-white p-4"
             >
-              <label class="flex items-center gap-3 text-sm font-medium text-gray-800">
+              <label class="flex items-center gap-3 text-sm font-medium text-gray-90">
                 <input
                   v-model="form.threadSticky"
-                  class="h-4 w-4 rounded border-gray-300"
+                  class="h-4 w-4 rounded border-gray-30"
                   name="thread_sticky"
                   type="checkbox"
                 />
@@ -72,10 +73,10 @@
               v-if="isAllowedToEdit"
               class="rounded-lg border border-gray-20 bg-white p-4"
             >
-              <label class="flex items-center gap-3 text-sm font-medium text-gray-800">
+              <label class="flex items-center gap-3 text-sm font-medium text-gray-90">
                 <input
                   v-model="form.gradebookEnabled"
-                  class="h-4 w-4 rounded border-gray-300"
+                  class="h-4 w-4 rounded border-gray-30"
                   name="thread_qualify_gradebook"
                   type="checkbox"
                 />
@@ -128,10 +129,10 @@
                   />
                 </div>
 
-                <label class="flex items-center gap-3 rounded-md bg-gray-10 p-3 text-sm text-gray-700">
+                <label class="flex items-center gap-3 rounded-md bg-gray-10 p-3 text-sm text-gray-90">
                   <input
                     v-model="form.threadPeerQualify"
-                    class="h-4 w-4 rounded border-gray-300"
+                    class="h-4 w-4 rounded border-gray-30"
                     name="thread_peer_qualify"
                     type="checkbox"
                   />
@@ -143,11 +144,11 @@
             <div class="rounded-lg border border-gray-20 bg-white p-4">
               <label
                 v-if="showPostNotification"
-                class="flex items-center gap-3 text-sm font-medium text-gray-800"
+                class="flex items-center gap-3 text-sm font-medium text-gray-90"
               >
                 <input
                   v-model="form.postNotification"
-                  class="h-4 w-4 rounded border-gray-300"
+                  class="h-4 w-4 rounded border-gray-30"
                   name="post_notification"
                   type="checkbox"
                 />
@@ -168,7 +169,7 @@
 
               <p
                 v-else-if="forum"
-                class="mt-4 border-t border-gray-20 pt-4 text-xs text-gray-500"
+                class="mt-4 border-t border-gray-20 pt-4 text-xs text-gray-90"
               >
                 {{ t('Attachments are disabled for this forum') }}
               </p>
@@ -205,6 +206,7 @@ import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdva
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"

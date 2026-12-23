@@ -47,7 +47,7 @@
         type="tertiary-alternative"
         @click="goBackToLearningPath"
       />
-      <label class="flex items-center gap-2 text-xs text-gray-600">
+      <label class="flex items-center gap-2 text-xs text-gray-90">
         <span>{{ t("View") }}</span>
         <select
           v-model="viewType"
@@ -111,19 +111,21 @@
       />
     </BaseToolbar>
 
-    <div
+    <BaseMessage
       v-if="thread && !isThreadVisible(thread)"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ t("This thread is hidden from learners.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="thread?.lockedByGradebook"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ t("This option is not available.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="forum?.category"
@@ -132,13 +134,13 @@
       <h3 class="mb-1 text-base font-semibold text-gray-90">{{ forum.category.title }}</h3>
       <div
         v-if="isCategoryDescriptionExpanded || !isCategoryDescriptionTruncated"
-        class="prose prose-sm max-w-none text-sm leading-5 text-gray-600"
+        class="prose prose-sm max-w-none text-sm leading-5 text-gray-90"
         dir="auto"
         v-html="sanitizePostText(forum.category.comment)"
       />
       <p
         v-else
-        class="text-sm leading-5 text-gray-600"
+        class="text-sm leading-5 text-gray-90"
         dir="auto"
       >
         {{ categoryDescriptionPreview }}…
@@ -173,17 +175,20 @@
       />
     </div>
 
-    <div
+    <BaseMessage
       v-if="thread?.repliesHiddenUntilParticipation"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      :variant="thread.questionAnswer && thread.questionAnswerUnlockAt ? 'card' : 'filled'"
+      class="mb-4"
+      type="info"
     >
       <template v-if="thread.questionAnswer && thread.questionAnswerUnlockAt">
         <p>{{ t("Other replies unlock 30 minutes after your first answer.") }}</p>
         <p>{{ t("Available at") }}: {{ new Date(thread.questionAnswerUnlockAt).toLocaleString() }}</p>
         <BaseButton
           :label="t('Refresh')"
+          class="mt-2"
           icon="refresh"
-          type="primary-text"
+          type="tertiary-alternative"
           size="small"
           @click="loadPosts"
         />
@@ -194,28 +199,29 @@
       <template v-else>
         {{ t("Post your contribution to see the replies of the other participants.") }}
       </template>
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="thread?.questionAnswer && thread?.questionAnswerUnlockAt && !thread?.repliesHiddenUntilParticipation"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="info"
     >
       {{ t("The question and answer editing window has ended.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90"
     >
       {{ t("Loading") }}
     </div>
 
     <div
       v-else-if="!loadFailed && !posts.length"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90"
     >
       <BaseIcon
-        class="mx-auto mb-2 text-gray-400"
+        class="mx-auto mb-2 text-gray-90"
         icon="comment"
         size="big"
       />
@@ -260,7 +266,7 @@
               </div>
               <div
                 v-if="getPostRelativeTime(post) || getPostDateValue(post)"
-                class="mt-1 text-xs text-gray-500"
+                class="mt-1 text-xs text-gray-90"
               >
                 <span :title="formatDate(getPostDateValue(post)) || getPostRelativeTime(post)">{{
                   getPostRelativeTime(post)
@@ -275,32 +281,33 @@
             >
               <div class="min-w-0">
                 <h2 class="truncate text-base font-semibold text-gray-90">{{ post.title }}</h2>
-                <div class="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
-                  <span v-if="!isPostVisible(post)">{{ t("Hidden") }}</span>
-                  <span
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-90">
+                  <BaseTag
+                    v-if="!isPostVisible(post)"
+                    :label="t('Hidden')"
+                    type="neutral"
+                  />
+                  <BaseTag
                     v-if="showModerationStatus(post)"
-                    :class="getModerationBadgeClass(post)"
-                  >
-                    {{ t(post.statusLabel || getModerationStatusLabel(post)) }}
-                  </span>
+                    :label="t(post.statusLabel || getModerationStatusLabel(post))"
+                    :type="getModerationType(post)"
+                  />
                   <span
                     v-if="getPostRelativeTime(post) || getPostDateValue(post)"
                     :title="formatDate(getPostDateValue(post)) || getPostRelativeTime(post)"
                   >
                     {{ getPostRelativeTime(post) }}
                   </span>
-                  <span
+                  <BaseTag
                     v-if="post.revisionRequested"
-                    class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                  >
-                    {{ t("Revision requested") }}
-                  </span>
-                  <span
+                    :label="t('Revision requested')"
+                    type="info"
+                  />
+                  <BaseTag
                     v-if="post.revisionLanguage"
-                    class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-                  >
-                    {{ t("Revision") }}
-                  </span>
+                    :label="t('Revision')"
+                    type="neutral"
+                  />
                 </div>
               </div>
 
@@ -408,7 +415,7 @@
             </div>
 
             <div
-              class="prose prose-sm max-w-none text-gray-800"
+              class="prose prose-sm max-w-none text-gray-90"
               dir="auto"
               v-html="sanitizePostText(post.postText)"
             />
@@ -417,7 +424,7 @@
               v-if="getAttachments(post).length"
               class="mt-4 rounded-lg border border-gray-20 bg-gray-10 p-3"
             >
-              <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800">
+              <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-90">
                 <BaseIcon
                   icon="attachment"
                   size="small"
@@ -443,7 +450,7 @@
                     >
                       {{ attachment.filename || attachment.path || t("Attachment") }}
                     </a>
-                    <span class="shrink-0 text-xs text-gray-500">{{ formatSize(attachment.size) }}</span>
+                    <span class="shrink-0 text-xs text-gray-90">{{ formatSize(attachment.size) }}</span>
                   </div>
                   <BaseButton
                     v-if="attachment.canDelete"
@@ -461,7 +468,7 @@
         </div>
       </article>
 
-      <div class="flex items-center justify-center text-xs text-gray-500">{{ posts.length }} / {{ totalItems }}</div>
+      <div class="flex items-center justify-center text-xs text-gray-90">{{ posts.length }} / {{ totalItems }}</div>
 
       <div
         v-if="hasMorePosts"
@@ -470,7 +477,7 @@
       >
         <span
           v-if="isLoadingMore"
-          class="text-sm text-gray-500"
+          class="text-sm text-gray-90"
         >
           {{ t("Loading") }}
         </span>
@@ -564,7 +571,9 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
@@ -836,19 +845,12 @@ function getModerationStatusLabel(post) {
   return "Waiting for moderation"
 }
 
-function getModerationBadgeClass(post) {
-  const status = getModerationStatus(post)
-  const baseClass = "rounded-full px-2 py-0.5"
-
-  if (1 === status) {
-    return `${baseClass} bg-green-100 text-green-700`
-  }
-
-  if (3 === status) {
-    return `${baseClass} bg-red-100 text-red-700`
-  }
-
-  return `${baseClass} bg-yellow-100 text-yellow-700`
+/**
+ * @param {Object} post
+ * @returns {string} BaseTag type of the moderation status.
+ */
+function getModerationType(post) {
+  return { 1: "success", 3: "danger" }[getModerationStatus(post)] ?? "warning"
 }
 
 function getAttachments(post) {

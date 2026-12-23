@@ -42,17 +42,17 @@
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90"
     >
       {{ t("Loading") }}
     </div>
 
     <div
       v-else-if="!loadFailed && !forums.length && !categories.length"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90"
     >
       <BaseIcon
-        class="mx-auto mb-2 text-gray-400"
+        class="mx-auto mb-2 text-gray-90"
         icon="comment"
         size="big"
       />
@@ -161,18 +161,16 @@
                 size="normal"
               />
               <h2 class="text-lg font-semibold text-gray-90">{{ category.title }}</h2>
-              <span
+              <BaseTag
                 v-if="Number(category.locked || 0)"
-                class="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-700"
-              >
-                {{ t("Locked") }}
-              </span>
-              <span
+                :label="t('Locked')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="!isCategoryVisible(category)"
-                class="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-700"
-              >
-                {{ t("Hidden") }}
-              </span>
+                :label="t('Hidden')"
+                type="neutral"
+              />
               <BaseButton
                 v-if="canFoldCategories"
                 :label="isCategoryFolded(category) ? t('Show') : t('Hide')"
@@ -185,7 +183,7 @@
             </div>
             <div
               v-if="category.catComment"
-              class="prose prose-sm mt-1 max-w-none text-sm leading-5 text-gray-600"
+              class="prose prose-sm mt-1 max-w-none text-sm leading-5 text-gray-90"
               dir="auto"
               v-html="sanitizeCategoryComment(category.catComment)"
             />
@@ -273,7 +271,7 @@
           />
           <div
             v-else
-            class="rounded-lg border border-dashed border-gray-30 p-4 text-sm text-gray-600"
+            class="rounded-lg border border-dashed border-gray-30 p-4 text-sm text-gray-90"
           >
             {{ t("No forums in this category") }}
           </div>
@@ -379,7 +377,7 @@
         />
         <p
           v-if="forumForm.questionAnswer"
-          class="text-sm text-gray-600"
+          class="text-sm text-gray-90"
         >
           {{ t("Learners must answer before viewing other replies. Replies unlock after 30 minutes.") }}
           {{ t("Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.") }}
@@ -462,7 +460,7 @@
               name="forum_start_time"
               type="hidden"
             />
-            <span class="text-xs text-gray-500">{{ t("The forum will be visible starting from this date") }}</span>
+            <span class="text-xs text-gray-90">{{ t("The forum will be visible starting from this date") }}</span>
           </div>
           <div class="flex flex-col gap-1">
             <BaseCalendar
@@ -476,7 +474,7 @@
               name="forum_end_time"
               type="hidden"
             />
-            <span class="text-xs text-gray-500">{{ t("Once this date has passed, the forum will be closed") }}</span>
+            <span class="text-xs text-gray-90">{{ t("Once this date has passed, the forum will be closed") }}</span>
           </div>
         </div>
 
@@ -498,7 +496,7 @@
             <div class="flex flex-1 flex-col gap-2">
               <div>
                 <h3 class="text-sm font-semibold text-gray-90">{{ t("Forum image") }}</h3>
-                <p class="text-xs text-gray-500">
+                <p class="text-xs text-gray-90">
                   {{ t("This image replaces the default forum icon shown next to the forum title.") }}
                 </p>
               </div>
@@ -526,7 +524,7 @@
               />
               <p
                 v-if="forumForm.imageFile"
-                class="text-xs text-gray-500"
+                class="text-xs text-gray-90"
               >
                 {{ t("Selected image") }}: {{ forumForm.imageFile.name }}
               </p>
@@ -568,6 +566,7 @@ import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"

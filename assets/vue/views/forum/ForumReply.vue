@@ -13,12 +13,13 @@
       />
     </BaseToolbar>
 
-    <div
+    <BaseMessage
       v-if="forumAvailabilityMessage"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ forumAvailabilityMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
@@ -44,22 +45,22 @@
           editor-id="forum-reply-message"
         />
 
-        <div
+        <BaseMessage
           v-if="isGivingRevision"
-          class="rounded-lg border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700"
+          type="info"
         >
           {{ t("This reply will be stored as a revision.") }}
-        </div>
+        </BaseMessage>
 
         <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
           <div class="flex flex-col gap-4">
             <label
               v-if="showPostNotification"
-              class="flex items-start gap-2 text-sm text-gray-700"
+              class="flex items-start gap-2 text-sm text-gray-90"
             >
               <input
                 v-model="form.postNotification"
-                class="mt-0.5 h-4 w-4 rounded border-gray-300"
+                class="mt-0.5 h-4 w-4 rounded border-gray-30"
                 name="post_notification"
                 type="checkbox"
               />
@@ -70,21 +71,21 @@
               v-if="allowAttachments"
               class="flex flex-col gap-2"
             >
-              <div class="text-sm font-semibold text-gray-800">{{ t("Attachments") }}</div>
+              <div class="text-sm font-semibold text-gray-90">{{ t("Attachments") }}</div>
               <BaseFileUploadMultiple
                 v-model="form.attachments"
                 :label="t('Attach files')"
                 name="reply_attachments"
                 size="small"
               />
-              <p class="text-xs text-gray-500">
+              <p class="text-xs text-gray-90">
                 {{ t("You can attach one or more files to this reply.") }}
               </p>
             </div>
 
             <p
               v-else-if="forum"
-              class="text-xs text-gray-500"
+              class="text-xs text-gray-90"
             >
               {{ t("Attachments are disabled for this forum") }}
             </p>
@@ -127,8 +128,10 @@
           v-for="post in posts"
           :key="post.iid"
           :class="[
-            'rounded-lg border border-gray-20 bg-gray-10 p-3',
-            Number(post.iid || 0) === parentPostId || Number(post.iid || 0) === quotePostId ? 'border-primary' : '',
+            'rounded-lg border bg-gray-10 p-3',
+            Number(post.iid || 0) === parentPostId || Number(post.iid || 0) === quotePostId
+              ? 'border-primary'
+              : 'border-gray-20',
           ]"
         >
           <div class="mb-2 flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
@@ -152,7 +155,7 @@
               </div>
               <div class="min-w-0">
                 <div class="truncate text-sm font-semibold text-gray-90">{{ post.title }}</div>
-                <div class="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
+                <div class="mt-1 flex flex-wrap gap-2 text-xs text-gray-90">
                   <span>{{ post.posterFullName || t("Unknown user") }}</span>
                   <span
                     v-if="getPostRelativeTime(post) || getPostDateValue(post)"
@@ -167,7 +170,7 @@
           </div>
 
           <div
-            class="prose prose-sm max-w-none text-gray-800"
+            class="prose prose-sm max-w-none text-gray-90"
             dir="auto"
             v-html="sanitizePostText(post.postText)"
           />
@@ -176,7 +179,7 @@
             v-if="getAttachments(post).length"
             class="mt-3 rounded-lg border border-gray-20 bg-white p-3"
           >
-            <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800">
+            <div class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-90">
               <BaseIcon
                 icon="attachment"
                 size="small"
@@ -201,7 +204,7 @@
                 >
                   {{ attachment.filename || attachment.path || t("Attachment") }}
                 </a>
-                <span class="shrink-0 text-xs text-gray-500">{{ formatSize(attachment.size) }}</span>
+                <span class="shrink-0 text-xs text-gray-90">{{ formatSize(attachment.size) }}</span>
               </li>
             </ul>
           </div>
@@ -219,6 +222,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"

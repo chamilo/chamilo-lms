@@ -410,6 +410,17 @@ const router = createRouter({
       },
     },
     {
+      // The home page offering only the authentication method that declares this route in authentication.yaml.
+      // Static paths always win over this one, and the server answers 404 for a route nobody declared.
+      path: "/:loginRoute([A-Za-z0-9_-]+)",
+      name: "AuthenticationLoginRoute",
+      component: customVueTemplateEnabled ? CustomAppIndex : AppIndex,
+      meta: {
+        requiresAuth: false,
+        showBreadcrumb: false,
+      },
+    },
+    {
       path: "/resources/accessurl/:id/delete",
       name: "AccessUrlDelete",
       component: () => import("../views/accessurl/DeleteAccessUrl.vue"),
@@ -683,6 +694,8 @@ router.onError(() => {
 
 router.beforeEach(async (to, from, next) => {
   startRouteLoading()
+
+  usePlatformConfig().setActiveLoginRoute("AuthenticationLoginRoute" === to.name ? to.params.loginRoute : null)
 
   const securityStore = useSecurityStore()
   const preservedParams = ["origin"]

@@ -36,6 +36,13 @@ if (isset($_POST['id']) || isset($_GET['id'])) {
         $fileSystem = Container::getAssetRepository()->getFileSystem();
 
         $idPage = get_int_from('id');
+
+        if (!oel_can_edit_page_project($idPage)) {
+            echo 'KO';
+
+            exit;
+        }
+
         $rawUr = get_string_direct_from('ur');
         $localFolder = get_local_folder($idPage);
 

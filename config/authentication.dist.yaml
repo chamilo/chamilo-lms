@@ -14,6 +14,12 @@ parameters:
                     force_redirect: false
                     # URI fragments the redirect never applies to, e.g. ['/catalogue'].
                     skip_force_redirect_in: []
+                    # A path of the platform, e.g. 'staff' for https://campus.example.com/staff, showing the
+                    # home page with this login method only. The method then no longer appears on the
+                    # standard login page, and force_as_login_method / force_redirect are ignored for it.
+                    # One path segment of letters, digits, '-' and '_', not used by any page of the platform.
+                    # Empty: the method stays on the standard login page. Same option for every method below.
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     provider_options:
@@ -48,6 +54,7 @@ parameters:
                     force_as_login_method: false
                     force_redirect: false
                     skip_force_redirect_in: []
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     #graph_api_version: 'v27.0'
@@ -58,6 +65,7 @@ parameters:
                     force_as_login_method: false
                     force_redirect: false
                     skip_force_redirect_in: []
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     auth_server_url: ''
@@ -70,6 +78,7 @@ parameters:
                     force_as_login_method: false
                     force_redirect: false
                     skip_force_redirect_in: []
+                    route: ''
                     client_id: ''
                     client_secret: ''
                     url_api: 'https://graph.microsoft.com'
@@ -93,12 +102,14 @@ parameters:
                 force_as_login_method: false
                 force_redirect: false
                 skip_force_redirect_in: []
+                route: ''
                 attributes: {} # Optional overrides: firstname, lastname, email
 
             ldap:
                 enabled: false
                 title: 'LDAP'
                 force_as_login_method: false
+                route: ''
                 connection_string: 'ldap://localhost:389'
                 # LDAPS (SSL port 636)  : 'ldaps://hostname:636'
                 # STARTTLS (port 389)   : 'ldap://hostname:389'  + tls_options: { x_tls_require_cert: … }

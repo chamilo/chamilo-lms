@@ -19,6 +19,7 @@
     "The required number exceeds the selected dependencies.": "The required number exceeds the selected dependencies.",
     "This gradebook has no dependency": "This gradebook has no dependency",
     "Edit this word selection question using the modern exercise editor.": "Edit this word selection question using the modern exercise editor.",
+    "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.": "Less secure: wiki content from all users, including learners, is displayed with the permissive trusted-teacher HTML filtering, which can allow scripts. Enable only if every wiki editor is trusted.",
     "Select words": "Select words",
     "Not marked": "Not marked",
     "Word groups": "Word groups",
@@ -3198,7 +3199,7 @@
     "Who changed": "Who changed",
     "Wiki categories are disabled for this course.": "Wiki categories are disabled for this course.",
     "Wiki categories enabled": "Wiki categories enabled",
-    "Wiki html strict filtering": "Wiki html strict filtering",
+    "Wiki html permissive filtering": "Wiki html permissive filtering",
     "Wiki settings": "Wiki settings",
     "Wiki settings updated": "Wiki settings updated",
     "Without category": "Without category",
@@ -6448,5 +6449,7 @@
     "The content has changed. Reload the page and try again.": "The content has changed. Reload the page and try again.",
     "Only HTML documents keep versions, from their first change on.": "Only HTML documents keep versions, from their first change on.",
     "Initial content": "Initial content",
-    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.",
+    "Assign courses to URLs from CSV": "Assign courses to URLs from CSV",
+    "Remove courses from URLs with a CSV file": "Remove courses from URLs with a CSV file"
 }

@@ -30,6 +30,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -43,8 +44,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ApiResource(
     operations: [
         new Get(security: "is_granted('VIEW', object)"),
-        new Put(security: "is_granted('EDIT', object)"),
-        new Patch(security: "is_granted('EDIT', object)"), new Delete(security: "is_granted('DELETE', object)"),
+        new Put(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"),
+        new Patch(security: "is_granted('EDIT', object)", securityPostDenormalize: "is_granted('CREATE', object)"), new Delete(security: "is_granted('DELETE', object)"),
         new GetCollection(
             uriTemplate: '/messages',
             security: "is_granted('ROLE_USER')",
@@ -488,6 +489,10 @@ class Message
     public function addAttachment(MessageAttachment $attachment): static
     {
         if (!$this->attachments->contains($attachment)) {
+            if (null !== $attachment->getId()) {
+                throw new AccessDeniedHttpException('Cannot reassign an existing message attachment.');
+            }
+
             $this->attachments->add($attachment);
             $attachment
                 ->setMessage($this)

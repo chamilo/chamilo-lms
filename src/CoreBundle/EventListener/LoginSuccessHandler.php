@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\EventListener;
 use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\TrackELoginRecord;
 use Chamilo\CoreBundle\Entity\TrackEOnline;
+use Chamilo\CoreBundle\Exception\ActiveSessionException;
 use Chamilo\CoreBundle\Helpers\LoginAttemptLoggerHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\TrackELoginRecordRepository;
@@ -18,7 +19,6 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
-use RuntimeException;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Http\Event\InteractiveLoginEvent;
@@ -56,7 +56,8 @@ class LoginSuccessHandler
             $this->tokenStorage->setToken(null);
             $requestSession->invalidate();
 
-            throw new RuntimeException('This user already has an active session.');
+            // The firewall gives it to AuthenticationEntryPoint, which shows the message.
+            throw new ActiveSessionException();
         }
 
         if ($this->checker->isGranted('ROLE_ADMIN')) {

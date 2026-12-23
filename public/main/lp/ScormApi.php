@@ -653,6 +653,9 @@ class ScormApi
          * - a real item ID
          */
         $mylp = learnpath::getLpFromSession(api_get_course_int_id(), $lpId, $user_id);
+
+        // Use the view of the current user's learning path, not the requested one.
+        $view_id = (int) $mylp->get_view_id();
         $new_item_id = 0;
         switch ($next_item) {
             case 'next':

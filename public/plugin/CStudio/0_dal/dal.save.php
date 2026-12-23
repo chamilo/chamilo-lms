@@ -732,3 +732,28 @@ function hide_oel_tools_page($idPage, $idPageTop): void
         ['page' => (int) $idPage, 'top' => (int) $idPageTop]
     );
 }
+
+/**
+ * Whether a page of this project was opened in the editor during the current session.
+ */
+function oel_ctr_rights_project($idPage): bool
+{
+    $idPage = (int) $idPage;
+    if ($idPage <= 0 || empty($_SESSION['idsessionedition'])) {
+        return false;
+    }
+
+    $idProject = (int) get_top_page_id($idPage);
+    if (0 === $idProject) {
+        $idProject = $idPage;
+    }
+
+    foreach (explode(';', (string) $_SESSION['idsessionedition']) as $id) {
+        $id = (int) $id;
+        if ($id > 0 && ($id === $idProject || (int) get_top_page_id($id) === $idProject)) {
+            return true;
+        }
+    }
+
+    return false;
+}

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\PageHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\HttpFoundation\Request;
@@ -100,6 +101,24 @@ class IndexController extends BaseController
         }
 
         return $this->render('@ChamiloCore/Layout/no_layout.html.twig', ['content' => '']);
+    }
+
+    /**
+     * The home page offering only the authentication method that declares this route in authentication.yaml.
+     * Last of all routes, so a configured route never shadows a page of the platform.
+     */
+    #[Route('/{loginRoute}', name: 'authentication_login_route', requirements: ['loginRoute' => '[A-Za-z0-9_-]+'], methods: ['GET', 'POST'], priority: -100)]
+    public function loginRoute(
+        string $loginRoute,
+        Request $request,
+        PageHelper $pageHelper,
+        AuthenticationConfigHelper $authenticationConfigHelper,
+    ): Response {
+        if (!\array_key_exists($loginRoute, $authenticationConfigHelper->getLoginRoutes())) {
+            throw $this->createNotFoundException();
+        }
+
+        return $this->index($request, $pageHelper);
     }
 
     #[Route('/register', name: 'custom_register', methods: ['GET'])]

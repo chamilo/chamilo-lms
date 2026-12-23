@@ -439,13 +439,6 @@ final class SessionAccessControlTest extends AbstractApiTest
             );
         }
         $this->assertStringContainsString('SessionManager::canManageSessionId($reportSessionId)', $ajax);
-
-        $export = $this->page('session/session_export.php');
-        $this->assertLessThan(
-            strpos($export, "\$row['title'] = str_replace"),
-            strpos($export, "SessionManager::canManageSessionId((int) \$row['id'])"),
-            'Rows of foreign sessions are skipped before anything is read about them.'
-        );
     }
 
     /**

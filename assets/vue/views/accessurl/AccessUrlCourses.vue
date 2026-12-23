@@ -130,6 +130,19 @@ onMounted(() => {
         type="tertiary-alternative"
         :route="{ name: 'AccessUrlManage' }"
       />
+      <!-- CSV pages served by AccessUrlController (Twig), outside the SPA -->
+      <BaseButton
+        :label="t('Assign courses to URLs from CSV')"
+        icon="file-upload"
+        type="success"
+        to-url="/access-url/courses/import"
+      />
+      <BaseButton
+        :label="t('Remove courses from URLs with a CSV file')"
+        icon="catalogue-remove"
+        type="danger"
+        to-url="/access-url/courses/remove"
+      />
     </SectionHeader>
 
     <Tabs value="0">

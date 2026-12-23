@@ -32,6 +32,7 @@ use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Http\Authenticator\InteractiveAuthenticatorInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\BadgeInterface;
 use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
@@ -39,7 +40,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPasspor
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 
-abstract class AbstractAuthenticator extends OAuth2Authenticator implements AuthenticationEntryPointInterface
+abstract class AbstractAuthenticator extends OAuth2Authenticator implements AuthenticationEntryPointInterface, InteractiveAuthenticatorInterface
 {
     /**
      * Session key holding a login that still has to pass the TOTP step.
@@ -164,6 +165,16 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
         }
 
         return $response;
+    }
+
+    /**
+     * An interactive login triggers the login records (LoginSuccessHandler). Symfony asks after
+     * onAuthenticationSuccess(), which removes the token of a login that waits for the TOTP code:
+     * SecurityController::loginTwoFactor() triggers the records of that one.
+     */
+    public function isInteractive(): bool
+    {
+        return null !== $this->tokenStorage?->getToken();
     }
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): ?Response

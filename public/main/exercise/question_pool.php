@@ -1131,7 +1131,7 @@ if (isset($fromExercise) && $fromExercise > 0) {
 } else {
     $actions .= '<a href="exercise.php?'.api_get_cidreq().'">'.
         Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, sprintf(get_lang('Back to %s'), get_lang('Test list'))).'</a>';
-    $actions .= '<a href="question_create.php?'.api_get_cidreq().'">'.
+    $actions .= '<a href="'.ExerciseLib::buildVueToolUrl('questions/create').'">'.
         Display::getMdiIcon(ActionIcon::ADD, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('New question')).'</a>';
 }
 echo Display::toolbarAction('toolbar', [$actions]);

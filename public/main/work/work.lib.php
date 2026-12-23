@@ -3703,6 +3703,15 @@ function getWorkCommentForm(CAssignment $work, $workParent)
 }
 
 /**
+ * URL of a page of an assignment in Vue: "add-doc", "add-user" or "missing".
+ */
+function getWorkPageUrl(int $workId, string $page): string
+{
+    return api_get_path(WEB_PATH).'resources/assignment/'.(int) api_get_course_entity()?->getResourceNode()?->getId()
+        .'/'.$workId.'/'.$page.'?'.api_get_cidreq();
+}
+
+/**
  * URL of the Vue page where a learner submits their work to an assignment.
  */
 function getWorkSubmitUrl(CAssignment $assignment, int $courseId, int $sessionId, int $groupId): ?string

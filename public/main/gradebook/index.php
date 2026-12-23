@@ -262,7 +262,7 @@ if (isset($_GET['createallcategories'])) {
 
 //show logs evaluations
 if (isset($_GET['visiblelog'])) {
-    header('Location: '.api_get_self().'/gradebook_showlog_eval.php');
+    header('Location: /gradebook/redirect?'.http_build_query(['view' => 'history', 'kind' => 'evaluation'] + $_GET));
     exit;
 }
 

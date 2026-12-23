@@ -42,6 +42,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Tour;
 
+use const ARRAY_FILTER_USE_KEY;
+
 #[Route('/platform-config')]
 class PlatformConfigurationController extends AbstractController
 {
@@ -89,12 +91,17 @@ class PlatformConfigurationController extends AbstractController
             $forcedLoginMethod = null;
         }
 
+        // A method with its own login route stays in the payload whatever is forced: the Vue store offers it on
+        // that route only.
+        $loginRoutes = $authenticationConfigHelper->getLoginRoutes();
+
         if ($forcedLoginMethod) {
-            if (\array_key_exists($forcedLoginMethod, $enabledOAuthProviders)) {
-                $enabledOAuthProviders = [$forcedLoginMethod => $enabledOAuthProviders[$forcedLoginMethod]];
-            } else {
-                $enabledOAuthProviders = [];
-            }
+            $enabledOAuthProviders = array_filter(
+                $enabledOAuthProviders,
+                static fn (string $providerName): bool => $providerName === $forcedLoginMethod
+                    || \in_array($providerName, $loginRoutes, true),
+                ARRAY_FILTER_USE_KEY
+            );
         }
 
         $oauth2Providers = [];
@@ -116,11 +123,12 @@ class PlatformConfigurationController extends AbstractController
             'visual_theme' => $this->themeHelper->getVisualTheme(),
             'page_backgrounds' => $this->themeHelper->getPageBackgroundUrls(),
             'oauth2_providers' => $oauth2Providers,
-            'cas_auth' => $casEnabled && \in_array($forcedLoginMethod, [null, 'cas'], true)
+            'cas_auth' => $casEnabled && (\in_array($forcedLoginMethod, [null, 'cas'], true) || \in_array('cas', $loginRoutes, true))
                 ? ['title' => 'CAS', 'url' => $urlGenerator->generate('chamilo.cas_start')]
                 : null,
             'ldap_auth' => null,
             'forced_login_method' => $forcedLoginMethod,
+            'login_routes' => (object) $loginRoutes,
         ];
 
         if ($requestSession->isStarted()) {
@@ -129,7 +137,7 @@ class PlatformConfigurationController extends AbstractController
 
         $ldapConfig = $authenticationConfigHelper->getLdapConfig();
 
-        if ($ldapConfig['enabled'] && \in_array($forcedLoginMethod, ['ldap', null], true)) {
+        if ($ldapConfig['enabled'] && (\in_array($forcedLoginMethod, ['ldap', null], true) || \in_array('ldap', $loginRoutes, true))) {
             $configuration['ldap_auth'] = [
                 'enabled' => true,
                 'title' => $ldapConfig['title'],

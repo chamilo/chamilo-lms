@@ -21,6 +21,18 @@ switch ($action) {
         }
         $groupId = (int) $_POST['group_id'];
         $sessionId = (int) $_POST['session_id'];
+        // Except for admins, only the classes of the current course or session, to whoever can edit it.
+        if (!api_is_platform_admin()
+            && (!api_is_allowed_to_edit(false, true)
+                || !(new UserGroupModel())->usergroup_was_added_in_course(
+                    $groupId,
+                    api_get_course_int_id(),
+                    api_get_session_id()
+                ))
+        ) {
+            echo json_encode([]);
+            break;
+        }
         if ($groupId) {
             $users = Container::getUsergroupRepository()->getUsersByGroup($groupId, true);
             if (!empty($sessionId)) {

@@ -11,11 +11,12 @@ use Doctrine\ORM\Mapping as ORM;
 use Gedmo\Mapping\Annotation as Gedmo;
 use RuntimeException;
 
-/** One immutable file revision. Gedmo audits metadata only, never the document body. */
+/** One immutable revision of a file, or of the texts of a resource. Gedmo audits metadata only, never the content. */
 #[Gedmo\Loggable]
 #[ORM\Entity]
 #[ORM\Table(name: 'resource_history')]
 #[ORM\UniqueConstraint(name: 'uniq_resource_history_revision', columns: ['resource_file_id', 'revision'])]
+#[ORM\Index(name: 'idx_resource_history_node', columns: ['node_id'])]
 class ResourceHistory
 {
     #[ORM\Id]
@@ -24,8 +25,15 @@ class ResourceHistory
     private ?int $id = null;
 
     #[ORM\ManyToOne(targetEntity: ResourceFile::class)]
-    #[ORM\JoinColumn(name: 'resource_file_id', nullable: false, onDelete: 'CASCADE')]
-    private ResourceFile $file;
+    #[ORM\JoinColumn(name: 'resource_file_id', nullable: true, onDelete: 'CASCADE')]
+    private ?ResourceFile $file;
+
+    /**
+     * Owner of the revisions without a file. Those of a file are removed with that file.
+     */
+    #[ORM\ManyToOne(targetEntity: ResourceNode::class)]
+    #[ORM\JoinColumn(name: 'resource_node_id', nullable: true, onDelete: 'CASCADE')]
+    private ?ResourceNode $resourceNode = null;
 
     #[Gedmo\Versioned]
     #[ORM\Column(type: 'integer', nullable: true)]
@@ -54,7 +62,7 @@ class ResourceHistory
     #[ORM\Column(type: 'text')]
     private string $payload;
 
-    public function __construct(ResourceFile $file, int $nodeId, ?int $revision, string $scopeHash, string $operation, string $content, ?int $actorId)
+    public function __construct(?ResourceFile $file, int $nodeId, ?int $revision, string $scopeHash, string $operation, string $content, ?int $actorId)
     {
         $this->file = $file;
         $this->nodeId = $nodeId;
@@ -66,6 +74,17 @@ class ResourceHistory
         $this->checksum = hash('sha256', $content);
         // Preserve exact bytes even for legacy documents with invalid UTF-8.
         $this->payload = base64_encode($content);
+    }
+
+    /**
+     * Revision of the texts stored in the database columns of a resource.
+     */
+    public static function forTexts(ResourceNode $node, int $revision, string $scopeHash, string $operation, string $content, ?int $actorId): self
+    {
+        $history = new self(null, (int) $node->getId(), $revision, $scopeHash, $operation, $content, $actorId);
+        $history->resourceNode = $node;
+
+        return $history;
     }
 
     public function getId(): ?int
@@ -93,10 +112,25 @@ class ResourceHistory
 
     public function read(ResourceFile $file): string
     {
-        if (null === $file->getId() || $file->getId() !== $this->file->getId()
+        if (null === $file->getId() || $file->getId() !== $this->file?->getId()
             || $file->getResourceNode()?->getId() !== $this->nodeId) {
             throw new RuntimeException('The revision belongs to another resource.');
         }
+
+        return $this->content();
+    }
+
+    public function readTexts(ResourceNode $node): string
+    {
+        if (null === $node->getId() || $node->getId() !== $this->resourceNode?->getId()) {
+            throw new RuntimeException('The revision belongs to another resource.');
+        }
+
+        return $this->content();
+    }
+
+    private function content(): string
+    {
         $content = base64_decode($this->payload, true);
         if (false === $content || !hash_equals($this->checksum, hash('sha256', $content))) {
             throw new RuntimeException('The resource revision failed its integrity check.');

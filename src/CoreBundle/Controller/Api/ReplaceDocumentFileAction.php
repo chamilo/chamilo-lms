@@ -10,9 +10,11 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
+use Chamilo\CoreBundle\Service\Resource\ResourceHistoryService;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use DateTime;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\Exception\FileException;
@@ -21,6 +23,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
+
+use const PATHINFO_EXTENSION;
 
 class ReplaceDocumentFileAction extends BaseResourceFileAction
 {
@@ -38,7 +42,8 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         EntityManagerInterface $em,
         CourseRepository $courseRepository,
         CDocumentRepository $documentRepository,
-        CourseHelper $courseHelper
+        CourseHelper $courseHelper,
+        ResourceHistoryService $history,
     ): Response {
         $uploadedFile = $request->files->get('file');
         if (!$uploadedFile) {
@@ -90,6 +95,13 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
 
         $this->prepareDirectory($filePath);
 
+        // Only HTML documents keep versions, as in the editor.
+        $isHtml = static fn (string $name): bool => \in_array(strtolower(pathinfo($name, PATHINFO_EXTENSION)), ['html', 'htm'], true);
+        $before = 'file' === $document->getFiletype()
+            && $isHtml((string) $uploadedFile->getClientOriginalName())
+            && ('text/html' === $resourceFile->getMimeType() || $isHtml((string) $resourceFile->getOriginalName()))
+            && $resourceNodeRepository->getFileSystem()->fileExists($rel) ? $resourceNodeRepository->getFileSystem()->read($rel) : false;
+
         try {
             $uploadedFile->move(\dirname($filePath), basename($filePath));
         } catch (FileException $e) {
@@ -109,10 +121,16 @@ class ReplaceDocumentFileAction extends BaseResourceFileAction
         $resourceFile->setOriginalName($newFileName);
         $resourceNode->setUpdatedAt(new DateTime());
 
-        $em->persist($document);
-        $em->persist($resourceNode);
-        $em->persist($resourceFile);
-        $em->flush();
+        $em->wrapInTransaction(static function () use ($em, $document, $resourceNode, $resourceFile, $filePath, $before, $history): void {
+            $em->persist($document);
+            $em->persist($resourceNode);
+            $em->persist($resourceFile);
+            $after = false !== $before ? file_get_contents($filePath) : false;
+            if (false !== $before && false !== $after) {
+                $em->lock($resourceNode, LockMode::PESSIMISTIC_WRITE);
+                $history->record($resourceNode, $resourceFile, $before, $after, 'replace');
+            }
+        });
 
         return new Response('Document replaced successfully.', Response::HTTP_OK);
     }

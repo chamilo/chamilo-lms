@@ -5772,5 +5772,10 @@
     "Submission date": "Fecha de env\u00edo",
     "Submitted on": "Enviado el",
     "This exercise has no question to grade manually.": "Este ejercicio no tiene preguntas para calificar manualmente.",
-    "This exercise is locked by gradebook.": "Este ejercicio est\u00e1 bloqueado por el libro de calificaciones."
+    "This exercise is locked by gradebook.": "Este ejercicio est\u00e1 bloqueado por el libro de calificaciones.",
+    "This version will be restored. The current content stays in the history.": "Se restaurar\u00e1 esta versi\u00f3n. El contenido actual se conserva en el historial.",
+    "The content has changed. Reload the page and try again.": "El contenido ha cambiado. Recargue la p\u00e1gina e int\u00e9ntelo de nuevo.",
+    "Only HTML documents keep versions, from their first change on.": "Solo los documentos HTML guardan versiones, a partir de su primer cambio.",
+    "Initial content": "Contenido inicial",
+    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Recursos con cambios en su t\u00edtulo o contenido. Solo se guarda el texto: no incluye fechas, opciones ni los trabajos de los alumnos."
 }

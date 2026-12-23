@@ -16,7 +16,7 @@ use Chamilo\CoreBundle\State\Wiki\WikiPageExportService;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CWiki;
 use Chamilo\CourseBundle\Repository\CWikiRepository;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -72,7 +72,7 @@ final class WikiPageExportController extends AbstractController
         }
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'orientation' => 'P',
                 'tempDir' => $tempDir,

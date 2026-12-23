@@ -49,10 +49,9 @@ if (!api_is_allowed_to_edit(null, true)) {
         api_not_allowed();
     }
 
-    // The question must be one of the attempt's test.
-    $sql = 'SELECT 1 FROM '.Database::get_course_table(TABLE_QUIZ_TEST_QUESTION).'
-            WHERE quiz_id = '.(int) $trackExerciseInfo['exe_exo_id'].' AND question_id = '.$questionId;
-    if (Database::num_rows(Database::query($sql)) < 1) {
+    // The question must be one of those the learner got in this attempt.
+    $attemptQuestionIds = array_map('intval', explode(',', (string) ($trackExerciseInfo['data_tracking'] ?? '')));
+    if (!in_array((int) $questionId, $attemptQuestionIds, true)) {
         api_not_allowed();
     }
 }
@@ -76,6 +75,18 @@ $objExercise->read($exerciseId);
 
 if (empty($objExercise)) {
     exit;
+}
+
+// Only the tests with immediate feedback show the solution before the learner finishes the attempt.
+if (!api_is_allowed_to_edit(null, true)
+    && 'incomplete' === ($trackExerciseInfo['status'] ?? '')
+    && !in_array(
+        (int) $objExercise->getFeedbackType(),
+        [EXERCISE_FEEDBACK_TYPE_DIRECT, EXERCISE_FEEDBACK_TYPE_POPUP],
+        true
+    )
+) {
+    api_not_allowed();
 }
 
 $em = Database::getManager();
@@ -127,6 +138,10 @@ $hideExpectedAnswer = false;
 if (0 == $objExercise->getFeedbackType() &&
     RESULT_DISABLE_SHOW_SCORE_ONLY == $resultDisable
 ) {
+    $hideExpectedAnswer = true;
+}
+
+if (RESULT_DISABLE_NO_SCORE_AND_EXPECTED_ANSWERS == $resultDisable && !api_is_allowed_to_edit(null, true)) {
     $hideExpectedAnswer = true;
 }
 

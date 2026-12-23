@@ -2596,3 +2596,6 @@ msgstr "Slack channel"
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
 msgstr "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "This password is too simple. Use a password like this"

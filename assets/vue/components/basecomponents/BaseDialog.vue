@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue"
+import { computed, ref } from "vue"
 import Dialog from "primevue/dialog"
 import { useI18n } from "vue-i18n"
 import { buttonTypeValidator, iconValidator } from "./validators"
@@ -53,14 +53,50 @@ const props = defineProps({
 })
 
 const innerCloseLabel = computed(() => (props.closeLabel === "" ? t("Cancel") : props.closeLabel))
+
+const dialog = ref(null)
+
+const textFieldSelector = [
+  'input:not([type="hidden"], [type="file"], [type="checkbox"], [type="radio"], .p-datepicker-input)',
+  "textarea",
+]
+  .map((field) => `${field}:not([disabled], [readonly])`)
+  .join(", ")
+
+/**
+ * Keeps the focus in the form when the opening animation ends.
+ *
+ * At that moment PrimeVue focuses the [autofocus] element of the dialog or, without one, the header close
+ * button: a space typed in a field then closed the dialog. A date field is not a default target, because
+ * its calendar opens on focus.
+ */
+function markInitialFocus() {
+  const content = dialog.value?.content
+
+  if (!content || content.querySelector("[autofocus]")) {
+    return
+  }
+
+  let target = null
+  const mark = (element) => {
+    target?.removeAttribute("autofocus")
+    target = element
+    target?.setAttribute("autofocus", "")
+  }
+
+  mark(content.contains(document.activeElement) ? document.activeElement : content.querySelector(textFieldSelector))
+  content.addEventListener("focusin", (event) => mark(event.target))
+}
 </script>
 
 <template>
   <Dialog
+    ref="dialog"
     v-model:visible="isVisible"
     :closable="showHeaderCloseButton"
     :modal="true"
     class="p-fluid"
+    @show="markInitialFocus"
   >
     <template #header>
       <div class="text-start">

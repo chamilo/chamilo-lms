@@ -64,6 +64,7 @@ final class CAssignmentPostStateProcessor implements ProcessorInterface
     ): CAssignment {
         /** @var CAssignment $publication */
         $publication = $data;
+        $publication->setDescription((string) \Security::remove_XSS((string) $publication->getDescription(), \COURSEMANAGERLOWSECURITY));
         $isUpdate = null !== $publication->getIid();
         $previous = $context['previous_data'] ?? null;
         $originalUser = $previous instanceof CAssignment ? $previous->getUser() : null;

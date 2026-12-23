@@ -69,7 +69,7 @@ final readonly class CToolIntroCurrentProvider implements ProviderInterface
             $introText = $this->rewriteLegacyLearningPathLinks($operation, $introText, $request, $course);
         }
 
-        $intro->setIntroText($introText);
+        $intro->setIntroText((string) \Security::remove_XSS($introText, \COURSEMANAGERLOWSECURITY));
 
         return $intro;
     }

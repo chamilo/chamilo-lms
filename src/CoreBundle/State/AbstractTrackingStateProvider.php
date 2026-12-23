@@ -116,7 +116,10 @@ abstract class AbstractTrackingStateProvider
 
         $isCourseTeacher = $currentUser instanceof User && (
             $course->hasUserAsTeacher($currentUser)
-                || ($session && $session->hasCourseCoachInCourse($currentUser, $course))
+                || ($session && (
+                    ($session->hasUserAsGeneralCoach($currentUser) && $session->hasCourse($course))
+                    || $session->hasCourseCoachInCourse($currentUser, $course)
+                ))
         );
 
         $isPrivileged = api_is_platform_admin()

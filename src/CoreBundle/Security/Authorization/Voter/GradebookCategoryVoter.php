@@ -55,14 +55,9 @@ class GradebookCategoryVoter extends Voter
 
         $session = $category->getSession();
 
-        // Only the coaches read the gradebook of a Closed course.
-        if (Course::CLOSED === $course->getVisibility()) {
-            return null !== $session
-                && ($session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course));
-        }
-
+        // A Closed course stays open to the members of its sessions only.
         if (null === $session) {
-            return $course->hasSubscriptionByUser($user);
+            return Course::CLOSED !== $course->getVisibility() && $course->hasSubscriptionByUser($user);
         }
 
         return $session->hasUserInCourse($user, $course) || $session->hasUserAsGeneralCoach($user);

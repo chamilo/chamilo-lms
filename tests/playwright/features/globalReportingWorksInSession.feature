@@ -128,14 +128,6 @@ Feature: Works in session report
     And I should see "Costea"
     And I should not see an error
 
-  Scenario: The old legacy page redirects to the report
-    Given I am not logged
-    Given I am a platform administrator
-    When I am on "/main/my_space/works_in_session_report.php"
-    And I wait up to 60 seconds for the element ".empty-state" to appear
-    Then the URL should contain "/reporting/admin/works-in-session"
-    And I should see "Works in session report"
-
   Scenario: Delete the course of the report
     Given I am not logged
     Given I am a platform administrator

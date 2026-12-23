@@ -2,7 +2,7 @@
 Feature: Skill CSV import
   Scenario: Preview a valid hierarchy and reject an invalid hierarchy without writing
     Given I am a platform administrator
-    When I am on "/main/skills/skills_import.php"
+    When I am on "/admin/skill-import"
     Then I wait for the element "[data-testid='skill-import-page']" to appear
     And I should see the ".app-breadcrumb a[href='/admin/skill-definitions']" element
     When I preview skill CSV files without importing

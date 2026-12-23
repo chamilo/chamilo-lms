@@ -7330,6 +7330,19 @@ EOT;
     }
 
     /**
+     * URL of a page of the tests tool in Vue, such as "import/aiken" or "question-categories", for the current course.
+     */
+    public static function buildVueToolUrl(string $page): string
+    {
+        return api_get_path(WEB_PATH).'resources/exercise/'.self::getCourseResourceNodeId((int) api_get_course_int_id())
+            .'/'.$page.'?'.http_build_query([
+                'cid' => (int) api_get_course_int_id(),
+                'sid' => (int) api_get_session_id(),
+                'gid' => (int) api_get_group_id(),
+            ]);
+    }
+
+    /**
      * Build the modern Vue overview URL for an exercise when a legacy integration
      * still needs to point to a test.
      */

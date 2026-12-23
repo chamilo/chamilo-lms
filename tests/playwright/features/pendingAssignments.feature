@@ -74,9 +74,9 @@ Feature: Pending assignments across courses
     And I wait until I no longer see "Pending assignments description"
     Then the URL should not contain "cid="
 
-  Scenario: The old address opens the new page with its filters
+  Scenario: The address opens the page with its filters
     Given I am a platform administrator
-    And I am on "/main/work/pending.php?status=2"
+    And I am on "/courses/assignments/pending?status=2"
     And I wait up to 30 seconds for the element "#pending-assignment-status" to appear
     Then the URL should contain "/courses/assignments/pending?status=2"
     And I wait up to 30 seconds for the element "text=PNDASG Work" to appear

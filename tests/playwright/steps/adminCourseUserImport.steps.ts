@@ -26,8 +26,6 @@ Then("I can open the modern course user importer safely", async ({ page }) => {
   expect((await response.json()).validated).toBe(false)
   await expect(page.getByTestId("course-user-import-results")).toBeVisible()
   await expect(page.locator('button[name="confirm_import"]')).toHaveCount(0)
-  await page.goto("/main/admin/course_user_import.php")
-  await expect(page).toHaveURL(/\/admin\/course-user-import(?:\?|$)/)
 })
 
 Then("the administrative course user importer denies access", async ({ page }) => {

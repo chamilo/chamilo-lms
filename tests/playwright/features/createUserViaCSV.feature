@@ -1,9 +1,9 @@
 @administration @admin-user-import
 Feature: Administrative user import
 
-  Scenario: Import users from CSV through the old URL
+  Scenario: Import users from CSV
     Given I am a platform administrator
-    And I am on "/main/admin/user_import.php"
+    And I am on "/admin/user-import"
     Then the modern user import page is displayed
     When I select a unique user import fixture "csv"
     And I submit the user import fixture

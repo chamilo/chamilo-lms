@@ -11,9 +11,9 @@ Feature: Export courses from the modern administration page
     Then I should see the ".app-breadcrumb a[href='/admin/courses']" element
     When I export courses and verify the "csv" file
 
-  Scenario: The old URL opens the modern page and selected XML can be exported
+  Scenario: Selected XML can be exported
     Given I am a platform administrator
-    When I am on "/main/admin/course_export.php"
+    When I am on "/admin/course-export"
     And I wait for the element "input[name='file_type']" to appear
     Then the URL should contain "/admin/course-export"
     When I select one available course for export

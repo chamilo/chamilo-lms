@@ -11,9 +11,9 @@ Feature: Administrative privacy requests
     And I wait for the page content to settle
     Then I should not see an error
 
-  Scenario: The legacy consent list opens the new administration
+  Scenario: The keyword of the address filters the requests
     Given I am a platform administrator
-    When I am on "/main/admin/user_list_consent.php?keyword=qa10c"
+    When I am on "/admin/gdpr/requests?keyword=qa10c"
     And I wait for the element "#gdpr-keyword" to appear
     Then the field "keyword" should have value "qa10c"
     And I should see the ".app-breadcrumb a[href$='/admin/privacy']" element

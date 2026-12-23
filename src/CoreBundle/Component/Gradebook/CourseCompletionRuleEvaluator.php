@@ -454,7 +454,7 @@ SQL,
         $workIds = array_values(array_unique($workIds));
         $missingWorkIds = array_values(array_diff(
             $workIds,
-            $this->findLinkedResourceIds('c_student_publication', 'iid', $courseId, $workIds)
+            $this->findLinkedResourceIds('c_assignment', 'iid', $courseId, $workIds)
         ));
         if ([] !== $missingWorkIds) {
             $errors[] = 'Missing linked assignment(s): '.implode(', ', $missingWorkIds).'.';
@@ -587,8 +587,8 @@ SQL,
         $rows = $this->connection->fetchAllAssociative(
             <<<'SQL'
 SELECT submission.parent_id, submission.qualification, submission.iid
-FROM c_student_publication submission
-INNER JOIN c_student_publication assignment
+FROM c_assignment submission
+INNER JOIN c_assignment assignment
     ON assignment.iid = submission.parent_id
 INNER JOIN resource_link assignment_link
     ON assignment_link.resource_node_id = assignment.resource_node_id

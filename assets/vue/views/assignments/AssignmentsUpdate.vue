@@ -25,7 +25,7 @@ import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import AssignmentsForm from "../../components/assignments/AssignmentsForm.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
 import { getCourseContext } from "../../utils/courseContext"
 
@@ -84,7 +84,7 @@ function buildCidParams() {
 
 onMounted(async () => {
   try {
-    assignment.value = await cStudentPublicationService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+    assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
   } catch (e) {
     notification.showErrorNotification(e)
   } finally {
@@ -96,7 +96,7 @@ async function onSubmit(publicationStudent) {
   isFormLoading.value = true
 
   try {
-    await cStudentPublicationService.updatePublication(assignmentId, publicationStudent, buildCidParams())
+    await assignmentService.updatePublication(assignmentId, publicationStudent, buildCidParams())
 
     notification.showSuccessNotification(t("Assignment updated"))
     goBack()

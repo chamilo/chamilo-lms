@@ -162,7 +162,8 @@ class CLpItem implements Stringable
 
     public function setItemType(string $itemType): self
     {
-        $this->itemType = $itemType;
+        // Backups made before 3.1 use the previous name of the assignments
+        $this->itemType = 'student_publication' === $itemType ? 'assignment' : $itemType;
 
         return $this;
     }

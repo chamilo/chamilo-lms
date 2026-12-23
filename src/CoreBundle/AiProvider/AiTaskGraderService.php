@@ -12,7 +12,7 @@ use Chamilo\CoreBundle\Repository\AiRequestsRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractor;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -59,7 +59,7 @@ final class AiTaskGraderService
      *   httpStatus?: int
      * }
      */
-    public function gradeSubmission(CStudentPublication $submission, User $teacher, array $options = []): array
+    public function gradeSubmission(CAssignment $submission, User $teacher, array $options = []): array
     {
         $this->dbg('Grade request received', [
             'submissionIid' => $submission->getIid(),
@@ -67,7 +67,7 @@ final class AiTaskGraderService
         ]);
 
         $assignment = $submission->getPublicationParent();
-        if (!$assignment instanceof CStudentPublication) {
+        if (!$assignment instanceof CAssignment) {
             $this->dbg('Missing assignment parent', ['submissionIid' => $submission->getIid()]);
 
             return $this->fail('This submission has no assignment parent.', 400, 'text');
@@ -435,7 +435,7 @@ final class AiTaskGraderService
      */
     private function linkLatestTaskGraderAiRequestToSubmission(
         User $teacher,
-        CStudentPublication $submission,
+        CAssignment $submission,
         string $providerName,
         DateTimeInterface $requestStartedAt
     ): bool {
@@ -477,8 +477,8 @@ final class AiTaskGraderService
      * @param array<string,mixed> $providerOptions
      */
     private function logTaskGraderAiRequestMetadata(
-        CStudentPublication $submission,
-        CStudentPublication $assignment,
+        CAssignment $submission,
+        CAssignment $assignment,
         User $teacher,
         string $providerName,
         string $effectiveMode,
@@ -603,7 +603,7 @@ final class AiTaskGraderService
     }
 
     private function buildTaskGraderContextBlock(
-        CStudentPublication $submission,
+        CAssignment $submission,
         string $studentText,
         string $fileText,
         bool $hasFile,
@@ -649,7 +649,7 @@ final class AiTaskGraderService
         return implode("\n\n", $lines);
     }
 
-    private function getSubmissionFileMeta(CStudentPublication $submission): array
+    private function getSubmissionFileMeta(CAssignment $submission): array
     {
         $node = $submission->getResourceNode();
         if (null === $node) {
@@ -691,7 +691,7 @@ final class AiTaskGraderService
     /**
      * @return array{0:string,1:string,2:string,3:?string} [filename, mimeType, bytes, errorMessage]
      */
-    private function readSubmissionFileBytes(CStudentPublication $submission): array
+    private function readSubmissionFileBytes(CAssignment $submission): array
     {
         $node = $submission->getResourceNode();
         if (null === $node) {

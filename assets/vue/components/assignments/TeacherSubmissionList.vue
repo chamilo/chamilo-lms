@@ -280,7 +280,7 @@ import BaseTable from "../basecomponents/BaseTable.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import UppyModalUploader from "./UppyModalUploader.vue"
 import { RESOURCE_LINK_DRAFT, RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import EditStudentSubmissionForm from "./EditStudentSubmissionForm.vue"
@@ -395,7 +395,7 @@ function buildOrderFromSort() {
 async function loadData() {
   loading.value = true
   try {
-    const response = await cStudentPublicationService.getAssignmentDetailForTeacher({
+    const response = await assignmentService.getAssignmentDetailForTeacher({
       assignmentId: props.assignmentId,
       page: loadParams.page,
       itemsPerPage: loadParams.itemsPerPage,
@@ -523,7 +523,7 @@ async function viewSubmission(item) {
   const nextVisibility = currentVisibility === RESOURCE_LINK_PUBLISHED ? RESOURCE_LINK_DRAFT : RESOURCE_LINK_PUBLISHED
 
   try {
-    await cStudentPublicationService.updateSubmissionVisibility(
+    await assignmentService.updateSubmissionVisibility(
       props.assignmentId,
       submissionId,
       resourceLinkId,
@@ -598,7 +598,7 @@ function deleteSelectedSubmissions() {
       loading.value = true
       try {
         for (const item of selected.value) {
-          await cStudentPublicationService.deleteAssignmentSubmission(item.iid)
+          await assignmentService.deleteAssignmentSubmission(item.iid)
         }
         notification.showSuccessNotification(t("Deleted"))
       } catch (error) {
@@ -616,7 +616,7 @@ async function deleteSubmission(item) {
   if (!confirmed) return
 
   try {
-    await cStudentPublicationService.deleteAssignmentSubmission(item.iid)
+    await assignmentService.deleteAssignmentSubmission(item.iid)
     notification.showSuccessNotification(t("Submission deleted successfully!"))
     await onSubmissionsChanged()
   } catch (error) {

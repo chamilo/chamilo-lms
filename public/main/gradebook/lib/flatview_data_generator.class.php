@@ -815,7 +815,7 @@ class FlatViewDataGenerator
                         [
                             LINK_EXERCISE,
                             LINK_DROPBOX,
-                            LINK_STUDENTPUBLICATION,
+                            LINK_ASSIGNMENT,
                             LINK_LEARNPATH,
                             LINK_FORUM_THREAD,
                             LINK_ATTENDANCE,
@@ -1166,7 +1166,7 @@ class FlatViewDataGenerator
         } elseif ($item instanceof AbstractLink) {
             $componentType = match ((int) $item->get_type()) {
                 LINK_FORUM_THREAD => 'forum',
-                LINK_STUDENTPUBLICATION => 'work',
+                LINK_ASSIGNMENT => 'work',
                 LINK_EXERCISE => 'exercise',
                 default => null,
             };

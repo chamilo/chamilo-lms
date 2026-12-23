@@ -835,7 +835,7 @@ final readonly class GlobalReportingQueryService
 
         $assignments = (int) $this->connection->fetchOne(
             'SELECT COUNT(publication.iid)
-               FROM c_student_publication publication
+               FROM c_assignment publication
               WHERE publication.user_id IN (:studentIds)
                 AND publication.parent_id IS NOT NULL
                 AND publication.active IN (0, 1)',

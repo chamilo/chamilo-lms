@@ -13,7 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -90,7 +90,7 @@ final class ResourceFileExtension implements QueryCollectionExtensionInterface
             ->andWhere(
                 $queryBuilder->expr()->orX(
                     'rf_acl_node.creator = :rf_acl_user',
-                    'NOT EXISTS (SELECT rf_acl_private_comment.iid FROM '.CStudentPublicationComment::class.' rf_acl_private_comment'
+                    'NOT EXISTS (SELECT rf_acl_private_comment.iid FROM '.CAssignmentComment::class.' rf_acl_private_comment'
                     .' WHERE rf_acl_private_comment.resourceNode = rf_acl_node AND rf_acl_private_comment.teacherOnly = true)'
                 )
             )

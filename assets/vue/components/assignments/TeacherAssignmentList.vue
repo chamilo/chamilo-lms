@@ -206,7 +206,7 @@
 import Column from "primevue/column"
 import { computed, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { getCourseContext } from "../../utils/courseContext"
 import { useFormatDate } from "../../composables/formatDate"
 import BaseTag from "../basecomponents/BaseTag.vue"
@@ -282,7 +282,7 @@ function onClickDuplicate(assignment) {
     accept: async () => {
       duplicating.value = true
       try {
-        await cStudentPublicationService.duplicateToSession(assignment.id)
+        await assignmentService.duplicateToSession(assignment.id)
         notification.showSuccessNotification(t("Copy completed"))
         selected.value = []
         await loadData()
@@ -296,7 +296,7 @@ function onClickDuplicate(assignment) {
 }
 
 async function fetchAssignmentPage(params, page) {
-  const response = await cStudentPublicationService.findAll({
+  const response = await assignmentService.findAll({
     params: {
       ...params,
       page,
@@ -324,7 +324,7 @@ async function loadData() {
     const [initialPage, baseResult] = await Promise.all([
       fetchAssignmentPage(params, countOnly ? 1 : params.page),
       includeBase
-        ? cStudentPublicationService.findBaseCourseAssignments().then(
+        ? assignmentService.findBaseCourseAssignments().then(
             (response) => ({ items: response.items ?? [] }),
             (error) => ({ items: [], error }),
           )
@@ -392,7 +392,7 @@ function onClickMultipleDelete() {
       try {
         for (const assignment of selected.value) {
           if (!assignment.isBaseCourseAssignment && (!showBaseAssignments.value || canEdit(assignment))) {
-            await cStudentPublicationService.del(assignment)
+            await assignmentService.del(assignment)
           }
         }
       } catch (e) {
@@ -455,7 +455,7 @@ function onClickEdit(assignment) {
 async function downloadAssignments(assignment) {
   const assignmentId = parseInt(assignment["@id"].split("/").pop(), 10)
   try {
-    const blob = await cStudentPublicationService.downloadAssignments(assignmentId)
+    const blob = await assignmentService.downloadAssignments(assignmentId)
     const url = window.URL.createObjectURL(new Blob([blob]))
     const link = document.createElement("a")
     link.href = url
@@ -481,7 +481,7 @@ async function uploadCorrections(assignment) {
     if (!file) return
 
     try {
-      const result = await cStudentPublicationService.uploadCorrectionsPackage(assignmentId, file)
+      const result = await assignmentService.uploadCorrectionsPackage(assignmentId, file)
       const uploaded = result.uploaded ?? 0
       const skipped = result.skipped ?? 0
       notification.showSuccessNotification(t(`Corrections uploaded: ${uploaded}. Skipped: ${skipped}.`))

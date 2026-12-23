@@ -173,7 +173,7 @@ final class SessionResultsMove
             'SELECT i.* FROM c_lp_item_view i INNER JOIN c_lp_view v ON v.iid = i.lp_view_id WHERE v.c_id = ? AND v.user_id = ? AND COALESCE(v.session_id, 0) = ? ORDER BY i.iid LIMIT '.(self::MAX_ROWS + 1).$suffix,
             [$course, $user, $session]
         );
-        foreach (['agenda' => ['c_calendar_event', 'rn.creator_id'], 'assignments' => ['c_student_publication', 'r.user_id']] as $key => [$table, $owner]) {
+        foreach (['agenda' => ['c_calendar_event', 'rn.creator_id'], 'assignments' => ['c_assignment', 'r.user_id']] as $key => [$table, $owner]) {
             $rows[$key] = $db->fetchAllAssociative(
                 "SELECT rl.*, r.iid AS item_id, rn.title AS item_title FROM $table r INNER JOIN resource_node rn ON rn.id = r.resource_node_id INNER JOIN resource_link rl ON rl.resource_node_id = rn.id WHERE rl.c_id = ? AND $owner = ? AND COALESCE(rl.session_id, 0) = ? AND rl.deleted_at IS NULL ORDER BY rl.id LIMIT ".(self::MAX_ROWS + 1).$suffix,
                 [$course, $user, $session]
@@ -190,7 +190,7 @@ final class SessionResultsMove
     private function available(Connection $db, string $table, int $id, int $course, int $session): bool
     {
         // All callers supply one of these fixed resource tables. No remapping by title or guessed copied ID.
-        if (!\in_array($table, ['c_quiz', 'c_lp', 'c_student_publication'], true) || $id <= 0) {
+        if (!\in_array($table, ['c_quiz', 'c_lp', 'c_assignment'], true) || $id <= 0) {
             return false;
         }
 
@@ -288,11 +288,11 @@ final class SessionResultsMove
                     $errors[] = 'An agenda event or assignment has shared or dependent resources.';
                 }
                 if ('assignments' === $kind) {
-                    $assignment = $db->fetchAssociative('SELECT parent_id, post_group_id, group_category_id, group_category_work_id, document_id, contains_file FROM c_student_publication WHERE iid = ?', [(int) $row['item_id']]);
+                    $assignment = $db->fetchAssociative('SELECT parent_id, post_group_id, group_category_id, group_category_work_id, document_id, contains_file FROM c_assignment WHERE iid = ?', [(int) $row['item_id']]);
                     if (!$assignment || (int) $assignment['post_group_id'] > 0 || (int) $assignment['group_category_id'] > 0 || (int) $assignment['group_category_work_id'] > 0
                         || (int) $assignment['document_id'] > 0 || (int) $assignment['contains_file'] > 0
-                        || $db->fetchOne('SELECT COUNT(*) FROM c_student_publication_rel_document WHERE work_id = ?', [(int) $row['item_id']])
-                        || !$this->available($db, 'c_student_publication', (int) $assignment['parent_id'], $course, $to)
+                        || $db->fetchOne('SELECT COUNT(*) FROM c_assignment_rel_document WHERE work_id = ?', [(int) $row['item_id']])
+                        || !$this->available($db, 'c_assignment', (int) $assignment['parent_id'], $course, $to)
                     ) {
                         $errors[] = 'An assignment requires its original parent and files in the destination.';
                     }

@@ -298,7 +298,7 @@ function build_current_courses_rows(int $userId, int $sessionId = 0): array
                     case 'thread':
                         $rows[$rowIndex]['learnpath_forums'] += $itemCount;
                         break;
-                    case 'student_publication':
+                    case 'assignment':
                         $rows[$rowIndex]['learnpath_assignments'] += $itemCount;
                         break;
                 }

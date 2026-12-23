@@ -37,6 +37,7 @@ use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesArchiveService;
 use Chamilo\CoreBundle\Service\HotPotatoes\HotPotatoesEntrypoints;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathItemPrerequisiteService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -45,7 +46,6 @@ use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CToolbox;
 use Chamilo\CourseBundle\Repository\CLpItemRepository;
@@ -1065,7 +1065,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             'document', 'video', 'hotpotatoes' => CDocument::class,
             'quiz' => CQuiz::class,
             'link' => CLink::class,
-            'student_publication' => CStudentPublication::class,
+            'assignment' => CAssignment::class,
             'forum' => CForum::class,
             'thread' => CForumThread::class,
             'survey' => CSurvey::class,
@@ -1108,7 +1108,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             }
         }
 
-        if ($resource instanceof CStudentPublication && 'folder' !== $resource->getFiletype()) {
+        if ($resource instanceof CAssignment && 'folder' !== $resource->getFiletype()) {
             throw new BadRequestHttpException('Only assignments can be added to a learning path.');
         }
 
@@ -1122,7 +1122,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
         }
 
         return match ($resourceType) {
-            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'student_publication', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
+            'document', 'video', 'quiz', 'hotpotatoes', 'link', 'assignment', 'forum', 'thread', 'survey', 'toolbox' => $resourceType,
             default => throw new BadRequestHttpException('Unsupported learning path item type.'),
         };
     }
@@ -1133,7 +1133,7 @@ final readonly class LearningPathBuilderMutationProcessor implements ProcessorIn
             $resource instanceof CDocument,
             $resource instanceof CQuiz,
             $resource instanceof CLink,
-            $resource instanceof CStudentPublication,
+            $resource instanceof CAssignment,
             $resource instanceof CForum,
             $resource instanceof CForumThread,
             $resource instanceof CSurvey,

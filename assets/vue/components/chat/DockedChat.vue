@@ -693,13 +693,12 @@ function isAssignmentsPage() {
   const { routeName, tool, context } = currentRouteContext()
 
   return (
-    tool === "student_publication" ||
+    tool === "assignment" ||
     routeName.startsWith("assignment") ||
-    context.includes("/resources/assignment/") ||
     context.includes("/work/") ||
-    context.includes("/student_publication/") ||
     context.includes("/work.php") ||
-    context.includes("student_publication")
+    context.includes("/r/assignment/") ||
+    context.includes("/resources/assignment/")
   )
 }
 

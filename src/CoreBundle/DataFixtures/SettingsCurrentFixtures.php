@@ -1063,7 +1063,7 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Show additional columns in the student view of the gradebook with the best score of all students, the relative position of the student looking at the report and the average score of the whole group of students.',
                 ],
                 [
-                    'name' => 'student_publication_to_take_in_gradebook',
+                    'name' => 'assignment_to_take_in_gradebook',
                     'title' => 'Assignment considered for gradebook',
                     'comment' => "In the assignments tool, students can upload more than one file. In case there is more than one for a single assignment, which one should be considered when ranking them in the gradebook? This depends on your methodology. Use 'first' to put the accent on attention to detail (like handling in time and handling the right work first). Use 'last' to highlight collaborative and adaptative work.",
                 ],
@@ -3820,12 +3820,12 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Compilatio is an anti-cheating service that compares text between two submissions and reports if there is a high probability the content (usually assignments) is not genuine.',
                 ],
                 [
-                    'name' => 'allow_my_student_publication_page',
+                    'name' => 'allow_my_assignment_page',
                     'title' => 'Enable My assignments page',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'allow_only_one_student_publication_per_user',
+                    'name' => 'allow_only_one_assignment_per_user',
                     'title' => 'Students can only upload one assignment',
                     'comment' => '',
                 ],
@@ -3845,17 +3845,17 @@ class SettingsCurrentFixtures extends Fixture implements FixtureGroupInterface
                     'comment' => 'Add the student full name to assignment file names when downloading individual submissions or assignment packages.',
                 ],
                 [
-                    'name' => 'block_student_publication_add_documents',
+                    'name' => 'block_assignment_add_documents',
                     'title' => 'Prevent adding documents to assignments',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'block_student_publication_edition',
+                    'name' => 'block_assignment_edition',
                     'title' => 'Prevent assignments edition',
                     'comment' => '',
                 ],
                 [
-                    'name' => 'block_student_publication_score_edition',
+                    'name' => 'block_assignment_score_edition',
                     'title' => 'Prevent teacher from modifying assignment scores',
                     'comment' => '',
                 ],

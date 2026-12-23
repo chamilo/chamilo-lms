@@ -44,7 +44,7 @@ final class StudentLearningActivityCollectorSectionsTest extends KernelTestCase
         $this->nodes = array_map('intval', $this->conn()->fetchFirstColumn(
             'SELECT rn.id FROM resource_node rn
              WHERE rn.id NOT IN (SELECT resource_node_id FROM c_forum_post WHERE resource_node_id IS NOT NULL)
-               AND rn.id NOT IN (SELECT resource_node_id FROM c_student_publication WHERE resource_node_id IS NOT NULL)
+               AND rn.id NOT IN (SELECT resource_node_id FROM c_assignment WHERE resource_node_id IS NOT NULL)
                AND rn.id NOT IN (SELECT resource_node_id FROM c_survey WHERE resource_node_id IS NOT NULL)
                AND rn.id NOT IN (SELECT resource_node_id FROM c_attendance WHERE resource_node_id IS NOT NULL)
                AND rn.id NOT IN (SELECT resource_node_id FROM c_forum_category WHERE resource_node_id IS NOT NULL)
@@ -157,12 +157,12 @@ final class StudentLearningActivityCollectorSectionsTest extends KernelTestCase
     {
         $u = $this->rawUser('learner');
         $other = $this->rawUser('other');
-        $assignment = $this->row('c_student_publication', ['title' => 'Essay <b>1</b>', 'filetype' => 'folder']);
-        $s1 = $this->row('c_student_publication', ['parent_id' => $assignment, 'user_id' => $u, 'title' => 'SECRET TITLE', 'description' => 'SECRET TEXT', 'qualification' => 14.5, 'weight' => 20, 'accepted' => 1, 'sent_date' => '2020-01-01 10:00:00', 'date_of_qualification' => '2020-01-05 10:00:00', 'resource_node_id' => $this->linkedNode()]);
-        $s2 = $this->row('c_student_publication', ['parent_id' => $assignment, 'user_id' => $u, 'qualification' => 0, 'weight' => 0, 'accepted' => 0, 'sent_date' => '2020-02-01 10:00:00', 'resource_node_id' => $this->linkedNode()]);
-        $this->row('c_student_publication', ['parent_id' => $assignment, 'user_id' => $other, 'sent_date' => '2020-03-01 10:00:00', 'resource_node_id' => $this->linkedNode()]);
-        $this->row('c_student_publication', ['parent_id' => $assignment, 'user_id' => $u, 'sent_date' => '2020-04-01 10:00:00', 'resource_node_id' => $this->linkedNode(2)]);
-        $this->row('c_student_publication', ['parent_id' => $assignment, 'user_id' => $u, 'sent_date' => '2020-05-01 10:00:00', 'resource_node_id' => $this->linkedNode(1, $this->sid)]);
+        $assignment = $this->row('c_assignment', ['title' => 'Essay <b>1</b>', 'filetype' => 'folder']);
+        $s1 = $this->row('c_assignment', ['parent_id' => $assignment, 'user_id' => $u, 'title' => 'SECRET TITLE', 'description' => 'SECRET TEXT', 'qualification' => 14.5, 'weight' => 20, 'accepted' => 1, 'sent_date' => '2020-01-01 10:00:00', 'date_of_qualification' => '2020-01-05 10:00:00', 'resource_node_id' => $this->linkedNode()]);
+        $s2 = $this->row('c_assignment', ['parent_id' => $assignment, 'user_id' => $u, 'qualification' => 0, 'weight' => 0, 'accepted' => 0, 'sent_date' => '2020-02-01 10:00:00', 'resource_node_id' => $this->linkedNode()]);
+        $this->row('c_assignment', ['parent_id' => $assignment, 'user_id' => $other, 'sent_date' => '2020-03-01 10:00:00', 'resource_node_id' => $this->linkedNode()]);
+        $this->row('c_assignment', ['parent_id' => $assignment, 'user_id' => $u, 'sent_date' => '2020-04-01 10:00:00', 'resource_node_id' => $this->linkedNode(2)]);
+        $this->row('c_assignment', ['parent_id' => $assignment, 'user_id' => $u, 'sent_date' => '2020-05-01 10:00:00', 'resource_node_id' => $this->linkedNode(1, $this->sid)]);
 
         $items = $this->collect($u)['assignments']['items'];
 

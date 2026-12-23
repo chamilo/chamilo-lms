@@ -51,7 +51,7 @@ class Language
 
     #[Groups([
         'language:read', 'resource_node:read', 'resource_file:read', 'document:read', 'personal_file:read',
-        'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -60,7 +60,7 @@ class Language
 
     #[Groups([
         'language:read', 'language:write', 'resource_node:read', 'resource_file:read', 'document:read',
-        'personal_file:read', 'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'personal_file:read', 'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[Assert\NotBlank]
     #[ORM\Column(name: 'original_name', type: 'string', length: 255, nullable: true)]
@@ -68,7 +68,7 @@ class Language
 
     #[Groups([
         'language:read', 'language:write', 'resource_node:read', 'resource_file:read', 'document:read',
-        'personal_file:read', 'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'personal_file:read', 'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[Assert\NotBlank]
     #[ORM\Column(name: 'english_name', type: 'string', length: 255)]
@@ -76,7 +76,7 @@ class Language
 
     #[Groups([
         'language:read', 'language:write', 'resource_node:read', 'resource_file:read', 'document:read',
-        'personal_file:read', 'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'personal_file:read', 'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[Assert\NotBlank]
     #[ORM\Column(name: 'isocode', type: 'string', length: self::ISO_MAX_LENGTH)]
@@ -84,7 +84,7 @@ class Language
 
     #[Groups([
         'language:read', 'language:write', 'resource_node:read', 'resource_file:read', 'document:read',
-        'personal_file:read', 'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'personal_file:read', 'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[ORM\Column(name: 'available', type: 'boolean', nullable: false)]
     protected bool $available;
@@ -98,7 +98,7 @@ class Language
      */
     #[Groups([
         'language:read', 'language:write', 'resource_node:read', 'resource_file:read', 'document:read',
-        'personal_file:read', 'student_publication:read', 'attendance:read', 'calendar_event:read', 'link:read',
+        'personal_file:read', 'assignment:read', 'attendance:read', 'calendar_event:read', 'link:read',
     ])]
     #[ORM\OneToMany(mappedBy: 'parent', targetEntity: self::class)]
     protected Collection $subLanguages;

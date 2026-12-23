@@ -16,7 +16,7 @@ enum ObjectIcon: string
     case TEST = 'order-bool-ascending-variant';
     // Link
     case LINK = 'file-link';
-    // Assignment/Student publication
+    // Assignment
     case ASSIGNMENT = 'inbox-full';
     // Forum item
     case FORUM = 'comment-quote';

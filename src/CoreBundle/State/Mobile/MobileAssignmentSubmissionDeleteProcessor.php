@@ -10,7 +10,7 @@ use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Service\Assignment\MobileAssignmentSubmissionAccess;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use LogicException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -22,7 +22,7 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 final readonly class MobileAssignmentSubmissionDeleteProcessor implements ProcessorInterface
 {
     public function __construct(
-        private CStudentPublicationRepository $studentPublicationRepository,
+        private CAssignmentRepository $assignmentRepository,
         private MobileAssignmentSubmissionAccess $submissionAccess,
         private RequestStack $requestStack,
     ) {}
@@ -72,6 +72,6 @@ final readonly class MobileAssignmentSubmissionDeleteProcessor implements Proces
             $courseContext['session'],
         );
 
-        $this->studentPublicationRepository->delete($submission);
+        $this->assignmentRepository->delete($submission);
     }
 }

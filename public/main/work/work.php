@@ -3,10 +3,10 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
@@ -23,8 +23,8 @@ $session = api_get_session_entity();
 $this_section = SECTION_COURSES;
 $work_id = $httpRequest->query->getInt('id');
 $my_folder_data = get_work_data_by_id($work_id);
-$repo = Container::getStudentPublicationRepository();
-$studentPublication = empty($work_id) ? null : $repo->find($work_id);
+$repo = Container::getAssignmentRepository();
+$assignmentEntity = empty($work_id) ? null : $repo->find($work_id);
 
 // Every id taken from the request below (work, item, move target) is only usable if it is in this course.
 $requestCourseId = api_get_course_int_id();
@@ -119,10 +119,10 @@ if (!empty($groupId)) {
     }
 }
 
-Event::event_access_tool(TOOL_STUDENTPUBLICATION);
+Event::event_access_tool(TOOL_ASSIGNMENT);
 
 $logInfo = [
-    'tool' => TOOL_STUDENTPUBLICATION,
+    'tool' => TOOL_ASSIGNMENT,
     'action' => $action,
 ];
 Event::registerLog($logInfo);
@@ -179,7 +179,7 @@ switch ($action) {
             );
 
             if ($result) {
-                SkillModel::saveSkills($form, ITEM_TYPE_STUDENT_PUBLICATION, $result);
+                SkillModel::saveSkills($form, ITEM_TYPE_ASSIGNMENT, $result);
 
                 $message = Display::return_message(get_lang('Directory created'), 'success');
             } else {
@@ -248,22 +248,22 @@ switch ($action) {
                 api_not_allowed(true);
             }
 
-            /** @var CStudentPublication $newParent */
+            /** @var CAssignment $newParent */
             $newParent = $repo->find($moveToId);
 
-            /** @var CStudentPublication $studentPublication */
-            $studentPublication = $repo->find($moveItemId);
-            if (!$newParent instanceof CStudentPublication || 'folder' !== $newParent->getFiletype()
-                || !$studentPublication instanceof CStudentPublication || 'file' !== $studentPublication->getFiletype()
+            /** @var CAssignment $assignmentEntity */
+            $assignmentEntity = $repo->find($moveItemId);
+            if (!$newParent instanceof CAssignment || 'folder' !== $newParent->getFiletype()
+                || !$assignmentEntity instanceof CAssignment || 'file' !== $assignmentEntity->getFiletype()
                 || !workIsInCourseSession($moveItemId, $moveCourseId, $sessionId)
                 || !workIsInCourseSession($moveToId, $moveCourseId, $sessionId)
             ) {
                 api_not_allowed(true);
             }
-            $studentPublication->setPublicationParent($newParent);
-            $studentPublication->setParent($newParent);
-            $studentPublication->getResourceNode()->setParent($newParent->getResourceNode());
-            $repo->update($studentPublication);
+            $assignmentEntity->setPublicationParent($newParent);
+            $assignmentEntity->setParent($newParent);
+            $assignmentEntity->getResourceNode()->setParent($newParent->getResourceNode());
+            $repo->update($assignmentEntity);
             /*api_item_property_update(
                 $courseInfo,
                 'work',
@@ -284,11 +284,11 @@ switch ($action) {
         if (!$is_allowed_to_edit) {
             api_not_allowed();
         }
-        if (null === $studentPublication || !workActionTokenIsValid('get')) {
+        if (null === $assignmentEntity || !workActionTokenIsValid('get')) {
             api_not_allowed(true);
         }
 
-        $repo->setVisibilityPublished($studentPublication, $course, $session);
+        $repo->setVisibilityPublished($assignmentEntity, $course, $session);
 
         /*api_item_property_update(
             $courseInfo,
@@ -318,11 +318,11 @@ switch ($action) {
         if (!$is_allowed_to_edit) {
             api_not_allowed();
         }
-        if (null === $studentPublication || !workActionTokenIsValid('get')) {
+        if (null === $assignmentEntity || !workActionTokenIsValid('get')) {
             api_not_allowed(true);
         }
 
-        $repo->setVisibilityDraft($studentPublication, $course, $session);
+        $repo->setVisibilityDraft($assignmentEntity, $course, $session);
         /*
         api_item_property_update(
             $courseInfo,
@@ -349,7 +349,7 @@ switch ($action) {
 
         break;
     case 'list':
-        /* Display list of student publications */
+        /* Display list of assignments */
         if (!empty($my_folder_data['description'])) {
             $content = '<div>'.
                 get_lang('Description').':'.Security::remove_XSS($my_folder_data['description'], STUDENT).
@@ -377,7 +377,7 @@ switch ($action) {
 }
 
 Display::display_header(null);
-Display::display_introduction_section(TOOL_STUDENTPUBLICATION);
+Display::display_introduction_section(TOOL_ASSIGNMENT);
 
 if ('learnpath' === $origin) {
     echo '<div style="height:15px">&nbsp;</div>';

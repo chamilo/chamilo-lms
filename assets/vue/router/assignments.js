@@ -3,7 +3,7 @@ export default {
   meta: {
     requiresAuth: true,
     showBreadcrumb: true,
-    tool: "student_publication",
+    tool: "assignment",
     breadcrumb: "Assignments",
     breadcrumbResource: {
       trail: "self",

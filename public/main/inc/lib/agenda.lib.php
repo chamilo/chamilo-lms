@@ -28,7 +28,7 @@ class Agenda
     public $course;
     /** @var string */
     public $comment;
-    public $eventStudentPublicationColor;
+    public $eventAssignmentColor;
     /** @var array */
     private $sessionInfo;
     /** @var bool */
@@ -129,7 +129,7 @@ class Agenda
                 'session' => '#00496D', // kind of green
                 'other_session' => '#999', // kind of green
                 'personal' => 'steel blue', //steel blue
-                'student_publication' => '#FF8C00', //DarkOrange
+                'assignment' => '#FF8C00', //DarkOrange
             ];
         $settingAgendaColors = api_get_setting('agenda.agenda_colors', true);
         if (is_array($settingAgendaColors)) {
@@ -143,7 +143,7 @@ class Agenda
         $this->event_session_color = $agendaColors['session'];
         $this->eventOtherSessionColor = $agendaColors['other_session'];
         $this->event_personal_color = $agendaColors['personal'];
-        $this->eventStudentPublicationColor = $agendaColors['student_publication'];
+        $this->eventAssignmentColor = $agendaColors['assignment'];
     }
 
     /**

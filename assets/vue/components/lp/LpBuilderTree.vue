@@ -43,7 +43,7 @@ function iconFor(item) {
     video: "file-video",
     quiz: "multiple-marked",
     link: "link",
-    student_publication: "inbox",
+    assignment: "inbox",
     forum: "comment",
     thread: "comment",
     survey: "form-dropdown",

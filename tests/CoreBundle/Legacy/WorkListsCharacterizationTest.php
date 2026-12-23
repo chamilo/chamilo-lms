@@ -119,7 +119,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
     {
         $creator = $o['creator'] ?? ($o['user_id'] ?? $this->admin()->getId());
         unset($o['creator']);
-        $this->conn->insert('c_student_publication', $o + [
+        $this->conn->insert('c_assignment', $o + [
             'parent_id' => null,
             'user_id' => $this->admin()->getId(),
             'title' => 'w2_work_'.(++$this->seq),
@@ -139,7 +139,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         ]);
         $workId = (int) $this->conn->lastInsertId();
 
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -147,7 +147,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
             [$typeId, $creator, 'w2_node_'.$workId, 'w2-node-'.$workId, 'w2-node-'.$workId.'/', $now, $now, Uuid::v4()->toBinary()]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
@@ -189,7 +189,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
 
     private function relUser(int $workId, int $userId): void
     {
-        $this->conn->insert('c_student_publication_rel_user', ['work_id' => $workId, 'user_id' => $userId]);
+        $this->conn->insert('c_assignment_rel_user', ['work_id' => $workId, 'user_id' => $userId]);
     }
 
     private function session(): int
@@ -204,7 +204,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
 
     private function field(int $iid, string $column): mixed
     {
-        return $this->conn->fetchOne("SELECT $column FROM c_student_publication WHERE iid = ?", [$iid]);
+        return $this->conn->fetchOne("SELECT $column FROM c_assignment WHERE iid = ?", [$iid]);
     }
 
     private function setShowScore(int $courseId, int $value): void
@@ -321,7 +321,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
     {
         $this->setContext($this->admin(), $this->course(1));
         $folder = $this->folder();
-        $this->conn->insert('c_student_publication_assignment', [
+        $this->conn->insert('c_assignment_settings', [
             'publication_id' => $folder,
             'expires_on' => '2020-02-01 00:00:00',
             'ends_on' => null,
@@ -682,7 +682,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
 
     private function assignment(int $folder, ?string $expiresOn): void
     {
-        $this->conn->insert('c_student_publication_assignment', [
+        $this->conn->insert('c_assignment_settings', [
             'publication_id' => $folder,
             'expires_on' => $expiresOn,
             'ends_on' => null,
@@ -812,7 +812,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $mine = $this->submission($folder, $this->learner(), ['title' => 'w2_a_fb_mine']);
         $theirs = $this->submission($folder, $this->other(), ['title' => 'w2_a_fb_theirs']);
         foreach ([$mine, $theirs, $theirs] as $workId) {
-            $this->conn->insert('c_student_publication_comment', [
+            $this->conn->insert('c_assignment_comment', [
                 'work_id' => $workId,
                 'user_id' => $this->admin()->getId(),
                 'comment' => 'w2_comment',
@@ -950,7 +950,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
      */
     private function comment(int $workId, string $text, bool $withFile = false): int
     {
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications_comments'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments_comments'");
         $now = '2020-01-02 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -958,7 +958,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
             [$typeId, $this->admin()->getId(), 'w2_cnode', 'w2-cnode-'.(++$this->seq), 'w2-cnode-'.$this->seq.'/', $now, $now, Uuid::v4()->toBinary()]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->insert('c_student_publication_comment', [
+        $this->conn->insert('c_assignment_comment', [
             'resource_node_id' => $nodeId,
             'work_id' => $workId,
             'user_id' => $this->admin()->getId(),
@@ -983,7 +983,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
     private function filesOfComment(int $commentId): int
     {
         return (int) $this->conn->fetchOne(
-            'SELECT COUNT(*) FROM resource_file f INNER JOIN c_student_publication_comment c ON c.resource_node_id = f.resource_node_id WHERE c.iid = ?',
+            'SELECT COUNT(*) FROM resource_file f INNER JOIN c_assignment_comment c ON c.resource_node_id = f.resource_node_id WHERE c.iid = ?',
             [$commentId]
         );
     }
@@ -998,7 +998,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $withFile = $this->comment($work, 'w2_with_file', true);
         $this->comment($other, 'w2_not_mine');
 
-        $entity = Container::getStudentPublicationRepository()->find($work);
+        $entity = Container::getAssignmentRepository()->find($work);
         $comments = getWorkComments($entity);
 
         $this->assertCount(2, $comments);
@@ -1018,7 +1018,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $work = $this->submission($folder, $this->learner());
         $this->comment($work, 'w2_x');
 
-        $entity = Container::getStudentPublicationRepository()->find($work);
+        $entity = Container::getAssignmentRepository()->find($work);
 
         // getWorkComment() answers [] when there is no course to build the links from.
         $this->assertSame([[]], getWorkComments($entity));
@@ -1038,7 +1038,7 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $this->assertSame(1, $this->filesOfComment($other), 'only the attachment of that comment goes');
         $this->assertSame(
             'w2_target',
-            $this->conn->fetchOne('SELECT comment FROM c_student_publication_comment WHERE iid = ?', [$target]),
+            $this->conn->fetchOne('SELECT comment FROM c_assignment_comment WHERE iid = ?', [$target]),
             'the comment text stays'
         );
     }
@@ -1055,13 +1055,13 @@ final class WorkListsCharacterizationTest extends KernelTestCase
         $this->setContext($this->admin(), $this->course(1));
         $folder = $this->folder();
         $work = $this->submission($folder, $this->learner());
-        $entity = Container::getStudentPublicationRepository()->find($work);
-        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication_comment WHERE work_id = ?', [$work]);
+        $entity = Container::getAssignmentRepository()->find($work);
+        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment_comment WHERE work_id = ?', [$work]);
 
         $result = addWorkComment(api_get_course_info(), $this->admin()->getId(), ['title' => 'x'], $entity, ['comment' => '']);
 
         $this->assertFalse($result);
-        $this->assertSame($before, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication_comment WHERE work_id = ?', [$work]));
+        $this->assertSame($before, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment_comment WHERE work_id = ?', [$work]));
     }
 
     // ----------------------------------------------------------------- marks of the assignment

@@ -1343,7 +1343,7 @@ $form->addPanelOption(
     false
 );
 
-// Assignments / Student publications
+// Assignments
 $group = [
     $form->createElement('radio', 'show_score', null, get_lang('New documents are visible for all users'), 0),
     $form->createElement(
@@ -1369,7 +1369,7 @@ $globalGroup = [
 ];
 
 $form->addPanelOption(
-    'student-publication',
+    'assignments',
     get_lang('Assignments'),
     $globalGroup,
     ToolIcon::ASSIGNMENT,
@@ -1754,7 +1754,7 @@ $defaultCourseSettings = [
     'hide_forum_notifications' => 2,
     'subscribe_users_to_forum_notifications' => 2,
 
-    // Assignments / Student publications
+    // Assignments
     'show_score' => 0,
     'student_delete_own_publication' => 0,
 

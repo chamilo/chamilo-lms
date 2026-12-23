@@ -9,7 +9,7 @@ namespace Chamilo\CoreBundle\Service\Assignment;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Doctrine\ORM\EntityManagerInterface;
 
 /**
@@ -34,7 +34,7 @@ final class AssignmentSessionCoachAccess
      * Same check from the ids of the request context (cid/sid). The entities are
      * loaded again, so a stale copy kept in the HTTP session is never trusted.
      */
-    public function isCoachInSessionById(CStudentPublication $assignment, User $user, int $courseId, int $sessionId): bool
+    public function isCoachInSessionById(CAssignment $assignment, User $user, int $courseId, int $sessionId): bool
     {
         if ($courseId <= 0 || $sessionId <= 0) {
             return false;
@@ -48,7 +48,7 @@ final class AssignmentSessionCoachAccess
             && $this->isCoachInSession($assignment, $user, $course, $session);
     }
 
-    public function isCoachInSession(CStudentPublication $assignment, User $user, Course $course, Session $session): bool
+    public function isCoachInSession(CAssignment $assignment, User $user, Course $course, Session $session): bool
     {
         if (!$session->hasCourse($course) || !$this->isAvailableInSession($assignment, $course, $session)) {
             return false;
@@ -57,7 +57,7 @@ final class AssignmentSessionCoachAccess
         return $session->hasCourseCoachInCourse($user, $course) || $session->hasUserAsGeneralCoach($user);
     }
 
-    private function isAvailableInSession(CStudentPublication $assignment, Course $course, Session $session): bool
+    private function isAvailableInSession(CAssignment $assignment, Course $course, Session $session): bool
     {
         $resourceNode = $assignment->getResourceNode();
         if (null === $resourceNode) {

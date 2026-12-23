@@ -137,7 +137,7 @@ import "@uppy/core/dist/style.css"
 import "@uppy/dashboard/dist/style.css"
 import { Dashboard } from "@uppy/vue"
 import Uppy from "@uppy/core"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -176,7 +176,7 @@ function isDeadlinePassed() {
 onMounted(loadPublicationTitle)
 async function loadPublicationTitle() {
   try {
-    const data = await cStudentPublicationService.getPublication(publicationId, {
+    const data = await assignmentService.getPublication(publicationId, {
       cid,
       ...(sid && { sid }),
       ...(gid && { gid }),
@@ -278,7 +278,7 @@ async function submitFiles() {
   formData.append("resourceLinkList", JSON.stringify([{ visibility: 2 }]))
   submitting.value = true
   try {
-    await cStudentPublicationService.uploadStudentAssignment(formData, queryParams)
+    await assignmentService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("File uploaded successfully"))
     goBack()
   } catch (e) {
@@ -306,7 +306,7 @@ async function submitText() {
   formData.append("resourceLinkList", JSON.stringify([{ visibility: 2 }]))
   submitting.value = true
   try {
-    await cStudentPublicationService.uploadStudentAssignment(formData, queryParams)
+    await assignmentService.uploadStudentAssignment(formData, queryParams)
     showSuccessNotification(t("Text submitted successfully"))
     router.push({
       name: "AssignmentDetail",

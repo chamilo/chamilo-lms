@@ -856,7 +856,7 @@ class TrackingCourseLog
                 !$exportCsv
             );
 
-            $user['count_assignments'] = Tracking::countStudentPublications(
+            $user['count_assignments'] = Tracking::countAssignments(
                 $courseId,
                 $sessionId
             );

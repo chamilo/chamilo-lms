@@ -21,11 +21,11 @@ use Chamilo\CoreBundle\Event\GradebookResultsSavedEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\State\CourseSettings\CourseSettingsPluginStore;
 use Chamilo\CourseBundle\Entity\CAnnouncement;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
 use Chamilo\PluginBundle\CourseSettings\SlackCourseSettings;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -158,12 +158,12 @@ final class SlackNotificationsTest extends AbstractApiTest
     public function testNewAssignmentIsPostedWithItsDeadline(): void
     {
         $subscriber = $this->subscriber(['notify_assignments' => 'true']);
-        $assignment = (new CStudentPublication())->setTitle('Essay')->setDescription('Write 500 words')->setParent($this->course)
+        $assignment = (new CAssignment())->setTitle('Essay')->setDescription('Write 500 words')->setParent($this->course)
             ->setFiletype('folder')->setWeight(0)->setActive(1)->setCreator($this->getAdmin())->addCourseLink($this->course)
         ;
         $this->getEntityManager()->persist($assignment);
         $this->getEntityManager()->flush();
-        $assignment->setAssignment((new CStudentPublicationAssignment())->setExpiresOn(new DateTime('2030-01-15 10:00:00')));
+        $assignment->setAssignment((new CAssignmentSettings())->setExpiresOn(new DateTime('2030-01-15 10:00:00')));
 
         $subscriber->onAssignmentCreated(new AssignmentCreatedEvent($this->context(['assignment' => $assignment])));
         $subscriber->flush();
@@ -182,7 +182,7 @@ final class SlackNotificationsTest extends AbstractApiTest
         $subscriber->onAnnouncementCreated(new AnnouncementCreatedEvent($this->context(['announcement' => $announcement, 'recipients' => ['everyone']])));
 
         $this->course->setVisibility(Course::OPEN_PLATFORM);
-        $assignment = (new CStudentPublication())->setTitle('Group work')->setParent($this->course)->setFiletype('folder')
+        $assignment = (new CAssignment())->setTitle('Group work')->setParent($this->course)->setFiletype('folder')
             ->setWeight(0)->setActive(1)->setCreator($this->getAdmin())->setGroupCategoryWorkId(-1)
             ->addCourseLink($this->course)
         ;
@@ -197,7 +197,7 @@ final class SlackNotificationsTest extends AbstractApiTest
     public function testHiddenAssignmentIsNotPosted(): void
     {
         $subscriber = $this->subscriber(['notify_assignments' => 'true']);
-        $assignment = (new CStudentPublication())->setTitle('Draft')->setParent($this->course)->setFiletype('folder')
+        $assignment = (new CAssignment())->setTitle('Draft')->setParent($this->course)->setFiletype('folder')
             ->setWeight(0)->setActive(1)->setCreator($this->getAdmin())
             ->addCourseLink($this->course, null, null, ResourceLink::VISIBILITY_DRAFT)
         ;

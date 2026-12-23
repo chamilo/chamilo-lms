@@ -16,9 +16,9 @@ use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\GradebookLinkevalLog;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -216,7 +216,7 @@ final readonly class GradebookWeightActionProcessor implements ProcessorInterfac
             $resource->setAttendanceWeight($weight);
         } elseif (GradebookLinkResourceResolver::LINK_FORUM_THREAD === $type && $resource instanceof CForumThread) {
             $resource->setThreadWeight($weight);
-        } elseif (GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION === $type && $resource instanceof CStudentPublication) {
+        } elseif (GradebookLinkResourceResolver::LINK_ASSIGNMENT === $type && $resource instanceof CAssignment) {
             $resource->setWeight($weight);
         }
     }

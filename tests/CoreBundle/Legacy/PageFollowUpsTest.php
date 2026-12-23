@@ -9,8 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -51,7 +51,7 @@ final class PageFollowUpsTest extends KernelTestCase
 
     private function work(int $creatorId, ?int $parent, string $type, int $courseId): int
     {
-        $this->conn->insert('c_student_publication', [
+        $this->conn->insert('c_assignment', [
             'parent_id' => $parent,
             'user_id' => $creatorId,
             'title' => 'fu_work_'.(++$this->seq),
@@ -69,7 +69,7 @@ final class PageFollowUpsTest extends KernelTestCase
             'document_id' => 0,
         ]);
         $workId = (int) $this->conn->lastInsertId();
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -77,7 +77,7 @@ final class PageFollowUpsTest extends KernelTestCase
             [$typeId, $creatorId, 'fu_node_'.$workId, 'fu-node-'.$workId, 'fu-node-'.$workId.'/', $now, $now, hex2bin(str_replace('-', '', (string) Uuid::v4()))]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
@@ -96,7 +96,7 @@ final class PageFollowUpsTest extends KernelTestCase
     public function testStudentAssignmentsAreScopedToTheRequestedLearner(): void
     {
         $em = $this->getEntityManager();
-        $repo = self::getContainer()->get(CStudentPublicationRepository::class);
+        $repo = self::getContainer()->get(CAssignmentRepository::class);
         $adminId = (int) $this->getUser('admin')->getId();
         $folderId = $this->work($adminId, null, 'folder', 1);
         $mine = $this->work($adminId, $folderId, 'file', 1);
@@ -104,7 +104,7 @@ final class PageFollowUpsTest extends KernelTestCase
         $em->clear();
 
         $course = $em->getRepository(Course::class)->find(1);
-        $folder = $em->getRepository(CStudentPublication::class)->find($folderId);
+        $folder = $em->getRepository(CAssignment::class)->find($folderId);
         $admin = $em->getRepository(User::class)->find($adminId);
 
         $all = array_map(static fn ($w) => $w->getIid(), $repo->getStudentAssignments($folder, $course)->getQuery()->getResult());
@@ -128,7 +128,7 @@ final class PageFollowUpsTest extends KernelTestCase
         $this->assertFalse(deleteWorkItem($itemId, $course1));
         $this->assertSame(
             '1',
-            (string) $this->conn->fetchOne('SELECT active FROM c_student_publication WHERE iid = ?', [$itemId]),
+            (string) $this->conn->fetchOne('SELECT active FROM c_assignment WHERE iid = ?', [$itemId]),
             'the submission of course 2 must not be deleted from course 1'
         );
     }

@@ -7,7 +7,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 $workId = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $docId = isset($_GET['document_id']) ? (int) $_GET['document_id'] : null;
@@ -17,7 +17,7 @@ if (empty($workId)) {
     api_not_allowed(true);
 }
 
-$blockAddDocuments = ('true' === api_get_setting('work.block_student_publication_add_documents'));
+$blockAddDocuments = ('true' === api_get_setting('work.block_assignment_add_documents'));
 if ($blockAddDocuments) {
     api_not_allowed(true);
 }

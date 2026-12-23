@@ -801,7 +801,7 @@ class ResourceController extends AbstractResourceController implements CourseCon
         // Same for the files learners submit to an assignment, or attach to its comments.
         $isAssignmentFile = \in_array(
             $resourceNode->getResourceType()?->getTitle(),
-            ['student_publications', 'student_publications_comments'],
+            ['assignments', 'assignments_comments'],
             true
         );
 

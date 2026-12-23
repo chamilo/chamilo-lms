@@ -4,7 +4,7 @@
 
 require_once __DIR__.'/../inc/global.inc.php';
 
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 $workId = isset($_GET['id']) ? (int) $_GET['id'] : null;
 $userId = isset($_GET['user_id']) ? (int) $_GET['user_id'] : null;

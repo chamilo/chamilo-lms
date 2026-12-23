@@ -447,7 +447,7 @@ const routerTools = [
   "link",
   "glossary",
   "agenda",
-  "student_publication",
+  "assignment",
   "course_homepage",
   "announcement",
   "attendance",

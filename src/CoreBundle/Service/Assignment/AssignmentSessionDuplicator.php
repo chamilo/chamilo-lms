@@ -15,10 +15,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelUser;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
+use Chamilo\CourseBundle\Entity\CAssignmentRelUser;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -71,7 +71,7 @@ final readonly class AssignmentSessionDuplicator
      */
     public function duplicateCourseAssignments(Course $course, Session $session): void
     {
-        $assignments = $this->entityManager->getRepository(CStudentPublication::class)->createQueryBuilder('assignment')
+        $assignments = $this->entityManager->getRepository(CAssignment::class)->createQueryBuilder('assignment')
             ->join('assignment.resourceNode', 'node')
             ->join('node.resourceLinks', 'link')
             ->where("assignment.filetype = 'folder'")
@@ -89,17 +89,17 @@ final readonly class AssignmentSessionDuplicator
         }
     }
 
-    public function duplicateGradebookAssignment(ResourceNode $node, Course $course, Session $session): CStudentPublication
+    public function duplicateGradebookAssignment(ResourceNode $node, Course $course, Session $session): CAssignment
     {
-        $original = $this->entityManager->getRepository(CStudentPublication::class)->findOneBy(['resourceNode' => $node]);
-        if (!$original instanceof CStudentPublication) {
+        $original = $this->entityManager->getRepository(CAssignment::class)->findOneBy(['resourceNode' => $node]);
+        if (!$original instanceof CAssignment) {
             throw new InvalidArgumentException('The gradebook assignment could not be found.');
         }
 
         return $this->getOrCreate($original, $course, $session);
     }
 
-    public function findExactCourseLink(CStudentPublication $assignment, Course $course, ?Session $session): ?ResourceLink
+    public function findExactCourseLink(CAssignment $assignment, Course $course, ?Session $session): ?ResourceLink
     {
         foreach ($assignment->getResourceNode()?->getResourceLinks() ?? [] as $link) {
             if ($link->getCourse()?->getId() === $course->getId()
@@ -116,7 +116,7 @@ final readonly class AssignmentSessionDuplicator
         return null;
     }
 
-    public function isDuplicableSource(CStudentPublication $original, Course $course): bool
+    public function isDuplicableSource(CAssignment $original, Course $course): bool
     {
         $baseLink = $this->findExactCourseLink($original, $course, null);
         if ('folder' !== $original->getFiletype()
@@ -142,7 +142,7 @@ final readonly class AssignmentSessionDuplicator
         return true;
     }
 
-    public function findExisting(CStudentPublication $original, Course $course, Session $session): ?CStudentPublication
+    public function findExisting(CAssignment $original, Course $course, Session $session): ?CAssignment
     {
         return $this->findCopy($original, $course, $session, false);
     }
@@ -150,7 +150,7 @@ final readonly class AssignmentSessionDuplicator
     /**
      * The original is locked for the duration of both the lookup and the insert.
      */
-    public function getOrCreate(CStudentPublication $original, Course $course, Session $session): CStudentPublication
+    public function getOrCreate(CAssignment $original, Course $course, Session $session): CAssignment
     {
         if (!$this->entityManager->contains($original)
             || !$this->entityManager->contains($course)
@@ -171,7 +171,7 @@ final readonly class AssignmentSessionDuplicator
             // The row is locked with its own SELECT: the ORM would append FOR UPDATE to a SELECT with the outer joins of
             // the eager associations, which PostgreSQL refuses.
             $connection = $this->entityManager->getConnection();
-            $connection->executeQuery('SELECT iid FROM c_student_publication WHERE iid = ?'.RowLock::forUpdate($connection), [(int) $original->getIid()]);
+            $connection->executeQuery('SELECT iid FROM c_assignment WHERE iid = ?'.RowLock::forUpdate($connection), [(int) $original->getIid()]);
             $this->entityManager->refresh($original);
             $baseLink = $this->findExactCourseLink($original, $course, null);
             if (null === $baseLink || !$this->isDuplicableSource($original, $course)) {
@@ -198,7 +198,7 @@ final readonly class AssignmentSessionDuplicator
                     ->setMask((int) $right->getMask()));
             }
 
-            $copy = (new CStudentPublication())
+            $copy = (new CAssignment())
                 ->setTitle($original->getTitle())
                 ->setDescription($original->getDescription() ?? '')
                 ->setActive($original->getActive())
@@ -218,7 +218,7 @@ final readonly class AssignmentSessionDuplicator
                 ->addLink($copyLink)
             ;
 
-            $copy->setAssignment(new CStudentPublicationAssignment());
+            $copy->setAssignment(new CAssignmentSettings());
             if (null !== $original->getAssignment()) {
                 $copy->getAssignment()
                     ->setEnableQualification($original->getAssignment()->getEnableQualification())
@@ -234,13 +234,13 @@ final readonly class AssignmentSessionDuplicator
             $copy->getResourceNode()->setLanguage($original->getResourceNode()->getLanguage());
 
             // Copy associations, not submission rows, results, comments or calendar events.
-            foreach ($this->entityManager->getRepository(CStudentPublicationRelUser::class)->findBy(['publication' => $original]) as $relation) {
-                $this->entityManager->persist((new CStudentPublicationRelUser())
+            foreach ($this->entityManager->getRepository(CAssignmentRelUser::class)->findBy(['publication' => $original]) as $relation) {
+                $this->entityManager->persist((new CAssignmentRelUser())
                     ->setPublication($copy)
                     ->setUser($relation->getUser()));
             }
-            foreach ($this->entityManager->getRepository(CStudentPublicationRelDocument::class)->findBy(['publication' => $original]) as $relation) {
-                $this->entityManager->persist((new CStudentPublicationRelDocument())
+            foreach ($this->entityManager->getRepository(CAssignmentRelDocument::class)->findBy(['publication' => $original]) as $relation) {
+                $this->entityManager->persist((new CAssignmentRelDocument())
                     ->setPublication($copy)
                     ->setDocument($relation->getDocument()));
             }
@@ -256,9 +256,9 @@ final readonly class AssignmentSessionDuplicator
         }
     }
 
-    private function findCopy(CStudentPublication $original, Course $course, Session $session, bool $lock): ?CStudentPublication
+    private function findCopy(CAssignment $original, Course $course, Session $session, bool $lock): ?CAssignment
     {
-        $query = $this->entityManager->getRepository(CStudentPublication::class)->createQueryBuilder('assignment')
+        $query = $this->entityManager->getRepository(CAssignment::class)->createQueryBuilder('assignment')
             ->join('assignment.resourceNode', 'node')
             ->join('node.resourceLinks', 'link')
             ->where('assignment.publicationParent = :original')

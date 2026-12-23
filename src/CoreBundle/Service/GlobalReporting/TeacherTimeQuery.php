@@ -17,7 +17,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\DateTimeHelper;
 use Chamilo\CoreBundle\Service\Reporting\SessionTimeLimit;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Repository\CStudentPublicationRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentRepository;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\ArrayParameterType;
@@ -39,7 +39,7 @@ final readonly class TeacherTimeQuery
         private SessionTimeLimit $limit,
         private SettingsManager $settings,
         private TranslatorInterface $translator,
-        private CStudentPublicationRepository $works,
+        private CAssignmentRepository $works,
     ) {}
 
     public function report(bool $bySession, array $query): TeacherTimeReport

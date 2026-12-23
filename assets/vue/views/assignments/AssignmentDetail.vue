@@ -241,7 +241,7 @@ import { useI18n } from "vue-i18n"
 import { getCourseContext } from "../../utils/courseContext"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
@@ -313,7 +313,7 @@ const exportPdfDialogVisible = ref(false)
 const includeTeacherOnlyComments = ref(false)
 
 const oneSubmissionPerUser = computed(
-  () => platformConfigStore.getSetting("work.allow_only_one_student_publication_per_user") === "true",
+  () => platformConfigStore.getSetting("work.allow_only_one_assignment_per_user") === "true",
 )
 const maxSubmissions = computed(() =>
   oneSubmissionPerUser.value ? 1 : Number(assignment.value?.assignment?.maxSubmissions ?? 0),
@@ -348,7 +348,7 @@ const allowFileFlag = computed(
 
 async function loadAddedDocuments() {
   try {
-    const { items } = await cStudentPublicationService.getRelDocuments({
+    const { items } = await assignmentService.getRelDocuments({
       ...buildCidParams(),
       "publication.iid": assignmentId,
     })
@@ -360,14 +360,14 @@ async function loadAddedDocuments() {
 async function loadFollowStatus() {
   if (!isTeacherUI.value) return
   try {
-    const { following: isFollowing } = await cStudentPublicationService.getFollowStatus(assignmentId)
+    const { following: isFollowing } = await assignmentService.getFollowStatus(assignmentId)
     following.value = Boolean(isFollowing)
   } catch (e) {
     console.warn("[AssignmentDetail] Failed to load follow status", e)
   }
 }
 onMounted(async () => {
-  assignment.value = await cStudentPublicationService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+  assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
   await Promise.all([loadAddedDocuments(), loadFollowStatus()])
 })
 
@@ -376,8 +376,8 @@ async function toggleFollow() {
   followBusy.value = true
   try {
     const { following: isFollowing } = following.value
-      ? await cStudentPublicationService.unfollowAssignment(assignmentId)
-      : await cStudentPublicationService.followAssignment(assignmentId)
+      ? await assignmentService.unfollowAssignment(assignmentId)
+      : await assignmentService.followAssignment(assignmentId)
     following.value = Boolean(isFollowing)
   } catch {
     notification.showErrorNotification(t("An error occurred"))
@@ -430,7 +430,7 @@ async function exportPdf() {
   exportPdfBusy.value = true
   includeTeacherOnlyComments.value = false
   try {
-    const options = await cStudentPublicationService.getAssignmentPdfExportOptions(assignmentId, cid, sid, gid)
+    const options = await assignmentService.getAssignmentPdfExportOptions(assignmentId, cid, sid, gid)
     if (options.hasTeacherOnlyComments) {
       exportPdfDialogVisible.value = true
       return
@@ -463,7 +463,7 @@ function cancelExportPdf() {
 }
 
 async function downloadAssignmentPdf(includePrivate) {
-  const data = await cStudentPublicationService.exportAssignmentPdf(assignmentId, cid, sid, gid, includePrivate)
+  const data = await assignmentService.exportAssignmentPdf(assignmentId, cid, sid, gid, includePrivate)
   const url = window.URL.createObjectURL(new Blob([data], { type: "application/pdf" }))
   const link = document.createElement("a")
   link.href = url
@@ -475,7 +475,7 @@ async function downloadAssignmentPdf(includePrivate) {
 async function downloadAssignments() {
   if (!isTeacherUI.value) return
   try {
-    const blob = await cStudentPublicationService.downloadAssignments(assignmentId)
+    const blob = await assignmentService.downloadAssignments(assignmentId)
     const url = window.URL.createObjectURL(new Blob([blob]))
     const link = document.createElement("a")
     link.href = url
@@ -497,7 +497,7 @@ async function uploadCorrections() {
     const file = input.files?.[0]
     if (!file) return
     try {
-      const res = await cStudentPublicationService.uploadCorrectionsPackage(assignmentId, file)
+      const res = await assignmentService.uploadCorrectionsPackage(assignmentId, file)
       notification.showSuccessNotification(
         t(`Corrections uploaded: ${res.uploaded ?? 0}. Skipped: ${res.skipped ?? 0}.`),
       )
@@ -514,9 +514,9 @@ async function deleteAllCorrections() {
   if (!confirm(t("Are you sure you want to delete all corrections?"))) return
 
   try {
-    await cStudentPublicationService.deleteAllCorrections(assignmentId, cid, sid)
+    await assignmentService.deleteAllCorrections(assignmentId, cid, sid)
     notification.showSuccessNotification(t("All corrections deleted"))
-    assignment.value = await cStudentPublicationService.getAssignmentMetadata(assignmentId, cid, sid, gid)
+    assignment.value = await assignmentService.getAssignmentMetadata(assignmentId, cid, sid, gid)
     submissionListKey.value++
   } catch {
     notification.showErrorNotification(t("Failed to delete corrections"))

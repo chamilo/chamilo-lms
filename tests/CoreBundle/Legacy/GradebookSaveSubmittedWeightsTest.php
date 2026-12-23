@@ -9,7 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\ChamiloTestTrait;
 use Doctrine\DBAL\Connection;
 use GradebookUtils;
@@ -162,7 +162,7 @@ final class GradebookSaveSubmittedWeightsTest extends KernelTestCase
     private function link(Course $course, User $teacher, int $categoryId): int
     {
         $em = $this->getEntityManager();
-        $work = (new CStudentPublication())
+        $work = (new CAssignment())
             ->setTitle('gb weights work')
             ->setParent($course)
             ->setFiletype('folder')
@@ -176,7 +176,7 @@ final class GradebookSaveSubmittedWeightsTest extends KernelTestCase
 
         $this->conn->executeStatement(
             "INSERT INTO gradebook_link (ref_id, c_id, category_id, type, created_at, weight, visible, locked) VALUES (?, ?, ?, ?, '2020-01-01 00:00:00', 2, 1, 0)",
-            [$work->getResourceNode()->getId(), $course->getId(), $categoryId, LINK_STUDENTPUBLICATION]
+            [$work->getResourceNode()->getId(), $course->getId(), $categoryId, LINK_ASSIGNMENT]
         );
 
         return (int) $this->conn->lastInsertId();

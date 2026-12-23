@@ -3,7 +3,7 @@
 
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Component\Utils\ChamiloApi;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Utils\UtfString;
 use Symfony\Component\DomCrawler\Crawler;
@@ -65,7 +65,7 @@ class PDF
         $this->params['pdf_date'] = $params['pdf_date'] ?? api_format_date($localTime, DATE_TIME_FORMAT_LONG);
         $this->params['pdf_date_only'] = $params['pdf_date'] ?? api_format_date($localTime, DATE_FORMAT_LONG);
 
-        $this->pdf = new Mpdf(
+        $this->pdf = new SafeMpdf(
             [
                 'mode' => 'UTF-8',
                 'format' => $pageFormat,

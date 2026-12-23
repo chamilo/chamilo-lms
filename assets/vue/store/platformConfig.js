@@ -10,10 +10,38 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
   const visualTheme = ref("chamilo")
   // The image at the bottom of the pages of each slot, null when the administrator removed it
   const pageBackgrounds = ref({})
-  const oauth2Providers = ref([])
-  const ldapAuth = ref(null)
-  const casAuth = ref(null)
-  const forcedLoginMethod = ref(null)
+  // The authentication methods as the server sends them; the computed values below are what a login page offers
+  const allOauth2Providers = ref([])
+  const allLdapAuth = ref(null)
+  const allCasAuth = ref(null)
+  const serverForcedLoginMethod = ref(null)
+  // The method (an OAuth2 provider name, "cas" or "ldap") of each login route declared in authentication.yaml
+  const loginRoutes = ref({})
+  // The login route of the current page, set by the router; null on every other page
+  const activeLoginRoute = ref(null)
+
+  const activeLoginMethod = computed(() => loginRoutes.value[activeLoginRoute.value] ?? null)
+
+  // A method with a login route is offered on that route only; its route offers nothing else
+  function isLoginMethodOffered(method) {
+    if (activeLoginMethod.value) {
+      return method === activeLoginMethod.value
+    }
+
+    return !Object.values(loginRoutes.value).includes(method)
+  }
+
+  const oauth2Providers = computed(() =>
+    (allOauth2Providers.value || []).filter((provider) => isLoginMethodOffered(provider.name)),
+  )
+  const ldapAuth = computed(() => (isLoginMethodOffered("ldap") ? allLdapAuth.value : null))
+  const casAuth = computed(() => (isLoginMethodOffered("cas") ? allCasAuth.value : null))
+  // On a login route, its method is the only one: the existing forced-method behaviour does the rest
+  const forcedLoginMethod = computed(() => activeLoginMethod.value ?? serverForcedLoginMethod.value)
+
+  function setActiveLoginRoute(route) {
+    activeLoginRoute.value = route || null
+  }
 
   function isValidConfiguration(data) {
     return (
@@ -72,10 +100,11 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
       settings.value = data.settings
       studentView.value = data.studentview
       plugins.value = data.plugins
-      oauth2Providers.value = data.oauth2_providers
-      ldapAuth.value = data.ldap_auth
-      casAuth.value = data.cas_auth ?? null
-      forcedLoginMethod.value = data.forced_login_method
+      allOauth2Providers.value = data.oauth2_providers
+      allLdapAuth.value = data.ldap_auth
+      allCasAuth.value = data.cas_auth ?? null
+      serverForcedLoginMethod.value = data.forced_login_method
+      loginRoutes.value = data.login_routes || {}
     } catch (error) {
       // Keep the last successfully loaded configuration after a transient error.
       console.error("[PlatformConfig] Unable to initialize platform settings", error)
@@ -112,6 +141,8 @@ export const usePlatformConfig = defineStore("platformConfig", () => {
     ldapAuth,
     casAuth,
     forcedLoginMethod,
+    loginRoutes,
+    setActiveLoginRoute,
     setStudentViewEnabled,
   }
 })

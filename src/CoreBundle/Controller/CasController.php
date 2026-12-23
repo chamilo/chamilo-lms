@@ -25,7 +25,8 @@ final class CasController extends AbstractController
         $portal = $configuration->resolvePortal($request);
         $config = null !== $portal ? $configuration->get($portal) : null;
         $forced = $forcedRedirect->isEscapeActive($request) ? null : $authConfig->getForcedLoginMethod($portal);
-        if (null === $config || !\in_array($forced, [null, 'cas'], true)) {
+        // CAS on its own login route stays available whatever the standard login page forces
+        if (null === $config || (!\in_array($forced, [null, 'cas'], true) && !$authConfig->hasLoginRoute('cas', $portal))) {
             throw $this->createAccessDeniedException();
         }
         $current = $this->getUser();

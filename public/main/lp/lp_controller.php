@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\LpAdvancedAccessHelper;
-use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use ChamiloSession as Session;
@@ -133,10 +134,10 @@ $lpObject = Session::read('lpobject');
 if (!empty($lpObject)) {
     $oLP = UnserializeApi::unserialize('lp', $lpObject);
     if (isset($oLP) && is_object($oLP)) {
-        if (1 == $myrefresh ||
-            empty($oLP->cc) ||
-            $oLP->cc != $course->getCode() ||
-            $oLP->lp_view_session_id != $sessionId
+        if (1 == $myrefresh
+            || empty($oLP->cc)
+            || $oLP->cc != $course->getCode()
+            || $oLP->lp_view_session_id != $sessionId
         ) {
             if ($debug) {
                 error_log('Course has changed, discard lp object');
@@ -185,13 +186,16 @@ if ($lpId) {
                 if (false !== $oLP) {
                     $lp_found = true;
                 }
+
                 break;
+
             case CLp::LP_TYPE:
             default:
                 $oLP = new learnpath($lp, $courseInfo, $userId);
                 if (false !== $oLP) {
                     $lp_found = true;
                 }
+
                 break;
         }
         Session::write('oLP', $oLP);
@@ -258,6 +262,7 @@ HTML;
 }
 if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && 'upload' === $action && $nodeId > 0) {
     header('Location: '.$importUrl);
+
     exit;
 }
 if ('POST' === $_SERVER['REQUEST_METHOD']
@@ -276,6 +281,7 @@ if ($debug) {
 
 $goList = static function () use ($listUrl) {
     header('Location: '.$listUrl);
+
     exit;
 };
 
@@ -285,6 +291,7 @@ $redirectToModernTeacherPage = static function (string $url) use ($is_allowed_to
     }
 
     header('Location: '.$url, true, 302);
+
     exit;
 };
 
@@ -301,10 +308,12 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
     switch ($action) {
         case 'ai_helper':
             $redirectToModernTeacherPage($buildModernLpUrl('/ai-generator'));
+
             break;
 
         case 'add_lp':
             $redirectToModernTeacherPage($buildModernLpUrl('/create'));
+
             break;
 
         case 'add_audio':
@@ -318,6 +327,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
             }
 
             $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder', $extra));
+
             break;
 
         case 'author_view':
@@ -331,6 +341,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
             $redirectToModernTeacherPage(
                 $buildModernLpUrl('/'.$lpId.'/builder', ['panel' => 'author-price'])
             );
+
             break;
 
         case 'add_lp_category':
@@ -340,6 +351,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
                 : '/categories/create';
 
             $redirectToModernTeacherPage($buildModernLpUrl($suffix));
+
             break;
 
         case 'add_users_to_category':
@@ -351,6 +363,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
             $redirectToModernTeacherPage(
                 $buildModernLpUrl('/categories/'.$categoryId.'/subscriptions')
             );
+
             break;
 
         case 'admin_view':
@@ -365,6 +378,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
             }
 
             $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder', $extra));
+
             break;
 
         case 'add_item':
@@ -380,6 +394,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
             $redirectToModernTeacherPage(
                 $buildModernLpUrl('/'.$lpId.'/builder', $extra)
             );
+
             break;
 
         case 'edit':
@@ -388,6 +403,7 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET') && $nodeId > 0) {
             }
 
             $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/settings'));
+
             break;
     }
 }
@@ -448,10 +464,10 @@ $isAdvancedAccessAllowed = static function (
     return $advancedAccessHelper->isAllowed($courseEntity, $lp, $sessionEntity, $userEntity);
 };
 
-if ($action === '' || $action === 'list') {
+if ('' === $action || 'list' === $action) {
     $goList();
 }
-if (in_array($action, ['view','content'], true) && (empty($lpId) || !$lp_found || !is_object($oLP))) {
+if (in_array($action, ['view', 'content'], true) && (empty($lpId) || !$lp_found || !is_object($oLP))) {
     $goList();
 }
 if (!$is_allowed_to_edit
@@ -489,16 +505,17 @@ if ('GET' === ($_SERVER['REQUEST_METHOD'] ?? 'GET')
         true,
         302
     );
+
     exit;
 }
 $eventLpId = $lpId ?: (($lp_found && is_object($oLP)) ? $oLP->get_id() : 0);
 $lp_detail_id = 0;
 $attemptId = 0;
-if ($lp_found && is_object($oLP) && in_array($action, ['view','content'], true)) {
+if ($lp_found && is_object($oLP) && in_array($action, ['view', 'content'], true)) {
     $lp_detail_id = $oLP->get_current_item_id();
-    $attemptId    = $oLP->getCurrentAttempt();
+    $attemptId = $oLP->getCurrentAttempt();
 } else {
-    $lp_detail_id = !empty($_REQUEST['id']) ? (int)$_REQUEST['id'] : 0;
+    $lp_detail_id = !empty($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
 }
 
 $logInfo = [
@@ -511,6 +528,7 @@ $logInfo = [
 Event::registerLog($logInfo);
 
 $redirectTo = '';
+
 switch ($action) {
     case 'recalculate':
         // Recalculation is now a protected POST operation in the Vue reporting page.
@@ -522,6 +540,7 @@ switch ($action) {
         if (!isset($oLP) || !$lp_found) {
             Display::addFlash(Display::return_message(get_lang('No learning path found'), 'error'));
             $goList();
+
             exit;
         }
 
@@ -530,11 +549,14 @@ switch ($action) {
         if (0 === $userId) {
             Display::addFlash(Display::return_message(get_lang('User ID not provided'), 'error'));
             $goList();
+
             exit;
         }
 
         header('Location: '.$buildModernLpUrl('/'.$lpId.'/reporting', ['studentId' => $userId]));
+
         exit;
+
     case 'author_view':
         if (!api_is_platform_admin()) {
             api_not_allowed(true);
@@ -543,23 +565,35 @@ switch ($action) {
             $goList();
         }
         $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder', ['panel' => 'author-price']));
+
         break;
+
     case 'send_notify_teacher':
         // Notification is now a validated POST from the Vue learning-path list.
         $goList();
+
         exit;
+
     case 'add_item':
         if (!$is_allowed_to_edit || !$lp_found) {
             api_not_allowed(true);
         }
         $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder'));
+
         break;
+
     case 'add_users_to_category':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
         }
-        require 'lp_subscribe_users_to_category.php';
+        $categoryId = (int) ($_REQUEST['id'] ?? 0);
+        if ($categoryId <= 0) {
+            $goList();
+        }
+        $redirectToModernTeacherPage($buildModernLpUrl('/categories/'.$categoryId.'/subscriptions'));
+
         break;
+
     case 'add_audio':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -582,19 +616,28 @@ switch ($action) {
             }
             $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder', $extra));
         }
+
         break;
+
     case 'add_lp_category':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
         }
-        require 'lp_add_category.php';
+        $categoryId = (int) ($_REQUEST['id'] ?? 0);
+        $redirectToModernTeacherPage(
+            $buildModernLpUrl($categoryId > 0 ? '/categories/'.$categoryId.'/edit' : '/categories/create')
+        );
+
         break;
+
     case 'ai_helper':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
         }
-        require 'lp_add_ai_helper.php';
+        $redirectToModernTeacherPage($buildModernLpUrl('/ai-generator'));
+
         break;
+
     case 'move_up_category':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -604,7 +647,9 @@ switch ($action) {
             learnpath::moveUpCategory((int) $_REQUEST['id']);
         }
         $goList();
+
         break;
+
     case 'move_down_category':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -614,7 +659,9 @@ switch ($action) {
             learnpath::moveDownCategory((int) $_REQUEST['id']);
         }
         $goList();
+
         break;
+
     case 'delete_lp_category':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -627,13 +674,17 @@ switch ($action) {
             }
         }
         $goList();
+
         break;
+
     case 'add_lp':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
         }
-        require 'lp_add.php';
+        $redirectToModernTeacherPage($buildModernLpUrl('/create'));
+
         break;
+
     case 'admin_view':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -642,7 +693,9 @@ switch ($action) {
             $goList();
         }
         $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder'));
+
         break;
+
     case 'auto_launch':
         // Redirect to a specific LP
         if (1 == api_get_course_setting('enable_lp_auto_launch')) {
@@ -655,10 +708,13 @@ switch ($action) {
             } else {
                 $oLP->set_autolaunch($lpId, (int) ($_GET['status'] ?? 0));
                 $goList();
+
                 exit;
             }
         }
+
         break;
+
     case 'build':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -668,13 +724,16 @@ switch ($action) {
         } else {
             Session::write('refresh', 1);
             $url = api_get_self()
-                .'?action=add_item&type=step&lp_id='.intval($oLP->lp_id)
+                .'?action=add_item&type=step&lp_id='.(int) $oLP->lp_id
                 .'&'.api_get_cidreq()
                 .'&isStudentView=false';
             header('Location: '.$url);
+
             exit;
         }
+
         break;
+
     case 'view_item':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -683,9 +742,12 @@ switch ($action) {
             $goList();
         } else {
             Session::write('refresh', 1);
+
             require 'lp_view_item.php';
         }
+
         break;
+
     case 'copy':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -703,7 +765,9 @@ switch ($action) {
             $oLP->copy();
         }
         $goList();
+
         break;
+
     case 'export':
         $allowExportToStudents = 'true' === api_get_setting('lp.lp_allow_export_to_students');
 
@@ -714,7 +778,7 @@ switch ($action) {
         if ('true' === $hideScormExportLink) {
             api_not_allowed(true);
         }
-        if (!($lp instanceof CLp)) {
+        if (!$lp instanceof CLp) {
             $goList();
         }
         if (CLp::SCORM_TYPE !== (int) $lp->getLpType()) {
@@ -723,7 +787,9 @@ switch ($action) {
         }
 
         header('Location: '.$buildScormPackageUrl($lpId));
+
         exit;
+
     case 'export_to_pdf':
         $hideScormPdfLink = api_get_setting('lp.hide_scorm_pdf_link');
         if ('true' === $hideScormPdfLink) {
@@ -741,7 +807,9 @@ switch ($action) {
         ));
 
         header('Location: '.$buildContentPdfUrl($lpId, $selectedItems));
+
         exit;
+
     case 'export_to_course_build':
         $allowExport = ('true' === api_get_setting('lp.allow_lp_chamilo_export'));
         if (!$is_allowed_to_edit || !$allowExport || !$lp_found) {
@@ -749,7 +817,9 @@ switch ($action) {
         }
 
         header('Location: '.$buildChamiloBackupUrl($lpId));
+
         exit;
+
     case 'delete':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -765,7 +835,9 @@ switch ($action) {
             Session::erase('oLP');
             $goList();
         }
+
         break;
+
     case 'toggle_category_visibility':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -775,9 +847,11 @@ switch ($action) {
         learnpath::toggleCategoryVisibility((int) ($_REQUEST['id'] ?? 0), (int) ($_REQUEST['new_status'] ?? 0));
         Display::addFlash(Display::return_message(get_lang('Update successful')));
         $goList();
+
         exit;
 
         break;
+
     case 'toggle_visible':
         // Change lp visibility (inside lp tool).
         if (!$is_allowed_to_edit) {
@@ -790,9 +864,11 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }
         $goList();
+
         exit;
 
         break;
+
     case 'toggle_category_publish':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -802,9 +878,11 @@ switch ($action) {
         learnpath::toggleCategoryPublish((int) ($_REQUEST['id'] ?? 0));
         Display::addFlash(Display::return_message(get_lang('Update successful')));
         $goList();
+
         exit;
 
         break;
+
     case 'toggle_publish':
         // Change lp published status (visibility on homepage).
         if (!$is_allowed_to_edit) {
@@ -816,9 +894,11 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }
         $goList();
+
         exit;
 
         break;
+
     case 'move_lp_up':
         // Change lp published status (visibility on homepage)
         if (!$is_allowed_to_edit) {
@@ -830,9 +910,11 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }
         $goList();
+
         exit;
 
         break;
+
     case 'move_lp_down':
         // Change lp published status (visibility on homepage)
         if (!$is_allowed_to_edit) {
@@ -844,9 +926,11 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Update successful')));
         }
         $goList();
+
         exit;
 
         break;
+
     case 'edit':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -854,11 +938,11 @@ switch ($action) {
 
         if (!$lp_found) {
             $goList();
-        } else {
-            Session::write('refresh', 1);
-            require 'lp_edit.php';
         }
+        $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/settings'));
+
         break;
+
     case 'add_sub_item':
         // Add an item inside a dir/chapter.
         // @todo check if this is @deprecated
@@ -871,52 +955,69 @@ switch ($action) {
             Session::write('refresh', 1);
             if (!empty($_REQUEST['parent_item_id'])) {
                 $_SESSION['from_learnpath'] = 'yes';
-                $_SESSION['origintoolurl'] = 'lp_controller.php?action=admin_view&lp_id='.intval($_REQUEST['lp_id']);
+                $_SESSION['origintoolurl'] = 'lp_controller.php?action=admin_view&lp_id='.(int) $_REQUEST['lp_id'];
             } else {
                 $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder'));
             }
         }
+
         break;
+
     case 'restart':
         if (!$lp_found) {
             $goList();
         } else {
             $oLP->restart();
+
             require 'lp_view.php';
         }
+
         break;
+
     case 'last':
         if (!$lp_found) {
             $goList();
         } else {
             $oLP->last();
+
             require 'lp_view.php';
         }
+
         break;
+
     case 'first':
         if (!$lp_found) {
             $goList();
         } else {
             $oLP->first();
+
             require 'lp_view.php';
         }
+
         break;
+
     case 'next':
         if (!$lp_found) {
             $goList();
         } else {
             $oLP->next();
+
             require 'lp_view.php';
         }
+
         break;
+
     case 'previous':
         if (!$lp_found) {
             $goList();
         } else {
             $oLP->previous();
+
             require 'lp_view.php';
         }
+
         break;
+
     case 'content':
         if (!$lp_found) {
             $goList();
@@ -929,9 +1030,12 @@ switch ($action) {
             }
 
             $oLP->start_current_item();
+
             require 'lp_content.php';
         }
+
         break;
+
     case 'view':
         if (!$lp_found) {
             $goList();
@@ -941,17 +1045,23 @@ switch ($action) {
             if ($requestedItemId > 0) {
                 $oLP->set_current_item($requestedItemId);
             }
+
             require 'lp_view.php';
         }
+
         break;
+
     case 'save':
         if (!$lp_found) {
             $goList();
         } else {
             $oLP->save_item();
+
             require 'lp_save.php';
         }
+
         break;
+
     case 'stats':
         if (!$lp_found) {
             $goList();
@@ -963,16 +1073,21 @@ switch ($action) {
             $output = require 'lp_stats.php';
             echo $output;
             Display::display_reduced_footer();
+
             exit;
         }
+
         break;
+
     case 'list':
         if ($lp_found) {
             Session::write('refresh', 1);
             $oLP->save_last();
         }
         $goList();
+
         break;
+
     case 'mode':
         // Switch between fullscreen and embedded mode.
         if (!$lp_found || !is_object($oLP)) {
@@ -988,8 +1103,11 @@ switch ($action) {
         } elseif ('impress' === $mode) {
             $oLP->mode = 'impress';
         }
+
         require 'lp_view.php';
+
         break;
+
     case 'switch_view_mode':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1002,9 +1120,11 @@ switch ($action) {
         $oLP->update_default_view_mode();
 
         $goList();
+
         exit;
 
         break;
+
     case 'switch_force_commit':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1019,9 +1139,11 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Updated')));
         }
         $goList();
+
         exit;
 
         break;
+
     case 'switch_attempt_mode':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1036,9 +1158,11 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Updated')));
         }
         $goList();
+
         exit;
 
         break;
+
     case 'switch_scorm_debug':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1053,7 +1177,9 @@ switch ($action) {
             Display::addFlash(Display::return_message(get_lang('Updated')));
         }
         $goList();
+
         exit;
+
     case 'update_scorm':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1062,6 +1188,7 @@ switch ($action) {
         if (empty($lpId)) {
             Display::addFlash(Display::return_message(get_lang('No learning path found'), 'error'));
             $goList();
+
             exit;
         }
 
@@ -1070,17 +1197,21 @@ switch ($action) {
         if (!$lp) {
             Display::addFlash(Display::return_message(get_lang('No learning path found'), 'error'));
             $goList();
+
             exit;
         }
 
-        if ((int) $lp->getLpType() !== CLp::SCORM_TYPE) {
+        if (CLp::SCORM_TYPE !== (int) $lp->getLpType()) {
             Display::addFlash(Display::return_message(get_lang('Not a SCORM learning path'), 'error'));
             $goList();
+
             exit;
         }
 
         header('Location: '.$buildUpdateScormUrl($lpId));
+
         exit;
+
     case 'return_to_course_homepage':
         if (!$lp_found) {
             $goList();
@@ -1089,33 +1220,48 @@ switch ($action) {
             $oLP->save_last();
             $url = $courseInfo['course_public_url'].'?sid='.api_get_session_id();
             $redirectTo = isset($_GET['redirectTo']) ? $_GET['redirectTo'] : '';
+
             switch ($redirectTo) {
                 case 'course_home':
                     $url = api_get_path(WEB_PATH).'course/'.$courseId.'/home?'.api_get_cidreq();
+
                     break;
+
                 case 'lp_list':
                     $url = 'lp_controller.php?'.api_get_cidreq();
+
                     break;
+
                 case 'my_courses':
                     $url = api_get_path(WEB_PATH).'courses';
+
                     break;
+
                 case 'my_sessions':
                     $url = api_get_path(WEB_PATH).'sessions';
+
                     break;
+
                 case 'portal_home':
                     $url = api_get_path(WEB_PATH);
+
                     break;
             }
             header('location: '.$url);
+
             exit;
         }
+
         break;
+
     case 'search':
         /* Include the search script, it's smart enough to know when we are
          * searching or not.
          */
         require 'lp_list_search.php';
+
         break;
+
     case 'impress':
         if (!$lp_found) {
             $goList();
@@ -1123,9 +1269,12 @@ switch ($action) {
             if (!empty($_REQUEST['item_id'])) {
                 $oLP->set_current_item($_REQUEST['item_id']);
             }
+
             require 'lp_impress.php';
         }
+
         break;
+
     case 'set_previous_step_as_prerequisite':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1135,11 +1284,14 @@ switch ($action) {
             $goList();
         }
         $oLP->set_previous_step_as_prerequisite_for_all_items();
-        $url = api_get_self().'?action=add_item&type=step&lp_id='.intval($oLP->lp_id)."&".api_get_cidreq();
+        $url = api_get_self().'?action=add_item&type=step&lp_id='.(int) $oLP->lp_id.'&'.api_get_cidreq();
         Display::addFlash(Display::return_message(get_lang('Item updated')));
         header('Location: '.$url);
+
         exit;
+
         break;
+
     case 'clear_prerequisites':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1149,11 +1301,14 @@ switch ($action) {
             $goList();
         }
         $oLP->clearPrerequisites();
-        $url = api_get_self().'?action=add_item&type=step&lp_id='.intval($oLP->lp_id)."&".api_get_cidreq();
+        $url = api_get_self().'?action=add_item&type=step&lp_id='.(int) $oLP->lp_id.'&'.api_get_cidreq();
         Display::addFlash(Display::return_message(get_lang('Item updated')));
         header('Location: '.$url);
+
         exit;
+
         break;
+
     case 'toggle_seriousgame':
         // activate/deactive seriousgame_mode
         if (!$is_allowed_to_edit) {
@@ -1168,10 +1323,14 @@ switch ($action) {
         Session::write('refresh', 1);
         $oLP->set_seriousgame_mode();
         $goList();
+
         break;
+
     case 'report':
         require 'lp_report.php';
+
         break;
+
     case 'dissociate_forum':
         if (!$is_allowed_to_edit) {
             api_not_allowed(true);
@@ -1195,6 +1354,7 @@ switch ($action) {
         if (!empty($selectedItem)) {
             $lpItemRepo = Container::getLpItemRepository();
             $forumThreadRepo = Container::getForumThreadRepository();
+
             /** @var CLpItem $lpItem */
             $lpItem = $lpItemRepo->find($_GET['id']);
             if ($lpItem) {
@@ -1217,17 +1377,23 @@ switch ($action) {
             'type' => 'step',
             'lp_id' => $oLP->lp_id,
         ]));
+
         exit;
+
         break;
+
     case 'add_final_item':
         if (!$is_allowed_to_edit || !$lp_found) {
             api_not_allowed(true);
         }
 
         $redirectToModernTeacherPage($buildModernLpUrl('/'.$lpId.'/builder'));
+
         break;
+
     default:
         $goList();
+
         break;
 }
 
@@ -1240,5 +1406,6 @@ if (!empty($oLP)) {
 
 if (!empty($redirectTo)) {
     header("Location: $redirectTo");
+
     exit;
 }

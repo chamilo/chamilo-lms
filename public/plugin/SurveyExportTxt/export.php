@@ -8,10 +8,49 @@ api_protect_course_script(true);
 api_protect_teacher_script();
 
 $surveyId = isset($_GET['survey']) ? (int) $_GET['survey'] : 0;
-$surveyData = SurveyManager::get_survey($surveyId);
 $courseId = api_get_course_int_id();
+$courseEntity = api_get_course_entity($courseId);
+$sessionEntity = api_get_session_entity(api_get_session_id());
+
+if ($surveyId <= 0 || null === $courseEntity) {
+    api_not_allowed(true);
+}
+
+$surveyRepo = \Chamilo\CoreBundle\Framework\Container::getSurveyRepository();
+$surveyContexts = [$sessionEntity];
+if (null !== $sessionEntity && 'true' === api_get_setting('survey.show_surveys_base_in_sessions')) {
+    $surveyContexts[] = null;
+}
+
+$surveyInContext = false;
+foreach ($surveyContexts as $currentSession) {
+    $qb = $surveyRepo->getResourcesByCourse(
+        $courseEntity,
+        $currentSession,
+        null,
+        null,
+        false,
+        true
+    );
+    $qb->andWhere('resource.iid = :surveyId')
+        ->setParameter('surveyId', $surveyId);
+    if (null !== $qb->getQuery()->getOneOrNullResult()) {
+        $surveyInContext = true;
+        break;
+    }
+}
+
+if (!$surveyInContext) {
+    api_not_allowed(true);
+}
+
+$surveyData = SurveyManager::get_survey($surveyId);
 
 if (empty($surveyData)) {
+    api_not_allowed(true);
+}
+
+if (!empty($surveyData['results_hidden_from_teacher']) && !api_is_platform_admin()) {
     api_not_allowed(true);
 }
 

@@ -1313,6 +1313,11 @@ class SocialController extends AbstractController
         TranslatorInterface $translator,
         SettingsManager $settingsManager
     ): JsonResponse {
+        $currentUser = $this->userHelper->getCurrent();
+        if (null === $currentUser || ($userId !== $currentUser->getId() && !$this->isGranted('ROLE_ADMIN'))) {
+            throw $this->createAccessDeniedException();
+        }
+
         /** @var User $user */
         $user = $userRepo->find($userId);
 

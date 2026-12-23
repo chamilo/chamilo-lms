@@ -19,7 +19,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Doctrine\ORM\EntityManagerInterface;
 use League\Flysystem\FilesystemException;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -83,7 +83,7 @@ class CertificateController extends AbstractController
         $html = $this->localizePublicAssetsForPdf($html, $request);
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4-L',
                 'margin_left' => 0,
                 'margin_right' => 0,

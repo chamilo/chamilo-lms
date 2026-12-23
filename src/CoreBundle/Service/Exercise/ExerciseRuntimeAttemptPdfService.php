@@ -16,7 +16,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
@@ -73,7 +73,7 @@ final readonly class ExerciseRuntimeAttemptPdfService
         $attempt = $this->getAttempt($exerciseId, $attemptId, $request);
         $html = $this->renderHtml($result, $attempt);
 
-        $pdf = new Mpdf([
+        $pdf = new SafeMpdf([
             'format' => 'A4',
             'mode' => 'utf-8',
             'tempDir' => sys_get_temp_dir(),

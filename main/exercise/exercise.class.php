@@ -2990,7 +2990,7 @@ class Exercise
             if (!empty($items)) {
                 foreach ($items as $item) {
                     $itemId = $item['iid'];
-                    $sql = "UPDATE $table SET title = '".$this->title."'
+                    $sql = "UPDATE $table SET title = '".Database::escape_string((string) $this->title)."'
                             WHERE iid = $itemId AND c_id = $courseId ";
                     Database::query($sql);
                 }

@@ -10,7 +10,7 @@ use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
 use Chamilo\CoreBundle\Helpers\SpreadsheetFormulaEscaper;
 use Chamilo\CoreBundle\State\CourseUser\CourseUserManager;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\Output\Destination;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
@@ -288,7 +288,7 @@ final class CourseUserExportController extends AbstractController
             session_write_close();
         }
 
-        $mpdf = new Mpdf([
+        $mpdf = new SafeMpdf([
             'format' => 'A4',
             'orientation' => 'L',
             'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',

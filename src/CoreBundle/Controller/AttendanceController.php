@@ -29,7 +29,7 @@ use Chamilo\CourseBundle\Repository\CAttendanceSheetRepository;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Endroid\QrCode\Builder\Builder;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -352,7 +352,7 @@ class AttendanceController extends AbstractController
         }
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'orientation' => 'L',
                 'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
             ], SafeMpdfHttpClient::container());

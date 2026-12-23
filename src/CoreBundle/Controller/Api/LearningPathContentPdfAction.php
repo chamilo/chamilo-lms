@@ -23,7 +23,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -103,7 +103,7 @@ final class LearningPathContentPdfAction extends AbstractController
         }
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'orientation' => 'P',
                 'tempDir' => $tempDir,

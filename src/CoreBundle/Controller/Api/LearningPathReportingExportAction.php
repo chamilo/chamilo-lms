@@ -10,7 +10,7 @@ use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\LearningPath\LearningPathReporting;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\State\LearningPath\LearningPathReportingProvider;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -58,7 +58,7 @@ final class LearningPathReportingExportAction extends AbstractController
         }
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'orientation' => 'L',
                 'tempDir' => $tempDir,

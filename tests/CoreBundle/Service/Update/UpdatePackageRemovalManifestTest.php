@@ -12,6 +12,7 @@ use RuntimeException;
 use Symfony\Component\Translation\IdentityTranslator;
 
 use const JSON_PRETTY_PRINT;
+use const JSON_THROW_ON_ERROR;
 use const JSON_UNESCAPED_SLASHES;
 
 final class UpdatePackageRemovalManifestTest extends TestCase
@@ -27,6 +28,23 @@ final class UpdatePackageRemovalManifestTest extends TestCase
     protected function tearDown(): void
     {
         $this->removeDirectory($this->applicationPath);
+    }
+
+    public function testDeprecatedPagesAreKeptAndOnlyRedirect(): void
+    {
+        $root = \dirname(__DIR__, 4);
+        $metadata = json_decode((string) file_get_contents($root.'/'.UpdatePackageRemovalManifest::FILE_NAME), true, 512, JSON_THROW_ON_ERROR);
+        // The updater rejects a package that both ships a file and asks to remove it.
+        self::assertSame($metadata['remove'], (new UpdatePackageRemovalManifest())->load($root)['remove']);
+        self::assertSame([], array_intersect($metadata['deprecated'], $metadata['remove']));
+        self::assertSame($metadata['deprecated'], array_values(array_unique($metadata['deprecated'])));
+
+        foreach ($metadata['deprecated'] as $path) {
+            self::assertFileExists($root.'/'.$path);
+            $code = php_strip_whitespace($root.'/'.$path);
+            self::assertDoesNotMatchRegularExpression('/Display::|FormValidator|\becho\b|new Template|Database::(query|insert|update)/', $code, $path.' must not keep the code of the old page.');
+            self::assertMatchesRegularExpression('/(exit(\(\))?;|redirectToVueView\([^;]*\);|api_location\(.*\);|->send\(\);|header\([^;]*\);)\s*$/s', $code, $path.' must end with its redirect.');
+        }
     }
 
     public function testMissingMetadataIsReportedAsAbsent(): void

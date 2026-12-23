@@ -235,7 +235,7 @@ final readonly class DocumentTemplateManager
             )
             : $this->systemTemplateRepository->findVisible();
 
-        $templates = $this->formatSystemTemplates($systemTemplates, $this->assetRepository);
+        $templates = $this->formatSystemTemplates($systemTemplates);
         foreach ($this->templatesRepository->findCourseDocumentTemplates($course) as $template) {
             $document = $this->documentRepository->find($template->getRefDoc());
             if (!$document instanceof CDocument || null === $document->getResourceNode()
@@ -268,14 +268,9 @@ final readonly class DocumentTemplateManager
             || str_starts_with((string) $file->getMimeType(), 'text/html');
     }
 
-    private function formatSystemTemplates(array $systemTemplates, AssetRepository $assetRepository): array
+    private function formatSystemTemplates(array $systemTemplates): array
     {
-        return array_map(function ($template) use ($assetRepository) {
-            $imageUrl = null;
-            if ($template->hasImage()) {
-                $imageUrl = $assetRepository->getAssetUrl($template->getImage());
-            }
-
+        return array_map(function ($template) {
             $content = $template->getContent();
             $content = str_replace('<table', '<table class="responsive-table"', $content);
             $content = str_replace(
@@ -304,7 +299,7 @@ final readonly class DocumentTemplateManager
                 'title' => $template->getTitle(),
                 'comment' => $template->getComment(),
                 'content' => $content,
-                'image' => $imageUrl,
+                'image' => $this->systemTemplateRepository->getImageUrl($template),
             ];
         }, $systemTemplates);
     }

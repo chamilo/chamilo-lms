@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Repository;
 
 use Chamilo\CoreBundle\Controller\Admin\TemplateAdministrationController;
+use Chamilo\CoreBundle\DataFixtures\SystemTemplateFixtures;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Entity\MailTemplate;
@@ -28,6 +29,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 use const JSON_THROW_ON_ERROR;
+use const PHP_URL_PATH;
 
 final class SystemTemplatePortalTest extends KernelTestCase
 {
@@ -200,6 +202,48 @@ final class SystemTemplatePortalTest extends KernelTestCase
                 unlink($path);
             }
         }
+    }
+
+    public function testEveryBundledTemplateHasAPreview(): void
+    {
+        $public = self::getContainer()->getParameter('kernel.project_dir').'/public';
+
+        // The templates of 1.11 are kept by the upgrade
+        preg_match_all("/^\\('(TemplateTitle\\w+)', /m", (string) file_get_contents($public.'/main/install/data.sql'), $matches);
+        self::assertCount(13, $matches[1]);
+
+        foreach ([...array_column(SystemTemplateFixtures::getDefaultTemplates(), 'title'), ...$matches[1]] as $title) {
+            $template = (new SystemTemplate())->setTitle($title);
+            $url = $this->repository()->getImageUrl($template);
+            self::assertNotNull($url, $title.' needs an entry in SystemTemplate::DEFAULT_THUMBNAILS.');
+            self::assertFileExists($public.parse_url($url, PHP_URL_PATH));
+        }
+
+        self::assertNull($this->repository()->getImageUrl((new SystemTemplate())->setTitle('Another template')));
+    }
+
+    public function testATemplateCanBeSavedWithoutAnImage(): void
+    {
+        $title = 'Template without image '.bin2hex(random_bytes(4));
+
+        $this->inPortal($this->root->getUrl(), $this->globalAdmin, function () use ($title): void {
+            $controller = self::getContainer()->get(TemplateAdministrationController::class);
+            $data = ['title' => $title, 'comment' => '', 'content' => '<p>Content</p>', 'deletePicture' => '0'];
+
+            $response = $controller->save('system', 0, new Request([], $data));
+            self::assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+
+            $template = $this->repository()->findOneBy(['title' => $title]);
+            self::assertInstanceOf(SystemTemplate::class, $template);
+            self::assertFalse($template->hasImage());
+
+            // And it can be edited afterwards
+            $response = $controller->save('system', (int) $template->getId(), new Request([], ['title' => $title.' 2'] + $data));
+            self::assertSame(200, $response->getStatusCode(), (string) $response->getContent());
+
+            $data['content'] = ' ';
+            self::assertSame(422, $controller->save('system', 0, new Request([], $data))->getStatusCode());
+        });
     }
 
     public function testMailAdministrationIsScopedAndDefaultIsPortalSpecific(): void

@@ -1,43 +1,41 @@
 <template>
   <div>
-    <SectionHeader :title="t('Links')" />
-    <BaseToolbar
-      v-if="securityStore.isAuthenticated && canEditLinks"
-      class="sticky top-0 z-20 -mx-2 mb-4 rounded-xl border border-gray-20 bg-white/95 px-2 py-2 shadow-sm backdrop-blur"
-    >
-      <BaseButton
-        :label="t('Add a link')"
-        icon="link-add"
-        type="success"
-        @click="redirectToCreateLink"
-      />
-      <BaseButton
-        :label="t('Add a category')"
-        icon="folder-plus"
-        type="success"
-        @click="redirectToCreateLinkCategory"
-      />
-      <BaseButton
-        :label="t('Export to PDF')"
-        icon="file-pdf"
-        type="tertiary-alternative"
-        @click="exportToPDF"
-      />
-      <BaseButton
-        v-if="categories.length"
-        :label="t('Expand all')"
-        icon="unfold"
-        type="secondary"
-        @click="expandAllCategories"
-      />
-      <BaseButton
-        v-if="categories.length"
-        :label="t('Collapse all')"
-        icon="fold"
-        type="secondary"
-        @click="collapseAllCategories"
-      />
-    </BaseToolbar>
+    <SectionHeader :title="t('Links')">
+      <template v-if="securityStore.isAuthenticated && canEditLinks">
+        <BaseButton
+          :label="t('Add a link')"
+          icon="link-add"
+          type="success"
+          @click="redirectToCreateLink"
+        />
+        <BaseButton
+          :label="t('Add a category')"
+          icon="folder-plus"
+          type="success"
+          @click="redirectToCreateLinkCategory"
+        />
+        <BaseButton
+          :label="t('Export to PDF')"
+          icon="file-pdf"
+          type="tertiary-alternative"
+          @click="exportToPDF"
+        />
+        <BaseButton
+          v-if="categories.length"
+          :label="t('Expand all')"
+          icon="unfold"
+          type="secondary"
+          @click="expandAllCategories"
+        />
+        <BaseButton
+          v-if="categories.length"
+          :label="t('Collapse all')"
+          icon="fold"
+          type="secondary"
+          @click="collapseAllCategories"
+        />
+      </template>
+    </SectionHeader>
 
     <LinkCategoryCard v-if="isLoading">
       <template #header>
@@ -378,7 +376,6 @@
 <script setup>
 import EmptyState from "../../components/EmptyState.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import LinkItem from "../../components/links/LinkItem.vue"
 import LinkCategoryCard from "../../components/links/LinkCategoryCard.vue"

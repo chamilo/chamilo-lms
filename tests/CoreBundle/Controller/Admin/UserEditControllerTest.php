@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -120,6 +121,55 @@ class UserEditControllerTest extends WebTestCase
         $refreshed = $em->getRepository(User::class)->find($target->getId());
         $this->assertSame('UpdatedFirst', $refreshed->getFirstname());
         $this->assertSame('UpdatedLast', $refreshed->getLastname());
+    }
+
+    public function testSingleCheckboxExtraFieldIsShownAndKept(): void
+    {
+        // A checkbox without options is a switch: the form posts "1" or "0". Reading it as an array threw a 400,
+        // and a stored 1 was shown as unchecked and lost on the next save.
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        $target = $this->createUser('user_edit_ctrl_switch');
+        $em = $this->getEntityManager();
+        $em->persist(
+            (new ExtraField())
+                ->setItemType(ExtraField::USER_FIELD_TYPE)
+                ->setValueType(ExtraField::FIELD_TYPE_CHECKBOX)
+                ->setVariable('edit_switch_x')
+                ->setDisplayText('Edit switch X')
+                ->setVisibleToSelf(true)
+                ->setChangeable(true)
+                ->setFilter(false)
+        );
+        $em->flush();
+
+        foreach (['1', '0', '1'] as $value) {
+            $client->request(
+                'POST',
+                '/admin/user-edit-action',
+                [
+                    'user_id' => $target->getId(),
+                    'firstname' => 'Switch',
+                    'lastname' => 'User',
+                    'email' => $target->getEmail(),
+                    'username' => $target->getUsername(),
+                    'authSource' => ['platform'],
+                    'roles' => ['ROLE_STUDENT'],
+                    'locale' => 'en_US',
+                    'sendMail' => '0',
+                    'active' => '1',
+                    'resetPassword' => '0',
+                    'extra_edit_switch_x' => $value,
+                ],
+                [],
+                ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+            );
+            $this->assertResponseIsSuccessful();
+
+            $client->request('GET', '/admin/user-edit-data?user_id='.$target->getId());
+            $data = json_decode((string) $client->getResponse()->getContent(), true);
+            $this->assertSame($value, $data['extraValues']['edit_switch_x']);
+        }
     }
 
     public function testUpdateSanitizesPlainTextFieldsAgainstXss(): void

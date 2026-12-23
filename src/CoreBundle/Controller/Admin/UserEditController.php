@@ -341,6 +341,14 @@ final class UserEditController extends AbstractController
                 continue;
             }
 
+            // A checkbox without options is a single on/off switch: the form posts "1" or "0", and
+            // ExtraFieldValue::saveFieldValues() stores 1 only for the legacy [extra_<var> => 1] shape.
+            if (ExtraFieldEntity::FIELD_TYPE_CHECKBOX === $valueType && \is_scalar($payload->all()[$key] ?? null)) {
+                $extra[$key] = '1' === (string) $payload->get($key) ? [$key => 1] : [];
+
+                continue;
+            }
+
             if (\in_array($valueType, self::MULTIPLE_VALUE_TYPES, true)) {
                 $values = $payload->all($key);
                 if ([] !== $values) {
@@ -951,6 +959,13 @@ final class UserEditController extends AbstractController
 
             $rows = $extraFieldValue->getAllValuesByItemAndField($userId, (int) $field['id']);
             if (!$rows) {
+                continue;
+            }
+
+            // A checkbox without options is a single on/off switch, which the form reads as "1" or "0".
+            if (ExtraFieldEntity::FIELD_TYPE_CHECKBOX === $valueType && empty($field['options'])) {
+                $values[$variable] = (string) $rows[0]['field_value'];
+
                 continue;
             }
 

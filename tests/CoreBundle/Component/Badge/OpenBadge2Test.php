@@ -11,12 +11,15 @@ use Chamilo\CoreBundle\Component\Badge\OpenBadge2;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container as LegacyContainer;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
+use Symfony\Component\DependencyInjection\Container;
 
 use const JSON_THROW_ON_ERROR;
 
@@ -24,7 +27,7 @@ use const JSON_THROW_ON_ERROR;
 #[PreserveGlobalState(false)]
 final class OpenBadge2Test extends TestCase
 {
-    public static array $settings = [];
+    private array $settings = [];
 
     protected function setUp(): void
     {
@@ -36,7 +39,13 @@ final class OpenBadge2Test extends TestCase
         if (!\defined('WEB_PATH')) {
             \define('WEB_PATH', 'WEB_PATH');
         }
-        self::$settings = ['Institution' => 'Test issuer', 'emailAdministrator' => 'issuer@example.org'];
+        $this->settings = ['Institution' => 'Test issuer', 'emailAdministrator' => 'issuer@example.org'];
+
+        $settingsManager = $this->createStub(SettingsManager::class);
+        $settingsManager->method('getSetting')->willReturnCallback(fn (string $name): string => $this->settings[$name] ?? '');
+        $container = new Container();
+        $container->set(SettingsManager::class, $settingsManager);
+        LegacyContainer::setContainer($container);
     }
 
     public function testCompleteAssertionUsesTheIssueIdAndDoesNotPublishTheRecipientEmail(): void
@@ -95,7 +104,7 @@ final class OpenBadge2Test extends TestCase
     {
         $issue = $this->issue()->setStatus(SkillRelUser::STATUS_REMOVED);
         $issue->getUser()->setEmail('invalid');
-        self::$settings = [];
+        $this->settings = [];
         $assertion = OpenBadge2::assertion($issue);
         self::assertTrue($assertion['revoked']);
         self::assertArrayNotHasKey('recipient', $assertion);
@@ -135,7 +144,7 @@ final class OpenBadge2Test extends TestCase
 
     public function testMissingIssuerEmailIsRejected(): void
     {
-        self::$settings['emailAdministrator'] = '';
+        $this->settings['emailAdministrator'] = '';
         $this->expectException(RuntimeException::class);
         OpenBadge2::issuer();
     }

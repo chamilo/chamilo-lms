@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use ExtraFieldValue;
@@ -50,6 +51,7 @@ final class UserInformationController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly CsrfTokenManagerInterface $csrfTokens,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -136,7 +138,7 @@ final class UserInformationController extends AbstractController
 
             case 'send-legal':
             case 'delete-legal':
-                if ('true' !== api_get_setting('allow_terms_conditions')) {
+                if ('true' !== $this->settingsManager->getSetting('allow_terms_conditions', true)) {
                     throw $this->createAccessDeniedException();
                 }
                 $value = (new ExtraFieldValue('user'))->get_values_by_handler_and_field_variable($id, 'legal_accept');
@@ -154,7 +156,7 @@ final class UserInformationController extends AbstractController
                 break;
 
             case 'clear-session':
-                if ('true' !== api_get_setting('security.prevent_multiple_simultaneous_login')) {
+                if ('true' !== $this->settingsManager->getSetting('security.prevent_multiple_simultaneous_login', true)) {
                     throw $this->createAccessDeniedException();
                 }
                 $this->releaseSession();
@@ -397,7 +399,7 @@ final class UserInformationController extends AbstractController
         }
         $legal = null;
         $legalAccepted = false;
-        if ('true' === api_get_setting('allow_terms_conditions')) {
+        if ('true' === $this->settingsManager->getSetting('allow_terms_conditions', true)) {
             $value = (new ExtraFieldValue('user'))->get_values_by_handler_and_field_variable($id, 'legal_accept');
             $legalAccepted = !empty($value['value']);
             $parts = explode(':', (string) ($value['value'] ?? ''), 3);
@@ -408,7 +410,7 @@ final class UserInformationController extends AbstractController
             ['label' => 'Business card', 'icon' => 'file-text', 'url' => '/main/social/vcard_export.php?userId='.$id],
             ['label' => 'Add Human Resources Manager to user', 'icon' => 'user-add', 'url' => '/main/admin/add_drh_to_user.php?u='.$id],
         ];
-        if ('true' === api_get_setting('certificate.transcript_enabled')) {
+        if ('true' === $this->settingsManager->getSetting('certificate.transcript_enabled', true)) {
             $actions[] = ['label' => 'Transcript', 'icon' => 'certificate-selected', 'url' => '/transcript?userId='.$id];
         }
         $canEdit = api_global_admin_can_edit_admin($id);
@@ -453,20 +455,20 @@ final class UserInformationController extends AbstractController
             'name' => UserManager::formatUserFullName($user),
             'picture' => UserManager::getUserPicture($id, USER_IMAGE_SIZE_BIG, false),
             'information' => $information,
-            'socialEnabled' => 'true' === api_get_setting('allow_social_tool'),
+            'socialEnabled' => 'true' === $this->settingsManager->getSetting('allow_social_tool', true),
             'firstConnection' => (string) Tracking::get_first_connection_date($id),
             'lastConnection' => (string) Tracking::get_last_connection_date($id),
             'legal' => $legal,
             'legalAccepted' => $legalAccepted,
             'canManageLegal' => $canManageAccount && null !== $legal,
-            'canClearSession' => $canManageAccount && 'true' === api_get_setting('security.prevent_multiple_simultaneous_login'),
+            'canClearSession' => $canManageAccount && 'true' === $this->settingsManager->getSetting('security.prevent_multiple_simultaneous_login', true),
             'sessions' => $sessions,
             'courses' => $courses,
             'bosses' => $bosses,
             'hrm' => $hrm,
             'followed' => $followed,
             'skills' => array_values($skills),
-            'careers' => 1 === $user->getPortals()->count() && 'true' === api_get_setting('session.allow_career_users') ? array_map(static fn (array $career): string => (string) $career['title'], UserManager::getUserCareers($id)) : [],
+            'careers' => 1 === $user->getPortals()->count() && 'true' === $this->settingsManager->getSetting('session.allow_career_users', true) ? array_map(static fn (array $career): string => (string) $career['title'], UserManager::getUserCareers($id)) : [],
             'portals' => $portals,
             'actions' => $actions,
             'canEdit' => $canEdit,

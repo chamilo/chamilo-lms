@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseCsvImportService;
 use Chamilo\CoreBundle\Service\Admin\SessionExchangeFile;
 use Chamilo\CoreBundle\Service\Admin\UserImportService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
 use CourseManager;
 use DateTimeInterface;
@@ -69,6 +70,7 @@ final class SessionExchangeController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly UserImportService $userImport,
         private readonly CourseCsvImportService $courseImport,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -147,7 +149,7 @@ final class SessionExchangeController extends AbstractController
     {
         $this->scope($request, true);
 
-        $settings = api_get_setting('session.session_import_settings', true);
+        $settings = $this->settingsManager->getDecodedSetting('session.session_import_settings');
         $options = \is_array($settings) && \is_array($settings['options'] ?? null) ? $settings['options'] : [];
 
         return $this->response([
@@ -347,7 +349,7 @@ final class SessionExchangeController extends AbstractController
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
             || !api_is_platform_admin(true)
-            || ($import && (!SessionManager::cantEditSession(null, false) || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))))) {
+            || ($import && (!SessionManager::cantEditSession(null, false) || (api_is_session_admin() && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))))) {
             throw $this->createAccessDeniedException();
         }
 
@@ -731,7 +733,7 @@ final class SessionExchangeController extends AbstractController
         } elseif (!array_intersect(['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_ADMIN', 'ROLE_GLOBAL_ADMIN'], $user->getRoles()) || User::ROLE_FALLBACK === $user->getStatus()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
-        if (!$self && !api_is_platform_admin() && api_is_session_admin() && 'true' === api_get_setting('session.prevent_session_admins_to_manage_all_users') && $user->getCreatorId() !== $actor->getId()) {
+        if (!$self && !api_is_platform_admin() && api_is_session_admin() && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) && $user->getCreatorId() !== $actor->getId()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
 
@@ -750,7 +752,7 @@ final class SessionExchangeController extends AbstractController
         $course = $matches[0];
         if (!api_is_platform_admin() && api_is_teacher()) {
             $allowed = array_map('intval', array_column($this->courses->getCoursesInfoByUser($actor, $url, COURSEMANAGER), 'id'));
-            $category = api_get_setting('course.course_category_code_to_use_as_model');
+            $category = $this->settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
             if (\is_string($category) && '' !== $category) {
                 foreach (CourseCategory::getCoursesInCategory($category) as $item) {
                     $allowed[] = (int) $item->getId();
@@ -818,7 +820,7 @@ final class SessionExchangeController extends AbstractController
     {
         if (!$this->inPortal($user->getPortals(), $url)
             || (!api_is_platform_admin() && ($user->isAdmin() || $user->isSuperAdmin()
-                || ('true' === api_get_setting('session.prevent_session_admins_to_manage_all_users') && $user->getCreatorId() !== $actor->getId())))) {
+                || ('true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) && $user->getCreatorId() !== $actor->getId())))) {
             throw new InvalidArgumentException('Invalid selection.');
         }
     }

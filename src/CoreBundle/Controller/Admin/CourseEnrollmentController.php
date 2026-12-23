@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -39,6 +40,7 @@ final class CourseEnrollmentController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -85,7 +87,7 @@ final class CourseEnrollmentController extends AbstractController
             $filters[$key] = $value;
             $fields[] = ['key' => $key, 'label' => (string) $field[3], 'options' => $options];
         }
-        $official = 'true' === api_get_setting('display.order_user_list_by_official_code');
+        $official = 'true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true);
         $users = UserManager::getSubscribePickerUsers($userLetter, UserManager::getPickerExtraFieldUserIds($filters), [], $official, $portalId);
         $systemIds = $this->em->createQueryBuilder()->select('u.id')->from(User::class, 'u')
             ->where('u.status IN (:statuses)')->setParameter('statuses', [User::ANONYMOUS, User::ROLE_FALLBACK])

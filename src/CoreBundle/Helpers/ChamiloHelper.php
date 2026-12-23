@@ -110,9 +110,9 @@ class ChamiloHelper
             }
         }
 
-        $institution = api_get_setting('Institution');
-        $institutionUrl = api_get_setting('InstitutionUrl');
-        $siteName = api_get_setting('siteName');
+        $institution = Container::getSettingsManager()->getSetting('Institution', true);
+        $institutionUrl = Container::getSettingsManager()->getSetting('InstitutionUrl', true);
+        $siteName = Container::getSettingsManager()->getSetting('siteName', true);
 
         if (null === $logoPath) {
             $headerLogo = Display::url($siteName, api_get_path(WEB_PATH).'index.php');
@@ -490,7 +490,7 @@ class ChamiloHelper
             'acceptType' => $version.':'.$langId,
             'legalInfo' => ((int) ($termPreview['id'] ?? 0)).':'.$langId,
             'sections' => $sections,
-            'hideAccept' => 'true' === api_get_setting('registration.hide_legal_accept_checkbox'),
+            'hideAccept' => 'true' === Container::getSettingsManager()->getSetting('registration.hide_legal_accept_checkbox', true),
         ];
     }
 
@@ -587,7 +587,7 @@ class ChamiloHelper
     ');
 
         // Acceptance checkbox (or hidden accept if configured)
-        $hideAccept = 'true' === api_get_setting('registration.hide_legal_accept_checkbox');
+        $hideAccept = 'true' === Container::getSettingsManager()->getSetting('registration.hide_legal_accept_checkbox', true);
         if ($hideAccept) {
             $form->addElement('hidden', 'legal_accept', '1');
         } else {
@@ -698,7 +698,7 @@ class ChamiloHelper
         echo '<input type="hidden" name="return" value="'.htmlspecialchars($safeReturnUrl).'">';
 
         if ($canAccept) {
-            $hide = 'true' === api_get_setting('registration.hide_legal_accept_checkbox');
+            $hide = 'true' === Container::getSettingsManager()->getSetting('registration.hide_legal_accept_checkbox', true);
             if ($hide) {
                 echo '<input type="hidden" name="legal_accept" value="1">';
             } else {
@@ -1230,9 +1230,9 @@ class ChamiloHelper
             return $term;
         }
 
-        $defaultIso = (string) api_get_setting('language.platform_language');
+        $defaultIso = (string) Container::getSettingsManager()->getSetting('language.platform_language', true);
         if ('' === $defaultIso || 'false' === $defaultIso) {
-            $defaultIso = (string) api_get_setting('platformLanguage');
+            $defaultIso = (string) Container::getSettingsManager()->getSetting('platformLanguage', true);
         }
 
         if ('' === $defaultIso || 'false' === $defaultIso) {
@@ -1251,8 +1251,8 @@ class ChamiloHelper
 
     private static function isTermsConditionsEnabled(): bool
     {
-        return 'true' === (string) api_get_setting('allow_terms_conditions')
-            || 'true' === (string) api_get_setting('registration.allow_terms_conditions');
+        return 'true' === (string) Container::getSettingsManager()->getSetting('allow_terms_conditions', true)
+            || 'true' === (string) Container::getSettingsManager()->getSetting('registration.allow_terms_conditions', true);
     }
 
     private static function hasRenderableLegalContent(array $term): bool
@@ -1383,7 +1383,7 @@ class ChamiloHelper
 
     private static function getConfiguredPlatformLogoUrl(): ?string
     {
-        $url = trim((string) api_get_setting('platform.platform_logo_url'));
+        $url = trim((string) Container::getSettingsManager()->getSetting('platform.platform_logo_url', true));
 
         if ('' === $url || !self::isSafeImageLogoUrl($url)) {
             return null;

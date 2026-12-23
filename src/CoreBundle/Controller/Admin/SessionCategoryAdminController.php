@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -46,6 +47,7 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -315,7 +317,7 @@ final class SessionCategoryAdminController extends AbstractController
 
     private function canList(): bool
     {
-        return !api_is_session_admin() || 'true' !== api_get_setting('limit_session_admin_role');
+        return !api_is_session_admin() || 'true' !== $this->settingsManager->getSetting('limit_session_admin_role', true);
     }
 
     private function category(int $id, AccessUrl $url, bool $lock = false): array

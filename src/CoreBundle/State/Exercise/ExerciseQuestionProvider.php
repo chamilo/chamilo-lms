@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\ExerciseDraggableAnswerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Service\Exercise\SelectWordsQuestion;
 use Chamilo\CoreBundle\Service\Exercise\SimpleTrueFalseQuestion;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -51,6 +52,7 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
         private CQuizQuestionRepository $questionRepository,
         private CQuizRepository $quizRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -116,7 +118,7 @@ final readonly class ExerciseQuestionProvider implements ProviderInterface
 
     private function isSettingEnabled(string $settingName): bool
     {
-        $value = api_get_setting($settingName);
+        $value = $this->settingsManager->getSetting($settingName, true);
 
         return true === $value || 'true' === strtolower((string) $value) || '1' === (string) $value;
     }

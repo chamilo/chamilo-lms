@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use CourseManager;
@@ -26,7 +27,8 @@ final readonly class CourseUserImportService
 
     public function __construct(
         private EntityManagerInterface $em,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
+        private SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -251,7 +253,7 @@ final readonly class CourseUserImportService
         if (1 !== \count($relations) || 0 !== (int) $relations[0]['relationType'] || !\in_array((int) $relations[0]['status'], [CourseRelUser::TEACHER, CourseRelUser::STUDENT], true)) {
             return 'Special or duplicate course relations are protected.';
         }
-        if ('true' === api_get_setting('catalog.course_subscription_in_user_s_session')) {
+        if ('true' === $this->settingsManager->getSetting('catalog.course_subscription_in_user_s_session', true)) {
             // The legacy unsubscribe can remove the course from an entire accessible session.
             return 'Removal is disabled while course subscription in user sessions is enabled.';
         }

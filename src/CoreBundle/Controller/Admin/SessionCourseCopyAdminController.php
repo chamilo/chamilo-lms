@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\Course as LegacyCourse;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
@@ -47,6 +48,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -223,7 +225,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
             || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || (api_is_session_admin() && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
         ) {
             throw $this->createAccessDeniedException();

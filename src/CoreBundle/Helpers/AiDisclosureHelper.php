@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\TrackEDefault;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
@@ -51,6 +52,7 @@ final class AiDisclosureHelper
 
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -312,20 +314,11 @@ final class AiDisclosureHelper
 
     private function getSettingValue(string $key): mixed
     {
-        // Legacy global helper (works in most Chamilo contexts).
         try {
-            if (\function_exists('api_get_setting')) {
-                return api_get_setting($key);
-            }
-
-            if (\function_exists('api_get_configuration_value')) {
-                return api_get_configuration_value($key);
-            }
+            return $this->settingsManager->getSetting($key, true);
         } catch (Throwable) {
             return null;
         }
-
-        return null;
     }
 
     public function isAiAssistedExtraField(string $type, int $itemId): bool

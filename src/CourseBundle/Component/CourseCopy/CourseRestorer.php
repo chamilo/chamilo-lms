@@ -4608,7 +4608,7 @@ class CourseRestorer
             if (isset($quiz->question_selection_type) && '' !== (string) $quiz->question_selection_type && null !== $quiz->question_selection_type) {
                 $entity->setQuestionSelectionType((int) $quiz->question_selection_type);
             }
-            if ('true' === api_get_setting('exercise.allow_notification_setting_per_exercise')) {
+            if ('true' === Container::getSettingsManager()->getSetting('exercise.allow_notification_setting_per_exercise', true)) {
                 $entity->setNotifications((string) ($quiz->notifications ?? ''));
             }
             if (isset($quiz->autolaunch)) {
@@ -5562,7 +5562,7 @@ class CourseRestorer
      */
     private function attachScormPackages(): void
     {
-        if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
+        if ('true' !== Container::getSettingsManager()->getSetting('lp.allow_import_scorm_package_in_course_builder', true)) {
             return;
         }
 
@@ -6422,7 +6422,7 @@ class CourseRestorer
             // A SCORM learning path only runs from its package (restore_scorm_documents() attaches it).
             // Without one it would be created empty and fail as soon as a learner opens it.
             if (CLp::SCORM_TYPE === $lpType && !$this->isScormPackageRestorable((int) $srcLpId, $lpWrap)) {
-                $scormImportEnabled = 'true' === api_get_setting('lp.allow_import_scorm_package_in_course_builder');
+                $scormImportEnabled = 'true' === Container::getSettingsManager()->getSetting('lp.allow_import_scorm_package_in_course_builder', true);
                 error_log('COURSE_RESTORE: SCORM learning path not restored, its package is not available '.json_encode([
                     'source_lp_id' => (int) $srcLpId,
                     'title' => $title,
@@ -10357,7 +10357,7 @@ class CourseRestorer
      */
     private function isScormPackageRestorable(int $srcLpId, object $lpWrap): bool
     {
-        if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
+        if ('true' !== Container::getSettingsManager()->getSetting('lp.allow_import_scorm_package_in_course_builder', true)) {
             return false;
         }
 

@@ -619,7 +619,7 @@ class IndexBlocksController extends BaseController
             'label' => $this->translator->trans('Mail templates'),
         ];
 
-        if ('true' === api_get_setting('platform.notification_event') && NotificationEventAdministrationAccess::canManage()) {
+        if ('true' === $this->settingsManager->getSetting('platform.notification_event', true) && NotificationEventAdministrationAccess::canManage()) {
             $items[] = [
                 'class' => 'item-notification-list',
                 'route' => ['name' => 'AdminNotificationEvents'],

@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use DateTime;
@@ -62,6 +63,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         private readonly IllustrationRepository $illustrationRepository,
         private readonly TranslatorInterface $translator,
         private readonly QueryCacheHelper $queryCacheHelper,
+        private readonly SettingsManager $settingsManager,
         private readonly ?LoggerInterface $logger = null,
     ) {
         parent::__construct($registry, User::class);
@@ -948,10 +950,10 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
      */
     public function findUsersToSendMessage(int $currentUserId, ?string $searchFilter = null, int $limit = 10)
     {
-        $allowSendMessageToAllUsers = api_get_setting('allow_send_message_to_all_platform_users');
+        $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
         $accessUrlId = api_get_multiple_access_url() ? api_get_current_access_url_id() : 1;
 
-        $messageTool = 'true' === api_get_setting('allow_message_tool');
+        $messageTool = 'true' === $this->settingsManager->getSetting('allow_message_tool', true);
         if (!$messageTool) {
             return [];
         }
@@ -961,7 +963,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
 
         $dql = null;
-        if ('true' === api_get_setting('allow_social_tool')) {
+        if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
             // All users
             if ('true' === $allowSendMessageToAllUsers || api_is_platform_admin()) {
                 $this->addNotCurrentUserQueryBuilder($currentUserId, $qb);
@@ -997,7 +999,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             }
 
             /*else {
-                $time_limit = (int) api_get_setting('time_limit_whosonline');
+                $time_limit = (int) $this->settingsManager->getSetting('time_limit_whosonline', true);
                 $online_time = time() - ($time_limit * 60);
                 $limit_date = api_get_utc_datetime($online_time);
                 $dql = "SELECT DISTINCT U

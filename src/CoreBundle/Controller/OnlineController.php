@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use SocialManager;
 use Symfony\Component\HttpFoundation\Request;
@@ -25,6 +26,7 @@ class OnlineController extends BaseController
 {
     public function __construct(
         private readonly UserHelper $userHelper,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route(path: '/', name: 'users_online', methods: ['GET'])]
@@ -54,7 +56,7 @@ class OnlineController extends BaseController
             0,
             MAX_ONLINE_USERS,
             $this->userHelper->getCurrent()?->getId(),
-            api_get_setting('time_limit_whosonline'),
+            $this->settingsManager->getSetting('time_limit_whosonline', true),
             $course->getCode()
         );
 
@@ -84,7 +86,7 @@ class OnlineController extends BaseController
             0,
             MAX_ONLINE_USERS,
             $this->userHelper->getCurrent()?->getId(),
-            api_get_setting('time_limit_whosonline'),
+            $this->settingsManager->getSetting('time_limit_whosonline', true),
             $cidReq
         );
 

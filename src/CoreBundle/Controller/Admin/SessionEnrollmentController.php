@@ -24,6 +24,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
 use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
@@ -69,6 +70,7 @@ final class SessionEnrollmentController extends AbstractController
         private readonly UserRepository $users,
         private readonly EventDispatcherInterface $events,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/session-enrollment-data/{id}/{kind}', name: 'admin_session_enrollment_data', requirements: ['id' => '\d+', 'kind' => 'courses|users|classes'], methods: ['GET'], priority: 10)]
@@ -107,7 +109,7 @@ final class SessionEnrollmentController extends AbstractController
             $qb->andWhere('(LOWER(u.firstname) LIKE :query OR LOWER(u.lastname) LIKE :query OR LOWER(u.username) LIKE :query OR LOWER(u.email) LIKE :query OR LOWER(u.officialCode) LIKE :query OR LOWER(CONCAT(u.firstname, CONCAT(\' \', u.lastname))) LIKE :query)')
                 ->setParameter('query', '%'.mb_strtolower($query).'%')
             ;
-            if ('true' === api_get_setting('display.order_user_list_by_official_code')) {
+            if ('true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true)) {
                 $qb->orderBy('u.officialCode', 'ASC')->addOrderBy('u.lastname', 'ASC');
             } else {
                 $qb->orderBy('u.lastname', 'ASC');
@@ -123,7 +125,7 @@ final class SessionEnrollmentController extends AbstractController
                 $entity instanceof Usergroup => $entity->getTitle(),
                 default => $entity->getFullNameWithUsername(),
             };
-            if ($entity instanceof User && 'true' === api_get_setting('display.order_user_list_by_official_code')) {
+            if ($entity instanceof User && 'true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true)) {
                 $label = ($entity->getOfficialCode() ?: '?').' - '.$label;
             }
             $items[] = ['id' => $entity->getId(), 'label' => $label];
@@ -665,7 +667,7 @@ final class SessionEnrollmentController extends AbstractController
 
     private function copyUsersAllowed(User $actor, array $ids): bool
     {
-        if (api_is_platform_admin() || !api_is_session_admin() || 'true' !== api_get_setting('session.prevent_session_admins_to_manage_all_users')) {
+        if (api_is_platform_admin() || !api_is_session_admin() || 'true' !== $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true)) {
             return true;
         }
         foreach (array_chunk($ids, 500) as $chunk) {
@@ -868,7 +870,7 @@ final class SessionEnrollmentController extends AbstractController
         if (!api_is_platform_admin() && api_is_teacher()) {
             // Preserve the legacy teacher picker: owned base courses plus the configured model category.
             $allowed = array_map('intval', array_column($this->courses->getCoursesInfoByUser($actor, $url, COURSEMANAGER), 'id'));
-            $category = api_get_setting('course.course_category_code_to_use_as_model');
+            $category = $this->settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
             if (\is_string($category) && '' !== $category) {
                 foreach (CourseCategory::getCoursesInCategory($category) as $course) {
                     $allowed[] = (int) $course->getId();
@@ -886,7 +888,7 @@ final class SessionEnrollmentController extends AbstractController
         $this->users->addActiveAndNotAnonUserQueryBuilder($qb);
         $this->users->addAccessUrlQueryBuilder((int) $url->getId(), $qb);
         // Restore the 1.11.x session administrator restriction in both search and POST validation.
-        if (!api_is_platform_admin() && api_is_session_admin() && 'true' === api_get_setting('session.prevent_session_admins_to_manage_all_users')) {
+        if (!api_is_platform_admin() && api_is_session_admin() && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true)) {
             $qb->andWhere('u.creatorId = :creator')->setParameter('creator', (int) $actor->getId());
         }
         // Match the actual serialized role, not a substring such as ROLE_STUDENT_BOSS.

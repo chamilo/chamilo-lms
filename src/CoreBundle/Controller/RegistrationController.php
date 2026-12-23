@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Service\Registration\RegistrationRules;
 use Chamilo\CoreBundle\Service\Registration\RegistrationRulesProvider;
 use Chamilo\CoreBundle\Service\Registration\RegistrationService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -41,6 +42,7 @@ final class RegistrationController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly RateLimiterFactoryInterface $registrationAttemptLimiter,
         private readonly RateLimiterFactoryInterface $registrationSuccessLimiter,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/register-data', name: 'registration_data', methods: ['GET'])]
@@ -78,7 +80,7 @@ final class RegistrationController extends AbstractController
         }
 
         $legalTerms = $this->purifyLegalTerms($this->registration->getLegalTerms());
-        $mode = (string) api_get_setting('allow_registration');
+        $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
 
         return $this->json([
             'canCreateIntroPage' => $canCreateIntroPage,
@@ -107,7 +109,7 @@ final class RegistrationController extends AbstractController
                 'policy' => $rules->strengthChecker ? Security::getPasswordRequirements()['min'] : null,
             ],
             'legal' => $legalTerms,
-            'captcha' => 'true' === api_get_setting('allow_captcha'),
+            'captcha' => 'true' === $this->settingsManager->getSetting('allow_captcha', true),
             'doubleValidation' => $rules->doubleValidation,
             'invitation' => null === $invitation ? null : (string) $request->query->get('invitation', $request->request->get('invitation', '')),
             'defaults' => $this->buildDefaults($request, $invitation),
@@ -248,7 +250,7 @@ final class RegistrationController extends AbstractController
         $session = $request->getSession();
         $language = (string) $session->get('user_language_choice', '');
         if ('' === $language) {
-            $language = (string) api_get_setting('platformLanguage');
+            $language = (string) $this->settingsManager->getSetting('platformLanguage', true);
         }
 
         return [

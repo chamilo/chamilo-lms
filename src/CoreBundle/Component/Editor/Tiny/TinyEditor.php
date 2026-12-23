@@ -414,7 +414,7 @@ class TinyEditor extends Editor
         $entityManager = Container::getEntityManager();
         $systemTemplateRepository = $entityManager->getRepository(SystemTemplate::class);
 
-        $systemTemplates = 'true' === (string) api_get_setting('language.template_activate_language_filter')
+        $systemTemplates = 'true' === (string) Container::getSettingsManager()->getSetting('language.template_activate_language_filter', true)
         && method_exists($systemTemplateRepository, 'findForLanguageFilter')
             ? $systemTemplateRepository->findForLanguageFilter($this->getTemplateLanguageCandidates())
             : $systemTemplateRepository->findVisible();

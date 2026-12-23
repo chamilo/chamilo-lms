@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Service\Admin\UserExportService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -63,6 +64,7 @@ final class SessionOverviewController extends AbstractController
         private readonly SessionRepository $sessions,
         private readonly SequenceResourceRepository $sequences,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -70,8 +72,8 @@ final class SessionOverviewController extends AbstractController
     {
         [$url, $session] = $this->scope($id, $request);
         $orderEnabled = SessionManager::orderCourseIsEnabled();
-        $theoreticalEnabled = 'true' === api_get_setting('tracking.display_theoretical_time');
-        $allowSkills = 'true' === api_get_setting('skill.allow_skill_rel_items');
+        $theoreticalEnabled = 'true' === $this->settingsManager->getSetting('tracking.display_theoretical_time', true);
+        $allowSkills = 'true' === $this->settingsManager->getSetting('skill.allow_skill_rel_items', true);
         $readOnly = 1 !== $session->getUrls()->count();
         $courses = [];
         $totalMinutes = 0;
@@ -177,7 +179,7 @@ final class SessionOverviewController extends AbstractController
             'fields' => $fields,
             'requirements' => $this->relatedSessions($requirements['requirements'] ?? [], $url),
             'dependencies' => $this->relatedSessions($requirements['dependencies'] ?? [], $url),
-            'scheduledAnnouncements' => 'true' === api_get_setting('announcement.allow_scheduled_announcements'),
+            'scheduledAnnouncements' => 'true' === $this->settingsManager->getSetting('announcement.allow_scheduled_announcements', true),
             'courses' => $courses,
             'users' => $users,
             'readOnly' => $readOnly,
@@ -586,7 +588,7 @@ final class SessionOverviewController extends AbstractController
         }
         $current = SessionManager::getCourseStudentIdsOfSession($id, $courseId);
         $assigned = [];
-        $official = 'true' === api_get_setting('display.order_user_list_by_official_code');
+        $official = 'true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true);
         foreach ($current as $userId) {
             $user = $this->em->find(User::class, $userId);
             if (!$user instanceof User || !$this->userInPortal($user, $url)) {
@@ -699,7 +701,7 @@ final class SessionOverviewController extends AbstractController
     private function restrictCourseUsers(): bool
     {
         return !api_is_platform_admin() && api_is_session_admin()
-            && 'true' === api_get_setting('session.prevent_session_admins_to_manage_all_users');
+            && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true);
     }
 
     private function canManageCourseUser(User $user, AccessUrl $url): bool
@@ -745,7 +747,7 @@ final class SessionOverviewController extends AbstractController
 
     private function assertSkillsEnabled(): void
     {
-        if ('true' !== api_get_setting('skill.allow_skill_rel_items')) {
+        if ('true' !== $this->settingsManager->getSetting('skill.allow_skill_rel_items', true)) {
             throw $this->createAccessDeniedException();
         }
     }

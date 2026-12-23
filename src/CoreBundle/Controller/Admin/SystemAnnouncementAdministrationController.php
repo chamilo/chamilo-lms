@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
 use Doctrine\DBAL\ArrayParameterType;
@@ -44,6 +45,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -285,7 +287,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
 
     private function allowCareers(): bool
     {
-        return 'true' === api_get_setting('announcement.allow_careers_in_global_announcements');
+        return 'true' === $this->settingsManager->getSetting('announcement.allow_careers_in_global_announcements', true);
     }
 
     /**

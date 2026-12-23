@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Login;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -28,12 +29,13 @@ final class LostPasswordController extends AbstractController
     public function __construct(
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly LoginCaptchaManager $loginCaptchaManager,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/lost-password-data', name: 'lost_password_data', methods: ['GET'])]
     public function data(Request $request): JsonResponse
     {
-        if ('false' === api_get_setting('allow_lostpassword')) {
+        if ('false' === $this->settingsManager->getSetting('allow_lostpassword', true)) {
             return $this->json(['error' => get_lang('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
         }
 
@@ -62,7 +64,7 @@ final class LostPasswordController extends AbstractController
     #[Route('/lost-password-submit', name: 'lost_password_submit', methods: ['POST'])]
     public function submit(Request $request): JsonResponse
     {
-        if ('false' === api_get_setting('allow_lostpassword')) {
+        if ('false' === $this->settingsManager->getSetting('allow_lostpassword', true)) {
             return $this->json(['error' => get_lang('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
         }
 
@@ -118,12 +120,12 @@ final class LostPasswordController extends AbstractController
 
     private function isCaptchaEnabled(): bool
     {
-        return 'true' === api_get_setting('allow_captcha');
+        return 'true' === $this->settingsManager->getSetting('allow_captcha', true);
     }
 
     private function getCustomReminderLink(): ?string
     {
-        $url = trim((string) api_get_setting('profile.pass_reminder_custom_link'));
+        $url = trim((string) $this->settingsManager->getSetting('profile.pass_reminder_custom_link', true));
 
         if ('' === $url || preg_match('/[\r\n]/', $url)) {
             return null;
@@ -178,7 +180,7 @@ final class LostPasswordController extends AbstractController
             return;
         }
 
-        if ('true' === api_get_setting('user_reset_password')) {
+        if ('true' === $this->settingsManager->getSetting('user_reset_password', true)) {
             $userEntity = api_get_user_entity((int) $user['id']);
             if (null !== $userEntity) {
                 // The Vue page owns the generic success message; avoid a later duplicate flash.

@@ -162,7 +162,7 @@ final class MailHelper
         try {
             $templatedEmail->subject($subject);
 
-            $list = api_get_setting('workflows.send_all_emails_to', true);
+            $list = $this->settingsManager->getDecodedSetting('workflows.send_all_emails_to');
 
             if (!empty($list) && isset($list['emails'])) {
                 foreach ($list['emails'] as $email) {
@@ -321,8 +321,8 @@ final class MailHelper
         $excludeJson = $this->shouldExcludeJsonLd();
 
         $params = [
-            'mail_header_style' => api_get_setting('mail.mail_header_style'),
-            'mail_content_style' => api_get_setting('mail.mail_content_style'),
+            'mail_header_style' => $this->settingsManager->getSetting('mail.mail_header_style', true),
+            'mail_content_style' => $this->settingsManager->getSetting('mail.mail_content_style', true),
             'link' => $additionalParameters['link'] ?? '',
             'automatic_email_text' => $automaticEmailText,
             'content' => $body,

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -37,6 +38,7 @@ class RegistrationRedirectService
 
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -46,7 +48,7 @@ class RegistrationRedirectService
     {
         $sessionRedirect = $request->query->getInt('s');
         if ($sessionRedirect > 0
-            && 'true' === api_get_setting('session.allow_redirect_to_session_after_inscription_about')
+            && 'true' === $this->settingsManager->getSetting('session.allow_redirect_to_session_after_inscription_about', true)
             && $this->isPubliclyListedSession($sessionRedirect)
         ) {
             Session::write('session_redirect', $sessionRedirect);

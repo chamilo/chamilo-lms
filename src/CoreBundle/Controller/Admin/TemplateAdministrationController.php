@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
@@ -38,6 +39,7 @@ final class TemplateAdministrationController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly SystemTemplateRepository $templates,
         private readonly SystemTemplatePortalContext $portalContext,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -245,7 +247,7 @@ final class TemplateAdministrationController extends AbstractController
     {
         $actor = $this->getUser();
         if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || (api_is_session_admin() && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
             throw $this->createAccessDeniedException();
         }

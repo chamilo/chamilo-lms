@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -56,6 +57,7 @@ final class SessionEditController extends AbstractController
         private readonly SessionCreationExtraFields $extraFields,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/session-edit-data/{id}', name: 'admin_session_edit_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -601,7 +603,7 @@ final class SessionEditController extends AbstractController
 
     private function enabled(string $setting): bool
     {
-        return 'true' === api_get_setting($setting);
+        return 'true' === $this->settingsManager->getSetting($setting, true);
     }
 
     private function localDate(?DateTime $date): string

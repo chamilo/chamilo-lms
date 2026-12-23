@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -49,6 +50,7 @@ final class SessionAddController extends AbstractController
         private readonly SessionCreationExtraFields $extraFields,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/session-add-data', name: 'admin_session_add_data', methods: ['GET'], priority: 10)]
@@ -377,7 +379,7 @@ final class SessionAddController extends AbstractController
 
     private function enabled(string $setting): bool
     {
-        return 'true' === api_get_setting($setting);
+        return 'true' === $this->settingsManager->getSetting($setting, true);
     }
 
     private function localDate(?DateTimeInterface $date): string

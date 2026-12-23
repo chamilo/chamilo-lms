@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use DateTime;
 use DateTimeZone;
@@ -66,6 +67,7 @@ class RegistrationService
         private readonly SymfonySecurity $symfonySecurity,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -106,7 +108,7 @@ class RegistrationService
      */
     public function getLegalTerms(): ?array
     {
-        if ('login' !== api_get_setting('workflows.load_term_conditions_section')) {
+        if ('login' !== $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return null;
         }
 
@@ -118,12 +120,12 @@ class RegistrationService
      */
     public function isTermsAcceptancePending(): bool
     {
-        if ('true' !== api_get_setting('allow_terms_conditions')) {
+        if ('true' !== $this->settingsManager->getSetting('allow_terms_conditions', true)) {
             return false;
         }
 
         $pending = isset(Session::read('term_and_condition')['user_id']);
-        if ($pending && api_is_anonymous() && 'course' === api_get_setting('workflows.load_term_conditions_section')) {
+        if ($pending && api_is_anonymous() && 'course' === $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return false;
         }
 
@@ -389,7 +391,7 @@ class RegistrationService
 
         $this->redirects->subscribeToRememberedTargets((int) $userId);
 
-        $mode = (string) api_get_setting('allow_registration');
+        $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
         if ('approval' === $mode) {
             MessageManager::sendNotificationOfNewRegisteredUserApproval($user);
             UserManager::disable((int) $userId);
@@ -568,7 +570,7 @@ class RegistrationService
             'secondary' => null,
         ];
 
-        if ('' !== $email && 'true' === api_get_setting('session.allow_search_diagnostic')) {
+        if ('' !== $email && 'true' === $this->settingsManager->getSetting('session.allow_search_diagnostic', true)) {
             $after['diagnosticUrl'] = api_get_path(WEB_PATH).'main/search/search.php';
             $after['diagnosticText'] = $t('Welcome, please go to diagnostic at %s.');
         }
@@ -577,12 +579,12 @@ class RegistrationService
             if (api_is_allowed_to_create_course()) {
                 $after['message'] = $t('You can now create your course');
             }
-            $createLabel = 'true' === api_get_setting('course_validation') ? 'Create a course request' : 'Create a course';
+            $createLabel = 'true' === $this->settingsManager->getSetting('course_validation', true) ? 'Create a course request' : 'Create a course';
             $after['primary'] = ['label' => $t($createLabel), 'url' => '/resources/courses/new'];
-            if ('true' !== api_get_setting('course_validation')) {
+            if ('true' !== $this->settingsManager->getSetting('course_validation', true)) {
                 $after['secondary'] = ['label' => $t('Next'), 'url' => '/home'];
             }
-        } elseif ('true' === api_get_setting('catalog.allow_students_to_browse_courses')) {
+        } elseif ('true' === $this->settingsManager->getSetting('catalog.allow_students_to_browse_courses', true)) {
             $after['message'] = $t('You can now select, in the list, the course you want access to');
             $after['primary'] = ['label' => $t('Next'), 'url' => '/main/auth/courses.php?action=subscribe'];
         } else {
@@ -622,7 +624,7 @@ class RegistrationService
     private function isCaptchaBlockingConfigured(): bool
     {
         return $this->captchaManager->isEnabled()
-            && (int) api_get_setting('security.captcha_number_mistakes_to_block_account') > 0;
+            && (int) $this->settingsManager->getSetting('security.captcha_number_mistakes_to_block_account', true) > 0;
     }
 
     private function captchaStateKey(Request $request): string

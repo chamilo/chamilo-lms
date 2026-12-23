@@ -38,6 +38,7 @@ use Chamilo\CoreBundle\Service\Ai\AiPdfProcessor;
 use Chamilo\CoreBundle\Service\Ai\AiProviderErrorClassifier;
 use Chamilo\CoreBundle\Service\Ai\PdfTextExtractionException;
 use Chamilo\CoreBundle\Service\StudentSuccess\StudentSuccessAnalysisStorage;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CGlossary;
 use Chamilo\CourseBundle\Entity\CLpItem;
@@ -111,6 +112,7 @@ class AiController extends AbstractController
         private readonly AiPdfProcessor $aiPdfProcessor,
         private readonly AiProviderErrorClassifier $aiProviderErrorClassifier,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/text_providers', name: 'chamilo_core_ai_text_providers', methods: ['GET'])]
@@ -1080,7 +1082,7 @@ class AiController extends AbstractController
     #[Route('/lp_learning_helper', name: 'chamilo_core_ai_lp_learning_helper', methods: ['POST'])]
     public function lpLearningHelper(Request $request): JsonResponse
     {
-        if ('true' !== api_get_setting('ai_helpers.enable_ai_helpers')) {
+        if ('true' !== $this->settingsManager->getSetting('ai_helpers.enable_ai_helpers', true)) {
             return new JsonResponse([
                 'success' => false,
                 'text' => 'AI helpers are disabled.',
@@ -1817,8 +1819,8 @@ class AiController extends AbstractController
     #[Route('/open_answer_grade', name: 'chamilo_core_ai_open_answer_grade', methods: ['POST'])]
     public function openAnswerGrade(Request $request): JsonResponse
     {
-        if ('true' !== api_get_setting('ai_helpers.enable_ai_helpers')
-            || 'true' !== api_get_setting('ai_helpers.open_answers_grader')
+        if ('true' !== $this->settingsManager->getSetting('ai_helpers.enable_ai_helpers', true)
+            || 'true' !== $this->settingsManager->getSetting('ai_helpers.open_answers_grader', true)
         ) {
             return $this->json(['error' => 'AI open answer grading is disabled.'], 403);
         }
@@ -1967,7 +1969,7 @@ class AiController extends AbstractController
         $score = AiOpenAnswerScoreParser::parse(
             $scoreLine,
             (float) $maxScore,
-            'true' === api_get_setting('exercise.quiz_open_question_decimal_score')
+            'true' === $this->settingsManager->getSetting('exercise.quiz_open_question_decimal_score', true)
         );
 
         // Vue records disclosure when the teacher saves an applied suggestion.
@@ -3941,7 +3943,7 @@ class AiController extends AbstractController
      */
     private function readAiProvidersConfig(): array
     {
-        $configJson = api_get_setting('ai_helpers.ai_providers');
+        $configJson = $this->settingsManager->getSetting('ai_helpers.ai_providers', true);
         if (\is_string($configJson)) {
             $decoded = json_decode($configJson, true);
 

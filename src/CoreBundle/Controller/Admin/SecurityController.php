@@ -27,6 +27,7 @@ use Chamilo\CoreBundle\Service\Reporting\SharedSecurityReportIpVisibility;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordAccountDisabler;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordResetTransaction;
 use Chamilo\CoreBundle\Service\Security\WeakPasswordScanProgress;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use RuntimeException;
 use Security;
@@ -79,6 +80,7 @@ final class SecurityController extends BaseController
         private readonly WeakPasswordResetTransaction $passwordResetTransaction,
         #[Autowire(param: 'chamilo.ids.enabled')]
         private readonly bool $idsEnabled,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[IsGranted('ROLE_ADMIN')]
@@ -587,8 +589,8 @@ final class SecurityController extends BaseController
         $recipientName = trim($user->getFirstname().' '.$user->getLastname());
         $safeBody = nl2br(htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
 
-        $senderName = api_get_setting('mail.mailer_from_name');
-        $senderEmail = api_get_setting('mail.mailer_from_email');
+        $senderName = $this->settingsManager->getSetting('mail.mailer_from_name', true);
+        $senderEmail = $this->settingsManager->getSetting('mail.mailer_from_email', true);
 
         try {
             return api_mail_html(
@@ -678,17 +680,17 @@ final class SecurityController extends BaseController
             }
         }
 
-        $senderName = (string) api_get_setting('mail.mailer_from_name');
+        $senderName = (string) $this->settingsManager->getSetting('mail.mailer_from_name', true);
 
         return '' !== trim($senderName) ? $senderName : 'Administrator';
     }
 
     private function getPlatformTitle(): string
     {
-        $platformTitle = (string) api_get_setting('platform.site_name');
+        $platformTitle = (string) $this->settingsManager->getSetting('platform.site_name', true);
 
         if ('' === trim($platformTitle)) {
-            $platformTitle = (string) api_get_setting('siteName');
+            $platformTitle = (string) $this->settingsManager->getSetting('siteName', true);
         }
 
         return '' !== trim($platformTitle) ? $platformTitle : 'Chamilo';

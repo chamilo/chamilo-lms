@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Entity\CQuizAnswer;
@@ -50,6 +51,7 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
         private CQuizRepository $quizRepository,
         private CQuizQuestionRepository $questionRepository,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
+        private SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -128,7 +130,7 @@ final readonly class ExerciseQuestionActionProcessor implements ProcessorInterfa
 
     private function isSettingEnabled(string $settingName): bool
     {
-        $value = api_get_setting($settingName);
+        $value = $this->settingsManager->getSetting($settingName, true);
 
         return true === $value || 'true' === strtolower((string) $value) || '1' === (string) $value;
     }

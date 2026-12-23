@@ -18,7 +18,7 @@ class AssessmentsIntroduction extends Basic
      */
     public function getConfig()
     {
-        if ('true' !== api_get_setting('more_buttons_maximized_mode')) {
+        if ('true' !== $this->getSetting('more_buttons_maximized_mode')) {
             $config['toolbar'] = $this->getNormalToolbar();
         } else {
             $config['toolbar_minToolbar'] = $this->getMinimizedToolbar();

@@ -22,7 +22,7 @@ class Documents extends Basic
     {
         $config = [];
 
-        if ('true' !== api_get_setting('more_buttons_maximized_mode')) {
+        if ('true' !== $this->getSetting('more_buttons_maximized_mode')) {
             $config['toolbar'] = $this->getNormalToolbar();
         } else {
             $config['toolbar_minToolbar'] = $this->getMinimizedToolbar();
@@ -73,14 +73,14 @@ class Documents extends Basic
                 'NumberedList',
                 'BulletedList',
                 '-',
-                'true' === api_get_setting('editor.translate_html') ? 'translatehtml' : '',
-                'true' === api_get_setting('allow_spellcheck') ? 'Scayt' : '',
+                'true' === $this->getSetting('editor.translate_html') ? 'translatehtml' : '',
+                'true' === $this->getSetting('allow_spellcheck') ? 'Scayt' : '',
             ],
             '/',
             ['Styles', 'Format', 'Font', 'FontSize'],
             ['Bold', 'Italic', 'Underline'],
             ['JustifyLeft', 'JustifyCenter', 'JustifyRight', 'JustifyBlock'],
-            'true' === api_get_setting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
+            'true' === $this->getSetting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
             ['Source'],
         ];
     }
@@ -125,12 +125,12 @@ class Documents extends Basic
                 '-',
                 'TextColor',
                 'BGColor',
-                'true' === api_get_setting('editor.translate_html') ? 'translatehtml' : '',
+                'true' === $this->getSetting('editor.translate_html') ? 'translatehtml' : '',
             ],
-            ['true' === api_get_setting('allow_spellcheck') ? 'Scayt' : ''],
+            ['true' === $this->getSetting('allow_spellcheck') ? 'Scayt' : ''],
             ['Styles', 'Format', 'Font', 'FontSize'],
             ['PageBreak', 'ShowBlocks'],
-            'true' === api_get_setting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
+            'true' === $this->getSetting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
             ['Toolbarswitch', 'Source'],
         ];
     }
@@ -169,10 +169,10 @@ class Documents extends Basic
                 'BGColor',
             ],
             [
-                'true' === api_get_setting('editor.translate_html') ? 'translatehtml' : '',
+                'true' === $this->getSetting('editor.translate_html') ? 'translatehtml' : '',
                 'ShowBlocks',
             ],
-            'true' === api_get_setting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
+            'true' === $this->getSetting('enabled_wiris') ? ['ckeditor_wiris_formulaEditor', 'ckeditor_wiris_CAS'] : [''],
             ['Toolbarswitch', 'Source'],
         ];
     }

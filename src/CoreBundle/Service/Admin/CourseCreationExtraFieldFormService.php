@@ -118,9 +118,9 @@ final readonly class CourseCreationExtraFieldFormService
      */
     public function definitions(User $actor): array
     {
-        $mandatory = api_get_setting('course.course_creation_form_set_extra_fields_mandatory', true);
+        $mandatory = $this->settings->getDecodedSetting('course.course_creation_form_set_extra_fields_mandatory');
         $required = \is_array($mandatory) && \is_array($mandatory['fields'] ?? null) ? $mandatory['fields'] : [];
-        $prefill = api_get_setting('course.course_creation_user_course_extra_field_relation_to_prefill', true);
+        $prefill = $this->settings->getDecodedSetting('course.course_creation_user_course_extra_field_relation_to_prefill');
         $prefill = \is_array($prefill) && \is_array($prefill['fields'] ?? null) ? $prefill['fields'] : [];
         [, $metadata] = $this->courseMetadata();
         $metadata = array_filter($metadata, static fn (array $field): bool => $field['visible_to_self']);

@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Twig\SettingsHelper;
 use Security;
 use Sylius\Bundle\SettingsBundle\Model\SettingsInterface;
@@ -41,6 +42,7 @@ class ChamiloExtension extends AbstractExtension
         NameConventionHelper $nameConventionHelper,
         private readonly ThemeHelper $themeHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
+        private readonly SettingsManager $settingsManager,
     ) {
         $this->illustrationRepository = $illustrationRepository;
         $this->helper = $helper;
@@ -135,7 +137,7 @@ class ChamiloExtension extends AbstractExtension
      */
     public function getPasswordCheckerJs(string $passwordInputId, string $nonce = ''): ?string
     {
-        $checkPass = api_get_setting('allow_strength_pass_checker');
+        $checkPass = $this->settingsManager->getSetting('allow_strength_pass_checker', true);
         $useStrengthPassChecker = 'true' === $checkPass;
 
         if (false === $useStrengthPassChecker) {

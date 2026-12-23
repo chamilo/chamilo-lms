@@ -704,7 +704,7 @@ class CourseBuilder
                 if ('quizzes' === $toolKey || 'quiz' === $toolKey) {
                     $ids = $this->specific_id_list['quizzes'] ?? $this->specific_id_list['quiz'] ?? [];
 
-                    $discardOrphanQuestions = 'true' === api_get_setting('exercise.quiz_discard_orphan_in_course_export');
+                    $discardOrphanQuestions = 'true' === Container::getSettingsManager()->getSetting('exercise.quiz_discard_orphan_in_course_export', true);
 
                     $neededQuestionIds = $this->build_quizzes(
                         $legacyCourse,

@@ -53,8 +53,8 @@ $table_evaluated[LINK_DROPBOX] = [
     'id',
     get_lang('Dropbox'),
 ];
-$table_evaluated[LINK_STUDENTPUBLICATION] = [
-    TABLE_STUDENT_PUBLICATION,
+$table_evaluated[LINK_ASSIGNMENT] = [
+    TABLE_ASSIGNMENT,
     'url',
     'iid',
     get_lang('Assignments'),

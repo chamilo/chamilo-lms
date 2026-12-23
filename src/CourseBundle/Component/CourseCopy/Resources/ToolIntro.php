@@ -96,8 +96,8 @@ class ToolIntro extends Resource
 
                 break;
 
-            case TOOL_STUDENTPUBLICATION:
-                $lang_id = 'StudentPublications';
+            case TOOL_ASSIGNMENT:
+                $lang_id = 'Assignments';
 
                 break;
 

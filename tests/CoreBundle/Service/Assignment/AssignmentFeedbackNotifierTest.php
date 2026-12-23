@@ -13,9 +13,9 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFeedbackNotifier;
 use Chamilo\CoreBundle\Service\Assignment\McpCourseAssignmentCreator;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
+use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -35,7 +35,7 @@ final class AssignmentFeedbackNotifierTest extends AbstractApiTest
     use ChamiloTestTrait;
 
     /**
-     * @return array{course: Course, follower: User, otherTeacher: User, student: User, assignment: CStudentPublication, submission: CStudentPublication}
+     * @return array{course: Course, follower: User, otherTeacher: User, student: User, assignment: CAssignment, submission: CAssignment}
      */
     private function bootstrap(string $suffix, ?string $settingValue = '1'): array
     {
@@ -60,12 +60,12 @@ final class AssignmentFeedbackNotifierTest extends AbstractApiTest
                     ->setCId((int) $course->getId())
                     ->setVariable(AssignmentFeedbackNotifier::COURSE_SETTING)
                     ->setTitle(AssignmentFeedbackNotifier::COURSE_SETTING)
-                    ->setCategory('student_publication')
+                    ->setCategory('assignment')
                     ->setValue($settingValue)
             );
         }
 
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Follow Assignment '.$suffix)
             ->setParent($course)
             ->setFiletype('folder')
@@ -77,7 +77,7 @@ final class AssignmentFeedbackNotifierTest extends AbstractApiTest
         ;
         $em->persist($assignment);
 
-        $submission = (new CStudentPublication())
+        $submission = (new CAssignment())
             ->setTitle('Follow Submission '.$suffix)
             ->setDescription('learner work')
             ->setPublicationParent($assignment)
@@ -113,9 +113,9 @@ final class AssignmentFeedbackNotifierTest extends AbstractApiTest
         return self::getContainer()->get(AssignmentFeedbackNotifier::class);
     }
 
-    private function followRepository(): CStudentPublicationFollowRepository
+    private function followRepository(): CAssignmentFollowRepository
     {
-        return self::getContainer()->get(CStudentPublicationFollowRepository::class);
+        return self::getContainer()->get(CAssignmentFollowRepository::class);
     }
 
     public function testOnlyFollowersAreNotifiedNotEveryCourseTeacher(): void
@@ -213,8 +213,8 @@ final class AssignmentFeedbackNotifierTest extends AbstractApiTest
             0,
         );
 
-        $assignment = $this->getEntityManager()->getRepository(CStudentPublication::class)->find($created['assignment_id']);
-        $this->assertInstanceOf(CStudentPublication::class, $assignment);
+        $assignment = $this->getEntityManager()->getRepository(CAssignment::class)->find($created['assignment_id']);
+        $this->assertInstanceOf(CAssignment::class, $assignment);
         $this->assertTrue($this->followRepository()->isFollowing($assignment, $teacher));
     }
 

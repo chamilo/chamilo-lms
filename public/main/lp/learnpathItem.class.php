@@ -82,7 +82,7 @@ class learnpathItem
 
     /**
      * Type attribute can contain one of
-     * link|student_publication|dir|quiz|document|forum|thread.
+     * link|assignment|dir|quiz|document|forum|thread.
      */
     public $type;
     public $view_id;
@@ -535,7 +535,7 @@ class learnpathItem
 
                     return 'document/'.ltrim($document->getFullPath(), '/');
 
-                case TOOL_STUDENTPUBLICATION:
+                case TOOL_ASSIGNMENT:
                 case TOOL_QUIZ:
                 case TOOL_FORUM:
                 case TOOL_THREAD:
@@ -2584,7 +2584,7 @@ class learnpathItem
                                     return $returnstatus;
                                 }
 
-                                if ('student_publication' === $itemToCheck->type) {
+                                if ('assignment' === $itemToCheck->type) {
                                     $workId = $items[$refs_list[$prereqs_string]]->path;
                                     $count = get_work_count_by_student($user_id, $workId);
 

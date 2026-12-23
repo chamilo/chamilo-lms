@@ -625,8 +625,8 @@ class GradebookUtils
             case LINK_LEARNPATH:
                 $icon = ObjectIcon::LP;
                 break;
-            case 'studentpublication':
-            case LINK_STUDENTPUBLICATION:
+            case 'assignment':
+            case LINK_ASSIGNMENT:
                 $icon = ObjectIcon::ASSIGNMENT;
                 break;
             case 'link':
@@ -1733,10 +1733,10 @@ class GradebookUtils
             ;
         }
 
-        if (LINK_STUDENTPUBLICATION === $linkType) {
+        if (LINK_ASSIGNMENT === $linkType) {
             $em
                 ->createQuery('
-                    UPDATE Chamilo\CourseBundle\Entity\CStudentPublication w
+                    UPDATE Chamilo\CourseBundle\Entity\CAssignment w
                     SET w.weight = :final_weight
                     WHERE w.iid = :resource_id
                 ')

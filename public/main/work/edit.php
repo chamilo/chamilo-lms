@@ -4,14 +4,14 @@
 
 use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 
 require_once __DIR__.'/../inc/global.inc.php';
-$current_course_tool = TOOL_STUDENTPUBLICATION;
+$current_course_tool = TOOL_ASSIGNMENT;
 
 api_protect_course_script(true);
 
-$blockEdition = ('true' === api_get_setting('work.block_student_publication_edition'));
+$blockEdition = ('true' === api_get_setting('work.block_assignment_edition'));
 
 if ($blockEdition && !api_is_platform_admin()) {
     api_not_allowed(true);
@@ -21,7 +21,7 @@ $this_section = SECTION_COURSES;
 
 $work_id = isset($_REQUEST['id']) ? (int) ($_REQUEST['id']) : null;
 $item_id = isset($_REQUEST['item_id']) ? (int) ($_REQUEST['item_id']) : null;
-$work_table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+$work_table = Database::get_course_table(TABLE_ASSIGNMENT);
 
 $is_allowed_to_edit = api_is_allowed_to_edit();
 $course_id = api_get_course_int_id();
@@ -67,10 +67,10 @@ $student_can_edit_in_session = api_is_allowed_to_session_edit(false, true);
 $has_ended = false;
 $is_author = false;
 
-$repo = Container::getStudentPublicationRepository();
-/** @var CStudentPublication $studentPublication */
-$studentPublication = $repo->find($item_id);
-if (null === $studentPublication) {
+$repo = Container::getAssignmentRepository();
+/** @var CAssignment $assignmentEntity */
+$assignmentEntity = $repo->find($item_id);
+if (null === $assignmentEntity) {
     api_not_allowed(true);
 }
 
@@ -153,7 +153,7 @@ $form->addElement('hidden', 'id', $work_id);
 $form->addElement('hidden', 'item_id', $item_id);
 $form->addText('title', get_lang('Title'), true, ['id' => 'file_upload']);
 if ($is_allowed_to_edit) {
-    if ($studentPublication->getContainsFile()) {
+    if ($assignmentEntity->getContainsFile()) {
         $form->addLabel(
             get_lang('Download'),
             '<a href="'.api_get_path(WEB_CODE_PATH).'work/download.php?id='.$item_id.'&'.api_get_cidreq().'">'.
@@ -170,9 +170,9 @@ $form->addHtmlEditor(
     getWorkDescriptionToolbar()
 );
 
-$defaults['title'] = $studentPublication->getTitle();
-$defaults['description'] = $studentPublication->getDescription();
-$defaults['qualification'] = $studentPublication->getQualification();
+$defaults['title'] = $assignmentEntity->getTitle();
+$defaults['description'] = $assignmentEntity->getDescription();
+$defaults['qualification'] = $assignmentEntity->getQualification();
 
 if ($is_allowed_to_edit && !empty($item_id)) {
     // Get qualification from parent_id that will allow the validation qualification over
@@ -184,7 +184,7 @@ if ($is_allowed_to_edit && !empty($item_id)) {
     );
 
     // Check if user to qualify has some DRHs
-    $drhList = UserManager::getDrhListFromUser($studentPublication->getUser()->getId());
+    $drhList = UserManager::getDrhListFromUser($assignmentEntity->getUser()->getId());
     if (!empty($drhList)) {
         $form->addCheckBox(
             'send_to_drh_users',
@@ -236,16 +236,16 @@ if ($form->validate()) {
                     $url = api_get_path(WEB_CODE_PATH).'work/view.php?'.api_get_cidreq().'&id='.$item_to_edit_id;
                     $subject = sprintf(
                         get_lang("There's a new feedback in work: %s"),
-                        $studentPublication->getTitle()
+                        $assignmentEntity->getTitle()
                     );
                     $message = sprintf(
                         get_lang("There's a new feedback in work: %s <a href='%s'>Click here</a> to see it."),
-                        $studentPublication->getTitle(),
+                        $assignmentEntity->getTitle(),
                         $url
                     );
 
                     MessageManager::send_message_simple(
-                        $studentPublication->getUser()->getId(),
+                        $assignmentEntity->getUser()->getId(),
                         $subject,
                         $message,
                         api_get_user_id(),
@@ -260,12 +260,12 @@ if ($form->validate()) {
                     'error'
                 ));
             } else {
-                $studentPublication
+                $assignmentEntity
                     ->setTitle($title)
                     ->setDescription($description)
                     ->setTitle($title)
                 ;
-                $repo->update($studentPublication);
+                $repo->update($assignmentEntity);
             }
 
             /*api_item_property_update(
@@ -299,13 +299,13 @@ $tpl = new Template();
 $content = null;
 if (!empty($work_id)) {
     if ($is_allowed_to_edit) {
-        if (api_resource_is_locked_by_gradebook($work_id, LINK_STUDENTPUBLICATION)) {
+        if (api_resource_is_locked_by_gradebook($work_id, LINK_ASSIGNMENT)) {
             echo Display::return_message(get_lang('This option is not available because this activity is contained by an assessment, which is currently locked. To unlock the assessment, ask your platform administrator.'), 'warning');
         } else {
             $content .= $form->returnForm();
         }
     } elseif ($is_author) {
-        if (empty($studentPublication->getQualificatorId()) || 0 === $studentPublication->getQualificatorId()) {
+        if (empty($assignmentEntity->getQualificatorId()) || 0 === $assignmentEntity->getQualificatorId()) {
             $content .= $form->returnForm();
         } else {
             $content .= Display::return_message(get_lang('Action not allowed'), 'error');

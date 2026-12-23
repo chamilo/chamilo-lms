@@ -15,7 +15,7 @@ use Chamilo\CoreBundle\Event\MyStudentsQuizTrackingEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Entity\CLpCategory;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use ChamiloSession as Session;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 
@@ -1211,7 +1211,7 @@ $tpl = new Template(
 
 if (null !== $course) {
     $session = api_get_session_entity($sessionId);
-    $nb_assignments = Container::getStudentPublicationRepository()->countUserPublications(
+    $nb_assignments = Container::getAssignmentRepository()->countUserPublications(
         $user,
         $course,
         $session
@@ -2252,13 +2252,13 @@ if (empty($details)) {
                     <tbody>
     ';
 
-    $repo = Container::getStudentPublicationRepository();
-    $works = $repo->getStudentPublicationByUser($user, $course, $session);
+    $repo = Container::getAssignmentRepository();
+    $works = $repo->getAssignmentByUser($user, $course, $session);
 
     foreach ($works as $workData) {
-        /** @var CStudentPublication $work */
+        /** @var CAssignment $work */
         $work = $workData['work'];
-        /** @var CStudentPublication[] $results */
+        /** @var CAssignment[] $results */
         $results = $workData['results'];
         $showOnce = true;
         $key = 1;

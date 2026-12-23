@@ -299,7 +299,7 @@ class SettingsValueTemplateFixtures extends Fixture implements FixtureGroupInter
                         'session' => '#00496D',
                         'other_session' => '#999',
                         'personal' => 'steel blue',
-                        'student_publication' => '#FF8C00',
+                        'assignment' => '#FF8C00',
                     ],
                 ],
                 [

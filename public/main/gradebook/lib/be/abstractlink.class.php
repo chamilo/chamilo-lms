@@ -10,7 +10,7 @@ use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
 
 /**
@@ -764,8 +764,8 @@ abstract class AbstractLink implements GradebookItem
             case LINK_HOTPOTATOES:
                 $toolType = ITEM_TYPE_HOTPOTATOES;
                 break;
-            case LINK_STUDENTPUBLICATION:
-                $toolType = ITEM_TYPE_STUDENT_PUBLICATION;
+            case LINK_ASSIGNMENT:
+                $toolType = ITEM_TYPE_ASSIGNMENT;
                 break;
             case LINK_SURVEY:
                 $toolType = ITEM_TYPE_SURVEY;
@@ -840,7 +840,7 @@ abstract class AbstractLink implements GradebookItem
             LINK_EXERCISE => CQuiz::class,
             // A Hot Potatoes activity is a document resource (a ZIP), not a quiz.
             LINK_HOTPOTATOES => CDocument::class,
-            LINK_STUDENTPUBLICATION => CStudentPublication::class,
+            LINK_ASSIGNMENT => CAssignment::class,
             LINK_LEARNPATH => CLp::class,
             LINK_FORUM_THREAD, LINK_FORUM_PARTICIPATION => CForumThread::class,
             LINK_ATTENDANCE => CAttendance::class,

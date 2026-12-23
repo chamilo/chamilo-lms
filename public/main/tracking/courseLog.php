@@ -1206,7 +1206,7 @@ if ($nbStudents > 0) {
     }
 
     $table->set_header($headerCounter++, get_lang('Assignments'), false);
-    $headers['student_publication'] = get_lang('Assignments');
+    $headers['assignment'] = get_lang('Assignments');
     $table->set_header($headerCounter++, get_lang('Messages'), false);
     $headers['messages'] = get_lang('Messages');
     $table->set_header($headerCounter++, get_lang('Classes'));

@@ -11,17 +11,17 @@ use Chamilo\CoreBundle\Enums\ActionIcon;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CoreBundle\Helpers\StudentPublicationCommentVisibilityHelper;
+use Chamilo\CoreBundle\Helpers\AssignmentCommentVisibilityHelper;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentFeedbackNotifier;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSubmissionLimit;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Chamilo\CourseBundle\Entity\CDocument;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationAssignment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
-use Chamilo\CourseBundle\Entity\CStudentPublicationCorrection;
-use Chamilo\CourseBundle\Entity\CStudentPublicationRelDocument;
-use Chamilo\CourseBundle\Repository\CStudentPublicationFollowRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentSettings;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
+use Chamilo\CourseBundle\Entity\CAssignmentCorrection;
+use Chamilo\CourseBundle\Entity\CAssignmentRelDocument;
+use Chamilo\CourseBundle\Repository\CAssignmentFollowRepository;
 use ChamiloSession as Session;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -38,7 +38,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
  */
 
 /**
- * Every column of the student publication table, aliased to the snake_case keys the legacy callers read.
+ * Every column of the assignment table, aliased to the snake_case keys the legacy callers read.
  */
 function workRowsQueryBuilder(): QueryBuilder
 {
@@ -73,7 +73,7 @@ function workRowsQueryBuilder(): QueryBuilder
             'w.extensions AS extensions',
             'w.groupCategoryWorkId AS group_category_work_id'
         )
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
     ;
 }
 
@@ -171,42 +171,42 @@ function get_work_data_by_id($id, $courseId = 0, $sessionId = 0)
     $id = (int) $id;
     $webCodePath = api_get_path(WEB_CODE_PATH);
 
-    $repo = Container::getStudentPublicationRepository();
-    /** @var CStudentPublication $studentPublication */
-    $studentPublication = $repo->find($id);
+    $repo = Container::getAssignmentRepository();
+    /** @var CAssignment $assignmentEntity */
+    $assignmentEntity = $repo->find($id);
 
-    if (null === $studentPublication) {
+    if (null === $assignmentEntity) {
         return [];
     }
 
     $work = [];
-    if ($studentPublication) {
-        $workId = $studentPublication->getIid();
+    if ($assignmentEntity) {
+        $workId = $assignmentEntity->getIid();
         $work['iid'] = $workId;
-        $work['description'] = $studentPublication->getDescription();
-        $work['url'] = $repo->getResourceFileDownloadUrl($studentPublication).'?'.api_get_cidreq();
-        $work['active'] = $studentPublication->getActive();
-        $work['filetype'] = $studentPublication->getFiletype();
-        $work['allow_text_assignment'] = $studentPublication->getAllowTextAssignment();
-        //$work['c_id'] = $studentPublication->getCId();
-        $work['user_id'] = $studentPublication->getUser()->getId();
+        $work['description'] = $assignmentEntity->getDescription();
+        $work['url'] = $repo->getResourceFileDownloadUrl($assignmentEntity).'?'.api_get_cidreq();
+        $work['active'] = $assignmentEntity->getActive();
+        $work['filetype'] = $assignmentEntity->getFiletype();
+        $work['allow_text_assignment'] = $assignmentEntity->getAllowTextAssignment();
+        //$work['c_id'] = $assignmentEntity->getCId();
+        $work['user_id'] = $assignmentEntity->getUser()->getId();
         $work['parent_id'] = 0;
-        if (null !== $studentPublication->getPublicationParent()) {
-            $work['parent_id'] = $studentPublication->getPublicationParent()->getIid();
+        if (null !== $assignmentEntity->getPublicationParent()) {
+            $work['parent_id'] = $assignmentEntity->getPublicationParent()->getIid();
         }
 
-        $work['qualification'] = $studentPublication->getQualification();
-        $work['contains_file'] = $studentPublication->getContainsFile();
-        $work['title'] = $studentPublication->getTitle();
-        $url = $repo->getResourceFileDownloadUrl($studentPublication);
+        $work['qualification'] = $assignmentEntity->getQualification();
+        $work['contains_file'] = $assignmentEntity->getContainsFile();
+        $work['title'] = $assignmentEntity->getTitle();
+        $url = $repo->getResourceFileDownloadUrl($assignmentEntity);
         $work['download_url'] = $url.'?'.api_get_cidreq();
         $work['view_url'] = $webCodePath.'work/view.php?id='.$workId.'&'.api_get_cidreq();
         $showUrl = $work['show_url'] = $webCodePath.'work/show_file.php?id='.$workId.'&'.api_get_cidreq();
         $work['show_content'] = '';
-        if ($studentPublication->getContainsFile()) {
+        if ($assignmentEntity->getContainsFile()) {
             $fileType = '';
             if (in_array($fileType, ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'])) {
-                $work['show_content'] = Display::img($showUrl, $studentPublication->getTitle(), null, false);
+                $work['show_content'] = Display::img($showUrl, $assignmentEntity->getTitle(), null, false);
             } elseif (false !== strpos($fileType, 'video/')) {
                 $work['show_content'] = Display::tag(
                     'video',
@@ -233,7 +233,7 @@ function get_work_count_by_student($user_id, $work_id)
 {
     return (int) Container::getEntityManager()->createQueryBuilder()
         ->select('COUNT(w.iid)')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->where('IDENTITY(w.publicationParent) = :workId')
         ->andWhere("w.filetype = 'file'")
         ->andWhere('IDENTITY(w.user) = :userId')
@@ -262,7 +262,7 @@ function get_work_assignment_by_id($id, $courseId = 0)
             'a.eventCalendarId AS add_to_calendar',
             'a.enableQualification AS enable_qualification'
         )
-        ->from(CStudentPublicationAssignment::class, 'a')
+        ->from(CAssignmentSettings::class, 'a')
         ->where('IDENTITY(a.publication) = :publicationId')
         ->setParameter('publicationId', (int) $id)
         ->setMaxResults(1)
@@ -289,11 +289,11 @@ function get_work_assignment_by_id($id, $courseId = 0)
  * @param int    $course_id
  * @param int    $session_id
  *
- * @return CStudentPublication[]
+ * @return CAssignment[]
  */
 function getWorkList($id, $my_folder_data, $add_in_where_query = null, $course_id = 0, $session_id = 0)
 {
-    $work_table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+    $work_table = Database::get_course_table(TABLE_ASSIGNMENT);
 
     $course_id = $course_id ?: api_get_course_int_id();
     $session_id = $session_id ?: api_get_session_id();
@@ -328,7 +328,7 @@ function getWorkList($id, $my_folder_data, $add_in_where_query = null, $course_i
         }
     }
 
-    $repo = Container::getStudentPublicationRepository();
+    $repo = Container::getAssignmentRepository();
     $course = api_get_course_entity($course_id);
     $session = api_get_session_entity($session_id);
     $group = api_get_group_entity($group_id);
@@ -365,7 +365,7 @@ function getUniqueStudentAttemptsTotal($workId, $groupId, $course_id, $sessionId
     // Course and session now live on the resource link of the work, not on the table itself.
     $qb = Container::getEntityManager()->createQueryBuilder()
         ->select('COUNT(DISTINCT u.id)')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->innerJoin('w.user', 'u')
@@ -407,7 +407,7 @@ function getUniqueStudentAttempts(
 
     $qb = Container::getEntityManager()->createQueryBuilder()
         ->select('IDENTITY(w.user) AS user_id', 'IDENTITY(w.publicationParent) AS parent_id')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.user', 'u')
         ->where("w.filetype = 'file'")
         ->andWhere('w.postGroupId = :groupIid')
@@ -654,7 +654,7 @@ function build_work_move_to_selector($folders, $curdirpath, $move_file, $group_d
     $move_file = (int) $move_file;
     $row = Container::getEntityManager()->createQueryBuilder()
         ->select('w.title AS title')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->where('w.iid = :iid')
         ->setParameter('iid', $move_file)
         ->getQuery()
@@ -758,7 +758,7 @@ function deleteDirWork($id, $courseId = 0)
         return false;
     }
 
-    $locked = api_resource_is_locked_by_gradebook($id, LINK_STUDENTPUBLICATION);
+    $locked = api_resource_is_locked_by_gradebook($id, LINK_ASSIGNMENT);
     if ($locked) {
         echo Display::return_message(
             get_lang(
@@ -788,7 +788,7 @@ function deleteDirWork($id, $courseId = 0)
     $connection->beginTransaction();
 
     try {
-        if (!Container::getStudentPublicationRepository()->lockFolderForDeletion($id)) {
+        if (!Container::getAssignmentRepository()->lockFolderForDeletion($id)) {
             $connection->rollBack();
 
             return false;
@@ -843,11 +843,11 @@ function deleteDirWork($id, $courseId = 0)
         }
 
         // Deleting all contents inside the folder while holding the original lock.
-        $em->createQuery('UPDATE '.CStudentPublication::class." w SET w.active = 2 WHERE w.filetype = 'folder' AND w.iid = :id")
+        $em->createQuery('UPDATE '.CAssignment::class." w SET w.active = 2 WHERE w.filetype = 'folder' AND w.iid = :id")
             ->setParameter('id', $id)
             ->execute()
         ;
-        $em->createQuery('UPDATE '.CStudentPublication::class." w SET w.active = 2 WHERE w.publicationParent = :id AND w.filetype = 'file'")
+        $em->createQuery('UPDATE '.CAssignment::class." w SET w.active = 2 WHERE w.publicationParent = :id AND w.filetype = 'file'")
             ->setParameter('id', $id)
             ->execute()
         ;
@@ -862,10 +862,10 @@ function deleteDirWork($id, $courseId = 0)
             }
         }*/
 
-        // Gets calendar_id from student_publication_assigment
+        // Gets calendar_id from c_assignment_settings
         $calendarId = $em->createQueryBuilder()
             ->select('a.eventCalendarId')
-            ->from(CStudentPublicationAssignment::class, 'a')
+            ->from(CAssignmentSettings::class, 'a')
             ->where('IDENTITY(a.publication) = :id')
             ->setParameter('id', $id)
             ->setMaxResults(1)
@@ -879,12 +879,12 @@ function deleteDirWork($id, $courseId = 0)
                 ->execute()
             ;
         }
-        $em->createQuery('DELETE FROM '.CStudentPublicationAssignment::class.' a WHERE a.publication = :id')
+        $em->createQuery('DELETE FROM '.CAssignmentSettings::class.' a WHERE a.publication = :id')
             ->setParameter('id', $id)
             ->execute()
         ;
 
-        SkillModel::deleteSkillsFromItem($id, ITEM_TYPE_STUDENT_PUBLICATION);
+        SkillModel::deleteSkillsFromItem($id, ITEM_TYPE_ASSIGNMENT);
 
         Event::addEvent(
             LOG_WORK_DIR_DELETE,
@@ -937,7 +937,7 @@ function get_work_path($id)
 {
     $work = Container::getEntityManager()->createQueryBuilder()
         ->select('w')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->where('w.iid = :id')
@@ -948,7 +948,7 @@ function get_work_path($id)
         ->getQuery()
         ->getOneOrNullResult()
     ;
-    if (!$work instanceof CStudentPublication) {
+    if (!$work instanceof CAssignment) {
         return -1;
     }
 
@@ -961,7 +961,7 @@ function get_work_path($id)
 }
 
 /**
- * Update the url of a dir in the student_publication table.
+ * Update the url of a dir in the c_assignment table.
  *
  * @param array  $work_data work original data
  * @param string $newPath   Example: "folder1"
@@ -985,7 +985,7 @@ function updateDirName($work_data, $newPath)
         return false;
     }
 
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT);
     Database::update(
         $table,
         ['title' => $originalNewPath],
@@ -1087,12 +1087,12 @@ function get_count_work($work_id, $onlyMeUserId = null, $notMeUserId = null)
         }
     }
 
-    $repo = Container::getStudentPublicationRepository();
+    $repo = Container::getAssignmentRepository();
     $typeId = $repo->getResourceType()->getId();
 
     $qb = Container::getEntityManager()->createQueryBuilder()
         ->select('COUNT(work.iid)')
-        ->from(CStudentPublication::class, 'work')
+        ->from(CAssignment::class, 'work')
         ->innerJoin('work.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->innerJoin('work.user', 'u')
@@ -1153,8 +1153,8 @@ function getWorkListStudent(
     $where_condition,
     $getCount = false
 ) {
-    $workTable = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
-    $workTableAssignment = Database::get_course_table(TABLE_STUDENT_PUBLICATION_ASSIGNMENT);
+    $workTable = Database::get_course_table(TABLE_ASSIGNMENT);
+    $workTableAssignment = Database::get_course_table(TABLE_ASSIGNMENT_SETTINGS);
     $courseInfo = api_get_course_info();
     $course_id = $courseInfo['real_id'];
     $session_id = api_get_session_id();
@@ -1199,7 +1199,7 @@ function getWorkListStudent(
         $select = 'SELECT w.*, a.expires_on, expires_on, ends_on, enable_qualification ';
     }
 
-    $repo = Container::getStudentPublicationRepository();
+    $repo = Container::getAssignmentRepository();
     $course = api_get_course_entity($course_id);
     $session = api_get_session_entity($session_id);
     $group = api_get_group_entity($group_id);
@@ -1234,15 +1234,15 @@ function getWorkListStudent(
         $url = api_get_path(WEB_CODE_PATH).'work/work_list_all.php?'.api_get_cidreq();
     }
 
-    $studentPublications = $qb->getQuery()->getResult();
+    $assignmentEntities = $qb->getQuery()->getResult();
     $urlOthers = api_get_path(WEB_CODE_PATH).'work/work_list_others.php?'.api_get_cidreq().'&id=';
     //while ($work = Database::fetch_assoc($result)) {
     $icon = Display::getMdiIcon(ObjectIcon::ASSIGNMENT, 'ch-tool-icon', null, ICON_SIZE_SMALL);
 
-    /** @var CStudentPublication $studentPublication */
-    foreach ($studentPublications as $studentPublication) {
-        $workId = $studentPublication->getIid();
-        $assignment = $studentPublication->getAssignment();
+    /** @var CAssignment $assignmentEntity */
+    foreach ($assignmentEntities as $assignmentEntity) {
+        $workId = $assignmentEntity->getIid();
+        $assignment = $assignmentEntity->getAssignment();
         $isSubscribed = userIsSubscribedToWork($userId, $workId, $course_id);
         if (false === $isSubscribed) {
             continue;
@@ -1259,7 +1259,7 @@ function getWorkListStudent(
             $work['expires_on'] = api_get_local_time($assignment->getExpiresOn());
         }
 
-        $title = $studentPublication->getTitle();
+        $title = $assignmentEntity->getTitle();
 
         /*$whereCondition = " AND u.id = $userId ";
         $workList = get_work_user_list(
@@ -1328,7 +1328,7 @@ function getAllWorkListStudent(
     }
 
     $user = api_get_user_entity($userId);
-    $repo = Container::getStudentPublicationRepository();
+    $repo = Container::getAssignmentRepository();
     $now = api_get_utc_datetime();
 
     // The assignments of every course and session of the user (the course/session of an assignment is its
@@ -1347,7 +1347,7 @@ function getAllWorkListStudent(
         $qb->andWhere($qb->expr()->in('resource.active', [1, 0]));
         $qb->andWhere("resource.filetype = 'folder'");
 
-        /** @var CStudentPublication $folder */
+        /** @var CAssignment $folder */
         foreach ($qb->getQuery()->getResult() as $folder) {
             if (false === userIsSubscribedToWork($userId, $folder->getIid(), $courseId)) {
                 continue;
@@ -1407,7 +1407,7 @@ function getAllWorkListStudent(
     $works = [];
     $icon = Display::getMdiIcon(ObjectIcon::ASSIGNMENT, 'ch-tool-icon', null, ICON_SIZE_SMALL);
     foreach ($candidates as $candidate) {
-        /** @var CStudentPublication $folder */
+        /** @var CAssignment $folder */
         $folder = $candidate['folder'];
         $assignment = $candidate['assignment'];
         $courseId = $candidate['course_id'];
@@ -1517,7 +1517,7 @@ function getWorkListTeacher(
     $limit = (int) $limit;
     $works = [];
 
-    $repo = Container::getStudentPublicationRepository();
+    $repo = Container::getAssignmentRepository();
     $course = api_get_course_entity($course_id);
     $session = api_get_session_entity($session_id);
     $group = api_get_group_entity($group_id);
@@ -1561,20 +1561,20 @@ function getWorkListTeacher(
             return (int) $row['count'];*/
         }
 
-        $studentPublications = $qb->getQuery()->getResult();
+        $assignmentEntities = $qb->getQuery()->getResult();
 
         $url = api_get_path(WEB_CODE_PATH).'work/work_list_all.php?'.api_get_cidreq();
-        $blockEdition = ('true' === api_get_setting('work.block_student_publication_edition'));
+        $blockEdition = ('true' === api_get_setting('work.block_assignment_edition'));
 
         //while ($work = Database::fetch_assoc($result)) {
         $icon = Display::getMdiIcon(ObjectIcon::ASSIGNMENT, 'ch-tool-icon', null, ICON_SIZE_SMALL);
-        /** @var CStudentPublication $studentPublication */
-        foreach ($studentPublications as $studentPublication) {
-            $workId = $studentPublication->getIid();
+        /** @var CAssignment $assignmentEntity */
+        foreach ($assignmentEntities as $assignmentEntity) {
+            $workId = $assignmentEntity->getIid();
             $work = [];
             $work['iid'] = $workId;
             $work['type'] = $icon;
-            $assignment = $studentPublication->getAssignment();
+            $assignment = $assignmentEntity->getAssignment();
             $work['expires_on'] = '';
             if ($assignment) {
                 $work['expires_on'] = api_get_local_time($assignment->getExpiresOn());
@@ -1598,7 +1598,7 @@ function getWorkListTeacher(
             $work['amount'] = Display::label($countUniqueAttempts.'/'.$totalUsers, 'success');
 
             //$visibility = api_get_item_visibility($courseInfo, 'work', $workId, $session_id);
-            $isVisible = $studentPublication->isVisible($course, $session);
+            $isVisible = $assignmentEntity->isVisible($course, $session);
             if ($isVisible) {
                 $icon = ActionIcon::VISIBLE;
                 $text = get_lang('Visible');
@@ -1616,10 +1616,10 @@ function getWorkListTeacher(
                 workActionUrl(api_get_path(WEB_CODE_PATH).'work/work.php?id='.$workId.'&action='.$action.'&'.api_get_cidreq())
             );
 
-            $title = $studentPublication->getTitle();
+            $title = $assignmentEntity->getTitle();
             $work['title'] = Display::url($title, $url.'&id='.$workId, ['class' => $class]);
             $work['title'] .= ' '.Display::label(get_count_work($workId), 'success');
-            $work['sent_date'] = api_get_local_time($studentPublication->getSentDate());
+            $work['sent_date'] = api_get_local_time($assignmentEntity->getSentDate());
 
             if ($blockEdition && !api_is_platform_admin()) {
                 $editLink = '';
@@ -1706,7 +1706,7 @@ function get_work_user_list_from_documents(
             'w.sentDate AS sent_date',
             'w.containsFile AS contains_file'
         )
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.user', 'u')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
@@ -1753,8 +1753,8 @@ function get_work_user_list_from_documents(
             'w.sentDate AS sent_date',
             'w.containsFile AS contains_file'
         )
-        ->from(CStudentPublication::class, 'w')
-        ->innerJoin(CStudentPublicationRelDocument::class, 'w_rel', 'WITH', 'w_rel.publication = w')
+        ->from(CAssignment::class, 'w')
+        ->innerJoin(CAssignmentRelDocument::class, 'w_rel', 'WITH', 'w_rel.publication = w')
         ->innerJoin('w_rel.document', 'd')
         ->innerJoin(User::class, 'u', 'WITH', 'u.id = :studentId')
         ->innerJoin('w.resourceNode', 'node')
@@ -1972,7 +1972,7 @@ function get_work_user_list(
 
     $locked = api_resource_is_locked_by_gradebook(
         $workId,
-        LINK_STUDENTPUBLICATION,
+        LINK_ASSIGNMENT,
         $course_info['code']
     );
 
@@ -1983,11 +1983,11 @@ function get_work_user_list(
 
     $isDrhOfSession = !empty(SessionManager::getSessionFollowedByDrh(api_get_user_id(), $session_id));
 
-    $repo = Container::getStudentPublicationRepository();
-    /** @var CStudentPublication $studentPublication */
-    $studentPublication = $repo->find($workId);
+    $repo = Container::getAssignmentRepository();
+    /** @var CAssignment $assignmentEntity */
+    $assignmentEntity = $repo->find($workId);
 
-    if (null !== $studentPublication) {
+    if (null !== $assignmentEntity) {
         /*if (!empty($group_id)) {
             // set to select only messages posted by the user's group
             $extra_conditions = " work.post_group_id = '".$groupIid."' ";
@@ -2041,7 +2041,7 @@ function get_work_user_list(
 
         // The submissions of one learner when asked to (the SQL used to filter on u.id = $studentId).
         $studentUser = !empty($studentId) ? api_get_user_entity((int) $studentId) : null;
-        $qb = $repo->getStudentAssignments($studentPublication, $course, $session, $group, $studentUser);
+        $qb = $repo->getStudentAssignments($assignmentEntity, $course, $session, $group, $studentUser);
 
         // Who may see which row is decided here, in the query, so that the count and the pages agree with
         // what the loop below shows: a learner only gets his own submissions, plus the accepted ones of the
@@ -2113,12 +2113,12 @@ function get_work_user_list(
 
         $rateIcon = Display::getMdiIcon(ActionIcon::GRADE, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Correct and rate'));
 
-        $blockEdition = ('true' === api_get_setting('work.block_student_publication_edition'));
-        $blockScoreEdition = ('true' === api_get_setting('work.block_student_publication_score_edition'));
+        $blockEdition = ('true' === api_get_setting('work.block_assignment_edition'));
+        $blockScoreEdition = ('true' === api_get_setting('work.block_assignment_score_edition'));
         $loading = Display::getMdiIcon('loading', 'animate-spin');
         $router = Container::getRouter();
         $studentDeleteOwnPublication = api_get_course_setting('student_delete_own_publication');
-        /** @var CStudentPublication $assignment */
+        /** @var CAssignment $assignment */
         foreach ($assignments as $assignment) {
             $item_id = $assignment->getIid();
             // Get the author ID for that document from the item_property table
@@ -2151,10 +2151,10 @@ function get_work_user_list(
                 }
             }
             $work['iid'] = $assignment->getIid();
-            $work['qualification_score'] = $studentPublication->getQualification();
+            $work['qualification_score'] = $assignmentEntity->getQualification();
             $add_string = '';
             $time_expires = '';
-            $assignmentConfiguration = $studentPublication->getAssignment();
+            $assignmentConfiguration = $assignmentEntity->getAssignment();
             $expiresOn = null;
             if (!empty($assignmentConfiguration)) {
                 $expiresOn = $assignmentConfiguration->getExpiresOn();
@@ -2196,7 +2196,7 @@ function get_work_user_list(
                 }
 
                 // Type.
-                //$work['type'] = DocumentManager::build_document_icon_tag('file', $studentPublication->getUrl());
+                //$work['type'] = DocumentManager::build_document_icon_tag('file', $assignmentEntity->getUrl());
                 $work['type'] = '';
 
                 // File name.
@@ -2257,7 +2257,7 @@ function get_work_user_list(
                 $action = '';
                 $qualificatorId = $assignment->getQualificatorId();
                 if (api_is_allowed_to_edit()) {
-                    if ($blockScoreEdition && !api_is_platform_admin() && !empty($studentPublication->getQualification())) {
+                    if ($blockScoreEdition && !api_is_platform_admin() && !empty($assignmentEntity->getQualification())) {
                         $rateLink = '';
                     } else {
                         $rateLink = '<a
@@ -2618,13 +2618,13 @@ function user_is_author($itemId, $userId = null, $courseId = 0, $sessionId = 0)
             $sessionId = api_get_session_id();
         }
 
-        $repo = Container::getStudentPublicationRepository();
-        /** @var CStudentPublication $studentPublication */
-        $studentPublication = $repo->find($itemId);
-        if (null === $studentPublication) {
+        $repo = Container::getAssignmentRepository();
+        /** @var CAssignment $assignmentEntity */
+        $assignmentEntity = $repo->find($itemId);
+        if (null === $assignmentEntity) {
             return false;
         }
-        if ($studentPublication->getResourceNode()->getCreator()->getId() === $userId) {
+        if ($assignmentEntity->getResourceNode()->getCreator()->getId() === $userId) {
             $isAuthor = true;
         }
 
@@ -2673,7 +2673,7 @@ function get_list_users_without_publication($task_id, $studentId = 0)
     if (0 == $session_id) {
         $rows = $em->createQueryBuilder()
             ->select('IDENTITY(w.user) AS id')
-            ->from(CStudentPublication::class, 'w')
+            ->from(CAssignment::class, 'w')
             ->where('IDENTITY(w.publicationParent) = :taskId')
             ->andWhere('w.active IN (0, 1)')
             ->setParameter('taskId', $task_id)
@@ -2687,7 +2687,7 @@ function get_list_users_without_publication($task_id, $studentId = 0)
         // The session of a submission is the session of its resource link.
         $qb = $em->createQueryBuilder()
             ->select('DISTINCT IDENTITY(w.user) AS id')
-            ->from(CStudentPublication::class, 'w')
+            ->from(CAssignment::class, 'w')
             ->innerJoin('w.resourceNode', 'node')
             ->innerJoin('node.resourceLinks', 'link')
             ->where('IDENTITY(w.publicationParent) = :taskId')
@@ -2821,7 +2821,7 @@ function display_list_users_without_publication($task_id, $studentId = null)
  */
 function addDocumentToWork($documentId, $workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_DOCUMENT);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_DOCUMENT);
     $params = [
         'document_id' => $documentId,
         'work_id' => $workId,
@@ -2838,7 +2838,7 @@ function addDocumentToWork($documentId, $workId, $courseId)
  */
 function getDocumentToWork($documentId, $workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_DOCUMENT);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_DOCUMENT);
     $params = [
         'document_id = ? and work_id = ?' => [$documentId, $workId],
     ];
@@ -2867,7 +2867,7 @@ function getDocumentToWorkPerUser($documentId, $workId, $courseId, $sessionId, $
 
     // Course and session live on the resource link of the work, not on the table itself.
     $qb = workRowsQueryBuilder()
-        ->innerJoin(CStudentPublicationRelDocument::class, 'rel', 'WITH', 'rel.publication = w.publicationParent')
+        ->innerJoin(CAssignmentRelDocument::class, 'rel', 'WITH', 'rel.publication = w.publicationParent')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->where('w.documentId = :documentId')
@@ -2898,7 +2898,7 @@ function getDocumentToWorkPerUser($documentId, $workId, $courseId, $sessionId, $
  */
 function getAllDocumentToWork($workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_DOCUMENT);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_DOCUMENT);
     $params = [
         'work_id = ?' => [$workId],
     ];
@@ -2913,7 +2913,7 @@ function getAllDocumentToWork($workId, $courseId)
  */
 function deleteDocumentToWork($documentId, $workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_DOCUMENT);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_DOCUMENT);
     $params = [
         'document_id = ? and work_id = ?' => [$documentId, $workId],
     ];
@@ -2927,7 +2927,7 @@ function deleteDocumentToWork($documentId, $workId, $courseId)
  */
 function addUserToWork($userId, $workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_USER);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_USER);
     $params = [
         'user_id' => $userId,
         'work_id' => $workId,
@@ -2944,7 +2944,7 @@ function addUserToWork($userId, $workId, $courseId)
  */
 function getUserToWork($userId, $workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_USER);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_USER);
     $params = [
         'user_id = ? and work_id = ?' => [$userId, $workId],
     ];
@@ -2961,7 +2961,7 @@ function getUserToWork($userId, $workId, $courseId)
  */
 function getAllUserToWork($workId, $courseId, $getCount = false)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_USER);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_USER);
     $params = [
         'work_id = ?' => [$workId],
     ];
@@ -2990,7 +2990,7 @@ function getAllUserToWork($workId, $courseId, $getCount = false)
  */
 function deleteUserToWork($userId, $workId, $courseId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_REL_USER);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_REL_USER);
     $params = [
         'user_id = ? and work_id = ?' => [$userId, $workId],
     ];
@@ -3188,15 +3188,15 @@ function getWorkDescriptionToolbar()
  * Tells whether the current user may read the teacher-only comments of the submission $work: its teachers,
  * tutors and coaches, and the platform admins.
  */
-function workCanSeeTeacherOnlyComments(CStudentPublication $work): bool
+function workCanSeeTeacherOnlyComments(CAssignment $work): bool
 {
-    return StudentPublicationCommentVisibilityHelper::canSeeTeacherOnlyComments($work, api_get_user_entity());
+    return AssignmentCommentVisibilityHelper::canSeeTeacherOnlyComments($work, api_get_user_entity());
 }
 
 /**
- * @return CStudentPublicationComment[] the comments of $work the current user may read
+ * @return CAssignmentComment[] the comments of $work the current user may read
  */
-function getVisibleWorkComments(CStudentPublication $work): array
+function getVisibleWorkComments(CAssignment $work): array
 {
     $showTeacherOnly = workCanSeeTeacherOnlyComments($work);
     $comments = [];
@@ -3209,7 +3209,7 @@ function getVisibleWorkComments(CStudentPublication $work): array
     return $comments;
 }
 
-function getWorkComments(CStudentPublication $work)
+function getWorkComments(CAssignment $work)
 {
     $comments = getVisibleWorkComments($work);
     $commentList = [];
@@ -3284,14 +3284,14 @@ function getWorkCommentCount($id, $courseInfo = [])
     // The comment table has no c_id column any more: the work iid is unique platform-wide.
     $queryBuilder = Container::getEntityManager()->createQueryBuilder()
         ->select('COUNT(c.iid)')
-        ->from(CStudentPublicationComment::class, 'c')
+        ->from(CAssignmentComment::class, 'c')
         ->where('IDENTITY(c.publication) = :workId')
         ->setParameter('workId', $id)
     ;
 
     // Teacher-only comments are counted for the teachers of the submission only.
-    $work = Container::getStudentPublicationRepository()->find($id);
-    if (!$work instanceof CStudentPublication || !workCanSeeTeacherOnlyComments($work)) {
+    $work = Container::getAssignmentRepository()->find($id);
+    if (!$work instanceof CAssignment || !workCanSeeTeacherOnlyComments($work)) {
         $queryBuilder->andWhere('c.teacherOnly = false');
     }
 
@@ -3325,7 +3325,7 @@ function getWorkCommentCountFromParent(
     // Course and session live on the resource link of the work, not on the table itself.
     $qb = Container::getEntityManager()->createQueryBuilder()
         ->select('COUNT(DISTINCT c.iid)')
-        ->from(CStudentPublicationComment::class, 'c')
+        ->from(CAssignmentComment::class, 'c')
         ->innerJoin('c.publication', 'w')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
@@ -3431,7 +3431,7 @@ function formatWorkScore($score, $weight)
     return $scoreBasedInModel;
 }
 
-function getWorkComment(CStudentPublicationComment $commentEntity, array $courseInfo = []): array
+function getWorkComment(CAssignmentComment $commentEntity, array $courseInfo = []): array
 {
     if (empty($courseInfo)) {
         $courseInfo = api_get_course_info();
@@ -3441,7 +3441,7 @@ function getWorkComment(CStudentPublicationComment $commentEntity, array $course
         return [];
     }
 
-    $repo = Container::getStudentPublicationCommentRepository();
+    $repo = Container::getAssignmentCommentRepository();
 
     $comment = [];
     if ($commentEntity) {
@@ -3475,10 +3475,10 @@ function getWorkComment(CStudentPublicationComment $commentEntity, array $course
  */
 function deleteCommentFile($id, $courseInfo = [])
 {
-    $repo = Container::getStudentPublicationCommentRepository();
+    $repo = Container::getAssignmentCommentRepository();
     $em = Database::getManager();
 
-    /** @var CStudentPublicationComment|null $commentEntity */
+    /** @var CAssignmentComment|null $commentEntity */
     $commentEntity = $repo->find((int) $id);
     if (null === $commentEntity) {
         return;
@@ -3494,7 +3494,7 @@ function deleteCommentFile($id, $courseInfo = [])
         if (file_exists($workComment['file_path'])) {
             $result = my_delete($workComment['file_path']);
             if ($result) {
-                $commentTable = Database::get_course_table(TABLE_STUDENT_PUBLICATION_ASSIGNMENT_COMMENT);
+                $commentTable = Database::get_course_table(TABLE_ASSIGNMENT_COMMENT);
                 $params = ['file' => ''];
                 Database::update(
                     $commentTable,
@@ -3512,12 +3512,12 @@ function deleteCommentFile($id, $courseInfo = [])
  * @param array               $courseInfo
  * @param int                 $userId
  * @param array               $parentWork
- * @param CStudentPublication $work
+ * @param CAssignment $work
  * @param array               $data
  *
  * @return int
  */
-function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $studentPublication, $data)
+function addWorkComment($courseInfo, $userId, $parentWork, CAssignment $assignmentEntity, $data)
 {
     $request = Container::getRequest();
     $file = $request->files->get('attachment');
@@ -3542,11 +3542,11 @@ function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $
     $courseId = $courseInfo['real_id'];
     $courseEntity = api_get_course_entity($courseId);
     $em = Database::getManager();
-    $comment = (new CStudentPublicationComment())
+    $comment = (new CAssignmentComment())
         ->setComment($commentText)
         ->setUser(api_get_user_entity($userId))
-        ->setPublication($studentPublication)
-        ->setParent($studentPublication)
+        ->setPublication($assignmentEntity)
+        ->setParent($assignmentEntity)
         ->addCourseLink(
             $courseEntity,
             api_get_session_entity(),
@@ -3554,7 +3554,7 @@ function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $
         )
     ;
 
-    $repo = Container::getStudentPublicationCommentRepository();
+    $repo = Container::getAssignmentCommentRepository();
     $repo->create($comment);
 
     if ($file) {
@@ -3565,8 +3565,8 @@ function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $
     if (api_is_allowed_to_edit()) {
         if (isset($data['send_email']) && $data['send_email']) {
             // Teacher sends a feedback
-            $id = $studentPublication->getIid();
-            $title = $studentPublication->getTitle();
+            $id = $assignmentEntity->getIid();
+            $title = $assignmentEntity->getTitle();
             $url = api_get_path(WEB_CODE_PATH).'work/view.php?'.api_get_cidreq().'&id='.$id;
             $subject = sprintf(get_lang("There's a new feedback in work: %s"), $parentWork['title']);
             $content = sprintf(get_lang("There's a new feedback in work: %s <a href='%s'>Click here</a> to see it."), $title, $url);
@@ -3576,7 +3576,7 @@ function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $
             }
 
             MessageManager::send_message_simple(
-                $studentPublication->getUser()->getId(),
+                $assignmentEntity->getUser()->getId(),
                 $subject,
                 $content
             );
@@ -3585,7 +3585,7 @@ function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $
         // A learner commented: only the teachers following the assignment are told,
         // and only while the course setting allows it (see AssignmentFeedbackNotifier).
         Container::$container->get(AssignmentFeedbackNotifier::class)->notifyLearnerFeedback(
-            $studentPublication,
+            $assignmentEntity,
             $courseEntity,
             api_get_session_entity(),
             api_get_group_entity(),
@@ -3617,7 +3617,7 @@ function addWorkComment($courseInfo, $userId, $parentWork, CStudentPublication $
  *
  * @return string
  */
-function getWorkCommentForm(CStudentPublication $work, $workParent)
+function getWorkCommentForm(CAssignment $work, $workParent)
 {
     $id = $work->getIid();
 
@@ -3637,7 +3637,7 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
     if ($isCourseManager) {
         $allowEdition = true;
         if (!empty($work->getQualification()) &&
-            ('true' === api_get_setting('work.block_student_publication_score_edition'))
+            ('true' === api_get_setting('work.block_assignment_score_edition'))
         ) {
             $allowEdition = false;
         }
@@ -3675,7 +3675,7 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
 
     SkillModel::addSkillsToUserForm(
         $form,
-        ITEM_TYPE_STUDENT_PUBLICATION,
+        ITEM_TYPE_ASSIGNMENT,
         $workParent['iid'],
         $work->getUser()->getId(),
         $id
@@ -3705,7 +3705,7 @@ function getWorkCommentForm(CStudentPublication $work, $workParent)
 /**
  * URL of the Vue page where a learner submits their work to an assignment.
  */
-function getWorkSubmitUrl(CStudentPublication $assignment, int $courseId, int $sessionId, int $groupId): ?string
+function getWorkSubmitUrl(CAssignment $assignment, int $courseId, int $sessionId, int $groupId): ?string
 {
     $courseNode = api_get_course_entity($courseId)?->getResourceNode()?->getId();
     if (!$courseNode) {
@@ -4056,7 +4056,7 @@ function checkExistingWorkFileName($filename, $workId)
 {
     return Container::getEntityManager()->createQueryBuilder()
         ->select('w.title AS title')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->where('IDENTITY(w.publicationParent) = :workId')
         ->andWhere('w.title = :filename')
         ->andWhere('w.active = 1')
@@ -4078,7 +4078,7 @@ function checkExistingWorkFileName($filename, $workId)
  * @param bool  $checkDuplicated
  * @param bool  $showFlashMessage
  *
- * @return CStudentPublication|null
+ * @return CAssignment|null
  */
 function processWorkForm(
     $workInfo,
@@ -4098,8 +4098,8 @@ function processWorkForm(
     $userId = (int) $userId;
 
     // Submissions must target an assignment in the exact course/session context.
-    $parentResource = Container::getStudentPublicationRepository()->find((int) ($workInfo['iid'] ?? 0));
-    if (!$parentResource instanceof CStudentPublication || 'folder' !== $parentResource->getFiletype()
+    $parentResource = Container::getAssignmentRepository()->find((int) ($workInfo['iid'] ?? 0));
+    if (!$parentResource instanceof CAssignment || 'folder' !== $parentResource->getFiletype()
         || !workIsInCourseSession($parentResource->getIid(), (int) $courseId, $sessionId)
     ) {
         return null;
@@ -4177,7 +4177,7 @@ function processWorkForm(
         $title = get_lang('Untitled');
     }
 
-    $studentPublication = null;
+    $assignmentEntity = null;
     if ($saveWork) {
         $documentId = isset($values['document_id']) ? (int) $values['document_id'] : 0;
 
@@ -4196,10 +4196,10 @@ function processWorkForm(
 
         $session = api_get_session_entity($sessionId);
 
-        $repo = Container::getStudentPublicationRepository();
+        $repo = Container::getAssignmentRepository();
         $user = api_get_user_entity($userId);
 
-        $studentPublication = (new CStudentPublication())
+        $assignmentEntity = (new CAssignment())
             ->setFiletype('file')
             ->setTitle($title)
             ->setDescription($description)
@@ -4223,9 +4223,9 @@ function processWorkForm(
             Container::$container->get(AssignmentSubmissionLimit::class)->save(
                 $parentResource,
                 $userId,
-                static function () use ($em, $repo, $studentPublication, $content): void {
-                    $em->persist($studentPublication);
-                    $repo->addFile($studentPublication, $content);
+                static function () use ($em, $repo, $assignmentEntity, $content): void {
+                    $em->persist($assignmentEntity);
+                    $repo->addFile($assignmentEntity, $content);
                     $em->flush();
                 }
             );
@@ -4237,7 +4237,7 @@ function processWorkForm(
             return null;
         }
 
-        $workId = $studentPublication->getIid();
+        $workId = $assignmentEntity->getIid();
 
         if ($workId) {
             sendAlertToUsers($workInfo, $workId, $courseInfo, $sessionId);
@@ -4315,7 +4315,7 @@ function processWorkForm(
         }
     }
 
-    return $studentPublication;
+    return $assignmentEntity;
 }
 
 /**
@@ -4372,8 +4372,8 @@ function addDir($formValues, $user_id, $courseInfo, $groupId, $sessionId = 0)
     $title = $formValues['work_title'] ?? $formValues['new_dir'];
     $courseEntity = api_get_course_entity($course_id);
 
-    $studentPublication = new CStudentPublication();
-    $studentPublication
+    $assignmentEntity = new CAssignment();
+    $assignmentEntity
         ->setTitle($title)
         ->setDescription($formValues['description'])
         ->setActive(1)
@@ -4393,32 +4393,32 @@ function addDir($formValues, $user_id, $courseInfo, $groupId, $sessionId = 0)
         )
     ;
 
-    $repo = Container::getStudentPublicationRepository();
-    $repo->create($studentPublication);
+    $repo = Container::getAssignmentRepository();
+    $repo->create($assignmentEntity);
 
     // The creator follows the new assignment, so learner comments reach them by e-mail.
-    Container::$container->get(CStudentPublicationFollowRepository::class)
-        ->follow($studentPublication, api_get_user_entity($user_id));
+    Container::$container->get(CAssignmentFollowRepository::class)
+        ->follow($assignmentEntity, api_get_user_entity($user_id));
 
     // Folder created
     /*api_item_property_update(
         $courseInfo,
         'work',
-        $studentPublication->getIid(),
+        $assignmentEntity->getIid(),
         'DirectoryCreated',
         $user_id,
         $groupInfo
     );*/
 
     updatePublicationAssignment(
-        $studentPublication->getIid(),
+        $assignmentEntity->getIid(),
         $formValues,
         $courseInfo,
         $groupIid
     );
 
     // Added the new Work ID to the extra field values
-    $formValues['item_id'] = $studentPublication->getIid();
+    $formValues['item_id'] = $assignmentEntity->getIid();
 
     $workFieldValue = new ExtraFieldValue('work');
     $workFieldValue->saveFieldValues($formValues);
@@ -4428,14 +4428,14 @@ function addDir($formValues, $user_id, $courseInfo, $groupId, $sessionId = 0)
     switch ($sendEmailAlert) {
         case 1:
             sendEmailToStudentsOnHomeworkCreation(
-                $studentPublication->getIid(),
+                $assignmentEntity->getIid(),
                 $course_id,
                 $sessionId
             );
             //no break
         case 2:
             sendEmailToDrhOnHomeworkCreation(
-                $studentPublication->getIid(),
+                $assignmentEntity->getIid(),
                 $course_id,
                 $sessionId
             );
@@ -4443,7 +4443,7 @@ function addDir($formValues, $user_id, $courseInfo, $groupId, $sessionId = 0)
             break;
     }
 
-    return $studentPublication->getIid();
+    return $assignmentEntity->getIid();
 }
 
 /**
@@ -4456,7 +4456,7 @@ function agendaExistsForWork($workId, $courseInfo)
 {
     $eventId = Container::getEntityManager()->createQueryBuilder()
         ->select('a.eventCalendarId AS add_to_calendar')
-        ->from(CStudentPublicationAssignment::class, 'a')
+        ->from(CAssignmentSettings::class, 'a')
         ->where('IDENTITY(a.publication) = :workId')
         ->setParameter('workId', (int) $workId)
         ->setMaxResults(1)
@@ -4476,7 +4476,7 @@ function agendaExistsForWork($workId, $courseInfo)
  */
 function updateWork($workId, $params, $courseInfo, $sessionId = 0)
 {
-    $workTable = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+    $workTable = Database::get_course_table(TABLE_ASSIGNMENT);
     $filteredParams = [
         'description' => $params['description'],
         'qualification' => $params['qualification'],
@@ -4506,8 +4506,8 @@ function updateWork($workId, $params, $courseInfo, $sessionId = 0)
  */
 function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
 {
-    $table = Database::get_course_table(TABLE_STUDENT_PUBLICATION_ASSIGNMENT);
-    $workTable = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+    $table = Database::get_course_table(TABLE_ASSIGNMENT_SETTINGS);
+    $workTable = Database::get_course_table(TABLE_ASSIGNMENT);
     $workId = (int) $workId;
     $now = api_get_utc_datetime();
     $course_id = $courseInfo['real_id'];
@@ -4542,7 +4542,7 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
             }
         }
 
-        $eventColor = $agenda->eventStudentPublicationColor;
+        $eventColor = $agenda->eventAssignmentColor;
 
         if (empty($agendaId)) {
             $agendaId = $agenda->addEvent(
@@ -4596,14 +4596,14 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
         $endOnCondition = 'ends_on = null, ';
     }
 
-    /** @var CStudentPublication $publication */
-    $publication = Container::getStudentPublicationRepository()->find($workId);
+    /** @var CAssignment $publication */
+    $publication = Container::getAssignmentRepository()->find($workId);
     $em = Database::getManager();
 
     if (empty($data)) {
-        $assignment = new CStudentPublicationAssignment();
+        $assignment = new CAssignmentSettings();
     } else {
-        $assignment = $em->getRepository(CStudentPublicationAssignment::class)->find($data['iid']);
+        $assignment = $em->getRepository(CAssignmentSettings::class)->find($data['iid']);
     }
 
     $assignment
@@ -4633,7 +4633,7 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
     if (!empty($params['category_id'])) {
         $link_info = GradebookUtils::isResourceInCourseGradebook(
             $course_id,
-            LINK_STUDENTPUBLICATION,
+            LINK_ASSIGNMENT,
             $workId,
             api_get_session_id()
         );
@@ -4650,7 +4650,7 @@ function updatePublicationAssignment($workId, $params, $courseInfo, $groupId)
                 GradebookUtils::add_resource_to_course_gradebook(
                     $params['category_id'],
                     $courseInfo['real_id'],
-                    LINK_STUDENTPUBLICATION,
+                    LINK_ASSIGNMENT,
                     $workId,
                     $params['new_dir'],
                     api_float_val($params['weight']),
@@ -4682,14 +4682,14 @@ function deleteAllWorkPerUser(User $user, Course $course)
 {
     $deletedItems = [];
     //$workPerUser = getWorkPerUser($userId);
-    $repo = Container::getStudentPublicationRepository();
-    $works = $repo->getStudentPublicationByUser($user, $course);
+    $repo = Container::getAssignmentRepository();
+    $works = $repo->getAssignmentByUser($user, $course);
 
     foreach ($works as $workData) {
-        /** @var CStudentPublication[] $results */
+        /** @var CAssignment[] $results */
         $results = $workData['results'];
         foreach ($results as $userResult) {
-            // getStudentPublicationByUser() lists the whole course: only this user's own submissions go.
+            // getAssignmentByUser() lists the whole course: only this user's own submissions go.
             if ($userResult->getUser()->getId() !== $user->getId()) {
                 continue;
             }
@@ -4729,13 +4729,13 @@ function deleteWorkItem($item_id, Course $course)
     if (empty($work_data) || 'file' !== $work_data['filetype'] || !workIsInCourseSession($item_id, $course->getId(), api_get_session_id())) {
         return false;
     }
-    $locked = api_resource_is_locked_by_gradebook($work_data['parent_id'], LINK_STUDENTPUBLICATION);
+    $locked = api_resource_is_locked_by_gradebook($work_data['parent_id'], LINK_ASSIGNMENT);
     $course_id = $course->getId();
     $sessionId = api_get_session_id();
     // get_work_data_by_id() does not carry the reviewer: a submission that has been reviewed is frozen.
     $qualificatorId = Container::getEntityManager()->createQueryBuilder()
         ->select('w.qualificatorId AS qualificator_id')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->where('w.iid = :iid')
         ->setParameter('iid', $item_id)
         ->getQuery()
@@ -4756,7 +4756,7 @@ function deleteWorkItem($item_id, Course $course)
                 'IDENTITY(w.user) AS user_id',
                 'IDENTITY(w.publicationParent) AS parent_id'
             )
-            ->from(CStudentPublication::class, 'w')
+            ->from(CAssignment::class, 'w')
             ->where('w.iid = :iid')
             ->setParameter('iid', $item_id)
             ->getQuery()
@@ -4813,13 +4813,13 @@ function deleteWorkItem($item_id, Course $course)
             } // end of considered_working_time check section
 
             $em = Database::getManager();
-            $repo = Container::getStudentPublicationRepository();
-            /** @var CStudentPublication $work */
+            $repo = Container::getAssignmentRepository();
+            /** @var CAssignment $work */
             $work = $repo->find($item_id);
             $work->setActive(2);
             $repo->update($work);
 
-            /*$repo = Container::getStudentPublicationAssignmentRepository();
+            /*$repo = Container::getAssignmentSettingsRepository();
             $params = ['cId' => $course_id, 'publicationId' => $item_id];
 
             $items = $repo->findBy($params);
@@ -5001,7 +5001,7 @@ function getFormWork($form, $defaults = [], $workId = 0)
 
     $form->addHtml('</div>');
 
-    $skillList = SkillModel::addSkillsToForm($form, ITEM_TYPE_STUDENT_PUBLICATION, $workId);
+    $skillList = SkillModel::addSkillsToForm($form, ITEM_TYPE_ASSIGNMENT, $workId);
 
     if (!empty($defaults)) {
         $defaults['skills'] = array_keys($skillList);
@@ -5041,14 +5041,14 @@ function makeVisible($itemId, $course_info)
         return false;
     }
 
-    $repo = Container::getStudentPublicationRepository();
-    /** @var CStudentPublication $studentPublication */
-    $studentPublication = $repo->find($itemId);
-    if (null === $studentPublication) {
+    $repo = Container::getAssignmentRepository();
+    /** @var CAssignment $assignmentEntity */
+    $assignmentEntity = $repo->find($itemId);
+    if (null === $assignmentEntity) {
         return false;
     }
-    $studentPublication->setAccepted(1);
-    $repo->update($studentPublication);
+    $assignmentEntity->setAccepted(1);
+    $repo->update($assignmentEntity);
     return true;
 }
 
@@ -5070,14 +5070,14 @@ function makeInvisible($itemId, $course_info)
         return false;
     }
 
-    $repo = Container::getStudentPublicationRepository();
-    /** @var CStudentPublication $studentPublication */
-    $studentPublication = $repo->find($itemId);
-    if (null === $studentPublication) {
+    $repo = Container::getAssignmentRepository();
+    /** @var CAssignment $assignmentEntity */
+    $assignmentEntity = $repo->find($itemId);
+    if (null === $assignmentEntity) {
         return false;
     }
-    $studentPublication->setAccepted(0);
-    $repo->update($studentPublication);
+    $assignmentEntity->setAccepted(0);
+    $repo->update($assignmentEntity);
 
     /*api_item_property_update(
         $course_info,
@@ -5101,7 +5101,7 @@ function makeInvisible($itemId, $course_info)
  */
 function generateMoveForm($item_id, $path, $courseInfo, $groupId, $sessionId)
 {
-    $work_table = Database::get_course_table(TABLE_STUDENT_PUBLICATION);
+    $work_table = Database::get_course_table(TABLE_ASSIGNMENT);
     $courseId = $courseInfo['real_id'];
     $folders = [];
     $session_id = (int) $sessionId;
@@ -5116,7 +5116,7 @@ function generateMoveForm($item_id, $path, $courseInfo, $groupId, $sessionId)
     $qb = Container::getEntityManager()->createQueryBuilder()
         ->select('w.iid AS iid', 'w.title AS title')
         ->distinct()
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->where('IDENTITY(link.course) = :courseId')
@@ -5373,8 +5373,8 @@ function getFile($id, $course_info, $download = true, $isCorrection = false, $fo
 {
     $file = getFileContents($id, $course_info, 0, $isCorrection, $forceAccessForCourseAdmins);
     if (!empty($file) && isset($file['entity'])) {
-        /** @var CStudentPublication $studentPublication */
-        $studentPublication = $file['entity'];
+        /** @var CAssignment $assignmentEntity */
+        $assignmentEntity = $file['entity'];
     }
 
     return false;
@@ -5411,18 +5411,18 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
     $courseEntity = api_get_course_entity($courseInfo['real_id']);
     $sessionEntity = api_get_session_entity($sessionId);
 
-    $repo = Container::getStudentPublicationRepository();
-    /** @var CStudentPublication $studentPublication */
-    $studentPublication = $repo->find($id);
+    $repo = Container::getAssignmentRepository();
+    /** @var CAssignment $assignmentEntity */
+    $assignmentEntity = $repo->find($id);
 
-    if (empty($studentPublication)) {
+    if (empty($assignmentEntity)) {
         return false;
     }
 
     if ($correction) {
         //$row['url'] = $row['url_correction'];
     }
-    $hasFile = $studentPublication->getResourceNode()->hasResourceFile();
+    $hasFile = $assignmentEntity->getResourceNode()->hasResourceFile();
     if (!$hasFile) {
         return false;
     }
@@ -5441,7 +5441,7 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
 
     $isAllow = allowOnlySubscribedUser(
         api_get_user_id(),
-        $studentPublication->getPublicationParent()->getIid(),
+        $assignmentEntity->getPublicationParent()->getIid(),
         $courseInfo['real_id'],
         $forceAccessForCourseAdmins
     );
@@ -5457,7 +5457,7 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
     field visibility in table item_property :
         0 => eye closed, invisible for all students
         1 => eye open
-    field accepted in table c_student_publication :
+    field accepted in table c_assignment :
         0 => eye closed, invisible for all students
         1 => eye open
     ( We should have visibility == accepted, otherwise there is an
@@ -5478,33 +5478,33 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
     (editor = teacher + admin + anybody with right api_is_allowed_to_edit)
     */
 
-    $work_is_visible = $studentPublication->isVisible($courseEntity, $sessionEntity) && $studentPublication->getAccepted();
+    $work_is_visible = $assignmentEntity->isVisible($courseEntity, $sessionEntity) && $assignmentEntity->getAccepted();
     $doc_visible_for_all = 0 === (int) $courseInfo['show_score'];
 
     $is_editor = api_is_allowed_to_edit(true, true, true);
-    $student_is_owner_of_work = user_is_author($studentPublication->getIid(), api_get_user_id());
+    $student_is_owner_of_work = user_is_author($assignmentEntity->getIid(), api_get_user_id());
 
     if ($is_editor ||
         $student_is_owner_of_work ||
         ($forceAccessForCourseAdmins && $isAllow) ||
         ($doc_visible_for_all && $work_is_visible)
     ) {
-        $title = $studentPublication->getTitle();
+        $title = $assignmentEntity->getTitle();
         $titleCorrection = '';
-        if ($correction && $studentPublication->getCorrection()) {
-            $title = $titleCorrection = $studentPublication->getCorrection()->getTitle();
+        if ($correction && $assignmentEntity->getCorrection()) {
+            $title = $titleCorrection = $assignmentEntity->getCorrection()->getTitle();
         }
         if ($hasFile) {
-            $title = $studentPublication->getResourceNode()->getResourceFiles()->first()->getTitle();
+            $title = $assignmentEntity->getResourceNode()->getResourceFiles()->first()->getTitle();
         }
 
         $title = str_replace(' ', '_', $title);
         if (false == $correction) {
-            $userInfo = $studentPublication->getUser();
+            $userInfo = $assignmentEntity->getUser();
             if ($userInfo) {
-                $date = api_get_local_time($studentPublication->getSentDate()->format('Y-m-d H:i:s'));
+                $date = api_get_local_time($assignmentEntity->getSentDate()->format('Y-m-d H:i:s'));
                 $date = str_replace([':', '-', ' '], '_', $date);
-                $title = $date.'_'.$studentPublication->getUser()->getUsername().'_'.$title;
+                $title = $date.'_'.$assignmentEntity->getUser()->getUsername().'_'.$title;
             }
         }
 
@@ -5512,7 +5512,7 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
             //'path' => $full_file_name,
             'title' => $title,
             'title_correction' => $titleCorrection,
-            'entity' => $studentPublication,
+            'entity' => $assignmentEntity,
         ];
     }
 
@@ -5524,8 +5524,8 @@ function getFileContents($id, $courseInfo, $sessionId = 0, $correction = false, 
  */
 function exportAllWork(User $user, Course $course, $format = 'pdf')
 {
-    $repo = Container::getStudentPublicationRepository();
-    $works = $repo->getStudentPublicationByUser($user, $course, null);
+    $repo = Container::getAssignmentRepository();
+    $works = $repo->getAssignmentByUser($user, $course, null);
 
     switch ($format) {
         case 'pdf':
@@ -5533,9 +5533,9 @@ function exportAllWork(User $user, Course $course, $format = 'pdf')
                 $pdf = new PDF();
                 $content = null;
                 foreach ($works as $workData) {
-                    /** @var CStudentPublication $work */
+                    /** @var CAssignment $work */
                     $work = $workData['work'];
-                    /** @var CStudentPublication[] $results */
+                    /** @var CAssignment[] $results */
                     $results = $workData['results'];
                     foreach ($results as $userResult) {
                         $content .= $userResult->getTitle();
@@ -5783,7 +5783,7 @@ function preAddAllWorkStudentCallback($p_event, &$p_header)
  */
 function getWorkCreatedByUser($userId, $courseId, $sessionId)
 {
-    $repo = Container::getStudentPublicationRepository();
+    $repo = Container::getAssignmentRepository();
 
     $courseEntity = api_get_course_entity($courseId);
     $sessionEntity = api_get_session_entity($sessionId);
@@ -5796,7 +5796,7 @@ function getWorkCreatedByUser($userId, $courseId, $sessionId)
 
     $list = [];
     if (!empty($items)) {
-        /** @var CStudentPublication $work */
+        /** @var CAssignment $work */
         foreach ($items as $work) {
             $list[] = [
                 $work->getTitle(),
@@ -5863,7 +5863,7 @@ function protectWork($courseInfo, $workId)
     }
 }
 
-function deleteCorrection(CStudentPublication $work)
+function deleteCorrection(CAssignment $work)
 {
     $correctionNode = $work->getCorrection();
     if (null !== $correctionNode) {
@@ -5917,7 +5917,7 @@ function workBelongsToCourse(int $workId, int $courseId, ?int $sessionId = null)
 
     $found = Database::getManager()->getConnection()->fetchOne(
         'SELECT w.iid
-         FROM c_student_publication w
+         FROM c_assignment w
          INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
          WHERE w.iid = :wid AND link.c_id = :cid '.$sessionCondition.'
          LIMIT 1',
@@ -5941,7 +5941,7 @@ function workIsSameOrDescendantOf(int $workId, int $ancestorId): bool
             return true;
         }
         $seen[$current] = true;
-        $parent = $connection->fetchOne('SELECT parent_id FROM c_student_publication WHERE iid = ?', [$current]);
+        $parent = $connection->fetchOne('SELECT parent_id FROM c_assignment WHERE iid = ?', [$current]);
         $current = (false === $parent || null === $parent) ? 0 : (int) $parent;
     }
 
@@ -5992,7 +5992,7 @@ function workIsInCourse(int $workId, int $courseId): bool
 
     $found = Database::getManager()->getConnection()->fetchOne(
         'SELECT w.iid
-         FROM c_student_publication w
+         FROM c_assignment w
          INNER JOIN resource_link link ON link.resource_node_id = w.resource_node_id
          WHERE w.iid = :wid AND link.c_id = :cid
          LIMIT 1',
@@ -6004,15 +6004,15 @@ function workIsInCourse(int $workId, int $courseId): bool
 
 /**
  * Attach a correction file to a submitted work, replacing the previous correction: the file becomes a child resource
- * (CStudentPublicationCorrection) of the work and the work keeps the correction name in its extensions column (the
- * old url_correction/title_correction columns of c_student_publication are gone). Returns false when the work does not
+ * (CAssignmentCorrection) of the work and the work keeps the correction name in its extensions column (the
+ * old url_correction/title_correction columns of c_assignment are gone). Returns false when the work does not
  * exist.
  */
 function attachCorrectionToWork(int $workId, UploadedFile $file, string $title): bool
 {
     $em = Container::getEntityManager();
-    $work = $em->getRepository(CStudentPublication::class)->find($workId);
-    if (!$work instanceof CStudentPublication || !$work->hasResourceNode()) {
+    $work = $em->getRepository(CAssignment::class)->find($workId);
+    if (!$work instanceof CAssignment || !$work->hasResourceNode()) {
         return false;
     }
 
@@ -6022,7 +6022,7 @@ function attachCorrectionToWork(int $workId, UploadedFile $file, string $title):
         $em->flush();
     }
 
-    $correction = new CStudentPublicationCorrection();
+    $correction = new CAssignmentCorrection();
     $correction->setTitle($title);
     $correction->setUploadFile($file);
     $correction->setParentResourceNode((int) $work->getResourceNode()->getId());
@@ -6042,7 +6042,7 @@ function workIsInCourseSession(int $workId, int $courseId, int $sessionId): bool
 {
     $qb = Container::getEntityManager()->createQueryBuilder()
         ->select('w.iid')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->where('w.iid = :workId')
@@ -6068,7 +6068,7 @@ function workItemIsInFolder(int $itemId, int $folderId): bool
     }
 
     $parent = Database::getManager()->getConnection()->fetchOne(
-        'SELECT parent_id FROM c_student_publication WHERE iid = ?',
+        'SELECT parent_id FROM c_assignment WHERE iid = ?',
         [$itemId]
     );
 
@@ -6086,7 +6086,7 @@ function workCommentFileIsDeletable(int $commentId, int $workId, int $userId, bo
     }
 
     $row = Database::getManager()->getConnection()->fetchAssociative(
-        'SELECT work_id, user_id FROM c_student_publication_comment WHERE iid = ?',
+        'SELECT work_id, user_id FROM c_assignment_comment WHERE iid = ?',
         [$commentId]
     );
     if (false === $row || (int) $row['work_id'] !== $workId) {

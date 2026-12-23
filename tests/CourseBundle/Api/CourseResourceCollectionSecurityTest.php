@@ -15,6 +15,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CAttendanceCalendar;
 use Chamilo\CourseBundle\Entity\CForum;
@@ -23,8 +25,6 @@ use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CLinkCategory;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -86,12 +86,12 @@ final class CourseResourceCollectionSecurityTest extends AbstractApiTest
         $client = $this->createClientWithCredentials($this->getUserTokenFromUser($ctx['studentA']));
         $cid = 'cid='.$ctx['courseA']->getId();
 
-        $ids = $this->getIds($client, '/api/c_student_publication_comments?'.$cid.'&publication.iid='.$submissionB->getIid());
+        $ids = $this->getIds($client, '/api/c_assignment_comments?'.$cid.'&publication.iid='.$submissionB->getIid());
         $this->assertSame([], $ids);
 
-        $ids = $this->getIds($client, '/api/c_student_publication_comments?'.$cid.'&publication.iid='.$submissionA->getIid());
-        $this->assertSame(['/api/c_student_publication_comments/'.$commentA->getIid()], $ids);
-        $this->assertNotContains('/api/c_student_publication_comments/'.$commentB->getIid(), $ids);
+        $ids = $this->getIds($client, '/api/c_assignment_comments?'.$cid.'&publication.iid='.$submissionA->getIid());
+        $this->assertSame(['/api/c_assignment_comments/'.$commentA->getIid()], $ids);
+        $this->assertNotContains('/api/c_assignment_comments/'.$commentB->getIid(), $ids);
     }
 
     public function testGroupsOfAnotherCourseAreNotListed(): void
@@ -343,11 +343,11 @@ final class CourseResourceCollectionSecurityTest extends AbstractApiTest
         return $attachment;
     }
 
-    private function createSubmission(Course $course, User $teacher, User $student, string $title): CStudentPublication
+    private function createSubmission(Course $course, User $teacher, User $student, string $title): CAssignment
     {
         $em = $this->getEntityManager();
 
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle('Assignment '.$title)
             ->setParent($course)
             ->setFiletype('folder')
@@ -359,7 +359,7 @@ final class CourseResourceCollectionSecurityTest extends AbstractApiTest
         $em->persist($assignment);
         $em->flush();
 
-        $submission = (new CStudentPublication())
+        $submission = (new CAssignment())
             ->setTitle('Submission '.$title)
             ->setParent($assignment)
             ->setPublicationParent($assignment)
@@ -376,9 +376,9 @@ final class CourseResourceCollectionSecurityTest extends AbstractApiTest
         return $submission;
     }
 
-    private function createComment(CStudentPublication $submission, User $teacher): CStudentPublicationComment
+    private function createComment(CAssignment $submission, User $teacher): CAssignmentComment
     {
-        $comment = (new CStudentPublicationComment())
+        $comment = (new CAssignmentComment())
             ->setComment('Feedback')
             ->setUser($teacher)
             ->setPublication($submission)

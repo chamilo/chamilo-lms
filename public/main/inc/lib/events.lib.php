@@ -2167,7 +2167,7 @@ class Event
      * @param int    $sessionId The session in which to add the time (if any)
      * @param string $virtualTime The amount of time to be added,
      *                            in a hh:mm:ss format. If int, we consider it is expressed in hours.
-     * @param int    $workId Student publication id result
+     * @param int    $workId Assignment id result
      *
      * @return bool true on successful insertion, false otherwise
      * @throws \Doctrine\DBAL\Exception
@@ -2222,7 +2222,7 @@ class Event
             $logInfo = [
                 'c_id' => $courseId,
                 'session_id' => $sessionId,
-                'tool' => TOOL_STUDENTPUBLICATION,
+                'tool' => TOOL_ASSIGNMENT,
                 'date_reg' => $loginDate,
                 'action' => 'add_work_start_'.$workId,
                 'action_details' => $virtualTime,
@@ -2234,7 +2234,7 @@ class Event
             $logInfo = [
                 'c_id' => $courseId,
                 'session_id' => $sessionId,
-                'tool' => TOOL_STUDENTPUBLICATION,
+                'tool' => TOOL_ASSIGNMENT,
                 'date_reg' => $logoutDate,
                 'action' => 'add_work_end_'.$workId,
                 'action_details' => $virtualTime,
@@ -2370,7 +2370,7 @@ class Event
                     ->andWhere('t.actionDetails = :details')
                     ->andWhere('t.action = :action')
                     ->setMaxResults(1)
-                    ->setParameter('tool', TOOL_STUDENTPUBLICATION)
+                    ->setParameter('tool', TOOL_ASSIGNMENT)
                     ->setParameter('courseId', (int) $courseId)
                     ->setParameter('sessionId', (int) $sessionId)
                     ->setParameter('userId', (int) $userId)

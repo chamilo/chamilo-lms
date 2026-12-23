@@ -61,7 +61,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
     private function publishedWork(int $courseId, ?int $parent = null, int $accepted = 1, int $active = 1): int
     {
         $admin = $this->getUser('admin')->getId();
-        $this->conn->insert('c_student_publication', [
+        $this->conn->insert('c_assignment', [
             'parent_id' => $parent,
             'user_id' => $admin,
             'title' => 'wp_work_'.(++$this->seq),
@@ -80,7 +80,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         ]);
         $workId = (int) $this->conn->lastInsertId();
 
-        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'student_publications'");
+        $typeId = (int) $this->conn->fetchOne("SELECT id FROM resource_type WHERE title = 'assignments'");
         $now = '2020-01-01 00:00:00';
         $this->conn->executeStatement(
             'INSERT INTO resource_node (resource_type_id, creator_id, title, slug, level, path, created_at, updated_at, public, uuid)
@@ -88,7 +88,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
             [$typeId, $admin, 'wp_node_'.$workId, 'wp-node-'.$workId, 'wp-node-'.$workId.'/', $now, $now, Uuid::v4()->toBinary()]
         );
         $nodeId = (int) $this->conn->lastInsertId();
-        $this->conn->update('c_student_publication', ['resource_node_id' => $nodeId], ['iid' => $workId]);
+        $this->conn->update('c_assignment', ['resource_node_id' => $nodeId], ['iid' => $workId]);
         $this->conn->insert('resource_link', [
             'resource_node_id' => $nodeId,
             'c_id' => $courseId,
@@ -105,12 +105,12 @@ final class WorkAccessControlPagesTest extends KernelTestCase
 
     private function accepted(int $workId): int
     {
-        return (int) $this->conn->fetchOne('SELECT accepted FROM c_student_publication WHERE iid = ?', [$workId]);
+        return (int) $this->conn->fetchOne('SELECT accepted FROM c_assignment WHERE iid = ?', [$workId]);
     }
 
     private function active(int $workId): int
     {
-        return (int) $this->conn->fetchOne('SELECT active FROM c_student_publication WHERE iid = ?', [$workId]);
+        return (int) $this->conn->fetchOne('SELECT active FROM c_assignment WHERE iid = ?', [$workId]);
     }
 
     public function testWorkIsInCourseIgnoresTheSessionButNotTheCourse(): void
@@ -189,7 +189,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         $withFile = function (int $courseId): int {
             $folder = $this->publishedWork($courseId);
             $work = $this->publishedWork($courseId, $folder);
-            $nodeId = (int) $this->conn->fetchOne('SELECT resource_node_id FROM c_student_publication WHERE iid = ?', [$work]);
+            $nodeId = (int) $this->conn->fetchOne('SELECT resource_node_id FROM c_assignment WHERE iid = ?', [$work]);
             $this->conn->insert('resource_file', [
                 'resource_node_id' => $nodeId,
                 'title' => 'wp_file.txt',
@@ -212,7 +212,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
     public function testDeleteDirWorkRefusesAFolderOfAnotherCourse(): void
     {
         $id = $this->publishedWork(2);
-        $this->conn->update('c_student_publication', ['filetype' => 'folder'], ['iid' => $id]);
+        $this->conn->update('c_assignment', ['filetype' => 'folder'], ['iid' => $id]);
 
         $this->assertFalse(deleteDirWork($id, 1));
         $this->assertSame(1, $this->active($id), 'the foreign folder must not be deleted');
@@ -221,7 +221,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
     public function testProcessWorkFormRefusesAFolderOfAnotherCourse(): void
     {
         $id = $this->publishedWork(2);
-        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication');
+        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment');
 
         $result = processWorkForm(
             ['iid' => $id],
@@ -233,7 +233,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         );
 
         $this->assertNull($result);
-        $this->assertSame($before, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication'));
+        $this->assertSame($before, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment'));
     }
 
     /**
@@ -247,11 +247,11 @@ final class WorkAccessControlPagesTest extends KernelTestCase
         $future = gmdate('Y-m-d H:i:s', time() + 86400);
 
         $this->logInLegacy($learner);
-        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication');
+        $before = (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment');
         [$result, $errors] = $this->submitToAssignmentEndingOn($past, (int) $learner->getId());
         $this->assertNull($result);
         $this->assertContains('End date already passed', $errors, 'a late submission is refused');
-        $this->assertSame($before + 1, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_student_publication'), 'only the assignment was added');
+        $this->assertSame($before + 1, (int) $this->conn->fetchOne('SELECT COUNT(*) FROM c_assignment'), 'only the assignment was added');
 
         // The test platform refuses the file itself (disk quota): only the end date check matters here.
         [, $errors] = $this->submitToAssignmentEndingOn($future, (int) $learner->getId());
@@ -288,8 +288,8 @@ final class WorkAccessControlPagesTest extends KernelTestCase
     private function submitToAssignmentEndingOn(string $endsOn, int $userId): array
     {
         $folder = $this->publishedWork(1);
-        $this->conn->update('c_student_publication', ['filetype' => 'folder'], ['iid' => $folder]);
-        $this->conn->insert('c_student_publication_assignment', [
+        $this->conn->update('c_assignment', ['filetype' => 'folder'], ['iid' => $folder]);
+        $this->conn->insert('c_assignment_settings', [
             'publication_id' => $folder,
             'ends_on' => $endsOn,
             'add_to_calendar' => 0,
@@ -314,7 +314,7 @@ final class WorkAccessControlPagesTest extends KernelTestCase
 
     private function comment(int $workId, int $userId): int
     {
-        $this->conn->insert('c_student_publication_comment', [
+        $this->conn->insert('c_assignment_comment', [
             'work_id' => $workId,
             'user_id' => $userId,
             'comment' => 'wp_comment',

@@ -81,7 +81,7 @@ final class HrmAssignmentController extends AbstractController
         $links = $this->em->createQueryBuilder()->select('r', 'item')->from($relation, 'r')
             ->innerJoin('r.'.$field, 'item')
             ->andWhere('r.'.$owner.' = :target AND r.relationType = :type')
-            ->setParameter('target', $target)->setParameter('type', $type)
+            ->setParameter('target', (int) $target->getId())->setParameter('type', $type)
         ;
         $this->scope($links, $membership, $field, $url, $courses);
         $editable = [];
@@ -104,7 +104,7 @@ final class HrmAssignmentController extends AbstractController
         $revision = hash('sha256', serialize($state));
         $available = $this->em->createQueryBuilder()->select('item')->from($courses ? Course::class : User::class, 'item')
             ->andWhere('NOT EXISTS (SELECT existing.id FROM '.$relation.' existing WHERE existing.'.$field.' = item AND existing.'.$owner.' = :target AND existing.relationType = :type)')
-            ->setParameter('target', $target)->setParameter('type', $type)
+            ->setParameter('target', (int) $target->getId())->setParameter('type', $type)
         ;
         $this->scope($available, $membership, $field, $url, $courses);
         if ($multiple) {
@@ -146,7 +146,7 @@ final class HrmAssignmentController extends AbstractController
     private function scope(QueryBuilder $qb, string $membership, string $field, AccessUrl $url, bool $courses): void
     {
         $qb->innerJoin($membership, 'p', 'WITH', 'p.'.$field.' = item')
-            ->andWhere('p.url = :url')->setParameter('url', $url)
+            ->andWhere('p.url = :url')->setParameter('url', (int) $url->getId())
         ;
         if ($courses) {
             $qb->andWhere('item.deletedAt IS NULL');
@@ -207,7 +207,7 @@ final class HrmAssignmentController extends AbstractController
                 if ($link instanceof UserRelUser) {
                     $this->em->createQueryBuilder()->delete(UserRelUser::class, 'r')
                         ->where('r.id = :id AND r.friend = :target AND r.relationType = :type')
-                        ->setParameter('id', $link->getId())->setParameter('target', $target)->setParameter('type', $type)
+                        ->setParameter('id', $link->getId())->setParameter('target', (int) $target->getId())->setParameter('type', $type)
                         ->getQuery()->execute()
                     ;
                 } else {

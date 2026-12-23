@@ -7,7 +7,7 @@
             {% set icon = 'bookmark' %}
         {% elseif normalizedType in ['quiz', 'exercise', 'test'] %}
             {% set icon = 'clipboard-text-outline' %}
-        {% elseif normalizedType in ['student_publication', 'assignment', 'work', 'homework'] %}
+        {% elseif normalizedType in ['assignment', 'work', 'homework'] %}
             {% set icon = 'file-upload-outline' %}
         {% elseif normalizedType in ['forum', 'thread'] %}
             {% set icon = 'forum-outline' %}

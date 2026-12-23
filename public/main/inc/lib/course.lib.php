@@ -386,7 +386,7 @@ class CourseManager
         $deleteUsersOfCourse(Database::get_course_table(TABLE_GROUP_USER));
         $deleteUsersOfCourse(Database::get_course_table(TABLE_GROUP_TUTOR));
 
-        // Erase user student publications (works) in the course - by André Boivin
+        // Erase user assignments (works) in the course - by André Boivin
         // @todo this should be handled by doctrine.
         /*if (!empty($userList)) {
             foreach ($userList as $userId) {

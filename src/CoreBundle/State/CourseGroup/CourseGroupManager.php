@@ -813,7 +813,7 @@ final readonly class CourseGroupManager
                 'label' => 'Assignments',
                 'icon' => 'file-text',
                 'url' => $courseRedirect($this->router->generate('chamilo_core_course_redirect_tool', [
-                    'toolName' => 'student_publication',
+                    'toolName' => 'assignment',
                     'cid' => (int) $course->getId(),
                 ]), $query),
             ],

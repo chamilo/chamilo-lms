@@ -18,10 +18,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CAttendance;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -346,8 +346,8 @@ final readonly class GradebookLinkActionProcessor implements ProcessorInterface
             return;
         }
 
-        if (GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION === $type
-            && $resource instanceof CStudentPublication
+        if (GradebookLinkResourceResolver::LINK_ASSIGNMENT === $type
+            && $resource instanceof CAssignment
             && self::SYNC_CREATE !== $mode
         ) {
             $resource->setWeight($weight);

@@ -236,7 +236,7 @@ class CreateSessionWithUsersAndCoursesAction
             $copies[] = ['base' => $category, 'copy' => $newCategory];
 
             foreach ($category->getLinks() as $link) {
-                if (GradebookLinkResourceResolver::LINK_STUDENT_PUBLICATION === $link->getType()) {
+                if (GradebookLinkResourceResolver::LINK_ASSIGNMENT === $link->getType()) {
                     $assignment = $this->assignmentDuplicator->duplicateGradebookAssignment($link->getResourceNode(), $course, $session);
                     $newLink = (new GradebookLink())
                         ->setType($link->getType())

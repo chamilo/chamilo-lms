@@ -116,7 +116,7 @@ final readonly class AdministrativeCourseCreator
                 ->select('MIN(r.sort)')
                 ->from(CourseRelUser::class, 'r')
                 ->where('r.user = :user AND r.userCourseCat = 0')
-                ->setParameter('user', $tutor)
+                ->setParameter('user', (int) $tutor->getId())
                 ->getQuery()->getSingleScalarResult()
             ;
             if (null !== $sort) {
@@ -124,7 +124,7 @@ final readonly class AdministrativeCourseCreator
                     ->update(CourseRelUser::class, 'r')
                     ->set('r.sort', 'r.sort + 1')
                     ->where('r.user = :user AND r.userCourseCat = 0')
-                    ->setParameter('user', $tutor)
+                    ->setParameter('user', (int) $tutor->getId())
                     ->getQuery()->execute()
                 ;
             }

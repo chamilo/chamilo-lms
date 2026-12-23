@@ -199,7 +199,7 @@ if ($hasBrowseAccess) {
     }
 
     if (GroupManager::TOOL_NOT_AVAILABLE != $groupEntity->getWorkState()) {
-        $params = ['toolName' => 'student_publication', 'cid' => $courseId];
+        $params = ['toolName' => 'assignment', 'cid' => $courseId];
         $url = Container::getRouter()->generate('chamilo_core_course_redirect_tool', $params).'?'.api_get_cidreq();
         $actions_array[] = [
             'url' => $url,

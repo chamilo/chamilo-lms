@@ -5404,7 +5404,7 @@ Given("I open the GH8083 assignment reminder page with mock recipients", async (
   // Axios sends reminders from the page. Page routing takes precedence over
   // context routing; either interception path fulfills without real mail.
   await page.route(`**${reminderPath}*`, recordReminder)
-  await page.route(`**/api/c_student_publications/${assignmentId}*`, (route) =>
+  await page.route(`**/api/c_assignments/${assignmentId}*`, (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",

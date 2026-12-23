@@ -3,7 +3,7 @@
 /* For licensing terms, see /license.txt */
 
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 require_once '../../inc/global.inc.php';
@@ -16,8 +16,8 @@ api_set_more_memory_and_time_limits();
 api_protect_course_script();
 
 // DISABLED: the script let any course member push an arbitrary work id to the external service. The body below
-// was rewritten on the 2.x work model (CStudentPublication and the file of its resource node, instead of the
-// removed c_student_publication.id/c_id/url columns and the course directory) but it could NOT be run against
+// was rewritten on the 2.x work model (CAssignment and the file of its resource node, instead of the
+// removed c_assignment.id/c_id/url columns and the course directory) but it could NOT be run against
 // the Compilatio service, so it is not verified end to end. Before removing the denial: restrict the script to
 // teachers (api_is_allowed_to_edit()), then try it against a Compilatio account.
 api_not_allowed(true);
@@ -97,7 +97,7 @@ function compilatioGetWork(int $workId): ?array
 {
     $work = Container::getEntityManager()->createQueryBuilder()
         ->select('w')
-        ->from(CStudentPublication::class, 'w')
+        ->from(CAssignment::class, 'w')
         ->innerJoin('w.resourceNode', 'node')
         ->innerJoin('node.resourceLinks', 'link')
         ->where('w.iid = :id')
@@ -108,7 +108,7 @@ function compilatioGetWork(int $workId): ?array
         ->getQuery()
         ->getOneOrNullResult()
     ;
-    if (!$work instanceof CStudentPublication) {
+    if (!$work instanceof CAssignment) {
         return null;
     }
 

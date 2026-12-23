@@ -85,7 +85,7 @@ import Column from "primevue/column"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
 import TeacherSubmissionList from "./TeacherSubmissionList.vue"
-import cStudentPublicationService from "../../services/cstudentpublication"
+import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"
 import { useSecurityStore } from "../../store/securityStore"
 import { getCourseContext } from "../../utils/courseContext"
@@ -145,7 +145,7 @@ watch(
 async function loadData() {
   loading.value = true
   try {
-    const response = await cStudentPublicationService.getAssignmentSubmissionGroupsForTeacher({
+    const response = await assignmentService.getAssignmentSubmissionGroupsForTeacher({
       assignmentId: props.assignmentId,
       page: loadParams.page,
       itemsPerPage: loadParams.itemsPerPage,

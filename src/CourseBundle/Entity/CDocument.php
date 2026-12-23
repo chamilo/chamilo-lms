@@ -368,7 +368,7 @@ class CDocument extends AbstractResource implements ResourceInterface, ResourceS
     #[ORM\GeneratedValue]
     protected ?int $iid = null;
 
-    #[Groups(['document:read', 'document:write', 'document:browse', 'student_publication_rel_document:read'])]
+    #[Groups(['document:read', 'document:write', 'document:browse', 'assignment_rel_document:read'])]
     #[Assert\NotBlank]
     #[ORM\Column(name: 'title', type: 'text', nullable: false)]
     protected string $title;

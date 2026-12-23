@@ -14,7 +14,7 @@ use ApiPlatform\Metadata\Post;
 use Chamilo\CoreBundle\State\Mobile\MobileAssignmentSubmissionDeleteProcessor;
 use Chamilo\CoreBundle\State\Mobile\MobileAssignmentSubmissionProcessor;
 use Chamilo\CoreBundle\State\Mobile\MobileAssignmentSubmissionUpdateProcessor;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use LogicException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -72,7 +72,7 @@ final class MobileAssignmentSubmission
     #[Groups(['mobile_assignment_submission:read'])]
     public bool $hasFile;
 
-    public static function fromSubmission(CStudentPublication $submission): self
+    public static function fromSubmission(CAssignment $submission): self
     {
         $id = $submission->getIid();
         $sentDate = $submission->getSentDate();

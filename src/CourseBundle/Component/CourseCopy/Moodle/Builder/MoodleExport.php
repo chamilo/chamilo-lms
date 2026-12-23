@@ -966,7 +966,7 @@ class MoodleExport
                 } elseif ('link' === $itemType) {
                     $moduleName = 'url';
                     $instanceId = is_numeric($path) ? (int) $path : null;
-                } elseif ('student_publication' === $itemType || 'work' === $itemType) {
+                } elseif (\in_array($itemType, ['assignment', 'student_publication', 'work'], true)) {
                     $moduleName = 'assign';
                     $instanceId = is_numeric($path) ? (int) $path : null;
                 } elseif ('survey' === $itemType) {
@@ -1725,7 +1725,7 @@ class MoodleExport
     private function normalizeItemTypeForLpComparison(string $type): string
     {
         return match ($type) {
-            'student_publication', 'work', 'assign' => 'work',
+            'assignment', 'student_publication', 'work', 'assign' => 'work',
             'link', 'url' => 'link',
             'survey', 'feedback' => 'survey',
             'page', 'resource' => 'document',

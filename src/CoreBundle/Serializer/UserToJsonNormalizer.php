@@ -24,6 +24,8 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserCourseCategory;
 use Chamilo\CoreBundle\Entity\UserRelCourseVote;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CAssignmentComment;
 use Chamilo\CourseBundle\Entity\CAttendanceResult;
 use Chamilo\CourseBundle\Entity\CAttendanceSheet;
 use Chamilo\CourseBundle\Entity\CDropboxFeedback;
@@ -34,8 +36,6 @@ use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\CourseBundle\Entity\CLpView;
 use Chamilo\CourseBundle\Entity\CNotebook;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
-use Chamilo\CourseBundle\Entity\CStudentPublicationComment;
 use Chamilo\CourseBundle\Entity\CSurveyAnswer;
 use Chamilo\CourseBundle\Entity\CWiki;
 use DateTimeInterface;
@@ -441,16 +441,16 @@ final class UserToJsonNormalizer
             $cLpView[] = implode(', ', $list);
         }
 
-        // Student Publications
-        $result = $em->getRepository(CStudentPublication::class)->findBy(['user' => $userId]);
-        $cStudentPublication = [];
+        // Assignments
+        $result = $em->getRepository(CAssignment::class)->findBy(['user' => $userId]);
+        $cAssignment = [];
         foreach ($result as $item) {
-            $cStudentPublication[] = 'Title: '.$item->getTitle();
+            $cAssignment[] = 'Title: '.$item->getTitle();
         }
 
-        // Student Publication Comments
-        $result = $em->getRepository(CStudentPublicationComment::class)->findBy(['user' => $userId]);
-        $cStudentPublicationComment = [];
+        // Assignment Comments
+        $result = $em->getRepository(CAssignmentComment::class)->findBy(['user' => $userId]);
+        $cAssignmentComment = [];
         foreach ($result as $item) {
             $date = $item->getSentAt()?->format($dateFormat) ?? '';
             $list = [
@@ -458,7 +458,7 @@ final class UserToJsonNormalizer
                 'File '.$item->getFile(),
                 'Date: '.$date,
             ];
-            $cStudentPublicationComment[] = implode(', ', $list);
+            $cAssignmentComment[] = implode(', ', $list);
         }
 
         // Wiki
@@ -747,18 +747,18 @@ final class UserToJsonNormalizer
             ];
         }
 
-        // Student Publications
-        $cStudentPublications = $em->getRepository(CStudentPublication::class)->findBy(['user' => $userId]);
-        foreach ($cStudentPublications as $item) {
-            $personalData['StudentPublications'][] = [
+        // Assignments
+        $cAssignments = $em->getRepository(CAssignment::class)->findBy(['user' => $userId]);
+        foreach ($cAssignments as $item) {
+            $personalData['Assignments'][] = [
                 'Title' => $item->getTitle(),
             ];
         }
 
-        // Student Publication Comments
-        $cStudentPublicationComments = $em->getRepository(CStudentPublicationComment::class)->findBy(['user' => $userId]);
-        foreach ($cStudentPublicationComments as $item) {
-            $personalData['StudentPublicationComments'][] = [
+        // Assignment Comments
+        $cAssignmentComments = $em->getRepository(CAssignmentComment::class)->findBy(['user' => $userId]);
+        foreach ($cAssignmentComments as $item) {
+            $personalData['AssignmentComments'][] = [
                 'Comment' => $item->getComment(),
                 'File' => $item->getFile(),
                 'Date' => $item->getSentAt()?->format($dateFormat) ?? '',

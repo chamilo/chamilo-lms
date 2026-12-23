@@ -2,7 +2,7 @@
 # on one of its submissions. The creator follows a new assignment automatically and
 # can unfollow it; learners never see the toggle. The e-mails themselves (who gets
 # them, the course-wide master switch) are covered by PHPUnit
-# (AssignmentFeedbackNotifierTest, StudentPublicationFollowTest), not here.
+# (AssignmentFeedbackNotifierTest, AssignmentFollowTest), not here.
 # The toggle is a BaseButton (data-testid="assignment-follow-toggle") labelled
 # "Following" with a bell icon, or "Follow" with a crossed-out bell. "Follow" alone
 # is a substring of the assignment's own title, so the state is asserted on the

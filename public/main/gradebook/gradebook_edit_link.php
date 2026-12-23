@@ -108,10 +108,10 @@ if ($form->validate()) {
         GradebookUtils::setForumThreadWeight((int) $resourceId, (float) api_float_val($final_weight));
     }
 
-    if (LINK_STUDENTPUBLICATION == $link->get_type()) {
+    if (LINK_ASSIGNMENT == $link->get_type()) {
         $em
             ->createQuery('
-                UPDATE Chamilo\CourseBundle\Entity\CStudentPublication w
+                UPDATE Chamilo\CourseBundle\Entity\CAssignment w
                 SET w.weight = :final_weight
                 WHERE w.iid = :resourceId
             ')

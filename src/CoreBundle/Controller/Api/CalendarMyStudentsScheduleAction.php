@@ -12,8 +12,8 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CCalendarEvent;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
@@ -293,7 +293,7 @@ final class CalendarMyStudentsScheduleAction
         $qb = $this->em->createQueryBuilder();
         $qb
             ->select('DISTINCT p', 'c.title AS courseTitle')
-            ->from(CStudentPublication::class, 'p')
+            ->from(CAssignment::class, 'p')
             ->innerJoin('p.assignment', 'a')
             ->innerJoin('p.resourceNode', 'rn')
             ->innerJoin('rn.resourceLinks', 'rl')
@@ -316,9 +316,9 @@ final class CalendarMyStudentsScheduleAction
         $outById = [];
 
         foreach ($rows as $row) {
-            /** @var CStudentPublication|null $p */
+            /** @var CAssignment|null $p */
             $p = \is_array($row) ? ($row[0] ?? null) : $row;
-            if (!$p instanceof CStudentPublication) {
+            if (!$p instanceof CAssignment) {
                 continue;
             }
 

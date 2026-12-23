@@ -12,7 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -188,9 +188,9 @@ final class PendingAssignmentControllerTest extends AbstractApiTest
         self::getContainer()->get(CourseRepository::class)->update($course);
     }
 
-    private function folder(Course $course, string $title, ?Session $session = null): CStudentPublication
+    private function folder(Course $course, string $title, ?Session $session = null): CAssignment
     {
-        $folder = (new CStudentPublication())
+        $folder = (new CAssignment())
             ->setTitle($title)
             ->setParent($course)
             ->setFiletype('folder')
@@ -209,12 +209,12 @@ final class PendingAssignmentControllerTest extends AbstractApiTest
     /**
      * @param array{qualification?: float, qualificatorId?: int, active?: int, visibility?: int, sentDate?: DateTime} $options
      */
-    private function submission(CStudentPublication $folder, User $learner, string $title, array $options = [], ?Session $session = null): void
+    private function submission(CAssignment $folder, User $learner, string $title, array $options = [], ?Session $session = null): void
     {
         $course = $folder->getFirstResourceLink()?->getCourse();
         $this->assertNotNull($course);
 
-        $submission = (new CStudentPublication())
+        $submission = (new CAssignment())
             ->setTitle($title)
             ->setPublicationParent($folder)
             ->setParent($folder)

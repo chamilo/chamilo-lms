@@ -376,7 +376,7 @@ final readonly class GlobalReportingSectionQueryService
         $testMetrics = $this->getAdminCourseTestMetrics($pageCourseIds);
         $messageMetrics = $this->getTrackedCourseResourceCounts('c_forum_post', $pageCourseIds, 0);
         $assignmentMetrics = $this->getTrackedCourseResourceCounts(
-            'c_student_publication',
+            'c_assignment',
             $pageCourseIds,
             0,
         );
@@ -1313,7 +1313,7 @@ final readonly class GlobalReportingSectionQueryService
                     SELECT resource_link.c_id,
                            COALESCE(resource_link.session_id, 0) AS session_id,
                            COUNT(publication.iid) AS assignments
-                      FROM c_student_publication publication
+                      FROM c_assignment publication
                       INNER JOIN resource_link ON resource_link.resource_node_id = publication.resource_node_id
                      WHERE publication.user_id = :userId
                        AND publication.parent_id IS NOT NULL
@@ -2984,13 +2984,13 @@ final readonly class GlobalReportingSectionQueryService
      */
     private function assignmentDetailRows(int $userId, int $courseId, int $sessionId): array
     {
-        if (!$this->hasTables(['c_student_publication', 'resource_link'])) {
+        if (!$this->hasTables(['c_assignment', 'resource_link'])) {
             return [];
         }
 
-        $hasAssignmentTable = $this->hasTables(['c_student_publication_assignment']);
+        $hasAssignmentTable = $this->hasTables(['c_assignment_settings']);
         $assignmentJoin = $hasAssignmentTable
-            ? ' LEFT JOIN c_student_publication_assignment assignment ON assignment.publication_id = parent.iid'
+            ? ' LEFT JOIN c_assignment_settings assignment ON assignment.publication_id = parent.iid'
             : '';
         $deadlineSelect = $hasAssignmentTable ? 'assignment.expires_on AS deadline' : 'NULL AS deadline';
         $sessionCondition = $sessionId > 0
@@ -3016,8 +3016,8 @@ final readonly class GlobalReportingSectionQueryService
                     result.sent_date AS sentDate,
                     '.$deadlineSelect.',
                     COALESCE(result.duration, 0) AS workTime
-               FROM c_student_publication result
-               INNER JOIN c_student_publication parent ON parent.iid = result.parent_id
+               FROM c_assignment result
+               INNER JOIN c_assignment parent ON parent.iid = result.parent_id
                INNER JOIN resource_link ON resource_link.resource_node_id = result.resource_node_id'.$assignmentJoin.'
               WHERE result.user_id = :userId
                 AND resource_link.c_id = :courseId
@@ -3511,7 +3511,7 @@ final readonly class GlobalReportingSectionQueryService
         $thematicProgressByCourse = $this->getTrackedCourseThematicProgress($pageCourseIds, $sessionId);
         $forumPostsByCourse = $this->getTrackedCourseResourceCounts('c_forum_post', $pageCourseIds, $sessionId);
         $assignmentsByCourse = $this->getTrackedCourseResourceCounts(
-            'c_student_publication',
+            'c_assignment',
             $pageCourseIds,
             $sessionId,
         );
@@ -3982,7 +3982,7 @@ final readonly class GlobalReportingSectionQueryService
     {
         if (
             [] === $courseIds
-            || !\in_array($resourceTable, ['c_forum_post', 'c_student_publication'], true)
+            || !\in_array($resourceTable, ['c_forum_post', 'c_assignment'], true)
             || !$this->hasTables([$resourceTable, 'resource_link'])
         ) {
             return [];
@@ -6673,7 +6673,7 @@ final readonly class GlobalReportingSectionQueryService
                     ), 0) AS messages,
                     COALESCE((
                         SELECT COUNT(publication.iid)
-                          FROM c_student_publication publication
+                          FROM c_assignment publication
                           INNER JOIN resource_link publication_link
                               ON publication_link.resource_node_id = publication.resource_node_id
                          WHERE publication.user_id = membership.user_id
@@ -7149,7 +7149,7 @@ final readonly class GlobalReportingSectionQueryService
      */
     private function getLastSentWorkDates(int $sessionId, array $courseIds, array $userIds): array
     {
-        if ([] === $courseIds || [] === $userIds || !$this->hasTables(['c_student_publication', 'resource_link'])) {
+        if ([] === $courseIds || [] === $userIds || !$this->hasTables(['c_assignment', 'resource_link'])) {
             return [];
         }
 
@@ -7157,7 +7157,7 @@ final readonly class GlobalReportingSectionQueryService
             'SELECT publication.user_id AS userId,
                     resource_link.c_id AS courseId,
                     MAX(publication.sent_date) AS sentDate
-               FROM c_student_publication publication
+               FROM c_assignment publication
                INNER JOIN resource_link ON resource_link.resource_node_id = publication.resource_node_id
               WHERE resource_link.session_id = :sessionId
                 AND resource_link.c_id IN (:courseIds)

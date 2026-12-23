@@ -539,20 +539,23 @@ onMounted(() => loadReporting(selectedStudentId.value))
 
     <section
       v-if="recycleOpen && !selfMode"
-      class="lp-report-no-print flex flex-col gap-3 rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="lp-report-no-print flex flex-col gap-3"
     >
-      <div class="flex items-center justify-between gap-3">
-        <h3 class="font-semibold">{{ t("Recycle bin") }}</h3>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Recycle bin')"
+        size="3"
+      >
         <BaseButton
+          :disabled="recycleLoading"
           :label="t('Refresh')"
           icon="refresh"
           only-icon
           size="small"
           type="secondary-text"
-          :disabled="recycleLoading"
           @click="loadRecycleBin"
         />
-      </div>
+      </SectionHeader>
       <BaseTable
         :is-loading="recycleLoading"
         :total-items="recycleItems.length"
@@ -589,7 +592,7 @@ onMounted(() => loadReporting(selectedStudentId.value))
 
     <div
       v-if="!selfMode"
-      class="lp-report-no-print flex flex-col gap-4 rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="lp-report-no-print flex flex-col gap-4"
     >
       <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div class="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-end">
@@ -741,20 +744,14 @@ onMounted(() => loadReporting(selectedStudentId.value))
 
     <section
       v-if="report?.detail?.user"
-      class="lp-report-no-print flex flex-col gap-4 rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="lp-report-no-print flex flex-col gap-4"
     >
-      <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div>
-          <h2 class="text-xl font-semibold text-gray-90">
-            {{ selectedLearner?.firstname }} {{ selectedLearner?.lastname }}
-          </h2>
-          <p class="text-sm text-gray-90">
-            {{ selectedLearner?.username
-            }}<template v-if="selectedLearner?.email"> · {{ selectedLearner.email }}</template>
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-end gap-1">
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${selectedLearner?.firstname || ''} ${selectedLearner?.lastname || ''}`"
+          size="3"
+        >
           <BaseButton
             v-if="!report.reducedReport"
             :label="showAllAttempts ? t('Hide all attempts') : t('Show all attempts')"
@@ -781,7 +778,11 @@ onMounted(() => loadReporting(selectedStudentId.value))
             type="tertiary-alternative"
             @click="closeLearnerDetail"
           />
-        </div>
+        </SectionHeader>
+        <p class="text-body-2 text-gray-90">
+          {{ selectedLearner?.username
+          }}<template v-if="selectedLearner?.email"> · {{ selectedLearner.email }}</template>
+        </p>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

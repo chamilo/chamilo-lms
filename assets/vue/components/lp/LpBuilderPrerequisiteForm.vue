@@ -5,6 +5,7 @@ import RadioButton from "primevue/radiobutton"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../basecomponents/BaseInputNumber.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import lpService from "../../services/lpService"
 const props = defineProps({
@@ -129,9 +130,11 @@ async function savePrerequisite() {
 </script>
 <template>
   <div class="space-y-4">
-    <div class="text-h4 font-semibold text-gray-90">
-      {{ t("Add/edit prerequisites") }} {{ item.displayTitle || item.title }}
-    </div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Add/edit prerequisites')"
+      size="3"
+    />
     <div class="overflow-hidden rounded-lg border border-gray-25 bg-white">
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-20">
@@ -226,7 +229,7 @@ async function savePrerequisite() {
           :is-loading="saving"
           :label="t('Save prerequisites settings')"
           icon="save"
-          type="primary"
+          type="success"
           @click="savePrerequisite"
         />
       </div>

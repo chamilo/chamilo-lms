@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseInputNumber from "../basecomponents/BaseInputNumber.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import lpService from "../../services/lpService"
 
@@ -111,12 +112,14 @@ async function save() {
 
 <template>
   <div class="space-y-4">
-    <div class="text-h4 font-semibold text-gray-90">
-      {{ t("Author") }} / {{ t("Price") }}
-    </div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="`${t('Author')} / ${t('Price')}`"
+      size="3"
+    />
 
     <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(280px,36%)]">
-      <div class="rounded-lg border border-gray-20 p-4">
+      <div>
         <div class="mb-3 flex items-center justify-between gap-2 border-b border-gray-20 pb-3">
           <div class="font-semibold text-gray-90">
             {{ t("Select items") }}
@@ -136,7 +139,7 @@ async function save() {
           <div
             v-for="item in flatItems"
             :key="item.id"
-            class="rounded-lg border border-gray-20 px-3 py-2"
+            class="px-3"
           >
             <BaseCheckbox
               :id="`lp-bulk-author-price-item-${item.id}`"
@@ -166,10 +169,7 @@ async function save() {
       </div>
 
       <div class="space-y-4">
-        <div
-          v-if="configuration.authorsEnabled"
-          class="rounded-lg border border-gray-20 p-4"
-        >
+        <div v-if="configuration.authorsEnabled">
           <div class="mb-3 font-semibold text-gray-90">
             {{ t("Author") }}
           </div>
@@ -203,10 +203,7 @@ async function save() {
           </div>
         </div>
 
-        <div
-          v-if="configuration.priceEnabled"
-          class="rounded-lg border border-gray-20 p-4"
-        >
+        <div v-if="configuration.priceEnabled">
           <BaseInputNumber
             id="lp-bulk-author-price-value"
             v-model="price"

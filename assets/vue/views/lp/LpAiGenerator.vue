@@ -31,7 +31,7 @@
       class="mx-auto flex w-full max-w-6xl flex-col gap-5"
       @submit.prevent="generate"
     >
-      <div class="rounded-2xl border border-gray-25 bg-white p-5">
+      <div>
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div class="flex items-center gap-4">
             <div
@@ -75,10 +75,12 @@
 
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <div class="flex flex-col gap-5">
-          <section class="rounded-2xl border border-gray-25 bg-white p-5">
-            <h2 class="mb-5 text-lg font-semibold text-gray-90">
-              {{ t("General") }}
-            </h2>
+          <section>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('General')"
+              size="3"
+            />
 
             <div class="flex flex-col gap-5">
               <BaseInputText
@@ -90,7 +92,6 @@
                 :is-invalid="topicInvalid"
                 :label="t('Topic')"
                 maxlength="255"
-                required
               />
 
               <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -115,7 +116,7 @@
             </div>
           </section>
 
-          <section class="rounded-2xl border border-gray-25 bg-white p-5">
+          <section>
             <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
               <div class="flex flex-col gap-5">
                 <div class="flex flex-col gap-2">
@@ -204,10 +205,12 @@
           </div>
         </div>
 
-        <aside class="h-fit rounded-2xl border border-gray-25 bg-white p-5 lg:sticky lg:top-4">
-          <h2 class="mb-5 text-lg font-semibold text-gray-90">
-            {{ t("Details") }}
-          </h2>
+        <aside class="h-fit lg:sticky lg:top-4">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Details')"
+            size="3"
+          />
 
           <dl class="flex flex-col gap-4 text-sm">
             <div class="flex items-start justify-between gap-4 border-b border-gray-20 pb-3">

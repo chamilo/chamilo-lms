@@ -851,12 +851,7 @@ function goBack() {
       />
     </SectionHeader>
 
-    <div
-      v-if="loading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-gray-90"
-    >
-      {{ t("Loading") }}...
-    </div>
+    <p v-if="loading">{{ t("Loading") }}...</p>
 
     <div
       v-else

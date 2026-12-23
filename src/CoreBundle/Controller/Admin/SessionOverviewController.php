@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\Room;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
@@ -715,11 +716,11 @@ final class SessionOverviewController extends AbstractController
     {
         $filters = [];
         foreach (UserManager::get_extra_fields() ?: [] as $field) {
-            if (1 != $field[8] || !\in_array((int) $field[2], [ExtraField::FIELD_TYPE_SELECT, ExtraField::FIELD_TYPE_TAG], true)) {
+            if (1 != $field[8] || !\in_array((int) $field[2], [ExtraFieldEntity::FIELD_TYPE_SELECT, ExtraFieldEntity::FIELD_TYPE_TAG], true)) {
                 continue;
             }
             $options = [];
-            if (ExtraField::FIELD_TYPE_TAG === (int) $field[2]) {
+            if (ExtraFieldEntity::FIELD_TYPE_TAG === (int) $field[2]) {
                 foreach (UserManager::get_extra_user_data_for_tags($field[1])['options'] ?? [] as $option) {
                     $options[] = ['value' => (string) $option['tag'], 'label' => (string) $option['tag']];
                 }

@@ -9,7 +9,6 @@ namespace Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Conve
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Cc1p3Convert;
 use Chamilo\CourseBundle\Entity\CLink;
-use Database;
 use DocumentManager;
 use DOMXPath;
 use Throwable;
@@ -46,7 +45,7 @@ class Cc13Resource extends Cc13Entities
             return true;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $course = api_get_course_entity(api_get_course_int_id());
         $session = api_get_session_entity((int) api_get_session_id());
 

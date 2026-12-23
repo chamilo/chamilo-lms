@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Registration;
 
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use ExtraField;
 use Security;
 
@@ -292,7 +293,7 @@ class RegistrationRulesProvider
                 continue;
             }
             $extraField->save([
-                'value_type' => ExtraField::FIELD_TYPE_CHECKBOX,
+                'value_type' => ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
                 'variable' => $condition['variable'],
                 'display_text' => $condition['displayText'],
                 'default_value' => '',

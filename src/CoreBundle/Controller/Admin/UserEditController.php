@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
@@ -20,7 +21,6 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use CourseManager;
-use Database;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
@@ -59,9 +59,9 @@ final class UserEditController extends AbstractController
     // form actually creates one tag per entry; a bare string (the old plain-
     // text fallback) got saved as a single tag containing the whole string.
     private const array MULTIPLE_VALUE_TYPES = [
-        ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-        ExtraField::FIELD_TYPE_CHECKBOX,
-        ExtraField::FIELD_TYPE_TAG,
+        ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE,
+        ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
+        ExtraFieldEntity::FIELD_TYPE_TAG,
     ];
 
     /**
@@ -309,17 +309,17 @@ final class UserEditController extends AbstractController
         }
 
         $groupedValueTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+            ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
         ];
         $geolocationValueTypes = [
-            ExtraField::FIELD_TYPE_GEOLOCALIZATION,
-            ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
+            ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION,
+            ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
         ];
         $fileValueTypes = [
-            ExtraField::FIELD_TYPE_FILE_IMAGE,
-            ExtraField::FIELD_TYPE_FILE,
+            ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE,
+            ExtraFieldEntity::FIELD_TYPE_FILE,
         ];
 
         // Grouped/geolocation/file values are deliberately kept out of $extra:
@@ -337,7 +337,7 @@ final class UserEditController extends AbstractController
             $key = 'extra_'.$field['variable'];
             $valueType = $field['valueType'];
 
-            if (ExtraField::FIELD_TYPE_DIVIDER === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_DIVIDER === $valueType) {
                 continue;
             }
 
@@ -392,13 +392,13 @@ final class UserEditController extends AbstractController
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
+            if (ExtraFieldEntity::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
                 $extra[$key] = self::filterMobilePhoneNumber((string) $payload->get($key));
 
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
+            if (ExtraFieldEntity::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
                 $extra[$key] = self::durationToSeconds((string) $payload->get($key));
 
                 continue;
@@ -699,16 +699,16 @@ final class UserEditController extends AbstractController
         $fields = $extraField->get_all([], 'option_order');
 
         $hierarchicalTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+            ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
         ];
 
         $items = [];
         foreach ($fields as $field) {
             $valueType = (int) $field['value_type'];
 
-            if (ExtraField::FIELD_TYPE_TIMEZONE === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TIMEZONE === $valueType) {
                 // FIELD_TYPE_TIMEZONE has no rows in extra_field_option at all --
                 // the legacy page populates its <select> straight from PHP's own
                 // DateTimeZone::listIdentifiers() (via api_get_timezones()), not
@@ -783,12 +783,12 @@ final class UserEditController extends AbstractController
         // -- i.e. basically every real user -- 500'd on save until this list
         // covered these three too, not just the grouped selects).
         $nonScalarValueTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-            ExtraField::FIELD_TYPE_CHECKBOX,
-            ExtraField::FIELD_TYPE_TAG,
+            ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+            ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE,
+            ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
+            ExtraFieldEntity::FIELD_TYPE_TAG,
         ];
 
         foreach ($this->buildExtraFieldDefinitions() as $field) {
@@ -798,7 +798,7 @@ final class UserEditController extends AbstractController
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_FILE_IMAGE === $field['valueType']) {
+            if (ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE === $field['valueType']) {
                 $uploadedFile = $request->files->get($key);
                 if ($uploadedFile instanceof UploadedFile) {
                     $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
@@ -820,22 +820,22 @@ final class UserEditController extends AbstractController
             }
 
             $error = match ($field['valueType']) {
-                ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
+                ExtraFieldEntity::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
                     ? null
                     : $this->translator->trans('Mobile phone number is incomplete or contains invalid characters'),
-                ExtraField::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters (a-z) and numbers (0-9)'),
-                ExtraField::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters and spaces'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters, numbers and spaces'),
-                ExtraField::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
                     ? null
                     : $this->translator->trans('Invalid format'),
                 default => null,
@@ -930,7 +930,7 @@ final class UserEditController extends AbstractController
         // correct primitive; looping it once per field is one query per field, which
         // is fine for an admin edit page loaded once per visit.
         $extraFieldValue = new ExtraFieldValue('user');
-        $fileValueTypes = [ExtraField::FIELD_TYPE_FILE_IMAGE, ExtraField::FIELD_TYPE_FILE];
+        $fileValueTypes = [ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE, ExtraFieldEntity::FIELD_TYPE_FILE];
 
         $values = [];
         foreach ((new ExtraField('user'))->get_all([], 'option_order') as $field) {
@@ -940,7 +940,7 @@ final class UserEditController extends AbstractController
             // FIELD_TYPE_TAG never has a row in the generic extra_field_values table --
             // tags live in their own tag/user_rel_tag tables instead, exactly like the
             // legacy page's own get_handler_extra_data() special-cases this same type.
-            if (ExtraField::FIELD_TYPE_TAG === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TAG === $valueType) {
                 $values[$variable] = array_values(array_map(
                     static fn (array $tag): string => $tag['tag'],
                     UserManager::get_user_tags($userId, (int) $field['id']) ?: []
@@ -955,7 +955,7 @@ final class UserEditController extends AbstractController
             }
 
             // TAG already returned above; only SELECT_MULTIPLE/CHECKBOX remain here.
-            if (\in_array($valueType, [ExtraField::FIELD_TYPE_SELECT_MULTIPLE, ExtraField::FIELD_TYPE_CHECKBOX], true)) {
+            if (\in_array($valueType, [ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE, ExtraFieldEntity::FIELD_TYPE_CHECKBOX], true)) {
                 $values[$variable] = array_column($rows, 'field_value');
 
                 continue;
@@ -965,21 +965,21 @@ final class UserEditController extends AbstractController
 
             // GEOLOCALIZATION(_COORDINATES): saved as "<address>::<lat,lng>"
             // (or just "<address>" if no coordinates were ever set).
-            if (\in_array($valueType, [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+            if (\in_array($valueType, [ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION, ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
                 $values[$variable] = array_pad(explode('::', $fieldValue, 2), 2, '');
 
                 continue;
             }
 
             // DOUBLE_SELECT / SELECT_WITH_TEXT_FIELD: saved as "<first>::<second>".
-            if (\in_array($valueType, [ExtraField::FIELD_TYPE_DOUBLE_SELECT, ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD], true)) {
+            if (\in_array($valueType, [ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT, ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD], true)) {
                 $values[$variable] = array_pad(explode('::', $fieldValue, 2), 3, '');
 
                 continue;
             }
 
             // TRIPLE_SELECT: saved as "<level1>;<level2>;<level3>".
-            if (ExtraField::FIELD_TYPE_TRIPLE_SELECT === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT === $valueType) {
                 $values[$variable] = array_pad(explode(';', $fieldValue, 3), 3, '');
 
                 continue;
@@ -1000,7 +1000,7 @@ final class UserEditController extends AbstractController
             }
 
             // DURATION: stored as raw integer seconds, displayed as "hh:mm:ss".
-            if (ExtraField::FIELD_TYPE_DURATION === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_DURATION === $valueType) {
                 $values[$variable] = is_numeric($fieldValue) ? self::secondsToDuration((int) $fieldValue) : '';
 
                 continue;
@@ -1060,10 +1060,9 @@ final class UserEditController extends AbstractController
         $items = [];
 
         foreach (self::EMAIL_TEMPLATE_TYPES as $type) {
-            $rows = Database::select(
-                'id, title, template, default_template',
-                'mail_template',
-                ['where' => ['type = ? AND url_id = ?' => [$type, $urlId]]]
+            $rows = $this->entityManager->getConnection()->fetchAllAssociative(
+                'SELECT id, title, template, default_template FROM mail_template WHERE type = ? AND url_id = ? ORDER BY id',
+                [$type, $urlId]
             );
 
             if (empty($rows)) {

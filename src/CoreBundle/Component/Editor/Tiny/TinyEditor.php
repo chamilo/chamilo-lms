@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\Templates;
 use Chamilo\CoreBundle\Framework\Container;
-use Database;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -412,7 +411,7 @@ class TinyEditor extends Editor
      */
     private function getPlatformTemplates(): array
     {
-        $entityManager = Database::getManager();
+        $entityManager = Container::getEntityManager();
         $systemTemplateRepository = $entityManager->getRepository(SystemTemplate::class);
 
         $systemTemplates = 'true' === (string) api_get_setting('language.template_activate_language_filter')
@@ -459,7 +458,7 @@ class TinyEditor extends Editor
             $userId = api_get_user_id();
         }
 
-        $entityManager = Database::getManager();
+        $entityManager = Container::getEntityManager();
         $templatesRepo = $entityManager->getRepository(Templates::class);
         $user = api_get_user_entity($userId);
         $course = $entityManager->find(Course::class, api_get_course_int_id());

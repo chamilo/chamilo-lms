@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\GradebookCertificate;
 use Chamilo\CoreBundle\Entity\PersonalFile;
@@ -400,9 +401,10 @@ class GradebookCertificateRepository extends ResourceRepository
         ;
 
         if (null !== $accessUrlId) {
-            $qb->join('course.urls', 'curl')
-                ->join('curl.url', 'url')
-                ->andWhere('url.id = :urlId')
+            // A subquery, because Doctrine refuses toIterable() on a query that joins a collection.
+            $qb->andWhere(
+                'EXISTS (SELECT 1 FROM '.AccessUrlRelCourse::class.' curl WHERE curl.course = course AND curl.url = :urlId)'
+            )
                 ->setParameter('urlId', $accessUrlId)
             ;
         }

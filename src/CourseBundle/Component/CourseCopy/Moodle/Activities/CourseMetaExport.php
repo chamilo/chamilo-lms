@@ -15,7 +15,6 @@ use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder\MoodleExport;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CTool;
-use Database;
 use Throwable;
 
 use const JSON_PRETTY_PRINT;
@@ -190,7 +189,7 @@ class CourseMetaExport
                 return ['tools' => $tools];
             }
 
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
 
             /** @var CTool[] $rows */
             $rows = $em->getRepository(CTool::class)->findBy(
@@ -243,7 +242,7 @@ class CourseMetaExport
         }
 
         try {
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
 
             /** @var CCourseSetting[] $rows */
             $rows = $em->getRepository(CCourseSetting::class)->findBy(

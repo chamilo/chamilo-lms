@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\TrackEDefault;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -208,7 +209,7 @@ final class AiDisclosureHelper
                 $fieldId = $ef->save([
                     'display_text' => 'AI-assisted',
                     'variable' => self::EXTRA_FIELD_VARIABLE_AI_ASSISTED,
-                    'value_type' => ExtraField::FIELD_TYPE_CHECKBOX,
+                    'value_type' => ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
                     'visible_to_self' => 1,
                     'visible_to_others' => 1,
                     'changeable' => 1,

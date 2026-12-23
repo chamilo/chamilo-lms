@@ -16,7 +16,7 @@ use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
-use Database;
+use Doctrine\DBAL\Connection;
 use ExtraFieldValue;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -63,6 +63,7 @@ final class UserAddController extends AbstractController
         private readonly UserCreationEnrollmentService $enrollmentService,
         private readonly UserExtraFieldFormService $extraFieldForm,
         private readonly LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
+        private readonly Connection $connection,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -438,10 +439,9 @@ final class UserAddController extends AbstractController
         $items = [];
 
         foreach (self::EMAIL_TEMPLATE_TYPES as $type) {
-            $rows = Database::select(
-                'id, title, template, default_template',
-                'mail_template',
-                ['where' => ['type = ? AND url_id = ?' => [$type, $urlId]]]
+            $rows = $this->connection->fetchAllAssociative(
+                'SELECT id, title, template, default_template FROM mail_template WHERE type = ? AND url_id = ? ORDER BY id',
+                [$type, $urlId]
             );
 
             if (empty($rows)) {

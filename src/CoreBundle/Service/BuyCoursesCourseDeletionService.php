@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\Service;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
-use Database;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
@@ -39,11 +38,11 @@ final class BuyCoursesCourseDeletionService
     public function preview(?int $subscriptionCourseId = null, ?int $courseId = null): array
     {
         $now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-        $subscriptionCourseTable = Database::get_main_table('plugin_buycourses_subscription_course');
-        $serviceSaleTable = Database::get_main_table('plugin_buycourses_service_sale');
-        $serviceTable = Database::get_main_table('plugin_buycourses_services');
-        $courseTable = Database::get_main_table('course');
-        $sessionCourseTable = Database::get_main_table('session_rel_course');
+        $subscriptionCourseTable = 'plugin_buycourses_subscription_course';
+        $serviceSaleTable = 'plugin_buycourses_service_sale';
+        $serviceTable = 'plugin_buycourses_services';
+        $courseTable = 'course';
+        $sessionCourseTable = 'session_rel_course';
 
         $sql = "SELECT sc.id AS subscription_course_id, sc.course_id, sc.service_sale_id,
                        sc.service_id, sc.user_id, sc.hidden_at,
@@ -247,7 +246,7 @@ final class BuyCoursesCourseDeletionService
                 // Keep the purchase history even if a plugin event subscriber was not loaded.
                 $deletedAt = (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format('Y-m-d H:i:s');
                 $this->connection->update(
-                    Database::get_main_table('plugin_buycourses_subscription_course'),
+                    'plugin_buycourses_subscription_course',
                     [
                         'status' => 'deleted',
                         'deleted_at' => $deletedAt,

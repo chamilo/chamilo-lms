@@ -9,7 +9,6 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Resource;
 use Chamilo\CourseBundle\Entity\CDocument;
-use Database;
 use Display;
 
 /**
@@ -404,7 +403,7 @@ class CourseSelectForm
             return null;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $course = $em->find(Course::class, $courseRealId);
         if (!$course instanceof Course) {
             return null;

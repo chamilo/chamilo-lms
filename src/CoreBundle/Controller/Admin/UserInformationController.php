@@ -17,7 +17,6 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
-use Database;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use ExtraFieldValue;
@@ -41,10 +40,6 @@ use const LOG_UNSUBSCRIBE_USER_FROM_COURSE;
 use const LOG_USER_OBJECT;
 use const PHP_SESSION_ACTIVE;
 use const STUDENT;
-use const TABLE_FORUM_MAIL_QUEUE;
-use const TABLE_FORUM_NOTIFICATION;
-use const TABLE_GROUP_TUTOR;
-use const TABLE_GROUP_USER;
 use const USER_IMAGE_SIZE_BIG;
 
 #[IsGranted('ROLE_ADMIN')]
@@ -212,12 +207,12 @@ final class UserInformationController extends AbstractController
             $hasSessions = (bool) $connection->fetchOne('SELECT 1 FROM session_rel_course WHERE c_id = ? LIMIT 1', [$courseId]);
             $hasSessionUsers = (bool) $connection->fetchOne('SELECT 1 FROM session_rel_course_rel_user WHERE c_id = ? LIMIT 1', [$courseId]);
             $studentTables = [
-                Database::get_course_table(TABLE_GROUP_USER),
-                Database::get_course_table(TABLE_FORUM_NOTIFICATION),
-                Database::get_course_table(TABLE_FORUM_MAIL_QUEUE),
+                'c_group_rel_user',
+                'c_forum_notification',
+                'c_forum_mailcue',
             ];
             // A group tutor is not a student subscription. Never remove that role from this action.
-            $tutorTable = Database::get_course_table(TABLE_GROUP_TUTOR);
+            $tutorTable = 'c_group_rel_tutor';
             if ($connection->fetchOne('SELECT 1 FROM '.$tutorTable.' WHERE c_id = ? AND user_id = ? LIMIT 1', [$courseId, $userId])) {
                 return $this->json(['error' => 'The selection has changed. Reload before saving.'], 409);
             }

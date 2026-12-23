@@ -85,15 +85,25 @@ class ExtraField
     public const int FIELD_TYPE_DATE = 6;
     public const int FIELD_TYPE_DATETIME = 7;
     public const int FIELD_TYPE_DOUBLE_SELECT = 8;
+    public const int FIELD_TYPE_DIVIDER = 9;
     public const int FIELD_TYPE_TAG = 10;
+    public const int FIELD_TYPE_TIMEZONE = 11;
     public const int FIELD_TYPE_SOCIAL_PROFILE = 12;
     public const int FIELD_TYPE_CHECKBOX = 13;
+    public const int FIELD_TYPE_MOBILE_PHONE_NUMBER = 14;
     public const int FIELD_TYPE_INTEGER = 15;
     public const int FIELD_TYPE_FILE_IMAGE = 16;
     public const int FIELD_TYPE_FLOAT = 17;
     public const int FIELD_TYPE_FILE = 18;
+    public const int FIELD_TYPE_VIDEO_URL = 19;
+    public const int FIELD_TYPE_LETTERS_ONLY = 20;
+    public const int FIELD_TYPE_ALPHANUMERIC = 21;
+    public const int FIELD_TYPE_LETTERS_SPACE = 22;
+    public const int FIELD_TYPE_ALPHANUMERIC_SPACE = 23;
     public const int FIELD_TYPE_GEOLOCALIZATION = 24;
     public const int FIELD_TYPE_GEOLOCALIZATION_COORDINATES = 25;
+    public const int FIELD_TYPE_SELECT_WITH_TEXT_FIELD = 26;
+    public const int FIELD_TYPE_TRIPLE_SELECT = 27;
     public const int FIELD_TYPE_DURATION = 28;
 
     #[Groups(['extra_field:read'])]
@@ -348,7 +358,7 @@ class ExtraField
     public function getTypeToString(): string
     {
         return match ($this->getItemType()) {
-            \ExtraField::FIELD_TYPE_RADIO, \ExtraField::FIELD_TYPE_SELECT => 'choice',
+            self::FIELD_TYPE_RADIO, self::FIELD_TYPE_SELECT => 'choice',
             default => 'text',
         };
     }

@@ -10,7 +10,6 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\CommonCartridge\Import\Cc1p3Convert;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumCategory;
-use Database;
 
 use const DIRECTORY_SEPARATOR;
 
@@ -81,7 +80,7 @@ class Cc13Forum extends Cc13Entities
             return true;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $course = api_get_course_entity(api_get_course_int_id());
         $session = api_get_session_entity(api_get_session_id());
         $catRepo = Container::getForumCategoryRepository();
@@ -154,7 +153,7 @@ class Cc13Forum extends Cc13Entities
         }
 
         // 2) Fallback: manual DQL with join to resourceNode and its parent
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $qb = $em->createQueryBuilder();
         $qb->select('c')
             ->from(CForumCategory::class, 'c')

@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use ChamiloSession as Session;
-use Database;
 use DateInterval;
 use DateTime;
 use DateTimeZone;
@@ -206,23 +205,10 @@ class ChamiloHelper
     public static function getCourseIdByDirectory(?string $directory = null): int
     {
         if (!empty($directory)) {
-            $directory = Database::escape_string($directory);
-            $row = Database::select(
-                'id',
-                Database::get_main_table(TABLE_MAIN_COURSE),
-                [
-                    'where' => [
-                        'directory = ? AND deleted_at IS NULL' => [$directory],
-                    ],
-                ],
-                'first'
+            return (int) Container::getEntityManager()->getConnection()->fetchOne(
+                'SELECT id FROM course WHERE directory = ? AND deleted_at IS NULL',
+                [$directory]
             );
-
-            if (\is_array($row) && isset($row['id'])) {
-                return $row['id'];
-            }
-
-            return 0;
         }
 
         return (int) Session::read('_real_cid', 0);
@@ -454,18 +440,9 @@ class ChamiloHelper
         $langId = (int) ($termPreview['language_id'] ?? 0);
 
         // ALL legal records of the same version + language (includes the GDPR sections).
-        $rows = Database::select(
-            '*',
-            Database::get_main_table(TABLE_MAIN_LEGAL),
-            [
-                'where' => [
-                    'language_id = ? AND version = ?' => [$langId, $version],
-                ],
-                'order' => 'type ASC, id ASC',
-            ]
-        );
+        $rows = self::getLegalRowsByLanguageAndVersion($langId, $version);
 
-        if (!\is_array($rows) || empty($rows)) {
+        if ([] === $rows) {
             return null;
         }
 
@@ -539,20 +516,9 @@ class ChamiloHelper
         $form->addElement('hidden', 'legal_info', ((int) ($termPreview['id'] ?? 0)).':'.$langId);
 
         // Fetch ALL legal records for the same version + language (includes GDPR sections now)
-        $table = Database::get_main_table(TABLE_MAIN_LEGAL);
+        $rows = self::getLegalRowsByLanguageAndVersion($langId, $version);
 
-        $rows = Database::select(
-            '*',
-            $table,
-            [
-                'where' => [
-                    'language_id = ? AND version = ?' => [$langId, $version],
-                ],
-                'order' => 'type ASC, id ASC',
-            ]
-        );
-
-        if (!\is_array($rows) || empty($rows)) {
+        if ([] === $rows) {
             return;
         }
 
@@ -900,7 +866,7 @@ class ChamiloHelper
     private static function guessResourceRepository(AbstractResource $resource): ?ResourceRepository
     {
         try {
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
             $repo = $em->getRepository($resource::class);
 
             return $repo instanceof ResourceRepository ? $repo : null;
@@ -1380,22 +1346,15 @@ class ChamiloHelper
         ];
     }
 
+    /**
+     * @return list<array<string, mixed>>
+     */
     private static function getLegalRowsByLanguageAndVersion(int $languageId, int $version): array
     {
-        $table = Database::get_main_table(TABLE_MAIN_LEGAL);
-
-        $rows = Database::select(
-            '*',
-            $table,
-            [
-                'where' => [
-                    'language_id = ? AND version = ?' => [$languageId, $version],
-                ],
-                'order' => 'type ASC, id ASC',
-            ]
+        return Container::getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT * FROM legal WHERE language_id = ? AND version = ? ORDER BY type ASC, id ASC',
+            [$languageId, $version]
         );
-
-        return \is_array($rows) ? $rows : [];
     }
 
     private static function getLegalSectionTitle(int $type): string

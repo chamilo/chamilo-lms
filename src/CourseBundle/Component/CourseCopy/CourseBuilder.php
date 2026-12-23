@@ -3007,7 +3007,8 @@ class CourseBuilder
             // prefer session-specific tool intros first. The query is DISTINCT: SQL Server wants the expression it
             // orders by in the select list too (HIDDEN keeps it out of the result).
             $qb->addSelect('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END AS HIDDEN sessionRank')
-                ->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC');
+                ->addOrderBy('CASE WHEN ct.session IS NULL THEN 0 ELSE 1 END', 'DESC')
+            ;
         } else {
             $qb->andWhere('ct.session IS NULL');
         }
@@ -3650,7 +3651,8 @@ class CourseBuilder
 
         $inner = $this->em->createQueryBuilder()
             ->select('ctx.'.$idField)
-            ->from($fromClass, 'ctx');
+            ->from($fromClass, 'ctx')
+        ;
 
         $this->applyContextToQb($inner, 'ctx', $courseEntity, $sessionEntity);
 

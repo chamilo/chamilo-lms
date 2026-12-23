@@ -1373,7 +1373,7 @@ function goToHistory(document = null) {
   router.push({
     name: "DocumentsHistory",
     params: { node: route.params.node },
-    query: { cid, sid, gid, ...(document ? { documentId: document.iid } : {}) },
+    query: { cid, sid, gid, ...(document ? { resourceNodeId: document.resourceNode.id } : {}) },
   })
 }
 

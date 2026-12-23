@@ -74,21 +74,44 @@
   >
     <div
       v-if="opened"
-      :class="{ 'lg:grid-cols-2': !opened.current }"
-      class="grid gap-4"
+      class="space-y-6"
     >
       <section
-        v-for="panel in panels"
-        :key="panel.title"
+        v-for="field in opened.fields"
+        :key="field.name"
       >
-        <h3 class="mb-2 text-body-1 font-semibold">{{ panel.title }}</h3>
-        <!-- No scripts: this is stored content shown inside the page of the teacher. -->
-        <iframe
-          :srcdoc="panel.html"
-          :title="panel.title"
-          class="h-[60vh] w-full rounded border border-gray-25 bg-white"
-          sandbox="allow-same-origin"
-        />
+        <h3
+          v-if="opened.fields.length > 1"
+          class="mb-2 text-body-1 font-semibold"
+        >
+          {{ fieldLabel(field.name) }}
+        </h3>
+        <div
+          :class="{ 'lg:grid-cols-2': !opened.current }"
+          class="grid gap-4"
+        >
+          <div
+            v-for="panel in panels(field)"
+            :key="panel.title"
+          >
+            <p class="mb-1 text-body-2 text-gray-50">{{ panel.title }}</p>
+            <!-- No scripts: this is stored content shown inside the page of the teacher. -->
+            <iframe
+              v-if="field.html"
+              :class="opened.fields.length > 1 ? 'h-[35vh]' : 'h-[60vh]'"
+              :srcdoc="panel.value"
+              :title="panel.title"
+              class="w-full rounded border border-gray-25 bg-white"
+              sandbox="allow-same-origin"
+            />
+            <p
+              v-else
+              class="break-words rounded border border-gray-25 bg-white p-2"
+            >
+              {{ panel.value || "-" }}
+            </p>
+          </div>
+        </div>
       </section>
     </div>
     <template #footer>
@@ -105,7 +128,7 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue"
+import { ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import DataTable from "primevue/datatable"
 import BaseButton from "../basecomponents/BaseButton.vue"
@@ -113,12 +136,13 @@ import BaseDialog from "../basecomponents/BaseDialog.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
-import documentHistoryService from "../../services/documentHistoryService"
+import resourceHistoryService from "../../services/resourceHistoryService"
 
 const ITEMS_PER_PAGE = 20
 
 const props = defineProps({
-  documentId: { type: Number, required: true },
+  /** Resource node. */
+  nodeId: { type: Number, required: true },
   /** Course context: cid, sid and gid. */
   context: { type: Object, required: true },
 })
@@ -137,16 +161,15 @@ const isBusy = ref(false)
 const isDialogVisible = ref(false)
 const opened = ref(null)
 
-const panels = computed(() => {
-  if (!opened.value) {
-    return []
-  }
-  const version = { title: `${t("Version")} ${opened.value.version}`, html: opened.value.content }
+function panels(field) {
+  const version = { title: `${t("Version")} ${opened.value.version}`, value: field.content }
 
-  return opened.value.current
-    ? [version]
-    : [version, { title: t("Current version"), html: opened.value.currentContent }]
-})
+  return opened.value.current ? [version] : [version, { title: t("Current version"), value: field.currentContent }]
+}
+
+function fieldLabel(name) {
+  return { title: t("Title"), url: t("URL") }[name] ?? t("Content")
+}
 
 function operationLabel(operation) {
   return (
@@ -158,7 +181,7 @@ function operationLabel(operation) {
 async function load(newPage) {
   isLoading.value = true
   try {
-    const data = await documentHistoryService.versions(props.context, props.documentId, {
+    const data = await resourceHistoryService.versions(props.context, props.nodeId, {
       page: newPage,
       itemsPerPage: ITEMS_PER_PAGE,
     })
@@ -177,7 +200,7 @@ async function load(newPage) {
 async function fetchVersion(item) {
   isBusy.value = true
   try {
-    return { ...item, ...(await documentHistoryService.view(props.context, item.id)) }
+    return { ...item, ...(await resourceHistoryService.view(props.context, item.id)) }
   } catch {
     showErrorNotification(t("An error occurred"))
 
@@ -202,7 +225,7 @@ async function restoreFromList(item) {
 function confirmRestore(version) {
   requireConfirmation({
     title: `${t("Restore")}: ${version.title} - ${t("Version")} ${version.version}`,
-    message: t("The document will return to this version. Its current content stays in the history."),
+    message: t("This version will be restored. The current content stays in the history."),
     accept: () => restore(version),
   })
 }
@@ -210,7 +233,7 @@ function confirmRestore(version) {
 async function restore(version) {
   isBusy.value = true
   try {
-    await documentHistoryService.restore(props.context, version.id, version.currentSha256)
+    await resourceHistoryService.restore(props.context, version.id, version.currentSha256)
     isDialogVisible.value = false
     showSuccessNotification(t("Restored"))
     await load(1)
@@ -218,7 +241,7 @@ async function restore(version) {
   } catch (error) {
     showErrorNotification(
       409 === error?.response?.status
-        ? t("The document has changed. Reload the page and try again.")
+        ? t("The content has changed. Reload the page and try again.")
         : t("An error occurred"),
     )
   } finally {
@@ -227,7 +250,7 @@ async function restore(version) {
 }
 
 watch(
-  () => props.documentId,
+  () => props.nodeId,
   () => load(1),
   { immediate: true },
 )

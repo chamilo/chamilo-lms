@@ -6433,8 +6433,9 @@
     "Slack": "Slack",
     "Slack channel": "Slack channel",
     "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.": "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.",
-    "The document will return to this version. Its current content stays in the history.": "The document will return to this version. Its current content stays in the history.",
-    "The document has changed. Reload the page and try again.": "The document has changed. Reload the page and try again.",
+    "This version will be restored. The current content stays in the history.": "This version will be restored. The current content stays in the history.",
+    "The content has changed. Reload the page and try again.": "The content has changed. Reload the page and try again.",
     "Only HTML documents keep versions, from their first change on.": "Only HTML documents keep versions, from their first change on.",
-    "Initial content": "Initial content"
+    "Initial content": "Initial content",
+    "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
 }

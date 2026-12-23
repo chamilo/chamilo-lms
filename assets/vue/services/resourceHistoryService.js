@@ -1,35 +1,35 @@
 import baseService from "./baseService"
 
-const ENDPOINT = "/api/document-history"
+const ENDPOINT = "/api/resource-history"
 
 export default {
   /**
-   * Documents with at least one saved version.
+   * Resources with at least one saved version.
    *
    * @param {{cid: number, sid?: number, gid?: number}} context
-   * @param {{page: number, itemsPerPage: number}} params
-   * @returns {Promise<{items: Object[], totalItems: number}>}
+   * @param {{page: number, itemsPerPage: number, tool?: string, allGroups?: number}} params
+   * @returns {Promise<{items: Object[], totalItems: number, tools: string[]}>}
    */
-  documents(context, params) {
+  resources(context, params) {
     return baseService.get(ENDPOINT, { ...context, ...params })
   },
 
   /**
    * @param {{cid: number, sid?: number, gid?: number}} context
-   * @param {number} documentId
+   * @param {number} nodeId
    * @param {{page: number, itemsPerPage: number}} params
    * @returns {Promise<{items: Object[], totalItems: number, title: string}>}
    */
-  versions(context, documentId, params) {
-    return baseService.get(`${ENDPOINT}/document/${documentId}`, { ...context, ...params })
+  versions(context, nodeId, params) {
+    return baseService.get(`${ENDPOINT}/resource/${nodeId}`, { ...context, ...params })
   },
 
   /**
-   * Content of one version, together with the current content of its document.
+   * Content of one version, together with the current content of its resource.
    *
    * @param {{cid: number, sid?: number, gid?: number}} context
    * @param {number} id
-   * @returns {Promise<{id: number, title: string, content: string, currentContent: string, currentSha256: string}>}
+   * @returns {Promise<{id: number, title: string, fields: Object[], currentSha256: string}>}
    */
   view(context, id) {
     return baseService.get(`${ENDPOINT}/${id}`, context)

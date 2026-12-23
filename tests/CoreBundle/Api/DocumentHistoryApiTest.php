@@ -62,6 +62,7 @@ final class DocumentHistoryApiTest extends AbstractApiTest
         $repo->create($document);
         $repo->addFileFromString($document, $suffix.'.html', 'text/html', '<p>First</p>', true);
         $documentId = $document->getIid();
+        $nodeId = $document->getResourceNode()->getId();
         $student = $this->createUser('student'.$suffix);
         $token = $this->getUserTokenFromUser($admin);
         $context = '?cid='.$course->getId().'&sid=0&gid=0';
@@ -69,20 +70,20 @@ final class DocumentHistoryApiTest extends AbstractApiTest
         $studentToken = $this->getUserTokenFromUser($student);
 
         $request = fn (string $method, string $url, array $options = [], ?string $as = null) => $this->createClientWithCredentials($as ?? $token)->request($method, $url, $options);
-        $list = static fn (): array => $request('GET', '/api/document-history/document/'.$documentId.$context)->toArray();
+        $list = static fn (): array => $request('GET', '/api/resource-history/resource/'.$nodeId.$context)->toArray();
         self::assertSame(0, $list()['totalItems']);
         // A document without versions is not listed.
-        self::assertSame([], $request('GET', '/api/document-history'.$context)->toArray()['items']);
+        self::assertSame([], $request('GET', '/api/resource-history'.$context)->toArray()['items']);
 
         $request('PUT', '/api/documents/'.$documentId.$context, ['json' => ['contentFile' => '<p>Second</p>']]);
         self::assertResponseIsSuccessful();
         $data = $list();
         self::assertSame(2, $data['totalItems']);
         self::assertSame('Versions '.$suffix, $data['title']);
-        $documents = $request('GET', '/api/document-history'.$context)->toArray();
-        self::assertSame(1, $documents['totalItems']);
+        $documents = $request('GET', '/api/resource-history'.$context)->toArray();
+        self::assertSame([1, ['document']], [$documents['totalItems'], $documents['tools']]);
         self::assertSame(
-            [$documentId, 'Versions '.$suffix, 2, $admin->getFullName()],
+            [$nodeId, 'Versions '.$suffix, 2, $admin->getFullName()],
             [$documents['items'][0]['id'], $documents['items'][0]['title'], $documents['items'][0]['versions'], $documents['items'][0]['author']]
         );
         [$second, $first] = $data['items'];
@@ -90,19 +91,19 @@ final class DocumentHistoryApiTest extends AbstractApiTest
         self::assertSame($admin->getFullName(), $second['author']);
         self::assertSame([1, false, true, null], [$first['version'], $first['current'], $first['restorable'], $first['author']]);
 
-        $url = '/api/document-history/'.$first['id'];
+        $url = '/api/resource-history/'.$first['id'];
         $view = $request('GET', $url.$context)->toArray();
-        self::assertSame(['<p>First</p>', '<p>Second</p>'], [$view['content'], $view['currentContent']]);
+        self::assertSame(['<p>First</p>', '<p>Second</p>'], [$view['fields'][0]['content'], $view['fields'][0]['currentContent']]);
 
         // Another course, another session and a student cannot reach it.
-        self::assertSame(0, $request('GET', '/api/document-history'.$foreign)->toArray()['totalItems']);
-        $request('GET', '/api/document-history/document/'.$documentId.$foreign);
+        self::assertSame(0, $request('GET', '/api/resource-history'.$foreign)->toArray()['totalItems']);
+        $request('GET', '/api/resource-history/resource/'.$nodeId.$foreign);
         self::assertResponseStatusCodeSame(404);
         $request('GET', $url.$foreign);
         self::assertResponseStatusCodeSame(404);
         $request('GET', $url.$context, [], $studentToken);
         self::assertResponseStatusCodeSame(403);
-        $request('GET', '/api/document-history'.$context, [], $studentToken);
+        $request('GET', '/api/resource-history'.$context, [], $studentToken);
         self::assertResponseStatusCodeSame(403);
 
         $request('POST', $url.'/restore'.$context, ['json' => []]);
@@ -115,8 +116,8 @@ final class DocumentHistoryApiTest extends AbstractApiTest
 
         $data = $list();
         self::assertSame([3, 'restore'], [$data['totalItems'], $data['items'][0]['operation']]);
-        $view = $request('GET', '/api/document-history/'.$second['id'].$context)->toArray();
-        self::assertSame(['<p>Second</p>', '<p>First</p>'], [$view['content'], $view['currentContent']]);
+        $view = $request('GET', '/api/resource-history/'.$second['id'].$context)->toArray();
+        self::assertSame(['<p>Second</p>', '<p>First</p>'], [$view['fields'][0]['content'], $view['fields'][0]['currentContent']]);
 
         // Replacing the file from the document list is a version too.
         $path = tempnam(sys_get_temp_dir(), 'history').'.html';

@@ -2550,14 +2550,17 @@ msgstr ""
 msgid "this password  is too simple. Use a pass like this"
 msgstr ""
 
-msgid "The document will return to this version. Its current content stays in the history."
+msgid "This version will be restored. The current content stays in the history."
 msgstr ""
 
-msgid "The document has changed. Reload the page and try again."
+msgid "The content has changed. Reload the page and try again."
 msgstr ""
 
 msgid "Only HTML documents keep versions, from their first change on."
 msgstr ""
 
 msgid "Initial content"
+msgstr ""
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
 msgstr ""

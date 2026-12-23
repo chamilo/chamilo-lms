@@ -133,6 +133,13 @@ export default {
       meta: { breadcrumb: "IMS CC 1.3" },
     },
     {
+      name: "CMHistory",
+      path: "history",
+      beforeEnter: courseMaintenanceBeforeEnter,
+      component: () => import("../views/coursemaintenance/ResourceHistory.vue"),
+      meta: { breadcrumb: "Version history" },
+    },
+    {
       name: "CMRecycle",
       path: "recycle",
       beforeEnter: courseMaintenanceBeforeEnter,

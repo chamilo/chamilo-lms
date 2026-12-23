@@ -23,7 +23,7 @@ platform's ease of use, but we do appreciate any sincere effort to help.
 
 Version 3.0 of Chamilo is composed of 2 parts: one (now minor) legacy part located mostly
 in the "public/main" folder, and the main Symfony-based part located in the
-"src" folder (with support of a VueJS frontent in assets/vue/).
+"src" folder (with support of a VueJS frontend in assets/vue/).
 
 Any contribution to the project should either strive to convert legacy code to
 Symfony or to add new features to the Symfony part.

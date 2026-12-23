@@ -56,6 +56,11 @@ class CourseFromRequestHelper
      */
     public function getCourseId(Request $request): ?int
     {
+        $resolvedCourseId = $request->attributes->get(CidReqHelper::COURSE_ID_ATTRIBUTE);
+        if (\is_int($resolvedCourseId) && $resolvedCourseId > 0) {
+            return $resolvedCourseId;
+        }
+
         $reference = $this->getCourseReference($request);
 
         if (null !== $reference && ctype_digit($reference)) {

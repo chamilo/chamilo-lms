@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Doctrine\Schema;
 use Chamilo\CoreBundle\Doctrine\Dbal\OracleMiddleware;
 use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerMiddleware;
 use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
+use Chamilo\CoreBundle\Doctrine\Schema\SessionTableSchemaListener;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
@@ -313,6 +314,10 @@ final class PortableSchemaListenerTest extends KernelTestCase
      * The MySQL schema comes from the application's entity manager WITHOUT the session handler schema listener:
      * its check creates (and drops) a real table through the connection. That DDL commits implicitly and ends the
      * test transaction of DAMA, so every later test of the run fails with "SAVEPOINT DAMA_TEST does not exist".
+     *
+     * The listener of the application (SessionTableSchemaListener) wraps the one of Symfony and is not an instance of
+     * it: both are removed, and the helper fails here, loudly, if one is left, instead of breaking the tests that run
+     * after this one.
      */
     private function mysqlEntityManager(): EntityManagerInterface
     {
@@ -322,9 +327,13 @@ final class PortableSchemaListenerTest extends KernelTestCase
 
         $events = $em->getEventManager();
         foreach ($events->getListeners(ToolEvents::postGenerateSchema) as $listener) {
-            if ($listener instanceof PdoSessionHandlerSchemaListener) {
+            if ($listener instanceof PdoSessionHandlerSchemaListener || $listener instanceof SessionTableSchemaListener) {
                 $events->removeEventListener(ToolEvents::postGenerateSchema, $listener);
             }
+        }
+        foreach ($events->getListeners(ToolEvents::postGenerateSchema) as $listener) {
+            self::assertNotInstanceOf(PdoSessionHandlerSchemaListener::class, $listener);
+            self::assertNotInstanceOf(SessionTableSchemaListener::class, $listener);
         }
 
         return $em;

@@ -1295,20 +1295,26 @@ class ChamiloHelper
         return '' !== trim(strip_tags($content));
     }
 
-    private static function normalizeReturnUrl(string $returnUrl): string
+    public static function normalizeReturnUrl(string $returnUrl): string
     {
         $returnUrl = trim($returnUrl);
 
-        if ('' === $returnUrl) {
+        // Only return to this platform.
+        if ('' === $returnUrl || str_contains($returnUrl, '\\') || preg_match('/[\x00-\x1F\x7F]/', $returnUrl)) {
             return api_get_path(WEB_PATH);
         }
 
         if (preg_match('/^https?:\/\//i', $returnUrl)) {
-            return $returnUrl;
+            $host = parse_url($returnUrl, PHP_URL_HOST);
+            $platformHost = parse_url(api_get_path(WEB_PATH), PHP_URL_HOST);
+
+            return \is_string($host) && \is_string($platformHost) && 0 === strcasecmp($host, $platformHost)
+                ? $returnUrl
+                : api_get_path(WEB_PATH);
         }
 
         if (str_starts_with($returnUrl, '/')) {
-            return $returnUrl;
+            return str_starts_with($returnUrl, '//') ? api_get_path(WEB_PATH) : $returnUrl;
         }
 
         return api_get_path(WEB_PATH).ltrim($returnUrl, '/');

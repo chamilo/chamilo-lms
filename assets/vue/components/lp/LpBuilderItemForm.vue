@@ -369,7 +369,7 @@ async function generateQuickTest() {
         type="primary-text"
         @click="generateQuickTest"
       />
-      <p class="mt-1 text-body-2 text-gray-50">
+      <p class="mt-1 text-body-2 text-gray-90">
         {{ t("The saved document content will be sent to an AI model for processing.") }}
       </p>
     </div>

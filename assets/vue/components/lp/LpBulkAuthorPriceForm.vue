@@ -146,7 +146,7 @@ async function save() {
             />
             <div
               v-if="getItemValue(item.id).authorNames?.length || getItemValue(item.id).price"
-              class="ms-7 mt-1 space-y-1 text-caption text-gray-50"
+              class="ms-7 mt-1 space-y-1 text-caption text-gray-90"
             >
               <div v-if="getItemValue(item.id).authorNames?.length">
                 {{ t("Author") }}: {{ getItemValue(item.id).authorNames.join(", ") }}
@@ -159,7 +159,7 @@ async function save() {
         </div>
         <div
           v-else
-          class="py-6 text-center text-gray-50"
+          class="py-6 text-center text-gray-90"
         >
           {{ t("No data available") }}
         </div>
@@ -197,7 +197,7 @@ async function save() {
           </div>
           <div
             v-else
-            class="mt-3 border-t border-gray-20 pt-3 text-caption text-gray-50"
+            class="mt-3 border-t border-gray-20 pt-3 text-caption text-gray-90"
           >
             {{ t("No data available") }}
           </div>

@@ -12,29 +12,22 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
-    >
-      {{ t("An error occurred") }}
-    </div>
-
-    <div
-      v-else-if="!configuration.enabled"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+    <BaseMessage
+      v-else-if="!loadError && !configuration.enabled"
+      type="warning"
     >
       {{ t("AI learning path generator") }}: {{ t("Disabled") }}
-    </div>
+    </BaseMessage>
 
-    <div
-      v-else-if="configuration.providers.length === 0"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+    <BaseMessage
+      v-else-if="!loadError && configuration.providers.length === 0"
+      type="warning"
     >
       {{ t("No AI text providers configured.") }}
-    </div>
+    </BaseMessage>
 
     <form
-      v-else
+      v-else-if="!loadError"
       class="mx-auto flex w-full max-w-6xl flex-col gap-5"
       @submit.prevent="generate"
     >
@@ -42,7 +35,7 @@
         <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div class="flex items-center gap-4">
             <div
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"
+              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary-border bg-primary-light text-primary"
             >
               <BaseIcon icon="robot" />
             </div>
@@ -51,37 +44,31 @@
               <h2 class="text-lg font-semibold text-gray-90">
                 {{ t("AI learning path generator") }}
               </h2>
-              <span class="text-sm text-gray-50"> {{ t("Language") }}: {{ configuration.language }} </span>
+              <span class="text-sm text-gray-90"> {{ t("Language") }}: {{ configuration.language }} </span>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <span
-              class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1 text-xs"
-            >
-              <span class="font-semibold">1</span>
-              {{ t("Content") }}
-            </span>
-            <span
-              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-40"
-              aria-hidden="true"
+            <BaseTag
+              :label="`1. ${t('Content')}`"
+              type="neutral"
             />
             <span
-              class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1 text-xs"
-            >
-              <span class="font-semibold">2</span>
-              {{ t("Generate") }}
-            </span>
-            <span
-              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-40"
+              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-50"
               aria-hidden="true"
             />
+            <BaseTag
+              :label="`2. ${t('Generate')}`"
+              type="neutral"
+            />
             <span
-              class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1 text-xs"
-            >
-              <span class="font-semibold">3</span>
-              {{ t("Learning path") }}
-            </span>
+              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-50"
+              aria-hidden="true"
+            />
+            <BaseTag
+              :label="`3. ${t('Learning path')}`"
+              type="neutral"
+            />
           </div>
         </div>
       </div>
@@ -173,7 +160,7 @@
                       option-label="label"
                       option-value="value"
                     />
-                    <p class="text-sm text-gray-50">
+                    <p class="text-sm text-gray-90">
                       {{ t("Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider.") }}
                     </p>
                   </template>
@@ -224,17 +211,17 @@
 
           <dl class="flex flex-col gap-4 text-sm">
             <div class="flex items-start justify-between gap-4 border-b border-gray-20 pb-3">
-              <dt class="text-gray-50">{{ t("Content") }}</dt>
+              <dt class="text-gray-90">{{ t("Content") }}</dt>
               <dd class="font-semibold text-gray-90">{{ form.items }}</dd>
             </div>
 
             <div class="flex items-start justify-between gap-4 border-b border-gray-20 pb-3">
-              <dt class="text-gray-50">{{ t("Words count per page") }}</dt>
+              <dt class="text-gray-90">{{ t("Words count per page") }}</dt>
               <dd class="font-semibold text-gray-90">{{ form.words }}</dd>
             </div>
 
             <div class="flex items-start justify-between gap-4 border-b border-gray-20 pb-3">
-              <dt class="text-gray-50">{{ t("Exercise") }}</dt>
+              <dt class="text-gray-90">{{ t("Exercise") }}</dt>
               <dd class="font-semibold text-gray-90">
                 {{ form.addTests ? t("Yes") : t("No") }}
               </dd>
@@ -244,19 +231,19 @@
               v-if="form.addTests"
               class="flex items-start justify-between gap-4 border-b border-gray-20 pb-3"
             >
-              <dt class="text-gray-50">{{ t("Questions") }}</dt>
+              <dt class="text-gray-90">{{ t("Questions") }}</dt>
               <dd class="font-semibold text-gray-90">{{ form.questions }}</dd>
             </div>
 
             <div class="flex items-start justify-between gap-4 border-b border-gray-20 pb-3">
-              <dt class="text-gray-50">{{ t("AI provider") }}</dt>
+              <dt class="text-gray-90">{{ t("AI provider") }}</dt>
               <dd class="max-w-48 text-end font-semibold text-gray-90">
                 {{ selectedProviderLabel }}
               </dd>
             </div>
 
             <div class="flex items-start justify-between gap-4">
-              <dt class="text-gray-50">{{ t("Language") }}</dt>
+              <dt class="text-gray-90">{{ t("Language") }}</dt>
               <dd class="font-semibold text-gray-90">
                 {{ configuration.language }}
               </dd>
@@ -278,7 +265,9 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import lpService from "../../services/lpService"

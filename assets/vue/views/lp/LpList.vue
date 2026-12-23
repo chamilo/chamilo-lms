@@ -102,9 +102,9 @@
             <template #footer>
               <div
                 v-if="canReorder && uncatList.length === 0"
-                class="flex min-h-[72px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-30 bg-gray-10 px-4 py-3 text-sm text-gray-50"
+                class="flex min-h-[72px] flex-col items-center justify-center rounded-2xl border border-dashed border-gray-30 bg-gray-10 px-4 py-3 text-sm text-gray-90"
               >
-                <span class="font-semibold text-gray-70">{{ t("Without category") }}</span>
+                <span class="font-semibold text-gray-90">{{ t("Without category") }}</span>
                 <span>{{ t("Drag and drop an element here") }}</span>
               </div>
             </template>

@@ -102,7 +102,7 @@
         <span class="text-sm font-medium text-gray-90">{{ field.label }}</span>
         <span
           v-if="field.assetName"
-          class="text-sm text-gray-50"
+          class="text-sm text-gray-90"
         >{{ field.assetName }}</span>
         <BaseFileUpload
           :accept="field.valueType === FIELD_FILE_IMAGE ? 'image/png,image/jpeg,image/gif' : undefined"

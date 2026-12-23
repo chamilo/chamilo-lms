@@ -151,7 +151,7 @@ async function saveDocument() {
       />
       <div
         v-else
-        class="rounded-lg border border-dashed border-gray-25 p-4 text-center text-caption text-gray-50"
+        class="rounded-lg border border-dashed border-gray-25 p-4 text-center text-caption text-gray-90"
       >
         {{ t("No data available") }}
       </div>

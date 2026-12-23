@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import MultiSelect from "primevue/multiselect"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import lpService from "../../services/lpService"
@@ -162,19 +163,19 @@ onMounted(loadSubscriptions)
 
     <div
       v-if="isLoading"
-      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-60 shadow-sm"
+      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-90 shadow-sm"
     >
       {{ t("Loading") }}…
     </div>
 
     <template v-else-if="subscriptionData">
-      <div class="rounded-xl border border-support-3/30 bg-support-1/20 px-4 py-3 text-sm text-gray-90">
+      <BaseMessage type="info">
         {{
           t(
             "Note that the inscription of users in a category will override the inscription of users in the Learning Path",
           )
         }}
-      </div>
+      </BaseMessage>
 
       <section class="rounded-2xl border border-gray-25 bg-white shadow-sm">
         <div class="flex flex-wrap gap-2 border-b border-gray-25 p-4">

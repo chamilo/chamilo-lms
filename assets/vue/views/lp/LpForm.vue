@@ -21,15 +21,8 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
-    >
-      {{ t("An error occurred") }}
-    </div>
-
     <form
-      v-else
+      v-else-if="!loadError"
       class="flex w-full flex-col gap-6"
       @submit.prevent="save"
     >
@@ -43,11 +36,12 @@
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="!isEdit"
-        class="rounded-lg border border-info/30 bg-info/10 p-4 text-sm text-info-dark"
-        v-html="t(createIntroductionKey)"
-      />
+        type="info"
+      >
+        <div v-html="t(createIntroductionKey)" />
+      </BaseMessage>
 
       <h2
         v-if="!isEdit"
@@ -116,7 +110,7 @@
               name="accumulateScormTime"
               :label="t('Accumulate SCORM session time')"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 t(
                   "When enabled, the session time for SCORM Learning Paths will be cumulative, otherwise, it will only be counted from the last update time.",
@@ -188,7 +182,7 @@
                   :label="t('Browse')"
                   @file-selected="imageFile = $event"
                 />
-                <small class="text-gray-50">{{ t("Trainer picture will resize if needed") }}</small>
+                <small class="text-gray-90">{{ t("Trainer picture will resize if needed") }}</small>
               </div>
             </div>
 
@@ -201,7 +195,7 @@
               option-label="label"
               option-value="value"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 t(
                   "Selecting another learning path as a prerequisite will hide the current prerequisite until the one in prerequisite is fully completed (100%)",
@@ -230,7 +224,7 @@
                 :options="form.nextLpOptions"
                 :title="t('Next learning path')"
               />
-              <small class="text-gray-50">
+              <small class="text-gray-90">
                 {{
                   form.nextLpOptions.length > 1
                     ? t("Select the learning path that will be available after this one.")
@@ -286,7 +280,7 @@
               :options="accessModeOptions"
               :title="t('Learning path access')"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 form.accessMode === LP_ACCESS_SELECTED
                   ? t("Only selected users and groups can access this learning path. Manage them after saving.")
@@ -305,7 +299,7 @@
               name="accumulateScormTime"
               :label="t('Accumulate SCORM session time')"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 t(
                   "When enabled, the session time for SCORM Learning Paths will be cumulative, otherwise, it will only be counted from the last update time.",
@@ -366,7 +360,7 @@
               <div class="text-sm font-medium text-gray-90">
                 {{ t("Skills") }}
               </div>
-              <div class="mt-1 text-sm text-gray-50">
+              <div class="mt-1 text-sm text-gray-90">
                 {{ t("No results found") }}
               </div>
             </div>
@@ -406,6 +400,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"

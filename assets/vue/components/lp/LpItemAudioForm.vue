@@ -52,7 +52,7 @@
 
       <div
         v-if="audioOptions.length === 0"
-        class="rounded-md bg-gray-10 px-3 py-2 text-body-2 text-gray-50"
+        class="rounded-md bg-gray-10 px-3 py-2 text-body-2 text-gray-90"
       >
         {{ t("No data available") }}
       </div>

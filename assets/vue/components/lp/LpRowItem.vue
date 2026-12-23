@@ -7,6 +7,7 @@ import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseMenu from "../basecomponents/BaseMenu.vue"
 import BaseDropdownMenu from "../basecomponents/BaseDropdownMenu.vue"
 import BaseAppLink from "../basecomponents/BaseAppLink.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import lpService from "../../services/lpService"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
@@ -640,17 +641,14 @@ const itemActionsMobile = computed(() =>
       >
         <span class="lp-panel__prerequisite-label me-1">{{ t("Prerequisites") }}</span>
         <span class="lp-panel__prerequisite-value">{{ lp.prerequisiteName }}</span>
-        <span
+        <BaseTag
           v-if="isPrerequisiteLocked"
+          :label="t('Locked')"
           :title="prerequisiteLockedTooltip"
-          class="ms-2 inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-caption font-medium text-red-700"
-        >
-          <BaseIcon
-            icon="lock"
-            size="small"
-          />
-          {{ t("Locked") }}
-        </span>
+          class="ms-2"
+          icon="mdi mdi-lock"
+          type="danger"
+        />
       </div>
 
       <template v-if="canEdit">
@@ -711,7 +709,7 @@ const itemActionsMobile = computed(() =>
                     <div class="my-1 border-t border-gray-25"></div>
 
                     <div class="mx-2 my-1 rounded-lg bg-gray-15 px-3 py-2 text-start">
-                      <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                      <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                         {{ viewModeAction.label }}
                       </div>
                       <div class="mt-0.5 text-body-2 font-semibold text-gray-90">
@@ -744,7 +742,7 @@ const itemActionsMobile = computed(() =>
 
                     <button
                       :disabled="!manageableInContext"
-                      class="block w-full whitespace-nowrap px-4 py-2 text-start font-semibold text-danger hover:bg-danger/10 disabled:opacity-50"
+                      class="block w-full whitespace-nowrap px-4 py-2 text-start font-semibold text-danger hover:bg-danger-light disabled:opacity-50"
                       type="button"
                       @click="onDelete"
                     >

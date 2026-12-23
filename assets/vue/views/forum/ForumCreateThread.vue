@@ -26,30 +26,22 @@
       @submit.prevent="submitThread"
     >
       <div class="flex flex-col gap-4">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-thread-title"
           v-model="form.title"
-          :error-text="t('Title is required')"
-          :form-submitted="formSubmitted"
-          :is-invalid="formSubmitted && !form.title.trim()"
           :label="t('Thread title')"
+          :vuelidate-property="v$.title"
           name="thread_title"
-          required
         />
 
-        <div>
-          <BaseTinyEditor
-            v-model="form.text"
-            :title="t('Message')"
-            editor-id="forum-thread-message"
-          />
-          <p
-            v-if="formSubmitted && !hasMessage"
-            class="mt-1 text-sm font-medium text-danger"
-          >
-            {{ t('Message is required') }}
-          </p>
-        </div>
+        <BaseTinyEditor
+          v-model="form.text"
+          :error-text="v$.text.$errors[0]?.$message"
+          :is-invalid="v$.text.$error"
+          :title="t('Message')"
+          show-required-marker
+          editor-id="forum-thread-message"
+        />
 
         <BaseAdvancedSettingsButton v-model="advancedSettingsVisible">
           <div class="flex flex-col gap-4">
@@ -74,12 +66,12 @@
               class="grid gap-4 md:grid-cols-2"
             >
               <BaseSelect
-                v-if="gradebookCategoryOptions.length > 1"
+                v-if="1 !== gradebookCategoryOptions.length"
                 id="forum-thread-gradebook-category"
                 v-model="form.gradebookCategoryId"
-                :is-invalid="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId"
+                :is-invalid="v$.gradebookCategoryId.$error"
                 :label="t('Select assessment')"
-                :message-text="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId ? t('Select assessment') : null"
+                :message-text="v$.gradebookCategoryId.$errors[0]?.$message"
                 :options="gradebookCategoryOptions"
                 name="category_id"
               />
@@ -94,22 +86,24 @@
               <BaseInputText
                 id="forum-thread-grade-max"
                 v-model="form.threadQualifyMax"
-                :error-text="t('Maximum score is required')"
-                :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadQualifyMax) <= 0"
+                :error-text="v$.threadQualifyMax.$errors[0]?.$message"
+                :is-invalid="v$.threadQualifyMax.$error"
                 :label="t('Maximum score')"
                 name="numeric_calification"
-                :required="form.gradebookEnabled"
+                form-submitted
+                show-required-marker
                 type="number"
               />
 
               <BaseInputText
                 id="forum-thread-grade-weight"
                 v-model="form.threadWeight"
-                :error-text="t('Weight is required')"
-                :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadWeight) <= 0"
+                :error-text="v$.threadWeight.$errors[0]?.$message"
+                :is-invalid="v$.threadWeight.$error"
                 :label="t('Weight in Report')"
                 name="weight_calification"
-                :required="form.gradebookEnabled"
+                form-submitted
+                show-required-marker
                 type="number"
               />
             </div>
@@ -169,6 +163,8 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
@@ -176,6 +172,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -197,7 +194,6 @@ const forum = ref(null)
 const gradebookCategories = ref([])
 const showPostNotification = computed(() => !courseSettingsStore.isSettingEnabled("hide_forum_notifications"))
 const isSubmitting = ref(false)
-const formSubmitted = ref(false)
 const advancedSettingsVisible = ref(false)
 const form = reactive({
   title: "",
@@ -258,7 +254,27 @@ const canSubmitThread = computed(
       0 === Number(forum.value?.locked || 0) &&
       1 === Number(forum.value?.allowNewThreads || 0)),
 )
-const hasMessage = computed(() => stripTags(form.text).trim().length > 0)
+
+// The grading fields exist only when the thread is graded.
+const rules = computed(() => ({
+  title: { required: helpers.withMessage(t("Title is required"), required) },
+  text: {
+    required: helpers.withMessage(t("Message is required"), (value) => stripTags(value).trim().length > 0),
+  },
+  gradebookCategoryId: {
+    selected: helpers.withMessage(t("Select assessment"), (value) => !form.gradebookEnabled || Boolean(value)),
+  },
+  threadQualifyMax: {
+    positive: helpers.withMessage(
+      t("Maximum score is required"),
+      (value) => !form.gradebookEnabled || Number(value) > 0,
+    ),
+  },
+  threadWeight: {
+    positive: helpers.withMessage(t("Weight is required"), (value) => !form.gradebookEnabled || Number(value) > 0),
+  },
+}))
+const v$ = useVuelidate(rules, form)
 
 function getForumAvailabilityStatus(item) {
   if (!item) {
@@ -288,20 +304,6 @@ function stripTags(value) {
   element.innerHTML = value || ""
 
   return element.textContent || element.innerText || ""
-}
-
-function isFormValid() {
-  const hasRequiredThreadFields = Boolean(form.title.trim() && hasMessage.value)
-
-  if (!hasRequiredThreadFields) {
-    return false
-  }
-
-  if (!form.gradebookEnabled) {
-    return true
-  }
-
-  return Boolean(form.gradebookCategoryId && Number(form.threadQualifyMax) > 0 && Number(form.threadWeight) > 0)
 }
 
 async function loadGradingOptions() {
@@ -341,9 +343,12 @@ async function loadInitialData() {
 }
 
 async function submitThread() {
-  formSubmitted.value = true
+  if (!(await v$.value.$validate())) {
+    // The grading fields are inside the advanced settings.
+    if (v$.value.gradebookCategoryId.$error || v$.value.threadQualifyMax.$error || v$.value.threadWeight.$error) {
+      advancedSettingsVisible.value = true
+    }
 
-  if (!isFormValid()) {
     return
   }
 

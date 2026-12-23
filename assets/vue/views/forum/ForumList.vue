@@ -285,15 +285,12 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveCategory"
       >
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-category-title"
           v-model="categoryForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="categoryFormSubmitted"
-          :is-invalid="categoryFormSubmitted && !categoryForm.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="categoryValidation.title"
           name="forum_category_title"
-          required
         />
         <BaseTextArea
           id="forum-category-comment"
@@ -339,15 +336,12 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveForum"
       >
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-title"
           v-model="forumForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="forumFormSubmitted"
-          :is-invalid="forumFormSubmitted && !forumForm.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="forumValidation.title"
           name="forum_title"
-          required
         />
         <BaseTinyEditor
           v-model="forumForm.comment"
@@ -463,6 +457,8 @@
             <BaseCalendar
               id="forum-end-time"
               v-model="forumForm.endTime"
+              :error-text="forumValidation.endTime.$errors[0]?.$message"
+              :is-invalid="forumValidation.endTime.$error"
               :label="t('Closing date')"
               :show-time="true"
             />
@@ -492,7 +488,7 @@
             </div>
             <div class="flex flex-1 flex-col gap-2">
               <div>
-                <h3 class="text-sm font-semibold text-gray-90">{{ t("Forum image") }}</h3>
+                <div class="form__label">{{ t("Forum image") }}</div>
                 <p class="text-xs text-gray-90">
                   {{ t("This image replaces the default forum icon shown next to the forum title.") }}
                 </p>
@@ -500,9 +496,12 @@
               <div class="flex flex-wrap items-center gap-2">
                 <BaseFileUpload
                   :key="forumImageInputKey"
+                  :error-text="forumImageError"
+                  :is-invalid="Boolean(forumImageError)"
                   :label="t('Select image')"
                   accept="image/*"
                   size="small"
+                  @fileRemoved="clearSelectedForumImage"
                   @fileSelected="selectForumImage"
                 />
                 <BaseButton
@@ -553,6 +552,8 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -561,7 +562,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -587,8 +588,7 @@ const isLoading = ref(false)
 const loadFailed = ref(false)
 const isSavingCategory = ref(false)
 const isSavingForum = ref(false)
-const categoryFormSubmitted = ref(false)
-const forumFormSubmitted = ref(false)
+const forumImageError = ref("")
 const isCategoryDialogVisible = ref(false)
 const isForumDialogVisible = ref(false)
 const forumSettings = ref({
@@ -724,6 +724,19 @@ const categoryByIri = computed(() => {
   return byIri
 })
 
+const categoryValidation = useVuelidate(
+  { title: { required: helpers.withMessage(t("Title is required"), required) } },
+  categoryForm,
+)
+const forumValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("Title is required"), required) },
+    endTime: {
+      afterStart: helpers.withMessage(t("Start date must be before the end date"), () => !hasInvalidForumDates()),
+    },
+  },
+  forumForm,
+)
 const forumsWithoutCategory = computed(() => forums.value.filter((forum) => !forum.forumCategory))
 const categoriesWithForums = computed(() => {
   const byIri = categoryByIri.value
@@ -821,7 +834,7 @@ function resetCategoryForm() {
   categoryForm.comment = ""
   categoryForm.locked = false
   categoryForm.language = ""
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
 }
 
 function resetForumForm(category = null) {
@@ -847,7 +860,8 @@ function resetForumForm(category = null) {
   forumForm.imagePreviewUrl = ""
   forumForm.removeImage = false
   forumImageInputKey.value += 1
-  forumFormSubmitted.value = false
+  forumImageError.value = ""
+  forumValidation.value.$reset()
 }
 
 function toDate(value) {
@@ -884,19 +898,30 @@ function revokeForumImagePreview() {
   }
 }
 
+/**
+ * Forgets the picked file and its error, and keeps the image already stored.
+ */
+function clearSelectedForumImage() {
+  revokeForumImagePreview()
+  forumForm.imageFile = null
+  forumForm.imagePreviewUrl = ""
+  forumImageError.value = ""
+}
+
 function selectForumImage(file) {
   if (!file) {
     return
   }
 
+  clearSelectedForumImage()
+
   const type = String(file.type || "").toLowerCase()
   if (!type.startsWith("image/") || ["image/svg", "image/svg+xml"].includes(type)) {
-    notifications.showWarningNotification(t("Only image files are allowed."))
+    forumImageError.value = t("Only image files are allowed.")
 
     return
   }
 
-  revokeForumImagePreview()
   forumForm.imageFile = file
   forumForm.imagePreviewUrl = URL.createObjectURL(file)
   forumForm.removeImage = false
@@ -905,10 +930,8 @@ function selectForumImage(file) {
 function removeForumImage() {
   const hadStoredImage = Boolean(forumForm.imageUrl)
 
-  revokeForumImagePreview()
-  forumForm.imageFile = null
+  clearSelectedForumImage()
   forumForm.imageUrl = ""
-  forumForm.imagePreviewUrl = ""
   forumForm.removeImage = hadStoredImage
   forumImageInputKey.value += 1
 }
@@ -924,7 +947,7 @@ function openEditCategoryDialog(category) {
   categoryForm.comment = category.catComment || ""
   categoryForm.locked = Boolean(Number(category.locked || 0))
   categoryForm.language = category.language || ""
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
   isCategoryDialogVisible.value = true
 }
 
@@ -956,7 +979,8 @@ function openEditForumDialog(forum) {
   forumForm.imagePreviewUrl = ""
   forumForm.removeImage = false
   forumImageInputKey.value += 1
-  forumFormSubmitted.value = false
+  forumImageError.value = ""
+  forumValidation.value.$reset()
   isForumDialogVisible.value = true
 }
 
@@ -995,9 +1019,7 @@ async function loadForums() {
 }
 
 async function saveCategory() {
-  categoryFormSubmitted.value = true
-
-  if (!categoryForm.title.trim()) {
+  if (!(await categoryValidation.value.$validate())) {
     return
   }
 
@@ -1031,15 +1053,7 @@ async function saveCategory() {
 }
 
 async function saveForum() {
-  forumFormSubmitted.value = true
-
-  if (!forumForm.title.trim()) {
-    return
-  }
-
-  if (hasInvalidForumDates()) {
-    notifications.showWarningNotification(t("Start date must be before the end date"))
-
+  if (!(await forumValidation.value.$validate()) || forumImageError.value) {
     return
   }
 

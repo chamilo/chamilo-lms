@@ -491,20 +491,19 @@
       header-icon="edit"
     >
       <div class="flex flex-col gap-4">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-post-edit-title"
           v-model="editForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="editFormSubmitted"
-          :is-invalid="editFormSubmitted && !editForm.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="editValidation.title"
           name="post_title"
-          required
         />
         <BaseTinyEditor
           v-model="editForm.text"
-          :help-text="editFormSubmitted && !hasEditMessage ? t('Message is required') : ''"
+          :error-text="editValidation.text.$errors[0]?.$message"
+          :is-invalid="editValidation.text.$error"
           :title="t('Message')"
+          show-required-marker
           editor-id="forum-post-edit-message"
         />
       </div>
@@ -533,9 +532,9 @@
           id="forum-post-move-target"
           v-model="moveTargetThreadId"
           :is-loading="isLoadingMoveOptions"
-          :is-invalid="moveFormSubmitted && null === moveTargetThreadId"
+          :is-invalid="moveValidation.targetThreadId.$error"
           :label="t('Move to thread')"
-          :message-text="moveFormSubmitted && null === moveTargetThreadId ? t('Target thread is required') : null"
+          :message-text="moveValidation.targetThreadId.$errors[0]?.$message"
           :options="moveThreadOptions"
           name="target_thread_id"
         />
@@ -558,12 +557,14 @@
 <script setup>
 import ProgressBar from "primevue/progressbar"
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
@@ -605,8 +606,6 @@ const supportsIntersectionObserver = typeof window !== "undefined" && "Intersect
 let postObserver = null
 const editDialogVisible = ref(false)
 const moveDialogVisible = ref(false)
-const editFormSubmitted = ref(false)
-const moveFormSubmitted = ref(false)
 const editPost = ref(null)
 const movePost = ref(null)
 const moveTargetThreadId = ref(null)
@@ -645,7 +644,19 @@ const threadPostsQuery = computed(() => ({
   view: chosenViewType.value,
   order: "desc" === postsOrder.value ? "desc" : null,
 }))
-const hasEditMessage = computed(() => stripTags(editForm.text).trim().length > 0)
+const editValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("Title is required"), required) },
+    text: {
+      required: helpers.withMessage(t("Message is required"), (value) => stripTags(value).trim().length > 0),
+    },
+  },
+  editForm,
+)
+const moveValidation = useVuelidate(
+  { targetThreadId: { required: helpers.withMessage(t("Target thread is required"), required) } },
+  { targetThreadId: moveTargetThreadId },
+)
 const viewType = ref(
   ["flat", "threaded", "nested"].includes(String(route.query.view || "")) ? String(route.query.view) : "flat",
 )
@@ -1282,14 +1293,12 @@ function openEditPost(post) {
   editPost.value = post
   editForm.title = post.title || ""
   editForm.text = post.postText || ""
-  editFormSubmitted.value = false
+  editValidation.value.$reset()
   editDialogVisible.value = true
 }
 
 async function savePostEdit() {
-  editFormSubmitted.value = true
-
-  if (!editPost.value || !editForm.title.trim() || !hasEditMessage.value) {
+  if (!editPost.value || !(await editValidation.value.$validate())) {
     return
   }
 
@@ -1344,7 +1353,7 @@ async function deletePost(post) {
 async function openMovePost(post) {
   movePost.value = post
   moveTargetThreadId.value = null
-  moveFormSubmitted.value = false
+  moveValidation.value.$reset()
   moveDialogVisible.value = true
   await loadMoveThreadOptions()
 }
@@ -1369,9 +1378,7 @@ async function loadMoveThreadOptions() {
 }
 
 async function savePostMove() {
-  moveFormSubmitted.value = true
-
-  if (!movePost.value || null === moveTargetThreadId.value) {
+  if (!movePost.value || !(await moveValidation.value.$validate())) {
     return
   }
 

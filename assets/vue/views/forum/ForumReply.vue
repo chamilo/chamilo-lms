@@ -26,21 +26,20 @@
       @submit.prevent="submitReply"
     >
       <div class="flex flex-col gap-5">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-reply-title"
           v-model="form.title"
-          :error-text="t('Title is required')"
-          :form-submitted="formSubmitted"
-          :is-invalid="formSubmitted && !form.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="v$.title"
           name="reply_title"
-          required
         />
 
         <BaseTinyEditor
           v-model="form.text"
-          :help-text="formSubmitted && !hasMessage ? t('Message is required') : ''"
+          :error-text="v$.text.$errors[0]?.$message"
+          :is-invalid="v$.text.$error"
           :title="t('Message')"
+          show-required-marker
           editor-id="forum-reply-message"
         />
 
@@ -208,13 +207,15 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -239,7 +240,6 @@ const courseSettingsStore = useCourseSettings()
 const { isAllowedToEdit } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 
 const isSubmitting = ref(false)
-const formSubmitted = ref(false)
 const forum = ref(null)
 const showPostNotification = computed(() => !courseSettingsStore.isSettingEnabled("hide_forum_notifications"))
 const thread = ref(null)
@@ -307,7 +307,15 @@ const replyPageTitle = computed(() => {
       ? t("Reply to this message")
       : t("Reply to this thread")
 })
-const hasMessage = computed(() => stripTags(form.text).trim().length > 0)
+const v$ = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("Title is required"), required) },
+    text: {
+      required: helpers.withMessage(t("Message is required"), (value) => stripTags(value).trim().length > 0),
+    },
+  },
+  form,
+)
 
 function getForumAvailabilityStatus(item) {
   if (!item) {
@@ -526,10 +534,6 @@ function formatSize(value) {
   return `${(size / 1024 / 1024).toFixed(1)} MB`
 }
 
-function isFormValid() {
-  return Boolean(form.title.trim() && hasMessage.value)
-}
-
 async function loadInitialData() {
   let threadPostsData
 
@@ -565,9 +569,7 @@ async function loadInitialData() {
 }
 
 async function submitReply() {
-  formSubmitted.value = true
-
-  if (!isFormValid()) {
+  if (!(await v$.value.$validate())) {
     return
   }
 

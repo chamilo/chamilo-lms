@@ -20,13 +20,11 @@
     >
       <div class="flex flex-col gap-4 md:flex-row md:items-start">
         <div class="w-full md:max-w-xl">
-          <BaseInputText
+          <BaseInputTextWithVuelidate
             id="forum-search-query"
             v-model="searchQuery"
-            :error-text="t('Search term is too short')"
-            :form-submitted="formSubmitted"
-            :is-invalid="formSubmitted && !isSearchValid"
             :label="t('Search term')"
+            :vuelidate-property="v$.searchQuery"
             class="w-full"
             name="forum_search_query"
           />
@@ -133,11 +131,13 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
@@ -153,7 +153,6 @@ const notifications = useNotification()
 const isLoading = ref(false)
 const loadFailed = ref(false)
 const hasSearched = ref(false)
-const formSubmitted = ref(false)
 const searchQuery = ref(String(route.query.q || ""))
 const results = ref([])
 const minLength = ref(3)
@@ -162,7 +161,14 @@ const parentId = computed(() => Number(route.params.node || 0))
 const cid = computed(() => Number(route.query.cid || 0))
 const sid = computed(() => Number(route.query.sid || 0))
 const gid = computed(() => Number(route.query.gid || 0))
-const isSearchValid = computed(() => searchQuery.value.trim().length >= minLength.value)
+const v$ = useVuelidate(
+  {
+    searchQuery: {
+      longEnough: helpers.withMessage(t("Search term is too short"), (value) => value.trim().length >= minLength.value),
+    },
+  },
+  { searchQuery },
+)
 const baseQuery = computed(() => ({
   "resourceNode.parent": parentId.value || null,
   cid: cid.value || null,
@@ -227,9 +233,7 @@ async function search() {
 }
 
 async function performSearch() {
-  formSubmitted.value = true
-
-  if (!isSearchValid.value) {
+  if (!(await v$.value.$validate())) {
     return
   }
 
@@ -242,16 +246,13 @@ async function performSearch() {
 }
 
 onMounted(async () => {
-  if (searchQuery.value.trim()) {
-    formSubmitted.value = true
-    if (isSearchValid.value) {
-      await search()
-    }
+  if (searchQuery.value.trim() && (await v$.value.$validate())) {
+    await search()
   }
 })
 
 useStudentViewRefresh(async () => {
-  if (formSubmitted.value && isSearchValid.value) {
+  if (hasSearched.value && (await v$.value.$validate())) {
     await search()
   }
 })

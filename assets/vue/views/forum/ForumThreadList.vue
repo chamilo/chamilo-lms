@@ -270,9 +270,9 @@
           id="forum-thread-move-target"
           v-model="moveTargetForumId"
           :is-loading="isLoadingMoveOptions"
-          :is-invalid="moveFormSubmitted && !moveTargetForumId"
+          :is-invalid="moveValidation.targetForumId.$error"
           :label="t('Target forum')"
-          :message-text="moveFormSubmitted && !moveTargetForumId ? t('Target forum is required') : null"
+          :message-text="moveValidation.targetForumId.$errors[0]?.$message"
           :options="moveForumOptions"
           name="target_forum_id"
         />
@@ -292,6 +292,7 @@
 
     <BaseDialog
       v-model:is-visible="gradingDialogVisible"
+      :style="{ width: '48rem' }"
       :title="gradingDialogTitle"
       header-icon="check"
     >
@@ -321,9 +322,9 @@
           <BaseSelect
             id="forum-thread-grading-category"
             v-model="gradingForm.categoryId"
-            :is-invalid="gradingFormSubmitted && !gradingForm.categoryId"
+            :is-invalid="gradingValidation.categoryId.$error"
             :label="t('Select assessment')"
-            :message-text="gradingFormSubmitted && !gradingForm.categoryId ? t('Select assessment') : null"
+            :message-text="gradingValidation.categoryId.$errors[0]?.$message"
             :options="gradingCategoryOptions"
             name="category_id"
           />
@@ -338,18 +339,24 @@
           <BaseInputText
             id="forum-thread-grading-max"
             v-model="gradingForm.maxScore"
-            :is-invalid="gradingFormSubmitted && Number(gradingForm.maxScore) <= 0"
+            :error-text="gradingValidation.maxScore.$errors[0]?.$message"
+            :is-invalid="gradingValidation.maxScore.$error"
             :label="t('Maximum score')"
+            form-submitted
             name="numeric_calification"
+            show-required-marker
             type="number"
           />
 
           <BaseInputText
             id="forum-thread-grading-weight"
             v-model="gradingForm.weight"
-            :is-invalid="gradingFormSubmitted && Number(gradingForm.weight) <= 0"
+            :error-text="gradingValidation.weight.$errors[0]?.$message"
+            :is-invalid="gradingValidation.weight.$error"
             :label="t('Weight in Report')"
+            form-submitted
             name="weight_calification"
+            show-required-marker
             type="number"
           />
         </div>
@@ -371,6 +378,7 @@
             <BaseSelect
               id="forum-thread-grading-filter"
               v-model="gradingFilter"
+              :label="t('Status')"
               :options="gradingFilterOptions"
               name="grading_filter"
             />
@@ -398,12 +406,15 @@
               />
               <div class="text-xs text-gray-90">{{ student.username }}</div>
             </div>
-            <div class="flex items-end gap-2 [&_.field]:mb-0">
+            <div class="flex items-start gap-2 [&_.field]:mb-0">
               <BaseInputText
                 :id="`forum-thread-score-${student.userId}`"
                 v-model="student.scoreInput"
+                :error-text="student.scoreError"
+                :is-invalid="Boolean(student.scoreError)"
                 :label="t('Score')"
                 :name="`thread_score_${student.userId}`"
+                form-submitted
                 type="number"
               />
               <BaseButton
@@ -534,12 +545,15 @@
 
         <div
           v-if="gradingForm.enabled"
-          class="flex items-end gap-2 [&_.field]:mb-0"
+          class="flex items-start gap-2 [&_.field]:mb-0"
         >
           <BaseInputText
             id="forum-thread-participant-score"
             v-model="participantStudent.scoreInput"
+            :error-text="participantStudent.scoreError"
+            :is-invalid="Boolean(participantStudent.scoreError)"
             :label="`${t('Score')} (${t('Max score')} ${gradingForm.maxScore})`"
+            form-submitted
             name="participant_score"
             type="number"
           />
@@ -577,15 +591,12 @@
       header-icon="edit"
     >
       <div class="flex flex-col gap-4">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-thread-edit-title"
           v-model="editForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="editFormSubmitted"
-          :is-invalid="editFormSubmitted && !editForm.title.trim()"
           :label="t('Thread title')"
+          :vuelidate-property="editValidation.title"
           name="thread_title"
-          required
         />
       </div>
 
@@ -611,6 +622,8 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -618,6 +631,7 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
@@ -651,8 +665,6 @@ const forum = ref(null)
 const threads = ref([])
 const editDialogVisible = ref(false)
 const moveDialogVisible = ref(false)
-const editFormSubmitted = ref(false)
-const moveFormSubmitted = ref(false)
 const editThread = ref(null)
 const moveThread = ref(null)
 const moveTargetForumId = ref(null)
@@ -662,7 +674,6 @@ const gradingThread = ref(null)
 const gradingData = ref(null)
 const isLoadingGrading = ref(false)
 const isSavingGrading = ref(false)
-const gradingFormSubmitted = ref(false)
 const gradingFilter = ref("all")
 const participantDialogVisible = ref(false)
 const participantStudent = ref(null)
@@ -679,6 +690,32 @@ const gradingForm = reactive({
 const editForm = reactive({
   title: "",
 })
+const editValidation = useVuelidate(
+  { title: { required: helpers.withMessage(t("Title is required"), required) } },
+  editForm,
+)
+const moveValidation = useVuelidate(
+  { targetForumId: { required: helpers.withMessage(t("Target forum is required"), required) } },
+  { targetForumId: moveTargetForumId },
+)
+// The grading fields exist only when the thread is graded.
+const gradingValidation = useVuelidate(
+  {
+    categoryId: {
+      selected: helpers.withMessage(t("Select assessment"), (value) => !gradingForm.enabled || Boolean(value)),
+    },
+    maxScore: {
+      positive: helpers.withMessage(
+        t("Maximum score is required"),
+        (value) => !gradingForm.enabled || Number(value) > 0,
+      ),
+    },
+    weight: {
+      positive: helpers.withMessage(t("Weight is required"), (value) => !gradingForm.enabled || Number(value) > 0),
+    },
+  },
+  gradingForm,
+)
 
 const parentId = computed(() => Number(route.params.node || 0))
 const forumId = computed(() => Number(route.params.forumId || 0))
@@ -1056,7 +1093,7 @@ function formatHistoryDate(value) {
 async function openGradingThread(thread) {
   gradingThread.value = thread
   gradingFilter.value = "all"
-  gradingFormSubmitted.value = false
+  gradingValidation.value.$reset()
 
   if (await loadThreadGrading(thread)) {
     gradingDialogVisible.value = true
@@ -1073,6 +1110,7 @@ async function loadThreadGrading(thread) {
       students: (data.students || []).map((student) => ({
         ...student,
         scoreInput: student.score ?? "",
+        scoreError: "",
         isSaving: false,
       })),
     }
@@ -1095,13 +1133,7 @@ async function loadThreadGrading(thread) {
 }
 
 async function saveThreadGradingSettings() {
-  gradingFormSubmitted.value = true
-
-  if (!gradingThread.value) {
-    return
-  }
-
-  if (gradingForm.enabled && (!gradingForm.categoryId || Number(gradingForm.maxScore) <= 0 || Number(gradingForm.weight) <= 0)) {
+  if (!gradingThread.value || !(await gradingValidation.value.$validate())) {
     return
   }
 
@@ -1135,11 +1167,12 @@ async function saveStudentScore(student) {
 
   const score = Number(student.scoreInput)
   if (Number.isNaN(score) || score < 0 || score > Number(gradingForm.maxScore || 0)) {
-    notifications.showWarningNotification(t("Grade cannot exceed max score"))
+    student.scoreError = t("Grade cannot exceed max score")
 
     return
   }
 
+  student.scoreError = ""
   student.isSaving = true
 
   try {
@@ -1226,22 +1259,20 @@ async function deleteParticipantPost(post) {
 function openEditThread(thread) {
   editThread.value = thread
   editForm.title = thread.title || ""
-  editFormSubmitted.value = false
+  editValidation.value.$reset()
   editDialogVisible.value = true
 }
 
 async function openMoveThread(thread) {
   moveThread.value = thread
   moveTargetForumId.value = null
-  moveFormSubmitted.value = false
+  moveValidation.value.$reset()
   moveDialogVisible.value = true
   await loadMoveForumOptions()
 }
 
 async function saveThreadMove() {
-  moveFormSubmitted.value = true
-
-  if (!moveThread.value || !moveTargetForumId.value) {
+  if (!moveThread.value || !(await moveValidation.value.$validate())) {
     return
   }
 
@@ -1264,9 +1295,7 @@ async function saveThreadMove() {
 }
 
 async function saveThreadEdit() {
-  editFormSubmitted.value = true
-
-  if (!editThread.value || !editForm.title.trim()) {
+  if (!editThread.value || !(await editValidation.value.$validate())) {
     return
   }
 

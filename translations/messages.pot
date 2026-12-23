@@ -1643,6 +1643,7 @@ msgid "The file or portal has changed. Validate the file again."
 msgstr ""
 
 msgid "Skill import failed. Check the skill list before retrying."
+msgstr ""
 
 msgid "Turn into a manual validation item"
 msgstr ""
@@ -2544,4 +2545,7 @@ msgid "Slack channel"
 msgstr ""
 
 msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr ""
+
+msgid "this password  is too simple. Use a pass like this"
 msgstr ""

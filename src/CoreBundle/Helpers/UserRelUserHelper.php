@@ -134,6 +134,14 @@ final class UserRelUserHelper
         if (!$relation->isEditableSocialType()) {
             throw new AccessDeniedHttpException('This relation type cannot be set.');
         }
+
+        // Only the recipient of a pending friend request may accept it.
+        if ($previous->isFriendRequest()
+            && !$relation->isFriendRequest()
+            && $previous->getFriend() !== $this->currentUser()
+        ) {
+            throw new AccessDeniedHttpException('Only the recipient can accept a friend request.');
+        }
     }
 
     public function ensureInverseFriendship(UserRelUser $friendship): void

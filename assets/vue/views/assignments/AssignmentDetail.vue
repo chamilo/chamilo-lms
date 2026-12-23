@@ -1,5 +1,141 @@
 <template>
-  <SectionHeader :title="t('Assignment')" />
+  <SectionHeader :title="t('Assignment')">
+    <template v-if="assignment">
+      <BaseButton
+        v-if="!fromLearnpath"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        size="small"
+        type="tertiary-alternative-text"
+        @click="goBack"
+      />
+      <template v-if="forceStudentView && !isAfterEndDate && canSubmitMore">
+        <BaseButton
+          v-if="allowTextFlag && !allowFileFlag"
+          icon="edit"
+          :label="t('Write my submission')"
+          type="primary"
+          @click="goToSubmit({ text: true })"
+        />
+        <BaseButton
+          v-else-if="allowFileFlag && !allowTextFlag"
+          icon="upload"
+          :label="t('Upload file')"
+          type="primary"
+          @click="goToSubmit({ file: true })"
+        />
+        <template v-else>
+          <BaseButton
+            v-if="allowTextFlag"
+            icon="edit"
+            :label="t('Write my submission')"
+            type="primary"
+            @click="goToSubmit({ text: true })"
+          />
+          <BaseButton
+            v-if="allowFileFlag"
+            icon="upload"
+            :label="t('Upload file')"
+            type="primary"
+            @click="goToSubmit({ file: true })"
+          />
+        </template>
+      </template>
+      <template v-else-if="isTeacherUI && !forceStudentView">
+        <BaseButton
+          v-if="'users' === submissionView"
+          :label="t('List by documents')"
+          icon="file-text"
+          size="small"
+          type="primary"
+          data-testid="assignment-view-documents"
+          @click="switchSubmissionView('documents')"
+        />
+        <BaseButton
+          v-else
+          :label="t('List by users')"
+          icon="account-group"
+          size="small"
+          type="primary"
+          data-testid="assignment-view-users"
+          @click="switchSubmissionView('users')"
+        />
+        <BaseButton
+          v-if="following !== null"
+          :label="following ? t('Following') : t('Follow')"
+          :title="t('Get an e-mail when a learner comments on a submission of this assignment')"
+          :icon="following ? 'bell' : 'bell-off-outline'"
+          :type="following ? 'primary' : 'tertiary-alternative'"
+          size="small"
+          data-testid="assignment-follow-toggle"
+          :is-loading="followBusy"
+          @click="toggleFollow"
+        />
+        <BaseButton
+          :label="t('Add document')"
+          icon="file-add"
+          only-icon
+          size="small"
+          type="success"
+          @click="addDocument"
+        />
+        <BaseButton
+          :label="t('Assign users')"
+          icon="user-add"
+          only-icon
+          size="small"
+          type="success"
+          @click="addUsers"
+        />
+        <BaseButton
+          :label="t('Export to PDF')"
+          icon="file-pdf"
+          only-icon
+          size="small"
+          type="tertiary-alternative"
+          :is-loading="exportPdfBusy"
+          data-testid="assignment-export-pdf"
+          @click="exportPdf"
+        />
+        <BaseButton
+          :label="t('Edit assignment')"
+          icon="edit"
+          only-icon
+          size="small"
+          type="tertiary-alternative"
+          @click="editAssignment"
+        />
+        <BaseButton
+          :label="t('Users without submission')"
+          icon="list"
+          only-icon
+          size="small"
+          type="tertiary-alternative"
+          @click="showUnsubmittedUsers"
+        />
+        <BaseButton
+          :label="t('Download assignments package')"
+          icon="zip-pack"
+          type="primary"
+          @click="downloadAssignments"
+        />
+        <BaseButton
+          :label="t('Upload corrections package')"
+          :title="t('Each file name must match: YYYY-MM-DD_HH-MM_username_originalTitle.ext')"
+          icon="zip-unpack"
+          type="success"
+          @click="uploadCorrections"
+        />
+        <BaseButton
+          :label="t('Delete all corrections')"
+          icon="delete"
+          type="danger"
+          @click="deleteAllCorrections"
+        />
+      </template>
+    </template>
+  </SectionHeader>
 
   <div>
     <p v-if="!assignment && !loadFailed">{{ t("Loading...") }}</p>
@@ -7,142 +143,6 @@
       v-else-if="assignment"
       class="space-y-6"
     >
-      <div class="flex items-center flex-wrap gap-2">
-        <!-- Back -->
-        <BaseButton
-          v-if="!fromLearnpath"
-          :label="t('Back')"
-          icon="back"
-          only-icon
-          size="small"
-          type="tertiary-alternative"
-          @click="goBack"
-        />
-        <template v-if="forceStudentView && !isAfterEndDate && canSubmitMore">
-          <BaseButton
-            v-if="allowTextFlag && !allowFileFlag"
-            icon="edit"
-            :label="t('Write my submission')"
-            type="primary"
-            @click="goToSubmit({ text: true })"
-          />
-          <BaseButton
-            v-else-if="allowFileFlag && !allowTextFlag"
-            icon="upload"
-            :label="t('Upload file')"
-            type="primary"
-            @click="goToSubmit({ file: true })"
-          />
-          <template v-else>
-            <BaseButton
-              v-if="allowTextFlag"
-              icon="edit"
-              :label="t('Write my submission')"
-              type="primary"
-              @click="goToSubmit({ text: true })"
-            />
-            <BaseButton
-              v-if="allowFileFlag"
-              icon="upload"
-              :label="t('Upload file')"
-              type="primary"
-              @click="goToSubmit({ file: true })"
-            />
-          </template>
-        </template>
-        <template v-else-if="isTeacherUI && !forceStudentView">
-          <BaseButton
-            v-if="'users' === submissionView"
-            :label="t('List by documents')"
-            icon="file-text"
-            size="small"
-            type="primary"
-            data-testid="assignment-view-documents"
-            @click="switchSubmissionView('documents')"
-          />
-          <BaseButton
-            v-else
-            :label="t('List by users')"
-            icon="account-group"
-            size="small"
-            type="primary"
-            data-testid="assignment-view-users"
-            @click="switchSubmissionView('users')"
-          />
-          <BaseButton
-            v-if="following !== null"
-            :label="following ? t('Following') : t('Follow')"
-            :title="t('Get an e-mail when a learner comments on a submission of this assignment')"
-            :icon="following ? 'bell' : 'bell-off-outline'"
-            :type="following ? 'primary' : 'tertiary-alternative'"
-            size="small"
-            data-testid="assignment-follow-toggle"
-            :is-loading="followBusy"
-            @click="toggleFollow"
-          />
-          <BaseButton
-            :label="t('Add document')"
-            icon="file-add"
-            only-icon
-            size="small"
-            type="success"
-            @click="addDocument"
-          />
-          <BaseButton
-            :label="t('Assign users')"
-            icon="user-add"
-            only-icon
-            size="small"
-            type="success"
-            @click="addUsers"
-          />
-          <BaseButton
-            :label="t('Export to PDF')"
-            icon="file-pdf"
-            only-icon
-            size="small"
-            type="tertiary-alternative"
-            :is-loading="exportPdfBusy"
-            data-testid="assignment-export-pdf"
-            @click="exportPdf"
-          />
-          <BaseButton
-            :label="t('Edit assignment')"
-            icon="edit"
-            only-icon
-            size="small"
-            type="tertiary-alternative"
-            @click="editAssignment"
-          />
-          <BaseButton
-            :label="t('Users without submission')"
-            icon="list"
-            only-icon
-            size="small"
-            type="tertiary-alternative"
-            @click="showUnsubmittedUsers"
-          />
-          <BaseButton
-            :label="t('Download assignments package')"
-            icon="zip-pack"
-            type="primary"
-            @click="downloadAssignments"
-          />
-          <BaseButton
-            :label="t('Upload corrections package')"
-            :title="t('Each file name must match: YYYY-MM-DD_HH-MM_username_originalTitle.ext')"
-            icon="zip-unpack"
-            type="success"
-            @click="uploadCorrections"
-          />
-          <BaseButton
-            :label="t('Delete all corrections')"
-            icon="delete"
-            type="danger"
-            @click="deleteAllCorrections"
-          />
-        </template>
-      </div>
       <BaseMessage
         v-if="forceStudentView && isAfterEndDate"
         type="warning"

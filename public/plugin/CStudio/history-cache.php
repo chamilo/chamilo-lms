@@ -45,6 +45,25 @@ $allowedExtensions = [
     'js' => ['application/javascript', ['text/plain', 'application/javascript'], false],
 ];
 
+require_once __DIR__.'/0_dal/dal.global_lib.php';
+require_once __DIR__.'/0_dal/dal.vdatabase.php';
+require_once __DIR__.'/0_dal/dal.save.php';
+
+// The first segment is "<project folder>-<page id>" or "<project folder>-print".
+$firstSegment = explode('/', $requestedPath)[0];
+$dashPosition = strrpos($firstSegment, '-');
+$projectFolder = false === $dashPosition ? '' : substr($firstSegment, 0, $dashPosition);
+$idProject = '' === $projectFolder ? 0 : (int) Database::getManager()->getConnection()->fetchOne(
+    'SELECT id FROM plugin_oel_tools_teachdoc WHERE local_folder = ? ORDER BY id_parent ASC, id ASC LIMIT 1',
+    [$projectFolder]
+);
+
+if (!oel_ctr_rights_project($idProject)) {
+    http_response_code(403);
+
+    exit;
+}
+
 $ext = strtolower(pathinfo($requestedPath, \PATHINFO_EXTENSION));
 
 if (!isset($allowedExtensions[$ext])) {

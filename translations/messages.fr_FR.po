@@ -47585,3 +47585,42 @@ msgstr "La sélection d'une session inclut également les documents du cours de 
 
 msgid "No documents to export."
 msgstr "Aucun document à exporter."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Assigner des cours aux URLs depuis CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Retirer les cours des URLs avec un fichier CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Importez un fichier CSV de deux colonnes : code et url. Chaque url doit commencer par https:// et se terminer par /. Les affectations existantes ne seront pas supprimées."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Importez un fichier CSV de deux colonnes : code et url. Chaque url doit commencer par https:// et se terminer par /. Seules les affectations existantes seront supprimées."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Êtes-vous sûr de vouloir retirer ces cours des URLs par lot ?"
+
+msgid "Back to course assignment page"
+msgstr "Retour à la page des affectations de cours"
+
+msgid "Remove courses"
+msgstr "Retirer des cours"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Ligne %s : code de cours ou URL manquant."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Ligne %s : cours '%s' introuvable."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Ligne %s : le cours '%s' est déjà affecté à '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Ligne %s : cours '%s' affecté à '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Ligne %s : cours '%s' retiré de '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Ligne %s : aucune affectation trouvée entre le cours et l'URL."

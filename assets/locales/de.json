@@ -6432,5 +6432,7 @@
     "Remove users from URLs with a CSV file": "Benutzer aus URLs mit CSV-Datei entfernen",
     "Slack": "Slack",
     "Slack channel": "Slack channel",
-    "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.": "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+    "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.": "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.",
+    "Assign courses to URLs from CSV": "Kurse aus CSV zu URLs zuweisen",
+    "Remove courses from URLs with a CSV file": "Kurse aus URLs mit CSV-Datei entfernen"
 }

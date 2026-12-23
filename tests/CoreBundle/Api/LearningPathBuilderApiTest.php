@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
+use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -21,7 +22,6 @@ use Chamilo\CourseBundle\Entity\CLink;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpItem;
 use Chamilo\CourseBundle\Entity\CQuiz;
-use Chamilo\CourseBundle\Entity\CStudentPublication;
 use Chamilo\CourseBundle\Entity\CSurvey;
 use Chamilo\CourseBundle\Entity\CSurveyQuestion;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
@@ -193,7 +193,7 @@ final class LearningPathBuilderApiTest extends AbstractApiTest
             'link' => $this->link($f, 'The link'),
             'forum' => $this->forum($f, 'The forum'),
             'thread' => $this->thread($f, 'The thread'),
-            'student_publication' => $this->assignment($f, 'The assignment'),
+            'assignment' => $this->assignment($f, 'The assignment'),
             'survey' => $this->survey($f, 'The survey', true),
         };
 
@@ -204,7 +204,7 @@ final class LearningPathBuilderApiTest extends AbstractApiTest
 
         $this->assertSame(201, $result['status'], json_encode($result['data']));
         $this->assertSame($expectedItemType, $result['data']['itemType']);
-        $this->assertSame('The '.str_replace('student_publication', 'assignment', 'thread' === $type ? 'thread' : $type), $result['data']['title']);
+        $this->assertSame('The '.$type, $result['data']['title']);
         $stored = $this->freshItem($result['data']['id']);
         $this->assertSame((string) $resource->getIid(), $stored->getPath());
         $this->assertSame($expectedItemType, $stored->getItemType());
@@ -226,7 +226,7 @@ final class LearningPathBuilderApiTest extends AbstractApiTest
 
         yield 'a forum thread' => ['thread', 'thread'];
 
-        yield 'an assignment' => ['student_publication', 'student_publication'];
+        yield 'an assignment' => ['assignment', 'assignment'];
 
         yield 'a survey' => ['survey', 'survey'];
     }
@@ -276,7 +276,7 @@ final class LearningPathBuilderApiTest extends AbstractApiTest
         $this->assertSame(404, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'quiz', 'resourceId' => 99999999])['status']);
         $this->assertSame(403, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'quiz', 'resourceId' => (int) $foreign->getIid()])['status'], 'A resource of another course.');
         $this->assertSame(400, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'survey', 'resourceId' => (int) $emptySurvey->getIid()])['status'], 'A survey needs at least one question.');
-        $this->assertSame(400, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'student_publication', 'resourceId' => (int) $file->getIid()])['status'], 'Only an assignment, not a submission.');
+        $this->assertSame(400, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'assignment', 'resourceId' => (int) $file->getIid()])['status'], 'Only an assignment, not a submission.');
         $this->assertSame(400, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'document', 'resourceId' => (int) $certificate->getIid()])['status'], 'The certificate is the final item.');
         $this->assertSame(400, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'hotpotatoes', 'resourceId' => (int) $page->getIid()])['status'], 'An ordinary page is not a Hot Potatoes archive.');
         $this->assertSame(404, $this->call('POST', $uri, $f['teacher'], $f['course'], ['resourceType' => 'toolbox', 'resourceId' => 99999999])['status']);
@@ -1041,10 +1041,10 @@ final class LearningPathBuilderApiTest extends AbstractApiTest
     /**
      * @param Context $f
      */
-    private function assignment(array $f, string $title, string $filetype = 'folder'): CStudentPublication
+    private function assignment(array $f, string $title, string $filetype = 'folder'): CAssignment
     {
         $course = $this->course($f);
-        $assignment = (new CStudentPublication())
+        $assignment = (new CAssignment())
             ->setTitle($title)
             ->setParent($course)
             ->setFiletype($filetype)

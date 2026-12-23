@@ -50,7 +50,7 @@ parameters:
                     skip_force_redirect_in: []
                     client_id: ''
                     client_secret: ''
-                    #graph_api_version: 'v20.0'
+                    #graph_api_version: 'v27.0'
 
                 keycloak:
                     enabled: false

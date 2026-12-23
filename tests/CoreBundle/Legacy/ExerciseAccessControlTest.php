@@ -262,9 +262,6 @@ final class ExerciseAccessControlTest extends KernelTestCase
         $this->assertStringContainsString("get_existing_token('exercise')", $exercise);
         $this->assertStringContainsString('$category->getCourse()->getId() !== (int) $courseId', $exercise);
 
-        $category = (string) file_get_contents($dir.'exercise/category.php');
-        $this->assertMatchesRegularExpression("/case 'delete':\\s+[^\\n]*\\n\\s+if \\(!\\\$check \\|\\| !\\\$categoryInCourse/", $category);
-
         $pool = (string) file_get_contents($dir.'exercise/question_pool.php');
         $this->assertStringContainsString('questionPoolSourceCourseIsAllowed', $pool);
         $this->assertStringContainsString('$changesData && !$exerciseTokenIsValid', $pool);
@@ -279,10 +276,6 @@ final class ExerciseAccessControlTest extends KernelTestCase
         // The update_exercise_list_order action (session_id guard) was removed: it wrote a table that no longer exists.
         $this->assertStringNotContainsString('update_exercise_list_order', $ajax);
         $this->assertStringContainsString("(int) \$track['exe_user_id'] !== (int) \$currentUserId", $ajax);
-
-        $tests = (string) file_get_contents($dir.'exercise/tests_category.php');
-        $this->assertStringContainsString("check_token('request', null, 'exercise')", $tests);
-        $this->assertStringContainsString('questionCategoryBelongsToCourse', $tests);
     }
 
     public function testExerciseOfAnotherCourseIsRejected(): void

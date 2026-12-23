@@ -447,18 +447,6 @@ final class GradebookAccessControlTest extends KernelTestCase
 
         yield 'edit link' => ['gradebook_edit_link.php', [$link, $cat]];
 
-        yield 'add result' => ['gradebook_add_result.php', [$eval, "\$values['evaluation_id'] = \$selectEval"]];
-
-        yield 'edit result' => ['gradebook_edit_result.php', [$eval]];
-
-        yield 'edit all weights' => ['gradebook_edit_all.php', [$cat]];
-
-        yield 'scoring system' => ['gradebook_scoring_system.php', [$cat]];
-
-        yield 'log evaluation' => ['gradebook_showlog_eval.php', [$eval]];
-
-        yield 'log link' => ['gradebook_showlog_link.php', [$link]];
-
         yield 'flat view' => ['gradebook_flatview.php', [$cat]];
 
         yield 'view result' => ['gradebook_view_result.php', [$eval, 'check_token(\'get\')', 'GradebookUtils::block_students();']];

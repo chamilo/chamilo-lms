@@ -23,7 +23,7 @@ use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Portfolio\PortfolioAccessHelperTrait;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\Output\Destination;
 use RuntimeException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -65,7 +65,7 @@ final class PortfolioExportController extends AbstractController
         [$owner, $course, $session, $items, $comments] = $this->resolveExport($request);
         $html = $this->buildExportHtml($owner, $course, $session, $items, $comments);
 
-        $pdf = new Mpdf([
+        $pdf = new SafeMpdf([
             'tempDir' => sys_get_temp_dir(),
             'mode' => 'utf-8',
             'format' => 'A4',

@@ -16,7 +16,6 @@ use Chamilo\CoreBundle\Security\LoginRedirectResolver;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
-use InvalidArgumentException;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\OAuth2ClientInterface;
 use KnpU\OAuth2ClientBundle\Security\Authenticator\OAuth2Authenticator;
@@ -220,13 +219,9 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
             return null;
         }
 
-        // The start route rejects disabled (403) or unconfigured (500) providers for the
+        // The start route rejects (403) a provider that is disabled or not declared for the
         // current access URL; show the normal error instead of redirecting into that.
-        try {
-            $providerParams = $this->authenticationConfigHelper->getOAuthProviderConfig($this->providerName);
-        } catch (InvalidArgumentException) {
-            return null;
-        }
+        $providerParams = $this->authenticationConfigHelper->getOAuthProviderConfig($this->providerName);
 
         if (!($providerParams['enabled'] ?? false)) {
             return null;

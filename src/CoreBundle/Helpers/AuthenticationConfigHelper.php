@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\Helpers;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Security\Authenticator\Cas\CasConfiguration;
-use InvalidArgumentException;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
 readonly class AuthenticationConfigHelper
@@ -20,19 +19,13 @@ readonly class AuthenticationConfigHelper
         private ?CasConfiguration $casConfiguration = null,
     ) {}
 
+    /**
+     * The configuration of the provider, or an empty array when authentication.yaml does not declare it.
+     * The firewall asks for every provider on each request, so a missing one counts as disabled.
+     */
     public function getOAuthProviderConfig(string $providerName, ?AccessUrl $url = null): array
     {
-        $providers = $this->getOAuthProvidersForUrl($url);
-
-        if ([] === $providers) {
-            return [];
-        }
-
-        if (!isset($providers[$providerName])) {
-            throw new InvalidArgumentException('Invalid authentication provider for access URL');
-        }
-
-        return $providers[$providerName];
+        return $this->getOAuthProvidersForUrl($url)[$providerName] ?? [];
     }
 
     /**

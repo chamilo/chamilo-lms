@@ -16,7 +16,7 @@ knpu_oauth2_client:
             client_id: ''
             client_secret: ''
             redirect_route: chamilo.oauth2_facebook_check
-            graph_api_version: 'v20.0'
+            graph_api_version: 'v27.0'
 
         keycloak:
             type: keycloak

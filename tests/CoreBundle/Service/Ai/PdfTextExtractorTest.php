@@ -104,9 +104,11 @@ final class PdfTextExtractorTest extends TestCase
             $cap->invoke($this->extractor, '-1');
             self::assertNotSame('-1', \ini_get('memory_limit'), 'An unlimited process must get a bound.');
 
-            ini_set('memory_limit', '1G');
-            $cap->invoke($this->extractor, '1G');
-            self::assertLessThan(1024 ** 3, (int) \ini_get('memory_limit'), 'A higher limit is lowered to used + budget.');
+            // Relative to the memory in use: late in the full suite the process already holds more than 1G.
+            $high = memory_get_usage(true) + 1024 ** 3;
+            ini_set('memory_limit', (string) $high);
+            $cap->invoke($this->extractor, (string) $high);
+            self::assertLessThan($high, (int) \ini_get('memory_limit'), 'A higher limit is lowered to used + budget.');
 
             $lowered = (int) \ini_get('memory_limit');
             $cap->invoke($this->extractor, (string) $lowered);

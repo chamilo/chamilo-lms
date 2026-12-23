@@ -158,7 +158,7 @@
             class="mt-2 flex flex-col gap-1 text-xs"
           >
             <div class="flex items-center justify-between">
-              <span class="text-gray-70">{{ t("Points") }}</span>
+              <span class="text-gray-90">{{ t("Points") }}</span>
               <span class="font-semibold text-gray-90">
                 {{ ui.scoreLabel }}
               </span>
@@ -169,7 +169,7 @@
             v-if="ui.showCertificate"
             class="mt-2 flex items-center justify-between text-xs"
           >
-            <span class="text-gray-70">{{ t("Certificate") }}</span>
+            <span class="text-gray-90">{{ t("Certificate") }}</span>
             <span
               v-if="ui.certificateAvailable"
               class="font-semibold text-primary"
@@ -178,7 +178,7 @@
             </span>
             <span
               v-else
-              class="text-gray-70"
+              class="text-gray-90"
             >
               {{ t("Not available") }}
             </span>
@@ -221,7 +221,7 @@
       <!-- Paid service ribbon -->
       <div
         v-if="showBuyCoursesServiceBanner"
-        class="absolute bottom-3 start-0 inline-flex max-w-[80%] items-center gap-2 rounded-e-full bg-primary px-4 py-2 pe-5 text-sm font-semibold text-white shadow-lg ring-1 ring-white/30 backdrop-blur-sm"
+        class="absolute bottom-3 start-0 inline-flex max-w-[80%] items-center gap-2 rounded-e-full bg-primary px-4 py-2 pe-5 text-sm font-semibold text-white shadow-lg"
         :title="buyCoursesServiceName"
         :aria-label="buyCoursesServiceName"
       >
@@ -235,7 +235,7 @@
       <!-- Certificate badge -->
       <div
         v-if="ui.showCertificate && ui.certificateAvailable"
-        class="absolute start-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-primary shadow-sm ring-1 ring-primary/15 backdrop-blur"
+        class="absolute start-3 top-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-xs font-semibold text-primary shadow-sm"
         aria-label="Certificate available"
       >
         <svg
@@ -277,13 +277,13 @@
         aria-label="Notifications panel"
         @click.stop
       >
-        <div class="rounded-lg bg-white shadow-lg ring-1 ring-black/10 overflow-hidden">
+        <div class="rounded-lg bg-white shadow-lg overflow-hidden">
           <div class="px-4 py-3 border-b border-gray-10">
             <div class="text-sm font-semibold text-gray-90">
               {{ t("Notifications") }}
             </div>
 
-            <div class="mt-1 text-xs text-gray-70">
+            <div class="mt-1 text-xs text-gray-90">
               <span v-if="ui.hasNewContent">
                 {{ t("New content available for this course.") }}
               </span>
@@ -296,10 +296,10 @@
           <div class="px-4 py-3">
             <div
               v-if="notificationsLoading"
-              class="flex items-center gap-3 text-xs text-gray-70"
+              class="flex items-center gap-3 text-xs text-gray-90"
             >
               <span
-                class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700"
+                class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-25 border-t-primary"
               ></span>
               <span>{{ t("Loading...") }}</span>
             </div>
@@ -312,13 +312,13 @@
             <div v-else>
               <div
                 v-if="!ui.hasNewContent"
-                class="text-xs text-gray-70"
+                class="text-xs text-gray-90"
               >
                 {{ t("No new content found.") }}
               </div>
               <div
                 v-else-if="notificationsItems.length === 0"
-                class="text-xs text-gray-70"
+                class="text-xs text-gray-90"
               >
                 {{ t("No tool details available yet.") }}
               </div>
@@ -341,7 +341,7 @@
                       {{ it.label }}
                       <span
                         v-if="it.count"
-                        class="text-xs text-gray-70"
+                        class="text-xs text-gray-90"
                         >({{ it.count }})</span
                       >
                     </span>
@@ -357,7 +357,7 @@
                       {{ it.label }}
                       <span
                         v-if="it.count"
-                        class="text-xs text-gray-70"
+                        class="text-xs text-gray-90"
                         >({{ it.count }})</span
                       >
                     </span>

@@ -1,16 +1,15 @@
 <template>
   <form
-    class="grid gap-3 md:grid-cols-4 items-end"
+    class="grid items-start gap-x-4 md:grid-cols-4"
     @submit.prevent="apply"
   >
-    <div class="space-y-3">
-      <div v-if="allowTitle">
-        <BaseInputText
-          id="search_by_title"
-          v-model="model.title"
-          :label="t('Title')"
-        />
-      </div>
+    <div>
+      <BaseInputText
+        v-if="allowTitle"
+        id="search_by_title"
+        v-model="model.title"
+        :label="t('Title')"
+      />
 
       <CourseCategorySelect
         v-model="model.categories"
@@ -22,193 +21,145 @@
       v-for="f in fields"
       :key="f.variable"
     >
-      <!-- SELECT simple -->
-      <div v-if="isSelect(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <Dropdown
-          v-model="model.extra[f.variable]"
-          :options="toDropdown(f.options)"
-          :placeholder="t('Select')"
-          class="w-full"
-          optionLabel="label"
-          optionValue="value"
-          showClear
-        />
-      </div>
+      <BaseSelect
+        v-if="isSelect(f)"
+        :id="`extra-${f.variable}`"
+        v-model="model.extra[f.variable]"
+        :label="f.title"
+        :options="toDropdown(f.options)"
+        allow-clear
+      />
 
-      <!-- MULTISELECT -->
-      <div v-else-if="isMulti(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <MultiSelect
-          v-model="model.extra[f.variable]"
-          :options="toDropdown(f.options)"
-          :placeholder="t('Select')"
-          class="w-full"
-          display="chip"
-          optionLabel="label"
-          optionValue="value"
-        />
-      </div>
+      <BaseMultiSelect
+        v-else-if="isMulti(f)"
+        v-model="model.extra[f.variable]"
+        :input-id="`extra-${f.variable}`"
+        :label="f.title"
+        :options="toDropdown(f.options)"
+        option-label="label"
+        option-value="value"
+      />
 
-      <!-- RADIO -->
-      <div v-else-if="isRadio(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <div class="flex flex-wrap gap-3">
-          <div
-            v-for="opt in toDropdown(f.options)"
-            :key="opt.value"
-            class="flex items-center gap-2"
-          >
-            <RadioButton
-              v-model="model.extra[f.variable]"
-              :inputId="f.variable + opt.value"
-              :value="opt.value"
-            />
-            <label :for="f.variable + opt.value">{{ opt.label }}</label>
-          </div>
-        </div>
-      </div>
+      <BaseRadioButtons
+        v-else-if="isRadio(f)"
+        v-model="model.extra[f.variable]"
+        :name="`extra-${f.variable}`"
+        :options="toDropdown(f.options)"
+        :title="f.title"
+      />
 
-      <!-- CHECKBOX -->
       <div v-else-if="isCheckbox(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <div
-          v-if="hasOptions(f)"
-          class="flex flex-col gap-1"
-        >
-          <div
+        <template v-if="hasOptions(f)">
+          <span class="mb-1 block">{{ f.title }}</span>
+          <BaseCheckbox
             v-for="opt in toDropdown(f.options)"
+            :id="f.variable + opt.value"
             :key="opt.value"
-            class="flex items-center gap-2"
-          >
-            <Checkbox
-              v-model="model.extra[f.variable]"
-              :inputId="f.variable + opt.value"
-              :value="opt.value"
-              binary="false"
-            />
-            <label :for="f.variable + opt.value">{{ opt.label }}</label>
-          </div>
-        </div>
-        <div
-          v-else
-          class="flex items-center gap-2"
-        >
-          <Checkbox
             v-model="model.extra[f.variable]"
-            :inputId="f.variable"
-            binary
+            :label="opt.label"
+            :name="f.variable"
           />
-          <label :for="f.variable">{{ t("Yes") }}</label>
-        </div>
-      </div>
-
-      <!-- DATE -->
-      <div v-else-if="isDate(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <Calendar
+        </template>
+        <BaseCheckbox
+          v-else
+          :id="f.variable"
           v-model="model.extra[f.variable]"
-          class="w-full"
-          dateFormat="yy-mm-dd"
-          showIcon
+          :label="f.title"
+          :name="f.variable"
         />
       </div>
 
-      <!-- DATETIME -->
-      <div v-else-if="isDateTime(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <Calendar
-          v-model="model.extra[f.variable]"
-          class="w-full"
-          dateFormat="yy-mm-dd"
-          hourFormat="24"
-          showIcon
-          showTime
-        />
-      </div>
+      <BaseCalendar
+        v-else-if="isDate(f) || isDateTime(f)"
+        :id="`extra-${f.variable}`"
+        v-model="model.extra[f.variable]"
+        :label="f.title"
+        :show-time="isDateTime(f)"
+      />
 
       <!-- SELECT + TEXT -->
-      <div v-else-if="isSelectWithText(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <div class="grid grid-cols-2 gap-2">
-          <Dropdown
-            v-model="model.extra[f.variable]"
-            :options="toDropdown(level1(f))"
-            class="w-full"
-            optionLabel="label"
-            optionValue="id"
-            showClear
-          />
-          <InputText
-            v-model="model.extra[`${f.variable}_second`]"
-            :placeholder="t('Enter a value here')"
-          />
-        </div>
+      <div
+        v-else-if="isSelectWithText(f)"
+        class="grid grid-cols-2 gap-x-4 md:col-span-2"
+      >
+        <BaseSelect
+          :id="`extra-${f.variable}`"
+          v-model="model.extra[f.variable]"
+          :label="f.title"
+          :options="toDropdown(level1(f))"
+          allow-clear
+          option-value="id"
+        />
+        <BaseInputText
+          :id="`extra-${f.variable}-second`"
+          v-model="model.extra[`${f.variable}_second`]"
+          :label="t('Enter a value here')"
+        />
       </div>
 
       <!-- DOUBLE SELECT -->
-      <div v-else-if="isDouble(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <div class="grid grid-cols-2 gap-2">
-          <Dropdown
-            v-model="model.extra[f.variable]"
-            :options="toDropdown(level1(f))"
-            class="w-full"
-            optionLabel="label"
-            optionValue="id"
-            showClear
-            @change="onDoubleChange(f)"
-          />
-          <Dropdown
-            v-model="model.extra[`${f.variable}_second`]"
-            :disabled="!model.extra[f.variable]"
-            :options="toDropdown(level2(f, model.extra[f.variable]))"
-            class="w-full"
-            optionLabel="label"
-            optionValue="id"
-            showClear
-          />
-        </div>
+      <div
+        v-else-if="isDouble(f)"
+        class="grid grid-cols-2 gap-x-4 md:col-span-2"
+      >
+        <BaseSelect
+          :id="`extra-${f.variable}`"
+          v-model="model.extra[f.variable]"
+          :label="f.title"
+          :options="toDropdown(level1(f))"
+          allow-clear
+          option-value="id"
+          @change="onDoubleChange(f)"
+        />
+        <BaseSelect
+          :id="`extra-${f.variable}-second`"
+          v-model="model.extra[`${f.variable}_second`]"
+          :label="`${f.title} (2)`"
+          :options="toDropdown(level2(f, model.extra[f.variable]))"
+          allow-clear
+          option-value="id"
+          :disabled="!model.extra[f.variable]"
+        />
       </div>
 
       <!-- TRIPLE SELECT -->
-      <div v-else-if="isTriple(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <div class="grid grid-cols-3 gap-2">
-          <Dropdown
-            v-model="model.extra[f.variable]"
-            :options="toDropdown(level1(f))"
-            class="w-full"
-            optionLabel="label"
-            optionValue="id"
-            showClear
-            @change="onTripleL1Change(f)"
-          />
-          <Dropdown
-            v-model="model.extra[`${f.variable}_second`]"
-            :disabled="!model.extra[f.variable]"
-            :options="toDropdown(level2(f, model.extra[f.variable]))"
-            class="w-full"
-            optionLabel="label"
-            optionValue="id"
-            showClear
-            @change="onTripleL2Change(f)"
-          />
-          <Dropdown
-            v-model="model.extra[`${f.variable}_third`]"
-            :disabled="!model.extra[`${f.variable}_second`]"
-            :options="toDropdown(level3(f, model.extra[`${f.variable}_second`]))"
-            class="w-full"
-            optionLabel="label"
-            optionValue="id"
-            showClear
-          />
-        </div>
+      <div
+        v-else-if="isTriple(f)"
+        class="grid grid-cols-3 gap-x-4 md:col-span-2"
+      >
+        <BaseSelect
+          :id="`extra-${f.variable}`"
+          v-model="model.extra[f.variable]"
+          :label="f.title"
+          :options="toDropdown(level1(f))"
+          allow-clear
+          option-value="id"
+          @change="onTripleL1Change(f)"
+        />
+        <BaseSelect
+          :id="`extra-${f.variable}-second`"
+          v-model="model.extra[`${f.variable}_second`]"
+          :label="`${f.title} (2)`"
+          :options="toDropdown(level2(f, model.extra[f.variable]))"
+          allow-clear
+          option-value="id"
+          :disabled="!model.extra[f.variable]"
+          @change="onTripleL2Change(f)"
+        />
+        <BaseSelect
+          :id="`extra-${f.variable}-third`"
+          v-model="model.extra[`${f.variable}_third`]"
+          :label="`${f.title} (3)`"
+          :options="toDropdown(level3(f, model.extra[`${f.variable}_second`]))"
+          allow-clear
+          option-value="id"
+          :disabled="!model.extra[`${f.variable}_second`]"
+        />
       </div>
 
       <!-- TAGS -->
       <div v-else-if="isTag(f)">
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
+        <span class="mb-1 block">{{ f.title }}</span>
         <Chips
           v-model="model.extra[f.variable]"
           :placeholder="t('Add tags')"
@@ -216,26 +167,26 @@
       </div>
 
       <!-- TEXT / INTEGER / FLOAT / DURATION  -->
-      <div v-else>
-        <label class="block text-sm font-medium mb-1">{{ f.title }}</label>
-        <InputText
-          v-model="model.extra[f.variable]"
-          :id="`extra-${f.variable}`"
-        />
-      </div>
+      <BaseInputText
+        v-else
+        :id="`extra-${f.variable}`"
+        v-model="model.extra[f.variable]"
+        :label="f.title"
+      />
     </template>
 
     <div class="md:col-span-4 flex flex-wrap gap-2 justify-end">
-      <Button
+      <BaseButton
         :label="t('Clear')"
-        class="p-button-outlined"
-        type="button"
+        icon="clear-all"
+        type="tertiary-alternative"
         @click="clear"
       />
-      <Button
+      <BaseButton
         :label="t('Apply advanced filters')"
-        icon="mdi mdi-filter"
-        type="submit"
+        icon="filter"
+        is-submit
+        type="primary"
       />
     </div>
   </form>
@@ -244,15 +195,14 @@
 <script setup>
 import { reactive, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import Dropdown from "primevue/dropdown"
-import MultiSelect from "primevue/multiselect"
-import Calendar from "primevue/calendar"
-import InputText from "primevue/inputtext"
-import Checkbox from "primevue/checkbox"
-import RadioButton from "primevue/radiobutton"
 import Chips from "primevue/chips"
-import Button from "primevue/button"
+import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseCalendar from "../basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseMultiSelect from "../basecomponents/BaseMultiSelect.vue"
+import BaseRadioButtons from "../basecomponents/BaseRadioButtons.vue"
+import BaseSelect from "../basecomponents/BaseSelect.vue"
 import CourseCategorySelect from "../coursecategory/CourseCategorySelect.vue"
 
 const { t } = useI18n()

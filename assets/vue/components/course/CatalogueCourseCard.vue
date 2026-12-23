@@ -2,10 +2,9 @@
 import { computed, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
-import Button from "primevue/button"
-import Dialog from "primevue/dialog"
 import Card from "primevue/card"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseTag from "../basecomponents/BaseTag.vue"
 import BaseAvatarList from "../basecomponents/BaseAvatarList.vue"
 import BaseRating from "../basecomponents/BaseRating.vue"
@@ -544,22 +543,21 @@ onMounted(() => {
         </div>
       </template>
 
-      <BaseAppLink
+      <BaseButton
         v-if="localCourse.subscribed"
-        :to="{ name: 'CourseHome', params: { id: localCourse.id } }"
-      >
-        <Button
-          :label="t('Go to the course')"
-          class="w-full"
-          icon="mdi mdi-open-in-new"
-        />
-      </BaseAppLink>
+        :label="t('Go to the course')"
+        :route="{ name: 'CourseHome', params: { id: localCourse.id } }"
+        class="w-full"
+        icon="link-external"
+        type="primary"
+      />
 
-      <Button
+      <BaseButton
         v-else-if="isLocked && hasRequirements"
         :label="t('Check requirements')"
-        class="w-full p-button-warning"
-        icon="mdi mdi-shield-check"
+        class="w-full"
+        icon="shield-check"
+        type="secondary"
         @click="showDependenciesModal = true"
       />
 
@@ -568,45 +566,46 @@ onMounted(() => {
         class="block w-full"
         :title="subscriptionLimitTooltip"
       >
-        <Button
+        <BaseButton
           :label="t('Subscription limit reached')"
           class="w-full"
           disabled
-          icon="mdi mdi-account-group"
+          icon="account-group"
         />
       </span>
 
-      <Button
+      <BaseButton
         v-else-if="localCourse.subscribe && props.currentUserId && allowSelfSignup"
         :label="t('Subscribe')"
         class="w-full"
-        icon="mdi mdi-login"
-        :loading="subscribing"
+        icon="user-add"
+        :is-loading="subscribing"
+        type="success"
         @click="subscribeToCourse"
       />
 
-      <Button
+      <BaseButton
         v-else-if="props.currentUserId && !allowSelfSignup"
         :label="t('Subscription not allowed')"
         class="w-full"
         disabled
-        icon="mdi mdi-cancel"
+        icon="close"
       />
 
-      <Button
+      <BaseButton
         v-else-if="localCourse.visibility === 1"
         :label="t('Private course')"
         class="w-full"
         disabled
-        icon="mdi mdi-lock"
+        icon="lock"
       />
 
-      <Button
+      <BaseButton
         v-else
         :label="t('Not available')"
         class="w-full"
         disabled
-        icon="mdi mdi-eye-off"
+        icon="eye-off"
       />
     </template>
   </Card>
@@ -619,11 +618,11 @@ onMounted(() => {
     :session-id="localCourse.sessionId || 0"
   />
 
-  <Dialog
-    v-model:visible="showDescriptionDialog"
-    :header="localCourse.title"
+  <BaseDialog
+    v-model:is-visible="showDescriptionDialog"
+    :close-label="t('Close')"
+    :title="localCourse.title"
     class="w-[95vw] md:w-[70vw] lg:w-[60vw]"
-    modal
   >
     <div
       v-if="hasCatalogueDescription"
@@ -656,7 +655,7 @@ onMounted(() => {
     >
       {{ t("No description available") }}
     </p>
-  </Dialog>
+  </BaseDialog>
 </template>
 <style scoped>
 .rich-html-content :deep(img) {

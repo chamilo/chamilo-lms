@@ -2,7 +2,7 @@
   <div :class="wrapperClass">
     <RouterLink
       :to="categoryRoute"
-      class="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/30"
+      class="group flex items-start gap-3 rounded-xl border border-transparent px-3 py-3 transition hover:border-primary hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
     >
       <span class="mdi mdi-folder-outline ch-tool-icon mt-0.5 shrink-0 text-xl group-hover:text-primary" />
 
@@ -15,20 +15,22 @@
 
             <p
               v-if="category.code"
-              class="mt-1 text-xs uppercase tracking-wide text-gray-50"
+              class="mt-1 text-xs uppercase tracking-wide text-gray-90"
             >
               {{ category.code }}
             </p>
           </div>
 
-          <span class="shrink-0 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-white">
-            {{ courseCount }} {{ t("Courses") }}
-          </span>
+          <BaseTag
+            :label="`${courseCount} ${t('Courses')}`"
+            class="shrink-0"
+            type="primary"
+          />
         </div>
 
         <p
           v-if="category.description"
-          class="mt-2 text-sm text-gray-60"
+          class="mt-2 text-sm text-gray-90"
         >
           {{ category.description }}
         </p>
@@ -53,6 +55,7 @@
 import { computed } from "vue"
 import { RouterLink } from "vue-router"
 import { useI18n } from "vue-i18n"
+import BaseTag from "../basecomponents/BaseTag.vue"
 
 const props = defineProps({
   category: {
@@ -86,8 +89,5 @@ const categoryRoute = computed(() => ({
   },
 }))
 
-const wrapperClass = computed(() => [
-  "py-1",
-  props.level > 0 ? "mt-1" : "",
-])
+const wrapperClass = computed(() => ["py-1", props.level > 0 ? "mt-1" : ""])
 </script>

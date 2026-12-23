@@ -131,12 +131,12 @@ const props = defineProps({
 
 const cardCustomClass = computed(() => {
   if (!isVisible.value) {
-    return "bg-primary-bgdisabled hover:bg-gray-50/25 border-primary-borderdisabled shadow-none "
+    return "bg-primary-bgdisabled hover:bg-gray-25 border-primary-borderdisabled shadow-none "
   }
   if (isSorting.value) {
-    return "border-2 border-dashed border-primary hover:bg-primary-gradient/10 "
+    return "border-2 border-dashed border-primary hover:bg-primary-light "
   }
-  return "hover:bg-primary-gradient/10 "
+  return "hover:bg-primary-light "
 })
 const iconCustomClass = computed(() => {
   if (!isVisible.value) {

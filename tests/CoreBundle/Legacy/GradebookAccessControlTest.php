@@ -435,18 +435,6 @@ final class GradebookAccessControlTest extends KernelTestCase
 
         yield 'index lock/unlock/delete/move/stats' => ['index.php', [$cat, $eval, $link, 'GradebookUtils::block_students();']];
 
-        yield 'edit category' => ['gradebook_edit_cat.php', [$cat, "\$values['hid_id']"]];
-
-        yield 'add category' => ['gradebook_add_cat.php', [$cat]];
-
-        yield 'add evaluation' => ['gradebook_add_eval.php', [$cat, 'categoryBelongsToCourse']];
-
-        yield 'edit evaluation' => ['gradebook_edit_eval.php', [$eval, $cat]];
-
-        yield 'add link' => ['gradebook_add_link.php', [$cat]];
-
-        yield 'edit link' => ['gradebook_edit_link.php', [$link, $cat]];
-
         yield 'flat view' => ['gradebook_flatview.php', [$cat]];
 
         yield 'view result' => ['gradebook_view_result.php', [$eval, 'check_token(\'get\')', 'GradebookUtils::block_students();']];

@@ -47,23 +47,16 @@
         type="tertiary-alternative"
         @click="goBackToLearningPath"
       />
-      <label class="flex items-center gap-2 text-xs text-gray-90">
-        <span>{{ t("View") }}</span>
-        <select
+      <div class="w-40">
+        <BaseSelect
+          id="forum-view-type"
           v-model="viewType"
-          class="rounded border border-gray-30 bg-white px-2 py-1 text-xs"
+          :label="t('View')"
+          :options="viewTypeOptions"
           name="forum_view_type"
           @change="changeViewType"
-        >
-          <option
-            v-for="option in viewTypeOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
+        />
+      </div>
       <BaseButton
         v-if="canManageThread && !isLearningPathContext"
         :label="'desc' === postsOrder ? t('Oldest first') : t('Newest first')"

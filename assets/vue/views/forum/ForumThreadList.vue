@@ -306,18 +306,13 @@
         v-else
         class="flex flex-col gap-4"
       >
-        <label
+        <BaseCheckbox
           v-if="canManage"
-          class="flex items-center gap-2 text-sm text-gray-90"
-        >
-          <input
-            v-model="gradingForm.enabled"
-            class="h-4 w-4 rounded border-gray-30"
-            name="thread_qualify_gradebook"
-            type="checkbox"
-          />
-          {{ t("Grade this thread") }}
-        </label>
+          id="forum-thread-grading-enabled"
+          v-model="gradingForm.enabled"
+          :label="t('Grade this thread')"
+          name="thread_qualify_gradebook"
+        />
 
         <div
           v-if="canManage && gradingForm.enabled"
@@ -359,18 +354,13 @@
           />
         </div>
 
-        <label
+        <BaseCheckbox
           v-if="canManage && gradingForm.enabled"
-          class="flex items-center gap-2 text-sm text-gray-90"
-        >
-          <input
-            v-model="gradingForm.peerQualify"
-            class="h-4 w-4 rounded border-gray-30"
-            name="thread_peer_qualify"
-            type="checkbox"
-          />
-          {{ t("Thread scored by peers") }}
-        </label>
+          id="forum-thread-grading-peer"
+          v-model="gradingForm.peerQualify"
+          :label="t('Thread scored by peers')"
+          name="thread_peer_qualify"
+        />
 
         <div
           v-if="gradingForm.enabled && canUseGradingDialog"
@@ -624,6 +614,7 @@ import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"

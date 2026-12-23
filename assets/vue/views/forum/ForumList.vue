@@ -86,10 +86,7 @@
       v-else-if="forums.length || categories.length"
       class="flex flex-col gap-4"
     >
-      <div
-        v-if="canFilterCategoryLanguage"
-        class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
-      >
+      <div v-if="canFilterCategoryLanguage">
         <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <BaseSelect
             id="forum-category-language-filter"
@@ -478,9 +475,9 @@
           </div>
         </div>
 
-        <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
+        <div>
           <div class="flex flex-col gap-4 md:flex-row md:items-center">
-            <div class="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+            <div class="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-15">
               <img
                 v-if="forumImagePreview"
                 :alt="forumForm.title || t('Forum image')"

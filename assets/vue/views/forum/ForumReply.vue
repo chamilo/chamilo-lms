@@ -22,7 +22,6 @@
     </BaseMessage>
 
     <form
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       novalidate
       @submit.prevent="submitReply"
     >
@@ -52,47 +51,38 @@
           {{ t("This reply will be stored as a revision.") }}
         </BaseMessage>
 
-        <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
-          <div class="flex flex-col gap-4">
-            <label
-              v-if="showPostNotification"
-              class="flex items-start gap-2 text-sm text-gray-90"
-            >
-              <input
-                v-model="form.postNotification"
-                class="mt-0.5 h-4 w-4 rounded border-gray-30"
-                name="post_notification"
-                type="checkbox"
-              />
-              <span>{{ t("Notify me by e-mail when somebody replies") }}</span>
-            </label>
+        <BaseCheckbox
+          v-if="showPostNotification"
+          id="forum-reply-post-notification"
+          v-model="form.postNotification"
+          :label="t('Notify me by e-mail when somebody replies')"
+          name="post_notification"
+        />
 
-            <div
-              v-if="allowAttachments"
-              class="flex flex-col gap-2"
-            >
-              <div class="text-sm font-semibold text-gray-90">{{ t("Attachments") }}</div>
-              <BaseFileUploadMultiple
-                v-model="form.attachments"
-                :label="t('Attach files')"
-                name="reply_attachments"
-                size="small"
-              />
-              <p class="text-xs text-gray-90">
-                {{ t("You can attach one or more files to this reply.") }}
-              </p>
-            </div>
-
-            <p
-              v-else-if="forum"
-              class="text-xs text-gray-90"
-            >
-              {{ t("Attachments are disabled for this forum") }}
-            </p>
-          </div>
+        <div
+          v-if="allowAttachments"
+          class="flex flex-col gap-2"
+        >
+          <div class="form__label">{{ t("Attachments") }}</div>
+          <BaseFileUploadMultiple
+            v-model="form.attachments"
+            :label="t('Attach files')"
+            name="reply_attachments"
+            size="small"
+          />
+          <p class="text-caption text-gray-90">
+            {{ t("You can attach one or more files to this reply.") }}
+          </p>
         </div>
 
-        <div class="flex flex-wrap justify-end gap-2 border-t border-gray-20 pt-4">
+        <p
+          v-else-if="forum"
+          class="text-caption text-gray-90"
+        >
+          {{ t("Attachments are disabled for this forum") }}
+        </p>
+
+        <div class="flex flex-wrap justify-end gap-2">
           <BaseButton
             :label="t('Cancel')"
             icon="back"
@@ -113,15 +103,13 @@
 
     <section
       v-if="posts.length"
-      class="mt-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+      class="mt-8"
     >
-      <div class="mb-3 flex items-center gap-2 border-b border-gray-20 pb-3">
-        <BaseIcon
-          icon="comment"
-          size="small"
-        />
-        <h2 class="text-base font-semibold text-gray-90">{{ t("Thread history") }}</h2>
-      </div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Thread history')"
+        size="3"
+      />
 
       <div class="flex max-h-[24rem] flex-col gap-3 overflow-y-auto pe-1">
         <article
@@ -155,7 +143,7 @@
               </div>
               <div class="min-w-0">
                 <div class="truncate text-sm font-semibold text-gray-90">{{ post.title }}</div>
-                <div class="mt-1 flex flex-wrap gap-2 text-xs text-gray-90">
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-90">
                   <span>{{ post.posterFullName || t("Unknown user") }}</span>
                   <span
                     v-if="getPostRelativeTime(post) || getPostDateValue(post)"
@@ -163,7 +151,11 @@
                   >
                     {{ getPostRelativeTime(post) }}
                   </span>
-                  <span v-if="!isPostVisible(post)">{{ t("Hidden") }}</span>
+                  <BaseTag
+                    v-if="!isPostVisible(post)"
+                    :label="t('Hidden')"
+                    type="neutral"
+                  />
                 </div>
               </div>
             </div>
@@ -219,10 +211,12 @@ import { computed, onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"

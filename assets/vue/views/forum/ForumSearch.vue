@@ -14,7 +14,7 @@
     </BaseToolbar>
 
     <form
-      class="mb-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+      class="mb-4"
       novalidate
       @submit.prevent="performSearch"
     >

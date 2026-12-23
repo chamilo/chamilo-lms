@@ -22,7 +22,6 @@
     </BaseMessage>
 
     <form
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       novalidate
       @submit.prevent="submitThread"
     >
@@ -53,127 +52,97 @@
         </div>
 
         <BaseAdvancedSettingsButton v-model="advancedSettingsVisible">
-          <div class="space-y-4">
-            <div
+          <div class="flex flex-col gap-4">
+            <BaseCheckbox
               v-if="isAllowedToEdit"
-              class="rounded-lg border border-gray-20 bg-white p-4"
-            >
-              <label class="flex items-center gap-3 text-sm font-medium text-gray-90">
-                <input
-                  v-model="form.threadSticky"
-                  class="h-4 w-4 rounded border-gray-30"
-                  name="thread_sticky"
-                  type="checkbox"
-                />
-                <span>{{ t('Sticky thread') }}</span>
-              </label>
-            </div>
+              id="forum-thread-sticky"
+              v-model="form.threadSticky"
+              :label="t('Sticky thread')"
+              name="thread_sticky"
+            />
+
+            <BaseCheckbox
+              v-if="isAllowedToEdit"
+              id="forum-thread-grade-enabled"
+              v-model="form.gradebookEnabled"
+              :label="t('Grade this thread')"
+              name="thread_qualify_gradebook"
+            />
 
             <div
-              v-if="isAllowedToEdit"
-              class="rounded-lg border border-gray-20 bg-white p-4"
+              v-if="isAllowedToEdit && form.gradebookEnabled"
+              class="grid gap-4 md:grid-cols-2"
             >
-              <label class="flex items-center gap-3 text-sm font-medium text-gray-90">
-                <input
-                  v-model="form.gradebookEnabled"
-                  class="h-4 w-4 rounded border-gray-30"
-                  name="thread_qualify_gradebook"
-                  type="checkbox"
-                />
-                <span>{{ t("Grade this thread") }}</span>
-              </label>
+              <BaseSelect
+                v-if="gradebookCategoryOptions.length > 1"
+                id="forum-thread-gradebook-category"
+                v-model="form.gradebookCategoryId"
+                :is-invalid="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId"
+                :label="t('Select assessment')"
+                :message-text="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId ? t('Select assessment') : null"
+                :options="gradebookCategoryOptions"
+                name="category_id"
+              />
 
-              <div
-                v-if="form.gradebookEnabled"
-                class="mt-4 space-y-4"
-              >
-                <div class="grid gap-4 md:grid-cols-2">
-                  <BaseSelect
-                    v-if="gradebookCategoryOptions.length > 1"
-                    id="forum-thread-gradebook-category"
-                    v-model="form.gradebookCategoryId"
-                    :is-invalid="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId"
-                    :label="t('Select assessment')"
-                    :message-text="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId ? t('Select assessment') : null"
-                    :options="gradebookCategoryOptions"
-                    name="category_id"
-                  />
+              <BaseInputText
+                id="forum-thread-grade-title"
+                v-model="form.threadTitleQualify"
+                :label="t('Column header in Competences Report')"
+                name="calification_notebook_title"
+              />
 
-                  <BaseInputText
-                    id="forum-thread-grade-title"
-                    v-model="form.threadTitleQualify"
-                    :label="t('Column header in Competences Report')"
-                    name="calification_notebook_title"
-                  />
+              <BaseInputText
+                id="forum-thread-grade-max"
+                v-model="form.threadQualifyMax"
+                :error-text="t('Maximum score is required')"
+                :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadQualifyMax) <= 0"
+                :label="t('Maximum score')"
+                name="numeric_calification"
+                :required="form.gradebookEnabled"
+                type="number"
+              />
 
-                  <BaseInputText
-                    id="forum-thread-grade-max"
-                    v-model="form.threadQualifyMax"
-                    :error-text="t('Maximum score is required')"
-                    :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadQualifyMax) <= 0"
-                    :label="t('Maximum score')"
-                    name="numeric_calification"
-                    :required="form.gradebookEnabled"
-                    type="number"
-                  />
-
-                  <BaseInputText
-                    id="forum-thread-grade-weight"
-                    v-model="form.threadWeight"
-                    :error-text="t('Weight is required')"
-                    :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadWeight) <= 0"
-                    :label="t('Weight in Report')"
-                    name="weight_calification"
-                    :required="form.gradebookEnabled"
-                    type="number"
-                  />
-                </div>
-
-                <label class="flex items-center gap-3 rounded-md bg-gray-10 p-3 text-sm text-gray-90">
-                  <input
-                    v-model="form.threadPeerQualify"
-                    class="h-4 w-4 rounded border-gray-30"
-                    name="thread_peer_qualify"
-                    type="checkbox"
-                  />
-                  <span>{{ t("Thread scored by peers") }}</span>
-                </label>
-              </div>
+              <BaseInputText
+                id="forum-thread-grade-weight"
+                v-model="form.threadWeight"
+                :error-text="t('Weight is required')"
+                :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadWeight) <= 0"
+                :label="t('Weight in Report')"
+                name="weight_calification"
+                :required="form.gradebookEnabled"
+                type="number"
+              />
             </div>
 
-            <div class="rounded-lg border border-gray-20 bg-white p-4">
-              <label
-                v-if="showPostNotification"
-                class="flex items-center gap-3 text-sm font-medium text-gray-90"
-              >
-                <input
-                  v-model="form.postNotification"
-                  class="h-4 w-4 rounded border-gray-30"
-                  name="post_notification"
-                  type="checkbox"
-                />
-                <span>{{ t('Notify me by e-mail when somebody replies') }}</span>
-              </label>
+            <BaseCheckbox
+              v-if="isAllowedToEdit && form.gradebookEnabled"
+              id="forum-thread-peer-qualify"
+              v-model="form.threadPeerQualify"
+              :label="t('Thread scored by peers')"
+              name="thread_peer_qualify"
+            />
 
-              <div
-                v-if="allowAttachments"
-                class="mt-4 border-t border-gray-20 pt-4"
-              >
-                <BaseFileUploadMultiple
-                  v-model="form.attachments"
-                  :label="t('Attach files')"
-                  name="thread_attachments"
-                  size="small"
-                />
-              </div>
+            <BaseCheckbox
+              v-if="showPostNotification"
+              id="forum-thread-post-notification"
+              v-model="form.postNotification"
+              :label="t('Notify me by e-mail when somebody replies')"
+              name="post_notification"
+            />
 
-              <p
-                v-else-if="forum"
-                class="mt-4 border-t border-gray-20 pt-4 text-xs text-gray-90"
-              >
-                {{ t('Attachments are disabled for this forum') }}
-              </p>
-            </div>
+            <BaseFileUploadMultiple
+              v-if="allowAttachments"
+              v-model="form.attachments"
+              :label="t('Attach files')"
+              name="thread_attachments"
+              size="small"
+            />
+            <p
+              v-else-if="forum"
+              class="text-caption text-gray-90"
+            >
+              {{ t("Attachments are disabled for this forum") }}
+            </p>
           </div>
         </BaseAdvancedSettingsButton>
 
@@ -204,6 +173,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"

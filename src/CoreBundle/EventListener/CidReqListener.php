@@ -140,6 +140,7 @@ class CidReqListener
 
         // Course reference from the URL: cid (id or code) or the legacy 1.11.x cidReq (code).
         $courseReference = $this->courseFromRequest->getCourseReference($request);
+        $isCodeReference = $this->courseFromRequest->isCodeReference($request);
 
         // Some course routes carry the course id as the {id} route parameter instead of
         // a cid query param (e.g. chamilo_core_course_gettoolintro). Without this fallback
@@ -158,8 +159,8 @@ class CidReqListener
                 /** @var Course $courseFromSession */
                 $courseFromSession = $sessionHandler->get('course');
                 if ($courseFromSession instanceof Course
-                    && ($courseReference === (string) $courseFromSession->getId()
-                        || (!ctype_digit($courseReference) && $courseReference === $courseFromSession->getCode()))
+                    && ((!$isCodeReference && $courseReference === (string) $courseFromSession->getId())
+                        || (($isCodeReference || !ctype_digit($courseReference)) && $courseReference === $courseFromSession->getCode()))
                 ) {
                     // The course kept in the PHP session is a detached copy. Doctrine compares
                     // entities by identity in loaded collections, so SessionVoter's subscription
@@ -170,7 +171,7 @@ class CidReqListener
             }
 
             if (null === $course) {
-                $course = $this->courseFromRequest->resolveByReference($courseReference);
+                $course = $this->courseFromRequest->resolveByReference($courseReference, $isCodeReference);
 
                 if (null === $course) {
                     throw new NotFoundHttpException($this->translator->trans('Course does not exist'));

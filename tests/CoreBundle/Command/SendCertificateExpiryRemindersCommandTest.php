@@ -19,6 +19,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
 use ReflectionProperty;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Mime\Email;
 
 /**
  * There is no request in the console, so the link of the reminder must take its host from the portal of the course.
@@ -76,6 +77,7 @@ final class SendCertificateExpiryRemindersCommandTest extends AbstractApiTest
         self::assertStringContainsString('reminders sent: 1.', $tester->getDisplay());
 
         foreach (self::getMailerMessages() as $message) {
+            self::assertInstanceOf(Email::class, $message);
             if ($email !== $message->getTo()[0]->getAddress()) {
                 continue;
             }

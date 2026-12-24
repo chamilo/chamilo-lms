@@ -124,7 +124,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
 
                             $userId = UserManager::get_user_id_from_username($username);
 
-                            if (!empty($userId)) {
+                            if (!empty($userId) && api_is_platform_admin()) {
                                 UserManager::update_user(
                                     $userId,
                                     $firstname,

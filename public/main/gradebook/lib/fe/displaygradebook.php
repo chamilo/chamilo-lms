@@ -77,7 +77,7 @@ class DisplayGradebook
                         '</a>';
                 }
             } else {
-                $links[] = '<a href="gradebook_view_result.php?'.api_get_cidreq().'&selecteval='.Security::remove_XSS($_GET['selecteval']).'">'.
+                $links[] = '<a href="gradebook_view_result.php?'.api_get_cidreq().'&selecteval='.(int) $_GET['selecteval'].'">'.
                     Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Assessment home')).
                     '</a>';
             }
@@ -86,7 +86,7 @@ class DisplayGradebook
         // Add "Graphical view" link (teacher only)
         if ('statistics' != $page) {
             if (api_is_allowed_to_edit(null, true)) {
-                $links[] = '<a href="gradebook_statistics.php?'.api_get_cidreq().'&selecteval='.Security::remove_XSS($_GET['selecteval']).'">'.
+                $links[] = '<a href="gradebook_statistics.php?'.api_get_cidreq().'&selecteval='.(int) $_GET['selecteval'].'">'.
                     Display::getMdiIcon('chart-box', 'ch-tool-icon', null, ICON_SIZE_MEDIUM, get_lang('Graphical view')).
                     '</a>';
             }

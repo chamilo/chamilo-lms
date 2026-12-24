@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use DateTimeImmutable;
@@ -44,6 +45,7 @@ final readonly class CourseSessionManager
         private Security $security,
         private SettingsManager $settingsManager,
         private AccessUrlHelper $accessUrlHelper,
+        private UserHelper $userHelper,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -79,7 +81,7 @@ final readonly class CourseSessionManager
             return false;
         }
 
-        if (api_is_session_admin() && $this->isEnabled(
+        if ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->isEnabled(
             $this->settingsManager->getSetting('session.allow_session_admins_to_manage_all_sessions', true),
         )) {
             return true;
@@ -571,7 +573,7 @@ final readonly class CourseSessionManager
             ;
         }
 
-        $canManageAll = $this->security->isGranted('ROLE_ADMIN') || (api_is_session_admin() && $this->isEnabled(
+        $canManageAll = $this->security->isGranted('ROLE_ADMIN') || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->isEnabled(
             $this->settingsManager->getSetting('session.allow_session_admins_to_manage_all_sessions', true),
         ));
 
@@ -790,7 +792,7 @@ final readonly class CourseSessionManager
      */
     private function assertUsersPerCourseLimits(Session $session, array $userIds): void
     {
-        if (api_is_platform_admin()) {
+        if ($this->userHelper->isPlatformAdmin()) {
             return;
         }
 

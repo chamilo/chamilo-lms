@@ -1073,7 +1073,7 @@ final class UserEditController extends AbstractController
      */
     private function buildEmailTemplateTypes(): array
     {
-        $urlId = api_get_current_access_url_id();
+        $urlId = $this->accessUrlHelper->getCurrentId();
         $items = [];
 
         foreach (self::EMAIL_TEMPLATE_TYPES as $type) {

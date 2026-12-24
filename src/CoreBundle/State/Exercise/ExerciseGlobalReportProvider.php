@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Exercise\ExerciseGlobalReport;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -29,6 +30,7 @@ final readonly class ExerciseGlobalReportProvider implements ProviderInterface
         private CidReqHelper $cidReqHelper,
         private Connection $connection,
         private Security $security,
+        private UserHelper $userHelper,
     ) {}
 
     /**
@@ -60,7 +62,7 @@ final readonly class ExerciseGlobalReportProvider implements ProviderInterface
             return;
         }
 
-        if (\function_exists('api_is_platform_admin') && api_is_platform_admin()) {
+        if ($this->userHelper->isPlatformAdmin()) {
             return;
         }
 

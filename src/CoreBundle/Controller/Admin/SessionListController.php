@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
@@ -77,6 +78,7 @@ class SessionListController extends AbstractController
         private readonly EntityManagerInterface $em,
         private readonly SettingsManager $settingsManager,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     private function resolvePlatformTimezone(): DateTimeZone
@@ -140,8 +142,8 @@ class SessionListController extends AbstractController
         $this->applyListTypeFilter($qb, $listType);
 
         // With several access URLs, only list the sessions of the current one, as the legacy list did
-        if (api_is_multiple_url_enabled()) {
-            $accessUrlId = (int) api_get_current_access_url_id();
+        if ($this->accessUrlHelper->isMultiple()) {
+            $accessUrlId = $this->accessUrlHelper->getCurrentId();
             if (-1 !== $accessUrlId) {
                 $qb->andWhere(
                     'EXISTS (SELECT 1 FROM '.AccessUrlRelSession::class.' aurs WHERE aurs.session = s AND aurs.url = :accessUrlId)'
@@ -220,7 +222,7 @@ class SessionListController extends AbstractController
                 ->innerJoin('s.urls', 'portal')
                 ->where('s.id IN (:ids) AND portal.url = :portal')
                 ->setParameter('ids', $sessionIds, ArrayParameterType::INTEGER)
-                ->setParameter('portal', (int) api_get_current_access_url_id())
+                ->setParameter('portal', $this->accessUrlHelper->getCurrentId())
                 ->getQuery()->getSingleColumnResult(), true);
         }
         $showCountUsers = 'true' === $this->settingsManager->getSetting('session.session_list_show_count_users', true);

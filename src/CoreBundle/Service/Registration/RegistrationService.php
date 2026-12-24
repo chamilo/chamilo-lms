@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
@@ -68,6 +69,7 @@ class RegistrationService
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     /**
@@ -125,7 +127,7 @@ class RegistrationService
         }
 
         $pending = isset(Session::read('term_and_condition')['user_id']);
-        if ($pending && api_is_anonymous() && 'course' === $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
+        if ($pending && $this->userHelper->isAnonymous() && 'course' === $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return false;
         }
 
@@ -459,7 +461,7 @@ class RegistrationService
      */
     private function resolveCreatorId(): int
     {
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             return 0;
         }
 

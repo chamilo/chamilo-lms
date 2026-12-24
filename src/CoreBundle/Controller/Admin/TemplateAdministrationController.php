@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\SystemTemplatePortal;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\SystemTemplatePortalContext;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\SystemTemplateRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\LockMode;
@@ -42,6 +43,7 @@ final class TemplateAdministrationController extends AbstractController
         private readonly SystemTemplatePortalContext $portalContext,
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -248,8 +250,8 @@ final class TemplateAdministrationController extends AbstractController
     private function scope(): AccessUrl
     {
         $actor = $this->getUser();
-        if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
+        if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
             throw $this->createAccessDeniedException();
         }
@@ -283,7 +285,7 @@ final class TemplateAdministrationController extends AbstractController
 
     private function logSystemChange(): void
     {
-        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Templates', api_get_utc_datetime(), api_get_user_id());
+        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Templates', api_get_utc_datetime(), $this->userHelper->getCurrentId());
     }
 
     private function reply(array $data, int $status = 200): JsonResponse

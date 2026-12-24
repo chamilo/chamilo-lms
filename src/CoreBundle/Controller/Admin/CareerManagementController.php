@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\StudentViewHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\CareerDiagramData;
 use Chamilo\CoreBundle\Service\Admin\CareerExtraFieldFormService;
@@ -62,6 +63,7 @@ final class CareerManagementController extends AbstractController
         private readonly SettingsManager $settings,
         private readonly CareerExtraFieldFormService $extraFields,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -259,7 +261,7 @@ final class CareerManagementController extends AbstractController
     #[Route('/diagram/{id}', name: 'diagram', requirements: ['id' => '[1-9]\d*'], methods: ['GET'], priority: 10)]
     public function diagram(string $kind, int $id, Request $request): JsonResponse
     {
-        $this->scope($request, 'careers' === $kind && api_is_hrm());
+        $this->scope($request, 'careers' === $kind && $this->userHelper->hasRole('ROLE_HR'));
         if ('careers' !== $kind || 'true' !== $this->settings->getSetting('session.allow_career_diagram', true)) {
             throw $this->createAccessDeniedException();
         }

@@ -8,6 +8,8 @@ namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use CourseManager;
@@ -39,6 +41,8 @@ class RegistrationRedirectService
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly UserHelper $userHelper,
     ) {}
 
     /**
@@ -72,7 +76,7 @@ class RegistrationRedirectService
      */
     public function redirectForLoggedInVisitor(Request $request): ?string
     {
-        if (api_is_anonymous()) {
+        if ($this->userHelper->isAnonymous()) {
             return null;
         }
 
@@ -95,9 +99,9 @@ class RegistrationRedirectService
         $courseId = (int) Session::read('course_redirect');
         if ($courseId > 0 && $this->isOpenCourse($courseId)) {
             $courseInfo = api_get_course_info_by_id($courseId);
-            CourseManager::subscribeUser(api_get_user_id(), $courseId);
+            CourseManager::subscribeUser($this->userHelper->getCurrentId(), $courseId);
 
-            if (!empty($courseInfo) && CourseManager::is_user_subscribed_in_course(api_get_user_id(), $courseInfo['code'])) {
+            if (!empty($courseInfo) && CourseManager::is_user_subscribed_in_course($this->userHelper->getCurrentId(), $courseInfo['code'])) {
                 $url = $this->exerciseOverviewUrl($courseInfo, (int) Session::read('exercise_redirect'))
                     ?? $courseInfo['course_public_url'];
                 $this->clearContext();
@@ -253,7 +257,7 @@ class RegistrationRedirectService
             ->andWhere('rel.url = :url')
             ->andWhere('s.nbrCourses > 0')
             ->setParameter('id', $sessionId)
-            ->setParameter('url', api_get_current_access_url_id())
+            ->setParameter('url', $this->accessUrlHelper->getCurrentId())
             ->getQuery()
             ->getSingleScalarResult()
         ;

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -71,13 +72,14 @@ final class SessionEnrollmentController extends AbstractController
         private readonly EventDispatcherInterface $events,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/admin/session-enrollment-data/{id}/{kind}', name: 'admin_session_enrollment_data', requirements: ['id' => '\d+', 'kind' => 'courses|users|classes'], methods: ['GET'], priority: 10)]
     public function data(int $id, string $kind, Request $request): JsonResponse
     {
         [$actor, $url, $session] = $this->scope($id, $request);
-        if ('classes' === $kind && !api_is_platform_admin()) {
+        if ('classes' === $kind && !$this->userHelper->isPlatformAdmin()) {
             throw $this->createAccessDeniedException();
         }
         $query = trim($request->query->getString('q'));
@@ -144,7 +146,7 @@ final class SessionEnrollmentController extends AbstractController
             'items' => $items,
             'hasMore' => \count($entities) > self::PAGE_SIZE,
             'existingCount' => $existing,
-            'canEnrollClasses' => api_is_platform_admin(),
+            'canEnrollClasses' => $this->userHelper->isPlatformAdmin(),
             'readOnly' => 1 !== $session->getUrls()->count(),
         ]);
     }
@@ -211,7 +213,7 @@ final class SessionEnrollmentController extends AbstractController
     public function save(int $id, string $kind, Request $request): JsonResponse
     {
         [$actor, $url, $session] = $this->scope($id, $request);
-        if ('classes' === $kind && !api_is_platform_admin()) {
+        if ('classes' === $kind && !$this->userHelper->isPlatformAdmin()) {
             throw $this->createAccessDeniedException();
         }
         if (1 !== $session->getUrls()->count()) {
@@ -304,7 +306,7 @@ final class SessionEnrollmentController extends AbstractController
                             return $this->response(['error' => 'A related user or course is outside the current portal.'], 409);
                         }
                     }
-                    if (!api_is_platform_admin() && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course->getId(), $students)) {
+                    if (!$this->userHelper->isPlatformAdmin() && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course->getId(), $students)) {
                         return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage((int) $course->getId())], 409);
                     }
                 }
@@ -324,7 +326,7 @@ final class SessionEnrollmentController extends AbstractController
                             }
                         }
                     }
-                    if (!api_is_platform_admin() && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course->getId(), $pending)) {
+                    if (!$this->userHelper->isPlatformAdmin() && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course->getId(), $pending)) {
                         return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage((int) $course->getId())], 409);
                     }
                 }
@@ -419,7 +421,7 @@ final class SessionEnrollmentController extends AbstractController
             'items' => \array_slice($items, 0, self::PAGE_SIZE),
             'hasMore' => \count($items) > self::PAGE_SIZE,
             'existingCount' => $session->getStudentSubscriptions()->count(),
-            'canEnrollClasses' => api_is_platform_admin(),
+            'canEnrollClasses' => $this->userHelper->isPlatformAdmin(),
             'readOnly' => 1 !== $session->getUrls()->count(),
         ]);
     }
@@ -568,7 +570,7 @@ final class SessionEnrollmentController extends AbstractController
                 }
                 $plans[] = ['destination' => $destination, 'courseInfo' => $courseInfo, 'members' => $memberIds, 'pending' => $pending];
             }
-            if (!api_is_platform_admin()) {
+            if (!$this->userHelper->isPlatformAdmin()) {
                 foreach ($courseUsers as $courseId => $memberIds) {
                     if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, array_values(array_unique($memberIds)))) {
                         return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage($courseId)], 409);
@@ -656,7 +658,7 @@ final class SessionEnrollmentController extends AbstractController
     private function copyCourseQuery(User $actor, AccessUrl $url, Session $session): QueryBuilder
     {
         $qb = $this->courseQuery($actor, $url)->andWhere('SIZE(c.urls) = 1');
-        if (!api_is_platform_admin()) {
+        if (!$this->userHelper->isPlatformAdmin()) {
             $qb->andWhere('c.id IN (:sessionCourses)')
                 ->setParameter('sessionCourses', $this->relationIds((int) $session->getId(), 'courses') ?: [0], ArrayParameterType::INTEGER)
             ;
@@ -667,7 +669,7 @@ final class SessionEnrollmentController extends AbstractController
 
     private function copyUsersAllowed(User $actor, array $ids): bool
     {
-        if (api_is_platform_admin() || !api_is_session_admin() || 'true' !== $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true)) {
+        if ($this->userHelper->isPlatformAdmin() || !$this->userHelper->hasRole('ROLE_SESSION_MANAGER') || 'true' !== $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true)) {
             return true;
         }
         foreach (array_chunk($ids, 500) as $chunk) {
@@ -867,7 +869,7 @@ final class SessionEnrollmentController extends AbstractController
         $qb = $this->em->createQueryBuilder()->select('DISTINCT c')->from(Course::class, 'c')
             ->innerJoin('c.urls', 'portal')->where('portal.url = :portal AND c.deletedAt IS NULL')->setParameter('portal', $url->getId())
         ;
-        if (!api_is_platform_admin() && api_is_teacher()) {
+        if (!$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER')) {
             // Preserve the legacy teacher picker: owned base courses plus the configured model category.
             $allowed = array_map('intval', array_column($this->courses->getCoursesInfoByUser($actor, $url, COURSEMANAGER), 'id'));
             $category = $this->settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
@@ -888,7 +890,7 @@ final class SessionEnrollmentController extends AbstractController
         $this->users->addActiveAndNotAnonUserQueryBuilder($qb);
         $this->users->addAccessUrlQueryBuilder((int) $url->getId(), $qb);
         // Restore the 1.11.x session administrator restriction in both search and POST validation.
-        if (!api_is_platform_admin() && api_is_session_admin() && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true)) {
+        if (!$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true)) {
             $qb->andWhere('u.creatorId = :creator')->setParameter('creator', (int) $actor->getId());
         }
         // Match the actual serialized role, not a substring such as ROLE_STUDENT_BOSS.

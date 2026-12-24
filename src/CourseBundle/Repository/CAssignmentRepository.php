@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -35,8 +36,10 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
  */
 final class CAssignmentRepository extends ResourceRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly UserHelper $userHelper,
+    ) {
         parent::__construct($registry, CAssignment::class);
     }
 
@@ -249,7 +252,7 @@ final class CAssignmentRepository extends ResourceRepository
 
     public function findVisibleAssignmentsForStudent(Course $course, ?Session $session = null, int $groupId = 0): array
     {
-        $userId = api_get_user_id();
+        $userId = $this->userHelper->getCurrentId();
 
         $qb = $this->createQueryBuilder('resource')
             ->select('resource')

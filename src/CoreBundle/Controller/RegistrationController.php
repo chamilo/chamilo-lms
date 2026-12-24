@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
 use Chamilo\CoreBundle\Service\Registration\RegistrationIntroPageService;
 use Chamilo\CoreBundle\Service\Registration\RegistrationRedirectService;
@@ -43,12 +44,13 @@ final class RegistrationController extends AbstractController
         private readonly RateLimiterFactoryInterface $registrationAttemptLimiter,
         private readonly RateLimiterFactoryInterface $registrationSuccessLimiter,
         private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/register-data', name: 'registration_data', methods: ['GET'])]
     public function data(Request $request): JsonResponse
     {
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             $redirectUrl = $this->redirects->redirectForLoggedInVisitor($request);
             if (null !== $redirectUrl) {
                 return $this->json(['redirectUrl' => $redirectUrl]);

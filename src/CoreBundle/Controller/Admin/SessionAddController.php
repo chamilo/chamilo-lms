@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -51,6 +52,7 @@ final class SessionAddController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/admin/session-add-data', name: 'admin_session_add_data', methods: ['GET'], priority: 10)]
@@ -75,7 +77,7 @@ final class SessionAddController extends AbstractController
             'localNow' => $localNow,
             'reinscription' => $this->enabled('session.enable_auto_reinscription'),
             'replication' => $this->enabled('session.enable_session_replication'),
-            'extraFields' => $this->extraFields->configuration(api_is_platform_admin()),
+            'extraFields' => $this->extraFields->configuration($this->userHelper->isPlatformAdmin()),
         ]);
     }
 
@@ -113,7 +115,7 @@ final class SessionAddController extends AbstractController
             ->setParameter('url', $url)
             ->setParameter('query', '%'.mb_strtolower($query).'%')
         ;
-        if (!api_is_platform_admin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
+        if (!$this->userHelper->isPlatformAdmin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
             $qb->innerJoin('s.users', 'membership')
                 ->andWhere('membership.user = :actor AND membership.relationType = :relation')
                 ->setParameter('actor', $actor)
@@ -139,7 +141,7 @@ final class SessionAddController extends AbstractController
     {
         [$actor, $url] = $this->scope($request);
         $session = $this->managedSession($id, $url);
-        $extra = $this->extraFields->configuration(api_is_platform_admin(), $id);
+        $extra = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $id);
         if ($extra['legacyRequired']) {
             return $this->response(['legacyRequired' => true]);
         }
@@ -226,7 +228,7 @@ final class SessionAddController extends AbstractController
             // Re-read configuration at submission; a new field must not be silently ignored.
             $templateId = $request->request->getString('template_id');
             $template = '' === $templateId ? null : $this->managedSession(SessionCreationInput::integer($templateId, 1, 2147483647), $url);
-            $extra = $this->extraFields->configuration(api_is_platform_admin(), $template?->getId());
+            $extra = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $template?->getId());
             if ($extra['legacyRequired']) {
                 return $this->response(['error' => 'Use the legacy form for this configuration.'], 409);
             }
@@ -336,7 +338,7 @@ final class SessionAddController extends AbstractController
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
             || !SessionManager::cantEditSession(null, false)
-            || (api_is_session_admin() && $this->enabled('limit_session_admin_role'))
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->enabled('limit_session_admin_role'))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -369,7 +371,7 @@ final class SessionAddController extends AbstractController
 
     private function selfCoachOnly(): bool
     {
-        return !api_is_platform_admin() && api_is_teacher();
+        return !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
     }
 
     private function userOption(User $user): array

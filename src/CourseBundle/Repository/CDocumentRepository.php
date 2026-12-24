@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
@@ -47,6 +48,7 @@ final class CDocumentRepository extends ResourceRepository
     public function __construct(
         ManagerRegistry $registry,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {
         parent::__construct($registry, CDocument::class);
     }
@@ -401,7 +403,7 @@ final class CDocumentRepository extends ResourceRepository
         $type = $this->getResourceType();
 
         /** @var User|null $user */
-        $user = api_get_user_entity();
+        $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
 
         $node = new ResourceNode();
         $node->setTitle('Documents');
@@ -446,7 +448,7 @@ final class CDocumentRepository extends ResourceRepository
             }
 
             /** @var User|null $user */
-            $user = api_get_user_entity();
+            $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
             $doc = new CDocument();
             $doc->setTitle($folderTitle);
             $doc->setFiletype('folder');
@@ -495,7 +497,7 @@ final class CDocumentRepository extends ResourceRepository
         ?string $filetype = null,
     ): ResourceNode {
         /** @var User|null $user */
-        $user = api_get_user_entity();
+        $user = $this->getEntityManager()->find(User::class, $this->userHelper->getCurrentId());
 
         $title = $uploaded->getClientOriginalName();
 

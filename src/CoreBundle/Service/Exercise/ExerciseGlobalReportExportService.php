@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Exercise;
 
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CsvFormulaEscaper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use CourseManager;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
@@ -34,6 +36,8 @@ final readonly class ExerciseGlobalReportExportService
         private Connection $connection,
         private Security $security,
         private TranslatorInterface $translator,
+        private CidReqHelper $cidReqHelper,
+        private UserHelper $userHelper,
     ) {}
 
     public function exportCsv(Request $request): StreamedResponse
@@ -82,7 +86,7 @@ final readonly class ExerciseGlobalReportExportService
             return;
         }
 
-        if (\function_exists('api_is_platform_admin') && api_is_platform_admin()) {
+        if ($this->userHelper->isPlatformAdmin()) {
             return;
         }
 
@@ -93,8 +97,8 @@ final readonly class ExerciseGlobalReportExportService
     {
         $courseId = $request->query->getInt('cid', $request->query->getInt('courseId'));
 
-        if ($courseId <= 0 && \function_exists('api_get_course_int_id')) {
-            $courseId = (int) api_get_course_int_id();
+        if ($courseId <= 0) {
+            $courseId = (int) $this->cidReqHelper->getCourseId();
         }
 
         return $courseId;

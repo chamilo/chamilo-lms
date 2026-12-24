@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -44,6 +45,7 @@ final class SessionHrmController extends AbstractController
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/admin/session-hrm-data/{id}', name: 'admin_session_hrm_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -207,8 +209,8 @@ final class SessionHrmController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || (!api_is_platform_admin() && !api_is_session_admin())
-            || ($bulk && api_is_session_admin() && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
+            || (!$this->userHelper->isPlatformAdmin() && !$this->userHelper->hasRole('ROLE_SESSION_MANAGER'))
+            || ($bulk && $this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -222,7 +224,7 @@ final class SessionHrmController extends AbstractController
             && (int) $this->em->createQueryBuilder()->select('COUNT(u.id)')->from(User::class, 'u')
                 ->innerJoin('u.portals', 'portal')->where('u.id = :user AND portal.url = :url')
                 ->setParameter('user', $user->getId())->setParameter('url', $url->getId())->getQuery()->getSingleScalarResult() > 0
-            && (api_is_platform_admin() || (!$user->isAdmin() && !$user->isSuperAdmin()
+            && ($this->userHelper->isPlatformAdmin() || (!$user->isAdmin() && !$user->isSuperAdmin()
                 && ('true' !== $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) || $user->getCreatorId() === $actor->getId())))
         ;
     }

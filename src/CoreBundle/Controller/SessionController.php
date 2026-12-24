@@ -272,14 +272,14 @@ class SessionController extends AbstractController
             'session_date' => $sessionDates,
             'is_subscribed' => SessionManager::isUserSubscribedAsStudent(
                 $session->getId(),
-                api_get_user_id()
+                $this->userHelper->getCurrentId()
             ),
             'user_session_time' => SessionManager::getDayLeftInSession(
                 [
                     'id' => $session->getId(),
                     'duration' => $session->getDuration(),
                 ],
-                api_get_user_id()
+                $this->userHelper->getCurrentId()
             ),
             'base_url' => $request->getSchemeAndHttpHost(),
         ];

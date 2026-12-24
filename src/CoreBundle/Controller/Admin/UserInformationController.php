@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -54,6 +55,7 @@ final class UserInformationController extends AbstractController
         private readonly CsrfTokenManagerInterface $csrfTokens,
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -264,12 +266,12 @@ final class UserInformationController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrls->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin()
+        if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin()
             || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || (api_is_student_boss() && !UserManager::userIsBossOfStudent((int) $actor->getId(), $id))
+            || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !UserManager::userIsBossOfStudent((int) $actor->getId(), $id))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -424,7 +426,7 @@ final class UserInformationController extends AbstractController
         }
         $actor = $this->getUser();
         $portals = [];
-        if (api_is_multiple_url_enabled()) {
+        if ($this->accessUrls->isMultiple()) {
             $portals = [$url->getUrl()];
             if ($actor instanceof User && $actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)) {
                 foreach ($user->getPortals() as $relation) {

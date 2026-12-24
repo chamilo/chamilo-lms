@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
 use DateTimeImmutable;
@@ -42,6 +43,7 @@ final class GdprRequestController extends AbstractController
         private readonly UserRepository $users,
         private readonly UserAnonymizationHelper $anonymization,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -157,7 +159,7 @@ final class GdprRequestController extends AbstractController
         $userId = (int) $user->getId();
         $actor = $this->getUser();
         if (!$actor instanceof User || (int) api_get_user_id() !== $actor->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
             || !api_global_admin_can_edit_admin($userId)
             || ($this->accessUrls->isMultiple() && api_get_current_access_url_id() !== $this->portalId())) {
             throw $this->createAccessDeniedException();

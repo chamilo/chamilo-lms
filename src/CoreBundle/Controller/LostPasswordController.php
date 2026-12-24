@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Login;
@@ -32,6 +33,7 @@ final class LostPasswordController extends AbstractController
         private readonly LoginCaptchaManager $loginCaptchaManager,
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/lost-password-data', name: 'lost_password_data', methods: ['GET'])]
@@ -41,7 +43,7 @@ final class LostPasswordController extends AbstractController
             return $this->json(['error' => $this->translator->trans('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
         }
 
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             return $this->json(['redirectUrl' => $request->getBasePath().'/']);
         }
 
@@ -70,7 +72,7 @@ final class LostPasswordController extends AbstractController
             return $this->json(['error' => $this->translator->trans('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
         }
 
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             return $this->json(['redirectUrl' => $request->getBasePath().'/']);
         }
 

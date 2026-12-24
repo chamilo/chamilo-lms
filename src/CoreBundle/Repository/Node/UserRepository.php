@@ -23,7 +23,9 @@ use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -64,6 +66,8 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         private readonly TranslatorInterface $translator,
         private readonly QueryCacheHelper $queryCacheHelper,
         private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly UserHelper $userHelper,
         private readonly ?LoggerInterface $logger = null,
     ) {
         parent::__construct($registry, User::class);
@@ -940,8 +944,6 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     /**
      * Find potential users to send a message.
      *
-     * @todo remove  api_is_platform_admin
-     *
      * @param int    $currentUserId The current user ID
      * @param string $searchFilter  Optional. The search text to filter the user list
      * @param int    $limit         Optional. Sets the maximum number of results to retrieve
@@ -951,7 +953,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
     public function findUsersToSendMessage(int $currentUserId, ?string $searchFilter = null, int $limit = 10)
     {
         $allowSendMessageToAllUsers = $this->settingsManager->getSetting('allow_send_message_to_all_platform_users', true);
-        $accessUrlId = api_get_multiple_access_url() ? api_get_current_access_url_id() : 1;
+        $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 1;
 
         $messageTool = 'true' === $this->settingsManager->getSetting('allow_message_tool', true);
         if (!$messageTool) {
@@ -965,7 +967,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $dql = null;
         if ('true' === $this->settingsManager->getSetting('allow_social_tool', true)) {
             // All users
-            if ('true' === $allowSendMessageToAllUsers || api_is_platform_admin()) {
+            if ('true' === $allowSendMessageToAllUsers || $this->userHelper->isPlatformAdmin()) {
                 $this->addNotCurrentUserQueryBuilder($currentUserId, $qb);
             /*$dql = "SELECT DISTINCT U
                     FROM Chamilo\CoreBundle\Entity\User U
@@ -1641,7 +1643,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         $this->addActiveAndNotAnonUserQueryBuilder($qb);
 
         if (null === $accessUrlId) {
-            $accessUrlId = api_get_multiple_access_url() ? api_get_current_access_url_id() : 0;
+            $accessUrlId = $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : 0;
         }
         $this->addAccessUrlQueryBuilder($accessUrlId, $qb);
 

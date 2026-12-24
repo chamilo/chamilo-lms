@@ -11,6 +11,7 @@ use ApiPlatform\State\ProviderInterface;
 use Chamilo\CoreBundle\ApiResource\Gradebook\GradebookBadges;
 use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\SkillRelUser;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Service\Badge\OpenBadgeExportPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -32,6 +33,7 @@ final readonly class GradebookBadgesProvider implements ProviderInterface
         private EntityManagerInterface $entityManager,
         private SettingsManager $settingsManager,
         private Security $security,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -65,7 +67,7 @@ final readonly class GradebookBadgesProvider implements ProviderInterface
         $assertions = [];
         $exports = [];
         $policy = new OpenBadgeExportPolicy($this->entityManager);
-        $portalId = (int) api_get_current_access_url_id();
+        $portalId = $this->accessUrlHelper->getCurrentId();
         $owner = (int) $resolved->user->getId() === (int) $learner->getId() && !$this->security->isGranted('IS_IMPERSONATOR');
         foreach ($issues as $issue) {
             if (!$issue instanceof SkillRelUser || null === $issue->getId() || null === $issue->getSkill()?->getId()) {

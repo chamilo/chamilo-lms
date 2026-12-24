@@ -23,9 +23,11 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEDefault;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Helpers\AiOpenAnswerScoreParser;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
 use Chamilo\CoreBundle\Repository\MessageTagRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
@@ -113,6 +115,8 @@ class AiController extends AbstractController
         private readonly AiProviderErrorClassifier $aiProviderErrorClassifier,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     #[Route('/text_providers', name: 'chamilo_core_ai_text_providers', methods: ['GET'])]
@@ -653,7 +657,7 @@ class AiController extends AbstractController
                         'document_mode' => $mode,
                     ],
                     courseId: $cid,
-                    sessionId: $sid > 0 ? $sid : api_get_session_id()
+                    sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
                 );
 
                 return new JsonResponse([
@@ -717,7 +721,7 @@ class AiController extends AbstractController
                     'language' => $language,
                 ],
                 courseId: $cid,
-                sessionId: api_get_session_id()
+                sessionId: (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1365,7 +1369,7 @@ class AiController extends AbstractController
                     'num_questions' => $numQuestions,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1478,7 +1482,7 @@ class AiController extends AbstractController
                     'n' => $nQ,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1794,7 +1798,7 @@ class AiController extends AbstractController
                     'document_title' => $docLabel,
                 ],
                 courseId: $cid,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse([
@@ -1987,7 +1991,7 @@ class AiController extends AbstractController
             ->setDefaultValue((string) $attempt->getId())
             ->setDefaultDate(new DateTime())
             ->setCId($courseId)
-            ->setSessionId(api_get_session_id())
+            ->setSessionId((int) $this->cidReqHelper->getSessionId())
         ;
 
         $this->em->persist($track);
@@ -2005,7 +2009,7 @@ class AiController extends AbstractController
                 'exe_id' => $exeId,
             ],
             courseId: $courseId,
-            sessionId: api_get_session_id(),
+            sessionId: (int) $this->cidReqHelper->getSessionId(),
             flush: false
         );
 
@@ -2188,7 +2192,7 @@ class AiController extends AbstractController
                     'n' => $n,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             if (\is_string($result)) {
@@ -2405,7 +2409,7 @@ class AiController extends AbstractController
                     'tool' => 'course_picture',
                 ],
                 courseId: $cid,
-                sessionId: api_get_session_id()
+                sessionId: (int) $this->cidReqHelper->getSessionId()
             );
 
             if (\is_string($result)) {
@@ -2524,7 +2528,7 @@ class AiController extends AbstractController
     {
         /** @var AccessUrlRelColorTheme|null $activeRel */
         $activeRel = $this->em->getRepository(AccessUrlRelColorTheme::class)->findOneBy([
-            'url' => api_get_current_access_url_id(),
+            'url' => $this->accessUrlHelper->getCurrentId(),
             'active' => true,
         ]);
 
@@ -2773,7 +2777,7 @@ class AiController extends AbstractController
                     'size' => $size,
                 ],
                 courseId: $cid > 0 ? $cid : 0,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             // String result normalization (keep existing behavior)
@@ -2947,7 +2951,7 @@ class AiController extends AbstractController
                     'cid' => $cid,
                 ],
                 courseId: 0,
-                sessionId: api_get_session_id()
+                sessionId: (int) $this->cidReqHelper->getSessionId()
             );
 
             $payload = [
@@ -3226,7 +3230,7 @@ class AiController extends AbstractController
                         'session_id' => $sid,
                     ],
                     courseId: $cid,
-                    sessionId: $sid > 0 ? $sid : api_get_session_id()
+                    sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
                 );
 
                 return new JsonResponse(['success' => true, 'text' => $result, 'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled()]);
@@ -3285,7 +3289,7 @@ class AiController extends AbstractController
                     'session_id' => $sid,
                 ],
                 courseId: $cid,
-                sessionId: $sid > 0 ? $sid : api_get_session_id()
+                sessionId: $sid > 0 ? $sid : (int) $this->cidReqHelper->getSessionId()
             );
 
             return new JsonResponse(['success' => true, 'text' => $result, 'ai_assisted' => $this->aiDisclosureHelper->isDisclosureEnabled()]);
@@ -4912,7 +4916,7 @@ class AiController extends AbstractController
 
         // 5) Global Chamilo context (best-effort)
         try {
-            $cid = (int) api_get_course_int_id();
+            $cid = (int) $this->cidReqHelper->getCourseId();
             if ($cid > 0) {
                 return $cid;
             }
@@ -4954,7 +4958,7 @@ class AiController extends AbstractController
 
         // 4) Current session context
         try {
-            $sid = (int) api_get_session_id();
+            $sid = (int) $this->cidReqHelper->getSessionId();
         } catch (Throwable) {
             $sid = 0;
         }

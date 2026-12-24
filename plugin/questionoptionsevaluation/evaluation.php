@@ -22,6 +22,23 @@ if (!$exercise->read($exerciseId, false)) {
     exit;
 }
 
+// The exercise must belong to the current course (and session).
+$tblQuiz = Database::get_course_table(TABLE_QUIZ_TEST);
+$courseId = (int) api_get_course_int_id();
+$sessionId = (int) api_get_session_id();
+if (empty($sessionId)) {
+    $sessionCondition = '(session_id = 0 OR session_id IS NULL)';
+} else {
+    $sessionCondition = "(session_id = 0 OR session_id IS NULL OR session_id = $sessionId)";
+}
+$sql = "SELECT iid FROM $tblQuiz
+        WHERE iid = $exerciseId AND c_id = $courseId AND $sessionCondition";
+if (empty(Database::fetch_array(Database::query($sql)))) {
+    echo Display::return_message(get_lang('NotAllowed'), 'error');
+
+    exit;
+}
+
 $plugin = QuestionOptionsEvaluationPlugin::create();
 
 if ($plugin->get('enable') !== 'true') {

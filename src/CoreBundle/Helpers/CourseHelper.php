@@ -45,18 +45,19 @@ use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Service\Course\CourseExampleCreator;
+use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
+use Chamilo\CourseBundle\Repository\CGroupCategoryRepository;
 use DateTime;
 use Doctrine\ORM\EntityManager;
 use Event;
 use Exception;
 use ExtraFieldValue;
-use GroupManager;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
@@ -105,6 +106,8 @@ class CourseHelper
         private readonly PluginAdministrationCatalogHelper $pluginCatalog,
         private readonly CidReqHelper $cidReqHelper,
         private readonly UserHelper $userHelper,
+        private readonly CGroupCategoryRepository $groupCategoryRepository,
+        private readonly CourseGroupWriter $courseGroupWriter,
     ) {}
 
     public function createCourse(array $params): ?Course
@@ -1294,11 +1297,8 @@ class CourseHelper
             return false;
         }
 
-        $groupCategories = GroupManager::get_categories($course);
-        if (!empty($groupCategories)) {
-            foreach ($groupCategories as $category) {
-                GroupManager::delete_category($category['iid'], $course->getCode());
-            }
+        foreach ($this->groupCategoryRepository->getResourcesByCourse($course)->getQuery()->getResult() as $category) {
+            $this->courseGroupWriter->deleteCategory($category);
         }
 
         $resourceLink = $course->getFirstResourceLink();

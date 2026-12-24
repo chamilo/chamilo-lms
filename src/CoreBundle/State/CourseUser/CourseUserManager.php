@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
@@ -27,7 +28,6 @@ use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldOption;
-use GroupManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -52,6 +52,7 @@ final readonly class CourseUserManager
         private CourseStudentAccessChecker $studentAccessChecker,
         private TranslatorInterface $translator,
         private CourseUserLimitHelper $courseUserLimitHelper,
+        private CourseGroupMembershipHelper $groupMembership,
     ) {}
 
     /**
@@ -640,7 +641,7 @@ final readonly class CourseUserManager
             $usersById[(int) $user->getId()] = $user;
         }
 
-        $groupsByUser = GroupManager::getAllGroupsPerUsersSubscription($userIds);
+        $groupsByUser = $this->groupMembership->getGroupTitlesByUser($userIds);
         $extraValuesByUser = $this->getExtraFieldValuesForUsers($userIds, $extraFields);
         $pictureUrlsByUser = $this->illustrationRepository->getIllustrationUrlsForResources($usersById);
 
@@ -717,7 +718,7 @@ final readonly class CourseUserManager
     /**
      * @param array<string, mixed>             $userData
      * @param array<int, array<string, mixed>> $extraFields
-     * @param array<int, array<string, mixed>> $groups
+     * @param list<string>                     $groups
      * @param array<int, string>               $extraValuesForUser
      *
      * @return array<string, mixed>
@@ -734,10 +735,6 @@ final readonly class CourseUserManager
         string $pictureUrl,
     ): array {
         $userId = (int) $user->getId();
-        $groupNames = array_values(array_filter(array_map(
-            static fn (array $group): string => (string) ($group['name'] ?? $group['title'] ?? ''),
-            $groups,
-        )));
         $isTutor = 1 === (int) ($userData['is_tutor'] ?? 0);
         $status = self::TYPE_TEACHER === $type ? 'Teacher' : ($isTutor ? 'Course tutor' : 'Learner');
         $extraValues = [];
@@ -770,7 +767,7 @@ final readonly class CourseUserManager
             'phone' => $canManage ? (string) $user->getPhone() : '',
             'legalAgreement' => $canManage && 1 === (int) ($userData['legal_agreement'] ?? 0),
             'pictureUrl' => trim($pictureUrl),
-            'groups' => $groupNames,
+            'groups' => array_values(array_filter($groups)),
             'status' => $status,
             'active' => $user->isActive(),
             'isTutor' => $isTutor,

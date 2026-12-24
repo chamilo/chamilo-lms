@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\EventLoggerHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\MessageRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -26,7 +27,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const ENT_QUOTES;
 
@@ -49,6 +49,7 @@ class GlobalReportingLearnerMessageController extends BaseController
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
         private readonly EventLoggerHelper $eventLoggerHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('/global-reporting/learners/{userId}/messages', name: 'global_reporting_learner_message_send', requirements: ['userId' => '\d+'], methods: ['POST'])]
@@ -75,19 +76,19 @@ class GlobalReportingLearnerMessageController extends BaseController
         $this->entityManager->flush();
 
         // As in the legacy page, the learner's superiors are told a message was written about them.
-        $learnerName = UserManager::formatUserFullName($learner);
+        $learnerName = $this->nameConventionHelper->getCompleteName($learner);
         $url = $request->getSchemeAndHttpHost().$request->getBasePath().'/reporting/learners/'.$learner->getId();
-        foreach (UserManager::getStudentBossList($learner->getId()) as $boss) {
-            if ((int) $boss['boss_id'] === $sender->getId()) {
+        foreach ($this->userRepository->getStudentBossIds((int) $learner->getId()) as $bossId) {
+            if ($bossId === $sender->getId()) {
                 continue;
             }
 
             $this->messageHelper->sendMessage(
-                (int) $boss['boss_id'],
+                $bossId,
                 \sprintf($this->translator->trans('Follow up message about student %s'), $learnerName),
                 \sprintf(
                     $this->translator->trans('Hi,<br/><br/>User %s sent a follow up message about student %s.<br/><br/>The message can be seen here %s'),
-                    htmlspecialchars(UserManager::formatUserFullName($sender), ENT_QUOTES),
+                    htmlspecialchars($this->nameConventionHelper->getCompleteName($sender), ENT_QUOTES),
                     htmlspecialchars($learnerName, ENT_QUOTES),
                     '<a href="'.htmlspecialchars($url, ENT_QUOTES).'">'.htmlspecialchars($url, ENT_QUOTES).'</a>'
                 ),

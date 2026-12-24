@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TicketRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -39,7 +40,6 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use TicketManager;
-use UserManager;
 
 use const COURSEMANAGERLOWSECURITY;
 use const DATE_ATOM;
@@ -69,6 +69,7 @@ final readonly class TicketWorkflowService
         private TicketMessageAttachmentRepository $attachmentRepository,
         private UploadFilenamePolicy $uploadFilenamePolicy,
         private TranslatorInterface $translator,
+        private UserRepository $userRepository,
     ) {}
 
     public function assertCanCreate(): void
@@ -896,10 +897,8 @@ final readonly class TicketWorkflowService
                 $this->translator->trans('Warning: No one has been assigned to category %s'),
                 $category->getTitle(),
             );
-            foreach (UserManager::get_all_administrators() as $adminId => $adminData) {
-                if (!empty($adminData['active'])) {
-                    TicketManager::sendNotification($ticketId, $warningTitle, $message, (int) $adminId);
-                }
+            foreach ($this->userRepository->getAdministratorIds() as $adminId) {
+                TicketManager::sendNotification($ticketId, $warningTitle, $message, $adminId);
             }
         }
 

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\QueryCacheHelper;
 use Chamilo\CoreBundle\Helpers\TempUploadHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -44,7 +45,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 #[Route('/admin')]
 class AdminController extends BaseController
@@ -55,7 +55,8 @@ class AdminController extends BaseController
         private readonly ResourceNodeRepository $resourceNodeRepository,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserHelper $userHelper,
-        private readonly CidReqHelper $cidReqHelper
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[IsGranted('ROLE_ADMIN')]
@@ -999,7 +1000,7 @@ class AdminController extends BaseController
                         $data['destination'],
                         $data['subject'],
                         $data['content'],
-                        UserManager::formatUserFullName($actor),
+                        $this->nameConventionHelper->getCompleteName($actor),
                         $settingsManager->getSetting('mail.mailer_from_email')
                     );
                 } catch (Throwable $e) {

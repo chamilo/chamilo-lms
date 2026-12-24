@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Command;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
@@ -22,7 +23,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
-use UserManager;
 
 #[AsCommand(
     name: 'app:send-course-expiration-emails',
@@ -36,6 +36,7 @@ class SendCourseExpirationEmailsCommand extends Command
         private readonly MailerInterface $mailer,
         private readonly Environment $twig,
         private readonly MailHelper $mailHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {
         parent::__construct();
     }
@@ -141,7 +142,7 @@ class SendCourseExpirationEmailsCommand extends Command
         ]);
 
         $body = $this->twig->render('@ChamiloCore/Mailer/Legacy/cron_course_finished_body.html.twig', [
-            'complete_user_name' => UserManager::formatUserFullName($user),
+            'complete_user_name' => $this->nameConventionHelper->getCompleteName($user),
             'session_name' => $session->getTitle(),
             'site_name' => $siteName,
         ]);
@@ -156,8 +157,8 @@ class SendCourseExpirationEmailsCommand extends Command
         $this->mailer->send($email);
 
         if ($debug) {
-            error_log('Email sent to: '.UserManager::formatUserFullName($user).' ('.$user->getEmail().')');
-            $io->note('Email sent to: '.UserManager::formatUserFullName($user).' ('.$user->getEmail().')');
+            error_log('Email sent to: '.$this->nameConventionHelper->getCompleteName($user).' ('.$user->getEmail().')');
+            $io->note('Email sent to: '.$this->nameConventionHelper->getCompleteName($user).' ('.$user->getEmail().')');
             $io->note('Session: '.$session->getTitle());
             $io->note('End date: '.$session->getAccessEndDate()->format('Y-m-d h:i'));
         }

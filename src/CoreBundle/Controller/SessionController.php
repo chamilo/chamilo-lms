@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -47,7 +48,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const ANONYMOUS;
 use const STUDENT;
@@ -60,6 +60,7 @@ class SessionController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly RequestStack $requestStack,
         private readonly SettingsManager $settingsManager,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -113,7 +114,7 @@ class SessionController extends AbstractController
             /** @var User $courseCoach */
             foreach ($courseCoaches as $courseCoach) {
                 $coachData = [
-                    'complete_name' => UserManager::formatUserFullName($courseCoach),
+                    'complete_name' => $this->nameConventionHelper->getCompleteName($courseCoach),
                     'image' => $illustrationRepo->getIllustrationUrl($courseCoach),
                     'diploma' => $courseCoach->getDiplomas(),
                     'openarea' => LegacySecurity::remove_XSS((string) $courseCoach->getOpenarea(), $readerHtmlProfile),

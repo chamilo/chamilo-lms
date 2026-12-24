@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\DataFixtures\LanguageFixtures;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
 
@@ -15,8 +17,16 @@ class NameConventionHelper
     protected RequestStack $requestStack;
     private ParameterBagInterface $parameterBag;
 
-    public function __construct(RequestStack $requestStack, ParameterBagInterface $parameterBag)
-    {
+    /**
+     * @var array<string, array{format: string, sort_by_first_name: bool}>|null
+     */
+    private static ?array $languageConventions = null;
+
+    public function __construct(
+        RequestStack $requestStack,
+        ParameterBagInterface $parameterBag,
+        private readonly SettingsManager $settingsManager,
+    ) {
         $this->requestStack = $requestStack;
         $this->parameterBag = $parameterBag;
     }
@@ -34,6 +44,96 @@ class NameConventionHelper
         $user->setFullName($personName);
 
         return $personName;
+    }
+
+    /**
+     * Name of a user as the legacy pages show it: in the order set for the language in LanguageFixtures.
+     *
+     * Not the same as getPersonName(), whose own list gives another order in some languages: "Paz, Ana"
+     * there and "Ana Paz" here in Spanish.
+     *
+     * @param bool $withUsername add "(username)", unless profile.hide_username_with_complete_name hides it
+     */
+    public function getCompleteName(User $user, bool $withUsername = false): string
+    {
+        $locale = $this->requestStack->getCurrentRequest()?->getLocale() ?? 'en_US';
+        $name = self::cleanPersonName(str_replace(
+            ['%f', '%F', '%l', '%L', '%t', '%T'],
+            [
+                (string) $user->getFirstname(),
+                mb_strtoupper((string) $user->getFirstname()),
+                (string) $user->getLastname(),
+                mb_strtoupper((string) $user->getLastname()),
+                '',
+                '',
+            ],
+            self::getLanguageConvention($locale)['format']
+        ));
+
+        if ($withUsername && 'false' === $this->settingsManager->getSetting('profile.hide_username_with_complete_name', true)) {
+            return $name.' ('.$user->getUsername().')';
+        }
+
+        return $name;
+    }
+
+    /**
+     * Whether getCompleteName() puts the first name before the last name in the current language.
+     */
+    public function isFirstNameFirst(): bool
+    {
+        $format = strtolower(self::getLanguageConvention($this->requestStack->getCurrentRequest()?->getLocale() ?? 'en_US')['format']);
+
+        return strpos($format, '%f') <= strpos($format, '%l');
+    }
+
+    /**
+     * Whether the lists of users are sorted by first name in the current language.
+     */
+    public function isSortedByFirstName(): bool
+    {
+        return self::getLanguageConvention($this->requestStack->getCurrentRequest()?->getLocale() ?? 'en_US')['sort_by_first_name'];
+    }
+
+    /**
+     * Order of the names in a language: the exact isocode first, then the language part alone, or its first
+     * regional variant. An unknown language puts the first name first.
+     *
+     * @return array{format: string, sort_by_first_name: bool} the format uses %t, %f and %l
+     */
+    public static function getLanguageConvention(string $isocode): array
+    {
+        if (null === self::$languageConventions) {
+            self::$languageConventions = [];
+            foreach (LanguageFixtures::getLanguages() as $language) {
+                $format = str_replace(['FIRST_NAME', 'LAST_NAME', 'TITLE'], ['%F', '%L', '%T'], (string) $language['format']);
+                $format = str_ireplace(['first_name', 'last_name', 'title'], ['%f', '%l', '%t'], $format);
+                $format = self::cleanPersonName(str_replace('%', ' %', $format));
+                self::$languageConventions[$language['isocode']] = [
+                    'format' => false === stripos($format, '%f') || false === stripos($format, '%l') ? '%t %f %l' : $format,
+                    'sort_by_first_name' => 'last_name' !== strtolower((string) $language['sort_by']),
+                ];
+            }
+        }
+
+        $requested = str_replace('-', '_', $isocode);
+        if (isset(self::$languageConventions[$requested])) {
+            return self::$languageConventions[$requested];
+        }
+
+        if ('' !== $requested) {
+            $base = strtolower(explode('_', $requested)[0]);
+            if (isset(self::$languageConventions[$base])) {
+                return self::$languageConventions[$base];
+            }
+            foreach (self::$languageConventions as $code => $convention) {
+                if (str_starts_with((string) $code, $base.'_')) {
+                    return $convention;
+                }
+            }
+        }
+
+        return ['format' => '%t %f %l', 'sort_by_first_name' => true];
     }
 
     /**

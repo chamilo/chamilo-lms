@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\UserApiKey;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Entity\UserRelTag;
@@ -1688,27 +1689,7 @@ class UserManager
             return false;
         }
 
-        // The first letter only.
-        $firstname = api_substr(
-            preg_replace(USERNAME_PURIFIER, '', $firstname),
-            0,
-            1
-        );
-        //Looking for a space in the lastname
-        $pos = api_strpos($lastname, ' ');
-        if (false !== $pos) {
-            $lastname = api_substr($lastname, 0, $pos);
-        }
-
-        $lastname = preg_replace(USERNAME_PURIFIER, '', $lastname);
-        $username = $firstname.$lastname;
-        if (empty($username)) {
-            $username = 'user';
-        }
-
-        $username = URLify::transliterate($username);
-
-        return strtolower(substr($username, 0, User::USERNAME_MAX_LENGTH - 3));
+        return UsernameHelper::createFromName((string) $firstname, (string) $lastname);
     }
 
     /**
@@ -1765,26 +1746,10 @@ class UserManager
     public static function purify_username($username, $strict = false)
     {
         if ($strict) {
-            // 1. Conversion of unacceptable letters (latinian letters with accents for example)
-            // into ASCII letters in order they not to be totally removed.
-            // 2. Applying the strict purifier.
-            // 3. Length limitation.
-            $return = 'true' === api_get_setting('login_is_email') ? substr(preg_replace(USERNAME_PURIFIER_MAIL, '', $username), 0, User::USERNAME_MAX_LENGTH) : substr(preg_replace(USERNAME_PURIFIER, '', $username), 0, User::USERNAME_MAX_LENGTH);
-            $return = URLify::transliterate($return);
-
-            // We want everything transliterate() does except converting @ to '(at)'. This is a hack to avoid this.
-            $return = str_replace(' (at) ', '@', $return);
-
-            return $return;
+            return Container::$container->get(UsernameHelper::class)->purify((string) $username);
         }
 
-        // 1. Applying the shallow purifier.
-        // 2. Length limitation.
-        return substr(
-            preg_replace(USERNAME_PURIFIER_SHALLOW, '', $username),
-            0,
-            User::USERNAME_MAX_LENGTH
-        );
+        return UsernameHelper::removeSpaces((string) $username);
     }
 
     /**

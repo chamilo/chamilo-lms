@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,6 +31,7 @@ class GlobalReportingStudentBossController extends BaseController
     public function __construct(
         private readonly UserRepository $userRepository,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('/global-reporting/student-bosses/learners-data', name: 'global_reporting_student_boss_learners', methods: ['GET'])]
@@ -48,9 +50,9 @@ class GlobalReportingStudentBossController extends BaseController
         );
 
         return $this->json(array_map(
-            static fn (User $learner): array => [
+            fn (User $learner): array => [
                 'id' => $learner->getId(),
-                'label' => UserManager::formatUserFullName($learner, true),
+                'label' => $this->nameConventionHelper->getCompleteName($learner, true),
             ],
             $learners
         ));

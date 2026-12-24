@@ -2,7 +2,6 @@
 
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CoreBundle\DataFixtures\LanguageFixtures;
 use Chamilo\CoreBundle\Entity\Language;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\LanguageHelper;
@@ -2021,53 +2020,13 @@ function &_api_get_day_month_names($language = null)
  */
 function _api_get_person_name_convention($iso, $type)
 {
-    static $conventionsFormatted = null;
+    $convention = NameConventionHelper::getLanguageConvention((string) $iso);
 
-    if (null === $conventionsFormatted) {
-        $search1 = ['FIRST_NAME', 'LAST_NAME', 'TITLE'];
-        $replacement1 = ['%F', '%L', '%T'];
-        $search2 = ['first_name', 'last_name', 'title'];
-        $replacement2 = ['%f', '%l', '%t'];
-        $conventionsFormatted = [];
-        foreach (LanguageFixtures::getLanguages() as $language) {
-            $format = str_replace($search1, $replacement1, (string) $language['format']);
-            $format = _api_validate_person_name_format(
-                _api_clean_person_name(
-                    str_replace('%', ' %', str_ireplace($search2, $replacement2, $format))
-                )
-            );
-            $conventionsFormatted[$language['isocode']] = [
-                'format' => $format,
-                'sort_by' => 'last_name' !== strtolower((string) $language['sort_by']),
-            ];
-        }
-    }
-
-    // Exact isocode first, then the same code with '-' as separator, then the language part alone
-    // (or the first regional variant of it). Unknown languages use the safe defaults below.
-    $requested = str_replace('-', '_', (string) $iso);
-    $convention = $conventionsFormatted[$requested] ?? null;
-    if (null === $convention && '' !== $requested) {
-        $base = strtolower(explode('_', $requested)[0]);
-        $convention = $conventionsFormatted[$base] ?? null;
-        if (null === $convention) {
-            foreach ($conventionsFormatted as $code => $candidate) {
-                if (str_starts_with($code, $base.'_')) {
-                    $convention = $candidate;
-                    break;
-                }
-            }
-        }
-    }
-
-    switch ($type) {
-        case 'format':
-            return is_string($convention['format'] ?? null) ? $convention['format'] : '%t %f %l';
-        case 'sort_by':
-            return is_bool($convention['sort_by'] ?? null) ? $convention['sort_by'] : true;
-    }
-
-    return null;
+    return match ($type) {
+        'format' => $convention['format'],
+        'sort_by' => $convention['sort_by_first_name'],
+        default => null,
+    };
 }
 
 /**

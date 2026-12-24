@@ -624,9 +624,8 @@ class ChamiloHelper
             DateTimeHelper::localTimeYmdHis($timestamp, 'UTC', 'UTC')
         );
 
-        $bossList = UserManager::getStudentBossList($userId);
-        if (!empty($bossList)) {
-            $bossIds = array_column($bossList, 'boss_id');
+        $bossIds = Container::getUserRepository()->getStudentBossIds((int) $userId);
+        if ([] !== $bossIds) {
             $current = api_get_user_info($userId);
 
             // Localized datetime string (platform/user TZ)

@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
@@ -86,7 +87,6 @@ use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Exception\ValidatorException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -108,6 +108,7 @@ class CourseController extends ToolBaseController
         private readonly UserHelper $userHelper,
         private readonly ManagerRegistry $doctrine,
         private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     /**
@@ -1010,7 +1011,7 @@ class CourseController extends ToolBaseController
         foreach ($courseTeachers as $teacherSubscription) {
             $teacher = $teacherSubscription->getUser();
             $userData = [
-                'complete_name' => UserManager::formatUserFullName($teacher),
+                'complete_name' => $this->nameConventionHelper->getCompleteName($teacher),
                 'image' => $illustrationRepository->getIllustrationUrl($teacher),
                 'diploma' => $teacher->getDiplomas(),
                 'openarea' => $this->sanitizeCourseAboutHtml((string) $teacher->getOpenarea()),

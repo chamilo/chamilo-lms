@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
@@ -61,6 +62,7 @@ final readonly class UserImportService
         private SettingsManager $settings,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private UsernameHelper $usernameHelper,
     ) {}
 
     /**
@@ -109,7 +111,7 @@ final readonly class UserImportService
         foreach ($rows as &$row) {
             $name = $emailLogin ? trim($row['Email'] ?? '') : trim($row['UserName'] ?? '');
             if (!$emailLogin && '' !== $name && \strlen($name) <= User::USERNAME_MAX_LENGTH) {
-                $name = (string) UserManager::purify_username($name, false);
+                $name = UsernameHelper::removeSpaces($name);
                 $row['UserName'] = $name;
             }
             if ('' !== $name) {
@@ -127,12 +129,12 @@ final readonly class UserImportService
             if ('' !== $name) {
                 // Do not silently shorten an explicitly supplied login.
                 if (\strlen($name) <= User::USERNAME_MAX_LENGTH) {
-                    $row['UserName'] = (string) UserManager::purify_username($name, false);
+                    $row['UserName'] = UsernameHelper::removeSpaces($name);
                 }
 
                 continue;
             }
-            $base = $random ? bin2hex(random_bytes(5)) : (string) UserManager::create_unique_username($row['FirstName'] ?? '', $row['LastName'] ?? '');
+            $base = $random ? bin2hex(random_bytes(5)) : $this->usernameHelper->createUniqueFromName($row['FirstName'] ?? '', $row['LastName'] ?? '');
             if ('' === $base) {
                 $base = 'user'.bin2hex(random_bytes(6));
             }
@@ -177,7 +179,7 @@ final readonly class UserImportService
                 throw new UserImportValidationException('Please enter a valid e-mail address !');
             }
             $emailLogin = $this->enabled('profile.login_is_email');
-            if ('' === $username || ($emailLogin && $username !== $email) || (!$emailLogin && (\strlen($username) > User::USERNAME_MAX_LENGTH || !UserManager::is_username_valid($username)))) {
+            if ('' === $username || ($emailLogin && $username !== $email) || (!$emailLogin && (\strlen($username) > User::USERNAME_MAX_LENGTH || !$this->usernameHelper->isValid($username)))) {
                 throw new UserImportValidationException('Invalid username');
             }
             if (null !== $this->users->findByUsernameCaseInsensitive($username)) {

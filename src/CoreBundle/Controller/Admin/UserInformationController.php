@@ -14,9 +14,11 @@ use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,7 +36,6 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Tracking;
-use UserManager;
 
 use const COURSE_RELATION_TYPE_RRHH;
 use const DRH;
@@ -43,7 +44,6 @@ use const LOG_UNSUBSCRIBE_USER_FROM_COURSE;
 use const LOG_USER_OBJECT;
 use const PHP_SESSION_ACTIVE;
 use const STUDENT;
-use const USER_IMAGE_SIZE_BIG;
 
 #[IsGranted('ROLE_ADMIN')]
 final class UserInformationController extends AbstractController
@@ -56,6 +56,8 @@ final class UserInformationController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly UserRepository $userRepository,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -271,7 +273,7 @@ final class UserInformationController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !UserManager::userIsBossOfStudent((int) $actor->getId(), $id))
+            || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !$this->userRepository->isUserBossOfStudent($id, (int) $actor->getId()))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -308,7 +310,7 @@ final class UserInformationController extends AbstractController
 
     private function person(User $user): array
     {
-        return ['id' => (int) $user->getId(), 'label' => UserManager::formatUserFullName($user, true)];
+        return ['id' => (int) $user->getId(), 'label' => $this->nameConventionHelper->getCompleteName($user, true)];
     }
 
     private function profile(User $user, AccessUrl $url): array
@@ -366,8 +368,8 @@ final class UserInformationController extends AbstractController
             ];
         }
         $bosses = [];
-        foreach (UserManager::getStudentBossList($id) ?: [] as $relation) {
-            $boss = $this->em->find(User::class, (int) $relation['boss_id']);
+        foreach ($this->userRepository->getStudentBossIds($id) as $bossId) {
+            $boss = $this->em->find(User::class, $bossId);
             if ($boss instanceof User && $this->inPortal($boss, $url)) {
                 $bosses[] = $this->person($boss);
             }
@@ -378,9 +380,8 @@ final class UserInformationController extends AbstractController
         }
         $followed = [];
         if (DRH === $user->getStatus()) {
-            foreach (UserManager::get_users_followed_by_hrm($id) ?: [] as $relation) {
-                $person = $this->em->find(User::class, (int) $relation['user_id']);
-                if ($person instanceof User && $this->inPortal($person, $url)) {
+            foreach ($this->userRepository->getUsersFollowedByHrm($id, (int) $url->getId(), $this->nameConventionHelper->isFirstNameFirst()) as $person) {
+                if ($this->inPortal($person, $url)) {
                     $followed[] = $this->person($person);
                 }
             }
@@ -440,7 +441,7 @@ final class UserInformationController extends AbstractController
         $creator = $user->getCreatorId() ? $this->em->find(User::class, $user->getCreatorId()) : null;
         $creatorName = $creator instanceof User && $this->inPortal($creator, $url) ? $creator->getUsername() : '';
         $information = [
-            ['label' => 'Name', 'value' => UserManager::formatUserFullName($user)],
+            ['label' => 'Name', 'value' => $this->nameConventionHelper->getCompleteName($user)],
             ['label' => 'Username', 'value' => $user->getUsername()],
             ['label' => 'E-mail', 'value' => $user->getEmail()],
             ['label' => 'Phone', 'value' => (string) $user->getPhone()],
@@ -456,8 +457,8 @@ final class UserInformationController extends AbstractController
 
         return [
             'id' => $id,
-            'name' => UserManager::formatUserFullName($user),
-            'picture' => UserManager::getUserPicture($id, USER_IMAGE_SIZE_BIG, false),
+            'name' => $this->nameConventionHelper->getCompleteName($user),
+            'picture' => $this->userRepository->getUserPicture($id, UserRepository::USER_IMAGE_SIZE_BIG, false),
             'information' => $information,
             'socialEnabled' => 'true' === $this->settingsManager->getSetting('allow_social_tool', true),
             'firstConnection' => (string) Tracking::get_first_connection_date($id),
@@ -472,7 +473,7 @@ final class UserInformationController extends AbstractController
             'hrm' => $hrm,
             'followed' => $followed,
             'skills' => array_values($skills),
-            'careers' => 1 === $user->getPortals()->count() && 'true' === $this->settingsManager->getSetting('session.allow_career_users', true) ? array_map(static fn (array $career): string => (string) $career['title'], UserManager::getUserCareers($id)) : [],
+            'careers' => 1 === $user->getPortals()->count() && 'true' === $this->settingsManager->getSetting('session.allow_career_users', true) ? $this->userRepository->getCareerTitles($id) : [],
             'portals' => $portals,
             'actions' => $actions,
             'canEdit' => $canEdit,

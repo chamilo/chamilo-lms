@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -85,6 +86,7 @@ final class UserEditController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly UsernameHelper $usernameHelper,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -124,10 +126,7 @@ final class UserEditController extends AbstractController
             ];
         }
 
-        $studentBossIds = array_map(
-            static fn (array $row): int => (int) $row['boss_id'],
-            UserManager::getStudentBossList($userId) ?: []
-        );
+        $studentBossIds = $this->userRepository->getStudentBossIds($userId);
 
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
@@ -218,7 +217,7 @@ final class UserEditController extends AbstractController
                     'error' => \sprintf($this->translator->trans('The login needs to be maximum %s characters long'), (string) User::USERNAME_MAX_LENGTH),
                 ], Response::HTTP_BAD_REQUEST);
             }
-            if (!UserManager::is_username_valid($username)) {
+            if (!$this->usernameHelper->isValid($username)) {
                 return $this->json(['error' => $this->translator->trans('Only letters and numbers allowed')], Response::HTTP_BAD_REQUEST);
             }
         }

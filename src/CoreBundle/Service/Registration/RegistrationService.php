@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
@@ -70,6 +71,7 @@ class RegistrationService
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly UsernameHelper $usernameHelper,
     ) {}
 
     /**
@@ -206,7 +208,7 @@ class RegistrationService
                     $this->translator->trans('The login needs to be maximum %s characters long'),
                     (string) User::USERNAME_MAX_LENGTH
                 );
-            } elseif (!$rules->loginIsEmail && !UserManager::is_username_valid($username)) {
+            } elseif (!$rules->loginIsEmail && !$this->usernameHelper->isValid($username)) {
                 $errors[$loginField] = $this->translator->trans('Your login can only contain letters, numbers and _.-');
             } elseif (!$this->userRepository->isUsernameAvailable($username)) {
                 $errors[$loginField] = $this->translator->trans('This login is already in use');
@@ -465,9 +467,7 @@ class RegistrationService
             return 0;
         }
 
-        $administrators = UserManager::get_all_administrators();
-
-        return empty($administrators) ? 1 : (int) current($administrators)['user_id'];
+        return $this->userRepository->getAdministratorIds(true)[0] ?? 1;
     }
 
     private function completeProfile(User $user, RegistrationRules $rules, Request $request): void

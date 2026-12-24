@@ -68,7 +68,7 @@ class ChamiloExtension extends AbstractExtension
             new TwigFilter('date_to_time_ago', 'Display::dateToStringAgoAndLongDate', ['is_safe' => ['html']]),
             new TwigFilter('api_get_configuration_value', 'api_get_configuration_value'),
             new TwigFilter('remove_xss', 'Security::remove_XSS'),
-            new TwigFilter('user_complete_name', 'UserManager::formatUserFullName'),
+            new TwigFilter('user_complete_name', $this->nameConventionHelper->getCompleteName(...)),
             new TwigFilter('user_complete_name_with_link', $this->completeUserNameWithLink(...)),
             new TwigFilter('illustration', $this->getIllustration(...)),
             new TwigFilter('api_get_setting', $this->getSettingsParameter(...)),

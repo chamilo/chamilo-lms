@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -55,6 +56,7 @@ final readonly class UserUpdateImportService
         private TemporaryPasswordPolicy $passwordPolicy,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private UsernameHelper $usernameHelper,
     ) {}
 
     public function enabled(string $setting): bool
@@ -169,7 +171,7 @@ final readonly class UserUpdateImportService
                 }
             }
             if ($name !== $user->getUsername()) {
-                if ('' === $name || ($emailLogin ? !filter_var($name, FILTER_VALIDATE_EMAIL) : (\strlen($name) > User::USERNAME_MAX_LENGTH || !UserManager::is_username_valid($name)))) {
+                if ('' === $name || ($emailLogin ? !filter_var($name, FILTER_VALIDATE_EMAIL) : (\strlen($name) > User::USERNAME_MAX_LENGTH || !$this->usernameHelper->isValid($name)))) {
                     throw new UserImportValidationException('Invalid username');
                 }
                 $other = $this->users->findByUsernameCaseInsensitive($name);

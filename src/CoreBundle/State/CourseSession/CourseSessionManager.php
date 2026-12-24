@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
@@ -46,6 +47,7 @@ final readonly class CourseSessionManager
         private SettingsManager $settingsManager,
         private AccessUrlHelper $accessUrlHelper,
         private UserHelper $userHelper,
+        private NameConventionHelper $nameConventionHelper,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -199,7 +201,7 @@ final readonly class CourseSessionManager
             $course = $sessionRelCourse->getCourse();
             $coachNames = [];
             foreach ($session->getSessionRelCourseRelUsersByStatus($course, Session::COURSE_COACH) as $relation) {
-                $coachNames[] = UserManager::formatUserFullName($relation->getUser());
+                $coachNames[] = $this->nameConventionHelper->getCompleteName($relation->getUser());
             }
 
             $courses[] = [
@@ -218,7 +220,7 @@ final readonly class CourseSessionManager
             $inCurrentUrl = $this->userBelongsToCurrentUrl($user);
             $users[] = [
                 'id' => (int) $user->getId(),
-                'fullname' => UserManager::formatUserFullName($user),
+                'fullname' => $this->nameConventionHelper->getCompleteName($user),
                 'username' => $user->getUsername(),
                 'profileUrl' => '/main/admin/user_information.php?user_id='.(int) $user->getId(),
                 'reportingUrl' => '/reporting/learners/'.(int) $user->getId().'?'.http_build_query([
@@ -240,7 +242,7 @@ final readonly class CourseSessionManager
 
         $generalCoaches = [];
         foreach ($session->getGeneralCoaches() as $coach) {
-            $generalCoaches[] = UserManager::formatUserFullName($coach);
+            $generalCoaches[] = $this->nameConventionHelper->getCompleteName($coach);
         }
 
         $urls = [];
@@ -373,7 +375,7 @@ final readonly class CourseSessionManager
             'sessionTitle' => $session->getTitle(),
             'user' => [
                 'id' => (int) $user->getId(),
-                'fullname' => UserManager::formatUserFullName($user),
+                'fullname' => $this->nameConventionHelper->getCompleteName($user),
                 'username' => $user->getUsername(),
             ],
             'courses' => $courses,
@@ -858,7 +860,7 @@ final readonly class CourseSessionManager
     {
         $coachNames = [];
         foreach ($session->getGeneralCoaches() as $coach) {
-            $coachNames[] = UserManager::formatUserFullName($coach);
+            $coachNames[] = $this->nameConventionHelper->getCompleteName($coach);
         }
 
         return [
@@ -883,7 +885,7 @@ final readonly class CourseSessionManager
     {
         return [
             'id' => (int) $user->getId(),
-            'fullname' => UserManager::formatUserFullName($user),
+            'fullname' => $this->nameConventionHelper->getCompleteName($user),
             'firstname' => $user->getFirstname(),
             'lastname' => $user->getLastname(),
             'username' => $user->getUsername(),

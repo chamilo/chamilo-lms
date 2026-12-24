@@ -6,10 +6,12 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\State\CourseUser;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
 use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,7 +20,6 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 final readonly class CourseUserWriteManager
 {
@@ -28,6 +29,7 @@ final readonly class CourseUserWriteManager
         private CourseUserManager $courseUserManager,
         private CourseStudentAccessChecker $studentAccessChecker,
         private TranslatorInterface $translator,
+        private AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -236,14 +238,10 @@ final readonly class CourseUserWriteManager
                 continue;
             }
 
-            $portalRows = UserManager::get_user_list(['user.id' => $userId]);
-            if ([] === $portalRows) {
-                continue;
-            }
-
             $user = $this->entityManager->getRepository(User::class)->find($userId);
             if (!$user instanceof User
                 || User::SOFT_DELETED === $user->getActive()
+                || ($this->accessUrlHelper->isMultiple() && !$this->isInCurrentUrl($user))
                 || $user->hasRole('ROLE_ANONYMOUS')
                 || !$this->hasPersistedPlatformRole($user)
             ) {
@@ -269,6 +267,15 @@ final readonly class CourseUserWriteManager
         }
 
         return $result;
+    }
+
+    private function isInCurrentUrl(User $user): bool
+    {
+        $urlId = $this->accessUrlHelper->getCurrentId();
+
+        return $user->getPortals()->exists(
+            static fn (int $key, AccessUrlRelUser $relation): bool => $relation->getUrl()?->getId() === $urlId
+        );
     }
 
     /**

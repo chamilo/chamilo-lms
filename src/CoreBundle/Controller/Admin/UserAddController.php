@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
@@ -66,6 +67,7 @@ final class UserAddController extends AbstractController
         private readonly LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
         private readonly Connection $connection,
         private readonly SettingsManager $settingsManager,
+        private readonly UsernameHelper $usernameHelper,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -140,7 +142,7 @@ final class UserAddController extends AbstractController
                     'error' => \sprintf($this->translator->trans('The login needs to be maximum %s characters long'), (string) User::USERNAME_MAX_LENGTH),
                 ], Response::HTTP_BAD_REQUEST);
             }
-            if (!UserManager::is_username_valid($username)) {
+            if (!$this->usernameHelper->isValid($username)) {
                 return $this->json(['error' => $this->translator->trans('Only letters and numbers allowed')], Response::HTTP_BAD_REQUEST);
             }
         }

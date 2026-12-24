@@ -20,8 +20,10 @@ use Chamilo\CoreBundle\Entity\SkillRelCourse;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
@@ -67,6 +69,8 @@ final class SessionOverviewController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly UserRepository $userRepository,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -91,7 +95,7 @@ final class SessionOverviewController extends AbstractController
             $coaches = [];
             foreach ($session->getSessionRelCourseRelUsersByStatus($course, Session::COURSE_COACH) as $subscription) {
                 if ($this->userInPortal($subscription->getUser(), $url)) {
-                    $coaches[] = UserManager::formatUserFullName($subscription->getUser(), true);
+                    $coaches[] = $this->nameConventionHelper->getCompleteName($subscription->getUser(), true);
                 }
             }
             $room = $relation->getRoom();
@@ -137,7 +141,7 @@ final class SessionOverviewController extends AbstractController
             $users[] = [
                 'id' => (int) $relation->getId(),
                 'userId' => $userId,
-                'label' => UserManager::formatUserFullName($user, true),
+                'label' => $this->nameConventionHelper->getCompleteName($user, true),
                 'status' => $drh ? 'Human Resources Manager' : 'Learner',
                 'registeredAt' => api_get_local_time($relation->getRegisteredAt()->format('Y-m-d H:i:s')),
                 'profileUrl' => $this->profileUrl($user, $url, $id),
@@ -253,20 +257,12 @@ final class SessionOverviewController extends AbstractController
         }
         $options = [];
         $restricted = !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
-        $rows = UserManager::getActiveTeacherRowsForTutorSelection((bool) api_sort_by_first_name(), (int) $url->getId());
-        // The legacy selector uses status 1, but tutor assignment also requires ROLE_TEACHER.
-        $teacherIds = [];
-        if ([] !== $rows) {
-            foreach ($this->em->getRepository(User::class)->findBy(['id' => array_column($rows, 'user_id')]) as $candidate) {
-                if ($candidate->isTeacher()) {
-                    $teacherIds[(int) $candidate->getId()] = true;
-                }
-            }
-        }
-        foreach ($rows as $row) {
-            $userId = (int) $row['user_id'];
-            if (isset($teacherIds[$userId]) && (!$restricted || $userId === $this->userHelper->getCurrentId())) {
-                $options[$userId] = ['id' => $userId, 'label' => api_get_person_name($row['firstname'], $row['lastname']).' ('.$row['username'].')'];
+        $teachers = $this->userRepository->findActiveTeachers((int) $url->getId(), $this->nameConventionHelper->isSortedByFirstName());
+        foreach ($teachers as $teacher) {
+            $userId = (int) $teacher->getId();
+            // The legacy selector uses status 1, but tutor assignment also requires ROLE_TEACHER.
+            if ($teacher->isTeacher() && (!$restricted || $userId === $this->userHelper->getCurrentId())) {
+                $options[$userId] = ['id' => $userId, 'label' => $this->nameConventionHelper->getCompleteName($teacher).' ('.$teacher->getUsername().')'];
             }
         }
         foreach ($settings['protected'] as $user) {
@@ -473,7 +469,7 @@ final class SessionOverviewController extends AbstractController
 
         return [
             'sessionTitle' => $session->getTitle(),
-            'userLabel' => UserManager::formatUserFullName($user, true),
+            'userLabel' => $this->nameConventionHelper->getCompleteName($user, true),
             'courses' => $courses,
             'readOnly' => $readOnly,
             'revision' => hash('sha256', json_encode($revision, JSON_THROW_ON_ERROR)),
@@ -804,7 +800,7 @@ final class SessionOverviewController extends AbstractController
                 || \in_array($user->getStatus(), [User::ANONYMOUS, User::ROLE_FALLBACK], true)
                 || User::SOFT_DELETED === $user->getActive()
                 || !api_global_admin_can_edit_admin($userId)
-                || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !UserManager::userIsBossOfStudent($this->userHelper->getCurrentId(), $userId))
+                || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !$this->userRepository->isUserBossOfStudent($userId, $this->userHelper->getCurrentId()))
                 || (1 !== $user->getPortals()->count() && !($actor instanceof User && $actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)))
                 || !\in_array(Session::STUDENT, SessionManager::getUserStatusesInCourseSession($id, $courseId, $userId), true)
             ) {
@@ -934,7 +930,7 @@ final class SessionOverviewController extends AbstractController
 
                 continue;
             }
-            $entry = ['id' => $userId, 'label' => UserManager::formatUserFullName($user, true)];
+            $entry = ['id' => $userId, 'label' => $this->nameConventionHelper->getCompleteName($user, true)];
             if (!$user->isTeacher() || ($restricted && $userId !== $this->userHelper->getCurrentId())) {
                 $protected[] = $entry;
             } else {
@@ -1069,7 +1065,7 @@ final class SessionOverviewController extends AbstractController
     {
         $userId = (int) $user->getId();
         $isBoss = $this->userHelper->hasRole('ROLE_STUDENT_BOSS');
-        if ($isBoss && !UserManager::userIsBossOfStudent($this->userHelper->getCurrentId(), $userId)) {
+        if ($isBoss && !$this->userRepository->isUserBossOfStudent($userId, $this->userHelper->getCurrentId())) {
             return null;
         }
         if ($this->userHelper->isPlatformAdmin() && $this->userInPortal($user, $url)) {
@@ -1084,7 +1080,7 @@ final class SessionOverviewController extends AbstractController
         $result = [];
         foreach ($people as $user) {
             if ($this->userInPortal($user, $url)) {
-                $result[] = ['id' => (int) $user->getId(), 'label' => UserManager::formatUserFullName($user, true), 'profileUrl' => $this->profileUrl($user, $url, $sessionId)];
+                $result[] = ['id' => (int) $user->getId(), 'label' => $this->nameConventionHelper->getCompleteName($user, true), 'profileUrl' => $this->profileUrl($user, $url, $sessionId)];
             }
         }
 

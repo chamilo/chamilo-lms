@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -53,7 +54,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
 use UserGroupModel;
-use UserManager;
 
 use const COURSEMANAGER;
 use const FILTER_VALIDATE_EMAIL;
@@ -73,6 +73,7 @@ final class SessionExchangeController extends AbstractController
         private readonly CourseCsvImportService $courseImport,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly UsernameHelper $usernameHelper,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -500,7 +501,7 @@ final class SessionExchangeController extends AbstractController
             }
             $email = $definition['Email'] ?? '';
             $emailLogin = $this->userImport->enabled('profile.login_is_email');
-            if (($emailLogin && $name !== $email) || (!$emailLogin && (!UserManager::is_username_valid($name) || \strlen($name) > User::USERNAME_MAX_LENGTH))
+            if (($emailLogin && $name !== $email) || (!$emailLogin && (!$this->usernameHelper->isValid($name) || \strlen($name) > User::USERNAME_MAX_LENGTH))
                 || '' === ($definition['Lastname'] ?? '')
                 || ('' === $email && $this->userImport->emailRequired())
                 || ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL))) {

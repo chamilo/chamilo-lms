@@ -36,18 +36,22 @@ switch ($action) {
         }
         break;
     case 'delete_user_in_usergroup':
-        if (!api_is_platform_admin()) {
+        $userGroup = new UserGroup();
+        $groupId = $httpRequest->query->has('group_id')
+            ? $httpRequest->query->getInt('group_id')
+            : $httpRequest->request->getInt('group_id');
+        $groupInfo = $userGroup->get($groupId);
+        // Same rule as usergroup_users.php: the platform admin or the author of the class.
+        $allowEdit = api_is_platform_admin()
+            || (isset($groupInfo['author_id']) && $groupInfo['author_id'] == api_get_user_id());
+        if (!$allowEdit) {
             api_not_allowed(true);
         }
-        if (api_is_platform_admin()) {
-            $userGroup = new UserGroup();
+        if (!empty($groupInfo)) {
             $userId = $httpRequest->query->has('id')
                 ? $httpRequest->query->getInt('id')
                 : $httpRequest->request->getInt('id');
             $userIdList = explode(',', $userId);
-            $groupId = $httpRequest->query->has('group_id')
-                ? $httpRequest->query->getInt('group_id')
-                : $httpRequest->request->getInt('group_id');
             foreach ($userIdList as $userId) {
                 $userGroup->delete_user_rel_group($userId, $groupId);
             }

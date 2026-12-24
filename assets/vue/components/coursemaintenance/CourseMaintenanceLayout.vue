@@ -1,108 +1,25 @@
 <template>
-  <div class="cm-root cm-layout bg-white">
-    <!-- Header -->
-    <div class="w-full border-b border-gray-25">
-      <div class="px-6 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <i class="mdi mdi-wrench-cog text-xl text-gray-90"></i>
-          <div>
-            <h1
-              id="page_title"
-              class="text-lg font-semibold tracking-tight"
-            >
-              {{ t("Course maintenance") }}
-            </h1>
-            <p class="text-caption text-gray-50">
-              {{ t("Manage backups, restore, copy, recycle and delete course data.") }}
-            </p>
-          </div>
-        </div>
-
-        <!-- Course info -->
-        <div
-          v-if="course"
-          class="text-end"
-        >
-          <div class="text-body-2 text-gray-90">{{ course.title }}</div>
-          <div class="text-tiny text-gray-50">({{ course.code }})</div>
-        </div>
-      </div>
-
-      <!-- Tabs (preserve query context) -->
-      <nav class="px-6 pb-3">
-        <ul class="flex flex-wrap gap-3 text-body-2">
-          <li v-if="isTeacher">
-            <BaseButton
-              :label="t('Import backup')"
-              icon="import"
-              :type="isActive('CMImportBackup') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMImportBackup')"
-            />
-          </li>
-          <li v-if="isTeacher">
-            <BaseButton
-              :label="t('Create a backup')"
-              icon="save"
-              :type="isActive('CMCreateBackup') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMCreateBackup')"
-            />
-          </li>
-          <li v-if="isTeacher">
-            <BaseButton
-              :label="t('Copy course')"
-              icon="copy"
-              :type="isActive('CMCopyCourse') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMCopyCourse')"
-            />
-          </li>
-          <li v-if="canCopyToSession">
-            <BaseButton
-              :label="t('Copy from course in session to another session')"
-              icon="copy"
-              :type="isActive('CMSessionCopy') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMSessionCopy')"
-            />
-          </li>
-          <li v-if="isTeacher">
-            <BaseButton
-              label="IMS CC 1.3"
-              icon="package"
-              :type="isActive('CMCc13') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMCc13')"
-            />
-          </li>
-          <li v-if="isTeacher">
-            <BaseButton
-              :label="t('Version history')"
-              icon="history"
-              :type="isActive('CMHistory') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMHistory')"
-            />
-          </li>
-          <li v-if="isTeacher">
-            <BaseButton
-              :label="t('Recycle course')"
-              icon="delete"
-              :type="isActive('CMRecycle') ? 'primary-alternative' : 'tertiary-alternative-text'"
-              :route="tabTo('CMRecycle')"
-            />
-          </li>
-          <li v-if="isTeacher">
-            <BaseButton
-              :label="t('Completely delete this course')"
-              icon="delete-forever"
-              :type="isActive('CMDelete') ? 'danger' : 'danger-text'"
-              :route="tabTo('CMDelete')"
-            />
-          </li>
-        </ul>
-      </nav>
+  <div class="space-y-6">
+    <div>
+      <SectionHeader
+        id="page_title"
+        :title="t('Course maintenance')"
+      />
+      <p>{{ t("Manage backups, restore, copy, recycle and delete course data.") }}</p>
+      <p
+        v-if="course"
+        class="text-caption"
+      >
+        {{ course.title }} ({{ course.code }})
+      </p>
     </div>
 
-    <!-- Body -->
-    <div class="px-6 py-6">
-      <router-view :key="$route.fullPath" />
-    </div>
+    <BaseRouteTabs
+      :selected-tab="selectedTab"
+      :tabs="tabs"
+    />
+
+    <router-view :key="$route.fullPath" />
   </div>
 </template>
 
@@ -114,7 +31,8 @@ import { storeToRefs } from "pinia"
 import { useCidReqStore } from "../../store/cidReq"
 import { useSecurityStore } from "../../store/securityStore"
 import { usePlatformConfig } from "../../store/platformConfig"
-import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseRouteTabs from "../basecomponents/BaseRouteTabs.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -146,10 +64,30 @@ function tabTo(name) {
   }
 }
 
-/** Whether the given route name is the currently active tab */
-function isActive(name) {
-  return route.name === name
-}
+const availableTabs = computed(() =>
+  [
+    { name: "CMImportBackup", title: t("Import backup"), icon: "mdi-archive-arrow-up", visible: isTeacher.value },
+    { name: "CMCreateBackup", title: t("Create a backup"), icon: "mdi-content-save", visible: isTeacher.value },
+    { name: "CMCopyCourse", title: t("Copy course"), icon: "mdi-text-box-plus", visible: isTeacher.value },
+    {
+      name: "CMSessionCopy",
+      title: t("Copy from course in session to another session"),
+      icon: "mdi-text-box-plus",
+      visible: canCopyToSession.value,
+    },
+    { name: "CMCc13", title: "IMS CC 1.3", icon: "mdi-package-variant-closed", visible: isTeacher.value },
+    { name: "CMHistory", title: t("Version history"), icon: "mdi-history", visible: isTeacher.value },
+    { name: "CMRecycle", title: t("Recycle course"), icon: "mdi-recycle", visible: isTeacher.value },
+    {
+      name: "CMDelete",
+      title: t("Completely delete this course"),
+      icon: "mdi-delete-forever",
+      visible: isTeacher.value,
+    },
+  ].filter((tab) => tab.visible),
+)
+const tabs = computed(() => availableTabs.value.map(({ name, title, icon }) => ({ title, icon, to: tabTo(name) })))
+const selectedTab = computed(() => availableTabs.value.findIndex((tab) => route.name === tab.name))
 
 /** Optionally ensure query context if missing but store knows it */
 onMounted(() => {

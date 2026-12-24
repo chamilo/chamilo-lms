@@ -51,7 +51,11 @@ if ($enableCourse && $useDefault) {
     api_not_allowed(true, $plugin->get_lang('ToolUseDefaultSettingCourse'));
 }
 
-$allow = api_is_platform_admin() || api_is_teacher() || api_is_allowed_to_session_edit();
+if ($isDefault === 1) {
+    $allow = api_is_platform_admin();
+} else {
+    $allow = api_is_platform_admin() || ($courseId > 0 && api_is_allowed_to_edit(false, true));
+}
 if (!$allow) {
     api_not_allowed(true);
 }

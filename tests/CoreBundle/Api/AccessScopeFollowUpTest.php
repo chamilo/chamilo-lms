@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\SearchEngineField;
 use Chamilo\CoreBundle\Entity\SearchEngineFieldValue;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Helpers\CourseFromRequestHelper;
+use Chamilo\CourseBundle\Entity\CDocument;
+use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 use Symfony\Component\HttpFoundation\Request;
@@ -40,6 +42,31 @@ final class AccessScopeFollowUpTest extends AbstractApiTest
             $byId->getId(),
             $helper->resolveCourse(new Request(['cid' => $number, 'cidReq' => $number]))?->getId()
         );
+    }
+
+    /**
+     * The course whose roles the user gets and the course the documents are matched against must be the same one.
+     */
+    public function testANumericCidReqGivesNoRightsOnTheCourseWithThatId(): void
+    {
+        $teacher = $this->createUser('scope_code_'.uniqid(), '', '', 'ROLE_TEACHER');
+        $foreign = $this->createCourse('Scope foreign '.uniqid());
+        $own = $this->createCourse('Scope own '.uniqid());
+        $own->setCode((string) $foreign->getId());
+        $own->addUserAsTeacher($teacher);
+        $this->getEntityManager()->flush();
+
+        $foreignUri = '/api/documents/'.$this->createDocument($foreign)->getIid().'?cidReq='.$foreign->getId();
+        $ownUri = '/api/documents/'.$this->createDocument($own)->getIid().'?cidReq='.$own->getCode();
+        $token = $this->getUserTokenFromUser($teacher);
+
+        foreach (['GET', 'DELETE'] as $method) {
+            $this->createClientWithCredentials($token)->request($method, $foreignUri);
+            $this->assertResponseStatusCodeSame(403);
+        }
+
+        $this->createClientWithCredentials($token)->request('GET', $ownUri);
+        $this->assertResponseIsSuccessful();
     }
 
     public function testSearchFieldValuesAreLimitedToTheRequestedNode(): void
@@ -141,6 +168,20 @@ final class AccessScopeFollowUpTest extends AbstractApiTest
             $client->request('GET', $uri);
             $this->assertResponseStatusCodeSame($status);
         }
+    }
+
+    private function createDocument(Course $course): CDocument
+    {
+        $document = (new CDocument())
+            ->setFiletype('folder')
+            ->setTitle('Scope document')
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->addCourseLink($course)
+        ;
+        self::getContainer()->get(CDocumentRepository::class)->create($document);
+
+        return $document;
     }
 
     private function requestStatus(object $user, GradebookCategory $category): int

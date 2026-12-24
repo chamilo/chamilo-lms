@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -29,9 +30,11 @@ use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseCsvImportService;
 use Chamilo\CoreBundle\Service\Admin\SessionExchangeFile;
 use Chamilo\CoreBundle\Service\Admin\UserImportService;
+use Chamilo\CoreBundle\Service\Session\NewSession;
+use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
-use CourseManager;
 use DateTimeInterface;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -41,7 +44,6 @@ use Resubscription;
 use RuntimeException;
 use Security;
 use SensitiveParameter;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -80,6 +82,7 @@ final class SessionExchangeController extends AbstractController
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly SessionRepository $sessionRepository,
+        private readonly SessionWriter $sessionWriter,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -283,31 +286,27 @@ final class SessionExchangeController extends AbstractController
                     $session = $row['session'];
                     if (null === $session) {
                         $f = $row['fields'];
-                        $id = SessionManager::create_session(
-                            $f['SessionName'],
-                            $f['DateStart'],
-                            $f['DateEnd'],
-                            $f['DisplayStartDate'],
-                            $f['DisplayEndDate'],
-                            $f['TutorStartDate'],
-                            $f['TutorEndDate'],
-                            array_keys($row['coaches']),
-                            $f['SessionCategory'],
-                            $f['Visibility'],
-                            false,
-                            $f['Duration'],
-                            Security::remove_XSS($f['SessionDescription'] ?? '', COURSEMANAGER),
-                            0,
-                            [],
-                            $actor->getId(),
-                            false,
-                            $url->getId()
-                        );
-                        if (!\is_int($id) || $id <= 0) {
+
+                        try {
+                            $session = $this->sessionWriter->create(new NewSession(
+                                $f['SessionName'],
+                                $f['DateStart'],
+                                $f['DateEnd'],
+                                $f['DisplayStartDate'],
+                                $f['DisplayEndDate'],
+                                $f['TutorStartDate'],
+                                $f['TutorEndDate'],
+                                duration: (int) $f['Duration'],
+                                coachIds: array_keys($row['coaches']),
+                                adminId: (int) $actor->getId(),
+                                categoryId: (int) $f['SessionCategory'],
+                                visibility: (int) $f['Visibility'],
+                                description: Security::remove_XSS($f['SessionDescription'] ?? '', COURSEMANAGER)
+                            ));
+                        } catch (SessionRefusedException) {
                             throw new InvalidArgumentException('The session could not be created. Check the name, dates and hosting limits.');
                         }
-                        $session = $this->em->find(Session::class, $id);
-                        if (!$session instanceof Session || !$this->inPortal($session->getUrls(), $url)) {
+                        if (!$this->inPortal($session->getUrls(), $url)) {
                             throw new RuntimeException('The created session is not in the current portal.');
                         }
                         ++$created;
@@ -533,7 +532,7 @@ final class SessionExchangeController extends AbstractController
         };
         foreach ($document['courses'] as $definition) {
             $code = $definition['CourseCode'];
-            if (CourseManager::generate_course_code($code) !== $code || '0' === $code) {
+            if (CourseCodeHelper::normalize($code) !== $code || '0' === $code) {
                 throw new InvalidArgumentException('Invalid or duplicate XML resource definition.');
             }
             if ($this->courses->courseCodeExists($code)) {

@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
@@ -30,7 +31,6 @@ use ExtraFieldValue;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -66,6 +66,7 @@ final class SessionEditController extends AbstractController
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionLabelHelper $sessionLabelHelper,
         private readonly AssetRepository $assetRepository,
+        private readonly SessionWriter $sessionWriter,
     ) {}
 
     #[Route('/admin/session-edit-data/{id}', name: 'admin_session_edit_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -276,9 +277,7 @@ final class SessionEditController extends AbstractController
             });
             if (null !== $picture) {
                 try {
-                    if (false === SessionManager::updateSessionPicture($id, $picture)) {
-                        throw new InvalidArgumentException('Session picture could not be saved.');
-                    }
+                    $this->sessionWriter->setPicture($session, $picture);
                 } catch (Throwable $exception) {
                     $this->logger->error('Session picture could not be saved.', ['sessionId' => $id, 'exception' => $exception]);
 

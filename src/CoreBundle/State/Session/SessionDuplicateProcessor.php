@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\ExtraFieldRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use RuntimeException;
@@ -35,6 +36,7 @@ final readonly class SessionDuplicateProcessor implements ProcessorInterface
         private EntityManagerInterface $entityManager,
         private SessionRepository $sessionRepository,
         private ExtraFieldRepository $extraFieldRepository,
+        private SessionWriter $sessionWriter,
     ) {}
 
     public function process(mixed $data, Operation $operation, array $uriVariables = [], array $context = []): Session
@@ -100,7 +102,7 @@ final readonly class SessionDuplicateProcessor implements ProcessorInterface
         $this->entityManager->flush();
 
         foreach ($data->extraFields as $variable => $value) {
-            SessionManager::update_session_extra_field_value($newSession->getId(), (string) $variable, $value ?? '');
+            $this->sessionWriter->saveExtraField((int) $newSession->getId(), (string) $variable, $value ?? '');
         }
 
         return $newSession;

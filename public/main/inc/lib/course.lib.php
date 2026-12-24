@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Event\CourseCreatedEvent;
 use Chamilo\CoreBundle\Event\CourseDeletedEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
@@ -6308,8 +6309,7 @@ class CourseManager
             return;
         }
 
-        $globalTemplateSetting = api_get_setting('course.course_creation_use_template');
-        $globalTemplateId = is_numeric($globalTemplateSetting) ? (int) $globalTemplateSetting : 0;
+        $globalTemplateId = Container::$container->get(CourseHelper::class)->getDefaultTemplateId();
 
         $teacherCanSelectCourseTemplate = 'true' === api_get_setting('workflows.teacher_can_select_course_template');
         $selectedTemplateId = $courseTemplate > 0 ? (int) $courseTemplate : 0;

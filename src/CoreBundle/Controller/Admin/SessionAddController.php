@@ -20,6 +20,9 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
+use Chamilo\CoreBundle\Service\Session\NewSession;
+use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeInterface;
@@ -28,7 +31,6 @@ use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -57,6 +59,7 @@ final class SessionAddController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly SessionWriter $sessionWriter,
     ) {}
 
     #[Route('/admin/session-add-data', name: 'admin_session_add_data', methods: ['GET'], priority: 10)]
@@ -260,8 +263,8 @@ final class SessionAddController extends AbstractController
         }
 
         try {
-            $create = function () use ($title, $input, $coachIds, $description, $collected, $actor, $url) {
-                $id = SessionManager::create_session(
+            $create = function () use ($title, $input, $coachIds, $description, $collected, $actor): Session {
+                $session = $this->sessionWriter->create(new NewSession(
                     $title,
                     $input['access_start_date'],
                     $input['access_end_date'],
@@ -269,35 +272,33 @@ final class SessionAddController extends AbstractController
                     $input['display_end_date'],
                     $input['coach_access_start_date'],
                     $input['coach_access_end_date'],
-                    $coachIds,
-                    $input['category'],
-                    $input['visibility'],
-                    false,
-                    $input['duration'],
-                    $description,
-                    (int) $input['show_description'],
-                    $collected['values'],
-                    $actor->getId(),
-                    $input['send_subscription_notification'],
-                    $url->getId(),
-                    $input['status'],
-                    $input['notify_boss'],
-                    $input['parent'],
-                    $input['days_to_reinscription'],
-                    $input['last_repetition'],
-                    $input['days_to_new_repetition'],
-                    $input['validity_in_days']
-                );
-                if (\is_int($id) && $id > 0 && [] !== $collected['files']) {
-                    $this->extraFields->persistFiles($id, $collected['files']);
+                    duration: $input['duration'],
+                    coachIds: $coachIds,
+                    adminId: (int) $actor->getId(),
+                    categoryId: (int) $input['category'],
+                    visibility: $input['visibility'],
+                    status: $input['status'],
+                    description: $description,
+                    showDescription: (bool) $input['show_description'],
+                    sendSubscriptionNotification: $input['send_subscription_notification'],
+                    notifyBoss: $input['notify_boss'],
+                    parentId: $input['parent'],
+                    daysToReinscription: (int) $input['days_to_reinscription'],
+                    lastRepetition: $input['last_repetition'],
+                    daysToNewRepetition: (int) $input['days_to_new_repetition'],
+                    validityInDays: (int) $input['validity_in_days'],
+                    extraFields: $collected['values']
+                ));
+                if ([] !== $collected['files']) {
+                    $this->extraFields->persistFiles((int) $session->getId(), $collected['files']);
                 }
 
-                return $id;
+                return $session;
             };
-            $id = [] === $collected['files'] ? $create() : $this->em->getConnection()->transactional($create);
-            if (!\is_int($id) || $id <= 0) {
-                return $this->response(['error' => \is_string($id) ? $id : 'Error'], 400);
-            }
+            $session = [] === $collected['files'] ? $create() : $this->em->getConnection()->transactional($create);
+            $id = (int) $session->getId();
+        } catch (SessionRefusedException $exception) {
+            return $this->response(['error' => $exception->getMessage()], 400);
         } catch (Throwable $exception) {
             $this->logger->error('Administrative session creation failed.', ['exception' => $exception]);
 
@@ -306,9 +307,7 @@ final class SessionAddController extends AbstractController
         if (null !== $picture || null !== $templatePicture) {
             try {
                 if (null !== $picture) {
-                    if (false === SessionManager::updateSessionPicture($id, $picture)) {
-                        throw new RuntimeException('Session picture could not be saved.');
-                    }
+                    $this->sessionWriter->setPicture($session, $picture);
                 } else {
                     $asset = (new Asset())
                         ->setCategory(Asset::SESSION)
@@ -316,10 +315,6 @@ final class SessionAddController extends AbstractController
                         ->setCrop($templatePicture['crop'])
                     ;
                     $this->assets->createFromString($asset, $templatePicture['mime'], $templatePicture['content']);
-                    $session = $this->em->find(Session::class, $id);
-                    if (!$session instanceof Session) {
-                        throw new RuntimeException('Session picture could not be saved.');
-                    }
                     $session->setImage($asset);
                     $this->em->flush();
                 }

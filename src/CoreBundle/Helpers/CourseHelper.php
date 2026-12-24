@@ -619,7 +619,7 @@ class CourseHelper
 
     public function useTemplateAsBasisIfRequired($courseCode, $courseTemplate, bool $complete = false): void
     {
-        $templateSetting = $this->settingsManager->getSetting('course.course_creation_use_template', true);
+        $defaultTemplateId = $this->getDefaultTemplateId();
         $teacherCanSelectCourseTemplate = 'true' === $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true);
         $courseTemplate = isset($courseTemplate) ? (int) $courseTemplate : 0;
 
@@ -628,9 +628,9 @@ class CourseHelper
             $this->assertCanUseSelectedTemplate($courseTemplate);
             $useTemplate = true;
             $originCourse = $this->courseRepository->findCourseAsArray((int) $courseTemplate);
-        } elseif (!empty($templateSetting)) {
+        } elseif ($defaultTemplateId > 0) {
             $useTemplate = true;
-            $originCourse = $this->courseRepository->findCourseAsArray((int) $templateSetting);
+            $originCourse = $this->courseRepository->findCourseAsArray($defaultTemplateId);
         }
 
         if ($useTemplate && !empty($originCourse)) {
@@ -654,6 +654,20 @@ class CourseHelper
     }
 
     /**
+     * Id of the course that the administrator set as the template of all the new ones, 0 without it.
+     */
+    public function getDefaultTemplateId(): int
+    {
+        // The setting is read as the course itself, or as its id when it comes from the settings loaded together.
+        $template = $this->settingsManager->getSetting('course.course_creation_use_template', true);
+        if ($template instanceof Course) {
+            return (int) $template->getId();
+        }
+
+        return is_numeric($template) ? max(0, (int) $template) : 0;
+    }
+
+    /**
      * A template picked at course creation copies the whole course into the new one, so the user must be
      * allowed to copy that course. The template set by the administrator (course.course_creation_use_template)
      * needs no check.
@@ -664,7 +678,7 @@ class CourseHelper
     {
         if ($templateId <= 0
             || 'true' !== $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true)
-            || $templateId === (int) $this->settingsManager->getSetting('course.course_creation_use_template', true)
+            || $templateId === $this->getDefaultTemplateId()
         ) {
             return;
         }

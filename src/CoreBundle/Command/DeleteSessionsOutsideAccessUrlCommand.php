@@ -6,13 +6,14 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Command;
 
+use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\EntityManager;
 use RuntimeException;
-use SessionManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -42,6 +43,7 @@ final class DeleteSessionsOutsideAccessUrlCommand extends Command
         private readonly Connection $connection,
         private readonly EntityManager $em,
         private readonly KernelInterface $kernel,
+        private readonly SessionWriter $sessionWriter,
     ) {
         parent::__construct();
     }
@@ -50,7 +52,7 @@ final class DeleteSessionsOutsideAccessUrlCommand extends Command
     {
         $this->setHelp(
             'Deletes the sessions that are not attached to the access URL given with --url, sessions attached to no '
-            .'URL included. Each session goes through SessionManager::delete(), the same path as deleting a session in '
+            .'URL included. Each session goes through SessionWriter::delete(), the same path as deleting a session in '
             .'the session list: its subscriptions, its tracking and the content created inside the session go with it, '
             .'while the courses, their base content and the user accounts are kept. A session that a sequence '
             .'(prerequisites) depends on is reported and skipped. This cannot be undone.'
@@ -112,11 +114,13 @@ final class DeleteSessionsOutsideAccessUrlCommand extends Command
             $progress = $io->createProgressBar(\count($ids));
             foreach ($ids as $i => $id) {
                 try {
-                    // true: no user is logged in on the command line, so skip the "may the current user manage this
-                    // session" check, as the web services do.
-                    // The ORM can cancel the removal without any error (a cascade that persists the session again), and
-                    // the call still returns true: only a session that is really gone counts as deleted.
-                    if (SessionManager::delete($id, true)
+                    $session = $this->em->find(Session::class, $id);
+                    if (null !== $session) {
+                        $this->sessionWriter->delete($session);
+                    }
+                    // The ORM can cancel the removal without any error (a cascade that persists the session again):
+                    // only a session that is really gone counts as deleted.
+                    if (null !== $session
                         && false === $this->connection->fetchOne('SELECT id FROM session WHERE id = :id', ['id' => $id])
                     ) {
                         ++$deleted;

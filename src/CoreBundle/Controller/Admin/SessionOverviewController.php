@@ -33,6 +33,7 @@ use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Service\Admin\UserExportService;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -80,6 +81,7 @@ final class SessionOverviewController extends AbstractController
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly SessionWriter $sessionWriter,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -392,7 +394,7 @@ final class SessionOverviewController extends AbstractController
                     if ('true' !== $this->settingsManager->getSetting('session.session_course_ordering', true)) {
                         return $this->response(['error' => 'Invalid selection.'], 409);
                     }
-                    $success = 'move-up' === $action ? SessionManager::moveUp($id, $target) : SessionManager::moveDown($id, $target);
+                    $success = $this->sessionWriter->moveCourse($id, $target, 'move-up' === $action);
                 }
             }
             if (!$success) {

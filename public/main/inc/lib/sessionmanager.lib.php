@@ -4,11 +4,9 @@
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
-use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ResourceLink;
-use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
@@ -18,9 +16,6 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
-use Chamilo\CoreBundle\Event\AbstractEvent;
-use Chamilo\CoreBundle\Event\Events;
-use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
@@ -32,6 +27,10 @@ use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
+use Chamilo\CoreBundle\Service\Session\NewSession;
+use Chamilo\CoreBundle\Service\Session\SessionCategoryWriter;
+use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CSurvey;
@@ -229,152 +228,38 @@ class SessionManager
         $daysBeforeFinishingToCreateNewRepetition = null,
         $validityInDays = null
     ) {
-        global $_configuration;
-
-        // Check portal limits
-        $accessUrlId = api_is_multiple_url_enabled()
-            ? (empty($accessUrlId) ? api_get_current_access_url_id() : (int) $accessUrlId)
-            : 1;
-
-        $hostingLimitSessions = get_hosting_limit($accessUrlId, 'sessions');
-
-        if ($hostingLimitSessions !== null && $hostingLimitSessions > 0) {
-            $num = self::count_sessions();
-            if ($num >= $hostingLimitSessions) {
-                api_warn_hosting_contact('hosting_limit_sessions');
-
-                return get_lang('The number of sessions limit for this portal has been reached');
-            }
+        try {
+            $session = Container::$container->get(SessionWriter::class)->create(new NewSession(
+                (string) $name,
+                $startDate,
+                $endDate,
+                $displayStartDate,
+                $displayEndDate,
+                $coachStartDate,
+                $coachEndDate,
+                duration: (int) $duration,
+                renumber: (bool) $fixSessionNameIfExists,
+                coachIds: $coachesId,
+                adminId: (int) $sessionAdminId,
+                categoryId: (int) $sessionCategoryId,
+                visibility: (int) $visibility,
+                status: (int) $status,
+                description: null === $description ? null : (string) $description,
+                showDescription: (bool) $showDescription,
+                sendSubscriptionNotification: (bool) $sendSubscriptionNotification,
+                notifyBoss: (bool) $notifyBoss,
+                parentId: $parentId,
+                daysToReinscription: (int) $daysBeforeFinishingForReinscription,
+                lastRepetition: (bool) $lastRepetition,
+                daysToNewRepetition: (int) $daysBeforeFinishingToCreateNewRepetition,
+                validityInDays: (int) $validityInDays,
+                extraFields: (array) $extraFields
+            ));
+        } catch (SessionRefusedException $exception) {
+            return $exception->getMessage();
         }
 
-        $name = trim($name);
-        $sessionCategoryId = (int) $sessionCategoryId;
-        $visibility = (int) $visibility;
-        $tbl_session = Database::get_main_table(TABLE_MAIN_SESSION);
-
-        if (empty($name)) {
-            return get_lang('A title is required');
-        } elseif (!empty($startDate) && !api_is_valid_date($startDate, 'Y-m-d H:i') &&
-            !api_is_valid_date($startDate, 'Y-m-d H:i:s')
-        ) {
-            return get_lang('Invalid start date was given.');
-        } elseif (!empty($endDate) && !api_is_valid_date($endDate, 'Y-m-d H:i') &&
-            !api_is_valid_date($endDate, 'Y-m-d H:i:s')
-        ) {
-            return get_lang('Invalid end date was given.');
-        } elseif (!empty($startDate) && !empty($endDate) && $startDate >= $endDate) {
-            return get_lang('The first date should be before the end date');
-        } else {
-            $ready_to_create = false;
-            if ($fixSessionNameIfExists) {
-                $name = self::generateNextSessionName($name);
-                if ($name) {
-                    $ready_to_create = true;
-                } else {
-                    return get_lang('Session title already exists');
-                }
-            } else {
-                $sessionRepo = Database::getManager()->getRepository(Session::class);
-                $existingSession = $sessionRepo->findOneBy(['title' => $name]);
-                if ($existingSession !== null) {
-                    return get_lang('Session title already exists');
-                }
-                $ready_to_create = true;
-            }
-
-            if ($ready_to_create) {
-                $session = new Session();
-                $session
-                    ->setTitle($name)
-                    ->setVisibility($visibility)
-                    ->setShowDescription(1 === $showDescription)
-                    ->setSendSubscriptionNotification((bool) $sendSubscriptionNotification)
-                    ->setNotifyBoss((bool) $notifyBoss)
-                    ->setParentId($parentId)
-                    ->setDaysToReinscription((int) $daysBeforeFinishingForReinscription)
-                    ->setLastRepetition($lastRepetition)
-                    ->setDaysToNewRepetition((int) $daysBeforeFinishingToCreateNewRepetition)
-                    ->setValidityInDays((int) $validityInDays)
-                    ->setStatus($status)
-                ;
-
-                // Session::setDescription() only takes a string: leave the description unset when none is given.
-                if (null !== $description) {
-                    $session->setDescription((string) $description);
-                }
-
-                if ($sessionCategoryId > 0) {
-                    $category = Database::getManager()->getRepository(SessionCategory::class)->find($sessionCategoryId);
-                    if (null !== $category) {
-                        $session->setCategory($category);
-                    }
-                }
-
-                if (!empty($duration)) {
-                    $session
-                        ->setDuration((int) $duration)
-                        ->setAccessStartDate(null)
-                        ->setAccessEndDate(null)
-                        ->setDisplayStartDate(null)
-                        ->setDisplayEndDate(null)
-                        ->setCoachAccessStartDate(null)
-                        ->setCoachAccessEndDate(null)
-                    ;
-                } else {
-                    [$coachStartDate, $coachEndDate] = self::applyDefaultCoachAccessDates(
-                        $startDate,
-                        $endDate,
-                        $coachStartDate,
-                        $coachEndDate
-                    );
-
-                    $startDate = $startDate ? api_get_utc_datetime($startDate, true, true) : null;
-                    $endDate = $endDate ? api_get_utc_datetime($endDate, true, true) : null;
-                    $displayStartDate = $displayStartDate ? api_get_utc_datetime($displayStartDate, true, true) : null;
-                    $displayEndDate = $displayEndDate ? api_get_utc_datetime($displayEndDate, true, true) : null;
-                    $coachStartDate = $coachStartDate ? api_get_utc_datetime($coachStartDate, true, true) : null;
-                    $coachEndDate = $coachEndDate ? api_get_utc_datetime($coachEndDate, true, true) : null;
-
-                    $session->setAccessStartDate($startDate);
-                    $session->setAccessEndDate($endDate);
-                    $session->setDisplayStartDate($displayStartDate);
-                    $session->setDisplayEndDate($displayEndDate);
-                    $session->setCoachAccessStartDate($coachStartDate);
-                    $session->setCoachAccessEndDate($coachEndDate);
-                }
-
-                foreach ($coachesId as $coachId) {
-                    $session->addGeneralCoach(api_get_user_entity($coachId));
-                }
-
-                $sessionAdminId = !empty($sessionAdminId) ? $sessionAdminId : api_get_user_id();
-
-                $session->addSessionAdmin(api_get_user_entity($sessionAdminId));
-
-                $em = Database::getManager();
-                $em->persist($session);
-                $em->flush();
-                $session_id = $session->getId();
-
-                if (!empty($session_id)) {
-                    $extraFields['item_id'] = $session_id;
-                    $sessionFieldValue = new ExtraFieldValue('session');
-                    $sessionFieldValue->saveFieldValues($extraFields);
-
-                    // add event to system log
-                    $user_id = api_get_user_id();
-                    Event::addEvent(
-                        LOG_SESSION_CREATE,
-                        LOG_SESSION_ID,
-                        $session_id,
-                        api_get_utc_datetime(),
-                        $user_id
-                    );
-                }
-
-                return $session_id;
-            }
-        }
+        return $session->getId();
     }
 
     /**
@@ -2230,121 +2115,34 @@ class SessionManager
      * */
     public static function delete($idChecked, $fromWs = false)
     {
-        $sessionId = null;
         if (is_array($idChecked)) {
+            $areDeleted = [] !== $idChecked;
             foreach ($idChecked as $sessionId) {
-                self::delete($sessionId);
+                $areDeleted = self::delete($sessionId, $fromWs) && $areDeleted;
             }
-        } else {
-            $sessionId = (int) $idChecked;
+
+            return $areDeleted;
         }
 
-        if (empty($sessionId)) {
-            return false;
-        }
-
-        $tblSessionRelCourse = Database::get_main_table(TABLE_MAIN_SESSION_COURSE);
-        $tblSessionRelCourseRelUser = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-        $tblUrlSession = Database::get_main_table(TABLE_MAIN_ACCESS_URL_REL_SESSION);
-        $userGroupSessionTable = Database::get_main_table(TABLE_USERGROUP_REL_SESSION);
-        $trackCourseAccess = Database::get_main_table(TABLE_STATISTIC_TRACK_E_COURSE_ACCESS);
-        $trackAccess = Database::get_main_table(TABLE_STATISTIC_TRACK_E_ACCESS);
-
-        $ticket = Database::get_main_table(TABLE_TICKET_TICKET);
-        $em = Database::getManager();
-        $userId = api_get_user_id();
-        $user = api_get_user_entity();
-
-        $repo = Container::getSequenceResourceRepository();
-        $sequenceResource = $repo->findRequirementForResource(
-            $sessionId,
-            SequenceResource::SESSION_TYPE
-        );
-
-        $sessionEntity = api_get_session_entity($sessionId);
-        if (null === $sessionEntity) {
-            return false;
-        }
-
-        if ($sequenceResource) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang('There is a sequence resource linked to this session. You must delete this link first.'),
-                    'error'
-                )
-            );
-
+        $session = api_get_session_entity((int) $idChecked);
+        if (null === $session) {
             return false;
         }
 
         // The caller must be allowed to manage this very session (platform admin, session admin of the session or
         // with the manage-all setting, general coach when teachers may create sessions). The check used to be
         // inverted: it only ran for the users allowed to manage the session and let the others delete it.
-        if (!$fromWs && !self::cantEditSession($sessionEntity)) {
+        if (!$fromWs && !self::cantEditSession($session)) {
             api_not_allowed(true);
         }
 
-        Container::getEventDispatcher()->dispatch(
-            new SessionDeletedEvent(['session' => $sessionEntity], AbstractEvent::TYPE_PRE),
-            Events::SESSION_DELETED
-        );
+        try {
+            Container::$container->get(SessionWriter::class)->delete($session);
+        } catch (SessionRefusedException $exception) {
+            Display::addFlash(Display::return_message($exception->getMessage(), 'error'));
 
-        // Delete Picture Session
-        SessionManager::deleteAsset($sessionId);
-
-        $sessionName = $sessionEntity->getTitle();
-        $em->remove($sessionEntity);
-        $em->flush();
-
-        // Delete explicitly from tables not directly related to 'session'
-        $tables = [
-            'track_e_lastaccess',
-            'track_e_default',
-            'track_e_exercise_confirmation',
-            'track_e_links',
-            'track_e_online',
-            'track_e_attempt_qualify',
-            'track_e_access_complete',
-            'track_e_uploads',
-            'c_dropbox_file',
-            'c_forum_thread_qualify_log',
-            'c_dropbox_post',
-            'c_survey_answer',
-            'c_wiki_mailcue',
-            'c_dropbox_category',
-            'skill_rel_item',
-            'scheduled_announcements',
-            'sequence_row_entity',
-        ];
-
-        foreach ($tables as $table) {
-            Database::delete($table, ['session_id = ?' => $sessionId]);
+            return false;
         }
-
-        // Delete other related tables
-        Database::delete($userGroupSessionTable, ['session_id = ?' => $sessionId]);
-        Database::delete($tblSessionRelCourse, ['session_id = ?' => $sessionId]);
-        Database::delete($tblSessionRelCourseRelUser, ['session_id = ?' => $sessionId]);
-        Database::delete($tblSessionRelUser, ['session_id = ?' => $sessionId]);
-        Database::delete($tblUrlSession, ['session_id = ?' => $sessionId]);
-        Database::delete($trackCourseAccess, ['session_id = ?' => $sessionId]);
-        Database::delete($trackAccess, ['session_id = ?' => $sessionId]);
-        Database::update($ticket, ['session_id' => null], ['session_id = ?' => $sessionId]);
-
-        $extraFieldValue = new ExtraFieldValue('session');
-        $extraFieldValue->deleteValuesByItem($sessionId);
-
-        $repo->deleteSequenceResource($sessionId, SequenceResource::SESSION_TYPE);
-
-        // Add event to system log
-        Event::addEvent(
-            LOG_SESSION_DELETE,
-            LOG_SESSION_ID,
-            $sessionName.' - id:'.$sessionId,
-            api_get_utc_datetime(),
-            $userId
-        );
 
         return true;
     }
@@ -3317,6 +3115,38 @@ class SessionManager
     }
 
     /**
+     * @param array<int, int|string> $start year, month and day
+     * @param array<int, int|string> $end   the same, or zeros without an end date
+     *
+     * @return array<int, DateTime|null>|string the dates, or why they cannot be saved
+     */
+    private static function readCategoryDates(string $name, array $start, array $end): array|string
+    {
+        [$startYear, $startMonth, $startDay] = array_map('intval', $start);
+        [$endYear, $endMonth, $endDay] = array_map('intval', $end);
+
+        if (empty($name)) {
+            return get_lang('Please give a name to the sessions category');
+        }
+        if (!$startYear || !checkdate($startMonth, $startDay, $startYear)) {
+            return get_lang('Invalid start date was given.');
+        }
+        $startDate = new DateTime(sprintf('%04d-%02d-%02d', $startYear, $startMonth, $startDay));
+        if (!$endYear && !$endMonth && !$endDay) {
+            return [$startDate, null];
+        }
+        if (!$endYear || !checkdate($endMonth, $endDay, $endYear)) {
+            return get_lang('Invalid end date was given.');
+        }
+        $endDate = new DateTime(sprintf('%04d-%02d-%02d', $endYear, $endMonth, $endDay));
+        if ($startDate >= $endDate) {
+            return get_lang('The first date should be before the end date');
+        }
+
+        return [$startDate, $endDate];
+    }
+
+    /**
      * Create a session category.
      *
      * @author Jhon Hinojosa <jhon.hinojosa@dokeos.com>, from existing code
@@ -3340,62 +3170,15 @@ class SessionManager
         $smonth_end,
         $sday_end
     ) {
-        $tbl_session_category = Database::get_main_table(TABLE_MAIN_SESSION_CATEGORY);
         $name = Security::remove_XSS(trim($sname));
-        $year_start = intval($syear_start);
-        $month_start = intval($smonth_start);
-        $day_start = intval($sday_start);
-        $year_end = intval($syear_end);
-        $month_end = intval($smonth_end);
-        $day_end = intval($sday_end);
-
-        $date_start = "$year_start-".(($month_start < 10) ? "0$month_start" : $month_start)."-".(($day_start < 10) ? "0$day_start" : $day_start);
-        $date_end = "$year_end-".(($month_end < 10) ? "0$month_end" : $month_end)."-".(($day_end < 10) ? "0$day_end" : $day_end);
-
-        if (empty($name)) {
-            $msg = get_lang('Please give a name to the sessions category');
-
-            return $msg;
-        } elseif (!$month_start || !$day_start || !$year_start || !checkdate($month_start, $day_start, $year_start)) {
-            $msg = get_lang('Invalid start date was given.');
-
-            return $msg;
-        } elseif (!$month_end && !$day_end && !$year_end) {
-            $date_end = '';
-        } elseif (!$month_end || !$day_end || !$year_end || !checkdate($month_end, $day_end, $year_end)) {
-            $msg = get_lang('Invalid end date was given.');
-
-            return $msg;
-        } elseif ($date_start >= $date_end) {
-            $msg = get_lang('The first date should be before the end date');
-
-            return $msg;
+        $dates = self::readCategoryDates($name, [$syear_start, $smonth_start, $sday_start], [$syear_end, $smonth_end, $sday_end]);
+        if (is_string($dates)) {
+            return $dates;
         }
 
-        $access_url_id = api_get_current_access_url_id();
-        $params = [
-            'title' => $name,
-            'date_start' => $date_start,
-            'access_url_id' => $access_url_id,
-        ];
-
-        if (!empty($date_end)) {
-            $params['date_end'] = $date_end;
-        }
-
-        $id = Database::insert($tbl_session_category, $params);
-
-        // Add event to system log
-        $user_id = api_get_user_id();
-        Event::addEvent(
-            LOG_SESSION_CATEGORY_CREATE,
-            LOG_SESSION_CATEGORY_ID,
-            $id,
-            api_get_utc_datetime(),
-            $user_id
-        );
-
-        return $id;
+        return Container::$container->get(SessionCategoryWriter::class)
+            ->create(Container::getAccessUrlUtil()->getCurrent(), $name, ...$dates)
+            ->getId();
     }
 
     /**
@@ -3426,46 +3209,15 @@ class SessionManager
         $sday_end
     ) {
         $name = trim((string) $sname);
-        $year_start = intval($syear_start);
-        $month_start = intval($smonth_start);
-        $day_start = intval($sday_start);
-        $year_end = intval($syear_end);
-        $month_end = intval($smonth_end);
-        $day_end = intval($sday_end);
-        $id = intval($id);
-        $date_start = "$year_start-".(($month_start < 10) ? "0$month_start" : $month_start)."-".(($day_start < 10) ? "0$day_start" : $day_start);
-        $date_end = "$year_end-".(($month_end < 10) ? "0$month_end" : $month_end)."-".(($day_end < 10) ? "0$day_end" : $day_end);
-
-        if (empty($name)) {
-            $msg = get_lang('Please give a name to the sessions category');
-
-            return $msg;
-        } elseif (!$month_start || !$day_start || !$year_start || !checkdate($month_start, $day_start, $year_start)) {
-            $msg = get_lang('Invalid start date was given.');
-
-            return $msg;
-        } elseif (!$month_end && !$day_end && !$year_end) {
-            $date_end = null;
-        } elseif (!$month_end || !$day_end || !$year_end || !checkdate($month_end, $day_end, $year_end)) {
-            $msg = get_lang('Invalid end date was given.');
-
-            return $msg;
-        } elseif ($date_start >= $date_end) {
-            $msg = get_lang('The first date should be before the end date');
-
-            return $msg;
+        $dates = self::readCategoryDates($name, [$syear_start, $smonth_start, $sday_start], [$syear_end, $smonth_end, $sday_end]);
+        if (is_string($dates)) {
+            return $dates;
         }
-        Container::getEntityManager()->getConnection()->createQueryBuilder()
-            ->update('session_category')
-            ->set('title', ':title')
-            ->set('date_start', ':dateStart')
-            ->set('date_end', ':dateEnd')
-            ->where('id = :id')
-            ->setParameter('title', $name)
-            ->setParameter('dateStart', $date_start)
-            ->setParameter('dateEnd', $date_end)
-            ->setParameter('id', $id)
-            ->executeStatement();
+
+        $category = Database::getManager()->find(SessionCategory::class, (int) $id);
+        if (null !== $category) {
+            Container::$container->get(SessionCategoryWriter::class)->update($category, $name, ...$dates);
+        }
 
         return true;
     }
@@ -3484,18 +3236,14 @@ class SessionManager
      */
     public static function delete_session_category($categoryId, $deleteSessions = false, $fromWs = false)
     {
-        $connection = Container::getEntityManager()->getConnection();
-
         if (is_array($categoryId)) {
             $categoryIds = array_map('intval', $categoryId);
         } else {
             $categoryIds = [(int) $categoryId];
         }
 
-        $categoryId = implode(', ', $categoryIds);
-
         if ($deleteSessions) {
-            $sessionIds = $connection->createQueryBuilder()
+            $sessionIds = Container::getEntityManager()->getConnection()->createQueryBuilder()
                 ->select('id')
                 ->from('session')
                 ->where('session_category_id IN (:categoryIds)')
@@ -3505,29 +3253,9 @@ class SessionManager
             foreach ($sessionIds as $sessionId) {
                 self::delete($sessionId, $fromWs);
             }
-        } else {
-            $connection->createQueryBuilder()
-                ->update('session')
-                ->set('session_category_id', 'NULL')
-                ->where('session_category_id IN (:categoryIds)')
-                ->setParameter('categoryIds', $categoryIds, ArrayParameterType::INTEGER)
-                ->executeStatement();
         }
 
-        $connection->createQueryBuilder()
-            ->delete('session_category')
-            ->where('id IN (:categoryIds)')
-            ->setParameter('categoryIds', $categoryIds, ArrayParameterType::INTEGER)
-            ->executeStatement();
-
-        // Add event to system log
-        Event::addEvent(
-            LOG_SESSION_CATEGORY_DELETE,
-            LOG_SESSION_CATEGORY_ID,
-            $categoryId,
-            api_get_utc_datetime(),
-            api_get_user_id()
-        );
+        Container::$container->get(SessionCategoryWriter::class)->delete($categoryIds);
 
         return true;
     }
@@ -7771,81 +7499,9 @@ class SessionManager
      */
     public static function move($direction, $sessionId, $courseId)
     {
-        if (!self::orderCourseIsEnabled()) {
-            return false;
-        }
-
-        $sessionId = intval($sessionId);
-        $courseId = intval($courseId);
-
-        $connection = Container::getEntityManager()->getConnection();
-        $courseList = self::get_course_list_by_session_id($sessionId, null, 'position');
-
-        $position = [];
-        $count = 0;
-        foreach ($courseList as $course) {
-            if ('' == $course['position']) {
-                $course['position'] = $count;
-            }
-            $position[$course['code']] = $course['position'];
-            // Saving current order.
-            $connection->createQueryBuilder()
-                ->update('session_rel_course')
-                ->set('position', ':position')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->setParameter('position', $count)
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', (int) $course['real_id'])
-                ->executeStatement();
-            $count++;
-        }
-
-        // Loading new positions.
-        $courseList = self::get_course_list_by_session_id($sessionId, null, 'position');
-
-        $found = false;
-
-        switch ($direction) {
-            case 'up':
-                $courseList = array_reverse($courseList);
-                break;
-            case 'down':
-                break;
-        }
-
-        foreach ($courseList as $course) {
-            if ($found) {
-                $nextId = $course['real_id'];
-                $nextOrder = $course['position'];
-                break;
-            }
-
-            if ($courseId == $course['real_id']) {
-                $thisCourseCode = $course['real_id'];
-                $thisOrder = $course['position'];
-                $found = true;
-            }
-        }
-
-        // The course is unknown in this session or already at the end of the list: nothing to swap.
-        if (!isset($nextId, $thisCourseCode)) {
-            return false;
-        }
-
-        foreach ([[$thisCourseCode, $nextOrder], [$nextId, $thisOrder]] as [$swapCourseId, $swapPosition]) {
-            $connection->createQueryBuilder()
-                ->update('session_rel_course')
-                ->set('position', ':position')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->setParameter('position', (int) $swapPosition)
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', (int) $swapCourseId)
-                ->executeStatement();
-        }
-
-        return true;
+        return self::orderCourseIsEnabled()
+            && Container::$container->get(SessionWriter::class)
+                ->moveCourse((int) $sessionId, (int) $courseId, 'up' === $direction);
     }
 
     /**
@@ -8933,26 +8589,12 @@ class SessionManager
         $file,
         string $crop = ''
     ) {
-        if (empty($file)) {
+        $session = api_get_session_entity((int) $sessionId);
+        if (empty($file) || null === $session) {
             return false;
         }
 
-        $sessionRepo = Container::getSessionRepository();
-        $assetRepo = Container::getAssetRepository();
-
-        $asset = (new Asset())
-            ->setCategory(Asset::SESSION)
-            ->setTitle($file['name'])
-        ;
-        if (!empty($crop)) {
-            $asset->setCrop($crop);
-        }
-        $asset = $assetRepo->createFromRequest($asset, $file);
-
-        /** @var Session $session */
-        $session = $sessionRepo->find($sessionId);
-        $session->setImage($asset);
-        $sessionRepo->update($session);
+        Container::$container->get(SessionWriter::class)->setPicture($session, $file, $crop);
     }
 
     /**
@@ -8962,15 +8604,9 @@ class SessionManager
      */
     public static function deleteAsset(int $sessionId): void
     {
-        $sessionRepo = Container::getSessionRepository();
-
-        /** @var Session $session */
-        $session = $sessionRepo->find($sessionId);
-        $em = Database::getManager();
-        if ($session->hasImage()) {
-            $asset = $session->getImage();
-            $em->remove($asset);
-            $em->flush();
+        $session = api_get_session_entity($sessionId);
+        if (null !== $session) {
+            Container::$container->get(SessionWriter::class)->deletePicture($session);
         }
     }
 
@@ -10911,70 +10547,6 @@ class SessionManager
         return array_values(
             array_intersect($userIds, $sessionUserIds)
         );
-    }
-
-    /**
-     * Applies default coach access dates when no explicit coach dates were provided.
-     *
-     * @return array{0: ?string, 1: ?string}
-     */
-    private static function applyDefaultCoachAccessDates(
-        ?string $startDate,
-        ?string $endDate,
-        ?string $coachStartDate,
-        ?string $coachEndDate
-    ): array {
-        if (empty($coachStartDate) && !empty($startDate)) {
-            $daysBefore = self::getPositiveIntegerSetting('session.session_days_before_coach_access');
-
-            if (0 < $daysBefore) {
-                $coachStartDate = self::shiftSessionDate($startDate, -$daysBefore);
-            }
-        }
-
-        if (empty($coachEndDate) && !empty($endDate)) {
-            $daysAfter = self::getPositiveIntegerSetting('session.session_days_after_coach_access');
-
-            if (0 < $daysAfter) {
-                $coachEndDate = self::shiftSessionDate($endDate, $daysAfter);
-            }
-        }
-
-        return [$coachStartDate, $coachEndDate];
-    }
-
-    private static function getPositiveIntegerSetting(string $setting): int
-    {
-        $value = (int) api_get_setting($setting);
-
-        return max(0, $value);
-    }
-
-    private static function shiftSessionDate(string $date, int $days): ?string
-    {
-        $date = trim($date);
-
-        if ('' === $date) {
-            return null;
-        }
-
-        $format = str_contains($date, ':') && 19 === strlen($date)
-            ? 'Y-m-d H:i:s'
-            : 'Y-m-d H:i';
-
-        $dateTime = DateTimeImmutable::createFromFormat($format, $date);
-
-        if (!$dateTime instanceof DateTimeImmutable) {
-            return null;
-        }
-
-        if (0 < $days) {
-            $dateTime = $dateTime->modify('+'.$days.' days');
-        } elseif (0 > $days) {
-            $dateTime = $dateTime->modify($days.' days');
-        }
-
-        return $dateTime->format($format);
     }
 
     /**

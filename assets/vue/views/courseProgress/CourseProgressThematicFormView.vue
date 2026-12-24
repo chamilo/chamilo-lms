@@ -1,20 +1,21 @@
 <template>
   <section class="space-y-6">
+    <SectionHeader :title="form.iid ? t('Edit thematic section') : t('New thematic section')" />
+
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -22,74 +23,55 @@
       novalidate
       @submit.prevent="saveThematic"
     >
-      <div
-        v-if="formErrorMessage"
-        class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        role="alert"
-        aria-live="polite"
-      >
-        {{ formErrorMessage }}
+      <div class="space-y-5">
+        <BaseTinyEditor
+          v-if="settings.saveTitlesAsHtml"
+          v-model="form.title"
+          editor-id="course_progress_thematic_title"
+          :editor-config="titleEditorConfig"
+          :error-text="t('Title is required')"
+          :is-invalid="formSubmitted && !form.title.trim()"
+          :full-page="false"
+          :title="t('Title')"
+        />
+        <BaseInputText
+          v-else
+          id="course_progress_thematic_title"
+          v-model="form.title"
+          :error-text="t('Title is required')"
+          :form-submitted="formSubmitted"
+          :is-invalid="formSubmitted && !form.title.trim()"
+          :label="t('Title')"
+          name="title"
+          required
+        />
+
+        <BaseTinyEditor
+          v-model="form.content"
+          editor-id="course_progress_thematic_content"
+          :editor-config="contentEditorConfig"
+          :full-page="false"
+          :title="t('Content')"
+        />
+
+        <BaseAdvancedSettingsButton
+          v-if="showAdvancedSettings"
+          v-model="showAdvancedSettingsPanel"
+        >
+          <ResourceLanguageSelector
+            v-if="resourceLanguageEnabled"
+            id="resource_language"
+            v-model="form.language"
+            name="language"
+            :options="translatedLanguages"
+            :hide-when-single-language="false"
+          />
+        </BaseAdvancedSettingsButton>
       </div>
-
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon
-              icon="tracking"
-              size="normal"
-            />
-            <span>{{ form.iid ? t("Edit thematic section") : t("New thematic section") }}</span>
-          </div>
-        </template>
-
-        <div class="space-y-5">
-          <BaseTinyEditor
-            v-if="settings.saveTitlesAsHtml"
-            v-model="form.title"
-            editor-id="course_progress_thematic_title"
-            :editor-config="titleEditorConfig"
-            :full-page="false"
-            :title="t('Title')"
-          />
-          <BaseInputText
-            v-else
-            id="course_progress_thematic_title"
-            v-model="form.title"
-            :error-text="t('Title is required')"
-            :form-submitted="formSubmitted"
-            :is-invalid="formSubmitted && !form.title.trim()"
-            :label="t('Title')"
-            name="title"
-            required
-          />
-
-          <BaseTinyEditor
-            v-model="form.content"
-            editor-id="course_progress_thematic_content"
-            :editor-config="contentEditorConfig"
-            :full-page="false"
-            :title="t('Content')"
-          />
-
-          <BaseAdvancedSettingsButton
-            v-if="showAdvancedSettings"
-            v-model="showAdvancedSettingsPanel"
-          >
-            <ResourceLanguageSelector
-              v-if="resourceLanguageEnabled"
-              id="resource_language"
-              v-model="form.language"
-              name="language"
-              :options="translatedLanguages"
-              :hide-when-single-language="false"
-            />
-          </BaseAdvancedSettingsButton>
-        </div>
-      </BaseCard>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :route="listRoute"
@@ -113,15 +95,17 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import courseProgressService from "../../services/courseProgressService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -130,7 +114,6 @@ const isLoading = ref(false)
 const isSaving = ref(false)
 const formSubmitted = ref(false)
 const loadErrorMessage = ref("")
-const formErrorMessage = ref("")
 const showAdvancedSettingsPanel = ref(false)
 
 const form = ref({
@@ -209,7 +192,6 @@ function getFormParams() {
 async function loadForm() {
   isLoading.value = true
   loadErrorMessage.value = ""
-  formErrorMessage.value = ""
   formSubmitted.value = false
 
   try {
@@ -235,11 +217,8 @@ async function loadForm() {
 
 async function saveThematic() {
   formSubmitted.value = true
-  formErrorMessage.value = ""
 
   if (!form.value.title.trim()) {
-    formErrorMessage.value = t("Please fill all required fields")
-
     return
   }
 
@@ -268,8 +247,9 @@ async function saveThematic() {
     })
   } catch (error) {
     console.error("Error saving thematic", error)
-    formErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isSaving.value = false
   }

@@ -52,7 +52,7 @@ class LpAiHelper
         $form->addHtml('</div>');
         $form->setDefaults(['nro_questions' => 2]);
 
-        $generateUrl = api_get_path(WEB_PLUGIN_PATH).'ai_helper/tool/learnpath.php';
+        $generateUrl = api_get_path(WEB_PLUGIN_PATH).'ai_helper/tool/learnpath.php?'.api_get_cidreq();
         $language = api_get_interface_language();
         $courseCode = api_get_course_id();
         $sessionId = api_get_session_id();

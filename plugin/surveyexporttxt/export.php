@@ -18,7 +18,7 @@ if (empty($surveyData)) {
 
 $currentSessionId = api_get_session_id();
 $surveySessionId = isset($surveyData['session_id']) ? (int) $surveyData['session_id'] : 0;
-$allowBaseInSession = 'true' === api_get_setting('show_surveys_base_in_sessions');
+$allowBaseInSession = true === api_get_configuration_value('show_surveys_base_in_sessions');
 if ($surveySessionId !== $currentSessionId && !($currentSessionId > 0 && 0 === $surveySessionId && $allowBaseInSession)) {
     api_not_allowed(true);
 }

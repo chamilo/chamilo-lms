@@ -3795,7 +3795,9 @@ function getHotspotShapeStroke(index) {
     return "rgb(var(--color-danger-base))"
   }
 
-  return index === currentHotspotIndex.value ? "rgb(var(--color-primary-base))" : "#244d67"
+  return index === currentHotspotIndex.value
+    ? "rgb(var(--color-primary-base))"
+    : "var(--color-support-4, rgb(var(--color-primary-base)))"
 }
 
 function getHotspotShape(item) {

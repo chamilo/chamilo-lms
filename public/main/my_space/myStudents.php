@@ -738,7 +738,9 @@ if (api_is_session_admin() || api_is_drh()) {
     if (!empty($courses)) {
         $courses = array_column($courses, 'real_id');
     }
-    $session_by_session_admin = SessionManager::get_sessions_followed_by_drh(api_get_user_id());
+    $session_by_session_admin = api_is_drh()
+        ? SessionManager::get_sessions_followed_by_drh(api_get_user_id())
+        : SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN);
 
     if (!empty($session_by_session_admin)) {
         foreach ($session_by_session_admin as $session_coached_by_user) {

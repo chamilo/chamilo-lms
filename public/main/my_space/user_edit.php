@@ -24,6 +24,18 @@ if (empty($userInfo)) {
     api_not_allowed(true);
 }
 
+if (!api_is_platform_admin()) {
+    $targetUser = \Chamilo\CoreBundle\Framework\Container::getUserRepository()->find($userId);
+    if (
+        null === $targetUser
+        || $targetUser->isAdmin()
+        || $targetUser->isSuperAdmin()
+        || [] !== array_diff($targetUser->getRoles(), ['ROLE_USER', 'ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'])
+    ) {
+        api_not_allowed(true);
+    }
+}
+
 $userIsFollowed = UserManager::is_user_followed_by_drh($userId, api_get_user_id());
 
 if (api_drh_can_access_all_session_content()) {

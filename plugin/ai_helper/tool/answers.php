@@ -7,6 +7,16 @@ Answer questions based on existing knowledge.
 require_once __DIR__.'/../../../main/inc/global.inc.php';
 require_once __DIR__.'/../AiHelperPlugin.php';
 
+api_protect_course_script(false);
+
+if (!api_is_allowed_to_edit(false, true) ||
+    'true' !== api_get_plugin_setting('ai_helper', 'tool_enable') ||
+    'true' !== api_get_plugin_setting('ai_helper', 'tool_quiz_enable')
+) {
+    echo json_encode(['success' => false, 'text' => get_lang('NotAllowed')]);
+    exit;
+}
+
 $plugin = AiHelperPlugin::create();
 
 try {

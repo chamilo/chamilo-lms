@@ -12,6 +12,16 @@ require_once __DIR__.'/../AiHelperPlugin.php';
 require_once api_get_path(SYS_CODE_PATH).'exercise/export/aiken/aiken_classes.php';
 require_once api_get_path(SYS_CODE_PATH).'exercise/export/aiken/aiken_import.inc.php';
 
+api_protect_course_script(false);
+
+if (!api_is_allowed_to_edit(false, true) ||
+    'true' !== api_get_plugin_setting('ai_helper', 'tool_enable') ||
+    'true' !== api_get_plugin_setting('ai_helper', 'tool_lp_enable')
+) {
+    echo json_encode(['success' => false, 'text' => get_lang('NotAllowed')]);
+    exit;
+}
+
 $plugin = AiHelperPlugin::create();
 
 $apiList = $plugin->getApiList();
@@ -26,8 +36,8 @@ $courseLanguage = (string) $_REQUEST['language'];
 $chaptersCount = (int) $_REQUEST['nro_items'];
 $topic = (string) $_REQUEST['lp_name'];
 $wordsCount = (int) $_REQUEST['words_count'];
-$courseCode = (string) $_REQUEST['course_code'];
-$sessionId = (int) $_REQUEST['session_id'];
+$courseCode = api_get_course_id();
+$sessionId = api_get_session_id();
 $addTests = ('true' === $_REQUEST['add_tests']);
 $nQ = ($addTests ? (int) $_REQUEST['nro_questions'] : 0);
 

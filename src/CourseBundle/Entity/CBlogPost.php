@@ -33,7 +33,7 @@ use Symfony\Component\Serializer\Attribute\Groups;
         ),
         new Patch(
             security: "object.getBlog() != null and (is_granted('EDIT', object.getBlog().resourceNode) or (object.getAuthor() != null and object.getAuthor() === user and is_granted('VIEW', object.getBlog().resourceNode)))",
-            securityPostDenormalize: "object.getBlog() === previous_object.getBlog()"
+            securityPostDenormalize: 'object.getBlog() === previous_object.getBlog()'
         ),
         new Delete(security: "object.getBlog() != null and (is_granted('DELETE', object.getBlog().resourceNode) or (object.getAuthor() != null and object.getAuthor() === user and is_granted('VIEW', object.getBlog().resourceNode)))"),
     ],

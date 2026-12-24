@@ -163,7 +163,7 @@ switch ($type) {
         $canCorrect = api_is_allowed_to_edit(null, true)
             || api_is_course_tutor()
             || api_is_session_admin()
-            || api_is_hrm()
+            || api_is_drh()
             || api_is_student_boss();
         if (!$canCorrect || $exerciseAttempt->getCourse()->getId() !== api_get_course_int_id()) {
             api_not_allowed();

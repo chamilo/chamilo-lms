@@ -34,26 +34,27 @@ class CGroupCategory extends AbstractResource implements ResourceInterface, Stri
     #[ORM\Column(name: 'description', type: 'text', nullable: false)]
     protected ?string $description;
 
-    #[ORM\Column(name: 'doc_state', type: 'boolean', nullable: false)]
-    protected bool $docState;
+    // The states of the tools are the CGroup::TOOL_* constants.
+    #[ORM\Column(name: 'doc_state', type: 'integer', nullable: false)]
+    protected int $docState;
 
-    #[ORM\Column(name: 'calendar_state', type: 'boolean', nullable: false)]
-    protected bool $calendarState;
+    #[ORM\Column(name: 'calendar_state', type: 'integer', nullable: false)]
+    protected int $calendarState;
 
-    #[ORM\Column(name: 'work_state', type: 'boolean', nullable: false)]
-    protected bool $workState;
+    #[ORM\Column(name: 'work_state', type: 'integer', nullable: false)]
+    protected int $workState;
 
-    #[ORM\Column(name: 'announcements_state', type: 'boolean', nullable: false)]
-    protected bool $announcementsState;
+    #[ORM\Column(name: 'announcements_state', type: 'integer', nullable: false)]
+    protected int $announcementsState;
 
-    #[ORM\Column(name: 'forum_state', type: 'boolean', nullable: false)]
-    protected bool $forumState;
+    #[ORM\Column(name: 'forum_state', type: 'integer', nullable: false)]
+    protected int $forumState;
 
-    #[ORM\Column(name: 'wiki_state', type: 'boolean', nullable: false)]
-    protected bool $wikiState;
+    #[ORM\Column(name: 'wiki_state', type: 'integer', nullable: false)]
+    protected int $wikiState;
 
-    #[ORM\Column(name: 'chat_state', type: 'boolean', nullable: false)]
-    protected bool $chatState;
+    #[ORM\Column(name: 'chat_state', type: 'integer', nullable: false)]
+    protected int $chatState;
 
     #[ORM\Column(name: 'max_student', type: 'integer', nullable: false)]
     protected int $maxStudent;
@@ -102,14 +103,14 @@ class CGroupCategory extends AbstractResource implements ResourceInterface, Stri
         $this->selfRegAllowed = false;
         $this->selfUnregAllowed = false;
         $this->groupsPerUser = 1;
-        $this->announcementsState = true;
-        $this->calendarState = true;
+        $this->announcementsState = CGroup::TOOL_PUBLIC;
+        $this->calendarState = CGroup::TOOL_PUBLIC;
         $this->documentAccess = 0;
-        $this->chatState = true;
-        $this->docState = true;
-        $this->forumState = true;
-        $this->wikiState = true;
-        $this->workState = true;
+        $this->chatState = CGroup::TOOL_PUBLIC;
+        $this->docState = CGroup::TOOL_PUBLIC;
+        $this->forumState = CGroup::TOOL_PUBLIC;
+        $this->wikiState = CGroup::TOOL_PUBLIC;
+        $this->workState = CGroup::TOOL_PUBLIC;
     }
 
     public function __toString(): string
@@ -146,121 +147,86 @@ class CGroupCategory extends AbstractResource implements ResourceInterface, Stri
         return $this->description;
     }
 
-    public function setDocState(bool $docState): self
+    public function setDocState(int $docState): self
     {
         $this->docState = $docState;
 
         return $this;
     }
 
-    /**
-     * Get docState.
-     *
-     * @return bool
-     */
-    public function getDocState()
+    public function getDocState(): int
     {
         return $this->docState;
     }
 
-    public function setCalendarState(bool $calendarState): self
+    public function setCalendarState(int $calendarState): self
     {
         $this->calendarState = $calendarState;
 
         return $this;
     }
 
-    /**
-     * Get calendarState.
-     *
-     * @return bool
-     */
-    public function getCalendarState()
+    public function getCalendarState(): int
     {
         return $this->calendarState;
     }
 
-    public function setWorkState(bool $workState): self
+    public function setWorkState(int $workState): self
     {
         $this->workState = $workState;
 
         return $this;
     }
 
-    /**
-     * Get workState.
-     *
-     * @return bool
-     */
-    public function getWorkState()
+    public function getWorkState(): int
     {
         return $this->workState;
     }
 
-    public function setAnnouncementsState(bool $announcementsState): self
+    public function setAnnouncementsState(int $announcementsState): self
     {
         $this->announcementsState = $announcementsState;
 
         return $this;
     }
 
-    /**
-     * Get announcementsState.
-     *
-     * @return bool
-     */
-    public function getAnnouncementsState()
+    public function getAnnouncementsState(): int
     {
         return $this->announcementsState;
     }
 
-    public function setForumState(bool $forumState): self
+    public function setForumState(int $forumState): self
     {
         $this->forumState = $forumState;
 
         return $this;
     }
 
-    /**
-     * Get forumState.
-     *
-     * @return bool
-     */
-    public function getForumState()
+    public function getForumState(): int
     {
         return $this->forumState;
     }
 
-    public function setWikiState(bool $wikiState): self
+    public function setWikiState(int $wikiState): self
     {
         $this->wikiState = $wikiState;
 
         return $this;
     }
 
-    /**
-     * Get wikiState.
-     *
-     * @return bool
-     */
-    public function getWikiState()
+    public function getWikiState(): int
     {
         return $this->wikiState;
     }
 
-    public function setChatState(bool $chatState): self
+    public function setChatState(int $chatState): self
     {
         $this->chatState = $chatState;
 
         return $this;
     }
 
-    /**
-     * Get chatState.
-     *
-     * @return bool
-     */
-    public function getChatState()
+    public function getChatState(): int
     {
         return $this->chatState;
     }

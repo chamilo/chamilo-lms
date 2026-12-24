@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupExchange;
 use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupSettings;
 use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -28,7 +29,7 @@ use Chamilo\CourseBundle\Repository\CGroupRepository;
 use CourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use GroupManager;
+use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -58,6 +59,7 @@ final readonly class CourseGroupManager
         private NameConventionHelper $nameConventionHelper,
         private CourseGroupMembershipHelper $groupMembership,
         private CourseGroupWriter $groupWriter,
+        private CourseGroupExchange $groupExchange,
     ) {}
 
     /**
@@ -512,13 +514,13 @@ final readonly class CourseGroupManager
             'maxStudent' => (int) $category?->getMaxStudent(),
             'selfRegistrationAllowed' => (bool) $category?->getSelfRegAllowed(),
             'selfUnregistrationAllowed' => (bool) $category?->getSelfUnregAllowed(),
-            'docState' => (int) ($category?->getDocState() ?? CGroup::TOOL_PRIVATE),
-            'workState' => (int) ($category?->getWorkState() ?? CGroup::TOOL_PRIVATE),
-            'calendarState' => (int) ($category?->getCalendarState() ?? CGroup::TOOL_PRIVATE),
-            'announcementsState' => (int) ($category?->getAnnouncementsState() ?? CGroup::TOOL_PRIVATE),
-            'forumState' => (int) ($category?->getForumState() ?? CGroup::TOOL_PRIVATE),
-            'wikiState' => (int) ($category?->getWikiState() ?? CGroup::TOOL_PRIVATE),
-            'chatState' => (int) ($category?->getChatState() ?? CGroup::TOOL_PRIVATE),
+            'docState' => $category?->getDocState() ?? CGroup::TOOL_PRIVATE,
+            'workState' => $category?->getWorkState() ?? CGroup::TOOL_PRIVATE,
+            'calendarState' => $category?->getCalendarState() ?? CGroup::TOOL_PRIVATE,
+            'announcementsState' => $category?->getAnnouncementsState() ?? CGroup::TOOL_PRIVATE,
+            'forumState' => $category?->getForumState() ?? CGroup::TOOL_PRIVATE,
+            'wikiState' => $category?->getWikiState() ?? CGroup::TOOL_PRIVATE,
+            'chatState' => $category?->getChatState() ?? CGroup::TOOL_PRIVATE,
             'documentAccess' => (int) $category?->getDocumentAccess(),
             'allowDocumentAccess' => $this->isEnabled(
                 $this->settingsManager->getSetting('document.group_category_document_access', true),
@@ -1021,11 +1023,12 @@ final readonly class CourseGroupManager
     {
         [$course, $session] = $this->resolveContext();
         $this->assertCanManage($course, $session);
-        if ([] === $rows) {
-            throw new BadRequestHttpException('The CSV file is empty or invalid.');
-        }
 
-        return $this->sanitizeImportResult(GroupManager::importCategoriesAndGroupsFromArray($rows, $deleteMissing));
+        try {
+            return $this->groupExchange->import($rows, $deleteMissing, $course, $session);
+        } catch (InvalidArgumentException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
     }
 
     /**
@@ -1035,11 +1038,9 @@ final readonly class CourseGroupManager
     {
         [$course, $session] = $this->resolveContext();
         $this->assertCanManage($course, $session);
-        if (null !== $groupId && $groupId > 0) {
-            $this->findGroup($groupId, $course, $session);
-        }
+        $group = null !== $groupId && $groupId > 0 ? $this->findGroup($groupId, $course, $session) : null;
 
-        return GroupManager::exportCategoriesAndGroupsToArray($groupId, $loadUsers);
+        return $this->groupExchange->export($course, $session, $group, $loadUsers);
     }
 
     /**
@@ -1254,31 +1255,6 @@ final readonly class CourseGroupManager
             'username' => (string) ($item['username'] ?? $userInfo['username'] ?? ''),
             'pictureUrl' => (string) ($userInfo['avatar'] ?? ''),
         ];
-    }
-
-    private function sanitizeImportResult(mixed $value): mixed
-    {
-        if ($value instanceof CGroup) {
-            return [
-                'id' => (int) $value->getIid(),
-                'title' => $value->getTitle(),
-            ];
-        }
-
-        if (\is_array($value)) {
-            $result = [];
-            foreach ($value as $key => $item) {
-                $result[$key] = $this->sanitizeImportResult($item);
-            }
-
-            return $result;
-        }
-
-        if (\is_object($value)) {
-            return method_exists($value, '__toString') ? (string) $value : $value::class;
-        }
-
-        return $value;
     }
 
     /**

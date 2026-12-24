@@ -115,7 +115,7 @@ Feature: Forum tool
     And I wait until I no longer see "Loading"
     And I follow "Forum Test"
     And I wait until I no longer see "Loading"
-    When I click the "a[title='New thread']" element
+    When I click the "a[href*='/new-thread']" element
     And I wait for the element "#forum-thread-title" to appear
     And I press "Create thread"
     And I should see "Title is required"

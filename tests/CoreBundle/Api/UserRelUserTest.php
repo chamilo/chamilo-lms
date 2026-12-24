@@ -242,6 +242,12 @@ class UserRelUserTest extends AbstractApiTest
             $this->assertResponseStatusCodeSame(403);
         }
 
+        // Neither side of the boss relation may remove it: the boss would lose the reports of the learner.
+        foreach ([$user, $boss] as $member) {
+            $this->createClientWithCredentials($this->getUserTokenFromUser($member))->request('DELETE', $bossIri);
+            $this->assertResponseStatusCodeSame(403);
+        }
+
         $this->createClientWithCredentials($token)->request(
             'PUT',
             $friendIri,

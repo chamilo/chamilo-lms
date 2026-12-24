@@ -28,7 +28,11 @@ $isJwtApp = !$isS2SApp;
 
 $authorizationHeaderValue = $request->headers->get('Authorization');
 
-if ($isJwtApp && api_get_plugin_setting('zoom', 'verificationToken') !== $authorizationHeaderValue) {
+$verificationToken = (string) api_get_plugin_setting('zoom', 'verificationToken');
+
+if ($isJwtApp
+    && ('' === $verificationToken || !hash_equals($verificationToken, (string) $authorizationHeaderValue))
+) {
     error_log('verificationToken not valid, please check your zoom configuration');
     http_response_code(Response::HTTP_UNAUTHORIZED);
     exit;

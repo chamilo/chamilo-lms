@@ -34,6 +34,19 @@ if ($isJwtApp && api_get_plugin_setting('zoom', 'verificationToken') !== $author
     exit;
 }
 
+if ($isS2SApp) {
+    $rawBody = file_get_contents('php://input');
+    $requestTimestamp = (string) $request->headers->get('x-zm-request-timestamp', '');
+    $requestSignature = (string) $request->headers->get('x-zm-signature', '');
+    $expectedSignature = 'v0='.hash_hmac('sha256', 'v0:'.$requestTimestamp.':'.$rawBody, (string) $configSecretToken);
+
+    if (empty($configSecretToken) || '' === $requestTimestamp || !hash_equals($expectedSignature, $requestSignature)) {
+        error_log('Zoom webhook signature not valid, please check your zoom configuration');
+        http_response_code(Response::HTTP_UNAUTHORIZED);
+        exit;
+    }
+}
+
 $body = file_get_contents('php://input');
 $decoded = json_decode($body);
 

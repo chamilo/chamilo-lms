@@ -2,19 +2,18 @@
   <section class="space-y-4 pb-8">
     <div
       v-if="isLoading"
-      class="rounded-lg border border-gray-20 bg-white p-8 text-center text-gray-600"
+      class="rounded-lg border border-gray-25 bg-white p-8 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadError }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -22,21 +21,19 @@
       novalidate
       @submit.prevent="saveSettings"
     >
-      <div
+      <BaseMessage
         v-if="successMessage"
-        class="rounded-lg border border-green-200 bg-green-50 p-4 text-green-700"
-        role="status"
+        type="success"
       >
         {{ successMessage }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="formError"
-        class="rounded-lg border border-red-200 bg-red-50 p-4 text-red-700"
-        role="alert"
+        type="danger"
       >
         {{ formError }}
-      </div>
+      </BaseMessage>
 
       <details
         v-for="section in configuration.sections"
@@ -45,10 +42,10 @@
         class="group overflow-hidden rounded-lg border border-gray-25 border-l-[4px] border-l-[#f97316] bg-white shadow-sm"
       >
         <summary
-          class="flex cursor-pointer list-none items-center gap-2 bg-[#fffaf7] px-4 py-3 font-semibold text-gray-800 transition hover:bg-[#fff3eb]"
+          class="flex cursor-pointer list-none items-center gap-2 bg-[#fffaf7] px-4 py-3 font-semibold text-gray-90 transition hover:bg-[#fff3eb]"
         >
           <span
-            class="text-gray-700 transition-transform group-open:rotate-90"
+            class="text-gray-90 transition-transform group-open:rotate-90"
             aria-hidden="true"
             >›</span
           >
@@ -146,6 +143,7 @@ import { useCidReqStore } from "../../store/cidReq"
 import courseSettingsService from "../../services/courseSettingsService"
 import CourseSettingsField from "./CourseSettingsField.vue"
 import CourseSettingsMediaPanel from "./CourseSettingsMediaPanel.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
 const { cid, sid, gid } = useRouteCourseContext()

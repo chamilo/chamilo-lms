@@ -1,14 +1,19 @@
 <template>
   <div>
-    <SectionHeader :title="t('Forums')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="t('Forums')">
+      <BaseButton
+        v-if="lpId"
+        :label="t('Back to learning path')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBackToLearningPath"
+      />
       <BaseButton
         v-if="isAllowedToEdit"
         :label="t('Add a category')"
         icon="folder-plus"
         only-icon
-        size="small"
         type="success-text"
         @click="openCreateCategoryDialog"
       />
@@ -16,9 +21,7 @@
         v-if="isAllowedToEdit"
         :label="t('Add forum')"
         icon="add-topic"
-        only-icon
-        size="small"
-        type="success-text"
+        type="success"
         @click="openCreateForumDialog()"
       />
       <BaseButton
@@ -26,33 +29,23 @@
         :route="{ name: 'ForumSearch', params: { node: parentId }, query: route.query }"
         icon="search"
         only-icon
-        size="small"
         type="primary-text"
       />
-      <BaseButton
-        v-if="lpId"
-        :label="t('Back to learning path')"
-        icon="back"
-        only-icon
-        size="small"
-        type="tertiary-alternative"
-        @click="goBackToLearningPath"
-      />
-    </BaseToolbar>
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90"
     >
       {{ t("Loading") }}
     </div>
 
     <div
-      v-else-if="!forums.length && !categories.length"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      v-else-if="!loadFailed && !forums.length && !categories.length"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90"
     >
       <BaseIcon
-        class="mx-auto mb-2 text-gray-400"
+        class="mx-auto mb-2 text-gray-90"
         icon="comment"
         size="big"
       />
@@ -83,13 +76,10 @@
     </div>
 
     <div
-      v-else
+      v-else-if="forums.length || categories.length"
       class="flex flex-col gap-4"
     >
-      <div
-        v-if="canFilterCategoryLanguage"
-        class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
-      >
+      <div v-if="canFilterCategoryLanguage">
         <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <BaseSelect
             id="forum-category-language-filter"
@@ -161,18 +151,16 @@
                 size="normal"
               />
               <h2 class="text-lg font-semibold text-gray-90">{{ category.title }}</h2>
-              <span
+              <BaseTag
                 v-if="Number(category.locked || 0)"
-                class="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-700"
-              >
-                {{ t("Locked") }}
-              </span>
-              <span
+                :label="t('Locked')"
+                type="neutral"
+              />
+              <BaseTag
                 v-if="!isCategoryVisible(category)"
-                class="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-700"
-              >
-                {{ t("Hidden") }}
-              </span>
+                :label="t('Hidden')"
+                type="neutral"
+              />
               <BaseButton
                 v-if="canFoldCategories"
                 :label="isCategoryFolded(category) ? t('Show') : t('Hide')"
@@ -185,7 +173,7 @@
             </div>
             <div
               v-if="category.catComment"
-              class="prose prose-sm mt-1 max-w-none text-sm leading-5 text-gray-600"
+              class="prose prose-sm mt-1 max-w-none text-sm leading-5 text-gray-90"
               dir="auto"
               v-html="sanitizeCategoryComment(category.catComment)"
             />
@@ -273,7 +261,7 @@
           />
           <div
             v-else
-            class="rounded-lg border border-dashed border-gray-30 p-4 text-sm text-gray-600"
+            class="rounded-lg border border-dashed border-gray-30 p-4 text-sm text-gray-90"
           >
             {{ t("No forums in this category") }}
           </div>
@@ -290,15 +278,12 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveCategory"
       >
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-category-title"
           v-model="categoryForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="categoryFormSubmitted"
-          :is-invalid="categoryFormSubmitted && !categoryForm.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="categoryValidation.title"
           name="forum_category_title"
-          required
         />
         <BaseTextArea
           id="forum-category-comment"
@@ -344,15 +329,12 @@
         class="flex flex-col gap-4"
         @submit.prevent="saveForum"
       >
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-title"
           v-model="forumForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="forumFormSubmitted"
-          :is-invalid="forumFormSubmitted && !forumForm.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="forumValidation.title"
           name="forum_title"
-          required
         />
         <BaseTinyEditor
           v-model="forumForm.comment"
@@ -379,7 +361,7 @@
         />
         <p
           v-if="forumForm.questionAnswer"
-          class="text-sm text-gray-600"
+          class="text-sm text-gray-90"
         >
           {{ t("Learners must answer before viewing other replies. Replies unlock after 30 minutes.") }}
           {{ t("Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes.") }}
@@ -462,12 +444,14 @@
               name="forum_start_time"
               type="hidden"
             />
-            <span class="text-xs text-gray-500">{{ t("The forum will be visible starting from this date") }}</span>
+            <span class="text-xs text-gray-90">{{ t("The forum will be visible starting from this date") }}</span>
           </div>
           <div class="flex flex-col gap-1">
             <BaseCalendar
               id="forum-end-time"
               v-model="forumForm.endTime"
+              :error-text="forumValidation.endTime.$errors[0]?.$message"
+              :is-invalid="forumValidation.endTime.$error"
               :label="t('Closing date')"
               :show-time="true"
             />
@@ -476,13 +460,13 @@
               name="forum_end_time"
               type="hidden"
             />
-            <span class="text-xs text-gray-500">{{ t("Once this date has passed, the forum will be closed") }}</span>
+            <span class="text-xs text-gray-90">{{ t("Once this date has passed, the forum will be closed") }}</span>
           </div>
         </div>
 
-        <div class="rounded-lg border border-gray-20 bg-gray-10 p-4">
+        <div>
           <div class="flex flex-col gap-4 md:flex-row md:items-center">
-            <div class="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white">
+            <div class="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-15">
               <img
                 v-if="forumImagePreview"
                 :alt="forumForm.title || t('Forum image')"
@@ -497,17 +481,20 @@
             </div>
             <div class="flex flex-1 flex-col gap-2">
               <div>
-                <h3 class="text-sm font-semibold text-gray-90">{{ t("Forum image") }}</h3>
-                <p class="text-xs text-gray-500">
+                <div class="form__label">{{ t("Forum image") }}</div>
+                <p class="text-xs text-gray-90">
                   {{ t("This image replaces the default forum icon shown next to the forum title.") }}
                 </p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <BaseFileUpload
                   :key="forumImageInputKey"
+                  :error-text="forumImageError"
+                  :is-invalid="Boolean(forumImageError)"
                   :label="t('Select image')"
                   accept="image/*"
                   size="small"
+                  @fileRemoved="clearSelectedForumImage"
                   @fileSelected="selectForumImage"
                 />
                 <BaseButton
@@ -526,7 +513,7 @@
               />
               <p
                 v-if="forumForm.imageFile"
-                class="text-xs text-gray-500"
+                class="text-xs text-gray-90"
               >
                 {{ t("Selected image") }}: {{ forumForm.imageFile.name }}
               </p>
@@ -558,6 +545,8 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
@@ -566,11 +555,11 @@ import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import forumService from "../../services/forumService"
 import ForumCardList from "./ForumCardList.vue"
@@ -588,10 +577,10 @@ const { requireConfirmation } = useConfirmation()
 const { isAllowedToEdit } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const isSavingCategory = ref(false)
 const isSavingForum = ref(false)
-const categoryFormSubmitted = ref(false)
-const forumFormSubmitted = ref(false)
+const forumImageError = ref("")
 const isCategoryDialogVisible = ref(false)
 const isForumDialogVisible = ref(false)
 const forumSettings = ref({
@@ -727,6 +716,19 @@ const categoryByIri = computed(() => {
   return byIri
 })
 
+const categoryValidation = useVuelidate(
+  { title: { required: helpers.withMessage(t("Title is required"), required) } },
+  categoryForm,
+)
+const forumValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("Title is required"), required) },
+    endTime: {
+      afterStart: helpers.withMessage(t("Start date must be before the end date"), () => !hasInvalidForumDates()),
+    },
+  },
+  forumForm,
+)
 const forumsWithoutCategory = computed(() => forums.value.filter((forum) => !forum.forumCategory))
 const categoriesWithForums = computed(() => {
   const byIri = categoryByIri.value
@@ -824,7 +826,7 @@ function resetCategoryForm() {
   categoryForm.comment = ""
   categoryForm.locked = false
   categoryForm.language = ""
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
 }
 
 function resetForumForm(category = null) {
@@ -850,7 +852,8 @@ function resetForumForm(category = null) {
   forumForm.imagePreviewUrl = ""
   forumForm.removeImage = false
   forumImageInputKey.value += 1
-  forumFormSubmitted.value = false
+  forumImageError.value = ""
+  forumValidation.value.$reset()
 }
 
 function toDate(value) {
@@ -887,19 +890,30 @@ function revokeForumImagePreview() {
   }
 }
 
+/**
+ * Forgets the picked file and its error, and keeps the image already stored.
+ */
+function clearSelectedForumImage() {
+  revokeForumImagePreview()
+  forumForm.imageFile = null
+  forumForm.imagePreviewUrl = ""
+  forumImageError.value = ""
+}
+
 function selectForumImage(file) {
   if (!file) {
     return
   }
 
+  clearSelectedForumImage()
+
   const type = String(file.type || "").toLowerCase()
   if (!type.startsWith("image/") || ["image/svg", "image/svg+xml"].includes(type)) {
-    notifications.showErrorNotification(t("Only image files are allowed."))
+    forumImageError.value = t("Only image files are allowed.")
 
     return
   }
 
-  revokeForumImagePreview()
   forumForm.imageFile = file
   forumForm.imagePreviewUrl = URL.createObjectURL(file)
   forumForm.removeImage = false
@@ -908,10 +922,8 @@ function selectForumImage(file) {
 function removeForumImage() {
   const hadStoredImage = Boolean(forumForm.imageUrl)
 
-  revokeForumImagePreview()
-  forumForm.imageFile = null
+  clearSelectedForumImage()
   forumForm.imageUrl = ""
-  forumForm.imagePreviewUrl = ""
   forumForm.removeImage = hadStoredImage
   forumImageInputKey.value += 1
 }
@@ -927,7 +939,7 @@ function openEditCategoryDialog(category) {
   categoryForm.comment = category.catComment || ""
   categoryForm.locked = Boolean(Number(category.locked || 0))
   categoryForm.language = category.language || ""
-  categoryFormSubmitted.value = false
+  categoryValidation.value.$reset()
   isCategoryDialogVisible.value = true
 }
 
@@ -959,20 +971,27 @@ function openEditForumDialog(forum) {
   forumForm.imagePreviewUrl = ""
   forumForm.removeImage = false
   forumImageInputKey.value += 1
-  forumFormSubmitted.value = false
+  forumImageError.value = ""
+  forumValidation.value.$reset()
   isForumDialogVisible.value = true
 }
 
 async function loadForumSettings() {
-  const response = await forumService.getActionToken()
-  forumSettings.value = {
-    ...forumSettings.value,
-    ...(response.settings || {}),
+  try {
+    const response = await forumService.getActionToken()
+    forumSettings.value = {
+      ...forumSettings.value,
+      ...(response.settings || {}),
+    }
+  } catch (error) {
+    console.error("Error fetching forum settings:", error)
+    notifications.showErrorNotification(t("An error occurred"))
   }
 }
 
 async function loadForums() {
   isLoading.value = true
+  loadFailed.value = false
 
   try {
     const [categoryItems, forumItems] = await Promise.all([
@@ -983,6 +1002,7 @@ async function loadForums() {
     categories.value = categoryItems
     forums.value = forumItems
   } catch (error) {
+    loadFailed.value = true
     console.error("Error fetching forums:", error)
     notifications.showErrorNotification(t("Could not retrieve forums"))
   } finally {
@@ -991,9 +1011,7 @@ async function loadForums() {
 }
 
 async function saveCategory() {
-  categoryFormSubmitted.value = true
-
-  if (!categoryForm.title.trim()) {
+  if (!(await categoryValidation.value.$validate())) {
     return
   }
 
@@ -1027,15 +1045,7 @@ async function saveCategory() {
 }
 
 async function saveForum() {
-  forumFormSubmitted.value = true
-
-  if (!forumForm.title.trim()) {
-    return
-  }
-
-  if (hasInvalidForumDates()) {
-    notifications.showErrorNotification(t("Start date must be before the end date"))
-
+  if (!(await forumValidation.value.$validate()) || forumImageError.value) {
     return
   }
 

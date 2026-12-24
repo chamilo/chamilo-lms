@@ -41,7 +41,7 @@ Feature: Score of the latest attempt in the exercise list
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I click the "[title='Add']" element
+    And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page to be loaded
     And I fill in the following:
       | search | acostea |

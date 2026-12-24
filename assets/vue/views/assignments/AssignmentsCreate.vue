@@ -1,16 +1,17 @@
 <template>
-  <div class="field space-y-2">
-    <BaseButton
-      :label="t('Back')"
-      icon="back"
-      only-icon
-      size="small"
-      type="tertiary-alternative"
-      @click="goBack"
-    />
-    <div class="field">
-      <h3 v-text="t('Create assignment')" />
-    </div>
+  <div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Create assignment')"
+    >
+      <BaseButton
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBack"
+      />
+    </SectionHeader>
 
     <AssignmentsForm
       :is-form-loading="isFormLoading"
@@ -29,6 +30,7 @@ import { getCourseContext } from "../../utils/courseContext"
 import { useNotification } from "../../composables/notification"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
 const { cid, sid, gid } = getCourseContext()

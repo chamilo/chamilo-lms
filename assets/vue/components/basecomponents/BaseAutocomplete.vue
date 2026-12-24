@@ -36,8 +36,11 @@
         {{ label }}
       </label>
     </FloatLabel>
-    <small v-if="isInvalid" class="p-error">
-      {{ t('Error message') }}
+    <small
+      v-if="isInvalid"
+      class="p-error"
+    >
+      {{ errorText || t("Error message") }}
     </small>
   </div>
 </template>
@@ -76,6 +79,11 @@ const props = defineProps({
     type: Boolean,
     required: false,
     default: false,
+  },
+  errorText: {
+    type: String,
+    required: false,
+    default: "",
   },
   isMultiple: {
     type: Boolean,

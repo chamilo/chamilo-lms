@@ -37,7 +37,7 @@
             {{ t(adminReport.label) }}
             <span
               v-if="adminReport.badge"
-              class="text-xs font-normal text-gray-50"
+              class="text-caption font-normal text-gray-90"
             >
               ({{ t(adminReport.badge) }})
             </span>
@@ -48,7 +48,7 @@
 
     <p
       v-if="hasCurrentReport"
-      class="text-sm text-gray-60"
+      class="text-body-2 text-gray-90"
     >
       {{ t("Current report") }}:
       <span class="font-semibold text-gray-90">{{ t(report.title) }}</span>
@@ -232,12 +232,12 @@
     >
       <header class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-semibold text-gray-90">{{ t(report.title) }}</h2>
-        <span class="text-sm text-gray-50">{{ report.total }} {{ t("Results") }}</span>
+        <span class="text-body-2 text-gray-90">{{ report.total }} {{ t("Results") }}</span>
       </header>
 
       <div
         v-if="!loading && report.items.length === 0"
-        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-50 shadow-sm"
+        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-90 shadow-sm"
       >
         {{ t("No results found") }}
       </div>
@@ -262,7 +262,7 @@
                 v-else
                 icon="courses"
                 size="big"
-                class="text-gray-40"
+                class="text-gray-90"
               />
             </div>
 
@@ -270,9 +270,9 @@
               <h3 class="font-semibold text-gray-90">{{ course.title }}</h3>
               <p
                 v-if="course.code"
-                class="text-xs text-gray-50"
+                class="text-caption text-gray-90"
               >
-                <span class="font-medium text-gray-70">{{ t("Course code") }}:</span>
+                <span class="font-semibold text-gray-90">{{ t("Course code") }}:</span>
                 {{ course.code }}
               </p>
             </div>
@@ -281,7 +281,7 @@
           <div class="space-y-4 md:col-span-5">
             <div class="grid gap-4 sm:grid-cols-2">
               <div class="rounded-xl border border-gray-25 bg-gray-10 px-3 py-3">
-                <div class="text-xs font-medium uppercase tracking-wide text-gray-50">
+                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                   {{ t("Time spent in the course") }}
                 </div>
                 <div class="mt-2 flex items-center gap-2 font-semibold text-gray-90">
@@ -294,7 +294,7 @@
               </div>
 
               <div class="rounded-xl border border-gray-25 bg-gray-10 px-3 py-3">
-                <div class="text-xs font-medium uppercase tracking-wide text-gray-50">
+                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                   {{ t("Total score obtained for tests") }}
                 </div>
                 <div class="mt-2 font-semibold text-gray-90">{{ formatTestScore(course) }}</div>
@@ -333,7 +333,7 @@
                     {{ formatPercent(course.progress) }}
                   </span>
                 </div>
-                <span class="text-center text-xs text-gray-50">{{ t("Progress") }}</span>
+                <span class="text-center text-caption text-gray-90">{{ t("Progress") }}</span>
               </div>
 
               <div class="flex flex-col items-center gap-2">
@@ -367,15 +367,15 @@
                     {{ formatNullablePercent(course.averageLearningPathScore) }}
                   </span>
                 </div>
-                <span class="text-center text-xs text-gray-50">{{ t("Average score in learning paths") }}</span>
+                <span class="text-center text-caption text-gray-90">{{ t("Average score in learning paths") }}</span>
               </div>
             </div>
           </div>
 
-          <dl class="space-y-3 text-sm md:col-span-4">
+          <dl class="space-y-3 text-body-2 md:col-span-4">
             <div class="flex items-center justify-between gap-3">
-              <dt class="text-gray-50">{{ t("Total number of messages") }}</dt>
-              <dd class="flex items-center gap-2 font-medium text-gray-90">
+              <dt class="text-gray-90">{{ t("Total number of messages") }}</dt>
+              <dd class="flex items-center gap-2 font-semibold text-gray-90">
                 <BaseIcon
                   icon="list"
                   size="small"
@@ -384,8 +384,8 @@
               </dd>
             </div>
             <div class="flex items-center justify-between gap-3">
-              <dt class="text-gray-50">{{ t("Total number of assignments") }}</dt>
-              <dd class="flex items-center gap-2 font-medium text-gray-90">
+              <dt class="text-gray-90">{{ t("Total number of assignments") }}</dt>
+              <dd class="flex items-center gap-2 font-semibold text-gray-90">
                 <BaseIcon
                   icon="edit"
                   size="small"
@@ -394,8 +394,8 @@
               </dd>
             </div>
             <div class="flex items-center justify-between gap-3">
-              <dt class="text-gray-50">{{ t("Number of tests answered") }}</dt>
-              <dd class="flex items-center gap-2 font-medium text-gray-90">
+              <dt class="text-gray-90">{{ t("Number of tests answered") }}</dt>
+              <dd class="flex items-center gap-2 font-semibold text-gray-90">
                 <BaseIcon
                   icon="file-text"
                   size="small"
@@ -404,8 +404,8 @@
               </dd>
             </div>
             <div class="flex items-center justify-between gap-3">
-              <dt class="text-gray-50">{{ t("Latest login") }}</dt>
-              <dd class="flex items-center gap-2 text-end font-medium text-gray-90">
+              <dt class="text-gray-90">{{ t("Latest login") }}</dt>
+              <dd class="flex items-center gap-2 text-end font-semibold text-gray-90">
                 <BaseIcon
                   icon="agenda-event"
                   size="small"
@@ -438,8 +438,8 @@
       class="space-y-4"
     >
       <div class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm">
-        <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-70">{{ t("Legend") }}</h2>
-        <div class="grid gap-2 text-sm text-gray-70 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 class="mb-3 text-body-2 font-semibold uppercase tracking-wide text-gray-90">{{ t("Legend") }}</h2>
+        <div class="grid gap-2 text-body-2 text-gray-90 sm:grid-cols-2 lg:grid-cols-4">
           <span>{{ t("Progress") }}</span>
           <span>{{ t("Average score in learning paths") }}</span>
           <span>{{ t("Total number of messages") }}</span>
@@ -452,12 +452,12 @@
 
       <header class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-semibold text-gray-90">{{ t(report.title) }}</h2>
-        <span class="text-sm text-gray-50">{{ report.total }} {{ t("Results") }}</span>
+        <span class="text-body-2 text-gray-90">{{ report.total }} {{ t("Results") }}</span>
       </header>
 
       <div
         v-if="!loading && report.items.length === 0"
-        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-50 shadow-sm"
+        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-90 shadow-sm"
       >
         {{ t("No results found") }}
       </div>
@@ -479,18 +479,18 @@
               v-else
               icon="account"
               size="big"
-              class="text-gray-40"
+              class="text-gray-90"
             />
           </div>
           <div>
             <h3 class="font-semibold text-gray-90">{{ user.fullName }}</h3>
-            <p class="text-sm text-gray-50">@{{ user.username }}</p>
+            <p class="text-body-2 text-gray-90">@{{ user.username }}</p>
           </div>
         </header>
 
         <div
           v-if="!Array.isArray(user.courses) || user.courses.length === 0"
-          class="mt-4 rounded-xl border border-gray-25 bg-white px-4 py-3 text-sm text-gray-50"
+          class="mt-4 rounded-xl border border-gray-25 bg-white px-4 py-3 text-body-2 text-gray-90"
         >
           {{ t("No courses") }}
         </div>
@@ -506,10 +506,10 @@
           >
             <div class="mb-3">
               <h4 class="font-semibold text-gray-90">{{ course.title }}</h4>
-              <p class="text-xs text-gray-50">{{ t("Course code") }}: {{ course.code }}</p>
+              <p class="text-caption text-gray-90">{{ t("Course code") }}: {{ course.code }}</p>
             </div>
 
-            <div class="grid gap-3 text-sm md:grid-cols-2 xl:grid-cols-3">
+            <div class="grid gap-3 text-body-2 md:grid-cols-2 xl:grid-cols-3">
               <AdminMetric
                 :label="t('Time spent in the course')"
                 :value="formatDuration(course.timeSeconds)"
@@ -546,7 +546,7 @@
                 icon="graph"
               />
               <div class="flex items-center justify-between gap-3 rounded-lg bg-white px-3 py-2">
-                <span class="flex items-center gap-2 text-gray-60">
+                <span class="flex items-center gap-2 text-gray-90">
                   <BaseIcon
                     icon="agenda-event"
                     size="small"
@@ -554,7 +554,7 @@
                   {{ t("Latest login") }}
                 </span>
                 <span
-                  class="font-medium"
+                  class="font-semibold"
                   :class="dateStatusClass(course.lastAccess)"
                 >
                   {{ formatDateTime(course.lastAccess, true) }}
@@ -587,12 +587,12 @@
     >
       <header class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="text-xl font-semibold text-gray-90">{{ t(report.title) }}</h2>
-        <span class="text-sm text-gray-50">{{ report.total }} {{ t("Results") }}</span>
+        <span class="text-body-2 text-gray-90">{{ report.total }} {{ t("Results") }}</span>
       </header>
 
       <div
         v-if="!loading && report.items.length === 0"
-        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-50 shadow-sm"
+        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-90 shadow-sm"
       >
         {{ t("No results found") }}
       </div>
@@ -628,18 +628,18 @@
       <header class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-xl font-semibold text-gray-90">{{ t(report.title) }}</h2>
-          <p class="mt-1 text-sm text-gray-50">
+          <p class="mt-1 text-body-2 text-gray-90">
             {{
               t("This report shows the weekly distribution of sessions per general tutor in the selected date range.")
             }}
           </p>
         </div>
-        <span class="text-sm text-gray-50">{{ report.total }} {{ t("Results") }}</span>
+        <span class="text-body-2 text-gray-90">{{ report.total }} {{ t("Results") }}</span>
       </header>
 
       <div
         v-if="!loading && report.items.length === 0"
-        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-50 shadow-sm"
+        class="rounded-xl border border-gray-25 bg-white p-8 text-center text-gray-90 shadow-sm"
       >
         {{ t("No session matched") }}
       </div>
@@ -661,12 +661,12 @@
           <h2 class="text-xl font-semibold text-gray-90">{{ t(report.title) }}</h2>
           <p
             v-if="report.meta.selectedUser"
-            class="mt-1 text-sm text-gray-50"
+            class="mt-1 text-body-2 text-gray-90"
           >
             {{ report.meta.selectedUser.fullName }} · @{{ report.meta.selectedUser.username }}
           </p>
         </div>
-        <span class="text-sm text-gray-50">{{ report.total }} {{ t("Results") }}</span>
+        <span class="text-body-2 text-gray-90">{{ report.total }} {{ t("Results") }}</span>
       </header>
 
       <div class="overflow-x-auto p-4">
@@ -693,13 +693,11 @@
               <span>{{ t(column.label) }}</span>
             </template>
             <template #body="{ data }">
-              <span
+              <BaseTag
                 v-if="column.type === 'status'"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-semibold"
-                :class="statusClass(data[column.key])"
-              >
-                {{ t(String(data[column.key] || "-")) }}
-              </span>
+                :label="t(String(data[column.key] || '-'))"
+                :type="statusType(data[column.key])"
+              />
               <BaseButton
                 v-else-if="column.type === 'learner-detail'"
                 :label="t('Details')"
@@ -758,6 +756,7 @@ import GlobalReportingStudentBossColumns from "./GlobalReportingStudentBossColum
 import GlobalReportingToolbar from "./GlobalReportingToolbar.vue"
 import GlobalReportingTutorPlanningTable from "./GlobalReportingTutorPlanningTable.vue"
 import AdminMetric from "./GlobalReportingAdminMetric.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 const props = defineProps({
   section: {
@@ -892,7 +891,7 @@ function adminReportClass(section) {
   ]
   const stateClasses =
     section === activeAdminSection.value
-      ? "border-primary bg-blue-50 text-primary shadow-sm"
+      ? "border-primary bg-info-light text-gray-90"
       : [
           "border-gray-25 bg-gray-10 text-gray-90",
           "hover:border-primary hover:bg-white hover:text-primary hover:shadow-sm",
@@ -1216,32 +1215,32 @@ function dateStatusClass(value) {
 
   const date = new Date(String(value).replace(" ", "T"))
   if (Number.isNaN(date.getTime())) {
-    return "text-gray-70"
+    return "text-gray-90"
   }
 
   const today = new Date()
   const dateKey = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
   const todayKey = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
   if (dateKey < todayKey) {
-    return "font-semibold text-red-600"
+    return "font-semibold text-danger"
   }
   if (dateKey > todayKey) {
-    return "font-semibold text-green-700"
+    return "font-semibold text-success"
   }
 
   return "font-semibold text-gray-90"
 }
 
-function statusClass(value) {
+function statusType(value) {
   const normalized = String(value || "").toLowerCase()
   if (["active", "yes", "pass", "teacher", "learner"].includes(normalized)) {
-    return "bg-green-100 text-green-700"
+    return "success"
   }
   if (["inactive", "no", "fail"].includes(normalized)) {
-    return "bg-red-100 text-red-700"
+    return "danger"
   }
 
-  return "bg-gray-100 text-gray-700"
+  return "neutral"
 }
 
 function parseDate(value) {

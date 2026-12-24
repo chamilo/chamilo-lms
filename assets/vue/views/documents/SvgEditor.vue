@@ -1,151 +1,131 @@
 <template>
-  <Toolbar :handle-back="goBack" />
+  <SectionHeader
+    :show-student-view-button="false"
+    :title="isEditMode ? t('Edit') : t('New drawing')"
+  >
+    <BaseButton
+      :label="t('Back')"
+      icon="back"
+      only-icon
+      type="tertiary-alternative-text"
+      @click="goBack"
+    />
+    <BaseButton
+      :label="t('Import SVG')"
+      icon="upload"
+      only-icon
+      type="primary-text"
+      @click="openImportDialog"
+    />
+    <BaseButton
+      :label="t('Import image')"
+      icon="file-image"
+      only-icon
+      type="primary-text"
+      @click="openImageImportDialog"
+    />
+    <BaseButton
+      :disabled="!drawnShapes.length"
+      :label="t('Undo')"
+      icon="restore"
+      only-icon
+      type="secondary-text"
+      @click="undo"
+    />
+    <BaseButton
+      :label="t('Clear')"
+      icon="clear-all"
+      only-icon
+      type="danger-text"
+      @click="clearCanvas"
+    />
+  </SectionHeader>
+  <input
+    ref="importFileInput"
+    accept=".svg,image/svg+xml"
+    class="hidden"
+    type="file"
+    @change="importSvgFile"
+  />
+  <input
+    ref="imageFileInput"
+    accept="image/png,image/jpeg,image/webp,image/gif"
+    class="hidden"
+    type="file"
+    @change="importImageFile"
+  />
 
-  <div class="mb-4 rounded-xl border border-gray-25 bg-white p-4 shadow-sm">
-    <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-      <div class="grid flex-1 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
-        <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
-          {{ t("Title") }}
-          <input
-            v-model.trim="title"
-            class="rounded-lg border border-gray-25 px-3 py-2 font-normal"
-            :placeholder="t('New drawing')"
-            type="text"
-          />
-        </label>
-
-        <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
-          {{ t("Tool") }}
-          <select
-            v-model="tool"
-            class="rounded-lg border border-gray-25 px-3 py-2 font-normal"
-          >
-            <option value="select">{{ t("Select and move") }}</option>
-            <option value="pen">{{ t("Freehand") }}</option>
-            <option value="line">{{ t("Line") }}</option>
-            <option value="rect">{{ t("Rectangle") }}</option>
-            <option value="ellipse">{{ t("Ellipse") }}</option>
-            <option value="text">{{ t("Text") }}</option>
-          </select>
-        </label>
-
-        <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
-          {{ t("Stroke") }}
-          <input
-            v-model="strokeColor"
-            class="h-10 rounded-lg border border-gray-25"
-            type="color"
-          />
-        </label>
-
-        <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
-          {{ t("Fill") }}
-          <input
-            v-model="fillColor"
-            class="h-10 rounded-lg border border-gray-25"
-            type="color"
-          />
-        </label>
-      </div>
-
-      <div class="flex flex-wrap gap-2">
-        <input
-          ref="importFileInput"
-          accept=".svg,image/svg+xml"
-          class="hidden"
-          type="file"
-          @change="importSvgFile"
-        />
-        <input
-          ref="imageFileInput"
-          accept="image/png,image/jpeg,image/webp,image/gif"
-          class="hidden"
-          type="file"
-          @change="importImageFile"
-        />
-        <BaseButton
-          class="!text-white"
-          icon="upload"
-          :label="t('Import SVG')"
-          type="secondary"
-          @click="openImportDialog"
-        />
-        <BaseButton
-          class="!text-white"
-          icon="image"
-          :label="t('Import image')"
-          type="secondary"
-          @click="openImageImportDialog"
-        />
-        <BaseButton
-          class="!text-white"
-          :disabled="isSaving"
-          icon="save"
-          :label="isSaving ? t('In progress') : t('Save')"
-          type="primary"
-          @click="saveSvg"
-        />
-        <BaseButton
-          :disabled="!drawnShapes.length"
-          icon="restore"
-          :label="t('Undo')"
-          type="secondary"
-          @click="undo"
-        />
-        <BaseButton
-          class="!text-white"
-          icon="delete"
-          :label="t('Clear')"
-          type="danger"
-          @click="clearCanvas"
-        />
-      </div>
-    </div>
-
-    <div
-      v-if="tool === 'text'"
-      class="mt-4"
-    >
-      <label class="flex flex-col gap-1 text-sm font-semibold text-gray-90">
-        {{ t("Text") }}
-        <input
-          v-model="textValue"
-          class="rounded-lg border border-gray-25 px-3 py-2 font-normal"
-          :placeholder="t('Click the drawing area to place this text')"
-          type="text"
-        />
-      </label>
-    </div>
-
-    <p class="mt-3 text-sm text-gray-50">
+  <div class="mb-4">
+    <p class="mb-4 text-sm text-gray-90">
       {{ t("Draw a new SVG, import an existing SVG or embed an image, then save it as a reusable document.") }}
       {{ t("Use Select and move to reposition or resize elements added in this editor.") }}
     </p>
 
-    <div class="mt-3 flex flex-wrap items-center gap-4 text-sm">
+    <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
+      <BaseInputText
+        id="drawing-title"
+        v-model.trim="title"
+        :label="t('Title')"
+        name="title"
+      />
+      <BaseSelect
+        id="drawing-tool"
+        v-model="tool"
+        :label="t('Tool')"
+        :options="toolOptions"
+        name="tool"
+      />
+    </div>
+    <BaseInputText
+      v-if="tool === 'text'"
+      id="drawing-text"
+      v-model="textValue"
+      :help-text="t('Click the drawing area to place this text')"
+      :label="t('Text')"
+      name="text"
+    />
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
       <label class="flex items-center gap-2">
-        <span class="font-semibold">{{ t("Stroke width") }}</span>
+        {{ t("Stroke") }}
+        <input
+          v-model="strokeColor"
+          class="h-8 w-12"
+          name="stroke_color"
+          type="color"
+        />
+      </label>
+      <label class="flex items-center gap-2">
+        {{ t("Fill") }}
+        <input
+          v-model="fillColor"
+          class="h-8 w-12"
+          name="fill_color"
+          type="color"
+        />
+      </label>
+      <label class="flex items-center gap-2">
+        {{ t("Stroke width") }}
         <input
           v-model.number="strokeWidth"
           class="w-28"
           max="30"
           min="1"
+          name="stroke_width"
           type="range"
         />
         <span>{{ strokeWidth }}</span>
       </label>
-
-      <label class="flex items-center gap-2">
-        <input
-          v-model="transparentFill"
-          type="checkbox"
-        />
-        <span>{{ t("Transparent fill") }}</span>
-      </label>
+      <BaseCheckbox
+        id="drawing-transparent-fill"
+        v-model="transparentFill"
+        :label="t('Transparent fill')"
+        name="transparent_fill"
+      />
     </div>
   </div>
 
-  <div class="rounded-xl border border-gray-25 bg-gray-10 p-3 shadow-sm">
+  <div>
     <svg
       ref="svgRef"
       class="h-[620px] w-full cursor-crosshair touch-none rounded-lg border border-gray-25 bg-white"
@@ -238,9 +218,8 @@
 
       <g v-if="selectedBox">
         <rect
-          class="pointer-events-none"
           fill="none"
-          stroke="#2563eb"
+          class="pointer-events-none stroke-primary"
           stroke-dasharray="6 4"
           stroke-width="2"
           :height="selectedBox.height"
@@ -251,7 +230,7 @@
         <rect
           v-for="handle in resizeHandles"
           :key="handle.name"
-          class="fill-white stroke-blue-600"
+          class="fill-white stroke-primary"
           :height="RESIZE_HANDLE_SIZE"
           :style="{ cursor: handle.cursor }"
           stroke-width="2"
@@ -264,11 +243,14 @@
     </svg>
   </div>
 
-  <div
-    v-if="errorMessage"
-    class="mt-4 rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
-  >
-    {{ errorMessage }}
+  <div class="mt-4 flex justify-end">
+    <BaseButton
+      :is-loading="isSaving"
+      :label="t('Save')"
+      icon="save"
+      type="success"
+      @click="saveSvg"
+    />
   </div>
 
   <Loading :visible="isLoading" />
@@ -278,9 +260,12 @@
 import { computed, onMounted, ref } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
-import Toolbar from "../../components/Toolbar.vue"
 import Loading from "../../components/Loading.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import documentsService from "../../services/documents"
 import { useNotification } from "../../composables/notification"
 
@@ -314,8 +299,16 @@ const existingSvgMarkup = ref("")
 const isDrawing = ref(false)
 const isLoading = ref(false)
 const isSaving = ref(false)
-const errorMessage = ref("")
 const documentItem = ref(null)
+
+const toolOptions = computed(() => [
+  { label: t("Select and move"), value: "select" },
+  { label: t("Freehand"), value: "pen" },
+  { label: t("Line"), value: "line" },
+  { label: t("Rectangle"), value: "rect" },
+  { label: t("Ellipse"), value: "ellipse" },
+  { label: t("Text"), value: "text" },
+])
 
 const visibleShapes = computed(() => {
   return currentShape.value ? [...drawnShapes.value, currentShape.value] : drawnShapes.value
@@ -399,13 +392,11 @@ function normalizeDocumentIri(value) {
 async function loadExistingSvg() {
   const iri = normalizeDocumentIri(route.query.id)
   if (!iri) {
-    errorMessage.value = t("Invalid id")
+    notification.showErrorNotification(t("Invalid id"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
-
   try {
     const data = await documentsService.getDocumentByIri(iri)
     documentItem.value = data
@@ -423,7 +414,7 @@ async function loadExistingSvg() {
     existingSvgMarkup.value = extractSvgInnerMarkup(sanitizeSvg(svg))
   } catch (e) {
     console.error("[Documents] Failed to load SVG drawing:", e?.response || e)
-    errorMessage.value = t("Unable to load the drawing")
+    notification.showErrorNotification(t("Unable to load the drawing"))
   } finally {
     isLoading.value = false
   }
@@ -987,8 +978,6 @@ function stripInternalFields(shape) {
 }
 
 function openImportDialog() {
-  errorMessage.value = ""
-
   if (importFileInput.value) {
     importFileInput.value.value = ""
     importFileInput.value.click()
@@ -996,8 +985,6 @@ function openImportDialog() {
 }
 
 function openImageImportDialog() {
-  errorMessage.value = ""
-
   if (imageFileInput.value) {
     imageFileInput.value.value = ""
     imageFileInput.value.click()
@@ -1018,7 +1005,7 @@ function importImageFile(event) {
   const isAllowedExtension = /\.(png|jpe?g|webp|gif)$/.test(fileName)
 
   if (!isAllowedMime && !isAllowedExtension) {
-    errorMessage.value = t("Only PNG, JPG, WEBP or GIF images are supported.")
+    notification.showErrorNotification(t("Only PNG, JPG, WEBP or GIF images are supported."))
     return
   }
 
@@ -1027,7 +1014,7 @@ function importImageFile(event) {
   reader.onload = () => {
     const dataUrl = String(reader.result || "")
     if (!dataUrl.startsWith("data:image/")) {
-      errorMessage.value = t("Unable to read the image file.")
+      notification.showErrorNotification(t("Unable to read the image file."))
       return
     }
 
@@ -1052,19 +1039,17 @@ function importImageFile(event) {
       drawnShapes.value.push(imageShape)
       selectedShapeId.value = imageShape.id
       tool.value = "select"
-
-      errorMessage.value = ""
     }
 
     image.onerror = () => {
-      errorMessage.value = t("Unable to read the image file.")
+      notification.showErrorNotification(t("Unable to read the image file."))
     }
 
     image.src = dataUrl
   }
 
   reader.onerror = () => {
-    errorMessage.value = t("Unable to read the image file.")
+    notification.showErrorNotification(t("Unable to read the image file."))
   }
 
   reader.readAsDataURL(file)
@@ -1080,7 +1065,7 @@ function importSvgFile(event) {
   const mimeType = String(file.type || "").toLowerCase()
 
   if (!fileName.toLowerCase().endsWith(".svg") && mimeType !== "image/svg+xml") {
-    errorMessage.value = t("Only SVG files are supported.")
+    notification.showErrorNotification(t("Only SVG files are supported."))
     return
   }
 
@@ -1092,7 +1077,7 @@ function importSvgFile(event) {
     const importedMarkup = extractSvgInnerMarkup(sanitizedSvg)
 
     if (!sanitizedSvg || !importedMarkup) {
-      errorMessage.value = t("The SVG file is empty or invalid.")
+      notification.showErrorNotification(t("The SVG file is empty or invalid."))
       return
     }
 
@@ -1101,11 +1086,10 @@ function importSvgFile(event) {
     drawnShapes.value = []
     currentShape.value = null
     title.value = normalizeSvgTitle(fileName)
-    errorMessage.value = ""
   }
 
   reader.onerror = () => {
-    errorMessage.value = t("Unable to read the SVG file.")
+    notification.showErrorNotification(t("Unable to read the SVG file."))
   }
 
   reader.readAsText(file)
@@ -1267,13 +1251,11 @@ async function saveSvg() {
   const svg = buildSvgMarkup()
 
   if (!svg) {
-    errorMessage.value = t("The drawing is empty or invalid.")
+    notification.showErrorNotification(t("The drawing is empty or invalid."))
     return
   }
 
   isSaving.value = true
-  errorMessage.value = ""
-
   try {
     if (isEditMode.value && documentItem.value?.["@id"]) {
       await documentsService.updateWithFormData({
@@ -1304,8 +1286,9 @@ async function saveSvg() {
     await goBack()
   } catch (e) {
     console.error("[Documents] Failed to save SVG drawing:", e?.response || e)
-    errorMessage.value =
-      e?.response?.data?.detail || e?.response?.data?.message || e?.message || t("Unable to save the drawing")
+    notification.showErrorNotification(
+      e?.response?.data?.detail || e?.response?.data?.message || e?.message || t("Unable to save the drawing"),
+    )
   } finally {
     isSaving.value = false
   }

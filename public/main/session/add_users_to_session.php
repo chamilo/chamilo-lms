@@ -138,7 +138,7 @@ $currentUrl = api_get_self().'?id_session='.$sessionId;
 $sessionTitle = $session ? (string) $session->getTitle() : '';
 $backUrl = api_get_path(WEB_CODE_PATH).'session/resume_session.php?id_session='.$sessionId;
 $tipHtml = ''
-    .'<div class="rounded-md border border-gray-20 bg-gray-10 p-3 text-sm text-gray-70">'
+    .'<div class="rounded-md border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90">'
     .'  <span class="font-semibold text-gray-90">'.get_lang('Tip').':</span> '
     .   get_lang('You can select multiple users').'. '
     .   get_lang('Use the search box to find users quickly').'.'
@@ -171,7 +171,7 @@ if (method_exists('Display', 'sessionSubscriptionPage')) {
     echo '    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">';
     echo '      <div class="min-w-0">';
     echo '        <h1 class="text-lg font-semibold text-gray-90">'.htmlspecialchars($tool_name, ENT_QUOTES, api_get_system_encoding()).'</h1>';
-    echo '        <p class="text-sm text-gray-50">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
+    echo '        <p class="text-sm text-gray-90">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
     echo '      </div>';
     echo '      <div class="flex items-center gap-2">';
     echo '        <a href="'.$backUrl.'" class="inline-flex items-center gap-2 rounded-md border border-gray-30 bg-white px-3 py-1.5 text-sm font-medium text-gray-90 shadow-sm hover:bg-gray-10">';

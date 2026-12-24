@@ -1,9 +1,7 @@
 <template>
   <div>
-    <SectionHeader :title="t('Glossary')" />
-
-    <BaseToolbar v-if="securityStore.isAuthenticated">
-      <template v-if="canEditGlossary">
+    <SectionHeader :title="t('Glossary')">
+      <template v-if="securityStore.isAuthenticated && canEditGlossary">
         <BaseButton
           :label="t('Add new glossary term')"
           icon="plus"
@@ -55,7 +53,7 @@
           @click="exportToDocuments"
         />
       </template>
-    </BaseToolbar>
+    </SectionHeader>
 
     <div class="mb-4 grid gap-4 md:grid-cols-2">
       <BaseInputText
@@ -135,7 +133,6 @@
 <script setup>
 import EmptyState from "../../components/EmptyState.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"

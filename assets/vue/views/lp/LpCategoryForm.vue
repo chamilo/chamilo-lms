@@ -8,12 +8,12 @@
       class="flex flex-col gap-6"
       @submit.prevent="save"
     >
-      <BaseInputText
+      <BaseInputTextWithVuelidate
         id="lp-category-title"
         v-model="title"
-        name="title"
         :label="t('Title')"
-        required
+        :vuelidate-property="v$.title"
+        name="title"
       />
       <div class="flex justify-end gap-2">
         <BaseButton
@@ -24,7 +24,7 @@
         <BaseButton
           :disabled="saving"
           :label="t('Save')"
-          icon="content-save"
+          icon="save"
           type="success"
           is-submit
         />
@@ -35,13 +35,15 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { storeToRefs } from "pinia"
 import { useCidReqStore } from "../../store/cidReq"
 import lpService from "../../services/lpService"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import { useNotification } from "../../composables/notification"
 
@@ -51,6 +53,7 @@ const router = useRouter()
 const { course, session } = storeToRefs(useCidReqStore())
 const { showSuccessNotification, showErrorNotification } = useNotification()
 const title = ref("")
+const v$ = useVuelidate({ title: { required: helpers.withMessage(t("Title is required"), required) } }, { title })
 const saving = ref(false)
 const categoryId = computed(() => Number(route.params.categoryId || 0))
 const isEdit = computed(() => categoryId.value > 0)
@@ -72,8 +75,7 @@ onMounted(async () => {
 })
 
 async function save() {
-  if (!title.value.trim()) {
-    showErrorNotification(t("Title is required"))
+  if (!(await v$.value.$validate())) {
     return
   }
   saving.value = true

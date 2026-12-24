@@ -149,18 +149,19 @@
 
   <div
     v-if="isCertificateMode"
-    class="mb-4 rounded-xl border border-gray-20 bg-white px-4 py-3 text-sm shadow-sm"
+    class="mb-4 text-sm"
   >
     <span class="font-semibold">{{ t("Default certificate") }}:</span>
     <span class="ms-1">{{ defaultCertificateTitle || t("No data available") }}</span>
-    <div
+    <BaseMessage
       v-if="certificateTemplateFallback"
-      class="mt-1 text-yellow-700"
+      :title="t('Warning')"
+      class="mt-2"
       role="status"
+      type="warning"
     >
-      <span class="font-semibold">{{ t("Warning") }}:</span>
       {{ t("The attached certificate is unavailable. The system default certificate will be used.") }}
-    </div>
+    </BaseMessage>
   </div>
 
   <BaseTable
@@ -197,15 +198,14 @@
             />
 
             <!-- AI badge at the end of the title -->
-            <span
+            <BaseTag
               v-if="slotProps.data?.ai_assisted"
               aria-label="AI-assisted"
-              class="ms-2 inline-flex items-center gap-1 rounded-full border border-gray-300 bg-gray-10 px-2 py-[2px] text-xs text-gray-700"
+              class="ms-2 whitespace-nowrap"
+              label="🤖 AI"
               title="AI-assisted"
-            >
-              <span aria-hidden="true">🤖</span>
-              <span class="font-semibold">AI</span>
-            </span>
+              type="neutral"
+            />
 
             <BaseIcon
               v-if="isAllowedToEdit && isSessionDocument(slotProps.data)"
@@ -216,7 +216,7 @@
 
           <div
             v-if="getDocumentComment(slotProps.data)"
-            class="max-w-3xl whitespace-pre-line text-sm text-gray-500"
+            class="max-w-3xl whitespace-pre-line text-sm text-gray-90"
             v-text="getDocumentComment(slotProps.data)"
           />
         </div>
@@ -254,16 +254,18 @@
         <div class="flex flex-row justify-end gap-2">
           <BaseButton
             v-if="canShowCopyToMyFiles(slotProps.data)"
-            :title="t('Copy to My Files')"
+            :label="t('Copy to My Files')"
             icon="copy"
+            only-icon
             size="small"
             type="secondary-text"
             @click="copyToMyFiles(slotProps.data)"
           />
           <BaseButton
             v-if="canEdit(slotProps.data)"
-            :title="t('Move')"
+            :label="t('Move')"
             icon="folder-move"
+            only-icon
             size="small"
             type="secondary-text"
             @click="openMoveDialog(slotProps.data)"
@@ -271,8 +273,9 @@
           <BaseButton
             v-if="canEdit(slotProps.data)"
             :disabled="!(slotProps.data.filetype === 'file' || slotProps.data.filetype === 'video')"
-            :title="getReplaceButtonTitle(slotProps.data)"
+            :label="getReplaceButtonTitle(slotProps.data)"
             icon="file-swap"
+            only-icon
             size="small"
             type="secondary-text"
             @click="
@@ -281,8 +284,9 @@
             "
           />
           <BaseButton
-            :title="t('Information')"
+            :label="t('Information')"
             icon="information"
+            only-icon
             size="small"
             type="primary-text"
             @click="btnShowInformationOnClick(slotProps.data)"
@@ -302,8 +306,9 @@
           />
           <BaseButton
             v-if="showOnlyofficeButton(slotProps.data)"
-            :title="getOnlyofficeButtonTitle(slotProps.data)"
+            :label="getOnlyofficeButtonTitle(slotProps.data)"
             icon="onlyoffice"
+            only-icon
             size="small"
             type="secondary-text"
             @click="openWithOnlyoffice(slotProps.data)"
@@ -311,8 +316,9 @@
           <BaseButton
             v-if="showAiFeedbackButton(slotProps.data)"
             :disabled="aiFeedbackLoading"
-            :title="aiFeedbackLoading ? t('In progress') : t('Get AI feedback')"
+            :label="aiFeedbackLoading ? t('In progress') : t('Get AI feedback')"
             icon="robot"
+            only-icon
             size="small"
             type="secondary-text"
             @click="openAiFeedback(slotProps.data)"
@@ -320,7 +326,8 @@
           <BaseButton
             v-if="canEdit(slotProps.data)"
             :icon="getVisibilityIcon(slotProps.data)"
-            :title="t('Visibility')"
+            :label="t('Visibility')"
+            only-icon
             size="small"
             type="secondary-text"
             @click="btnChangeVisibilityOnClick(slotProps.data)"
@@ -328,8 +335,9 @@
 
           <BaseButton
             v-if="canEdit(slotProps.data) && allowAccessUrlFiles && isFile(slotProps.data) && securityStore.isAdmin"
-            :title="t('Add file variation')"
+            :label="t('Add file variation')"
             icon="file-replace"
+            only-icon
             size="small"
             type="secondary-text"
             @click="goToAddVariation(slotProps.data)"
@@ -337,8 +345,9 @@
 
           <BaseButton
             v-if="canEdit(slotProps.data)"
-            :title="t('Edit')"
+            :label="t('Edit')"
             icon="edit"
+            only-icon
             size="small"
             type="secondary-text"
             @click="btnEditOnClick(slotProps.data)"
@@ -346,8 +355,9 @@
 
           <BaseButton
             v-if="canEdit(slotProps.data)"
-            :title="t('Delete')"
+            :label="t('Delete')"
             icon="delete"
+            only-icon
             size="small"
             type="danger-text"
             @click="confirmDeleteItem(slotProps.data)"
@@ -357,9 +367,10 @@
             :class="{ selected: slotProps.data.iid === defaultCertificateId }"
             :icon="slotProps.data.iid === defaultCertificateId ? 'certificate-selected' : 'certificate-not-selected'"
             :disabled="isSettingDefaultCertificate"
-            :title="
+            :label="
               slotProps.data.iid === defaultCertificateId ? t('Default certificate') : t('Set as default certificate')
             "
+            only-icon
             size="small"
             :type="slotProps.data.iid === defaultCertificateId ? 'success' : 'tertiary-alternative'"
             @click="selectAsDefaultCertificate(slotProps.data)"
@@ -369,7 +380,8 @@
               securityStore.isAuthenticated && isCurrentTeacher && isHtmlFile(slotProps.data) && canEdit(slotProps.data)
             "
             :icon="getTemplateIcon(slotProps.data.iid)"
-            :title="t('Template options')"
+            :label="t('Template options')"
+            only-icon
             size="small"
             type="secondary-text"
             @click="openTemplateForm(slotProps.data.iid)"
@@ -425,48 +437,42 @@
     @confirm-clicked="moveDocument"
     @cancel-clicked="isMoveDialogVisible = false"
   >
-    <p>{{ t("Select the destination folder") }}</p>
-    <Dropdown
+    <p class="mb-4">{{ t("Select the destination folder") }}</p>
+    <BaseSelect
+      id="document-move-folder"
       v-model="selectedFolder"
+      :label="t('Select a folder')"
       :options="folders"
-      :placeholder="t('Select a folder')"
-      optionLabel="label"
-      optionValue="value"
+      name="move_folder"
     />
   </BaseDialogConfirmCancel>
 
   <BaseDialogConfirmCancel
     v-model:is-visible="isNewFolderDialogVisible"
+    confirm-type="success"
     :cancel-label="t('Cancel')"
     :confirm-label="t('Save')"
     :title="t('New folder')"
     @confirm-clicked="createNewFolder"
     @cancel-clicked="hideNewFolderDialog"
   >
-    <FloatLabel variant="on">
-      <InputText
-        id="title"
-        v-model.trim="item.title"
-        :class="{ 'p-invalid': submitted && !item.title }"
-        autocomplete="off"
-        autofocus
-        name="title"
-        required="true"
-      />
-      <label
-        for="title"
-        v-text="t('Name')"
-      />
-    </FloatLabel>
-    <small
-      v-if="submitted && !item.title"
-      class="p-error"
-      v-text="t('Title is required')"
+    <BaseInputText
+      id="title"
+      v-model.trim="item.title"
+      :error-text="t('Title is required')"
+      :form-submitted="submitted"
+      :is-invalid="submitted && !item.title"
+      :label="t('Name')"
+      autocomplete="off"
+      autofocus
+      name="title"
+      required
     />
   </BaseDialogConfirmCancel>
 
   <BaseDialogConfirmCancel
     v-model:is-visible="isDeleteItemDialogVisible"
+    confirm-type="danger"
     :title="t('Confirm')"
     @confirm-clicked="deleteSingleItem"
     @cancel-clicked="isDeleteItemDialogVisible = false"
@@ -483,6 +489,7 @@
 
   <BaseDialogConfirmCancel
     v-model:is-visible="isDeleteMultipleDialogVisible"
+    confirm-type="danger"
     :title="t('Confirm')"
     @confirm-clicked="deleteMultipleItems"
     @cancel-clicked="isDeleteMultipleDialogVisible = false"
@@ -518,13 +525,9 @@
   >
     <div
       v-if="usageQuotaSummary"
-      class="mb-3 rounded border border-gray-200 bg-gray-10 p-3"
+      class="mb-4"
     >
-      <div class="text-sm font-semibold">
-        {{ t("Document quota") }}
-      </div>
-
-      <div class="mt-2 grid gap-2 text-xs">
+      <div class="grid gap-2 text-sm">
         <div>
           <span class="font-semibold">{{ t("Limit") }}:</span>
           {{ usageQuotaSummary.limitLabel }}
@@ -543,13 +546,14 @@
         </div>
       </div>
 
-      <p
+      <BaseMessage
         v-if="usageQuotaSummary.showUpgradeCta"
-        class="mt-3 rounded border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-900"
+        class="mt-4"
+        type="warning"
       >
         {{ t("Space is limited through your course properties. To increase your limit, get a") }}
         <a
-          class="font-semibold text-primary underline"
+          class="font-semibold underline"
           href="/resources/courses/new"
         >
           {{ t("pro plan") }}
@@ -559,7 +563,7 @@
             "and import this course's backup through Course Maintenance to your new paid course, or open a ticket to get your course converted into a pro course once you've acquired this plan.",
           )
         }}
-      </p>
+      </BaseMessage>
     </div>
 
     <BaseChart :data="usageData" />
@@ -587,58 +591,41 @@
     :show-close-button="false"
     @update:is-visible="!$event && closeAiFeedbackDialog()"
   >
-    <div class="space-y-3">
+    <div class="space-y-4">
       <div class="text-sm">
         <div class="font-semibold">
           {{ aiFeedbackDocTitle }}
         </div>
-        <div class="opacity-70">
+        <div>
           {{ aiFeedbackCourseTitle }}
         </div>
       </div>
 
-      <div class="space-y-1">
-        <div class="text-sm font-semibold">{{ t("AI provider") }}</div>
+      <BaseMessage
+        v-if="aiFeedbackProviderOptions.length === 0"
+        type="warning"
+      >
+        {{ t("No compatible AI providers available for this file type.") }}
+      </BaseMessage>
+      <BaseSelect
+        id="ai-feedback-provider"
+        v-model="aiFeedbackProvider"
+        :disabled="aiFeedbackLoading || aiFeedbackSaving || aiFeedbackProviderOptions.length === 0"
+        :label="t('AI provider')"
+        :message-text="aiFeedbackModeLabel"
+        :options="aiFeedbackProviderOptions"
+        name="ai_feedback_provider"
+        option-value="key"
+      />
 
-        <select
-          v-model="aiFeedbackProvider"
-          :disabled="aiFeedbackLoading || aiFeedbackSaving || aiFeedbackProviderOptions.length === 0"
-          class="w-full rounded border border-gray-300 p-2 text-sm"
-        >
-          <option
-            v-for="p in aiFeedbackProviderOptions"
-            :key="p.key"
-            :value="p.key"
-          >
-            {{ p.label }}
-          </option>
-        </select>
-
-        <div
-          v-if="aiFeedbackProviderOptions.length === 0"
-          class="text-xs text-red-600"
-        >
-          {{ t("No compatible AI providers available for this file type.") }}
-        </div>
-
-        <div class="text-xs opacity-70">
-          <span v-if="aiFeedbackMode === 'pdf'">{{ t("Mode: PDF (document processing)") }}</span>
-          <span v-else-if="aiFeedbackMode === 'txt'">{{ t("Mode: TXT (text processing)") }}</span>
-          <span v-else-if="aiFeedbackMode === 'html'">{{ t("Mode: HTML (text processing)") }}</span>
-          <span v-else>{{ t("Mode: unsupported") }}</span>
-        </div>
-      </div>
-
-      <div class="space-y-1">
-        <div class="text-sm font-semibold">{{ t("Prompt") }}</div>
-        <textarea
-          v-model="aiFeedbackPrompt"
-          :disabled="aiFeedbackLoading || aiFeedbackSaving"
-          class="w-full rounded border border-gray-300 p-2 text-sm"
-          :placeholder="t('Write your question for the AI...')"
-          rows="4"
-        />
-      </div>
+      <BaseTextArea
+        id="ai-feedback-prompt"
+        v-model="aiFeedbackPrompt"
+        :disabled="aiFeedbackLoading || aiFeedbackSaving"
+        label="Prompt"
+        name="ai_feedback_prompt"
+        rows="4"
+      />
 
       <div class="flex flex-wrap gap-2">
         <BaseButton
@@ -661,34 +648,50 @@
         />
       </div>
 
-      <div
-        v-if="aiFeedbackAnswer"
-        class="rounded border border-gray-200 bg-gray-10 p-3"
-      >
-        <div class="text-sm font-semibold mb-2">{{ t("Answer") }}</div>
+      <section v-if="aiFeedbackAnswer">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Answer')"
+          size="3"
+        />
         <div class="whitespace-pre-wrap text-sm">
           {{ aiFeedbackAnswer }}
         </div>
-      </div>
+      </section>
 
-      <div v-if="aiFeedbackRecommendations.length" class="space-y-3 rounded border border-gray-25 p-3">
-        <div class="font-semibold">{{ t("Actionable recommendations") }}</div>
-        <ul class="list-disc space-y-1 ps-5 text-sm">
-          <li v-for="(recommendation, index) in aiFeedbackRecommendations" :key="index">{{ recommendation }}</li>
+      <section v-if="aiFeedbackRecommendations.length">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Actionable recommendations')"
+          size="3"
+        />
+        <ul class="mb-4 list-disc space-y-1 ps-5 text-sm">
+          <li
+            v-for="(recommendation, index) in aiFeedbackRecommendations"
+            :key="index"
+          >
+            {{ recommendation }}
+          </li>
         </ul>
-        <a v-if="aiFeedbackRecommendationUrl" :href="aiFeedbackRecommendationUrl" class="inline-flex rounded-xl bg-primary px-4 py-2 font-semibold text-white" target="_blank" rel="noopener noreferrer">
+        <a
+          v-if="aiFeedbackRecommendationUrl"
+          :href="aiFeedbackRecommendationUrl"
+          class="font-semibold text-primary hover:underline"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           {{ t("Review recommendations") }}
         </a>
-      </div>
-      <a v-if="aiFeedbackMode === 'html' && aiFeedbackHistoryUrl" :href="aiFeedbackHistoryUrl" class="inline-flex font-semibold text-primary" target="_blank" rel="noopener noreferrer">
+      </section>
+      <a
+        v-if="aiFeedbackMode === 'html' && aiFeedbackHistoryUrl"
+        :href="aiFeedbackHistoryUrl"
+        class="inline-flex font-semibold text-primary hover:underline"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
         {{ t("AI recommendations and change history") }}
       </a>
-      <div
-        v-if="aiFeedbackError"
-        class="text-sm text-red-600"
-      >
-        {{ aiFeedbackError }}
-      </div>
     </div>
     <template #footer>
       <BaseButton
@@ -709,6 +712,7 @@
   </BaseDialog>
   <BaseDialogConfirmCancel
     v-model:is-visible="showTemplateFormModal"
+    confirm-type="success"
     :cancel-label="t('Cancel')"
     :confirm-label="t('Save')"
     :show-header-close-button="false"
@@ -749,6 +753,7 @@
   </BaseDialogConfirmCancel>
   <BaseDialogConfirmCancel
     v-model:is-visible="isDeleteWarningLpDialogVisible"
+    confirm-type="danger"
     :title="t('Confirm deletion')"
     @confirm-clicked="forceDeleteItem"
     @cancel-clicked="isDeleteWarningLpDialogVisible = false"
@@ -793,12 +798,16 @@ import aiService from "../../services/aiService"
 import gradebookService from "../../services/gradebookService"
 import DocumentEntry from "../../components/documents/DocumentEntry.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseDialogConfirmCancel from "../../components/basecomponents/BaseDialogConfirmCancel.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import { useFileUtils } from "../../composables/fileUtils"
-import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseChart from "../../components/basecomponents/BaseChart.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import DocumentAudioRecorder from "../../components/documents/DocumentAudioRecorder.vue"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -814,7 +823,6 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { storeToRefs } from "pinia"
 import { useCidReqStore } from "../../store/cidReq"
-import FloatLabel from "primevue/floatlabel"
 
 const store = useStore()
 const route = useRoute()
@@ -2253,7 +2261,9 @@ const submitTemplateForm = async () => {
     const data = error?.response?.data
     const detail = data?.error || data?.detail || data?.["hydra:description"]
     notification.showErrorNotification(
-      [400, 409].includes(error?.response?.status) && typeof detail === "string" ? detail : t("Error submitting the form"),
+      [400, 409].includes(error?.response?.status) && typeof detail === "string"
+        ? detail
+        : t("Error submitting the form"),
     )
   }
 }
@@ -2418,7 +2428,8 @@ function showAiFeedbackButton(doc) {
     return hasAiDocumentProcess.value && aiDocProcessProviders.value.length > 0
   }
 
-  if (mode === "html" && (ft !== "file" || Number(unref(gid) || 0) !== 0 || doc?.readonly || doc?.template)) return false
+  if (mode === "html" && (ft !== "file" || Number(unref(gid) || 0) !== 0 || doc?.readonly || doc?.template))
+    return false
   if (mode === "txt" || mode === "html") {
     return hasAiTextForAnalyzer.value && aiTextProviders.value.length > 0
   }
@@ -2434,7 +2445,6 @@ function showAiFeedbackButton(doc) {
 const isAiFeedbackDialogVisible = ref(false)
 const aiFeedbackLoading = ref(false)
 const aiFeedbackSaving = ref(false)
-const aiFeedbackError = ref("")
 const aiFeedbackAnswer = ref("")
 const aiFeedbackRecommendations = ref([])
 const aiFeedbackRecommendationUrl = ref("")
@@ -2469,13 +2479,19 @@ const aiFeedbackProviderOptions = computed(() => {
   return []
 })
 
+const aiFeedbackModeLabel = computed(() => {
+  if (aiFeedbackMode.value === "pdf") return t("Mode: PDF (document processing)")
+  if (aiFeedbackMode.value === "txt") return t("Mode: TXT (text processing)")
+  if (aiFeedbackMode.value === "html") return t("Mode: HTML (text processing)")
+  return t("Mode: unsupported")
+})
+
 function openAiFeedback(doc) {
   aiFeedbackRequestId += 1
   aiFeedbackLoading.value = false
   aiFeedbackRecommendations.value = []
   aiFeedbackRecommendationUrl.value = ""
   aiFeedbackDoc.value = doc
-  aiFeedbackError.value = ""
   aiFeedbackAnswer.value = ""
 
   aiFeedbackPrompt.value =
@@ -2519,7 +2535,6 @@ function closeAiFeedbackDialog() {
   isAiFeedbackDialogVisible.value = false
   aiFeedbackLoading.value = false
   aiFeedbackSaving.value = false
-  aiFeedbackError.value = ""
   aiFeedbackAnswer.value = ""
   aiFeedbackPrompt.value = ""
   aiFeedbackProvider.value = null
@@ -2529,27 +2544,25 @@ function closeAiFeedbackDialog() {
 async function runAiFeedback() {
   if (aiFeedbackLoading.value) return
 
-  aiFeedbackError.value = ""
-
   if (!aiFeedbackDoc.value) {
-    aiFeedbackError.value = "Missing selected document."
+    notification.showErrorNotification(t("An error occurred"))
     return
   }
 
   const mode = getAnalyzerMode(aiFeedbackDoc.value)
   if (!mode) {
-    aiFeedbackError.value = t("Unsupported file type. Only PDF, TXT and HTML are supported.")
+    notification.showWarningNotification(t("Unsupported file type. Only PDF, TXT and HTML are supported."))
     return
   }
 
   if (!aiFeedbackPrompt.value.trim()) {
-    aiFeedbackError.value = "Prompt is required."
+    notification.showWarningNotification(t("Please complete all fields."))
     return
   }
 
   const resourceFileId = aiFeedbackDoc.value?.resourceNode?.firstResourceFile?.id
   if (!resourceFileId) {
-    aiFeedbackError.value = "Missing resource file information for this document."
+    notification.showErrorNotification(t("An error occurred"))
     return
   }
 
@@ -2557,13 +2570,13 @@ async function runAiFeedback() {
   if (opts.length > 0) {
     const selected = String(aiFeedbackProvider.value || "").trim()
     if (!selected) {
-      aiFeedbackError.value = "AI provider is required."
+      notification.showWarningNotification(t("Please complete all fields."))
       return
     }
 
     const exists = opts.some((p) => p.key === selected)
     if (!exists) {
-      aiFeedbackError.value = "Selected AI provider is not available for this file type."
+      notification.showWarningNotification(t("No compatible AI providers available for this file type."))
       return
     }
   }
@@ -2591,7 +2604,7 @@ async function runAiFeedback() {
     if (requestId !== aiFeedbackRequestId) return
 
     if (!data?.success) {
-      aiFeedbackError.value = String(data?.text || "AI feedback request failed.")
+      notification.showErrorNotification(String(data?.text || t("Generation failed.")))
       return
     }
 
@@ -2606,7 +2619,7 @@ async function runAiFeedback() {
   } catch (e) {
     if (requestId === aiFeedbackRequestId) {
       console.error("[AI] document_feedback failed:", e?.response || e)
-      aiFeedbackError.value = "AI feedback request failed."
+      notification.showErrorNotification(t("Generation failed."))
     }
   } finally {
     if (requestId === aiFeedbackRequestId) aiFeedbackLoading.value = false
@@ -2625,13 +2638,11 @@ async function copyAiFeedbackToClipboard() {
 
 async function saveAiFeedbackToInbox() {
   if (!aiFeedbackDoc.value || !aiFeedbackAnswer.value) {
-    aiFeedbackError.value = "Nothing to save."
+    notification.showWarningNotification(t("Nothing to save yet."))
     return
   }
 
   aiFeedbackSaving.value = true
-  aiFeedbackError.value = ""
-
   try {
     const payload = {
       cid: unref(cid),
@@ -2645,14 +2656,14 @@ async function saveAiFeedbackToInbox() {
     const data = await aiService.saveDocumentFeedbackToInbox(payload)
 
     if (!data?.success) {
-      aiFeedbackError.value = String(data?.text || "Failed to save the answer to inbox.")
+      notification.showErrorNotification(String(data?.text || t("Saving failed.")))
       return
     }
 
     notification.showSuccessNotification(t("Saved"))
   } catch (e) {
     console.error("[AI] save_to_inbox failed:", e?.response || e)
-    aiFeedbackError.value = "Failed to save the answer to inbox."
+    notification.showErrorNotification(t("Saving failed."))
   } finally {
     aiFeedbackSaving.value = false
   }

@@ -1,22 +1,18 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          icon="back"
-          :label="t('Back')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="cancelForm"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="form.isNew ? t('Add new page') : t('Edit page')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="cancelForm"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
@@ -57,13 +53,6 @@
       </BaseMessage>
 
       <section>
-        <SectionHeader
-          :show-student-view-button="false"
-          :title="form.isNew ? t('Add new page') : t('Edit page')"
-          :icon="form.isNew ? 'plus' : 'edit'"
-          size="3"
-        />
-
         <div class="space-y-5">
           <BaseInputText
             v-if="form.isNew"
@@ -77,13 +66,8 @@
             required
           />
 
-          <div
-            v-else
-            class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3"
-          >
-            <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-90"
-            >
+          <div v-else>
+            <p class="text-caption font-semibold uppercase tracking-wide text-gray-90">
               {{ t("Title") }}
             </p>
             <p class="mt-1 break-words text-base font-semibold text-gray-90">
@@ -116,14 +100,16 @@
                 icon="edit"
                 size="normal"
               />
-              <h2 class="text-base font-semibold text-gray-90">
-                {{ t("Collaborative Wiki editor") }}
-              </h2>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Collaborative Wiki editor')"
+                size="3"
+              />
             </div>
 
             <div
               v-if="isEtherpadLoading"
-              class="rounded-lg border border-gray-20 bg-gray-10 p-6 text-center text-sm text-gray-90"
+              class="py-6 text-center text-gray-90"
               role="status"
             >
               {{ t("Connecting to Etherpad...") }}
@@ -133,11 +119,11 @@
               v-else-if="etherpadEditorUrl"
               :src="etherpadEditorUrl"
               :title="t('Collaborative Wiki editor')"
-              class="h-[36rem] w-full rounded-lg border border-gray-20 bg-white"
+              class="h-[36rem] w-full rounded-lg border border-gray-25 bg-white"
               referrerpolicy="same-origin"
             ></iframe>
 
-            <p class="text-sm text-gray-90">
+            <p class="text-body-2 text-gray-90">
               {{ t("Save creates a new Chamilo Wiki version from the current Etherpad content.") }}
             </p>
           </div>
@@ -234,12 +220,17 @@
               />
 
               <template v-if="form.canConfigureAssignment">
-                <div class="border-t border-gray-20 pt-6">
+                <div class="border-t border-gray-25 pt-6">
                   <div class="mb-4 flex items-center gap-2">
-                    <BaseIcon icon="human-male-board" size="normal" />
-                    <h2 class="text-lg font-semibold text-gray-90">
-                      {{ t("Assignment") }}
-                    </h2>
+                    <BaseIcon
+                      icon="human-male-board"
+                      size="normal"
+                    />
+                    <SectionHeader
+                      :show-student-view-button="false"
+                      :title="t('Assignment')"
+                      size="3"
+                    />
                   </div>
 
                   <BaseCheckbox
@@ -275,12 +266,8 @@
                 <input name="task" type="hidden" :value="form.task" />
 
                 <div class="space-y-4">
-                  <p class="text-sm text-gray-90">
-                    {{
-                      t(
-                        "Add guidance messages associated with the progress on the page",
-                      )
-                    }}
+                  <p class="text-body-2 text-gray-90">
+                    {{ t("Add guidance messages associated with the progress on the page") }}
                   </p>
 
                   <div
@@ -395,7 +382,7 @@
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           @click="cancelForm"
@@ -414,39 +401,38 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import useVuelidate from "@vuelidate/core";
-import { helpers } from "@vuelidate/validators";
-import { useI18n } from "vue-i18n";
-import SectionHeader from "../../components/layout/SectionHeader.vue";
-import { useRoute, useRouter } from "vue-router";
-import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue";
-import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
-import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue";
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue";
-import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue";
-import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility";
-import wikiService from "../../services/wikiService";
-import { useNotification } from "../../composables/notification";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
+import { useI18n } from "vue-i18n"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useRoute, useRouter } from "vue-router"
+import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
+import wikiService from "../../services/wikiService"
+import { useNotification } from "../../composables/notification"
 
-const { t } = useI18n();
-const { showErrorNotification, showWarningNotification } = useNotification();
-const route = useRoute();
-const router = useRouter();
-const { resourceLanguageEnabled } = useResourceLanguageVisibility();
+const { t } = useI18n()
+const { showErrorNotification, showWarningNotification } = useNotification()
+const route = useRoute()
+const router = useRouter()
+const { resourceLanguageEnabled } = useResourceLanguageVisibility()
 
-const isLoading = ref(false);
-const isSaving = ref(false);
-const formSubmitted = ref(false);
-const loadFailed = ref(false);
+const isLoading = ref(false)
+const isSaving = ref(false)
+const formSubmitted = ref(false)
+const loadFailed = ref(false)
 const etherpadEditorUrl = ref("")
 const isEtherpadLoading = ref(false)
 const showAdvancedSettings = ref(false);

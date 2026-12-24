@@ -4,7 +4,7 @@
       <!-- Drag handle: only visible when the user can edit -->
       <div
         v-if="securityStore.isAuthenticated && canEditItem(link)"
-        class="link-drag-handle select-none rounded border border-gray-20 bg-gray-10 px-2 py-1 text-gray-600 hover:text-black"
+        class="link-drag-handle select-none rounded border border-gray-25 bg-gray-10 px-2 py-1 text-gray-90 hover:text-black"
         :title="t('Drag to reorder')"
       >
         ⠿
@@ -35,14 +35,14 @@
           <BaseIcon
             v-if="isLinkValid.isValid"
             :title="t('Link is valid')"
-            class="ms-2 text-green-500"
+            class="ms-2 text-success"
             icon="check"
             size="normal"
           />
           <BaseIcon
             v-else-if="isLinkValid.isValid === false"
             :title="t('Link is not valid')"
-            class="ms-2 text-red-500"
+            class="ms-2 text-danger"
             icon="alert"
             size="normal"
           />
@@ -53,19 +53,18 @@
           class="mt-1"
         >
           <p
-            class="whitespace-pre-wrap text-sm text-gray-500"
+            class="whitespace-pre-wrap text-body-2 text-gray-90"
             :class="{ 'line-clamp-2': !isDescriptionExpanded }"
           >
             {{ normalizedDescription }}
           </p>
-          <button
+          <BaseButton
             v-if="isDescriptionExpandable"
-            type="button"
-            class="mt-1 text-xs font-semibold text-primary hover:underline"
+            :label="isDescriptionExpanded ? t('Show less') : t('Show full description')"
+            size="small"
+            type="primary-text"
             @click="isDescriptionExpanded = !isDescriptionExpanded"
-          >
-            {{ isDescriptionExpanded ? t("Show less") : t("Show full description") }}
-          </button>
+          />
         </div>
       </div>
     </div>
@@ -73,7 +72,7 @@
     <!-- Icon-only actions (same style as categories) -->
     <div
       v-if="securityStore.isAuthenticated && canEditItem(link)"
-      class="flex items-center gap-2 text-gray-700"
+      class="flex items-center gap-2 text-gray-90"
     >
       <BaseButton
         :label="t('Check link')"

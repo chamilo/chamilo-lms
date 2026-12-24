@@ -342,7 +342,7 @@
         >
           <p
             v-if="runtime.audioTitle?.startsWith('ai-narration-lp-')"
-            class="px-2 text-sm text-gray-50"
+            class="px-2 text-sm text-gray-90"
           >
             {{ t("AI-generated narration") }}
           </p>
@@ -514,7 +514,7 @@
         >
           <div class="flex flex-col gap-4">
             <div class="rounded-lg border border-gray-25 bg-gray-15 p-3">
-              <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-50">
+              <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-90">
                 {{ t("Selected text") }}
               </div>
               <div class="max-h-32 overflow-y-auto whitespace-pre-wrap text-sm leading-6 text-gray-90">
@@ -532,7 +532,7 @@
 
             <div
               v-if="aiHelperStatus"
-              class="text-sm text-gray-50"
+              class="text-sm text-gray-90"
             >
               {{ aiHelperStatus }}
             </div>
@@ -541,7 +541,7 @@
               v-if="aiHelperAnswer"
               class="rounded-lg border border-gray-25 bg-white p-4"
             >
-              <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-50">
+              <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-90">
                 {{ t("AI response") }}
               </div>
               <div

@@ -3,6 +3,7 @@ import { ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import usergroupAdminService from "../../services/usergroupAdminService"
 
 const { t } = useI18n()
@@ -78,12 +79,12 @@ watch(
     :title="title ? `${t('Class members')}: ${title}` : t('Class members')"
     header-icon="account-group"
   >
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded bg-red-100 px-4 py-2 text-red-800 text-sm"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
     <BaseTable
       v-else
       :is-loading="isLoading"

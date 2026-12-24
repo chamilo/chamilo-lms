@@ -3,20 +3,19 @@
     v-model:isVisible="visibleProxy"
     :title="`${t('Feedback')} — ${fileTitle}`"
     header-icon="comment"
-    :width="'680px'"
+    :style="{ width: '680px' }"
   >
     <div class="flex flex-col gap-3 max-h-[75vh]">
       <!-- Messages list -->
       <div
         ref="listRef"
-        class="flex-1 overflow-auto rounded-md border border-gray-50 bg-white p-3"
+        class="flex-1 overflow-auto"
       >
         <!-- Loading state -->
-        <div v-if="loading" class="space-y-2">
-          <div class="h-4 w-40 animate-pulse rounded bg-gray-20" />
-          <div class="h-16 animate-pulse rounded bg-gray-50" />
-          <div class="h-4 w-28 animate-pulse rounded bg-gray-20" />
-        </div>
+        <Skeleton
+          v-if="loading"
+          height="6rem"
+        />
 
         <!-- Loaded -->
         <template v-else>
@@ -28,29 +27,32 @@
             <div class="flex-shrink-0">
               <!-- Avatar: initials -->
               <div
-                class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary font-medium text-xs uppercase"
+                class="flex h-8 w-8 items-center justify-center rounded-full bg-primary-light text-caption font-semibold uppercase text-gray-90"
               >
                 {{ initials(item.authorName) }}
               </div>
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between">
-                <div class="truncate text-sm font-medium">
+                <div class="truncate text-body-2 font-semibold">
                   {{ item.authorName }}
                 </div>
-                <div class="ms-3 whitespace-nowrap text-xs text-gray-500">
+                <div class="ms-3 whitespace-nowrap text-caption text-gray-90">
                   {{ formatWhen(item.date) }}
                 </div>
               </div>
               <div
-                class="mt-1 rounded-2xl bg-gray-20 px-3 py-2 text-sm leading-relaxed ring-1 ring-gray-50"
+                class="mt-1 rounded-2xl bg-gray-15 px-3 py-2 text-body-2"
                 dir="auto"
                 v-html="sanitizeHtml(item.text)"
               />
             </div>
           </div>
 
-          <div v-if="!feedback.length" class="flex items-center gap-2 text-gray-500">
+          <div
+            v-if="!feedback.length"
+            class="flex items-center gap-2 text-gray-90"
+          >
             <i :class="chamiloIconToClass['comment']"></i>
             <span>{{ t("No feedback yet.") }}</span>
           </div>
@@ -58,10 +60,8 @@
       </div>
 
       <!-- Composer -->
-      <div class="rounded-md border border-gray-50 bg-white p-3">
-        <!-- Prefer BaseTinyEditor when available -->
+      <div>
         <BaseTinyEditor
-          v-if="hasTiny"
           v-model="text"
           editor-id="dbx-feedback-editor"
           :title="t('Add feedback')"
@@ -69,24 +69,13 @@
           :full-page="false"
           :use-file-manager="false"
         />
-        <!-- Fallback: simple textarea -->
-        <textarea
-          v-else
-          v-model="text"
-          rows="3"
-          class="w-full rounded-md border border-gray-300 p-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-          :placeholder="t('Add feedback')"
-          @keydown.ctrl.enter.prevent="trySend"
-        />
 
-        <div class="mt-2 text-xs text-gray-500">
-          {{ t('Press Ctrl+Enter to send') }}
-        </div>
+        <small>{{ t("Press Ctrl+Enter to send") }}</small>
       </div>
     </div>
     <template #footer>
       <BaseButton
-        type="primary"
+        type="success"
         icon="send"
         :label="t('Send')"
         :disabled="!text.trim() || sending"
@@ -99,6 +88,7 @@
 
 <script setup>
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
+import Skeleton from "primevue/skeleton"
 import { computed, ref, watch, nextTick, onMounted } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
@@ -121,8 +111,6 @@ const visibleProxy = computed({
   get: () => props.isVisible,
   set: (v) => emit("update:isVisible", v),
 })
-
-const hasTiny = computed(() => !!BaseTinyEditor)
 
 const listRef = ref(null)
 const feedback = ref([])

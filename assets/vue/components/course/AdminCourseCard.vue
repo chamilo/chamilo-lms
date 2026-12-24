@@ -1,7 +1,7 @@
 <template>
   <Card class="course-card rounded-2xl overflow-hidden bg-white shadow-sm">
     <template #header>
-      <div class="relative aspect-video w-full overflow-hidden bg-gray-100">
+      <div class="relative aspect-video w-full overflow-hidden bg-gray-15">
         <img
           :alt="course.title || 'Course illustration'"
           :src="imageUrl"
@@ -10,13 +10,14 @@
           referrerpolicy="no-referrer"
           @error="onImgError"
         />
-        <button
-          :aria-label="isFavorite ? t('Unmark favorite') : t('Mark favorite')"
-          class="absolute top-2 end-2 grid place-content-center w-10 h-10 rounded-full bg-white/80 backdrop-blur text-yellow-400 hover:text-yellow-500 shadow"
+        <BaseButton
+          :icon="isFavorite ? 'certificate-selected' : 'certificate-not-selected'"
+          :label="isFavorite ? t('Unmark favorite') : t('Mark favorite')"
+          class="absolute top-2 end-2"
+          only-icon
+          type="warning"
           @click.stop="toggleFavorite"
-        >
-          <i :class="isFavorite ? 'mdi mdi-star' : 'mdi mdi-star-outline'" />
-        </button>
+        />
       </div>
     </template>
 
@@ -33,12 +34,12 @@
 
     <template #footer>
       <div class="flex justify-end pt-2">
-        <BaseAppLink
-          :to="{ name: 'RegisterStudent', params: { courseId: course.id } }"
-          class="btn btn--success"
-        >
-          {{ t("Register student") }}
-        </BaseAppLink>
+        <BaseButton
+          :label="t('Register student')"
+          :route="{ name: 'RegisterStudent', params: { courseId: course.id } }"
+          icon="account-group"
+          type="success"
+        />
       </div>
     </template>
   </Card>
@@ -46,6 +47,7 @@
 
 <script setup>
 import Card from "primevue/card"
+import BaseButton from "../basecomponents/BaseButton.vue"
 import { ref, watch, computed } from "vue"
 import { useI18n } from "vue-i18n"
 import * as userRelCourseVoteService from "../../services/userRelCourseVoteService"

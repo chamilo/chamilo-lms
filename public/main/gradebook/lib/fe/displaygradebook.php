@@ -109,7 +109,7 @@ class DisplayGradebook
                     $studentScoreHtml = Display::tag(
                         'div',
                         get_lang('Score').': '.$scoredisplay->display_score($student_score, SCORE_DIV_PERCENT),
-                        ['class' => 'mt-3 text-sm text-gray-700']
+                        ['class' => 'mt-3 text-sm text-gray-90']
                     );
 
                     $allowMultipleAttempts = ('true' === api_get_setting('gradebook.gradebook_multiple_evaluation_attempts'));
@@ -142,7 +142,7 @@ class DisplayGradebook
         $wrapEnd = '</div>';
 
         // Toolbar
-        $buttonClasses = 'inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-25 bg-white text-gray-700 hover:bg-gray-10 shadow-sm';
+        $buttonClasses = 'inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-25 bg-white text-gray-90 hover:bg-gray-10 shadow-sm';
         $linksStyled = [];
         foreach ($links as $linkHtml) {
             $linksStyled[] = $injectAnchorClasses($linkHtml, $buttonClasses);
@@ -156,25 +156,25 @@ class DisplayGradebook
         echo '  <div class="p-6">';
         echo '    <div class="flex items-start justify-between gap-4">';
         echo '      <div class="min-w-0">';
-        echo '        <h1 class="text-2xl font-semibold text-gray-900">'.Security::remove_XSS($evalobj->get_name()).'</h1>';
-        echo '        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm text-gray-700">';
+        echo '        <h1 class="text-2xl font-semibold text-gray-90">'.Security::remove_XSS($evalobj->get_name()).'</h1>';
+        echo '        <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2 text-sm text-gray-90">';
 
         if (!empty($descriptionValue)) {
-            echo '          <div><span class="font-medium text-gray-900">'.get_lang('Description').':</span> '.Security::remove_XSS($descriptionValue).'</div>';
+            echo '          <div><span class="font-medium text-gray-90">'.get_lang('Description').':</span> '.Security::remove_XSS($descriptionValue).'</div>';
         }
-        echo '          <div><span class="font-medium text-gray-900">'.get_lang('Course').':</span> '.Security::remove_XSS($courseTitle).'</div>';
+        echo '          <div><span class="font-medium text-gray-90">'.get_lang('Course').':</span> '.Security::remove_XSS($courseTitle).'</div>';
 
         if (empty($model)) {
-            echo '          <div><span class="font-medium text-gray-900">'.get_lang('Maximum score').':</span> '.Security::remove_XSS((string) $evalobj->get_max()).'</div>';
+            echo '          <div><span class="font-medium text-gray-90">'.get_lang('Maximum score').':</span> '.Security::remove_XSS((string) $evalobj->get_max()).'</div>';
             if (null !== $averageDisplay) {
-                echo '      <div><span class="font-medium text-gray-900">'.get_lang('Average').':</span> '.$averageDisplay.'</div>';
+                echo '      <div><span class="font-medium text-gray-90">'.get_lang('Average').':</span> '.$averageDisplay.'</div>';
             }
         }
 
         echo '        </div>';
 
         if (!$evalobj->has_results()) {
-            echo '      <div class="mt-3 text-sm text-gray-500 italic">'.get_lang('No results in evaluation for now').'</div>';
+            echo '      <div class="mt-3 text-sm text-gray-90 italic">'.get_lang('No results in evaluation for now').'</div>';
         }
 
         if (!api_is_allowed_to_edit()) {

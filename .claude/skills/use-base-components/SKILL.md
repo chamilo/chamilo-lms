@@ -760,9 +760,47 @@ import SectionHeader from "../../components/layout/SectionHeader.vue"
 </SectionHeader>
 ```
 
-**Props:** `title` (String, required), `size` (String, default `"2"` → renders `<h2>`).
+**Props:** `title` (String, required), `size` (String, default `"2"` → renders `<h2>`), `icon`
+(a key of `ChamiloIcons.js`, shown before the title), `showStudentViewButton` (default `true`).
 The default slot is for action buttons (rendered to the right of the title).
 Automatically includes `StudentViewButton` when there is course context — do not add it manually.
+
+**Page actions go inside the header (Figma pattern).** Every page starts with one `SectionHeader`
+of level 2, and the action buttons of the page go in its slot. Do not put them in a `BaseToolbar`,
+in a `<div>` bar or in a card below the title, and do not repeat the title in a card with its own `<h1>`.
+
+```vue
+<SectionHeader :title="t('Students list report')">
+  <BaseButton
+    :label="t('Back')"
+    :route="backRoute"
+    icon="back"
+    only-icon
+    type="tertiary-alternative-text"
+  />
+  <BaseButton
+    v-if="report?.totalItems > 0"
+    :label="t('Export to PDF')"
+    :to-url="pdfUrl"
+    icon="file-pdf"
+    only-icon
+    type="primary-text"
+  />
+</SectionHeader>
+```
+
+- Order: back first, then the other actions.
+- The main action of the page (create, add, generate) keeps the solid type, with or without a visible
+  label: `success`. The other icon-only actions (export, print, configure, delete, import) use the
+  `-text` variant of their CRUD colour, or `tertiary-alternative` where the page already does; back is
+  `tertiary-alternative-text`.
+- Keep the header outside the `v-if` of the loading state, and put the condition on each button.
+- The subtitle, the description, the `BaseTag`s and the filters go below the header, without a card.
+- The "Save" button of a form or an editable table goes once, below it: never a second one in the header.
+- Pass `:show-student-view-button="false"` when the page does not reload on the toggle
+  (`useStudentViewRefresh`), or when a student cannot open it: the button would do nothing.
+- A section inside the page is `size="3"` with `:show-student-view-button="false"`; its own actions go
+  in its slot too.
 
 ---
 
@@ -810,7 +848,9 @@ For each target file:
 3. Remove any `<label>` elements that were paired with the replaced inputs.
 4. Remove wrapper `<div>` elements that existed only to group the label+input pair, unless they
    carry layout classes needed by the surrounding flex/grid container.
-5. Do **not** replace:
+5. Check that the page has one `SectionHeader` and that its action buttons are in the slot, not in a
+   separate bar (see [SectionHeader](#sectionheader)).
+6. Do **not** replace:
     - `<input type="color">` unless the form already imports `colorjs.io` or it is trivial to add.
     - Inputs inside third-party component slots that require a native element.
 

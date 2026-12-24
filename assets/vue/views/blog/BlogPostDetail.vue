@@ -1,30 +1,30 @@
 <template>
-  <div class="grid gap-6 lg:grid-cols-[2fr,1fr]">
-    <div class="rounded-lg border bg-white shadow-sm p-5">
-      <template v-if="!loading">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-bold">{{ post.title }}</h2>
-            <div class="text-sm text-gray-500 mb-4">
-              {{ t("By") }} {{ post.author }} · {{ formatDate(post.date) }}
-            </div>
-          </div>
-
-          <div v-if="canEditPost" class="shrink-0 flex items-center gap-2">
+  <div class="grid gap-8 lg:grid-cols-[2fr,1fr]">
+    <div>
+      <template v-if="!loading && post">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="post.title"
+          size="3"
+        >
+          <template v-if="canEditPost">
             <BaseButton
-              type="secondary"
-              icon="edit"
               :label="t('Edit')"
+              icon="edit"
+              only-icon
+              type="secondary-text"
               @click="openEditPost"
             />
             <BaseButton
-              type="danger"
-              icon="trash"
               :label="t('Delete')"
+              icon="delete"
+              only-icon
+              type="danger-text"
               @click="confirmDeletePost"
             />
-          </div>
-        </div>
+          </template>
+        </SectionHeader>
+        <div class="mb-4 text-caption text-gray-90">{{ t("By") }} {{ post.author }} · {{ formatDate(post.date) }}</div>
 
         <div
           class="prose max-w-none"
@@ -32,56 +32,78 @@
           v-html="sanitizeHtml(post.fullText)"
         ></div>
 
-        <div v-if="post.attachments?.length" class="mt-6">
-          <h4 class="text-sm font-semibold mb-2">{{ t("Attachments") }}</h4>
+        <div
+          v-if="post.attachments?.length"
+          class="mt-6"
+        >
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Attachments')"
+            size="4"
+          />
           <ul class="space-y-1">
-            <li v-for="a in post.attachments" :key="a.id" class="flex items-center gap-2 text-sm">
-              <i class="mdi mdi-paperclip"></i>
-              <a :href="safeAttachmentHref(a.path)" target="_blank" rel="noopener" class="text-blue-700 hover:underline">{{ a.name }}</a>
-              <span class="text-gray-400">({{ humanSize(a.size) }})</span>
+            <li
+              v-for="a in post.attachments"
+              :key="a.id"
+              class="flex items-center gap-2 text-sm"
+            >
+              <BaseIcon
+                icon="attachment"
+                size="small"
+              />
+              <a
+                :href="safeAttachmentHref(a.path)"
+                target="_blank"
+                rel="noopener"
+                class="text-primary hover:underline"
+                >{{ a.name }}</a
+              >
+              <span class="text-gray-90">({{ humanSize(a.size) }})</span>
             </li>
           </ul>
         </div>
 
         <!-- Rating block with floating picker -->
         <div class="mt-6 flex items-center gap-3 relative">
-          <span class="text-sm text-gray-600" aria-live="polite">
+          <span
+            class="text-body-2 text-gray-90"
+            aria-live="polite"
+          >
             {{ t("Rating") }}: {{ rating.average.toFixed(1) }} ★ ({{ rating.count }})
           </span>
 
           <!-- Trigger button to open the grid selector -->
-          <button
-            ref="triggerEl"
-            type="button"
-            class="h-9 px-3 rounded border text-sm bg-white hover:bg-gray-50 active:scale-[0.98] transition"
-            :disabled="sendingRating"
-            @click="togglePicker"
-            :aria-expanded="showPicker ? 'true' : 'false'"
-            :aria-haspopup="'dialog'"
-          >
-            {{ t("Rate") }}
-          </button>
+          <div ref="triggerEl">
+            <BaseButton
+              :aria-expanded="showPicker ? 'true' : 'false'"
+              :disabled="sendingRating"
+              :label="t('Rate')"
+              aria-haspopup="dialog"
+              icon="star"
+              size="small"
+              type="primary"
+              @click="togglePicker"
+            />
+          </div>
 
           <!-- Floating grid selector -->
           <div
             v-if="showPicker"
             ref="pickerEl"
             role="dialog"
-            aria-label="Select rating"
-            class="absolute z-20 mt-10 w-52 rounded-xl border bg-white shadow-lg p-3"
+            :aria-label="t('Select a score')"
+            class="absolute z-20 mt-10 w-52 rounded-xl border border-gray-25 bg-white p-3 shadow-lg"
           >
-            <div class="text-xs text-gray-500 mb-2">{{ t("Select a score") }} (1–{{ ratingScaleMax }})</div>
+            <div class="mb-2 text-caption text-gray-90">{{ t("Select a score") }} (1–{{ ratingScaleMax }})</div>
             <!-- 5x2 grid looks compact and not like pagination -->
             <div class="grid grid-cols-5 gap-2">
               <button
                 v-for="n in ratingScaleMax"
                 :key="n"
                 type="button"
-                class="h-9 rounded-lg border text-sm transition
-                       hover:bg-yellow-50 hover:border-yellow-300
-                       focus:outline-none focus:ring-2 focus:ring-yellow-300"
-                :class="{ 'bg-yellow-100 border-yellow-300': hoverScore >= n }"
-                :aria-label="`Rate ${n}`"
+                class="h-9 rounded-lg border border-gray-25 text-body-2 transition hover:border-warning-border hover:bg-warning-light focus:outline-none focus:ring-2 focus:ring-warning"
+                :class="{ 'border-warning-border bg-warning-light': hoverScore >= n }"
+                :aria-label="`${t('Rate')} ${n}`"
                 :disabled="sendingRating"
                 @mouseenter="hoverScore = n"
                 @mouseleave="hoverScore = 0"
@@ -91,46 +113,57 @@
               </button>
             </div>
             <div class="mt-3 flex justify-end">
-              <button
-                type="button"
-                class="text-xs text-gray-500 hover:text-gray-700"
-                @click="showPicker=false"
-              >
-                {{ t("Close") }}
-              </button>
+              <BaseButton
+                :label="t('Close')"
+                icon="close"
+                size="small"
+                type="tertiary-alternative"
+                @click="showPicker = false"
+              />
             </div>
           </div>
         </div>
       </template>
 
-      <div v-else class="animate-pulse space-y-3">
-        <div class="h-6 w-60 bg-gray-200 rounded"></div>
-        <div class="h-4 w-40 bg-gray-100 rounded"></div>
-        <div class="h-4 w-full bg-gray-100 rounded"></div>
-        <div class="h-4 w-3/4 bg-gray-100 rounded"></div>
-      </div>
+      <Skeleton
+        v-else-if="loading"
+        height="10rem"
+      />
     </div>
 
-    <div class="rounded-lg border bg-white shadow-sm p-5">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-semibold">{{ t("Comments") }}</h3>
+    <div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Comments')"
+        size="3"
+      >
         <BaseButton
-          type="primary"
-          icon="comment"
           :label="t('Add comment')"
+          icon="comment"
+          type="success"
           @click="openComment"
         />
-      </div>
+      </SectionHeader>
 
-      <div v-if="loadingComments" class="space-y-3">
-        <div v-for="i in 3" :key="i" class="animate-pulse">
-          <div class="h-4 w-40 bg-gray-100 rounded"></div>
-          <div class="h-3 w-60 bg-gray-100 rounded mt-1"></div>
-        </div>
+      <Skeleton
+        v-if="loadingComments"
+        height="6rem"
+      />
+      <div
+        v-else-if="!comments.length"
+        class="text-gray-90"
+      >
+        {{ t("No comment") }}
       </div>
-      <div v-else-if="!comments.length" class="text-sm text-gray-500">{{ t("No comment") }}</div>
-      <ul v-else class="space-y-3">
-        <li v-for="c in comments" :key="c.id" class="rounded bg-gray-20 p-3">
+      <ul
+        v-else
+        class="divide-y divide-gray-25"
+      >
+        <li
+          v-for="c in comments"
+          :key="c.id"
+          class="py-3"
+        >
           <div class="flex items-start justify-between gap-2">
             <div class="text-sm whitespace-pre-wrap">{{ c.text }}</div>
             <div v-if="canEditComment(c)" class="shrink-0 flex gap-1">
@@ -138,19 +171,21 @@
                 :label="t('Edit')"
                 icon="edit"
                 only-icon
-                type="secondary"
+                size="small"
+                type="secondary-text"
                 @click="openEditComment(c)"
               />
               <BaseButton
                 :label="t('Delete')"
-                icon="trash"
+                icon="delete"
                 only-icon
-                type="danger"
+                size="small"
+                type="danger-text"
                 @click="confirmDeleteComment(c)"
               />
             </div>
           </div>
-          <div class="text-xs text-gray-500 mt-1">— {{ c.author }} · {{ c.date }}</div>
+          <div class="mt-1 text-caption text-gray-90">— {{ c.author }} · {{ c.date }}</div>
         </li>
       </ul>
     </div>
@@ -187,16 +222,23 @@
 
 <script setup>
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
+import Skeleton from "primevue/skeleton"
 import { onMounted, onBeforeUnmount, ref, computed } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import CommentDialog from "../../components/blog/CommentDialog.vue"
 import PostCreateDialog from "../../components/blog/PostCreateDialog.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import service from "../../services/blogs"
+import { useConfirmation } from "../../composables/useConfirmation"
+import { useNotification } from "../../composables/notification"
 import { useSecurityStore } from "../../store/securityStore"
 
 const { t } = useI18n()
+const { requireConfirmation } = useConfirmation()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const blogId = Number(route.params.blogId)
@@ -329,18 +371,27 @@ async function onEditPostSave({ title, fullText }) {
     await service.updatePost(postId, { title, fullText })
     showEditPost.value = false
     await load()
-  } catch (e) {
-    alert(t("Failed to update the post."))
+  } catch {
+    showErrorNotification(t("Failed to update the post."))
   }
 }
-async function confirmDeletePost() {
-  if (!confirm(t("Delete this post? This action cannot be undone."))) return
-  try {
-    await service.deletePost(postId)
-    router.push({ name: "BlogPosts", params: route.params, query: route.query })
-  } catch (e) {
-    alert(t("Failed to delete the post."))
-  }
+/**
+ * Asks for confirmation, then deletes the post and returns to the list.
+ *
+ * @returns {void}
+ */
+function confirmDeletePost() {
+  requireConfirmation({
+    message: t("Delete this post? This action cannot be undone."),
+    accept: async () => {
+      try {
+        await service.deletePost(postId)
+        router.push({ name: "BlogPosts", params: route.params, query: route.query })
+      } catch {
+        showErrorNotification(t("Failed to delete the post."))
+      }
+    },
+  })
 }
 
 // --- Comment edit/delete ---
@@ -356,18 +407,28 @@ async function onEditCommentSubmitted({ text }) {
     showEditCommentDialog.value = false
     editingComment.value = null
     await loadComments()
-  } catch (e) {
-    alert(t("Failed to update the comment."))
+  } catch {
+    showErrorNotification(t("Failed to update the comment."))
   }
 }
-async function confirmDeleteComment(c) {
-  if (!confirm(t("Delete this comment?"))) return
-  try {
-    await service.deleteComment(c.id)
-    await loadComments()
-  } catch (e) {
-    alert(t("Failed to delete the comment."))
-  }
+/**
+ * Asks for confirmation, then deletes the comment.
+ *
+ * @param {Object} c
+ * @returns {void}
+ */
+function confirmDeleteComment(c) {
+  requireConfirmation({
+    message: t("Delete this comment?"),
+    accept: async () => {
+      try {
+        await service.deleteComment(c.id)
+        await loadComments()
+      } catch {
+        showErrorNotification(t("Failed to delete the comment."))
+      }
+    },
+  })
 }
 
 // Toggle popover anchored to the trigger

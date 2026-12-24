@@ -7,7 +7,7 @@
         plain
       >
         <template #header>
-          <div class="px-4 py-3 bg-gray-200 border-b border-gray-300">
+          <div class="px-4 py-3 bg-gray-20 border-b border-gray-25">
             <h3 class="text-xl font-semibold">{{ t("Requests") }}</h3>
           </div>
         </template>

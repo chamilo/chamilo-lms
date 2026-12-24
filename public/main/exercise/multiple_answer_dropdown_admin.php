@@ -130,7 +130,7 @@ echo Display::page_header(get_lang('Question').': '.$objQuestion->selectTitle())
             <span><?php echo get_lang('Back'); ?></span>
         </a>
 
-        <div class="text-sm text-gray-50">
+        <div class="text-sm text-gray-90">
             <?php echo $isGlobal ? get_lang('Global weighting mode') : get_lang('Per-answer weighting mode'); ?>
         </div>
     </div>
@@ -155,7 +155,7 @@ echo Display::page_header(get_lang('Question').': '.$objQuestion->selectTitle())
                     ]
                 );
                 ?>
-                <p class="mt-2 text-tiny text-gray-50">
+                <p class="mt-2 text-tiny text-gray-90">
                     <?php echo get_lang('Selecting an option will add it to the Responses table below.'); ?>
                 </p>
             </div>
@@ -213,7 +213,7 @@ echo Display::page_header(get_lang('Question').': '.$objQuestion->selectTitle())
             </a>
 
             <button type="submit" name="submitAnswers" value="submitAnswers"
-                    class="inline-flex items-center gap-2 rounded-md bg-primary text-white hover:bg-primary/90 px-4 py-2 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary">
+                    class="inline-flex items-center gap-2 rounded-md bg-primary text-white hover:opacity-90 px-4 py-2 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary">
                 <i class="fa fa-save" aria-hidden="true"></i>
                 <span><?php echo get_lang('Add question to test'); ?></span>
             </button>
@@ -294,7 +294,7 @@ echo Display::page_header(get_lang('Question').': '.$objQuestion->selectTitle())
 
         function removeBtn(idx) {
             return '<button type="button" ' +
-                'class="btn-remove inline-flex items-center justify-center rounded-md border border-gray-20 px-2 py-1 text-gray-90 hover:bg-danger/10 hover:text-danger" ' +
+                'class="btn-remove inline-flex items-center justify-center rounded-md border border-gray-20 px-2 py-1 text-gray-90 hover:bg-danger-light hover:text-danger" ' +
                 'data-index="' + idx + '" aria-label="<?php echo get_lang('Remove'); ?>">' +
                 '<?php echo Display::returnFontAwesomeIcon('minus', '', true); ?>' +
                 '</button>';

@@ -6,7 +6,7 @@
   >
     <button
       type="button"
-      class="item-button group text-primary hover:text-primary-hover"
+      class="item-button group text-primary"
       :aria-expanded="isOpen ? 'true' : 'false'"
       :aria-label="title"
       :title="title"
@@ -47,7 +47,7 @@
             <span class="min-w-0 flex-1 truncate">{{ item.title }}</span>
             <span
               v-if="item.target === '_blank'"
-              class="mdi mdi-open-in-new text-gray-50"
+              class="mdi mdi-open-in-new text-gray-90"
               aria-hidden="true"
             />
           </a>
@@ -62,7 +62,7 @@
               :href="child.url"
               :target="child.target"
               :rel="child.target === '_blank' ? 'noopener noreferrer' : null"
-              class="flex items-center gap-3 rounded-xl px-3 py-2 text-body-2 text-gray-50 transition-colors hover:bg-support-1 hover:text-primary"
+              class="flex items-center gap-3 rounded-xl px-3 py-2 text-body-2 text-gray-90 transition-colors hover:bg-support-1 hover:text-primary"
               @click="close"
             >
               <span
@@ -72,7 +72,7 @@
               <span class="min-w-0 flex-1 truncate">{{ child.title }}</span>
               <span
                 v-if="child.target === '_blank'"
-                class="mdi mdi-open-in-new text-gray-50"
+                class="mdi mdi-open-in-new text-gray-90"
                 aria-hidden="true"
               />
             </a>

@@ -14,7 +14,7 @@
       >
         <div class="user-invite-card">
           <div class="w-full">
-            <div class="bg-gray-200 border-b border-gray-300 rounded-t-lg text-center">
+            <div class="bg-gray-20 border-b border-gray-25 rounded-t-lg text-center">
               <h2 class="text-xl font-semibold">{{ t("Pending group invitations") }}</h2>
             </div>
             <div class="pbg-white">
@@ -36,7 +36,7 @@
                         {{ invitation.itemName }}
                       </BaseAppLink>
                     </h4>
-                    <span class="block mt-1 text-sm text-gray-500">{{ invitation.date }}</span>
+                    <span class="block mt-1 text-body-2 text-gray-90">{{ invitation.date }}</span>
                   </div>
                   <div class="flex gap-2">
                     <BaseButton
@@ -63,7 +63,7 @@
               </div>
               <div
                 v-else
-                class="p-4 text-center text-gray-500"
+                class="p-4 text-center text-gray-90"
               >
                 <p>{{ t("No invitations or records found") }}</p>
               </div>

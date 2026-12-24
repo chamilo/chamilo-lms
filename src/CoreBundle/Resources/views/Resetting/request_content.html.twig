@@ -4,7 +4,7 @@
 
 <form action="{{ path('fos_user_resetting_send_email') }}" method="POST"
       class="fos_user_resetting_request">
-    <div class="body bg-gray">
+    <div class="body bg-gray-15">
         <div class="form-group">
             {% if invalid_username is defined %}
                 <p>{{ 'resetting.request.invalid_username'|trans({'%username%': invalid_username}, 'FOSUserBundle') }}</p>

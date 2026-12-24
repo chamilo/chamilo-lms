@@ -28,7 +28,7 @@
                         <div class="rounded-2xl border border-gray-25 bg-white shadow-sm">
                             <div class="flex items-center justify-between px-4 py-3 border-b border-gray-20">
                                 <h2 class="text-sm font-semibold text-gray-90">{{ 'Users'|trans }}</h2>
-                                <span class="inline-flex items-center gap-2 text-xs text-gray-50">
+                                <span class="inline-flex items-center gap-2 text-xs text-gray-90">
                                   <span class="h-2 w-2 rounded-full bg-success"></span>
                                   {{ 'Online'|trans }}
                                 </span>
@@ -43,7 +43,7 @@
                     <section class="col-span-12 md:col-span-8 lg:col-span-9">
                         <div class="rounded-2xl border border-gray-25 bg-white shadow-sm">
                             {# Tabs #}
-                            <div id="chat-tabs" class="border-b border-gray-100">
+                            <div id="chat-tabs" class="border-b border-gray-25">
                                 <div class="flex items-center gap-2 overflow-x-auto px-4 pt-3">
                                     {% if not restrict_to_coach %}
                                         <button
@@ -57,7 +57,7 @@
                                         <!--button
                                                 data-user="-1"
                                                 id="chat-tab--1"
-                                                class="tab-btn whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                                                class="tab-btn whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-gray-90 hover:bg-gray-10"
                                         >🤖 {{ 'AI Tutor'|trans }}</button-->
                                     {% endif %}
 
@@ -79,7 +79,7 @@
                             </div>
 
                             {# Composer #}
-                            <div class="border-t border-gray-100 p-4">
+                            <div class="border-t border-gray-25 p-4">
                                 <div class="flex items-start gap-3">
                                     {# Emoji popover anchor #}
                                     <div class="relative" id="emoji-anchor">
@@ -92,12 +92,12 @@
                                     <div class="flex-1">
                                         <label for="chat-writer" class="sr-only">{{ 'Message'|trans }}</label>
                                         <textarea id="chat-writer" name="message" rows="3"
-                                                  class="chat-writer w-full rounded-xl border border-gray-200 p-3 text-sm outline-none ring-0 focus:border-gray-300"
+                                                  class="chat-writer w-full rounded-xl border border-gray-25 p-3 text-sm outline-none ring-0 focus:border-gray-30"
                                                   placeholder="{{ 'Write…'|trans }}"
                                                   autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="true"></textarea>
 
                                         <div class="mt-2 flex items-center justify-between">
-                                            <div class="flex items-center gap-2 text-xs text-gray-500">
+                                            <div class="flex items-center gap-2 text-xs text-gray-90">
                                                 <button id="preview" type="button" class="btn btn-tertiary px-2 py-1">
                                                     {{ 'Preview'|trans }}
                                                 </button>
@@ -117,7 +117,7 @@
                                             </div>
                                         </div>
 
-                                        <div id="html-preview" class="mt-3 hidden rounded-xl border border-dashed border-gray-200 p-3 text-sm text-gray-700"></div>
+                                        <div id="html-preview" class="mt-3 hidden rounded-xl border border-dashed border-gray-25 p-3 text-sm text-gray-90"></div>
                                     </div>
                                 </div>
                             </div>
@@ -224,7 +224,7 @@
               const containerId = userId ? ('chat-history-' + userId) : 'chat-history';
               const el = document.getElementById(containerId);
               if (!el) return;
-              el.innerHTML = `<div class="text-sm text-gray-500">${escapeHTML(T.loading)}</div>`;
+              el.innerHTML = `<div class="text-sm text-gray-90">${escapeHTML(T.loading)}</div>`;
               el.scrollTop = 0;
             }
 
@@ -368,7 +368,7 @@
                 const containerId = userId ? ('chat-history-' + userId) : 'chat-history';
                 const el = document.getElementById(containerId);
                 if (el) {
-                  el.innerHTML = `<div class="py-6 text-sm text-gray-500">${escapeHTML(T.loadingPlain)}</div>`;
+                  el.innerHTML = `<div class="py-6 text-sm text-gray-90">${escapeHTML(T.loadingPlain)}</div>`;
                   el.scrollTop = 0;
                 }
 
@@ -488,7 +488,7 @@
 
                 const items = (list || []).map(user => {
                   const isMe = (user.id === myUserId);
-                  const dotCls = user.isConnected ? 'bg-emerald-500' : 'bg-gray-300';
+                  const dotCls = user.isConnected ? 'bg-success' : 'bg-gray-25';
                   const btnTitle = user.isConnected ? T.startChat : T.leaveMessage;
                  // Build a safe id from the complete_name
                   const rawName = user.complete_name || '';
@@ -500,10 +500,10 @@
     <img src="${escapeHTML(user.image_url)}" alt="${escapeHTML(user.complete_name)}" class="h-9 w-9 rounded-full object-cover" />
     <div class="min-w-0 flex-1">
       <div class="flex items-center justify-between">
-        <p class="truncate text-sm font-medium text-gray-800">${escapeHTML(user.complete_name)}</p>
+        <p class="truncate text-sm font-medium text-gray-90">${escapeHTML(user.complete_name)}</p>
         <span class="ms-2 inline-block h-2 w-2 rounded-full ${dotCls}"></span>
       </div>
-      <p class="text-xs text-gray-500 truncate">${user.username ? escapeHTML(user.username) : '&nbsp;'}</p>
+      <p class="text-xs text-gray-90 truncate">${user.username ? escapeHTML(user.username) : '&nbsp;'}</p>
     </div>
     ${!isMe ? `
       <button type="button" id="${escapeHTML(nameNormalized)}_chat" class="btn btn-tertiary user-chat-btn"
@@ -525,7 +525,7 @@
                   const btn = document.createElement('button');
                   btn.id = 'chat-tab-' + userId;
                   btn.dataset.user = String(userId);
-                  btn.className = 'tab-btn whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50';
+                  btn.className = 'tab-btn whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-gray-90 hover:bg-gray-10';
                   btn.textContent = name;
                   tabsContainer.appendChild(btn);
 

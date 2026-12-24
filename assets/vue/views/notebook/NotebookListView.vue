@@ -1,73 +1,58 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Notebook')" />
+    <SectionHeader :title="t('Notebook')">
+      <BaseButton
+        v-if="canWrite"
+        icon="plus"
+        :label="t('Add')"
+        type="success"
+        :route="addRoute"
+      />
+      <BaseButton
+        :icon="sortDirection === 'ASC' ? 'arrow-up' : 'arrow-down'"
+        :label="sortDirectionLabel"
+        only-icon
+        type="primary-text"
+        @click="toggleSortDirection"
+      />
+    </SectionHeader>
 
-    <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          v-if="canWrite"
-          icon="plus"
-          :label="t('Add')"
-          only-icon
-          size="large"
-          type="success"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="addRoute"
-        />
-      </template>
-
-      <template #end>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="w-56 max-w-full">
-            <BaseSelect
-              id="notebook_sort"
-              v-model="sortField"
-              :label="t('Sort by')"
-              name="sort"
-              :options="sortOptions"
-              @change="changeSortField"
-            />
-          </div>
-
-          <BaseButton
-            :icon="sortDirection === 'ASC' ? 'arrow-up' : 'arrow-down'"
-            :label="sortDirectionLabel"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="toggleSortDirection"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <div class="w-56 max-w-full">
+      <BaseSelect
+        id="notebook_sort"
+        v-model="sortField"
+        :label="t('Sort by')"
+        name="sort"
+        :options="sortOptions"
+        @change="changeSortField"
+      />
+    </div>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-else-if="notes.length === 0"
-      class="rounded-xl border border-gray-20 bg-white px-6 py-10 text-center shadow-sm"
+      class="py-6 text-center"
     >
       <BaseIcon
-        class="mb-3 text-gray-500"
+        class="mb-3 text-gray-90"
         icon="information"
         size="big"
       />
-      <p class="text-sm italic text-gray-500">
+      <p class="text-body-2 italic text-gray-90">
         {{ t("No data available") }}
       </p>
     </div>
@@ -90,7 +75,6 @@
             </div>
             <BaseIcon
               v-if="note.sessionId"
-              :tooltip="t('Session')"
               icon="sessions"
               size="small"
             />
@@ -123,7 +107,7 @@
           v-html="note.content"
         ></div>
 
-        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-gray-20 pt-3 text-xs text-gray-500">
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-caption text-gray-90">
           <span class="inline-flex items-center gap-1.5">
             <BaseIcon
               icon="agenda-event"
@@ -155,12 +139,12 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
 import notebookService from "../../services/notebookService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
 const { showSuccessNotification, showWarningNotification, showErrorNotification } = useNotification()

@@ -14,7 +14,7 @@
     <!-- Inline loader for infinite scroll -->
     <div
       v-if="isLoadingMore"
-      class="py-6 flex items-center justify-center gap-2 text-sm text-gray-500"
+      class="py-6 flex items-center justify-center gap-2 text-body-2 text-gray-90"
     >
       <svg
         class="h-5 w-5 animate-spin"

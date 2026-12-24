@@ -73,6 +73,8 @@ Feature: Forum tool
     And I wait for the page content to settle
     When I click the "button[title='Add a category']" element
     And I wait for the element "#forum-category-title" to appear
+    And I press "Create category"
+    And I should see "Title is required"
     And I fill in "forum_category_title" with "Forum Category Test"
     And I fill in "forum_category_comment" with "This is the first forum category for test"
     And I press "Create category"
@@ -113,8 +115,11 @@ Feature: Forum tool
     And I wait until I no longer see "Loading"
     And I follow "Forum Test"
     And I wait until I no longer see "Loading"
-    When I click the "a[title='New thread']" element
+    When I click the "a[href*='/new-thread']" element
     And I wait for the element "#forum-thread-title" to appear
+    And I press "Create thread"
+    And I should see "Title is required"
+    And I should see "Message is required"
     And I fill in "thread_title" with "Thread One"
     And I fill in tinymce field "forum-thread-message" with "This is a the first thread in a forum for test"
     And I press "Create thread"

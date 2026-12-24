@@ -98,7 +98,7 @@ echo '<section class="bg-white rounded-xl shadow-sm border border-gray-50 p-4 md
 echo '<div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">';
 echo '<div>';
 echo '<h2 class="text-2xl font-semibold mb-2">'.Security::remove_XSS($nameTools).'</h2>';
-echo '<div class="text-sm text-gray-600">';
+echo '<div class="text-sm text-gray-90">';
 echo '<div><strong>'.get_lang('Course').':</strong> '.Security::remove_XSS($courseInfo['name'] ?? $courseCode).'</div>';
 if ($sessionId > 0) {
     $sessionInfo = api_get_session_info($sessionId);
@@ -106,7 +106,7 @@ if ($sessionId > 0) {
 }
 echo '</div>';
 echo '</div>';
-echo '<div class="text-sm text-gray-600 md:text-end">';
+echo '<div class="text-sm text-gray-90 md:text-end">';
 echo '<div><strong>'.get_lang('Learners').':</strong> '.$totalStudents.'</div>';
 echo '<div><strong>'.get_lang('Statistics reset date').':</strong> '.Security::remove_XSS(api_get_local_time($resetDate->format('Y-m-d H:i:s'))).'</div>';
 echo '</div>';
@@ -121,7 +121,7 @@ echo '<input type="hidden" name="gid" value="'.$groupId.'">';
 echo '<input type="hidden" name="gradebook" value="'.(int) ($_GET['gradebook'] ?? 0).'">';
 echo '<input type="hidden" name="origin" value="'.Security::remove_XSS((string) ($_GET['origin'] ?? '')).'">';
 echo '<div class="flex flex-col">';
-echo '<label for="tracking_start_date" class="text-sm font-semibold text-gray-800 mb-1">'.get_lang('Statistics reset date').'</label>';
+echo '<label for="tracking_start_date" class="text-sm font-semibold text-gray-90 mb-1">'.get_lang('Statistics reset date').'</label>';
 echo '<input id="tracking_start_date" name="tracking_start_date" type="date" value="'.Security::remove_XSS($resetDateInput).'" class="form-control">';
 echo '</div>';
 echo '<button type="submit" class="btn btn--primary">'.get_lang('Apply').'</button>';
@@ -132,7 +132,7 @@ echo Display::url(get_lang('Last month'), buildCourseActivityUrl($since30Days), 
 echo Display::url(get_lang('Today'), buildCourseActivityUrl(new DateTimeImmutable('today')), ['class' => 'btn btn--plain']);
 echo '</div>';
 echo '</form>';
-echo '<p class="m-0 mt-3 text-sm text-gray-600">';
+echo '<p class="m-0 mt-3 text-sm text-gray-90">';
 echo get_lang('This reset date is used as the reference date for the report. It does not delete historical tracking data.');
 echo '</p>';
 echo '</section>';
@@ -240,9 +240,9 @@ function renderActivityCard(string $title, int $count, int $total): string
     $percentage = $total > 0 ? round($count * 100 / $total, 1) : 0;
 
     return '<article class="bg-white rounded-xl shadow-sm border border-gray-50 p-4">'.
-        '<div class="text-sm font-semibold text-gray-600">'.Security::remove_XSS($title).'</div>'.
-        '<div class="mt-2 text-3xl font-bold text-gray-900">'.$count.'</div>'.
-        '<div class="mt-1 text-sm text-gray-600">'.sprintf(get_lang('%s %% of learners'), $percentage).'</div>'.
+        '<div class="text-sm font-semibold text-gray-90">'.Security::remove_XSS($title).'</div>'.
+        '<div class="mt-2 text-3xl font-bold text-gray-90">'.$count.'</div>'.
+        '<div class="mt-1 text-sm text-gray-90">'.sprintf(get_lang('%s %% of learners'), $percentage).'</div>'.
         '</article>';
 }
 
@@ -251,7 +251,7 @@ function renderTrackingSection(string $title, string $description, string $conte
     return '<section class="bg-white rounded-xl shadow-sm border border-gray-50 p-4 md:p-5">'.
         '<div class="mb-4">'.
         '<h3 class="text-xl font-semibold mb-1">'.Security::remove_XSS($title).'</h3>'.
-        '<p class="m-0 text-sm text-gray-600">'.$description.'</p>'.
+        '<p class="m-0 text-sm text-gray-90">'.$description.'</p>'.
         '</div>'.
         $content.
         '</section>';

@@ -1,134 +1,85 @@
 <template>
-  <div class="space-y-6">
-    <div class="flex items-center justify-between">
+  <div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="`${t('Upload your assignment')} – ${publicationTitle}`"
+    >
       <BaseButton
         :label="t('Back')"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
         @click="goBack"
       />
-    </div>
-    <hr />
+    </SectionHeader>
 
-    <h1 class="text-2xl font-bold">{{ t("Upload your assignment") }} – {{ publicationTitle }}</h1>
-    <p
-      v-if="allowedExtensions.length > 0"
-      class="text-gray-600"
-    >
-      <span class="font-semibold">{{
-        t("Allowed file formats: {0}", [allowedExtensions.map((ext) => "." + ext).join(", ")])
-      }}</span>
-    </p>
     <div
-      v-if="allowText && !allowFile"
+      v-if="!loadFailed"
       class="space-y-4"
     >
-      <BaseInputText
-        v-model="submissionTitle"
-        :label="t('Submission title')"
-        :placeholder="t('Enter a title for your submission')"
-      />
-      <BaseTinyEditor
-        v-model="text"
-        editor-id="assignment-submission-text-editor"
-        :title="t('Your answer')"
-        :full-page="false"
-      />
-      <BaseButton
-        :label="t('Submit')"
-        type="primary"
-        icon="send"
-        :disabled="!metadataReady || submitting"
-        @click="submitText"
-      />
-    </div>
-    <div v-else-if="allowFile && !allowText">
-      <p
-        v-if="multipleFiles"
-        class="text-gray-600"
-      >
-        {{ t("Select up to 10 files. Multiple files will be submitted together as one ZIP archive.") }}
+      <p v-if="allowedExtensions.length > 0">
+        {{ t("Allowed file formats: {0}", [allowedExtensions.map((ext) => "." + ext).join(", ")]) }}
       </p>
-      <Dashboard
-        v-if="metadataReady"
-        :uppy="uppy"
-        :props="{ width: '100%', height: 300, hideUploadButton: true, disabled: submitting }"
-      />
-      <BaseButton
-        :label="t('Submit')"
-        type="primary"
-        icon="send"
-        :disabled="!metadataReady || !fileCount || submitting"
-        @click="submitFiles"
-      />
-    </div>
-    <div
-      v-else
-      class="space-y-4"
-    >
-      <div class="border-b flex gap-4">
-        <button
-          v-if="allowText"
-          :class="tabClass('text')"
-          @click="activeTab = 'text'"
-        >
-          {{ t("Text") }}
-        </button>
-        <button
-          v-if="allowFile"
-          :class="tabClass('file')"
-          @click="activeTab = 'file'"
-        >
-          {{ t("File") }}
-        </button>
-      </div>
       <div
-        v-if="activeTab === 'text'"
-        class="space-y-2"
+        v-if="allowText && allowFile"
+        class="flex gap-2"
       >
-        <BaseInputText
+        <BaseButton
+          :label="t('Text')"
+          :type="activeTab === 'text' ? 'tertiary' : 'tertiary-alternative'"
+          icon="edit"
+          @click="activeTab = 'text'"
+        />
+        <BaseButton
+          :label="t('File')"
+          :type="activeTab === 'file' ? 'tertiary' : 'tertiary-alternative'"
+          icon="file-generic"
+          @click="activeTab = 'file'"
+        />
+      </div>
+      <div v-if="activeTab === 'text'">
+        <BaseInputTextWithVuelidate
+          id="assignment-submission-title"
           v-model="submissionTitle"
           :label="t('Submission title')"
-          :placeholder="t('Enter a title for your submission')"
+          :vuelidate-property="v$.submissionTitle"
+          name="title"
         />
         <BaseTinyEditor
           v-model="text"
-          editor-id="assignment-submission-mixed-editor"
-          :title="t('Your answer')"
+          :error-text="v$.text.$errors[0]?.$message"
           :full-page="false"
+          :is-invalid="v$.text.$error"
+          :title="t('Your answer')"
+          editor-id="assignment-submission-text-editor"
         />
       </div>
-      <div
-        v-else
-        class="space-y-2"
-      >
-        <p
-          v-if="multipleFiles"
-          class="text-gray-600"
-        >
+      <template v-else>
+        <p v-if="multipleFiles">
           {{ t("Select up to 10 files. Multiple files will be submitted together as one ZIP archive.") }}
         </p>
         <Dashboard
           v-if="metadataReady"
+          :props="{ width: '100%', height: 300, hideUploadButton: true, disabled: submitting }"
           :uppy="uppy"
-          :props="{ width: '100%', height: 200, hideUploadButton: true, disabled: submitting }"
+        />
+      </template>
+      <div class="flex justify-end">
+        <BaseButton
+          :disabled="!metadataReady || submitting || (activeTab === 'file' && !fileCount)"
+          :label="t('Submit')"
+          icon="send"
+          type="success"
+          @click="submit"
         />
       </div>
-
-      <BaseButton
-        :label="t('Submit')"
-        type="primary"
-        icon="send"
-        :disabled="!metadataReady || submitting || (activeTab === 'file' && !fileCount)"
-        @click="submitMixed"
-      />
     </div>
   </div>
 </template>
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useRoute, useRouter } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import { useI18n } from "vue-i18n"
@@ -139,8 +90,9 @@ import { Dashboard } from "@uppy/vue"
 import Uppy from "@uppy/core"
 import assignmentService from "../../services/assignmentService"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useUppyLocale } from "../../composables/uppyLocale"
 const { t } = useI18n()
 const { uppyLocale } = useUppyLocale()
@@ -159,9 +111,15 @@ const activeTab = ref(allowText ? "text" : "file")
 const allowedExtensions = ref([])
 const endsOn = ref(null)
 const metadataReady = ref(false)
+const loadFailed = ref(false)
 const multipleFiles = ref(false)
 const fileCount = ref(0)
 const submitting = ref(false)
+const requiredField = helpers.withMessage(t("This field is required"), required)
+const v$ = useVuelidate(
+  { submissionTitle: { required: requiredField }, text: { required: requiredField } },
+  { submissionTitle, text },
+)
 const returnQuery = () => ({
   ...route.query,
   cid,
@@ -204,7 +162,8 @@ async function loadPublicationTitle() {
       })
     }
   } catch (e) {
-    console.error("Error loading publication metadata", e)
+    loadFailed.value = true
+    showErrorNotification(e)
   }
 }
 function isFileExtensionAllowed(filename) {
@@ -293,9 +252,7 @@ async function submitText() {
   if (isDeadlinePassed()) {
     return showErrorNotification(t("The submission deadline has passed. You can no longer submit."))
   }
-  if (!submissionTitle.value.trim() || !text.value.trim()) {
-    return showErrorNotification(t("Please provide a title and some text"))
-  }
+  if (!(await v$.value.$validate())) return
   const formData = new FormData()
   formData.append("submissionFormat", "html")
   formData.append("title", submissionTitle.value.trim())
@@ -321,7 +278,12 @@ async function submitText() {
   }
 }
 
-function submitMixed() {
+/**
+ * Sends the text or the files, as the visible tab says.
+ *
+ * @returns {Promise<void>}
+ */
+function submit() {
   if (activeTab.value === "text") {
     return submitText()
   }
@@ -333,9 +295,5 @@ function goBack() {
     params: { id: publicationId, node: parentResourceNodeId },
     query: returnQuery(),
   })
-}
-
-function tabClass(tab) {
-  return ["px-4 py-2 -mb-px", activeTab.value === tab ? "border-b-2 border-primary font-semibold" : "text-gray-600"]
 }
 </script>

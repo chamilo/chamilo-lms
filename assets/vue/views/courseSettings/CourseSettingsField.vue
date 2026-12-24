@@ -59,7 +59,7 @@
       v-else-if="field.type === 'checkbox-list'"
       class="space-y-2"
     >
-      <p class="font-semibold text-gray-700">{{ translatedLabel }}</p>
+      <p class="font-semibold text-gray-90">{{ translatedLabel }}</p>
       <BaseCheckbox
         v-for="option in translatedOptions"
         :id="`${field.key}_${option.value}`"
@@ -106,14 +106,14 @@
     >
       <label
         :for="field.key"
-        class="block text-body-2 font-semibold text-gray-700"
+        class="block text-body-2 font-semibold text-gray-90"
       >
         {{ translatedLabel }}
       </label>
       <div class="flex items-center gap-2">
         <input
           :id="field.key"
-          class="min-w-0 flex-1 rounded-lg border border-gray-30 bg-gray-10 px-3 py-2 text-body-2 text-gray-800"
+          class="min-w-0 flex-1 rounded-lg border border-gray-25 bg-gray-10 px-3 py-2 text-body-2 text-gray-90"
           :name="field.key"
           readonly
           type="text"
@@ -129,7 +129,7 @@
       </div>
       <p
         v-if="translatedHelp"
-        class="text-caption text-gray-500"
+        class="text-caption text-gray-90"
       >
         {{ translatedHelp }}
       </p>
@@ -139,11 +139,11 @@
       v-else-if="field.type === 'readonly'"
       class="rounded-lg border border-gray-25 bg-gray-10 p-4"
     >
-      <p class="text-caption font-semibold text-gray-500">{{ translatedLabel }}</p>
-      <p class="mt-1 break-all text-body-2 text-gray-800">{{ displayValue }}</p>
+      <p class="text-caption font-semibold text-gray-90">{{ translatedLabel }}</p>
+      <p class="mt-1 break-all text-body-2 text-gray-90">{{ displayValue }}</p>
       <p
         v-if="translatedHelp"
-        class="mt-1 text-caption text-gray-500"
+        class="mt-1 text-caption text-gray-90"
       >
         {{ translatedHelp }}
       </p>

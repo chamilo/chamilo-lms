@@ -436,7 +436,7 @@ class Statistics
                     $userLabel,
                     api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId,
                     [
-                        'class' => 'js-user-details-link text-primary underline hover:text-primary/80',
+                        'class' => 'js-user-details-link text-primary underline hover:text-primary',
                         'target' => '_self',
                         'rel' => 'noopener',
                     ]
@@ -2434,7 +2434,7 @@ class Statistics
             }
 
             $sectionCardClass = $sectionHasActive
-                ? 'border-primary/30 ring-1 ring-primary/20'
+                ? 'border-primary-border ring-1 ring-primary-border'
                 : 'border-gray-25';
 
             $dotClass = $sectionHasActive ? 'bg-primary' : 'bg-gray-50';
@@ -2456,23 +2456,23 @@ class Statistics
                     $activeInfo = ['section' => $section, 'label' => (string) $label];
                 }
                 $aClass = $active
-                    ? 'bg-primary/10 text-primary ring-1 ring-primary/25'
+                    ? 'bg-primary-light text-gray-90 ring-1 ring-primary-border'
                     : 'text-gray-90 hover:bg-gray-15 hover:text-gray-90';
 
-                $itemDotClass = $active ? 'bg-primary' : 'bg-gray-50 group-hover:bg-primary/60';
+                $itemDotClass = $active ? 'bg-primary' : 'bg-gray-50 group-hover:bg-primary';
 
                 $out .= '<li>
             <a href="'.htmlspecialchars($url, \ENT_QUOTES).'"
                '.($active ? 'aria-current="page"' : '').'
                class="group flex items-start justify-between gap-3 rounded-xl px-3 py-2 text-sm font-medium transition
-                      focus:outline-none focus:ring-2 focus:ring-primary/30 '.$aClass.'">
+                      focus:outline-none focus:ring-2 focus:ring-primary-border '.$aClass.'">
               <span class="flex items-start gap-2 min-w-0">
                 <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full '.$itemDotClass.'"></span>
                 <span class="leading-5 break-words">'.htmlspecialchars((string) $label, \ENT_QUOTES).'</span>
               </span>';
 
                 if ($active) {
-                    $out .= '<span class="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">'
+                    $out .= '<span class="inline-flex items-center rounded-full bg-primary-light px-2 py-0.5 text-xs font-semibold text-gray-90">'
                         .htmlspecialchars(get_lang('Active'), \ENT_QUOTES).
                         '</span>';
                 }
@@ -2489,7 +2489,7 @@ class Statistics
         if (!empty($activeInfo)) {
             $out .= '<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-gray-90">
         <span class="font-semibold">'.htmlspecialchars(get_lang('You are here'), \ENT_QUOTES).':</span>
-        <span class="inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">'
+        <span class="inline-flex items-center rounded-full bg-primary-light px-3 py-1 text-xs font-semibold text-gray-90">'
                 .htmlspecialchars($activeInfo['section'], \ENT_QUOTES).' · '.htmlspecialchars($activeInfo['label'], \ENT_QUOTES).
                 '</span>
     </div>';
@@ -2805,7 +2805,7 @@ class Statistics
             (string) $userId,
             api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$userId,
             [
-                'class' => 'text-primary underline hover:text-primary/80',
+                'class' => 'text-primary underline hover:text-primary',
                 'target' => '_self',
                 'rel' => 'noopener',
                 'title' => 'Open user details',

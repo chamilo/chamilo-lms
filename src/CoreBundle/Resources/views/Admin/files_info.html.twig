@@ -146,7 +146,7 @@
                             <td class="col-links">
                                 {{ links }}
                                 {% if isOrphan %}
-                                    <span class="ms-1 inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">
+                                    <span class="ms-1 inline-flex items-center rounded-full bg-warning-light px-2 py-0.5 text-xs text-gray-90">
                                         {{ 'Orphan'|trans }}
                                     </span>
                                 {% endif %}
@@ -264,13 +264,13 @@
                             <input
                                     type="text"
                                     id="course-search-input"
-                                    class="course-search-input w-full border border-gray-300 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                                    class="course-search-input w-full border border-gray-30 rounded-md px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                                     placeholder="{{ 'Filter courses...'|trans }}"
                             >
 
                             <select id="course-code-input"
                                     name="course_codes[]"
-                                    class="course-select border border-gray-300 rounded-md bg-white px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                                    class="course-select border border-gray-30 rounded-md bg-white px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
                                     multiple
                                     size="4">
                                 {% for course in courseOptions %}
@@ -280,7 +280,7 @@
                                 {% endfor %}
                             </select>
 
-                            <small class="block mt-1 text-xs text-gray-500">
+                            <small class="block mt-1 text-xs text-gray-90">
                                 {{ 'You can select one or more courses (use Ctrl/Cmd + click).'|trans }}
                             </small>
                         </div>
@@ -294,7 +294,7 @@
                     </form>
 
                     <p class="mb-2">
-                        <small class="text-xs text-gray-500">
+                        <small class="text-xs text-gray-90">
                             {{ 'To detach this file from a specific course, click the "×" icon on the corresponding course tag above.'|trans }}
                         </small>
                     </p>
@@ -448,7 +448,7 @@
           if (!courses || courses.length === 0) {
             var emptySpan = document.createElement("span");
             emptySpan.textContent = "N/A";
-            emptySpan.className = "text-sm text-gray-500";
+            emptySpan.className = "text-sm text-gray-90";
             courseTagsContainer.appendChild(emptySpan);
             return;
           }
@@ -456,8 +456,8 @@
           courses.forEach(function(c) {
             var pill = document.createElement("span");
             pill.className =
-              "inline-flex items-center rounded-full bg-slate-100 text-slate-800 " +
-              "text-xs font-medium px-2 py-1 me-1 mb-1 border border-slate-200";
+              "inline-flex items-center rounded-full bg-gray-15 text-gray-90 " +
+              "text-xs font-medium px-2 py-1 me-1 mb-1 border border-gray-25";
 
             var labelText = "[" + (c.code || "") + "] " + (c.title || "");
             var courseUrl = buildCourseDocumentsUrl(c);
@@ -481,7 +481,7 @@
               var removeBtn = document.createElement("button");
               removeBtn.type = "button";
               removeBtn.className =
-                "ms-1 text-xs leading-none text-slate-500 hover:text-red-600 focus:outline-none";
+                "ms-1 text-xs leading-none text-gray-90 hover:text-danger focus:outline-none";
               removeBtn.innerHTML = "&times;";
               removeBtn.title = "{{ 'Detach from this course'|trans|e('js') }}";
 

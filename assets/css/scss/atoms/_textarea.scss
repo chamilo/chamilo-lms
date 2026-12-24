@@ -1,5 +1,5 @@
 .p-textarea {
-  @apply text-body-2 text-gray-90 bg-white border border-solid border-gray-50 transition-colors appearance-none rounded-lg outline-transparent w-full;
+  @apply block text-body-2 text-gray-90 bg-white border border-solid border-gray-50 transition-colors appearance-none rounded-lg outline-transparent w-full;
   padding: calc(0.625rem - 1px) calc(0.75rem - 1px);
 
   &:enabled {
@@ -16,7 +16,7 @@
   }
 
   &.p-invalid {
-    @apply border-danger;
+    @apply border-danger text-danger;
 
     // The error border wins over the hover and focus border.
     &:enabled {

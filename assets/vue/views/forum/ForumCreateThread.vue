@@ -1,185 +1,146 @@
 <template>
   <div>
-    <SectionHeader :title="t('Create thread')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="t('Create thread')">
       <BaseButton
         :label="t('Back to threads')"
         :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="forumAvailabilityMessage"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ forumAvailabilityMessage }}
-    </div>
+    </BaseMessage>
 
     <form
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       novalidate
       @submit.prevent="submitThread"
     >
       <div class="flex flex-col gap-4">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-thread-title"
           v-model="form.title"
-          :error-text="t('Title is required')"
-          :form-submitted="formSubmitted"
-          :is-invalid="formSubmitted && !form.title.trim()"
           :label="t('Thread title')"
+          :vuelidate-property="v$.title"
           name="thread_title"
-          required
         />
 
-        <div>
-          <BaseTinyEditor
-            v-model="form.text"
-            :title="t('Message')"
-            editor-id="forum-thread-message"
-          />
-          <p
-            v-if="formSubmitted && !hasMessage"
-            class="mt-1 text-sm font-medium text-red-700"
-          >
-            {{ t('Message is required') }}
-          </p>
-        </div>
+        <BaseTinyEditor
+          v-model="form.text"
+          :error-text="v$.text.$errors[0]?.$message"
+          :is-invalid="v$.text.$error"
+          :title="t('Message')"
+          show-required-marker
+          editor-id="forum-thread-message"
+        />
 
         <BaseAdvancedSettingsButton v-model="advancedSettingsVisible">
-          <div class="space-y-4">
-            <div
+          <div class="flex flex-col gap-4">
+            <BaseCheckbox
               v-if="isAllowedToEdit"
-              class="rounded-lg border border-gray-20 bg-white p-4"
-            >
-              <label class="flex items-center gap-3 text-sm font-medium text-gray-800">
-                <input
-                  v-model="form.threadSticky"
-                  class="h-4 w-4 rounded border-gray-300"
-                  name="thread_sticky"
-                  type="checkbox"
-                />
-                <span>{{ t('Sticky thread') }}</span>
-              </label>
-            </div>
+              id="forum-thread-sticky"
+              v-model="form.threadSticky"
+              :label="t('Sticky thread')"
+              name="thread_sticky"
+            />
+
+            <BaseCheckbox
+              v-if="isAllowedToEdit"
+              id="forum-thread-grade-enabled"
+              v-model="form.gradebookEnabled"
+              :label="t('Grade this thread')"
+              name="thread_qualify_gradebook"
+            />
 
             <div
-              v-if="isAllowedToEdit"
-              class="rounded-lg border border-gray-20 bg-white p-4"
+              v-if="isAllowedToEdit && form.gradebookEnabled"
+              class="grid gap-4 md:grid-cols-2"
             >
-              <label class="flex items-center gap-3 text-sm font-medium text-gray-800">
-                <input
-                  v-model="form.gradebookEnabled"
-                  class="h-4 w-4 rounded border-gray-300"
-                  name="thread_qualify_gradebook"
-                  type="checkbox"
-                />
-                <span>{{ t("Grade this thread") }}</span>
-              </label>
+              <BaseSelect
+                v-if="1 !== gradebookCategoryOptions.length"
+                id="forum-thread-gradebook-category"
+                v-model="form.gradebookCategoryId"
+                :is-invalid="v$.gradebookCategoryId.$error"
+                :label="t('Select assessment')"
+                :message-text="v$.gradebookCategoryId.$errors[0]?.$message"
+                :options="gradebookCategoryOptions"
+                name="category_id"
+              />
 
-              <div
-                v-if="form.gradebookEnabled"
-                class="mt-4 space-y-4"
-              >
-                <div class="grid gap-4 md:grid-cols-2">
-                  <BaseSelect
-                    v-if="gradebookCategoryOptions.length > 1"
-                    id="forum-thread-gradebook-category"
-                    v-model="form.gradebookCategoryId"
-                    :is-invalid="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId"
-                    :label="t('Select assessment')"
-                    :message-text="formSubmitted && form.gradebookEnabled && !form.gradebookCategoryId ? t('Select assessment') : null"
-                    :options="gradebookCategoryOptions"
-                    name="category_id"
-                  />
+              <BaseInputText
+                id="forum-thread-grade-title"
+                v-model="form.threadTitleQualify"
+                :label="t('Column header in Competences Report')"
+                name="calification_notebook_title"
+              />
 
-                  <BaseInputText
-                    id="forum-thread-grade-title"
-                    v-model="form.threadTitleQualify"
-                    :label="t('Column header in Competences Report')"
-                    name="calification_notebook_title"
-                  />
+              <BaseInputText
+                id="forum-thread-grade-max"
+                v-model="form.threadQualifyMax"
+                :error-text="v$.threadQualifyMax.$errors[0]?.$message"
+                :is-invalid="v$.threadQualifyMax.$error"
+                :label="t('Maximum score')"
+                name="numeric_calification"
+                form-submitted
+                show-required-marker
+                type="number"
+              />
 
-                  <BaseInputText
-                    id="forum-thread-grade-max"
-                    v-model="form.threadQualifyMax"
-                    :error-text="t('Maximum score is required')"
-                    :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadQualifyMax) <= 0"
-                    :label="t('Maximum score')"
-                    name="numeric_calification"
-                    :required="form.gradebookEnabled"
-                    type="number"
-                  />
-
-                  <BaseInputText
-                    id="forum-thread-grade-weight"
-                    v-model="form.threadWeight"
-                    :error-text="t('Weight is required')"
-                    :is-invalid="formSubmitted && form.gradebookEnabled && Number(form.threadWeight) <= 0"
-                    :label="t('Weight in Report')"
-                    name="weight_calification"
-                    :required="form.gradebookEnabled"
-                    type="number"
-                  />
-                </div>
-
-                <label class="flex items-center gap-3 rounded-md bg-gray-10 p-3 text-sm text-gray-700">
-                  <input
-                    v-model="form.threadPeerQualify"
-                    class="h-4 w-4 rounded border-gray-300"
-                    name="thread_peer_qualify"
-                    type="checkbox"
-                  />
-                  <span>{{ t("Thread scored by peers") }}</span>
-                </label>
-              </div>
+              <BaseInputText
+                id="forum-thread-grade-weight"
+                v-model="form.threadWeight"
+                :error-text="v$.threadWeight.$errors[0]?.$message"
+                :is-invalid="v$.threadWeight.$error"
+                :label="t('Weight in Report')"
+                name="weight_calification"
+                form-submitted
+                show-required-marker
+                type="number"
+              />
             </div>
 
-            <div class="rounded-lg border border-gray-20 bg-white p-4">
-              <label
-                v-if="showPostNotification"
-                class="flex items-center gap-3 text-sm font-medium text-gray-800"
-              >
-                <input
-                  v-model="form.postNotification"
-                  class="h-4 w-4 rounded border-gray-300"
-                  name="post_notification"
-                  type="checkbox"
-                />
-                <span>{{ t('Notify me by e-mail when somebody replies') }}</span>
-              </label>
+            <BaseCheckbox
+              v-if="isAllowedToEdit && form.gradebookEnabled"
+              id="forum-thread-peer-qualify"
+              v-model="form.threadPeerQualify"
+              :label="t('Thread scored by peers')"
+              name="thread_peer_qualify"
+            />
 
-              <div
-                v-if="allowAttachments"
-                class="mt-4 border-t border-gray-20 pt-4"
-              >
-                <BaseFileUploadMultiple
-                  v-model="form.attachments"
-                  :label="t('Attach files')"
-                  name="thread_attachments"
-                  size="small"
-                />
-              </div>
+            <BaseCheckbox
+              v-if="showPostNotification"
+              id="forum-thread-post-notification"
+              v-model="form.postNotification"
+              :label="t('Notify me by e-mail when somebody replies')"
+              name="post_notification"
+            />
 
-              <p
-                v-else-if="forum"
-                class="mt-4 border-t border-gray-20 pt-4 text-xs text-gray-500"
-              >
-                {{ t('Attachments are disabled for this forum') }}
-              </p>
-            </div>
+            <BaseFileUploadMultiple
+              v-if="allowAttachments"
+              v-model="form.attachments"
+              :label="t('Attach files')"
+              name="thread_attachments"
+              size="small"
+            />
+            <p
+              v-else-if="forum"
+              class="text-caption text-gray-90"
+            >
+              {{ t("Attachments are disabled for this forum") }}
+            </p>
           </div>
         </BaseAdvancedSettingsButton>
 
         <div class="flex flex-wrap justify-end gap-2">
           <BaseButton
             :label="t('Cancel')"
-            icon="back"
+            icon="close"
             :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
             type="tertiary-alternative"
           />
@@ -199,15 +160,19 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import { useCourseSettings } from "../../store/courseSettingStore"
@@ -225,7 +190,6 @@ const forum = ref(null)
 const gradebookCategories = ref([])
 const showPostNotification = computed(() => !courseSettingsStore.isSettingEnabled("hide_forum_notifications"))
 const isSubmitting = ref(false)
-const formSubmitted = ref(false)
 const advancedSettingsVisible = ref(false)
 const form = reactive({
   title: "",
@@ -286,7 +250,27 @@ const canSubmitThread = computed(
       0 === Number(forum.value?.locked || 0) &&
       1 === Number(forum.value?.allowNewThreads || 0)),
 )
-const hasMessage = computed(() => stripTags(form.text).trim().length > 0)
+
+// The grading fields exist only when the thread is graded.
+const rules = computed(() => ({
+  title: { required: helpers.withMessage(t("Title is required"), required) },
+  text: {
+    required: helpers.withMessage(t("Message is required"), (value) => stripTags(value).trim().length > 0),
+  },
+  gradebookCategoryId: {
+    selected: helpers.withMessage(t("Select assessment"), (value) => !form.gradebookEnabled || Boolean(value)),
+  },
+  threadQualifyMax: {
+    positive: helpers.withMessage(
+      t("Maximum score is required"),
+      (value) => !form.gradebookEnabled || Number(value) > 0,
+    ),
+  },
+  threadWeight: {
+    positive: helpers.withMessage(t("Weight is required"), (value) => !form.gradebookEnabled || Number(value) > 0),
+  },
+}))
+const v$ = useVuelidate(rules, form)
 
 function getForumAvailabilityStatus(item) {
   if (!item) {
@@ -318,20 +302,6 @@ function stripTags(value) {
   return element.textContent || element.innerText || ""
 }
 
-function isFormValid() {
-  const hasRequiredThreadFields = Boolean(form.title.trim() && hasMessage.value)
-
-  if (!hasRequiredThreadFields) {
-    return false
-  }
-
-  if (!form.gradebookEnabled) {
-    return true
-  }
-
-  return Boolean(form.gradebookCategoryId && Number(form.threadQualifyMax) > 0 && Number(form.threadWeight) > 0)
-}
-
 async function loadGradingOptions() {
   if (!isAllowedToEdit.value) {
     gradebookCategories.value = []
@@ -348,11 +318,20 @@ async function loadGradingOptions() {
   } catch (error) {
     console.error("Error loading forum grading options:", error)
     gradebookCategories.value = []
+    notifications.showErrorNotification(t("Could not retrieve thread grading"))
   }
 }
 
 async function loadInitialData() {
-  forum.value = await forumService.getForum(forumId.value, baseQuery.value)
+  try {
+    forum.value = await forumService.getForum(forumId.value, baseQuery.value)
+  } catch (error) {
+    console.error("Error fetching forum:", error)
+    notifications.showErrorNotification(t("Could not retrieve forums"))
+
+    return
+  }
+
   if (!showPostNotification.value) {
     form.postNotification = false
   }
@@ -360,14 +339,17 @@ async function loadInitialData() {
 }
 
 async function submitThread() {
-  formSubmitted.value = true
+  if (!(await v$.value.$validate())) {
+    // The grading fields are inside the advanced settings.
+    if (v$.value.gradebookCategoryId.$error || v$.value.threadQualifyMax.$error || v$.value.threadWeight.$error) {
+      advancedSettingsVisible.value = true
+    }
 
-  if (!isFormValid()) {
     return
   }
 
   if (!canSubmitThread.value) {
-    notifications.showErrorNotification(forumAvailabilityMessage.value || t("New threads are not allowed in this forum."))
+    notifications.showWarningNotification(forumAvailabilityMessage.value || t("New threads are not allowed in this forum."))
 
     return
   }

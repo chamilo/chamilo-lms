@@ -97,7 +97,7 @@
         </div>
       </div>
 
-      <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
+      <div>
         <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="item in reportTypes"

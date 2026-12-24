@@ -1,53 +1,37 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            :label="t('Session overview')"
-            :route="buildOverviewRoute()"
-            icon="back"
-            type="primary-text"
-          />
-          <BaseButton
-            :label="t('Users subscribed to this session')"
-            icon="account-multiple"
-            :type="isRegisteredView ? 'primary' : 'primary-text'"
-            @click="changeView(REGISTERED)"
-          />
-          <BaseButton
-            :label="t('Subscribe users to this session')"
-            icon="account-plus"
-            :type="isAvailableView ? 'primary' : 'primary-text'"
-            @click="changeView(AVAILABLE)"
+    <SectionHeader :title="t('Users')">
+      <BaseButton
+        :label="t('Session overview')"
+        :route="buildOverviewRoute()"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        :label="t('Enrolment by classes')"
+        :to-url="enrollmentByClassesUrl"
+        icon="sessions"
+        only-icon
+        type="success-text"
+      />
+    </SectionHeader>
+
+    <BaseRouteTabs
+      :selected-tab="isAvailableView ? 1 : 0"
+      :tabs="tabs"
+    />
+
+    <form @submit.prevent="applySearch">
+      <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-start">
+        <div class="min-w-64 flex-1">
+          <BaseInputText
+            id="course-session-user-search"
+            v-model="searchDraft"
+            :label="t('Search users')"
+            name="search"
           />
         </div>
-      </template>
-      <template #end>
-        <BaseButton
-          :label="t('Enrolment by classes')"
-          :to-url="enrollmentByClassesUrl"
-          icon="sessions"
-          only-icon
-          size="normal"
-          :tooltip="t('Enrolment by classes')"
-          type="success"
-        />
-      </template>
-    </BaseToolbar>
-
-    <form
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
-      @submit.prevent="applySearch"
-    >
-      <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-start">
-        <BaseInputText
-          id="course-session-user-search"
-          v-model="searchDraft"
-          class="min-w-64 flex-1"
-          :label="t('Search users')"
-          name="search"
-        />
         <BaseSelect
           v-if="isAvailableView"
           id="course-session-user-scope"
@@ -86,7 +70,7 @@
           <BaseButton
             :label="t('Clear search')"
             icon="close"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearSearch"
           />
         </div>
@@ -94,29 +78,16 @@
     </form>
 
     <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="selectedUserIds.length > 0"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 shadow-sm"
+      class="flex flex-wrap items-center justify-between gap-3"
     >
-      <span class="font-semibold text-gray-800">
+      <span class="font-semibold text-gray-90">
         {{ t("{0} users selected", [selectedUserIds.length]) }}
       </span>
       <div class="flex flex-wrap gap-2">
         <BaseButton
           :label="isAvailableView ? t('Subscribe') : t('Unsubscribe')"
-          :icon="isAvailableView ? 'account-plus' : 'user-delete'"
+          :icon="isAvailableView ? 'user-add' : 'user-delete'"
           size="small"
           :type="isAvailableView ? 'success' : 'danger'"
           @click="confirmBulkAction"
@@ -144,23 +115,24 @@
     >
       <Column class="w-12">
         <template #header>
-          <input
+          <BaseCheckbox
+            id="course-session-user-select-all"
+            v-model="allSelected"
             :aria-label="t('Select all')"
-            class="h-4 w-4 cursor-pointer rounded border-gray-30"
-            type="checkbox"
-            :checked="allSelected"
             :disabled="users.length === 0"
-            :indeterminate.prop="selectionIndeterminate"
-            @change="toggleAll($event.target.checked)"
+            :indeterminate="selectionIndeterminate"
+            label=""
+            name="select_all"
           />
         </template>
         <template #body="{ data }">
-          <input
+          <BaseCheckbox
+            :id="`course-session-user-select-${data.id}`"
+            v-model="selectedUserIds"
             :aria-label="t('Select user')"
-            class="h-4 w-4 cursor-pointer rounded border-gray-30"
-            type="checkbox"
-            :checked="selectedUserIds.includes(data.id)"
-            @change="toggleSelection(data.id, $event.target.checked)"
+            :value="data.id"
+            label=""
+            name="selected_users"
           />
         </template>
       </Column>
@@ -189,7 +161,7 @@
           <div class="flex items-center justify-center">
             <BaseButton
               :label="isAvailableView ? t('Subscribe') : t('Unsubscribe')"
-              :icon="isAvailableView ? 'account-plus' : 'user-delete'"
+              :icon="isAvailableView ? 'user-add' : 'user-delete'"
               only-icon
               size="small"
               :type="isAvailableView ? 'success-text' : 'danger-text'"
@@ -205,29 +177,30 @@
 <script setup>
 import { computed, onMounted, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import { useRoute, useRouter } from "vue-router"
+import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseRouteTabs from "../../components/basecomponents/BaseRouteTabs.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseSessionService from "../../services/courseSessionService"
+import { useNotification } from "../../composables/notification"
 
 const REGISTERED = "registered"
 const AVAILABLE = "available"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
-const router = useRouter()
 const { requireConfirmation } = useConfirmation()
 
 const sessionId = Number(route.params.sessionId)
 const users = ref([])
 const totalItems = ref(0)
 const loading = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const selectedUserIds = ref([])
 const searchDraft = ref("")
 const activeSearch = ref("")
@@ -244,11 +217,27 @@ const sortField = ref("lastname")
 const sortOrder = ref("asc")
 
 const currentView = computed(() => (route.query.view === AVAILABLE ? AVAILABLE : REGISTERED))
-const isRegisteredView = computed(() => currentView.value === REGISTERED)
 const isAvailableView = computed(() => currentView.value === AVAILABLE)
-const allSelected = computed(
-  () => users.value.length > 0 && users.value.every((user) => selectedUserIds.value.includes(user.id)),
+const tabs = computed(() =>
+  [
+    { title: t("Users subscribed to this session"), view: REGISTERED },
+    { title: t("Subscribe users to this session"), view: AVAILABLE },
+  ].map(({ title, view }) => ({
+    title,
+    to: { name: "CourseSessionUsers", params: { sessionId }, query: { ...route.query, view } },
+  })),
 )
+const allSelected = computed({
+  get: () => users.value.length > 0 && users.value.every((user) => selectedUserIds.value.includes(user.id)),
+  /**
+   * Selects every listed user, or clears the selection.
+   *
+   * @param {boolean} checked
+   */
+  set: (checked) => {
+    selectedUserIds.value = checked ? users.value.map((user) => user.id) : []
+  },
+})
 const selectionIndeterminate = computed(() => selectedUserIds.value.length > 0 && !allSelected.value)
 const scopeOptions = computed(() => [
   { label: t("All users"), value: "all" },
@@ -295,7 +284,6 @@ function requestParams() {
 
 async function loadUsers() {
   loading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await courseSessionService.getUsers(sessionId, requestParams())
@@ -311,7 +299,7 @@ async function loadUsers() {
     }
   } catch (error) {
     console.error("[CourseSession] Failed to load session users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -319,16 +307,6 @@ async function loadUsers() {
 
 function buildOverviewRoute() {
   return { name: "CourseSessionOverview", params: { sessionId }, query: { ...route.query, view: undefined } }
-}
-
-function changeView(view) {
-  selectedUserIds.value = []
-  page.value = 1
-  router.push({
-    name: "CourseSessionUsers",
-    params: { sessionId },
-    query: { ...route.query, view },
-  })
 }
 
 function applySearch() {
@@ -376,19 +354,6 @@ function onSort(event) {
   loadUsers()
 }
 
-function toggleSelection(userId, checked) {
-  if (checked) {
-    selectedUserIds.value = [...new Set([...selectedUserIds.value, userId])]
-    return
-  }
-
-  selectedUserIds.value = selectedUserIds.value.filter((id) => id !== userId)
-}
-
-function toggleAll(checked) {
-  selectedUserIds.value = checked ? users.value.map((user) => user.id) : []
-}
-
 function confirmSingleAction(user) {
   requireConfirmation({
     message: isAvailableView.value
@@ -409,20 +374,18 @@ function confirmBulkAction() {
 
 async function runAction(userIds) {
   loading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = isAvailableView.value
       ? await courseSessionService.subscribeUsers(sessionId, userIds)
       : await courseSessionService.unsubscribeUsers(sessionId, userIds)
 
-    successMessage.value = response.message ? t(response.message) : t("Update successful")
+    showSuccessNotification(response.message ? t(response.message) : t("Update successful"))
     selectedUserIds.value = []
     await loadUsers()
   } catch (error) {
     console.error("[CourseSession] Failed to update session users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }

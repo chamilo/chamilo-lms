@@ -28,11 +28,11 @@
 
     <div
       v-if="isMenuOpen"
-      class="absolute end-0 top-full z-50 mt-2 w-max min-w-[15rem] max-w-[calc(100vw-1rem)] rounded-2xl border border-gray-200 bg-white p-2 shadow-lg"
+      class="absolute end-0 top-full z-50 mt-2 w-max min-w-[15rem] max-w-[calc(100vw-1rem)] rounded-2xl border border-gray-25 bg-white p-2 shadow-lg"
       role="menu"
       @click.stop
     >
-      <div class="mb-2 flex items-center gap-2 px-2 text-sm font-semibold text-gray-700">
+      <div class="mb-2 flex items-center gap-2 px-2 text-body-2 font-semibold text-gray-90">
         <span
           class="mdi mdi-format-size text-lg text-primary"
           aria-hidden="true"
@@ -43,7 +43,7 @@
       <div class="grid grid-cols-3 gap-1">
         <button
           type="button"
-          class="rounded-xl px-2 py-2 text-sm font-bold transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary"
+          class="rounded-xl px-2 py-2 text-body-2 font-bold transition hover:bg-gray-15 focus:outline-none focus:ring-2 focus:ring-primary"
           :class="{ 'cursor-not-allowed opacity-40': decreaseDisabled }"
           :disabled="decreaseDisabled"
           :aria-label="t('Decrease the font size')"
@@ -56,7 +56,7 @@
 
         <button
           type="button"
-          class="rounded-xl px-2 py-2 text-base font-bold transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary"
+          class="rounded-xl px-2 py-2 text-base font-bold transition hover:bg-gray-15 focus:outline-none focus:ring-2 focus:ring-primary"
           :class="{ 'bg-primary text-white hover:bg-primary': 0 === fontSizeStep }"
           :aria-label="t('Reset the font size')"
           :title="t('Reset the font size')"
@@ -68,7 +68,7 @@
 
         <button
           type="button"
-          class="rounded-xl px-2 py-2 text-lg font-bold transition hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary"
+          class="rounded-xl px-2 py-2 text-lg font-bold transition hover:bg-gray-15 focus:outline-none focus:ring-2 focus:ring-primary"
           :class="{ 'cursor-not-allowed opacity-40': increaseDisabled }"
           :disabled="increaseDisabled"
           :aria-label="t('Increase the font size')"

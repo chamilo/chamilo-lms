@@ -1,297 +1,191 @@
 <template>
-  <LayoutFormGeneric>
-    <template #header>
-      <BaseIcon icon="robot" />
-      {{ t("Generate glossary terms") }}
-    </template>
+  <div>
+    <SectionHeader :title="t('Generate glossary terms')">
+      <BaseButton
+        :disabled="isBusy"
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBack"
+      />
+    </SectionHeader>
 
-    <div class="space-y-5">
-      <!-- Permission / helper -->
-      <div class="rounded-2xl border border-gray-25 bg-white p-4 text-sm">
-        <div
-          v-if="!canEditGlossary"
-          class="text-danger"
-        >
-          {{ t("You do not have permission to generate glossary terms.") }}
-        </div>
+    <BaseMessage
+      v-if="!canEditGlossary"
+      type="danger"
+    >
+      {{ t("You do not have permission to generate glossary terms.") }}
+    </BaseMessage>
 
-        <div
-          v-else
-          class="space-y-2"
-        >
-          <div class="flex flex-wrap items-center gap-2">
-            <span
-              class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1 text-xs"
-            >
-              <span class="font-semibold">1</span> {{ t("Generate") }}
-            </span>
-            <i
-              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-40 text-base"
-              aria-hidden="true"
-            ></i>
-            <span
-              class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1 text-xs"
-            >
-              <span class="font-semibold">2</span> {{ t("Import") }}
-            </span>
-          </div>
+    <template v-else>
+      <p class="mb-4">
+        {{
+          t("Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.")
+        }}
+      </p>
 
-          <p class="text-gray-60 text-xs">
-            Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.
-          </p>
-        </div>
-      </div>
+      <BaseMessage
+        v-if="providers.length === 0"
+        class="mb-5"
+        type="warning"
+      >
+        {{ noProviderMessage }}
+      </BaseMessage>
 
-      <!-- Settings -->
-      <div class="rounded-2xl border border-gray-25 bg-white p-4">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <div class="md:col-span-1">
-            <label class="block text-sm font-medium mb-1">
-              {{ t("Generate") }}
-            </label>
-
-            <div class="flex items-center gap-2">
-              <input
-                v-model.number="n"
-                type="number"
-                min="1"
-                max="200"
-                class="w-full rounded-xl border border-gray-25 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-25"
-                :disabled="isBusy || !canEditGlossary"
-              />
-              <button
-                type="button"
-                class="shrink-0 rounded-xl border border-gray-25 px-3 py-2 text-sm hover:bg-gray-15 disabled:opacity-50 disabled:cursor-not-allowed"
-                :disabled="isBusy || !canEditGlossary"
-                @click="resetToDefaults"
-                title="Reset prompt to default"
-              >
-                <i
-                  class="mdi mdi-refresh"
-                  aria-hidden="true"
-                ></i>
-              </button>
-            </div>
-
-            <p class="text-xs text-gray-60 mt-1">1–200</p>
-          </div>
-
-          <div class="md:col-span-2">
-            <label class="block text-sm font-medium mb-1">AI provider</label>
-
-            <select
-              v-model="aiProvider"
-              class="w-full rounded-xl border border-gray-25 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-25 disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="isBusy || !canEditGlossary || providers.length === 0"
-            >
-              <option
-                v-for="p in providers"
-                :key="p.key"
-                :value="p.key"
-              >
-                {{ p.label }}
-              </option>
-            </select>
-
-            <p
-              v-if="providers.length === 0"
-              class="text-xs text-danger mt-1"
-            >
-              {{ noProviderMessage }}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Document source -->
-      <div class="rounded-2xl border border-gray-25 bg-white p-4">
-        <div class="space-y-3">
-          <div>
-            <label class="block text-sm font-medium mb-1">
-              {{ t("Source document") }}
-            </label>
-
-            <select
-              v-model="selectedResourceFileId"
-              class="w-full rounded-xl border border-gray-25 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-25 disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="isBusy || !canEditGlossary"
-            >
-              <option value="0">
-                {{ t("Use the current course context") }}
-              </option>
-              <option
-                v-for="doc in documentSources"
-                :key="doc.resource_file_id"
-                :value="String(doc.resource_file_id)"
-              >
-                {{ doc.title }} — {{ doc.filename }}
-              </option>
-            </select>
-
-            <p
-              v-if="documentSourcesLoading"
-              class="text-xs text-gray-60 mt-1"
-            >
-              {{ t("Loading documents...") }}
-            </p>
-            <p
-              v-else-if="documentSources.length === 0"
-              class="text-xs text-gray-60 mt-1"
-            >
-              {{ t("No compatible PDF or TXT document was found in this course.") }}
-            </p>
-            <p
-              v-else
-              class="text-xs text-gray-60 mt-1"
-            >
-              {{ t("Select a PDF or TXT document to generate terms only from that document.") }}
-            </p>
-          </div>
-
-          <div
-            v-if="selectedDocument"
-            class="rounded-xl border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-800"
-          >
-            <div class="font-semibold">
-              {{ t("Confidentiality warning") }}
-            </div>
-            <div class="mt-1">
-              {{
-                t(
-                  "If the selected AI provider is not a sovereign service, the selected document content may be sent to an external service. Do not continue with confidential information unless this is allowed by your organization.",
-                )
-              }}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Prompt -->
-      <div class="rounded-2xl border border-gray-25 bg-white p-4">
-        <div class="flex items-center justify-between gap-3 mb-2">
-          <label class="block text-sm font-medium">Prompt</label>
-
-          <div class="flex items-center gap-2">
-            <button
-              type="button"
-              class="rounded-xl border border-gray-25 px-3 py-2 text-xs hover:bg-gray-15 disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="isBusy || !canEditGlossary || !!selectedDocument"
-              @click="applyDefaultPrompt(true)"
-              title="Restore default prompt"
-            >
-              Restore default
-            </button>
-          </div>
-        </div>
-
-        <textarea
-          v-model="prompt"
-          rows="6"
-          class="w-full rounded-xl border border-gray-25 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-25 disabled:opacity-50 disabled:cursor-not-allowed"
-          :disabled="isBusy || !canEditGlossary || !!selectedDocument"
-          @input="promptDirty = true"
+      <div class="grid grid-cols-1 gap-x-4 md:grid-cols-3">
+        <BaseInputNumber
+          id="glossary-ai-terms"
+          v-model="n"
+          :disabled="isBusy"
+          :label="t('Number of terms')"
+          :max="200"
+          :min="1"
         />
-        <p
-          v-if="selectedDocument"
-          class="text-xs text-gray-60 mt-2"
-        >
-          {{ t("When a document is selected, the prompt is fixed so the generation uses only that document content.") }}
-        </p>
-        <p
-          v-else
-          class="text-xs text-gray-60 mt-2"
-        >
-          Tip: keep the requested format (term line, definition next line, blank line between items) for best imports.
-        </p>
-
-        <div class="mt-4 flex flex-wrap gap-2">
-          <BaseButton
-            :label="t('Back')"
-            icon="back"
-            type="tertiary-alternative"
-            :disabled="isBusy"
-            @click="goBack"
-          />
-          <BaseButton
-            :label="t('Generate')"
-            icon="send"
-            type="success"
-            :disabled="!canGenerate"
-            @click="runGeneration"
+        <div class="md:col-span-2">
+          <BaseSelect
+            id="glossary-ai-provider"
+            v-model="aiProvider"
+            :disabled="isBusy || providers.length === 0"
+            :label="t('AI provider')"
+            :options="providers"
+            name="ai_provider"
+            option-label="label"
+            option-value="key"
           />
         </div>
       </div>
 
-      <!-- Result -->
+      <BaseSelect
+        id="glossary-ai-document"
+        v-model="selectedResourceFileId"
+        :disabled="isBusy"
+        :is-loading="documentSourcesLoading"
+        :label="t('Source document')"
+        :message-text="documentSourceHelp"
+        :options="documentSourceOptions"
+        name="source_document"
+      />
+
+      <BaseMessage
+        v-if="selectedDocument"
+        :title="t('Confidentiality warning')"
+        class="mb-5"
+        type="warning"
+      >
+        {{
+          t(
+            "If the selected AI provider is not a sovereign service, the selected document content may be sent to an external service. Do not continue with confidential information unless this is allowed by your organization.",
+          )
+        }}
+      </BaseMessage>
+
+      <BaseTextArea
+        id="glossary-ai-prompt"
+        v-model="prompt"
+        :disabled="isBusy || Boolean(selectedDocument)"
+        label="Prompt"
+        name="prompt"
+        rows="6"
+        @input="promptDirty = true"
+      />
+      <small class="mb-4 block">
+        {{
+          selectedDocument
+            ? t("When a document is selected, the prompt is fixed so the generation uses only that document content.")
+            : t(
+                "Tip: keep the requested format (term line, definition next line, blank line between items) for best imports.",
+              )
+        }}
+      </small>
+
+      <div class="flex flex-wrap gap-4">
+        <BaseButton
+          :disabled="isBusy || Boolean(selectedDocument)"
+          :label="t('Restore default prompt')"
+          icon="refresh"
+          type="tertiary-alternative"
+          @click="resetToDefaults"
+        />
+        <BaseButton
+          :disabled="!canGenerate"
+          :label="t('Generate')"
+          icon="robot"
+          type="success"
+          @click="runGeneration"
+        />
+      </div>
+
       <div
         v-if="generatedText !== null"
-        class="rounded-2xl border border-gray-25 bg-white p-4"
+        class="mt-6"
       >
-        <div class="flex items-center justify-between gap-3 mb-2">
-          <label class="block text-sm font-medium"> Result (edit before import) </label>
-
-          <span class="text-xs text-gray-60"> Detected terms: {{ detectedCount }} </span>
-        </div>
-
-        <textarea
-          v-model="generatedText"
-          rows="12"
-          class="w-full rounded-xl border border-gray-25 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-25 disabled:opacity-50 disabled:cursor-not-allowed"
-          :disabled="isBusy || !canEditGlossary"
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Result (edit before import)')"
+          size="3"
         />
+        <BaseTextArea
+          id="glossary-ai-result"
+          v-model="generatedText"
+          :disabled="isBusy"
+          label="Terms"
+          name="generated_text"
+          rows="12"
+        />
+        <small class="mb-4 block">{{ t("Detected terms: {0}", [detectedCount]) }}</small>
 
-        <div class="mt-4 flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-4">
           <BaseButton
+            :disabled="!canImport"
             :label="t('Import')"
             icon="import"
             type="success"
-            :disabled="!canImport"
             @click="importTerms"
           />
-
           <span
             v-if="importProgress"
-            class="text-xs text-gray-60"
+            class="text-caption"
           >
-            Importing {{ importProgress.current }}/{{ importProgress.total }}…
+            {{ importProgress.current }} / {{ importProgress.total }}
           </span>
         </div>
 
-        <div
+        <BaseMessage
           v-if="importReport"
-          class="mt-4 rounded-2xl border border-gray-25 bg-gray-15 p-4 text-sm"
+          :type="importReport.errors.length ? 'warning' : 'success'"
+          class="mt-4"
         >
-          <div class="grid grid-cols-1 gap-2 md:grid-cols-3">
-            <div><b>Created:</b> {{ importReport.created }}</div>
-            <div><b>Skipped:</b> {{ importReport.skipped }}</div>
-            <div><b>Errors:</b> {{ importReport.errors.length }}</div>
-          </div>
-
-          <div
+          <p>{{ t("Created") }}: {{ importReport.created }}</p>
+          <p>{{ t("Skipped") }}: {{ importReport.skipped }}</p>
+          <p>{{ t("Errors") }}: {{ importReport.errors.length }}</p>
+          <ul
             v-if="importReport.errors.length"
-            class="mt-3"
+            class="ms-5 mt-2 list-disc"
           >
-            <ul class="list-disc ms-5 space-y-1">
-              <li
-                v-for="(e, idx) in importReport.errors"
-                :key="idx"
-              >
-                {{ e }}
-              </li>
-            </ul>
-          </div>
-        </div>
+            <li
+              v-for="(e, idx) in importReport.errors"
+              :key="idx"
+            >
+              {{ e }}
+            </li>
+          </ul>
+        </BaseMessage>
       </div>
-    </div>
-  </LayoutFormGeneric>
+    </template>
+  </div>
 </template>
+
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
-import LayoutFormGeneric from "../../components/layout/LayoutFormGeneric.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import glossaryService from "../../services/glossaryService"
 import { useNotification } from "../../composables/notification"
@@ -340,6 +234,24 @@ const selectedDocument = computed(() => {
   }
 
   return documentSources.value.find((doc) => String(doc.resource_file_id) === id) || null
+})
+
+const documentSourceOptions = computed(() => [
+  { label: t("Use the current course context"), value: "0" },
+  ...documentSources.value.map((doc) => ({
+    label: `${doc.title} — ${doc.filename}`,
+    value: String(doc.resource_file_id),
+  })),
+])
+
+const documentSourceHelp = computed(() => {
+  if (documentSourcesLoading.value) {
+    return t("Loading documents...")
+  }
+
+  return documentSources.value.length
+    ? t("Select a PDF or TXT document to generate terms only from that document.")
+    : t("No compatible PDF or TXT document was found in this course.")
 })
 
 const selectedDocumentMode = computed(() => String(selectedDocument.value?.mode || ""))

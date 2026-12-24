@@ -1,20 +1,21 @@
 <template>
   <section class="space-y-6">
+    <SectionHeader :title="form.isNew ? t('Add') : t('Edit')" />
+
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -22,106 +23,95 @@
       novalidate
       @submit.prevent="saveItem"
     >
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon icon="edit" />
-            <span>{{ form.isNew ? t("Add") : t("Edit") }}</span>
-          </div>
-        </template>
+      <div class="space-y-5">
+        <BaseSelect
+          v-if="form.templates.length"
+          id="portfolio_template"
+          v-model="selectedTemplateId"
+          :label="t('Template')"
+          name="templateId"
+          :options="templateOptions"
+          allow-clear
+          @change="applyTemplate"
+        />
 
-        <div class="space-y-5">
-          <BaseSelect
-            v-if="form.templates.length"
-            id="portfolio_template"
-            v-model="selectedTemplateId"
-            :label="t('Template')"
-            name="templateId"
-            :options="templateOptions"
-            allow-clear
-            @change="applyTemplate"
-          />
+        <BaseTinyEditor
+          v-if="form.titleAsHtml"
+          v-model="form.title"
+          editor-id="portfolio_title"
+          :editor-config="titleEditorConfig"
+          :full-page="false"
+          :title="t('Title')"
+          required
+        />
+        <BaseInputText
+          v-else
+          id="portfolio_title"
+          v-model="form.title"
+          :error-text="t('Title is required')"
+          :form-submitted="formSubmitted"
+          :is-invalid="formSubmitted && !plainText(form.title)"
+          :label="t('Title')"
+          maxlength="255"
+          name="title"
+          required
+        />
 
-          <BaseTinyEditor
-            v-if="form.titleAsHtml"
-            v-model="form.title"
-            editor-id="portfolio_title"
-            :editor-config="titleEditorConfig"
-            :full-page="false"
-            :title="t('Title')"
-            required
-          />
-          <BaseInputText
-            v-else
-            id="portfolio_title"
-            v-model="form.title"
-            :error-text="t('Title is required')"
-            :form-submitted="formSubmitted"
-            :is-invalid="formSubmitted && !plainText(form.title)"
-            :label="t('Title')"
-            maxlength="255"
-            name="title"
-            required
-          />
+        <BaseTinyEditor
+          v-model="form.content"
+          editor-id="portfolio_content"
+          :editor-config="contentEditorConfig"
+          :full-page="false"
+          :title="t('Content')"
+          required
+        />
 
-          <BaseTinyEditor
-            v-model="form.content"
-            editor-id="portfolio_content"
-            :editor-config="contentEditorConfig"
-            :full-page="false"
-            :title="t('Content')"
-            required
-          />
+        <BaseSelect
+          v-if="categoryOptions.length"
+          id="portfolio_category"
+          v-model="form.categoryId"
+          :label="t('Category')"
+          name="categoryId"
+          :options="categoryOptions"
+          allow-clear
+        />
 
-          <BaseSelect
-            v-if="categoryOptions.length"
-            id="portfolio_category"
-            v-model="form.categoryId"
-            :label="t('Category')"
-            name="categoryId"
-            :options="categoryOptions"
-            allow-clear
-          />
+        <BaseMultiSelect
+          v-if="form.mode === 'course' && form.tags.length"
+          v-model="form.tagIds"
+          input-id="portfolio_tags"
+          :label="t('Tags')"
+          :options="form.tags"
+          option-label="label"
+          option-value="id"
+        />
 
-          <BaseMultiSelect
-            v-if="form.mode === 'course' && form.tags.length"
-            v-model="form.tagIds"
-            input-id="portfolio_tags"
-            :label="t('Tags')"
-            :options="form.tags"
-            option-label="label"
-            option-value="id"
-          />
+        <BaseSelect
+          id="portfolio_visibility"
+          v-model="form.visibility"
+          :label="t('Visibility')"
+          name="visibility"
+          :options="visibilityOptions"
+        />
 
-          <BaseSelect
-            id="portfolio_visibility"
-            v-model="form.visibility"
-            :label="t('Visibility')"
-            name="visibility"
-            :options="visibilityOptions"
-          />
+        <BaseMultiSelect
+          v-if="form.advancedSharingEnabled && Number(form.visibility) === 3"
+          v-model="form.recipientIds"
+          input-id="portfolio_recipients"
+          :label="t('Choose recipients')"
+          :options="form.recipientOptions"
+          option-label="fullName"
+          option-value="id"
+        />
+      </div>
 
-          <BaseMultiSelect
-            v-if="form.advancedSharingEnabled && Number(form.visibility) === 3"
-            v-model="form.recipientIds"
-            input-id="portfolio_recipients"
-            :label="t('Choose recipients')"
-            :options="form.recipientOptions"
-            option-label="fullName"
-            option-value="id"
-          />
-        </div>
-      </BaseCard>
-
-      <BaseCard v-if="form.extraFields.length">
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon icon="settings" />
-            <span>{{ t("Additional fields") }}</span>
-          </div>
-        </template>
-
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div v-if="form.extraFields.length">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Additional fields')"
+          size="3"
+        />
+        <div class="grid grid-cols-1 gap-x-4 md:grid-cols-2">
           <template
             v-for="field in form.extraFields"
             :key="field.id"
@@ -163,31 +153,17 @@
               :help-text="field.help"
             />
 
-            <div
-              v-else-if="[16, 18].includes(Number(field.type))"
-              class="space-y-2"
-            >
-              <label
-                class="block text-sm font-medium text-gray-90"
-                :for="`portfolio_extra_file_${field.id}`"
-              >
-                {{ field.label }}
-              </label>
-              <div
-                v-if="field.assetName"
-                class="text-xs text-gray-500"
-              >
-                {{ field.assetName }}
-              </div>
-              <input
+            <div v-else-if="[16, 18].includes(Number(field.type))">
+              <BaseFileUpload
                 :id="`portfolio_extra_file_${field.id}`"
                 :accept="Number(field.type) === 16 ? 'image/png,image/jpeg,image/gif' : undefined"
-                class="block w-full rounded-lg border border-gray-30 bg-white px-3 py-2 text-sm"
+                :field-label="field.label"
+                :help-text="[field.assetName, field.help].filter(Boolean).join(' · ')"
+                :label="t('Upload file')"
                 :name="`extraFile_${field.id}`"
-                type="file"
-                @change="selectExtraFile(field.id, $event)"
+                @file-removed="delete form.extraFiles[field.id]"
+                @file-selected="form.extraFiles[field.id] = $event"
               />
-              <small v-if="field.help">{{ field.help }}</small>
             </div>
 
             <BaseInputText
@@ -200,16 +176,14 @@
             />
           </template>
         </div>
-      </BaseCard>
+      </div>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon icon="attachment" />
-            <span>{{ t("Attachments") }}</span>
-          </div>
-        </template>
-
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Attachments')"
+          size="3"
+        />
         <div class="space-y-4">
           <div
             v-if="form.attachments.length"
@@ -218,11 +192,11 @@
             <div
               v-for="attachment in form.attachments"
               :key="attachment.id"
-              class="flex items-center justify-between gap-3 rounded-lg border border-gray-20 p-3"
+              class="flex items-center gap-2"
             >
               <a
                 :href="attachment.downloadUrl"
-                class="min-w-0 truncate text-sm text-primary hover:underline"
+                class="min-w-0 truncate text-body-2 text-primary hover:underline"
               >
                 {{ attachment.filename }}
               </a>
@@ -255,11 +229,11 @@
             />
           </div>
         </div>
-      </BaseCard>
+      </div>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :route="listRoute"
@@ -282,15 +256,16 @@ import { computed, reactive, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import portfolioService from "../../services/portfolioService"
 
@@ -439,11 +414,6 @@ function applyTemplate() {
   form.categoryId = template.categoryId || null
 }
 
-function selectExtraFile(fieldId, event) {
-  const file = event.target?.files?.[0]
-  if (file) form.extraFiles[fieldId] = file
-}
-
 function toastError(error) {
   return error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
 }
@@ -478,7 +448,6 @@ async function deleteAttachment(attachment) {
 async function saveItem() {
   formSubmitted.value = true
   if (!plainText(form.title) || !plainText(form.content)) {
-    showWarningNotification(t("Please complete all required fields."))
     return
   }
   if (Number(form.visibility) === 3 && form.recipientIds.length === 0) {

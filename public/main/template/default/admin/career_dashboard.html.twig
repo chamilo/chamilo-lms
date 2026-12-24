@@ -13,7 +13,7 @@
                         <div class="text-body-2 font-semibold text-gray-90">
                             {{ 'Filter'|get_lang }}
                         </div>
-                        <div class="text-tiny text-gray-50 mt-1">
+                        <div class="text-tiny text-gray-90 mt-1">
                             {{ 'Career'|get_lang }}
                         </div>
                     </div>
@@ -57,7 +57,7 @@
                                     </div>
 
                                     {% if item.description is not empty %}
-                                        <div class="mt-1 text-body-2 text-gray-50">
+                                        <div class="mt-1 text-body-2 text-gray-90">
                                             {{ item.description }}
                                         </div>
                                     {% endif %}
@@ -74,7 +74,7 @@
                             <div class="mt-4">
                                 <div class="overflow-x-auto">
                                     <table class="w-full min-w-full table-auto">
-                                        <thead class="bg-gray-15 text-tiny uppercase tracking-wide text-gray-50">
+                                        <thead class="bg-gray-15 text-tiny uppercase tracking-wide text-gray-90">
                                         <tr class="border-b border-gray-20">
                                             <th class="px-3 py-2 font-semibold text-start">
                                                 {{ 'Promotions' | get_lang }}
@@ -112,8 +112,8 @@
                                                     </td>
 
                                                     {% if line == 1 %}
-                                                        <td class="px-3 py-3 text-gray-50">&nbsp;</td>
-                                                        <td class="px-3 py-3 text-gray-50">&nbsp;</td>
+                                                        <td class="px-3 py-3 text-gray-90">&nbsp;</td>
+                                                        <td class="px-3 py-3 text-gray-90">&nbsp;</td>
                                                     {% endif %}
                                                 </tr>
 
@@ -133,7 +133,7 @@
 
                                                         <td class="px-3 py-3 align-top">
                                                             {% if session.courses is empty %}
-                                                                <span class="text-body-2 text-gray-50">
+                                                                <span class="text-body-2 text-gray-90">
                                                                         {{ 'No courses'|get_lang }}
                                                                     </span>
                                                             {% else %}

@@ -1862,7 +1862,7 @@ class TrackingCourseLog
                 $tabClass .= 'admin-report-card-active text-gray-90 shadow-sm';
             } else {
                 // Inactive pill
-                $tabClass .= 'text-gray-60 hover:bg-gray-15 hover:text-gray-90';
+                $tabClass .= 'text-gray-90 hover:bg-gray-15 hover:text-gray-90';
             }
 
             $attrs = [

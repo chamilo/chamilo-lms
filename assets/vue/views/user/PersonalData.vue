@@ -77,20 +77,20 @@
           <BaseButton
             :label="t('Download as JSON-LD')"
             icon="file-export"
-            type="black"
+            type="primary"
             @click="openExportDialog('download-json')"
           />
           <BaseButton
             :label="t('Download as XML')"
             icon="file-export"
-            type="black"
+            type="primary"
             @click="openExportDialog('download-xml')"
           />
           <BaseButton
             v-if="exportOptions.allowExportToUrl"
             :label="t('Send to a URL')"
             icon="send"
-            type="black"
+            type="primary"
             @click="openExportDialog('push')"
           />
         </div>
@@ -134,38 +134,43 @@
           <p>
             {{ t("Legal agreement accepted") }}
             <BaseIcon
-              class="text-green-500"
+              class="text-success"
               icon="check"
               size="small"
             />
           </p>
           <p>{{ t("Date") }}: {{ legalStatus.acceptDate }}</p>
 
-          <div class="mt-3 p-3 rounded bg-blue-50 text-sm text-blue-800">
+          <BaseMessage
+            class="mt-3"
+            type="info"
+          >
             <p>
               {{
                 t("Your legal agreement remains active until any withdrawal request has been reviewed and processed.")
               }}
             </p>
-          </div>
+          </BaseMessage>
 
-          <div
+          <BaseMessage
             v-if="legalWithdrawalRequestPending"
-            class="mt-3 p-3 rounded bg-amber-50 text-sm text-amber-800"
+            class="mt-3"
+            type="warning"
           >
             <p>{{ t("Your legal consent withdrawal request is pending review.") }}</p>
-          </div>
+          </BaseMessage>
 
-          <div
+          <BaseMessage
             v-if="accountDeletionRequestPending"
-            class="mt-3 p-3 rounded bg-amber-50 text-sm text-amber-800"
+            class="mt-3"
+            type="warning"
           >
             <p>{{ t("Your account deletion request is pending review.") }}</p>
-          </div>
+          </BaseMessage>
 
           <div v-if="termsAndConditions?.items?.length">
             <div class="p-4">
-              <p class="text-sm text-gray-600">
+              <p class="text-body-2 text-gray-90">
                 {{ t("Why do you want to request the withdrawal of your legal consent?") }}
               </p>
             </div>
@@ -187,7 +192,7 @@
 
               <div
                 v-if="isSubmittingDeleteLegalRequest"
-                class="text-sm text-blue-700"
+                class="text-body-2 text-primary"
               >
                 {{ t("Submitting your legal consent withdrawal request...") }}
               </div>
@@ -220,7 +225,7 @@
 
               <div
                 v-if="isSubmittingDeleteAccountRequest"
-                class="text-sm text-blue-700"
+                class="text-body-2 text-primary"
               >
                 {{ t("Submitting your account deletion request...") }}
               </div>
@@ -241,7 +246,7 @@
         <div v-else-if="canAcceptTerms">
           <div
             v-if="isSubmittingAcceptTerms"
-            class="mb-2 text-sm text-blue-700"
+            class="mb-2 text-body-2 text-primary"
           >
             {{ t("Submitting your acceptance...") }}
           </div>
@@ -274,7 +279,7 @@
 
         <p
           v-if="term.subtitle"
-          class="text-sm text-gray-500 mb-2"
+          class="text-body-2 text-gray-90 mb-2"
         >
           <em>{{ term.subtitle }}</em>
         </p>
@@ -289,7 +294,7 @@
 
       <p
         v-if="termsAndConditions.date_text"
-        class="text-sm text-gray-500 mt-4"
+        class="text-body-2 text-gray-90 mt-4"
       >
         {{ termsAndConditions.date_text }}
       </p>
@@ -349,6 +354,7 @@ import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import socialService from "../../services/socialService"
 import { useSecurityStore } from "../../store/securityStore"

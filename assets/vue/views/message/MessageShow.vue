@@ -1,14 +1,14 @@
 <template>
   <div v-if="item">
-    <nav class="mb-3 flex items-center gap-2 text-sm text-gray-500">
+    <nav class="mb-3 flex items-center gap-2 text-body-2 text-gray-90">
       <BaseAppLink
         :to="{ name: 'MessageList', query: listQuery }"
         class="text-primary hover:underline"
       >
         {{ t("Messages") }}
       </BaseAppLink>
-      <span class="text-gray-300">/</span>
-      <span class="text-gray-700 line-clamp-1">{{ item.title }}</span>
+      <span class="text-gray-90">/</span>
+      <span class="text-gray-90 line-clamp-1">{{ item.title }}</span>
     </nav>
 
     <SectionHeader :title="item.title">

@@ -5,7 +5,7 @@
     <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
             <h1 class="text-3xl font-bold text-gray-90">{{ 'Content search'|trans }}</h1>
-            <p class="mt-2 text-base text-gray-70">{{ 'Search indexed content across all courses.'|trans }}</p>
+            <p class="mt-2 text-base text-gray-90">{{ 'Search indexed content across all courses.'|trans }}</p>
         </div>
 
         <form
@@ -24,7 +24,7 @@
             </div>
             <button
                 type="submit"
-                class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary/90"
+                class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:opacity-90"
             >
                 <span class="mdi mdi-magnify"></span>
                 {{ 'Search'|trans }}
@@ -39,22 +39,22 @@
     {% endif %}
 
     {% if error %}
-        <div class="rounded-lg border border-red-20 bg-red-10 p-4 text-red-70">
+        <div class="rounded-lg border border-danger-border bg-danger-light p-4 text-gray-90">
             {{ 'Search error'|trans }}
         </div>
     {% elseif query is empty %}
-        <div class="rounded-lg border border-gray-20 bg-white p-4 text-gray-60">
+        <div class="rounded-lg border border-gray-20 bg-white p-4 text-gray-90">
             {{ 'Enter a keyword to search indexed documents.'|trans }}
         </div>
     {% elseif visible_total == 0 %}
-        <div class="rounded-lg border border-gray-20 bg-white p-4 text-gray-60">
+        <div class="rounded-lg border border-gray-20 bg-white p-4 text-gray-90">
             {{ 'No results found'|trans }} "{{ query }}".
         </div>
     {% endif %}
 
     {% if query is not empty and not error and (visible_total > 0 or total_pages > 1) %}
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-gray-60">
+            <p class="text-sm text-gray-90">
                 {% if show_unlinked %}
                     {{ 'Showing %d of %d result(s) for %s.'|trans|format(visible_total, matching_total, query) }}
                 {% else %}
@@ -62,7 +62,7 @@
                 {% endif %}
 
                 {% if total_pages > 1 %}
-                    <span class="mx-1 text-gray-40">•</span>
+                    <span class="mx-1 text-gray-90">•</span>
                     {{ 'Page'|trans }} {{ current_page }} / {{ total_pages }}
                 {% endif %}
             </p>
@@ -76,7 +76,7 @@
         </div>
 
         {% if not show_unlinked %}
-            <div class="rounded-lg border border-blue-20 bg-blue-10 p-3 text-sm text-blue-70">
+            <div class="rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">
                 {{ 'Results you cannot access are hidden by configuration.'|trans }}
             </div>
         {% endif %}
@@ -120,7 +120,7 @@
                                     loading="lazy"
                                 >
                             {% else %}
-                                <span class="mdi {{ thumbnailIcon }} text-4xl text-gray-80"></span>
+                                <span class="mdi {{ thumbnailIcon }} text-4xl text-gray-90"></span>
                             {% endif %}
                         </div>
 
@@ -143,9 +143,9 @@
                                         </h2>
                                     </div>
 
-                                    <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-70">
+                                    <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-gray-90">
                                         {% if not isAccessible %}
-                                            <span class="rounded-full bg-red-10 px-2 py-1 text-red-70">{{ 'Restricted'|trans }}</span>
+                                            <span class="rounded-full bg-danger-light px-2 py-1 text-gray-90">{{ 'Restricted'|trans }}</span>
                                         {% endif %}
 
                                         {% if courseTitle %}
@@ -156,16 +156,16 @@
                                         {% endif %}
 
                                         {% if courseCode %}
-                                            <span class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-80">{{ courseCode }}</span>
+                                            <span class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-90">{{ courseCode }}</span>
                                         {% endif %}
 
                                         {% if data.session_title|default('') %}
                                             <span>{{ 'Session'|trans }}: {{ data.session_title }}</span>
                                         {% endif %}
 
-                                        <span class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-80">{{ toolLabel }}</span>
+                                        <span class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-90">{{ toolLabel }}</span>
                                         {% if kind == 'document' and (fileExt or filetype) %}
-                                            <span class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-80">{{ fileExt ? fileExt|upper : (filetype == 'file' ? 'File'|trans : filetype) }}</span>
+                                            <span class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-90">{{ fileExt ? fileExt|upper : (filetype == 'file' ? 'File'|trans : filetype) }}</span>
                                         {% endif %}
                                         <span>•</span>
                                         <span>{{ result.score }}%</span>
@@ -176,7 +176,7 @@
                                     {% if openUrl and isAccessible %}
                                         <a
                                             href="{{ openUrl }}"
-                                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary/90"
+                                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:opacity-90"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                         >

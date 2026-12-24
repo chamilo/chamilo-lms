@@ -1,32 +1,34 @@
 <template>
   <div>
-    <SectionHeader :title="thread?.title || t('Posts')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="thread?.title || t('Posts')">
+      <BaseButton
+        v-if="lpId && !isLearningPathContext"
+        :label="t('Back to learning path')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBackToLearningPath"
+      />
       <BaseButton
         v-if="!isLearningPathContext"
         :label="t('Back to threads')"
         :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="canReply"
         :label="t('Reply')"
         :route="{ name: 'ForumReply', params: { node: parentId, forumId, threadId }, query: route.query }"
         icon="send"
-        only-icon
-        size="small"
-        type="success-text"
+        type="success"
       />
       <BaseButton
         v-if="thread?.canSubscribe"
         :label="thread?.subscribed ? t('Stop notifying me') : t('Notify me')"
         :icon="thread?.subscribed ? 'email-unread' : 'email-plus'"
         only-icon
-        size="small"
         type="primary-text"
         @click="toggleThreadNotification"
       />
@@ -35,41 +37,13 @@
         :route="{ name: 'ForumSearch', params: { node: parentId }, query: route.query }"
         icon="search"
         only-icon
-        size="small"
         type="primary-text"
       />
-      <BaseButton
-        v-if="lpId && !isLearningPathContext"
-        :label="t('Back to learning path')"
-        icon="back"
-        only-icon
-        size="small"
-        type="tertiary-alternative"
-        @click="goBackToLearningPath"
-      />
-      <label class="flex items-center gap-2 text-xs text-gray-600">
-        <span>{{ t("View") }}</span>
-        <select
-          v-model="viewType"
-          class="rounded border border-gray-30 bg-white px-2 py-1 text-xs"
-          name="forum_view_type"
-          @change="changeViewType"
-        >
-          <option
-            v-for="option in viewTypeOptions"
-            :key="option.value"
-            :value="option.value"
-          >
-            {{ option.label }}
-          </option>
-        </select>
-      </label>
       <BaseButton
         v-if="canManageThread && !isLearningPathContext"
         :label="'desc' === postsOrder ? t('Oldest first') : t('Newest first')"
         icon="swap-vertical"
         only-icon
-        size="small"
         type="primary-text"
         @click="togglePostsOrder"
       />
@@ -78,7 +52,6 @@
         :label="thread?.threadSticky ? t('Remove sticky') : t('Make sticky')"
         icon="tag-outline"
         only-icon
-        size="small"
         type="secondary-text"
         @click="toggleThreadSticky"
       />
@@ -87,7 +60,6 @@
         :label="isThreadVisible(thread) ? t('Hide') : t('Show')"
         :icon="isThreadVisible(thread) ? 'eye-on' : 'eye-off'"
         only-icon
-        size="small"
         type="primary-text"
         @click="toggleThreadVisibility"
       />
@@ -96,7 +68,6 @@
         :label="Number(thread?.locked || 0) ? t('Open thread') : t('Close thread')"
         :icon="Number(thread?.locked || 0) ? 'unlock' : 'lock'"
         only-icon
-        size="small"
         type="secondary-text"
         @click="toggleThreadLock"
       />
@@ -105,25 +76,37 @@
         :label="t('Delete thread')"
         icon="delete"
         only-icon
-        size="small"
         type="danger-text"
         @click="confirmDeleteThread"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
-    <div
+    <div class="w-40">
+      <BaseSelect
+        id="forum-view-type"
+        v-model="viewType"
+        :label="t('View')"
+        :options="viewTypeOptions"
+        name="forum_view_type"
+        @change="changeViewType"
+      />
+    </div>
+
+    <BaseMessage
       v-if="thread && !isThreadVisible(thread)"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ t("This thread is hidden from learners.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="thread?.lockedByGradebook"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ t("This option is not available.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="forum?.category"
@@ -132,13 +115,13 @@
       <h3 class="mb-1 text-base font-semibold text-gray-90">{{ forum.category.title }}</h3>
       <div
         v-if="isCategoryDescriptionExpanded || !isCategoryDescriptionTruncated"
-        class="prose prose-sm max-w-none text-sm leading-5 text-gray-600"
+        class="prose prose-sm max-w-none text-sm leading-5 text-gray-90"
         dir="auto"
         v-html="sanitizePostText(forum.category.comment)"
       />
       <p
         v-else
-        class="text-sm leading-5 text-gray-600"
+        class="text-sm leading-5 text-gray-90"
         dir="auto"
       >
         {{ categoryDescriptionPreview }}…
@@ -173,17 +156,20 @@
       />
     </div>
 
-    <div
+    <BaseMessage
       v-if="thread?.repliesHiddenUntilParticipation"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      :variant="thread.questionAnswer && thread.questionAnswerUnlockAt ? 'card' : 'filled'"
+      class="mb-4"
+      type="info"
     >
       <template v-if="thread.questionAnswer && thread.questionAnswerUnlockAt">
         <p>{{ t("Other replies unlock 30 minutes after your first answer.") }}</p>
         <p>{{ t("Available at") }}: {{ new Date(thread.questionAnswerUnlockAt).toLocaleString() }}</p>
         <BaseButton
           :label="t('Refresh')"
+          class="mt-2"
           icon="refresh"
-          type="primary-text"
+          type="tertiary-alternative"
           size="small"
           @click="loadPosts"
         />
@@ -194,35 +180,29 @@
       <template v-else>
         {{ t("Post your contribution to see the replies of the other participants.") }}
       </template>
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="thread?.questionAnswer && thread?.questionAnswerUnlockAt && !thread?.repliesHiddenUntilParticipation"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="info"
     >
       {{ t("The question and answer editing window has ended.") }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90"
     >
       {{ t("Loading") }}
     </div>
 
     <div
-      v-else-if="loadError"
-      class="rounded-xl border border-danger bg-white p-6 text-center text-sm text-danger"
-    >
-      {{ t("Could not retrieve posts") }}
-    </div>
-
-    <div
-      v-else-if="!posts.length"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      v-else-if="!loadFailed && !posts.length"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90"
     >
       <BaseIcon
-        class="mx-auto mb-2 text-gray-400"
+        class="mx-auto mb-2 text-gray-90"
         icon="comment"
         size="big"
       />
@@ -230,7 +210,7 @@
     </div>
 
     <div
-      v-else
+      v-else-if="posts.length"
       class="flex flex-col gap-4"
     >
       <article
@@ -267,7 +247,7 @@
               </div>
               <div
                 v-if="getPostRelativeTime(post) || getPostDateValue(post)"
-                class="mt-1 text-xs text-gray-500"
+                class="mt-1 text-xs text-gray-90"
               >
                 <span :title="formatDate(getPostDateValue(post)) || getPostRelativeTime(post)">{{
                   getPostRelativeTime(post)
@@ -282,32 +262,33 @@
             >
               <div class="min-w-0">
                 <h2 class="truncate text-base font-semibold text-gray-90">{{ post.title }}</h2>
-                <div class="mt-1 flex flex-wrap gap-2 text-xs text-gray-500">
-                  <span v-if="!isPostVisible(post)">{{ t("Hidden") }}</span>
-                  <span
+                <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-90">
+                  <BaseTag
+                    v-if="!isPostVisible(post)"
+                    :label="t('Hidden')"
+                    type="neutral"
+                  />
+                  <BaseTag
                     v-if="showModerationStatus(post)"
-                    :class="getModerationBadgeClass(post)"
-                  >
-                    {{ t(post.statusLabel || getModerationStatusLabel(post)) }}
-                  </span>
+                    :label="t(post.statusLabel || getModerationStatusLabel(post))"
+                    :type="getModerationType(post)"
+                  />
                   <span
                     v-if="getPostRelativeTime(post) || getPostDateValue(post)"
                     :title="formatDate(getPostDateValue(post)) || getPostRelativeTime(post)"
                   >
                     {{ getPostRelativeTime(post) }}
                   </span>
-                  <span
+                  <BaseTag
                     v-if="post.revisionRequested"
-                    class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                  >
-                    {{ t("Revision requested") }}
-                  </span>
-                  <span
+                    :label="t('Revision requested')"
+                    type="info"
+                  />
+                  <BaseTag
                     v-if="post.revisionLanguage"
-                    class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-                  >
-                    {{ t("Revision") }}
-                  </span>
+                    :label="t('Revision')"
+                    type="neutral"
+                  />
                 </div>
               </div>
 
@@ -415,7 +396,7 @@
             </div>
 
             <div
-              class="prose prose-sm max-w-none text-gray-800"
+              class="prose prose-sm max-w-none text-gray-90"
               dir="auto"
               v-html="sanitizePostText(post.postText)"
             />
@@ -424,7 +405,7 @@
               v-if="getAttachments(post).length"
               class="mt-4 rounded-lg border border-gray-20 bg-gray-10 p-3"
             >
-              <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-800">
+              <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-90">
                 <BaseIcon
                   icon="attachment"
                   size="small"
@@ -450,7 +431,7 @@
                     >
                       {{ attachment.filename || attachment.path || t("Attachment") }}
                     </a>
-                    <span class="shrink-0 text-xs text-gray-500">{{ formatSize(attachment.size) }}</span>
+                    <span class="shrink-0 text-xs text-gray-90">{{ formatSize(attachment.size) }}</span>
                   </div>
                   <BaseButton
                     v-if="attachment.canDelete"
@@ -468,7 +449,7 @@
         </div>
       </article>
 
-      <div class="flex items-center justify-center text-xs text-gray-500">{{ posts.length }} / {{ totalItems }}</div>
+      <div class="flex items-center justify-center text-xs text-gray-90">{{ posts.length }} / {{ totalItems }}</div>
 
       <div
         v-if="hasMorePosts"
@@ -477,7 +458,7 @@
       >
         <span
           v-if="isLoadingMore"
-          class="text-sm text-gray-500"
+          class="text-sm text-gray-90"
         >
           {{ t("Loading") }}
         </span>
@@ -498,20 +479,19 @@
       header-icon="edit"
     >
       <div class="flex flex-col gap-4">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-post-edit-title"
           v-model="editForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="editFormSubmitted"
-          :is-invalid="editFormSubmitted && !editForm.title.trim()"
           :label="t('Title')"
+          :vuelidate-property="editValidation.title"
           name="post_title"
-          required
         />
         <BaseTinyEditor
           v-model="editForm.text"
-          :help-text="editFormSubmitted && !hasEditMessage ? t('Message is required') : ''"
+          :error-text="editValidation.text.$errors[0]?.$message"
+          :is-invalid="editValidation.text.$error"
           :title="t('Message')"
+          show-required-marker
           editor-id="forum-post-edit-message"
         />
       </div>
@@ -540,9 +520,9 @@
           id="forum-post-move-target"
           v-model="moveTargetThreadId"
           :is-loading="isLoadingMoveOptions"
-          :is-invalid="moveFormSubmitted && null === moveTargetThreadId"
+          :is-invalid="moveValidation.targetThreadId.$error"
           :label="t('Move to thread')"
-          :message-text="moveFormSubmitted && null === moveTargetThreadId ? t('Target thread is required') : null"
+          :message-text="moveValidation.targetThreadId.$errors[0]?.$message"
           :options="moveThreadOptions"
           name="target_thread_id"
         />
@@ -565,15 +545,18 @@
 <script setup>
 import ProgressBar from "primevue/progressbar"
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
@@ -594,7 +577,7 @@ const { requireConfirmation } = useConfirmation()
 
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
-const loadError = ref(false)
+const loadFailed = ref(false)
 const isSavingEdit = ref(false)
 const isSavingMove = ref(false)
 const isLoadingMoveOptions = ref(false)
@@ -610,8 +593,6 @@ const supportsIntersectionObserver = typeof window !== "undefined" && "Intersect
 let postObserver = null
 const editDialogVisible = ref(false)
 const moveDialogVisible = ref(false)
-const editFormSubmitted = ref(false)
-const moveFormSubmitted = ref(false)
 const editPost = ref(null)
 const movePost = ref(null)
 const moveTargetThreadId = ref(null)
@@ -650,7 +631,19 @@ const threadPostsQuery = computed(() => ({
   view: chosenViewType.value,
   order: "desc" === postsOrder.value ? "desc" : null,
 }))
-const hasEditMessage = computed(() => stripTags(editForm.text).trim().length > 0)
+const editValidation = useVuelidate(
+  {
+    title: { required: helpers.withMessage(t("Title is required"), required) },
+    text: {
+      required: helpers.withMessage(t("Message is required"), (value) => stripTags(value).trim().length > 0),
+    },
+  },
+  editForm,
+)
+const moveValidation = useVuelidate(
+  { targetThreadId: { required: helpers.withMessage(t("Target thread is required"), required) } },
+  { targetThreadId: moveTargetThreadId },
+)
 const viewType = ref(
   ["flat", "threaded", "nested"].includes(String(route.query.view || "")) ? String(route.query.view) : "flat",
 )
@@ -843,19 +836,12 @@ function getModerationStatusLabel(post) {
   return "Waiting for moderation"
 }
 
-function getModerationBadgeClass(post) {
-  const status = getModerationStatus(post)
-  const baseClass = "rounded-full px-2 py-0.5"
-
-  if (1 === status) {
-    return `${baseClass} bg-green-100 text-green-700`
-  }
-
-  if (3 === status) {
-    return `${baseClass} bg-red-100 text-red-700`
-  }
-
-  return `${baseClass} bg-yellow-100 text-yellow-700`
+/**
+ * @param {Object} post
+ * @returns {string} BaseTag type of the moderation status.
+ */
+function getModerationType(post) {
+  return { 1: "success", 3: "danger" }[getModerationStatus(post)] ?? "warning"
 }
 
 function getAttachments(post) {
@@ -1090,7 +1076,7 @@ function mergePosts(currentPosts, newPosts) {
 async function loadPosts() {
   disconnectPostObserver()
   isLoading.value = true
-  loadError.value = false
+  loadFailed.value = false
   currentPage.value = 1
   totalItems.value = 0
   totalPages.value = 0
@@ -1113,7 +1099,8 @@ async function loadPosts() {
         : "flat"
     }
   } catch (error) {
-    loadError.value = true
+    loadFailed.value = true
+    posts.value = []
     console.error("Error fetching forum posts:", error)
     notifications.showErrorNotification(t("Could not retrieve posts"))
   } finally {
@@ -1293,14 +1280,12 @@ function openEditPost(post) {
   editPost.value = post
   editForm.title = post.title || ""
   editForm.text = post.postText || ""
-  editFormSubmitted.value = false
+  editValidation.value.$reset()
   editDialogVisible.value = true
 }
 
 async function savePostEdit() {
-  editFormSubmitted.value = true
-
-  if (!editPost.value || !editForm.title.trim() || !hasEditMessage.value) {
+  if (!editPost.value || !(await editValidation.value.$validate())) {
     return
   }
 
@@ -1355,7 +1340,7 @@ async function deletePost(post) {
 async function openMovePost(post) {
   movePost.value = post
   moveTargetThreadId.value = null
-  moveFormSubmitted.value = false
+  moveValidation.value.$reset()
   moveDialogVisible.value = true
   await loadMoveThreadOptions()
 }
@@ -1380,9 +1365,7 @@ async function loadMoveThreadOptions() {
 }
 
 async function savePostMove() {
-  moveFormSubmitted.value = true
-
-  if (!movePost.value || null === moveTargetThreadId.value) {
+  if (!movePost.value || !(await moveValidation.value.$validate())) {
     return
   }
 

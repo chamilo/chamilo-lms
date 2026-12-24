@@ -9,8 +9,7 @@
         :label="t('Create')"
         :route="createRoute"
         icon="plus"
-        only-icon
-        type="primary"
+        type="success"
       />
     </SectionHeader>
 
@@ -29,19 +28,19 @@
       </div>
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+      type="danger"
     >
       {{ t("An error occurred") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="!collection.enabled"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+      type="warning"
     >
       {{ t("AI Toolbox") }}: {{ t("Disabled") }}
-    </div>
+    </BaseMessage>
 
     <EmptyState
       v-else-if="collection.items.length === 0"
@@ -55,25 +54,18 @@
         class="mt-4"
         icon="plus"
         :route="createRoute"
-        type="primary"
+        type="success"
       />
     </EmptyState>
 
     <template v-else>
-      <div class="rounded-2xl border border-gray-25 bg-white p-5">
-        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 class="text-lg font-semibold text-gray-90">{{ t("Interactive applications") }}</h2>
-            <p class="mt-1 text-sm text-gray-50">
-              {{ collection.canManage ? t("Generate, improve, publish and review versions from one place.") : t("Open an application to continue from your latest progress.") }}
-            </p>
-          </div>
-          <div class="inline-flex w-fit items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1 text-xs text-gray-60">
-            <BaseIcon icon="robot" />
-            <span>{{ collection.totalItems }}</span>
-          </div>
-        </div>
-      </div>
+      <p class="text-gray-90">
+        {{
+          collection.canManage
+            ? t("Generate, improve, publish and review versions from one place.")
+            : t("Open an application to continue from your latest progress.")
+        }}
+      </p>
 
       <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
         <article
@@ -84,12 +76,9 @@
           <div class="flex flex-1 flex-col gap-4 p-5">
             <div class="flex items-start justify-between gap-4">
               <div class="flex min-w-0 items-start gap-3">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-                  <BaseIcon icon="robot" />
-                </div>
                 <div class="min-w-0">
                   <h2 class="truncate text-lg font-semibold text-gray-90">{{ item.title }}</h2>
-                  <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-50">
+                  <div class="mt-1 flex flex-wrap items-center gap-2 text-caption text-gray-90">
                     <span>{{ t("Version") }} {{ item.currentVersion }}</span>
                     <span>·</span>
                     <span>{{ item.versionCount }} {{ t("Versions") }}</span>
@@ -97,31 +86,31 @@
                 </div>
               </div>
 
-              <button
+              <BaseButton
                 v-if="collection.canManage"
-                type="button"
-                class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
-                :class="item.visible ? 'bg-success/10 text-success' : 'bg-gray-15 text-gray-60'"
-                :disabled="visibilityBusy === item.id || (!item.launchUrl && !item.visible)"
-                :title="item.visible ? t('Hide') : t('Publish')"
-                :aria-label="item.visible ? t('Hide') : t('Publish')"
                 :aria-pressed="item.visible"
-                @click.stop="toggleVisibility(item)"
-              >
-                <BaseIcon :icon="item.visible ? 'eye-on' : 'eye-off'" />
-                {{ item.visible ? t("Published") : t("Draft") }}
-              </button>
+                :disabled="visibilityBusy === item.id || (!item.launchUrl && !item.visible)"
+                :icon="item.visible ? 'eye-on' : 'eye-off'"
+                :label="item.visible ? t('Published') : t('Draft')"
+                :title="item.visible ? t('Hide') : t('Publish')"
+                :type="item.visible ? 'success-text' : 'tertiary-alternative-text'"
+                size="small"
+                @click="toggleVisibility(item)"
+              />
             </div>
 
-            <p class="text-sm leading-6 text-gray-60">
+            <p class="text-body-2 leading-6 text-gray-90">
               {{ item.description || t("Interactive learning application") }}
             </p>
 
-            <div v-if="!collection.canManage" class="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
-                <div class="mb-2 flex items-center justify-between text-xs text-gray-50">
+            <div
+              v-if="!collection.canManage"
+              class="mt-auto grid grid-cols-1 gap-3 sm:grid-cols-2"
+            >
+              <div class="rounded-lg bg-gray-10 p-3">
+                <div class="mb-2 flex items-center justify-between text-caption text-gray-90">
                   <span>{{ t("Progress") }}</span>
-                  <strong class="text-gray-80">{{ item.progress }}%</strong>
+                  <strong class="text-gray-90">{{ item.progress }}%</strong>
                 </div>
                 <div class="h-2 overflow-hidden rounded-full bg-gray-15">
                   <div
@@ -130,15 +119,15 @@
                   />
                 </div>
               </div>
-              <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
-                <div class="text-xs text-gray-50">{{ t("Score") }}</div>
+              <div class="rounded-lg bg-gray-10 p-3">
+                <div class="text-caption text-gray-90">{{ t("Score") }}</div>
                 <div class="mt-1 text-lg font-semibold text-gray-90">{{ formatScore(item.score) }}</div>
               </div>
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-3 border-t border-gray-20 bg-gray-10 px-5 py-3">
-            <span class="text-xs text-gray-50">{{ formatDate(item.updatedAt || item.createdAt) }}</span>
+          <div class="flex items-center justify-between gap-3 border-t border-gray-25 bg-gray-10 px-5 py-3">
+            <span class="text-caption text-gray-90">{{ formatDate(item.updatedAt || item.createdAt) }}</span>
 
             <div class="flex items-center gap-2">
               <BaseButton
@@ -146,7 +135,7 @@
                 :label="t('Reporting')"
                 icon="tracking"
                 only-icon
-                type="tertiary-alternative"
+                type="primary-text"
                 @click="openUrl(item.reportingUrl)"
               />
               <BaseButton
@@ -155,7 +144,7 @@
                 :route="detailRoute(item.id)"
                 icon="settings"
                 only-icon
-                type="tertiary-alternative"
+                type="primary-text"
               />
               <BaseButton
                 v-if="!collection.canManage && item.canRestart"
@@ -163,7 +152,7 @@
                 :label="t('Try again')"
                 icon="restart"
                 only-icon
-                type="tertiary-alternative"
+                type="primary-text"
                 @click="restartAttempt(item)"
               />
               <BaseButton
@@ -191,8 +180,8 @@ import { useCidReqStore } from "../../store/cidReq"
 import toolboxService from "../../services/toolboxService"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import EmptyState from "../../components/EmptyState.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()

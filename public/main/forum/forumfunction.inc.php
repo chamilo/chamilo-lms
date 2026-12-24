@@ -1424,7 +1424,7 @@ function render_thread_preview_html(
             </div>
 
             <?php if (empty($rows)): ?>
-                <div class="text-gray-50 text-body-2 mt-2"><?php echo get_lang('No post yet'); ?></div>
+                <div class="text-gray-90 text-body-2 mt-2"><?php echo get_lang('No post yet'); ?></div>
             <?php else: foreach ($rows as $row):
                 $postId  = (int) $row['iid'];
                 $isFocus = $highlightPostId && $postId === (int) $highlightPostId;
@@ -1439,7 +1439,7 @@ function render_thread_preview_html(
                 ?>
                 <article id="post-<?php echo $postId ?>"
                          class="mb-2 border border-gray-25 rounded-lg p-3 <?php echo $isFocus ? 'bg-gray-15 ring-1 ring-primary' : 'bg-white' ?>">
-                    <div class="text-caption text-gray-50" title="<?php echo $userTitle ?>">
+                    <div class="text-caption text-gray-90" title="<?php echo $userTitle ?>">
                         <?php echo Security::remove_XSS($displayName) ?> • <?php echo api_convert_and_format_date($row['post_date']) ?>
                     </div>
 
@@ -2886,17 +2886,17 @@ function displayForumSearchResults(string $searchTerm): void
     $search_results = [];
     foreach ($forums as $forum) {
         if ($forum->isVisible($course) && $forum->getForumCategory()->isVisible($course)) {
-            $search_results[] = '<li class="mb-2"><a href="viewforum.php?'.api_get_cidreq().'&forum='.$forum->getIid().'" class="text-blue-500 hover:text-blue-600">'.htmlspecialchars($forum->getTitle()).'</a></li>';
+            $search_results[] = '<li class="mb-2"><a href="viewforum.php?'.api_get_cidreq().'&forum='.$forum->getIid().'" class="text-primary hover:text-primary">'.htmlspecialchars($forum->getTitle()).'</a></li>';
         }
     }
     foreach ($threads as $thread) {
         if ($thread->isVisible($course)) {
-            $search_results[] = '<li class="mb-2"><a href="viewthread.php?'.api_get_cidreq().'&thread='.$thread->getIid().'&forum='.$thread->getForum()->getIid().'" class="text-blue-500 hover:text-blue-600">'.htmlspecialchars($thread->getTitle()).'</a></li>';
+            $search_results[] = '<li class="mb-2"><a href="viewthread.php?'.api_get_cidreq().'&thread='.$thread->getIid().'&forum='.$thread->getForum()->getIid().'" class="text-primary hover:text-primary">'.htmlspecialchars($thread->getTitle()).'</a></li>';
         }
     }
     foreach ($posts as $post) {
         if ($post->isVisible($course)) {
-            $search_results[] = '<li class="mb-2"><a href="viewthread.php?'.api_get_cidreq().'&thread='.$post->getThread()->getIid().'&forum='.$post->getForum()->getIid().'" class="text-blue-500 hover:text-blue-600">'.htmlspecialchars($post->getTitle()).'</a></li>';
+            $search_results[] = '<li class="mb-2"><a href="viewthread.php?'.api_get_cidreq().'&thread='.$post->getThread()->getIid().'&forum='.$post->getForum()->getIid().'" class="text-primary hover:text-primary">'.htmlspecialchars($post->getTitle()).'</a></li>';
         }
     }
 

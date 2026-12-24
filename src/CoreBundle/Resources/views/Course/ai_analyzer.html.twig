@@ -3,16 +3,16 @@
 {% block content %}
     <main class="min-h-screen bg-gray-15 px-8 py-8 text-gray-90">
         <div class="mx-auto max-w-[1120px]">
-            <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+            <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                 <h1 class="m-0 text-3xl font-bold leading-tight text-gray-90">{{ 'AI analyzer'|trans }}</h1>
-                <p class="mt-2 text-base text-gray-60">
+                <p class="mt-2 text-base text-gray-90">
                     {{ course.title }}
                     {% if session %}
                         · {{ 'Session'|trans }} #{{ session.id }}
                     {% endif %}
                 </p>
 
-                <div class="mt-4 rounded-xl border-s-4 border-warning bg-warning/10 p-4 text-warning-dark">
+                <div class="mt-4 rounded-xl border-s-4 border-warning bg-warning-light p-4 text-gray-90">
                     <strong>{{ 'Important'|trans }}</strong><br>
                     {{ 'The contents of this course can be sent to an AI provider that might be external to your organization. Make sure you have authorization to share this content. This operation can also represent a considerable cost if used on large courses.'|trans }}
                 </div>
@@ -23,9 +23,9 @@
                 {% if session %}
                     {% set skill_mapping_url = skill_mapping_url ~ '?sid=' ~ session.id %}
                 {% endif %}
-                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                     <h2 class="mb-2 text-xl font-bold">{{ 'AI-assisted skills mapping'|trans }}</h2>
-                    <p class="mb-3 text-gray-60">{{ 'Match course content with existing skills or propose new skills for administrator approval.'|trans }}</p>
+                    <p class="mb-3 text-gray-90">{{ 'Match course content with existing skills or propose new skills for administrator approval.'|trans }}</p>
                     <a href="{{ skill_mapping_url }}" class="inline-flex rounded-xl bg-primary px-5 py-3 font-bold text-white">
                         {{ 'Suggest skills for this course'|trans }}
                     </a>
@@ -39,24 +39,24 @@
             {% endif %}
 
             {% if error %}
-                <div class="mb-6 rounded-xl border-s-4 border-danger bg-danger/10 p-4 text-danger-dark">
+                <div class="mb-6 rounded-xl border-s-4 border-danger bg-danger-light p-4 text-gray-90">
                     {{ error|trans }}
                 </div>
             {% endif %}
 
             {% if previous_analysis_message %}
-                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                     <div class="flex flex-wrap items-center justify-between gap-4">
                         <div>
                             <h2 class="m-0 text-lg font-bold text-gray-90">{{ 'Previous AI course analysis'|trans }}</h2>
-                            <p class="mt-1 text-sm text-gray-60">
+                            <p class="mt-1 text-sm text-gray-90">
                                 {{ 'A previous analysis is available for this course and session. You can review it without running the AI analysis again.'|trans }}
                             </p>
                         </div>
 
                         <a
                                 href="{{ previous_analysis_message.url }}"
-                                class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary px-5 py-2.5 font-bold text-primary hover:bg-primary/5"
+                                class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-primary px-5 py-2.5 font-bold text-primary hover:bg-primary-light"
                         >
                             <span class="mdi mdi-email-open-outline text-lg leading-none" aria-hidden="true"></span>
                             <span>{{ 'View previous analysis'|trans }}</span>
@@ -65,7 +65,7 @@
                 </section>
             {% endif %}
 
-            <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+            <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                 {% if not enabled %}
                     <p>{{ 'AI course analyzer is disabled by the platform administrator.'|trans }}</p>
                 {% elseif providers is empty %}
@@ -115,7 +115,7 @@
                                 >
                                 <span>
                                     <strong>{{ 'Also include standalone course documents'|trans }}</strong><br>
-                                    <span class="text-gray-60">
+                                    <span class="text-gray-90">
                                         {{ 'By default, the analyzer focuses on visible learning paths and their items. Enable this only if you also want to analyze visible documents that are not used in any lesson.'|trans }}
                                     </span>
                                 </span>
@@ -132,7 +132,7 @@
                                 >
                                 <span>
                                     <strong>{{ 'Also include standalone course exercises'|trans }}</strong><br>
-                                    <span class="text-gray-60">
+                                    <span class="text-gray-90">
                                         {{ 'Enable this if you also want to analyze visible tests that are not used in any lesson.'|trans }}
                                     </span>
                                 </span>
@@ -142,7 +142,7 @@
                         <div class="mt-4 flex items-center justify-end gap-3">
                             <div
                                     id="ai-course-analyzer-loading"
-                                    class="hidden items-center gap-2 text-sm font-semibold text-gray-60"
+                                    class="hidden items-center gap-2 text-sm font-semibold text-gray-90"
                                     aria-live="polite"
                                     aria-hidden="true"
                             >
@@ -168,7 +168,7 @@
                 {% set structured = result.structuredResponse %}
                 {% set payload = result.payload %}
 
-                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                     <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'Analysis summary'|trans }}</h2>
                     <p>
                         {{ 'Lessons included'|trans }}: {{ payload.lessons|length }} ·
@@ -176,7 +176,7 @@
                         {{ 'Standalone exercises included'|trans }}: {{ payload.standaloneExercises|length }}
                     </p>
                     {% if include_standalone_documents and payload.limits.maxStandaloneDocuments is defined and payload.standaloneDocuments|length >= payload.limits.maxStandaloneDocuments %}
-                        <p class="mt-3 rounded-lg border-s-4 border-warning bg-warning/10 p-3 text-sm text-warning-dark" role="status">{{ 'The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included.'|trans({'%limit%': payload.limits.maxStandaloneDocuments}) }}</p>
+                        <p class="mt-3 rounded-lg border-s-4 border-warning bg-warning-light p-3 text-sm text-gray-90" role="status">{{ 'The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included.'|trans({'%limit%': payload.limits.maxStandaloneDocuments}) }}</p>
                     {% endif %}
                 </section>
 
@@ -195,13 +195,13 @@
                     </section>
                 {% endif %}
                 {% if structured %}
-                    <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                    <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                         <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'General feedback'|trans }}</h2>
                         <p>{{ structured.generalFeedback|default('') }}</p>
                     </section>
 
                     <div class="mb-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-                        <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                        <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                             <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'Strengths'|trans }}</h2>
                             <ul class="m-0 list-disc ps-5">
                                 {% for item in structured.strengths|default([]) %}
@@ -212,7 +212,7 @@
                             </ul>
                         </section>
 
-                        <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                        <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                             <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'Risks'|trans }}</h2>
                             <ul class="m-0 list-disc ps-5">
                                 {% for item in structured.risks|default([]) %}
@@ -223,7 +223,7 @@
                             </ul>
                         </section>
 
-                        <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                        <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                             <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'Recommendations'|trans }}</h2>
                             <ul class="m-0 list-disc ps-5">
                                 {% for item in structured.recommendations|default([]) %}
@@ -236,7 +236,7 @@
                     </div>
 
                     {% if structured.lessons|default([]) is not empty %}
-                        <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                        <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                             <h2 class="mb-4 text-lg font-bold text-gray-90">{{ 'Lesson feedback'|trans }}</h2>
                             <div class="space-y-4">
                                 {% for lesson in structured.lessons %}
@@ -275,7 +275,7 @@
                                                             <div>
                                                                 <strong>{{ item.title|default('Lesson item') }}</strong>
                                                                 {% if item.type|default('') %}
-                                                                    <span class="ms-2 rounded-full bg-gray-25 px-2 py-1 text-xs text-gray-60">{{ item.type }}</span>
+                                                                    <span class="ms-2 rounded-full bg-gray-25 px-2 py-1 text-xs text-gray-90">{{ item.type }}</span>
                                                                 {% endif %}
                                                             </div>
                                                             {% if payload_item and payload_item.editUrl|default('') %}
@@ -299,7 +299,7 @@
                                                         {% if item.feedback|default('') %}
                                                             <p class="mt-2 mb-0">{{ item.feedback }}</p>
                                                         {% elseif item.purpose|default('') is empty and item.recommendations|default([]) is empty %}
-                                                            <p class="mt-2 mb-0 text-gray-60">{{ 'No item-specific AI feedback was returned.'|trans }}</p>
+                                                            <p class="mt-2 mb-0 text-gray-90">{{ 'No item-specific AI feedback was returned.'|trans }}</p>
                                                         {% endif %}
 
                                                         {% if item.questions|default([]) is not empty %}
@@ -354,7 +354,7 @@
                     {% endif %}
 
                     {% if structured.standaloneDocuments|default([]) is not empty %}
-                        <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                        <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                             <h2 class="mb-4 text-lg font-bold text-gray-90">{{ 'Standalone document feedback'|trans }}</h2>
                             <div class="space-y-2">
                                 {% for document in structured.standaloneDocuments %}
@@ -378,7 +378,7 @@
                                         {% if document.feedback|default('') %}
                                             <p>{{ document.feedback }}</p>
                                         {% elseif document.recommendations|default([]) is empty %}
-                                            <p class="text-gray-60">{{ 'No document-specific AI feedback was returned.'|trans }}</p>
+                                            <p class="text-gray-90">{{ 'No document-specific AI feedback was returned.'|trans }}</p>
                                         {% endif %}
                                         {% if document.recommendations|default([]) is not empty %}
                                             <ul class="m-0 list-disc ps-5">
@@ -394,7 +394,7 @@
                     {% endif %}
 
                     {% if structured.standaloneExercises|default([]) is not empty %}
-                        <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                        <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                             <h2 class="mb-4 text-lg font-bold text-gray-90">{{ 'Standalone exercise feedback'|trans }}</h2>
                             <div class="space-y-2">
                                 {% for exercise in structured.standaloneExercises %}
@@ -418,7 +418,7 @@
                                         {% if exercise.feedback|default('') %}
                                             <p>{{ exercise.feedback }}</p>
                                         {% elseif exercise.questions|default([]) is empty and exercise.recommendations|default([]) is empty %}
-                                            <p class="text-gray-60">{{ 'No exercise-specific AI feedback was returned.'|trans }}</p>
+                                            <p class="text-gray-90">{{ 'No exercise-specific AI feedback was returned.'|trans }}</p>
                                         {% endif %}
                                         {% if exercise.questions|default([]) is not empty %}
                                             <div class="mb-3 rounded-lg border border-gray-25 bg-gray-15 p-3">
@@ -458,7 +458,7 @@
                         </section>
                     {% endif %}
                 {% else %}
-                    <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl shadow-gray-90/5">
+                    <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6 shadow-xl">
                         <h2 class="mb-3 text-lg font-bold text-gray-90">{{ 'AI response'|trans }}</h2>
                         <p>{{ 'The provider did not return valid JSON. Showing the raw response.'|trans }}</p>
                         <pre class="max-h-[480px] overflow-auto whitespace-pre-wrap break-words rounded-xl bg-gray-90 p-4 text-gray-15">{{ result.rawResponse }}</pre>

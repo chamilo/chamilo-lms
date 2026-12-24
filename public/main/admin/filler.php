@@ -57,7 +57,7 @@ Display::display_header($nameTools);
             $reportTitle = $output[0]['title'] ?? get_lang('Report');
             ?>
 
-            <div class="mb-4 rounded-xl border border-info/30 bg-info/10 px-4 py-3">
+            <div class="mb-4 rounded-xl border border-info-border bg-info-light px-4 py-3">
                 <p class="font-medium text-gray-90"><?php echo htmlspecialchars($reportTitle); ?></p>
             </div>
 
@@ -75,16 +75,16 @@ Display::display_header($nameTools);
                     }
                     switch ($statusCode) {
                         case 'ok':
-                            $badge = 'bg-success/10 text-success border-success/30';
+                            $badge = 'bg-success-light text-gray-90 border-success-border';
                             $dot   = 'bg-success';
                             break;
                         case 'error':
-                            $badge = 'bg-danger/10 text-danger border-danger/30';
+                            $badge = 'bg-danger-light text-gray-90 border-danger-border';
                             $dot   = 'bg-danger';
                             break;
                         case 'exists':
                         default:
-                            $badge = 'bg-warning/10 text-warning border-warning/30';
+                            $badge = 'bg-warning-light text-gray-90 border-warning-border';
                             $dot   = 'bg-warning';
                             break;
                     }
@@ -110,7 +110,7 @@ Display::display_header($nameTools);
                 </div>
                 <div>
                     <h4 class="text-lg font-semibold text-gray-90"><?php echo get_lang('Data filler'); ?></h4>
-                    <p class="mt-1 text-sm text-gray-50">
+                    <p class="mt-1 text-sm text-gray-90">
                         <?php echo get_lang('This section is only visible on installations from source code, not in packaged versions of the platform. It will allow you to quickly populate your platform with test data. Use with care (data is really inserted) and only on development or testing installations.'); ?>
                     </p>
                 </div>
@@ -131,7 +131,7 @@ Display::display_header($nameTools);
                         ?>
                         <span class="font-medium text-gray-90"><?php echo get_lang('Fill users'); ?></span>
                     </div>
-                    <span class="rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+                    <span class="rounded-md bg-primary-light px-2 py-1 text-xs font-medium text-gray-90">
                     <?php echo get_lang('Proceed'); ?>
                     </span>
                 </a>
@@ -150,7 +150,7 @@ Display::display_header($nameTools);
                         ?>
                         <span class="font-medium text-gray-90"><?php echo get_lang('Fill courses'); ?></span>
                     </div>
-                    <span class="rounded-md bg-secondary/10 px-2 py-1 text-xs font-medium text-secondary">
+                    <span class="rounded-md bg-secondary-light px-2 py-1 text-xs font-medium text-gray-90">
                     <?php echo get_lang('Proceed'); ?>
                     </span>
                 </a>

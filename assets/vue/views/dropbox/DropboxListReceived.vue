@@ -1,52 +1,40 @@
 <template>
   <div>
-    <BaseToolbar>
-      <template #start>
-        <div class="flex gap-2">
-          <BaseButton
-            v-if="categoryId !== 0"
-            :label="t('Up')"
-            icon="arrow-up"
-            only-icon
-            type="tertiary-alternative"
-            @click="goRoot"
-          />
-          <BaseButton
-            icon="folder-plus"
-            type="primary"
-            :label="t('New folder')"
-            @click="openCreateFolder('received')"
-          />
-          <BaseAppLink
-            :to="{ name: 'DropboxCreate', params: $route.params, query: { ...$route.query, from: 'received' } }"
-          >
-            <BaseButton
-              icon="upload"
-              type="primary-alternative"
-              :label="t('Share a new file')"
-            />
-          </BaseAppLink>
-        </div>
-      </template>
-    </BaseToolbar>
-    <div
-      v-if="categoryId !== 0"
-      class="my-2 p-2 border rounded-lg bg-gray-50 flex items-center justify-between"
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="categoryId !== 0 && currentCat ? currentCat.title : t('Received Files')"
+      size="3"
     >
-      <div>
-        <i
-          :class="chamiloIconToClass['folder-generic']"
-          class="me-1"
-        ></i>
-        {{ t("Category") }}: <strong>{{ currentCat?.title }}</strong>
-      </div>
       <BaseButton
-        icon="download"
-        type="tertiary-alternative"
+        v-if="categoryId !== 0"
+        :label="t('Up')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goRoot"
+      />
+      <BaseButton
+        v-if="categoryId !== 0"
         :label="t('Download as ZIP')"
+        icon="download"
+        only-icon
+        type="primary-text"
         @click="downloadCategoryZip(categoryId)"
       />
-    </div>
+      <BaseButton
+        :label="t('New folder')"
+        icon="folder-plus"
+        only-icon
+        type="success-text"
+        @click="openCreateFolder('received')"
+      />
+      <BaseButton
+        :label="t('Share a new file')"
+        :route="{ name: 'DropboxCreate', params: $route.params, query: { ...$route.query, from: 'received' } }"
+        icon="upload"
+        type="success"
+      />
+    </SectionHeader>
 
     <BaseTable
       :values="rowsForTable"
@@ -55,7 +43,7 @@
       :text-for-empty="t('No data available')"
     >
       <template #header>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <BaseButton
             type="tertiary-text"
             size="small"
@@ -67,23 +55,24 @@
             type="tertiary-text"
             size="small"
             :label="t('Unselect all')"
-            icon="xmark"
+            icon="close"
             @click="clearAll"
           />
-          <BaseSelect
-            v-model="bulk"
-            :options="bulkOptions"
-            optionLabel="label"
-            optionValue="value"
-            style="min-width: 220px"
-            label=""
-          />
+          <div class="w-56">
+            <BaseSelect
+              id="dropbox-bulk-action"
+              v-model="bulk"
+              :label="t('Choose an action')"
+              :options="bulkOptions"
+              name="bulk_action"
+            />
+          </div>
           <BaseButton
             type="primary-text"
             size="small"
             :disabled="!selectedFiles.length || !bulk"
             :label="t('Apply')"
-            icon="play"
+            icon="confirm"
             @click="runBulk"
           />
         </div>
@@ -147,7 +136,7 @@
 
             <div
               v-if="data.description"
-              class="text-sm text-gray-500 mt-1"
+              class="text-caption text-gray-90 mt-1"
             >
               {{ data.description }}
             </div>
@@ -185,7 +174,7 @@
       </Column>
 
       <Column
-        :header="t('Edit')"
+        :header="t('Actions')"
         headerStyle="width:16rem"
         bodyClass="text-end"
       >
@@ -197,7 +186,7 @@
                 icon="comment"
                 only-icon
                 size="small"
-                type="tertiary-text"
+                type="primary-text"
                 @click="openFeedback(data)"
               />
               <BaseButton
@@ -214,7 +203,7 @@
                 icon="download"
                 only-icon
                 size="small"
-                type="tertiary-text"
+                type="primary-text"
               />
               <BaseButton
                 :label="t('Delete')"
@@ -261,13 +250,15 @@
         :label="t('Folder name')"
         v-model="catName"
         :form-submitted="submitted"
-        :is-invalid="!catName"
+        :error-text="t('This field is required')"
+        :is-invalid="submitted && !catName.trim()"
+        name="folder_name"
       />
       <template #footer>
         <BaseButton
-          type="primary"
+          type="success"
           :label="t('Create folder')"
-          icon="check"
+          icon="save"
           @click="saveCategory"
         />
       </template>
@@ -281,7 +272,6 @@ import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 
 import service from "../../services/dropbox"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
@@ -290,6 +280,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import { chamiloIconToClass } from "../../components/basecomponents/ChamiloIcons"
 import DropboxFeedbackDialog from "./DropboxFeedbackDialog.vue"
 import DropboxMoveDialog from "./DropboxMoveDialog.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const { t } = useI18n()
 
@@ -297,7 +288,7 @@ const categoryId = ref(0)
 const items = ref([])
 const cats = ref([])
 const selected = ref([])
-const bulk = ref("")
+const bulk = ref(null)
 const showCatDialog = ref(false)
 const catName = ref("")
 const submitted = ref(false)
@@ -339,7 +330,6 @@ const rowsForTable = computed(() => {
 const selectedFiles = computed(() => selected.value.filter((r) => r.kind === "file"))
 
 const bulkOptions = computed(() => [
-  { label: t("Choose an action"), value: "" },
   { label: t("Delete"), value: "delete" },
   { label: t("Download"), value: "download" },
   ...cats.value.filter((c) => c.id !== 0).map((c) => ({ label: `${t("Move")} → ${c.title}`, value: `move:${c.id}` })),
@@ -378,7 +368,7 @@ async function runBulk() {
     }
   }
   selected.value = []
-  bulk.value = ""
+  bulk.value = null
   await load()
 }
 

@@ -863,7 +863,7 @@ function generateAikenForm()
     $panelClass = 'rounded-2xl border border-gray-25 bg-white shadow-sm';
     $panelBodyClass = 'p-6 md:p-8';
     $fieldLabelClass = 'block text-body-2 font-semibold text-gray-90';
-    $fieldHintClass = 'mt-2 block text-caption text-gray-50';
+    $fieldHintClass = 'mt-2 block text-caption text-gray-90';
     $inputClass = 'mt-2 block w-full rounded-xl border border-gray-25 bg-white px-4 py-3 text-body-2 text-gray-90 shadow-sm transition focus:border-primary focus:ring-2 focus:ring-support-3';
     $readonlyInputClass = 'mt-2 block w-full rounded-xl border border-gray-25 bg-gray-10 px-4 py-3 text-body-2 text-gray-90 shadow-sm';
     $primaryButtonClass = 'inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-body-2 font-semibold text-white shadow-sm transition hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-support-3 disabled:cursor-not-allowed disabled:opacity-60';
@@ -874,7 +874,7 @@ function generateAikenForm()
     $tabActiveClass = 'bg-primary text-white shadow-sm';
     $tabInactiveClass = 'bg-transparent text-gray-90 hover:bg-white hover:text-primary';
     $sectionTitleClass = 'text-lg font-semibold text-gray-90';
-    $sectionTextClass = 'mt-1 text-body-2 text-gray-50';
+    $sectionTextClass = 'mt-1 text-body-2 text-gray-90';
 
     $html = '';
     $html .= '<div class="mx-auto w-full space-y-6">';
@@ -883,7 +883,7 @@ function generateAikenForm()
     $html .= '          <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">';
     $html .= '              <div>';
     $html .= '                  <h2 class="text-xl font-bold text-gray-90">'.get_lang('AI Questions Generator').'</h2>';
-    $html .= '                  <p class="mt-1 text-body-2 text-gray-50">'.get_lang('Generate an Aiken quiz from a topic or from one course document.').'</p>';
+    $html .= '                  <p class="mt-1 text-body-2 text-gray-90">'.get_lang('Generate an Aiken quiz from a topic or from one course document.').'</p>';
     $html .= '              </div>';
     $html .= '          </div>';
     $html .= '      </div>';
@@ -982,14 +982,14 @@ function generateAikenForm()
         $html .= '                      <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">';
         $html .= '                          <div>';
         $html .= '                              <h4 class="text-body-1 font-semibold text-gray-90">'.get_lang('Select a document').'</h4>';
-        $html .= '                              <p class="mt-1 text-caption text-gray-50">'.get_lang('Only supported documents will be listed here.').'</p>';
+        $html .= '                              <p class="mt-1 text-caption text-gray-90">'.get_lang('Only supported documents will be listed here.').'</p>';
         $html .= '                          </div>';
         $html .= '                          <button type="button" id="close-document-picker" class="'.$ghostButtonClass.'">'.get_lang('Close').'</button>';
         $html .= '                      </div>';
         $html .= '                      <div class="mb-4">';
         $html .= '                          <input type="text" id="document_picker_search" class="'.$inputClass.' mt-0" placeholder="'.htmlspecialchars(get_lang('Search')).'" />';
         $html .= '                      </div>';
-        $html .= '                      <div id="document-picker-status" class="mb-3 text-caption text-gray-50"></div>';
+        $html .= '                      <div id="document-picker-status" class="mb-3 text-caption text-gray-90"></div>';
         $html .= '                      <div id="document-picker-results" class="max-h-72 overflow-y-auto rounded-2xl border border-gray-25 bg-white p-2"></div>';
         $html .= '                  </div>';
         $html .= '              </div>';
@@ -1313,7 +1313,7 @@ $(function () {
             }
 
             if (size !== "") {
-                meta += "<span class='text-caption text-gray-50'>" + escapeHtml(size) + "</span>";
+                meta += "<span class='text-caption text-gray-90'>" + escapeHtml(size) + "</span>";
             }
 
             html += ""
@@ -1327,7 +1327,7 @@ $(function () {
         }
 
         if (0 === visibleCount) {
-            html = "<div class='rounded-xl border border-dashed border-gray-25 bg-gray-10 px-4 py-6 text-center text-body-2 text-gray-50'>" + escapeHtml({$noDocumentsLabel}) + "</div>";
+            html = "<div class='rounded-xl border border-dashed border-gray-25 bg-gray-10 px-4 py-6 text-center text-body-2 text-gray-90'>" + escapeHtml({$noDocumentsLabel}) + "</div>";
         }
 
         $("#document-picker-results").html(html);

@@ -6440,5 +6440,18 @@
     "Initial content": "Initial content",
     "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.": "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included.",
     "Assign courses to URLs from CSV": "Assign courses to URLs from CSV",
-    "Remove courses from URLs with a CSV file": "Remove courses from URLs with a CSV file"
+    "Remove courses from URLs with a CSV file": "Remove courses from URLs with a CSV file",
+    "My tickets": "My tickets",
+    "Compose message": "Compose message",
+    "Ticket details": "Ticket details",
+    "Create new group(s)": "Create new group(s)",
+    "Groups overview": "Groups overview",
+    "Changes": "Changes",
+    "Number of terms": "Number of terms",
+    "Result (edit before import)": "Result (edit before import)",
+    "Detected terms: {0}": "Detected terms: {0}",
+    "Restore default prompt": "Restore default prompt",
+    "Errors": "Errors",
+    "Terms": "Terms",
+    "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary.": "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 }

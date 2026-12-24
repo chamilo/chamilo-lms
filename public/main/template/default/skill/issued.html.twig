@@ -89,7 +89,7 @@
             <h4 class="mt-4 font-bold">{{ 'Level acquired'|trans }}</h4>
             <ul class="list-none">
                 <li class="mt-2">
-                    <em class="fa fa-check-circle-o fa-fw text-green-500"></em> {{ issue_info.acquired_level }}
+                    <em class="fa fa-check-circle-o fa-fw text-success"></em> {{ issue_info.acquired_level }}
                 </li>
             </ul>
         {% endif %}
@@ -97,8 +97,8 @@
         {% if allow_comment %}
             {% if show_level %}
                 <hr class="my-4">
-                <div class="border border-blue-300 rounded-lg bg-blue-100 p-4">
-                    <div class="font-bold text-blue-700">
+                <div class="border border-info-border rounded-lg bg-info-light p-4">
+                    <div class="font-bold text-primary">
                         <em class="fa fa-check-circle-o fa-fw"></em> {{ 'Change acquired level'|trans }}
                     </div>
                     <div class="mt-2">
@@ -107,8 +107,8 @@
                 </div>
             {% endif %}
             <hr class="my-4">
-            <div class="border border-blue-300 rounded-lg bg-blue-100 p-4">
-                <div class="font-bold text-blue-700">
+            <div class="border border-info-border rounded-lg bg-info-light p-4">
+                <div class="font-bold text-primary">
                     <em class="fa fa-comment-o fa-fw"></em>
                     {{ '%s comments'|trans|format(issue_info.comments|length) }}
                     /
@@ -123,7 +123,7 @@
                             <article class="flex items-start space-x-4">
                                 <div>
                                     <h4 class="font-bold">{{ comment.giver_complete_name }}</h4>
-                                    <p class="text-sm text-gray-600">{{ comment.datetime }}</p>
+                                    <p class="text-sm text-gray-90">{{ comment.datetime }}</p>
                                     <p>{{ comment.text }}</p>
                                 </div>
                                 <div class="flex justify-end items-center w-20">

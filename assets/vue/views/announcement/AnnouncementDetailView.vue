@@ -4,7 +4,6 @@
       <BaseButton
         :label="t('Back')"
         :route="listRoute"
-        :tooltip="t('Back')"
         icon="back"
         only-icon
         type="tertiary-alternative-text"
@@ -14,7 +13,6 @@
         v-if="announcement?.canEdit"
         :label="t('Edit')"
         :route="editRoute"
-        :tooltip="t('Edit')"
         icon="edit"
         only-icon
         type="secondary-text"
@@ -25,7 +23,6 @@
         :icon="Number(announcement.visibility) === 2 ? 'eye-on' : 'eye-off'"
         :is-loading="isManaging"
         :label="Number(announcement.visibility) === 2 ? t('Visible') : t('Invisible')"
-        :tooltip="Number(announcement.visibility) === 2 ? t('Visible') : t('Invisible')"
         only-icon
         type="secondary-text"
         @click="changeVisibility"
@@ -35,7 +32,6 @@
         v-if="announcement?.canDelete"
         :is-loading="isManaging"
         :label="t('Delete')"
-        :tooltip="t('Delete')"
         icon="delete"
         only-icon
         type="danger-text"
@@ -44,54 +40,45 @@
     </SectionHeader>
 
     <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseCard v-else-if="announcement">
       <template #title>
         <div class="flex min-w-0 flex-wrap items-center gap-2">
-          <h2 class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90">
-            {{ announcement.title }}
-          </h2>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="announcement.title"
+            size="3"
+          />
 
           <BaseIcon
             v-if="announcement.emailSent"
             icon="email-unread"
             size="small"
-            :tooltip="t('Announcement sent by e-mail')"
           />
 
-          <span
+          <BaseTag
             v-if="canManage && Number(announcement.visibility) !== 2"
-            class="rounded-full bg-gray-20 px-2 py-0.5 text-xs font-medium text-gray-700"
-          >
-            {{ t("Invisible") }}
-          </span>
+            :label="t('Invisible')"
+            type="neutral"
+          />
         </div>
       </template>
 
       <template #subtitle>
-        <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-gray-600">
+        <div class="flex flex-wrap gap-x-6 gap-y-1 text-body-2 text-gray-90">
           <span v-if="announcement.author">
             {{ t("Created by") }}:
             {{ announcement.author.fullName || announcement.author.username }}
@@ -111,41 +98,43 @@
       ></div>
       <p
         v-else
-        class="text-sm italic text-gray-500"
+        class="text-body-2 italic text-gray-90"
       >
         {{ t("No content") }}
       </p>
 
       <div
         v-if="announcement.attachments?.length"
-        class="mt-6 border-t border-gray-20 pt-4"
+        class="mt-6"
       >
-        <h3 class="mb-3 text-base font-semibold text-gray-90">
-          {{ t("Attachments") }}
-        </h3>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Attachments')"
+          size="4"
+        />
 
         <ul class="space-y-2">
           <li
             v-for="attachment in announcement.attachments"
             :key="attachment.id"
-            class="flex flex-wrap items-center gap-2 rounded-lg border border-gray-20 bg-gray-10 px-3 py-2"
+            class="flex flex-wrap items-center gap-2"
           >
             <BaseIcon
               icon="attachment"
               size="small"
             />
             <a
-              class="font-medium text-primary hover:underline"
+              class="font-semibold text-primary hover:underline"
               :href="attachment.downloadUrl"
             >
               {{ attachment.filename }}
             </a>
-            <span class="text-xs text-gray-500">
+            <span class="text-caption text-gray-90">
               {{ formatFileSize(attachment.size) }}
             </span>
             <span
               v-if="attachment.comment"
-              class="min-w-0 flex-1 text-sm text-gray-600"
+              class="min-w-0 flex-1 text-body-2 text-gray-90"
             >
               {{ attachment.comment }}
             </span>
@@ -157,7 +146,6 @@
               :label="t('Delete')"
               only-icon
               size="small"
-              :tooltip="t('Delete')"
               type="danger-text"
               @click="confirmDeleteAttachment(attachment)"
             />
@@ -167,15 +155,17 @@
 
       <div
         v-if="canViewRecipients && announcement.recipients"
-        class="mt-6 border-t border-gray-20 pt-4"
+        class="mt-6"
       >
-        <h3 class="mb-3 text-base font-semibold text-gray-90">
-          {{ t("Visible to") }}
-        </h3>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Visible to')"
+          size="4"
+        />
 
         <p
           v-if="announcement.recipients.everyone"
-          class="text-sm text-gray-700"
+          class="text-body-2 text-gray-90"
         >
           {{ t("All") }}
         </p>
@@ -184,33 +174,31 @@
           v-if="announcement.recipients.groups?.length"
           class="mb-3"
         >
-          <p class="mb-1 text-sm font-medium text-gray-700">
+          <p class="mb-1 text-body-2 font-semibold text-gray-90">
             {{ t("Groups") }}
           </p>
           <div class="flex flex-wrap gap-2">
-            <span
+            <BaseTag
               v-for="group in announcement.recipients.groups"
               :key="group.id"
-              class="rounded-full bg-gray-20 px-3 py-1 text-xs font-medium text-gray-700"
-            >
-              {{ group.title }}
-            </span>
+              :label="group.title"
+              type="neutral"
+            />
           </div>
         </div>
 
         <div v-if="announcement.recipients.users?.length">
-          <p class="mb-1 text-sm font-medium text-gray-700">
+          <p class="mb-1 text-body-2 font-semibold text-gray-90">
             {{ t("Users") }}
           </p>
           <div class="flex flex-wrap gap-2">
-            <span
+            <BaseTag
               v-for="user in announcement.recipients.users"
               :key="user.id"
-              class="rounded-full bg-gray-20 px-3 py-1 text-xs font-medium text-gray-700"
+              :label="user.fullName || user.username"
               :title="user.username"
-            >
-              {{ user.fullName || user.username }}
-            </span>
+              type="neutral"
+            />
           </div>
         </div>
       </div>
@@ -230,8 +218,12 @@ import { useFormatDate } from "../../composables/formatDate"
 import announcementService from "../../services/announcementService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import { useNotification } from "../../composables/notification"
 
 const { t, locale } = useI18n()
+const { showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -245,7 +237,6 @@ const isLoading = ref(false)
 const isManaging = ref(false)
 const deletingAttachmentId = ref(0)
 const errorMessage = ref("")
-const successMessage = ref("")
 
 function getQueryValue(value) {
   return Array.isArray(value) ? value[0] : value
@@ -319,12 +310,11 @@ async function changeVisibility() {
 
   isManaging.value = true
   errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const visibility = Number(announcement.value.visibility) === 2 ? 0 : 2
     await announcementService.changeVisibility(announcement.value.id, visibility, getContextParams())
-    successMessage.value = t("The visibility has been changed.")
+    showSuccessNotification(t("The visibility has been changed."))
     await loadAnnouncement()
   } catch (error) {
     console.error("Error changing announcement visibility", error)
@@ -370,11 +360,10 @@ async function deleteAttachment(attachment) {
 
   deletingAttachmentId.value = Number(attachment.id)
   errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await announcementService.deleteAttachment(announcement.value.id, attachment.id, getContextParams())
-    successMessage.value = t("Attachment has been deleted")
+    showSuccessNotification(t("Attachment has been deleted"))
     await loadAnnouncement()
   } catch (error) {
     console.error("Error deleting announcement attachment", error)

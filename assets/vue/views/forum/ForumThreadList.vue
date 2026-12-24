@@ -1,64 +1,58 @@
 <template>
   <div>
-    <SectionHeader :title="forum?.title || t('Threads')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="forum?.title || t('Threads')">
+      <BaseButton
+        v-if="lpId"
+        :label="t('Back to learning path')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBackToLearningPath"
+      />
       <BaseButton
         :label="t('Back to forums')"
         :route="{ name: 'ForumList', params: { node: parentId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="canCreateThread"
         :label="t('New thread')"
         :route="{ name: 'ForumCreateThread', params: { node: parentId, forumId }, query: route.query }"
         icon="add-topic"
-        only-icon
-        size="small"
-        type="success-text"
+        type="success"
       />
       <BaseButton
         :label="t('Search')"
         :route="{ name: 'ForumSearch', params: { node: parentId }, query: route.query }"
         icon="search"
         only-icon
-        size="small"
         type="primary-text"
       />
-      <BaseButton
-        v-if="lpId"
-        :label="t('Back to learning path')"
-        icon="back"
-        only-icon
-        size="small"
-        type="tertiary-alternative"
-        @click="goBackToLearningPath"
-      />
-    </BaseToolbar>
+    </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="forumAvailabilityMessage"
-      class="mb-4 rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-700"
+      class="mb-4"
+      type="warning"
     >
       {{ forumAvailabilityMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600"
+      class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-90"
     >
       {{ t("Loading") }}
     </div>
 
     <div
-      v-else-if="!threads.length"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      v-else-if="!loadFailed && !threads.length"
+      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90"
     >
       <BaseIcon
-        class="mx-auto mb-2 text-gray-400"
+        class="mx-auto mb-2 text-gray-90"
         icon="add-topic"
         size="big"
       />
@@ -66,7 +60,7 @@
     </div>
 
     <div
-      v-else
+      v-else-if="threads.length"
       class="flex flex-col gap-3"
     >
       <article
@@ -111,7 +105,7 @@
                 </router-link>
               </div>
 
-              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+              <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-90">
                 <span v-if="thread.posterFullName">{{ t("By") }} {{ thread.posterFullName }}</span>
                 <span
                   v-if="getThreadRelativeTime(thread) || getThreadDateValue(thread)"
@@ -126,48 +120,42 @@
 
               <p
                 v-if="getThreadPreview(thread)"
-                class="mt-2 text-sm text-gray-700"
+                class="mt-2 text-sm text-gray-90"
               >
                 {{ getThreadPreview(thread) }}
               </p>
 
-              <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-500">
-                <span
+              <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-90">
+                <BaseTag
                   v-if="thread.threadSticky"
-                  class="rounded-full bg-blue-100 px-2 py-0.5 text-blue-700"
-                >
-                  {{ t("Sticky") }}
-                </span>
-                <span
+                  :label="t('Sticky')"
+                  type="info"
+                />
+                <BaseTag
                   v-if="Number(thread.threadQualifyMax || 0) > 0"
-                  class="rounded-full bg-green-100 px-2 py-0.5 text-green-700"
-                >
-                  {{ t("Graded") }}
-                </span>
-                <span
+                  :label="t('Graded')"
+                  type="success"
+                />
+                <BaseTag
                   v-if="thread.lockedByGradebook && !thread.locked"
-                  class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-                >
-                  {{ t("Locked") }}
-                </span>
-                <span
+                  :label="t('Locked')"
+                  type="neutral"
+                />
+                <BaseTag
                   v-if="thread.locked"
-                  class="rounded-full bg-gray-100 px-2 py-0.5 text-gray-700"
-                >
-                  {{ t("Locked") }}
-                </span>
-                <span
+                  :label="t('Locked')"
+                  type="neutral"
+                />
+                <BaseTag
                   v-if="!isThreadVisible(thread)"
-                  class="rounded-full bg-red-100 px-2 py-0.5 text-red-700"
-                >
-                  {{ t("Hidden") }}
-                </span>
-                <span
+                  :label="t('Hidden')"
+                  type="neutral"
+                />
+                <BaseTag
                   v-if="Number(thread.pendingPostCount || 0)"
-                  class="rounded-full bg-yellow-100 px-2 py-0.5 text-yellow-700"
-                >
-                  {{ t("Posts pending moderation") }}: {{ thread.pendingPostCount }}
-                </span>
+                  :label="`${t('Posts pending moderation')}: ${thread.pendingPostCount}`"
+                  type="warning"
+                />
               </div>
             </div>
           </div>
@@ -275,9 +263,9 @@
           id="forum-thread-move-target"
           v-model="moveTargetForumId"
           :is-loading="isLoadingMoveOptions"
-          :is-invalid="moveFormSubmitted && !moveTargetForumId"
+          :is-invalid="moveValidation.targetForumId.$error"
           :label="t('Target forum')"
-          :message-text="moveFormSubmitted && !moveTargetForumId ? t('Target forum is required') : null"
+          :message-text="moveValidation.targetForumId.$errors[0]?.$message"
           :options="moveForumOptions"
           name="target_forum_id"
         />
@@ -297,12 +285,13 @@
 
     <BaseDialog
       v-model:is-visible="gradingDialogVisible"
+      :style="{ width: '48rem' }"
       :title="gradingDialogTitle"
       header-icon="check"
     >
       <div
         v-if="isLoadingGrading"
-        class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-600"
+        class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90"
       >
         {{ t("Loading") }}
       </div>
@@ -311,29 +300,24 @@
         v-else
         class="flex flex-col gap-4"
       >
-        <label
+        <BaseCheckbox
           v-if="canManage"
-          class="flex items-center gap-2 text-sm text-gray-700"
-        >
-          <input
-            v-model="gradingForm.enabled"
-            class="h-4 w-4 rounded border-gray-300"
-            name="thread_qualify_gradebook"
-            type="checkbox"
-          />
-          {{ t("Grade this thread") }}
-        </label>
+          id="forum-thread-grading-enabled"
+          v-model="gradingForm.enabled"
+          :label="t('Grade this thread')"
+          name="thread_qualify_gradebook"
+        />
 
         <div
           v-if="canManage && gradingForm.enabled"
-          class="grid gap-3 md:grid-cols-2"
+          class="grid gap-4 md:grid-cols-2"
         >
           <BaseSelect
             id="forum-thread-grading-category"
             v-model="gradingForm.categoryId"
-            :is-invalid="gradingFormSubmitted && !gradingForm.categoryId"
+            :is-invalid="gradingValidation.categoryId.$error"
             :label="t('Select assessment')"
-            :message-text="gradingFormSubmitted && !gradingForm.categoryId ? t('Select assessment') : null"
+            :message-text="gradingValidation.categoryId.$errors[0]?.$message"
             :options="gradingCategoryOptions"
             name="category_id"
           />
@@ -348,44 +332,46 @@
           <BaseInputText
             id="forum-thread-grading-max"
             v-model="gradingForm.maxScore"
-            :is-invalid="gradingFormSubmitted && Number(gradingForm.maxScore) <= 0"
+            :error-text="gradingValidation.maxScore.$errors[0]?.$message"
+            :is-invalid="gradingValidation.maxScore.$error"
             :label="t('Maximum score')"
+            form-submitted
             name="numeric_calification"
+            show-required-marker
             type="number"
           />
 
           <BaseInputText
             id="forum-thread-grading-weight"
             v-model="gradingForm.weight"
-            :is-invalid="gradingFormSubmitted && Number(gradingForm.weight) <= 0"
+            :error-text="gradingValidation.weight.$errors[0]?.$message"
+            :is-invalid="gradingValidation.weight.$error"
             :label="t('Weight in Report')"
+            form-submitted
             name="weight_calification"
+            show-required-marker
             type="number"
           />
         </div>
 
-        <label
+        <BaseCheckbox
           v-if="canManage && gradingForm.enabled"
-          class="flex items-center gap-2 text-sm text-gray-700"
-        >
-          <input
-            v-model="gradingForm.peerQualify"
-            class="h-4 w-4 rounded border-gray-300"
-            name="thread_peer_qualify"
-            type="checkbox"
-          />
-          {{ t("Thread scored by peers") }}
-        </label>
+          id="forum-thread-grading-peer"
+          v-model="gradingForm.peerQualify"
+          :label="t('Thread scored by peers')"
+          name="thread_peer_qualify"
+        />
 
         <div
           v-if="gradingForm.enabled && canUseGradingDialog"
           class="rounded-lg border border-gray-20"
         >
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-20 p-3">
-            <strong class="text-sm text-gray-800">{{ t("Students") }}</strong>
+            <strong class="text-sm text-gray-90">{{ t("Students") }}</strong>
             <BaseSelect
               id="forum-thread-grading-filter"
               v-model="gradingFilter"
+              :label="t('Status')"
               :options="gradingFilterOptions"
               name="grading_filter"
             />
@@ -393,7 +379,7 @@
 
           <div
             v-if="!filteredGradingStudents.length"
-            class="p-3 text-sm text-gray-500"
+            class="p-3 text-sm text-gray-90"
           >
             {{ canManage ? t("No students found") : t("No peers available to grade.") }}
           </div>
@@ -411,14 +397,17 @@
                 type="primary-text"
                 @click="openParticipant(student)"
               />
-              <div class="text-xs text-gray-500">{{ student.username }}</div>
+              <div class="text-xs text-gray-90">{{ student.username }}</div>
             </div>
-            <div class="flex items-end gap-2 [&_.field]:mb-0">
+            <div class="flex items-start gap-2 [&_.field]:mb-0">
               <BaseInputText
                 :id="`forum-thread-score-${student.userId}`"
                 v-model="student.scoreInput"
+                :error-text="student.scoreError"
+                :is-invalid="Boolean(student.scoreError)"
                 :label="t('Score')"
                 :name="`thread_score_${student.userId}`"
+                form-submitted
                 type="number"
               />
               <BaseButton
@@ -434,9 +423,9 @@
 
             <div
               v-if="canManage && student.history?.length"
-              class="mt-3 w-full rounded-lg border border-gray-20 bg-gray-10 p-3 text-xs text-gray-600"
+              class="mt-3 w-full rounded-lg border border-gray-20 bg-gray-10 p-3 text-xs text-gray-90"
             >
-              <div class="mb-2 font-semibold text-gray-800">{{ t("Score changes history") }}</div>
+              <div class="mb-2 font-semibold text-gray-90">{{ t("Score changes history") }}</div>
               <div
                 v-for="(entry, index) in student.history"
                 :key="`${student.userId}-history-${index}`"
@@ -473,7 +462,7 @@
     >
       <div
         v-if="isLoadingParticipant"
-        class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-600"
+        class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90"
       >
         {{ t("Loading") }}
       </div>
@@ -483,23 +472,23 @@
         class="flex flex-col gap-4"
       >
         <dl class="grid gap-x-4 gap-y-2 text-sm md:grid-cols-2">
-          <dt class="font-semibold text-gray-800">{{ t("Thread") }}</dt>
+          <dt class="font-semibold text-gray-90">{{ t("Thread") }}</dt>
           <dd>{{ participant.threadTitle }}</dd>
-          <dt class="font-semibold text-gray-800">{{ t("Course users") }}</dt>
+          <dt class="font-semibold text-gray-90">{{ t("Course users") }}</dt>
           <dd>{{ participant.courseUserCount }}</dd>
-          <dt class="font-semibold text-gray-800">{{ t("Number of posts") }}</dt>
+          <dt class="font-semibold text-gray-90">{{ t("Number of posts") }}</dt>
           <dd>{{ participant.threadPostCount }}</dd>
-          <dt class="font-semibold text-gray-800">{{ t("Number of posts for this user") }}</dt>
+          <dt class="font-semibold text-gray-90">{{ t("Number of posts for this user") }}</dt>
           <dd>{{ participant.userPostCount }}</dd>
-          <dt class="font-semibold text-gray-800">{{ t("Share of the thread's posts") }}</dt>
+          <dt class="font-semibold text-gray-90">{{ t("Share of the thread's posts") }}</dt>
           <dd>{{ participant.postShare }}%</dd>
         </dl>
 
         <div class="flex flex-col gap-2">
-          <strong class="text-sm text-gray-800">{{ t("Posts") }}</strong>
+          <strong class="text-sm text-gray-90">{{ t("Posts") }}</strong>
           <div
             v-if="!participant.posts.length"
-            class="text-sm text-gray-500"
+            class="text-sm text-gray-90"
           >
             {{ t("No posts") }}
           </div>
@@ -510,9 +499,9 @@
             class="rounded-lg border p-3"
           >
             <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <strong class="text-sm text-gray-800">{{ post.title }}</strong>
+              <strong class="text-sm text-gray-90">{{ post.title }}</strong>
               <div class="flex items-center gap-2">
-                <span class="text-xs text-gray-500">{{ formatHistoryDate(post.date) }}</span>
+                <span class="text-xs text-gray-90">{{ formatHistoryDate(post.date) }}</span>
                 <BaseButton
                   v-if="post.canDelete"
                   :label="t('Delete')"
@@ -525,7 +514,7 @@
               </div>
             </div>
             <div
-              class="mt-2 text-sm text-gray-700"
+              class="mt-2 text-sm text-gray-90"
               v-html="sanitizeHtml(post.text || '')"
             />
             <ul
@@ -549,12 +538,15 @@
 
         <div
           v-if="gradingForm.enabled"
-          class="flex items-end gap-2 [&_.field]:mb-0"
+          class="flex items-start gap-2 [&_.field]:mb-0"
         >
           <BaseInputText
             id="forum-thread-participant-score"
             v-model="participantStudent.scoreInput"
+            :error-text="participantStudent.scoreError"
+            :is-invalid="Boolean(participantStudent.scoreError)"
             :label="`${t('Score')} (${t('Max score')} ${gradingForm.maxScore})`"
+            form-submitted
             name="participant_score"
             type="number"
           />
@@ -570,9 +562,9 @@
 
         <div
           v-if="canManage && participantStudent.history?.length"
-          class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-xs text-gray-600"
+          class="rounded-lg border border-gray-20 bg-gray-10 p-3 text-xs text-gray-90"
         >
-          <div class="mb-2 font-semibold text-gray-800">{{ t("Score changes history") }}</div>
+          <div class="mb-2 font-semibold text-gray-90">{{ t("Score changes history") }}</div>
           <div
             v-for="(entry, index) in participantStudent.history"
             :key="`participant-history-${index}`"
@@ -592,15 +584,12 @@
       header-icon="edit"
     >
       <div class="flex flex-col gap-4">
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           id="forum-thread-edit-title"
           v-model="editForm.title"
-          :error-text="t('Title is required')"
-          :form-submitted="editFormSubmitted"
-          :is-invalid="editFormSubmitted && !editForm.title.trim()"
           :label="t('Thread title')"
+          :vuelidate-property="editValidation.title"
           name="thread_title"
-          required
         />
       </div>
 
@@ -626,14 +615,19 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
@@ -655,6 +649,7 @@ const { relativeDatetime } = useFormatDate()
 const { isAllowedToEdit } = useIsAllowedToEdit({ coach: true, sessionCoach: true })
 
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const isSavingEdit = ref(false)
 const isSavingMove = ref(false)
 const isLoadingMoveOptions = ref(false)
@@ -662,8 +657,6 @@ const forum = ref(null)
 const threads = ref([])
 const editDialogVisible = ref(false)
 const moveDialogVisible = ref(false)
-const editFormSubmitted = ref(false)
-const moveFormSubmitted = ref(false)
 const editThread = ref(null)
 const moveThread = ref(null)
 const moveTargetForumId = ref(null)
@@ -673,7 +666,6 @@ const gradingThread = ref(null)
 const gradingData = ref(null)
 const isLoadingGrading = ref(false)
 const isSavingGrading = ref(false)
-const gradingFormSubmitted = ref(false)
 const gradingFilter = ref("all")
 const participantDialogVisible = ref(false)
 const participantStudent = ref(null)
@@ -690,6 +682,32 @@ const gradingForm = reactive({
 const editForm = reactive({
   title: "",
 })
+const editValidation = useVuelidate(
+  { title: { required: helpers.withMessage(t("Title is required"), required) } },
+  editForm,
+)
+const moveValidation = useVuelidate(
+  { targetForumId: { required: helpers.withMessage(t("Target forum is required"), required) } },
+  { targetForumId: moveTargetForumId },
+)
+// The grading fields exist only when the thread is graded.
+const gradingValidation = useVuelidate(
+  {
+    categoryId: {
+      selected: helpers.withMessage(t("Select assessment"), (value) => !gradingForm.enabled || Boolean(value)),
+    },
+    maxScore: {
+      positive: helpers.withMessage(
+        t("Maximum score is required"),
+        (value) => !gradingForm.enabled || Number(value) > 0,
+      ),
+    },
+    weight: {
+      positive: helpers.withMessage(t("Weight is required"), (value) => !gradingForm.enabled || Number(value) > 0),
+    },
+  },
+  gradingForm,
+)
 
 const parentId = computed(() => Number(route.params.node || 0))
 const forumId = computed(() => Number(route.params.forumId || 0))
@@ -1025,6 +1043,7 @@ async function loadMoveForumOptions() {
 
 async function loadThreads() {
   isLoading.value = true
+  loadFailed.value = false
 
   try {
     const [forumItem, threadItems] = await Promise.all([
@@ -1035,6 +1054,7 @@ async function loadThreads() {
     forum.value = forumItem
     threads.value = threadItems
   } catch (error) {
+    loadFailed.value = true
     console.error("Error fetching forum threads:", error)
     notifications.showErrorNotification(t("Could not retrieve threads"))
   } finally {
@@ -1065,7 +1085,7 @@ function formatHistoryDate(value) {
 async function openGradingThread(thread) {
   gradingThread.value = thread
   gradingFilter.value = "all"
-  gradingFormSubmitted.value = false
+  gradingValidation.value.$reset()
 
   if (await loadThreadGrading(thread)) {
     gradingDialogVisible.value = true
@@ -1082,6 +1102,7 @@ async function loadThreadGrading(thread) {
       students: (data.students || []).map((student) => ({
         ...student,
         scoreInput: student.score ?? "",
+        scoreError: "",
         isSaving: false,
       })),
     }
@@ -1104,13 +1125,7 @@ async function loadThreadGrading(thread) {
 }
 
 async function saveThreadGradingSettings() {
-  gradingFormSubmitted.value = true
-
-  if (!gradingThread.value) {
-    return
-  }
-
-  if (gradingForm.enabled && (!gradingForm.categoryId || Number(gradingForm.maxScore) <= 0 || Number(gradingForm.weight) <= 0)) {
+  if (!gradingThread.value || !(await gradingValidation.value.$validate())) {
     return
   }
 
@@ -1144,11 +1159,12 @@ async function saveStudentScore(student) {
 
   const score = Number(student.scoreInput)
   if (Number.isNaN(score) || score < 0 || score > Number(gradingForm.maxScore || 0)) {
-    notifications.showErrorNotification(t("Grade cannot exceed max score"))
+    student.scoreError = t("Grade cannot exceed max score")
 
     return
   }
 
+  student.scoreError = ""
   student.isSaving = true
 
   try {
@@ -1235,22 +1251,20 @@ async function deleteParticipantPost(post) {
 function openEditThread(thread) {
   editThread.value = thread
   editForm.title = thread.title || ""
-  editFormSubmitted.value = false
+  editValidation.value.$reset()
   editDialogVisible.value = true
 }
 
 async function openMoveThread(thread) {
   moveThread.value = thread
   moveTargetForumId.value = null
-  moveFormSubmitted.value = false
+  moveValidation.value.$reset()
   moveDialogVisible.value = true
   await loadMoveForumOptions()
 }
 
 async function saveThreadMove() {
-  moveFormSubmitted.value = true
-
-  if (!moveThread.value || !moveTargetForumId.value) {
+  if (!moveThread.value || !(await moveValidation.value.$validate())) {
     return
   }
 
@@ -1273,9 +1287,7 @@ async function saveThreadMove() {
 }
 
 async function saveThreadEdit() {
-  editFormSubmitted.value = true
-
-  if (!editThread.value || !editForm.title.trim()) {
+  if (!editThread.value || !(await editValidation.value.$validate())) {
     return
   }
 

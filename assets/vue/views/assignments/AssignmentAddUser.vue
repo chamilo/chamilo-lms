@@ -1,108 +1,106 @@
 <template>
   <div>
-    <div class="flex items-center justify-between">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="`${t('Assign users')} - ${publicationTitle}`"
+    >
       <BaseButton
         :label="t('Back')"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
         @click="goBack"
       />
-    </div>
+    </SectionHeader>
 
-    <hr />
-    <h1 class="text-2xl font-bold">{{ t("Assign users") }} - {{ publicationTitle }}</h1>
-
-    <div class="m-4">
-      <h2 class="text-xl font-semibold mb-2">{{ t("Users added") }}</h2>
-      <div
-        v-if="isLoadingAdded"
-        class="text-center text-gray-500 py-4"
-      >
-        <span class="animate-pulse"></span>
-      </div>
-      <div v-else-if="addedUsers.length">
-        <div
-          v-for="user in addedUsers"
-          :key="user.iid"
-          class="flex items-center justify-between bg-gray-100 p-2 rounded mb-2"
+    <div
+      v-if="!loadFailed"
+      class="space-y-6"
+    >
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Users added')"
+          size="3"
+        />
+        <p v-if="isLoadingAdded">{{ t("Loading...") }}</p>
+        <ul
+          v-else-if="addedUsers.length"
+          class="divide-y divide-gray-20"
         >
-          <span>{{ formatUser(user.user) }}</span>
-          <BaseButton
-            type="danger"
-            size="small"
-            :label="t('Delete')"
-            icon="delete"
-            @click="removeUser(user.iid)"
-          />
-        </div>
-      </div>
-      <p
-        v-else
-        class="text-gray-500"
-      >
-        {{ t("No users added yet.") }}
-      </p>
-    </div>
+          <li
+            v-for="user in addedUsers"
+            :key="user.iid"
+            class="flex items-center justify-between gap-4 py-2"
+          >
+            <span>{{ formatUser(user.user) }}</span>
+            <BaseButton
+              :label="t('Delete')"
+              icon="delete"
+              only-icon
+              size="small"
+              type="danger-text"
+              @click="removeUser(user.iid)"
+            />
+          </li>
+        </ul>
+        <p v-else>{{ t("No users added yet.") }}</p>
+      </section>
 
-    <div class="m-4">
-      <h2 class="text-xl font-semibold mb-2">{{ t("Users to add") }}</h2>
-
-      <div class="mb-2 flex items-center gap-2">
-        <input
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Users to add')"
+          size="3"
+        />
+        <BaseInputText
+          id="assignment-user-search"
           v-model="search"
-          type="text"
-          :placeholder="t('Search users by username')"
-          class="border p-1 rounded w-64"
+          :label="t('Search users by username')"
+          name="search"
           @input="debouncedSearch"
         />
-      </div>
-      <div
-        v-if="isLoading"
-        class="text-center text-gray-500 py-4"
-      >
-        <span class="animate-pulse"></span>
-      </div>
 
-      <div v-else-if="availableUsers.length">
-        <div
-          v-for="user in availableUsers"
-          :key="user['@id']"
-          class="flex items-center justify-between bg-white border p-2 rounded mb-2"
-        >
-          <span>{{ formatUser(user.user) }}</span>
-          <BaseButton
-            type="primary"
-            size="small"
-            :label="t('Add')"
-            icon="plus-box"
-            @click="addUser(extractIdFromIri(user.user['@id']))"
-          />
-        </div>
+        <p v-if="isLoading">{{ t("Loading...") }}</p>
+        <template v-else-if="availableUsers.length">
+          <ul class="divide-y divide-gray-20">
+            <li
+              v-for="user in availableUsers"
+              :key="user['@id']"
+              class="flex items-center justify-between gap-4 py-2"
+            >
+              <span>{{ formatUser(user.user) }}</span>
+              <BaseButton
+                :label="t('Add')"
+                icon="plus"
+                only-icon
+                size="small"
+                type="success-text"
+                @click="addUser(extractIdFromIri(user.user['@id']))"
+              />
+            </li>
+          </ul>
 
-        <div class="flex justify-between items-center mt-4">
-          <BaseButton
-            :disabled="currentPage === 1"
-            @click="prevPage"
-            :label="t('Previous')"
-            icon="arrow-left"
-          />
-          <span>{{ t("Page") }} {{ currentPage }}</span>
-          <BaseButton
-            :disabled="!hasNextPage"
-            @click="nextPage"
-            :label="t('Next')"
-            icon="arrow-right"
-          />
-        </div>
-      </div>
-      <p
-        v-else
-        class="text-gray-500"
-      >
-        {{ t("No available users.") }}
-      </p>
+          <div class="mt-4 flex items-center justify-between">
+            <BaseButton
+              :disabled="currentPage === 1"
+              :label="t('Previous')"
+              icon="arrow-left"
+              type="tertiary-alternative"
+              @click="prevPage"
+            />
+            <span>{{ t("Page") }} {{ currentPage }}</span>
+            <BaseButton
+              :disabled="!hasNextPage"
+              :label="t('Next')"
+              icon="arrow-right"
+              type="tertiary-alternative"
+              @click="nextPage"
+            />
+          </div>
+        </template>
+        <p v-else>{{ t("No available users.") }}</p>
+      </section>
     </div>
   </div>
 </template>
@@ -115,6 +113,8 @@ import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { getCourseContext } from "../../utils/courseContext"
 import debounce from "lodash/debounce"
 
@@ -134,6 +134,17 @@ const itemsPerPage = 20
 const hasNextPage = ref(false)
 const isLoading = ref(false)
 const isLoadingAdded = ref(false)
+const loadFailed = ref(false)
+
+/**
+ * Tells the user that the page could not load and hides its content.
+ *
+ * @param {Error} error
+ */
+function handleLoadError(error) {
+  loadFailed.value = true
+  notification.showErrorNotification(error)
+}
 
 function extractIdFromIri(iri) {
   return parseInt(iri?.split("/").pop())
@@ -160,7 +171,7 @@ async function loadPublication() {
     const data = await assignmentService.getPublication(publicationId, { cid, ...(sid && { sid }) })
     publicationTitle.value = data.title
   } catch (e) {
-    console.error("Error loading publication", e)
+    handleLoadError(e)
   }
 }
 
@@ -172,7 +183,7 @@ async function loadAddedUsers() {
     })
     addedUsers.value = items
   } catch (e) {
-    console.error("Error loading added users", e)
+    handleLoadError(e)
   } finally {
     isLoadingAdded.value = false
   }
@@ -224,7 +235,7 @@ async function loadAvailableUsers() {
       hasNextPage.value = false
     }
   } catch (e) {
-    console.error("Error loading available users", e)
+    handleLoadError(e)
   } finally {
     isLoading.value = false
   }

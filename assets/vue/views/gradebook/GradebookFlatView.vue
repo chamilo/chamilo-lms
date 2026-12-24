@@ -1,13 +1,16 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('List view')"
+    >
       <BaseButton
         :label="t('Back')"
         :route="gradebookRoute"
         icon="back"
         only-icon
         size="normal"
-        type="primary-text"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="report?.totalItems > 0"
@@ -63,43 +66,35 @@
         size="normal"
         type="primary-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <h1 class="text-xl font-semibold text-gray-90">
-          {{ t("List view") }}
-        </h1>
-
-        <form
-          class="flex w-full flex-col gap-2 sm:flex-row sm:items-end md:w-auto [&_.field]:mb-0"
-          @submit.prevent="applySearch"
-        >
-          <BaseInputText
-            id="gradebook-flatview-search"
-            v-model="searchForm"
-            :label="t('Search')"
-            name="gradebook_flatview_search"
-          />
-          <div class="flex items-center gap-2">
-            <BaseButton
-              :is-loading="isLoading"
-              :label="t('Search')"
-              icon="search"
-              :is-submit="true"
-              type="primary"
-            />
-            <BaseButton
-              v-if="search"
-              :label="t('Clear search')"
-              icon="close"
-              type="secondary"
-              @click="clearSearch"
-            />
-          </div>
-        </form>
+    <form
+      class="flex w-full flex-col gap-2 sm:flex-row sm:items-end [&_.field]:mb-0"
+      @submit.prevent="applySearch"
+    >
+      <BaseInputText
+        id="gradebook-flatview-search"
+        v-model="searchForm"
+        :label="t('Search')"
+        name="gradebook_flatview_search"
+      />
+      <div class="flex items-center gap-2">
+        <BaseButton
+          :is-loading="isLoading"
+          :label="t('Search')"
+          icon="search"
+          :is-submit="true"
+          type="primary"
+        />
+        <BaseButton
+          v-if="search"
+          :label="t('Clear search')"
+          icon="close"
+          type="secondary"
+          @click="clearSearch"
+        />
       </div>
-    </div>
+    </form>
 
     <p
       v-if="certificateMinScore > 0"
@@ -282,6 +277,7 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import GradebookDistributionChart from "../../components/gradebook/GradebookDistributionChart.vue"
 import gradebookService from "../../services/gradebookService"
 

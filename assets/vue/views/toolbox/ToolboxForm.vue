@@ -2,7 +2,7 @@
   <div class="flex w-full flex-col gap-6">
     <SectionHeader
       :show-student-view-button="false"
-      :title="t('AI Toolbox')"
+      :title="t('Create an interactive learning app')"
     >
       <BaseButton
         :label="t('Back')"
@@ -21,86 +21,54 @@
       <div class="h-44 rounded bg-gray-15" />
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+      type="danger"
     >
       {{ t("An error occurred") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="!configuration.enabled"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+      type="warning"
     >
       {{ t("AI Toolbox") }}: {{ t("Disabled") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="configuration.providers.length === 0"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+      type="warning"
     >
       {{ t("No AI text providers configured.") }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
       class="mx-auto flex w-full max-w-6xl flex-col gap-5"
       @submit.prevent="generate"
     >
-      <div
+      <BaseMessage
         v-if="generationError"
-        class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+        type="danger"
       >
         {{ generationError }}
-      </div>
-      <div class="rounded-2xl border border-gray-25 bg-white p-5">
-        <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div class="flex items-center gap-4">
-            <div
-              class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"
-            >
-              <BaseIcon icon="robot" />
-            </div>
-            <div>
-              <h2 class="text-lg font-semibold text-gray-90">{{ t("Create an interactive learning app") }}</h2>
-              <p class="mt-1 text-sm text-gray-50">
-                {{
-                  t(
-                    "Describe the activity. Chamilo will generate a versioned SCORM application with progress and score tracking.",
-                  )
-                }}
-              </p>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1">
-              <strong>1</strong> {{ t("Idea") }}
-            </span>
-            <span
-              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-40"
-              aria-hidden="true"
-            />
-            <span
-              class="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-primary"
-            >
-              <strong>2</strong> {{ t("Generate") }}
-            </span>
-            <span
-              class="mdi mdi-arrow-right rtl:rotate-180 text-gray-40"
-              aria-hidden="true"
-            />
-            <span class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1">
-              <strong>3</strong> {{ t("Preview") }}
-            </span>
-          </div>
-        </div>
-      </div>
+      </BaseMessage>
+      <p class="text-gray-90">
+        {{
+          t(
+            "Describe the activity. Chamilo will generate a versioned SCORM application with progress and score tracking.",
+          )
+        }}
+      </p>
 
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
         <div class="flex flex-col gap-5">
-          <section class="rounded-2xl border border-gray-25 bg-white p-5">
-            <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Application") }}</h2>
+          <section>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('Application')"
+              size="3"
+            />
             <div class="flex flex-col gap-5">
               <BaseInputText
                 id="toolbox-title"
@@ -118,7 +86,7 @@
                 id="toolbox-description"
                 v-model="form.description"
                 name="toolbox_description"
-                :label="t('Description')"
+                label="Description"
                 :rows="3"
               />
 
@@ -129,16 +97,16 @@
                 :error-text="t('Required field')"
                 :form-submitted="formSubmitted"
                 :is-invalid="promptInvalid"
-                :label="t('What should the application do?')"
+                label="What should the application do?"
                 :rows="10"
                 required
               />
 
               <div
                 v-if="configuration.providers.length === 1"
-                class="rounded-xl border border-gray-20 bg-gray-10 p-3 text-sm text-gray-70"
+                class="rounded-xl border border-gray-25 bg-gray-10 p-3 text-body-2 text-gray-90"
               >
-                <div class="text-xs text-gray-50">{{ t("AI provider") }}</div>
+                <div class="text-caption text-gray-90">{{ t("AI provider") }}</div>
                 <div class="mt-1 font-semibold text-gray-90">{{ configuration.providers[0].label }}</div>
               </div>
               <BaseSelect
@@ -159,8 +127,8 @@
           <div class="flex flex-wrap justify-end gap-3">
             <BaseButton
               :disabled="generating"
-              :label="t('Back')"
-              icon="back"
+              :label="t('Cancel')"
+              icon="close"
               type="tertiary-alternative"
               @click="cancel"
             />
@@ -177,9 +145,13 @@
           </div>
         </div>
 
-        <aside class="h-fit rounded-2xl border border-gray-25 bg-white p-5 lg:sticky lg:top-4">
-          <h2 class="mb-4 text-lg font-semibold text-gray-90">{{ t("How it works") }}</h2>
-          <div class="flex flex-col gap-4 text-sm text-gray-60">
+        <aside class="h-fit lg:sticky lg:top-4">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('How it works')"
+            size="3"
+          />
+          <div class="flex flex-col gap-4 text-body-2 text-gray-90">
             <div class="flex gap-3">
               <BaseIcon
                 class="mt-0.5 shrink-0 text-primary"
@@ -212,7 +184,7 @@
             </div>
           </div>
 
-          <div class="mt-5 rounded-xl border border-gray-25 bg-gray-15 p-4 text-xs leading-5 text-gray-60">
+          <div class="mt-5 rounded-xl border border-gray-25 bg-gray-15 p-4 text-caption leading-5 text-gray-90">
             <strong class="block text-gray-90">{{ t("Tip") }}</strong>
             {{
               t(
@@ -239,6 +211,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()

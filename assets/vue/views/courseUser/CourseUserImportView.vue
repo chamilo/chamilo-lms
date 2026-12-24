@@ -1,32 +1,16 @@
 <template>
   <section class="space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2 class="text-xl font-semibold text-gray-90">
-        {{ userType === TEACHER ? t("Import teachers") : t("Import learners") }}
-      </h2>
+    <SectionHeader :title="userType === TEACHER ? t('Import teachers') : t('Import learners')">
       <BaseButton
         :label="t('Back')"
         :route="buildListRoute()"
         icon="back"
-        type="tertiary-alternative"
+        only-icon
+        type="tertiary-alternative-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
-
-    <div class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
+    <div>
       <div class="space-y-5">
         <BaseFileUpload
           accept=".csv,.txt,text/csv"
@@ -61,28 +45,30 @@
       </div>
     </div>
 
-    <div class="rounded-xl border border-gray-20 bg-gray-10 p-5 text-sm text-gray-700">
-      <p class="font-semibold text-gray-90">{{ t("The CSV file must look like this") }}</p>
-      <div class="mt-3 grid gap-4 md:grid-cols-2">
+    <BaseMessage
+      :title="t('The CSV file must look like this')"
+      type="info"
+    >
+      <div class="grid gap-4 md:grid-cols-2">
         <pre class="overflow-auto rounded-lg bg-white p-4">{{ sampleByUsername }}</pre>
         <pre class="overflow-auto rounded-lg bg-white p-4">{{ sampleById }}</pre>
       </div>
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="invalidRows.length > 0"
-      class="rounded-xl border border-red-200 bg-red-50 p-4"
+      type="danger"
     >
-      <h3 class="font-semibold text-red-800">{{ t("Errors when importing file") }}</h3>
-      <pre class="mt-3 max-h-64 overflow-auto text-xs text-red-700">{{ JSON.stringify(invalidRows, null, 2) }}</pre>
-    </div>
+      <p class="font-semibold">{{ t("Errors when importing file") }}</p>
+      <pre class="mt-3 max-h-64 overflow-auto text-caption">{{ JSON.stringify(invalidRows, null, 2) }}</pre>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="failedRows.length > 0"
-      class="rounded-xl border border-orange-200 bg-orange-50 p-4"
+      type="warning"
     >
-      <h3 class="font-semibold text-orange-800">{{ t("Some users could not be subscribed") }}</h3>
-      <ul class="mt-2 list-disc ps-5 text-sm text-orange-800">
+      <p class="font-semibold">{{ t("Some users could not be subscribed") }}</p>
+      <ul class="mt-2 list-disc ps-5 text-body-2">
         <li
           v-for="row in failedRows"
           :key="row.id"
@@ -90,7 +76,7 @@
           #{{ row.id }} — {{ row.message }}
         </li>
       </ul>
-    </div>
+    </BaseMessage>
   </section>
 </template>
 
@@ -101,12 +87,16 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import courseUserService from "../../services/courseUserService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const TEACHER = 1
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
 
@@ -116,8 +106,6 @@ const saving = ref(false)
 const canImport = ref(false)
 const sampleByUsername = ref("username\njdoe")
 const sampleById = ref("id\n23")
-const errorMessage = ref("")
-const successMessage = ref("")
 const invalidRows = ref([])
 const failedRows = ref([])
 
@@ -144,7 +132,7 @@ async function loadImportConfiguration() {
     sampleById.value = response.sampleById || sampleById.value
   } catch (error) {
     console.error("[CourseUser] Failed to load import configuration", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   }
 }
 
@@ -154,8 +142,6 @@ async function runImport() {
   }
 
   saving.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
   invalidRows.value = []
   failedRows.value = []
 
@@ -165,14 +151,14 @@ async function runImport() {
     failedRows.value = response.failed || []
 
     if (response.success) {
-      successMessage.value = response.message || t("List of users subscribed to course")
+      showSuccessNotification(response.message || t("List of users subscribed to course"))
       return
     }
 
-    errorMessage.value = response.message || t("Errors when importing file")
+    showErrorNotification(response.message || t("Errors when importing file"))
   } catch (error) {
     console.error("[CourseUser] Failed to import course users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
   }

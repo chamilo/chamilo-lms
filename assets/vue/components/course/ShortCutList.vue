@@ -110,7 +110,7 @@ const iconClasses = computed(() => {
   // Visual style:
   // - Blogs: stronger (no disabled look)
   // - Others: neutral
-  const tone = isBlog.value ? "text-primary" : "text-gray-600"
+  const tone = isBlog.value ? "text-primary" : "text-gray-90"
   return [mdiGlyph, tone]
 })
 </script>

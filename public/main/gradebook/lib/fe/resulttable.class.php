@@ -196,7 +196,7 @@ class ResultTable extends SortableTable
 
         // If we don't have a numeric score, just show the legacy text nicely.
         if ($score === '' && $text !== '') {
-            return '<div class="max-w-xs text-body-2 text-gray-50 italic">'.Security::remove_XSS($text).'</div>';
+            return '<div class="max-w-xs text-body-2 text-gray-90 italic">'.Security::remove_XSS($text).'</div>';
         }
 
         $fraction = ($score !== '' && $max !== '') ? '('.$score.'/'.$max.')' : '';
@@ -260,7 +260,7 @@ class ResultTable extends SortableTable
 
         $fractionHtml = '';
         if ($fraction !== '') {
-            $fractionHtml = '<div class="mt-1 text-tiny text-gray-50">'.Security::remove_XSS($fraction).'</div>';
+            $fractionHtml = '<div class="mt-1 text-tiny text-gray-90">'.Security::remove_XSS($fraction).'</div>';
         }
 
         return '

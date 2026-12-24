@@ -6,6 +6,7 @@ import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import LpExtraFields from "./LpExtraFields.vue"
 import { useNotification } from "../../composables/notification"
 import lpService from "../../services/lpService"
@@ -270,10 +271,11 @@ async function generateQuickTest() {
 
 <template>
   <div class="space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="text-h4 font-semibold text-gray-90">
-        {{ t("Edit") }}
-      </div>
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Edit')"
+      size="3"
+    >
       <BaseButton
         :is-loading="saving"
         :label="saveLabel"
@@ -281,13 +283,15 @@ async function generateQuickTest() {
         type="success"
         @click="saveItem"
       />
-    </div>
+    </SectionHeader>
 
     <BaseTinyEditor
       v-if="titleAsHtml"
       editor-id="lp-builder-item-title"
       v-model="form.title"
       :editor-config="titleEditorConfig"
+      :error-text="t('This field cannot be empty')"
+      :is-invalid="formSubmitted && !hasValidTitle"
       :title="t('Title')"
       required
     />
@@ -345,10 +349,7 @@ async function generateQuickTest() {
       @file-selected="onExtraFileSelected"
     />
 
-    <div
-      v-if="canGenerateQuickTest"
-      class="rounded-lg border border-gray-20 bg-gray-5 p-3"
-    >
+    <div v-if="canGenerateQuickTest">
       <BaseSelect
         v-if="quickTestProviderOptions.length > 1"
         id="lp-builder-quick-test-provider"
@@ -369,7 +370,7 @@ async function generateQuickTest() {
         type="primary-text"
         @click="generateQuickTest"
       />
-      <p class="mt-1 text-body-2 text-gray-50">
+      <p class="mt-1 text-caption text-gray-90">
         {{ t("The saved document content will be sent to an AI model for processing.") }}
       </p>
     </div>

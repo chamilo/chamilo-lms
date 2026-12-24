@@ -7,13 +7,13 @@
     @update:model-value="emit('update:modelValue', $event)"
   >
     <template #errors>
-      <p
+      <small
         v-for="error in vuelidateProperty.$errors"
         :key="error.$uid"
-        class="mt-1 text-error"
+        class="p-error block"
       >
         {{ error.$message }}
-      </p>
+      </small>
     </template>
   </BaseTextArea>
 </template>

@@ -1,88 +1,61 @@
 <template>
   <div class="space-y-6 cm-import-backup">
-    <!-- Stepper -->
-    <div class="flex items-center gap-3">
-      <Step
-        :index="1"
-        :current="step"
-        :label="t('Select source')"
-      />
-      <Line />
-      <Step
-        :index="2"
-        :current="step"
-        :label="t('Options')"
-      />
-      <Line />
-      <Step
-        :index="3"
-        :current="step"
-        :label="t('Select items')"
-      />
-      <Line />
-      <Step
-        :index="4"
-        :current="step"
-        :label="t('Restore')"
-      />
-    </div>
-
-    <CMAlert
-      v-if="error"
-      type="error"
-      :text="error"
+    <MaintenanceSteps
+      :current="step"
+      :steps="[t('Select source'), t('Options'), t('Select items'), t('Restore')]"
     />
-    <CMAlert
+
+    <BaseMessage
+      v-if="error"
+      type="danger"
+    >
+      {{ error }}
+    </BaseMessage>
+    <BaseMessage
       v-if="notice"
       type="success"
-      :text="notice"
-    />
+    >
+      {{ notice }}
+    </BaseMessage>
 
     <!-- STEP 1: Source -->
     <section
       v-if="step === 1"
       class="grid grid-cols-1 gap-4 lg:grid-cols-2"
     >
-      <div class="rounded-lg border border-gray-25 p-4">
-        <h3 class="mb-3 text-sm font-semibold text-gray-90">{{ t("Source") }}</h3>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Source')"
+          size="4"
+        />
 
         <div class="space-y-3">
           <!-- Local archive -->
-          <label class="flex items-center gap-2">
-            <input
-              type="radio"
-              class="peer"
-              name="backup_type"
-              value="local"
-              v-model="backupType"
-            />
-            <span class="text-sm text-gray-90">{{ t("Local file (.zip, .mbz, .tgz, .gz)") }}</span>
-          </label>
-          <input
-            v-if="backupType === 'local'"
-            type="file"
-            accept=".zip,.mbz,.tgz,.gz"
-            @change="onLocalFile"
-            class="w-full rounded border border-gray-25 p-2 text-sm"
+          <BaseRadioButton
+            id="backup_type-local"
+            v-model="backupType"
+            :label="t('Local file (.zip, .mbz, .tgz, .gz)')"
+            name="backup_type"
+            value="local"
           />
-          <div
-            v-if="backupType === 'local' && localFile"
-            class="mt-1 text-tiny text-gray-50"
-          >
-            {{ localFile.name }}
-          </div>
-
+          <BaseFileUpload
+            v-if="backupType === 'local'"
+            id="import-backup-file"
+            :label="t('Upload file')"
+            accept=".zip,.mbz,.tgz,.gz"
+            name="backup_file"
+            @file-removed="localFile = null"
+            @file-selected="localFile = $event"
+          />
           <!-- Server archive -->
-          <label class="mt-4 flex items-center gap-2">
-            <input
-              type="radio"
-              class="peer"
-              name="backup_type"
-              value="server"
-              v-model="backupType"
-            />
-            <span class="text-sm text-gray-90">{{ t("server file") }}</span>
-          </label>
+          <BaseRadioButton
+            id="backup_type-server"
+            v-model="backupType"
+            :label="t('server file')"
+            name="backup_type"
+            value="server"
+          />
           <BaseSelect
             v-if="backupType === 'server'"
             id="import-backup-server"
@@ -96,61 +69,55 @@
       </div>
 
       <!-- Import options -->
-      <div class="rounded-lg border border-gray-25 p-4">
-        <h3 class="mb-3 text-sm font-semibold text-gray-90">{{ t("Import options") }}</h3>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Import options')"
+          size="4"
+        />
 
         <div class="space-y-3">
-          <label class="flex items-center gap-2">
-            <input
-              type="radio"
-              name="import_option"
-              value="full_backup"
-              v-model="importOption"
-            />
-            <span class="text-sm text-gray-90">{{ t("Import full backup") }}</span>
-          </label>
-          <label class="flex items-center gap-2">
-            <input
-              type="radio"
-              name="import_option"
-              value="select_items"
-              v-model="importOption"
-            />
-            <span class="text-sm text-gray-90">{{ t("Let me select learning objects") }}</span>
-          </label>
+          <BaseRadioButton
+            id="import_option-full_backup"
+            v-model="importOption"
+            :label="t('Import full backup')"
+            name="import_option"
+            value="full_backup"
+          />
+          <BaseRadioButton
+            id="import_option-select_items"
+            v-model="importOption"
+            :label="t('Let me select learning objects')"
+            name="import_option"
+            value="select_items"
+          />
 
           <div class="mt-4">
-            <p class="mb-2 text-sm font-medium text-gray-90">
+            <p class="mb-2 text-body-2 font-semibold text-gray-90">
               {{ t("What should be done with imported files with the same file name as existing files?") }}
             </p>
             <div class="space-y-2">
-              <label class="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="same_file_name_option"
-                  :value="1"
-                  v-model.number="sameFileNameOption"
-                />
-                <span class="text-sm text-gray-90">{{ t("Skip same file name") }}</span>
-              </label>
-              <label class="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="same_file_name_option"
-                  :value="2"
-                  v-model.number="sameFileNameOption"
-                />
-                <span class="text-sm text-gray-90">{{ t("Rename file (eg file.pdf becomes file_1.pdf)") }}</span>
-              </label>
-              <label class="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="same_file_name_option"
-                  :value="3"
-                  v-model.number="sameFileNameOption"
-                />
-                <span class="text-sm text-gray-90">{{ t("Overwrite file") }}</span>
-              </label>
+              <BaseRadioButton
+                id="same_file_name_option-1"
+                v-model="sameFileNameOption"
+                :label="t('Skip same file name')"
+                name="same_file_name_option"
+                :value="1"
+              />
+              <BaseRadioButton
+                id="same_file_name_option-2"
+                v-model="sameFileNameOption"
+                :label="t('Rename file (eg file.pdf becomes file_1.pdf)')"
+                name="same_file_name_option"
+                :value="2"
+              />
+              <BaseRadioButton
+                id="same_file_name_option-3"
+                v-model="sameFileNameOption"
+                :label="t('Overwrite file')"
+                name="same_file_name_option"
+                :value="3"
+              />
             </div>
           </div>
         </div>
@@ -179,17 +146,18 @@
       v-if="step === 2"
       class="space-y-4"
     >
-      <CMInfo :title="t('Ready to import')">
-        <template #body>
-          <p class="text-sm text-gray-50">
-            {{ t("We will restore the backup into this course. You can go back to change options.") }}
-          </p>
-        </template>
-      </CMInfo>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Ready to import')"
+        size="3"
+      />
+      <p class="text-body-2 text-gray-90">
+        {{ t("We will restore the backup into this course. You can go back to change options.") }}
+      </p>
       <div class="flex justify-between">
         <BaseButton
           :label="t('Back')"
-          icon="arrow-left"
+          icon="back"
           type="tertiary-alternative"
           :disabled="loading"
           @click="step = 1"
@@ -209,12 +177,13 @@
       v-if="step === 3"
       class="space-y-4"
     >
-      <CMAlert
+      <BaseMessage
         v-for="n in notices"
         :key="n"
         type="warning"
-        :text="n"
-      />
+      >
+        {{ n }}
+      </BaseMessage>
 
       <ResourceSelector
         :groups="tree"
@@ -226,7 +195,7 @@
       <div class="flex justify-between">
         <BaseButton
           :label="t('Back')"
-          icon="arrow-left"
+          icon="back"
           type="tertiary-alternative"
           :disabled="loading"
           @click="step = 1"
@@ -243,10 +212,14 @@
 
     <!-- STEP 4: Done -->
     <section v-if="step === 4">
-      <CMInfo :title="t('Import completed')" />
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Import completed')"
+        size="3"
+      />
     </section>
 
-    <CMLoader v-if="loading" />
+    <MaintenanceLoader v-if="loading" />
   </div>
 </template>
 
@@ -256,8 +229,14 @@ import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import svc from "../../services/courseMaintenance"
 import ResourceSelector from "../../components/coursemaintenance/ResourceSelector.vue"
+import MaintenanceSteps from "../../components/coursemaintenance/MaintenanceSteps.vue"
+import MaintenanceLoader from "../../components/coursemaintenance/MaintenanceLoader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseRadioButton from "../../components/basecomponents/BaseRadioButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
@@ -361,10 +340,6 @@ async function bootstrap() {
 }
 
 /* Handlers */
-function onLocalFile(e) {
-  localFile.value = e?.target?.files?.[0] || null
-}
-
 function resetAll() {
   backupType.value = "local"
   localFile.value = null
@@ -463,82 +438,5 @@ async function doRestore() {
   } finally {
     loading.value = false
   }
-}
-</script>
-
-<script>
-/* Small inline helpers to match your UI kit */
-export default {
-  components: {
-    Step: {
-      name: "Step",
-      props: { index: Number, current: Number, label: String },
-      computed: {
-        state() {
-          if (this.index < this.current) return "done"
-          if (this.index === this.current) return "active"
-          return "todo"
-        },
-        ringClass() {
-          return {
-            done: "bg-support-1 border-gray-25 text-gray-90",
-            active: "bg-gray-10 border-gray-25 text-gray-90",
-            todo: "bg-gray-10 border-gray-25 text-gray-50",
-          }[this.state]
-        },
-        textClass() {
-          return { done: "text-gray-90", active: "text-gray-90", todo: "text-gray-50" }[this.state]
-        },
-        icon() {
-          return this.state === "done" ? "✓" : this.state === "active" ? "•" : "○"
-        },
-      },
-      template: `
-        <div class="flex items-center gap-2" :class="textClass">
-          <span class="h-6 w-6 rounded-full text-center text-xs leading-6 border" :class="ringClass">{{ icon }}</span>
-          <span class="text-sm font-medium">{{ label }}</span>
-        </div>
-      `,
-    },
-    Line: { name: "Line", template: `<div class="h-px flex-1 bg-gray-25"></div>` },
-    CMLoader: {
-      name: "CMLoader",
-      template: `
-        <div class="fixed inset-0 z-30 grid place-items-center bg-black/10">
-          <div class="flex items-center gap-3 rounded-lg bg-white px-4 py-3 shadow">
-            <span class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></span>
-            <span class="text-sm text-gray-90">Loading…</span>
-          </div>
-        </div>
-      `,
-    },
-    CMAlert: {
-      name: "CMAlert",
-      props: { type: { type: String, default: "info" }, text: String },
-      computed: {
-        tone() {
-          return (
-            {
-              info: "bg-support-2 text-info border-gray-25",
-              success: "bg-support-2 text-success border-gray-25",
-              warning: "bg-support-6 text-warning border-gray-25",
-              error: "bg-support-6 text-danger border-gray-25",
-            }[this.type] || "bg-gray-10 text-gray-90 border-gray-25"
-          )
-        },
-      },
-      template: `<div class="rounded-md border px-3 py-2 text-sm" :class="tone">{{ text }}</div>`,
-    },
-    CMInfo: {
-      name: "CMInfo",
-      props: { title: String },
-      template: `
-        <div class="rounded-lg border border-gray-25 p-4">
-          <h3 class="mb-2 text-sm font-semibold text-gray-90">{{ title }}</h3>
-          <slot name="body"><p class="text-sm text-gray-50">—</p></slot>
-        </div>
-      `,
-    },
-  },
 }
 </script>

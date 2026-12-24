@@ -1,6 +1,7 @@
 {
     "format": 1,
     "remove": [
+        "assets/css/scss/_blog.scss",
         "assets/css/scss/atoms/_inline_message.scss",
         "assets/css/scss/components/_badges.scss",
         "config/packages/fos_js_routing.yaml",

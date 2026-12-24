@@ -7,6 +7,7 @@ import BaseIcon from "../basecomponents/BaseIcon.vue"
 import BaseDropdownMenu from "../basecomponents/BaseDropdownMenu.vue"
 import lpService from "../../services/lpService"
 import BaseAppLink from "../basecomponents/BaseAppLink.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
 import { useSecurityStore } from "../../store/securityStore"
@@ -400,7 +401,7 @@ const progressTextClass = computed(() =>
         />
         <div
           v-else
-          class="w-full h-full grid place-content-center text-gray-40"
+          class="w-full h-full grid place-content-center text-gray-50"
         >
           <svg
             class="opacity-70"
@@ -471,17 +472,14 @@ const progressTextClass = computed(() =>
             </svg>
             <span class="font-medium">{{ t("Prerequisites") }}</span>
             <span class="text-support-5">{{ lp.prerequisiteName }}</span>
-            <span
+            <BaseTag
               v-if="isPrerequisiteLocked"
+              :label="t('Locked')"
               :title="prerequisiteLockedTooltip"
-              class="ms-1 inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-caption font-medium text-red-700"
-            >
-              <BaseIcon
-                icon="lock"
-                size="small"
-              />
-              {{ t("Locked") }}
-            </span>
+              class="ms-1"
+              icon="mdi mdi-lock"
+              type="danger"
+            />
           </div>
         </div>
         <div class="relative w-8 h-8 block md:hidden">
@@ -525,7 +523,7 @@ const progressTextClass = computed(() =>
                   {{ attemptModeAction.label }}
                 </button>
                 <div class="my-2 rounded-lg bg-gray-15 px-3 py-2 text-start">
-                  <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                  <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                     {{ viewModeAction.label }}
                   </div>
                   <div class="mt-1 text-body-2 font-semibold text-gray-90">
@@ -625,7 +623,7 @@ const progressTextClass = computed(() =>
                 <div class="my-2 border-t border-gray-25"></div>
                 <button
                   :disabled="!manageableInContext"
-                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-danger/10 disabled:opacity-50"
+                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-danger-light disabled:opacity-50"
                   type="button"
                   @click="onDelete"
                 >
@@ -637,7 +635,7 @@ const progressTextClass = computed(() =>
         </div>
       </div>
 
-      <p class="col-span-2 md:mt-3 text-caption text-gray-50 ms-2 md:ms-0">
+      <p class="col-span-2 md:mt-3 text-caption text-gray-90 ms-2 md:ms-0">
         {{ dateText }}
       </p>
     </div>
@@ -680,7 +678,7 @@ const progressTextClass = computed(() =>
             {{ ringValue(lp.progress) }}%
           </div>
         </div>
-        <span class="text-caption text-gray-50">
+        <span class="text-caption text-gray-90">
           {{ ringValue(lp.progress) === 100 ? t("Complete") : t("Progress") }}
         </span>
       </div>
@@ -849,7 +847,7 @@ const progressTextClass = computed(() =>
                   {{ attemptModeAction.label }}
                 </button>
                 <div class="my-2 rounded-lg bg-gray-15 px-3 py-2 text-start">
-                  <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">
+                  <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
                     {{ viewModeAction.label }}
                   </div>
                   <div class="mt-1 text-body-2 font-semibold text-gray-90">
@@ -878,7 +876,7 @@ const progressTextClass = computed(() =>
                 <div class="my-2 border-t border-gray-25"></div>
                 <button
                   :disabled="!manageableInContext"
-                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-danger/10 disabled:opacity-50"
+                  class="w-full whitespace-nowrap rounded px-3 py-2 text-start font-semibold text-danger hover:bg-danger-light disabled:opacity-50"
                   type="button"
                   @click="onDelete"
                 >

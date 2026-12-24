@@ -23,7 +23,7 @@
           <div class="font-semibold text-gray-90">{{ t("Course") }}: {{ configuration.courseTitle }}</div>
           <div
             v-if="configuration.sessionTitle"
-            class="text-sm text-gray-50"
+            class="text-body-2 text-gray-90"
           >
             {{ t("Session") }}: {{ configuration.sessionTitle }}
           </div>
@@ -46,7 +46,7 @@
         <router-link
           :to="returnRoute"
           :title="t(returnLabel)"
-          class="inline-flex min-h-10 shrink-0 items-center rounded-2xl px-3 py-2 text-gray-700 transition hover:bg-gray-15"
+          class="inline-flex min-h-10 shrink-0 items-center rounded-2xl px-3 py-2 text-gray-90 transition hover:bg-gray-15"
         >
           <BaseIcon icon="arrow-left" />
           <span class="sr-only">{{ t(returnLabel) }}</span>
@@ -60,8 +60,8 @@
         :to="tab.route"
         :title="t(tab.label)"
         :class="[
-          'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-sm transition',
-          tab.active ? 'bg-primary text-white shadow-sm' : 'text-gray-700 hover:bg-gray-15',
+          'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-body-2 transition',
+          tab.active ? 'bg-primary text-white shadow-sm' : 'text-gray-90 hover:bg-gray-15',
         ]"
       >
         <BaseIcon :icon="tab.displayIcon" />
@@ -72,7 +72,7 @@
         v-if="attendanceUrl"
         :href="attendanceUrl"
         :title="t('Logins')"
-        class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-15"
+        class="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-body-2 text-gray-90 transition hover:bg-gray-15"
       >
         <BaseIcon icon="tracking" />
         <span>{{ t("Logins") }}</span>

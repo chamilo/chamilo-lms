@@ -21,15 +21,8 @@
       {{ t("Loading...") }}
     </div>
 
-    <div
-      v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
-    >
-      {{ t("An error occurred") }}
-    </div>
-
     <form
-      v-else
+      v-else-if="!loadError"
       class="flex w-full flex-col gap-6"
       @submit.prevent="save"
     >
@@ -43,18 +36,19 @@
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="!isEdit"
-        class="rounded-lg border border-info/30 bg-info/10 p-4 text-sm text-info-dark"
-        v-html="t(createIntroductionKey)"
-      />
-
-      <h2
-        v-if="!isEdit"
-        class="text-xl font-semibold text-gray-90"
+        type="info"
       >
-        {{ t("To start, give a title to your course") }}
-      </h2>
+        <div v-html="t(createIntroductionKey)" />
+      </BaseMessage>
+
+      <SectionHeader
+        v-if="!isEdit"
+        :show-student-view-button="false"
+        :title="t('To start, give a title to your course')"
+        size="3"
+      />
 
       <div class="flex w-full flex-col gap-4">
         <BaseTinyEditor
@@ -62,16 +56,18 @@
           editor-id="lp-title-editor"
           v-model="form.title"
           :editor-config="titleEditorConfig"
+          :error-text="v$.title.$errors[0]?.$message"
+          :is-invalid="v$.title.$error"
           :title="t('Learning path name')"
           show-required-marker
         />
-        <BaseInputText
+        <BaseInputTextWithVuelidate
           v-else
           id="lp-title"
           v-model="form.title"
-          name="title"
           :label="isEdit ? t('Title') : t('Learning path name')"
-          required
+          :vuelidate-property="v$.title"
+          name="title"
         />
       </div>
 
@@ -116,7 +112,7 @@
               name="accumulateScormTime"
               :label="t('Accumulate SCORM session time')"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 t(
                   "When enabled, the session time for SCORM Learning Paths will be cumulative, otherwise, it will only be counted from the last update time.",
@@ -188,7 +184,7 @@
                   :label="t('Browse')"
                   @file-selected="imageFile = $event"
                 />
-                <small class="text-gray-50">{{ t("Trainer picture will resize if needed") }}</small>
+                <small class="text-gray-90">{{ t("Trainer picture will resize if needed") }}</small>
               </div>
             </div>
 
@@ -201,7 +197,7 @@
               option-label="label"
               option-value="value"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 t(
                   "Selecting another learning path as a prerequisite will hide the current prerequisite until the one in prerequisite is fully completed (100%)",
@@ -230,7 +226,7 @@
                 :options="form.nextLpOptions"
                 :title="t('Next learning path')"
               />
-              <small class="text-gray-50">
+              <small class="text-gray-90">
                 {{
                   form.nextLpOptions.length > 1
                     ? t("Select the learning path that will be available after this one.")
@@ -286,7 +282,7 @@
               :options="accessModeOptions"
               :title="t('Learning path access')"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 form.accessMode === LP_ACCESS_SELECTED
                   ? t("Only selected users and groups can access this learning path. Manage them after saving.")
@@ -305,7 +301,7 @@
               name="accumulateScormTime"
               :label="t('Accumulate SCORM session time')"
             />
-            <small class="text-gray-50">
+            <small class="text-gray-90">
               {{
                 t(
                   "When enabled, the session time for SCORM Learning Paths will be cumulative, otherwise, it will only be counted from the last update time.",
@@ -339,38 +335,19 @@
             @file-selected="onExtraFileSelected"
           />
 
-          <div
-            v-if="form.showSkills"
-            class="field"
-          >
-            <FloatLabel
+          <template v-if="form.showSkills">
+            <BaseMultiSelect
               v-if="form.skillOptions.length > 0"
-              variant="on"
-            >
-              <MultiSelect
-                v-model="form.skillIds"
-                display="chip"
-                fluid
-                input-id="lp-skills"
-                name="skills"
-                :options="form.skillOptions"
-                option-label="label"
-                option-value="value"
-              />
-              <label for="lp-skills">{{ t("Skills") }}</label>
-            </FloatLabel>
-            <div
-              v-else
-              class="rounded-lg border border-gray-30 px-4 py-3"
-            >
-              <div class="text-sm font-medium text-gray-90">
-                {{ t("Skills") }}
-              </div>
-              <div class="mt-1 text-sm text-gray-50">
-                {{ t("No results found") }}
-              </div>
-            </div>
-          </div>
+              v-model="form.skillIds"
+              :label="t('Skills')"
+              :options="form.skillOptions"
+              input-id="lp-skills"
+              name="skills"
+              option-label="label"
+              option-value="value"
+            />
+            <p v-else>{{ t("Skills") }}: {{ t("No results found") }}</p>
+          </template>
         </div>
       </BaseAdvancedSettingsButton>
 
@@ -394,18 +371,20 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { storeToRefs } from "pinia"
-import FloatLabel from "primevue/floatlabel"
-import MultiSelect from "primevue/multiselect"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
@@ -505,6 +484,21 @@ const form = reactive({
   skillIds: [],
 })
 
+const v$ = useVuelidate(
+  {
+    title: {
+      required: helpers.withMessage(
+        t("Title is required"),
+        (value) =>
+          String(value || "")
+            .replace(/<[^>]*>/g, "")
+            .trim() !== "",
+      ),
+    },
+  },
+  form,
+)
+
 const context = computed(() => ({
   cid: Number(course.value?.id || route.query.cid || 0),
   sid: Number(session.value?.id ?? route.query.sid ?? 0),
@@ -588,12 +582,7 @@ function initializeExtraFields(fields) {
 }
 
 async function save() {
-  if (
-    !String(form.title || "")
-      .replace(/<[^>]*>/g, "")
-      .trim()
-  ) {
-    showErrorNotification(t("Title is required"))
+  if (!(await v$.value.$validate())) {
     return
   }
 

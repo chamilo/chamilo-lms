@@ -8,17 +8,17 @@
         :data-boss-id="boss.id"
       >
         <h3 class="text-base font-semibold text-gray-90">{{ boss.fullName }}</h3>
-        <p class="text-xs text-gray-50">{{ boss.username }}</p>
+        <p class="text-caption text-gray-90">{{ boss.username }}</p>
 
-        <table class="mt-3 w-full text-sm">
+        <table class="mt-3 w-full text-body-2">
           <thead>
-            <tr class="border-b border-gray-25 text-gray-70">
+            <tr class="border-b border-gray-25 text-gray-90">
               <th class="py-1 font-semibold">{{ t("Name") }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="!boss.learners?.length">
-              <td class="py-2 text-gray-50">{{ t("No results found") }}</td>
+              <td class="py-2 text-gray-90">{{ t("No results found") }}</td>
             </tr>
             <tr
               v-for="learner in boss.learners"
@@ -41,7 +41,7 @@
           v-if="canAddLearners"
           class="mt-4 space-y-3 border-t border-gray-25 pt-4"
         >
-          <h4 class="text-sm font-semibold text-gray-90">{{ t("Add learner") }}</h4>
+          <h4 class="text-body-2 font-semibold text-gray-90">{{ t("Add learner") }}</h4>
           <BaseAutocomplete
             :id="`student-boss-${boss.id}-learner`"
             v-model="selectedLearners[boss.id]"

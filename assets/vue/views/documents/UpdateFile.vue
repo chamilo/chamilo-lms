@@ -1,9 +1,17 @@
 <template>
   <div v-if="!isLoading && item && canEditItem">
-    <Toolbar
-      :handle-back="handleBack"
-      :handle-reset="resetForm"
-    />
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="item.title || t('Edit')"
+    >
+      <BaseButton
+        :label="t('Back')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="handleBack"
+      />
+    </SectionHeader>
     <div class="documents-layout">
       <div class="template-list-container">
         <TemplateList
@@ -53,42 +61,44 @@
           </div>
         </DocumentsForm>
 
-        <Panel
+        <section
           v-if="filetype === 'certificate'"
-          :header="$t('Certificate tags')"
-          class="mt-4"
+          class="mt-6"
         >
-          <div class="flex items-start justify-between gap-3 mb-3">
-            <p class="text-sm text-gray-600">
-              {{
-                $t(
-                  "Click a tag to insert it into the editor. These placeholders will be replaced when generating the certificate.",
-                )
-              }}
-            </p>
-
-            <button
-              class="shrink-0 px-3 py-2 rounded-lg border border-gray-25 hover:bg-gray-10 text-sm font-medium"
-              type="button"
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Certificate tags')"
+            size="3"
+          >
+            <BaseButton
+              :label="t('Copy all')"
+              icon="copy"
+              size="small"
+              type="tertiary-alternative"
               @click="copyAllCertificateTags"
-            >
-              {{ $t("Copy all") }}
-            </button>
-          </div>
+            />
+          </SectionHeader>
+          <p class="mb-4 text-sm text-gray-90">
+            {{
+              t(
+                "Click a tag to insert it into the editor. These placeholders will be replaced when generating the certificate.",
+              )
+            }}
+          </p>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-            <button
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <BaseButton
               v-for="tag in certificateTags"
               :key="tag"
-              :title="$t('Click to insert')"
-              class="text-start px-3 py-2 rounded-lg border border-gray-25 hover:border-gray-20 hover:bg-gray-10"
-              type="button"
+              :label="tag"
+              :title="t('Click to insert')"
+              icon="plus"
+              size="small"
+              type="tertiary-alternative"
               @click="insertCertificateTag(tag)"
-            >
-              <code class="text-sm">{{ tag }}</code>
-            </button>
+            />
           </div>
-        </Panel>
+        </section>
       </div>
     </div>
 
@@ -98,6 +108,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
+import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useSecurityStore } from "../../store/securityStore"
@@ -108,14 +119,15 @@ import { useDocumentTemplates } from "../../composables/useDocumentTemplates"
 import { looksLikeHtmlContent } from "../../composables/fileUtils"
 import DocumentsForm from "../../components/documents/FormNewDocument.vue"
 import Loading from "../../components/Loading.vue"
-import Toolbar from "../../components/Toolbar.vue"
 import EditLinks from "../../components/resource_links/EditLinks.vue"
 import TemplateList from "../../components/documents/TemplateList.vue"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
-import Panel from "primevue/panel"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const securityStore = useSecurityStore()
 const platformConfigStore = usePlatformConfig()
 
@@ -162,8 +174,12 @@ const isSearchEnabled = computed(() => "false" !== platformConfigStore.getSettin
 
 const allowedFiletypes = ["file", "certificate", "video"]
 const filetype = allowedFiletypes.includes(route.query.filetype) ? route.query.filetype : "file"
-const isCertificateDocument = computed(() =>
-  "certificate" === String(item.value?.filetype || filetype).trim().toLowerCase(),
+const isCertificateDocument = computed(
+  () =>
+    "certificate" ===
+    String(item.value?.filetype || filetype)
+      .trim()
+      .toLowerCase(),
 )
 
 const isEditableTextDocument = computed(() => {
@@ -194,7 +210,11 @@ const isEditableTextDocument = computed(() => {
     .toLowerCase()
   const extension = originalName.includes(".") ? originalName.split(".").pop() : ""
 
-  if (mime.includes("text/html") || mime.includes("application/xhtml") || ["html", "htm", "xhtml"].includes(extension)) {
+  if (
+    mime.includes("text/html") ||
+    mime.includes("application/xhtml") ||
+    ["html", "htm", "xhtml"].includes(extension)
+  ) {
     return true
   }
 
@@ -242,7 +262,12 @@ watch(
       return
     }
 
-    if ("certificate" === String(val.filetype || filetype).trim().toLowerCase()) {
+    if (
+      "certificate" ===
+      String(val.filetype || filetype)
+        .trim()
+        .toLowerCase()
+    ) {
       val.indexDocumentContent = false
       val.searchFieldValues = {}
     }

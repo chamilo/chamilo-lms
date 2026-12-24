@@ -175,13 +175,13 @@ function openSessionRequirementModal() {
 
 <template>
   <div
-    class="course-card relative hover:shadow-lg transition duration-300 rounded-2xl overflow-hidden border border-gray-300 bg-white flex flex-col"
+    class="course-card relative hover:shadow-lg transition duration-300 rounded-2xl overflow-hidden border border-gray-25 bg-white flex flex-col"
   >
     <div
       v-if="!hasThumbnail"
       class="w-full h-40 bg-gray-30 flex items-center justify-center"
     >
-      <i class="mdi mdi-calendar text-5xl text-gray-400" />
+      <i class="mdi mdi-calendar text-5xl text-gray-90" />
     </div>
     <img
       v-else
@@ -201,26 +201,26 @@ function openSessionRequirementModal() {
     />
     <span
       v-if="languages.length"
-      class="absolute top-0 end-0 bg-primary text-white text-xs px-2 py-1 font-semibold rounded-es-lg z-10"
+      class="absolute top-0 end-0 bg-primary text-white text-caption px-2 py-1 font-semibold rounded-es-lg z-10"
     >
       {{ languages.length === 1 ? languages[0] : $t("Multilingual") }}
     </span>
     <div class="p-4 flex flex-col flex-grow gap-2">
-      <h3 class="text-xl font-semibold text-gray-800">{{ session.title }}</h3>
-      <div class="text-sm text-gray-700">
+      <h3 class="text-xl font-semibold text-gray-90">{{ session.title }}</h3>
+      <div class="text-body-2 text-gray-90">
         <strong>{{ $t("Duration") }}:</strong> {{ duration }}
       </div>
 
-      <div class="text-sm text-gray-700">
+      <div class="text-body-2 text-gray-90">
         <strong>{{ $t("Start date") }}:</strong> {{ formattedStartDate }}
       </div>
 
-      <div class="text-sm text-gray-700">
+      <div class="text-body-2 text-gray-90">
         <strong>{{ $t("End date") }}:</strong> {{ formattedEndDate }}
       </div>
 
       <div
-        class="text-sm text-blue-600 cursor-pointer underline"
+        class="text-body-2 text-primary cursor-pointer underline"
         @click="showCourseDialog = true"
       >
         {{ courseCount }} {{ $t("Course") }}<span v-if="courseCount !== 1">s</span>
@@ -228,14 +228,14 @@ function openSessionRequirementModal() {
 
       <div
         v-if="session.category"
-        class="text-sm text-gray-700"
+        class="text-body-2 text-gray-90"
       >
         <strong>{{ $t("Category") }}:</strong> {{ session.category.title }}
       </div>
 
       <div
         v-if="teachers.length"
-        class="text-sm text-gray-700"
+        class="text-body-2 text-gray-90"
       >
         <strong>{{ $t("Teachers") }}:</strong> {{ teachers.join(", ") }}
       </div>
@@ -247,7 +247,7 @@ function openSessionRequirementModal() {
         class="mt-2"
         @change="emitRating"
       />
-      <div class="text-xs text-gray-600 mt-1">
+      <div class="text-caption text-gray-90 mt-1">
         {{ session.popularity || 0 }} Vote<span v-if="session.popularity !== 1">s</span>
         |
         {{ session.nbVisits || 0 }} Visite<span v-if="session.nbVisits !== 1">s</span>
@@ -330,7 +330,7 @@ function openSessionRequirementModal() {
       class="w-96"
       modal
     >
-      <ul class="list-disc ps-5 text-sm text-gray-700">
+      <ul class="list-disc ps-5 text-body-2 text-gray-90">
         <template v-if="validCourses.length">
           <li
             v-for="item in validCourses"
@@ -340,7 +340,7 @@ function openSessionRequirementModal() {
           </li>
         </template>
         <template v-else>
-          <li class="text-gray-500 italic">{{ $t("No course available") }}</li>
+          <li class="text-gray-90 italic">{{ $t("No course available") }}</li>
         </template>
       </ul>
     </Dialog>
@@ -350,7 +350,7 @@ function openSessionRequirementModal() {
       class="w-96"
       modal
     >
-      <ul class="ps-2 text-sm text-gray-800 space-y-3">
+      <ul class="ps-2 text-body-2 text-gray-90 space-y-3">
         <template v-if="validCourses.length">
           <li
             v-for="item in validCourses"
@@ -372,7 +372,7 @@ function openSessionRequirementModal() {
           </li>
         </template>
         <template v-else>
-          <li class="text-gray-500 italic">{{ $t("No course available") }}</li>
+          <li class="text-gray-90 italic">{{ $t("No course available") }}</li>
         </template>
       </ul>
     </Dialog>
@@ -384,7 +384,7 @@ function openSessionRequirementModal() {
     modal
   >
     <p
-      class="text-sm text-gray-700 whitespace-pre-line"
+      class="text-body-2 text-gray-90 whitespace-pre-line"
       dir="auto"
       v-html="session.description || $t('No description')"
     />

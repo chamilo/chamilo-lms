@@ -14,24 +14,24 @@
 
         <div class="flex-1 px-6 py-4 flex items-center justify-between">
           <div>
-            <div class="text-sm font-bold text-gray-90">
+            <div class="text-body-2 font-bold text-gray-90">
               {{ session.name || session.title || "Untitled Session" }}
             </div>
-            <div class="text-sm text-gray-50 mt-1">
+            <div class="text-body-2 text-gray-90 mt-1">
               {{ getSessionDisplayLabel(session) }}
             </div>
           </div>
           <div class="flex items-center gap-4">
             <div
               v-if="securityStore.isAdmin"
-              class="text-sm font-medium text-primary cursor-pointer"
+              class="text-body-2 font-semibold text-primary cursor-pointer"
               @click.stop="goToEdit(session.id)"
             >
               {{ t("Edit") }}
             </div>
             <svg
               :class="{ 'rotate-180': expandedSessions.has(session.id) }"
-              class="h-5 w-5 text-gray-400 transform transition-transform"
+              class="h-5 w-5 text-gray-90 transform transition-transform"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

@@ -28,6 +28,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
 
@@ -40,6 +41,7 @@ final class TemplateAdministrationController extends AbstractController
         private readonly SystemTemplateRepository $templates,
         private readonly SystemTemplatePortalContext $portalContext,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('', name: 'admin_template_administration_list', methods: ['GET'], priority: 10)]
@@ -52,7 +54,7 @@ final class TemplateAdministrationController extends AbstractController
             foreach ($this->templates->createVisibleQueryBuilder()->orderBy('template.title', 'ASC')->getQuery()->getResult() as $template) {
                 $items[] = [
                     'id' => $template->getId(),
-                    'title' => get_lang($template->getTitle()),
+                    'title' => $this->translator->trans($template->getTitle()),
                     'imageUrl' => $this->templates->getImageUrl($template),
                     'manageable' => \in_array((int) $template->getId(), $manageable, true),
                 ];

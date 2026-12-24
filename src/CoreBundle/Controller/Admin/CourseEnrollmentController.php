@@ -29,6 +29,7 @@ use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use UserManager;
 
@@ -41,6 +42,7 @@ final class CourseEnrollmentController extends AbstractController
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -122,7 +124,7 @@ final class CourseEnrollmentController extends AbstractController
         $ids = json_decode($request->request->getString('userIds', '[]'));
         $codes = json_decode($request->request->getString('courseCodes', '[]'));
         if (!\is_array($ids) || !array_is_list($ids) || [] === $ids || !\is_array($codes) || !array_is_list($codes) || [] === $codes) {
-            return $this->response(['error' => get_lang('You must select at least one user and one course')], 400);
+            return $this->response(['error' => $this->translator->trans('You must select at least one user and one course')], 400);
         }
         foreach ($ids as $id) {
             if (!\is_int($id) || $id <= 0) {
@@ -180,12 +182,12 @@ final class CourseEnrollmentController extends AbstractController
                     $courseId = (int) $course['id'];
                     $row = ['user' => $user['username'], 'course' => $course['code']];
                     if (DRH === (int) $user['status']) {
-                        $results[] = $row + ['status' => 'skipped', 'message' => get_lang('Human resources managers should not be registered to courses. The corresponding users you selected have not been subscribed.')];
+                        $results[] = $row + ['status' => 'skipped', 'message' => $this->translator->trans('Human resources managers should not be registered to courses. The corresponding users you selected have not been subscribed.')];
 
                         continue;
                     }
                     if ($stopped) {
-                        $results[] = $row + ['status' => 'skipped', 'message' => get_lang('Not processed. Check the course list before retrying.')];
+                        $results[] = $row + ['status' => 'skipped', 'message' => $this->translator->trans('Not processed. Check the course list before retrying.')];
 
                         continue;
                     }
@@ -197,15 +199,15 @@ final class CourseEnrollmentController extends AbstractController
                             ->getQuery()->getSingleScalarResult()
                         ;
                         if ($already > 0) {
-                            $results[] = $row + ['status' => 'existing', 'message' => get_lang('Already registered in course')];
+                            $results[] = $row + ['status' => 'existing', 'message' => $this->translator->trans('Already registered in course')];
 
                             continue;
                         }
                         $result = CourseManager::subscribeUser($userId, $courseId, STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                        $results[] = $row + ['status' => !empty($result['ok']) ? 'enrolled' : 'error', 'message' => (string) ($result['message'] ?? get_lang('Unexpected error while subscribing the user'))];
+                        $results[] = $row + ['status' => !empty($result['ok']) ? 'enrolled' : 'error', 'message' => (string) ($result['message'] ?? $this->translator->trans('Unexpected error while subscribing the user'))];
                     } catch (Throwable $exception) {
                         $this->logger->error('Bulk course enrollment failed.', ['exception' => $exception, 'courseId' => $courseId, 'userId' => $userId]);
-                        $results[] = $row + ['status' => 'error', 'message' => get_lang('Enrollment failed. Check the course list before retrying.')];
+                        $results[] = $row + ['status' => 'error', 'message' => $this->translator->trans('Enrollment failed. Check the course list before retrying.')];
                         // The subscription may have been persisted before an event or notification failed.
                         $stopped = true;
                     }

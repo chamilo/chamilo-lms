@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Twig\SettingsHelper;
 use Security;
 use Sylius\Bundle\SettingsBundle\Model\SettingsInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -43,6 +44,7 @@ class ChamiloExtension extends AbstractExtension
         private readonly ThemeHelper $themeHelper,
         private readonly IsAllowedToEditHelper $isAllowedToEditHelper,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {
         $this->illustrationRepository = $illustrationRepository;
         $this->helper = $helper;
@@ -155,7 +157,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['length'],
                 'pattern' => '.',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s characters in total'),
+                    $this->translator->trans('Minimum %s characters in total'),
                     $minRequirements['length']
                 ),
             ];
@@ -166,7 +168,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['lowercase'],
                 'pattern' => '[a-z]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s lowercase characters'),
+                    $this->translator->trans('Minimum %s lowercase characters'),
                     $minRequirements['lowercase']
                 ),
             ];
@@ -177,7 +179,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['uppercase'],
                 'pattern' => '[A-Z]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s uppercase characters'),
+                    $this->translator->trans('Minimum %s uppercase characters'),
                     $minRequirements['uppercase']
                 ),
             ];
@@ -188,7 +190,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['numeric'],
                 'pattern' => '[0-9]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s numerical (0-9) characters'),
+                    $this->translator->trans('Minimum %s numerical (0-9) characters'),
                     $minRequirements['numeric']
                 ),
             ];
@@ -199,7 +201,7 @@ class ChamiloExtension extends AbstractExtension
                 'minChar' => $minRequirements['specials'],
                 'pattern' => '[!"#$%&\'()*+,\-./\\\:;<=>?@[\]^_`{|}~]',
                 'helpText' => \sprintf(
-                    get_lang('Minimum %s special characters'),
+                    $this->translator->trans('Minimum %s special characters'),
                     $minRequirements['specials']
                 ),
             ];

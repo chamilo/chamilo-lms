@@ -36,6 +36,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const COURSEMANAGER;
@@ -60,6 +61,7 @@ final class CareerManagementController extends AbstractController
         private readonly StudentViewHelper $studentView,
         private readonly SettingsManager $settings,
         private readonly CareerExtraFieldFormService $extraFields,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -509,7 +511,7 @@ final class CareerManagementController extends AbstractController
 
             $career = $entity instanceof Career ? new Career() : $entity->getCareer();
             if ($entity instanceof Career) {
-                $career->setTitle($entity->getTitle().' '.get_lang('Copy'))
+                $career->setTitle($entity->getTitle().' '.$this->translator->trans('Copy'))
                     ->setDescription($entity->getDescription() ?? '')->setStatus($entity->getStatus())
                 ;
                 $this->em->persist($career);
@@ -518,7 +520,7 @@ final class CareerManagementController extends AbstractController
             }
             $copies = [];
             foreach ($graph['promotions'] as $promotionId => $promotion) {
-                $copy = (new Promotion())->setCareer($career)->setTitle($promotion->getTitle().' '.get_lang('Copy'))
+                $copy = (new Promotion())->setCareer($career)->setTitle($promotion->getTitle().' '.$this->translator->trans('Copy'))
                     ->setDescription($promotion->getDescription() ?? '')->setStatus($promotion->getStatus())
                 ;
                 $this->em->persist($copy);

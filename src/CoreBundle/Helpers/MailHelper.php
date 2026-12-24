@@ -18,6 +18,7 @@ use Symfony\Component\Mime\BodyRendererInterface;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const FILTER_VALIDATE_EMAIL;
 use const JSON_UNESCAPED_SLASHES;
@@ -32,6 +33,7 @@ final class MailHelper
         private readonly ValidatorInterface $validator,
         private readonly SettingsManager $settingsManager,
         private readonly MassMailingTransportSelector $massMailingTransportSelector,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -314,8 +316,10 @@ final class MailHelper
         $charset = $this->getMailerCharset();
         // In the recipient's language when the caller knows it: a CLI run or a message sent
         // by someone else would otherwise use the current interface language.
-        $automaticEmailText = '<br />'.get_lang(
+        $automaticEmailText = '<br />'.$this->translator->trans(
             'This is an automatic email message. Please do not reply to it.',
+            [],
+            null,
             $additionalParameters['locale'] ?? null,
         );
         $excludeJson = $this->shouldExcludeJsonLd();

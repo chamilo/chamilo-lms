@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\TrackEDefault;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
@@ -359,7 +360,7 @@ final class AiDisclosureHelper
 
     public static function renderAiBadgeHtml(string $position = 'suffix'): string
     {
-        $tooltip = get_lang('Co-generated with AI');
+        $tooltip = Container::getTranslator()->trans('Co-generated with AI');
         $margin = ('prefix' === $position) ? 'margin-right:8px;' : 'margin-left:8px;';
 
         return '<span'

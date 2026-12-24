@@ -198,7 +198,7 @@ readonly class ExportCGlossaryAction
             ->content_to_pdf(
                 $html,
                 null,
-                get_lang('Glossary').'_'.$course->getCode(),
+                $this->translator->trans('Glossary').'_'.$course->getCode(),
                 $course->getCode(),
                 'F',
                 false,

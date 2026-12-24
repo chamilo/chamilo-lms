@@ -562,7 +562,7 @@ class QuizExport extends ActivityExport
 
         $xmlFile = $destinationDir.'/quiz.xml';
         if (false === file_put_contents($xmlFile, $xmlContent)) {
-            throw new Exception(sprintf(get_lang('Error creating %s'), 'quiz.xml'));
+            throw new Exception(sprintf(Container::getTranslator()->trans('Error creating %s'), 'quiz.xml'));
         }
     }
 

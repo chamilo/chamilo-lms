@@ -8673,7 +8673,7 @@ class CourseRestorer
                         try {
                             $link = $pub->getFirstResourceLink();
                             if ($link) {
-                                $eventTitle = \sprintf(get_lang('Handing over of task %s'), $pub->getTitle());
+                                $eventTitle = \sprintf(Container::getTranslator()->trans('Handing over of task %s'), $pub->getTitle());
 
                                 $content = (string) $pub->getDescription();
                                 $content = $this->rewriteHtmlForCourse($content, (int) $sessionId, '[work.calendar]');

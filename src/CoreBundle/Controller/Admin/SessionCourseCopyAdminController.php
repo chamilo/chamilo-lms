@@ -32,6 +32,7 @@ use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const SORT_STRING;
@@ -49,6 +50,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -352,7 +354,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $documents[] = ['id' => $id, 'type' => 'document', 'label' => (string) $document->title, 'selectable' => true, 'extra' => ['path' => 'document/'.preg_replace('~^(?:/?document/)+~i', '', $document->path), 'filetype' => $document->filetype]];
         }
         if ($documents) {
-            array_unshift($tree, ['type' => 'document', 'title' => get_lang('Documents'), 'items' => $documents]);
+            array_unshift($tree, ['type' => 'document', 'title' => $this->translator->trans('Documents'), 'items' => $documents]);
         }
         // Virtual categories are UI groupings, not copyable resources.
         $sanitize = static function (array &$nodes) use (&$sanitize): void {

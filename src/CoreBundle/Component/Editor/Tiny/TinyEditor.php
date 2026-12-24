@@ -388,7 +388,7 @@ class TinyEditor extends Editor
     {
         return [
             [
-                'title' => get_lang('Blank template'),
+                'title' => $this->translator->trans('Blank template'),
                 'description' => null,
                 'image' => api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif',
                 'html' => '
@@ -437,8 +437,8 @@ class TinyEditor extends Editor
             $content = str_replace($search, $replace, $templateContent);
 
             $templateList[] = [
-                'title' => get_lang($template->getTitle()),
-                'description' => get_lang($template->getComment()),
+                'title' => $this->translator->trans($template->getTitle()),
+                'description' => $this->translator->trans($template->getComment()),
                 'image' => $image,
                 'html' => $content,
             ];

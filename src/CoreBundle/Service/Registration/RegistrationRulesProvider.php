@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ExtraField;
 use Security;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const COURSEMANAGER;
 use const STUDENT;
@@ -52,6 +53,7 @@ class RegistrationRulesProvider
 
     public function __construct(
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -410,7 +412,7 @@ class RegistrationRulesProvider
                 $rules[] = [
                     'minChar' => (int) $min[$key],
                     'pattern' => $pattern,
-                    'helpText' => \sprintf(get_lang($label), (string) $min[$key]),
+                    'helpText' => \sprintf($this->translator->trans($label), (string) $min[$key]),
                 ];
             }
         }

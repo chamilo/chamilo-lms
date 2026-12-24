@@ -28,6 +28,7 @@ use Doctrine\Persistence\ManagerRegistry;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_HTML5;
@@ -43,8 +44,10 @@ final class CDocumentRepository extends ResourceRepository
      */
     private const LEARNING_PATH_SYSTEM_FOLDERS = ['learning_path', 'Learning paths', 'Learning path'];
 
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly TranslatorInterface $translator,
+    ) {
         parent::__construct($registry, CDocument::class);
     }
 
@@ -203,8 +206,8 @@ final class CDocumentRepository extends ResourceRepository
 
         $learningPathFolderTitles = array_values(array_unique(array_filter([
             'learning_path',
-            \function_exists('get_lang') ? get_lang('Learning paths') : null,
-            \function_exists('get_lang') ? get_lang('Learning path') : null,
+            $this->translator->trans('Learning paths'),
+            $this->translator->trans('Learning path'),
             'Learning paths',
             'Learning path',
         ])));
@@ -628,8 +631,8 @@ final class CDocumentRepository extends ResourceRepository
 
         $titles = array_values(array_unique(array_filter([
             'learning_path',
-            \function_exists('get_lang') ? get_lang('Learning paths') : null,
-            \function_exists('get_lang') ? get_lang('Learning path') : null,
+            $this->translator->trans('Learning paths'),
+            $this->translator->trans('Learning path'),
             'Learning paths',
             'Learning path',
         ])));

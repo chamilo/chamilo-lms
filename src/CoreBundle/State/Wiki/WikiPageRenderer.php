@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\State\Wiki;
 
 use Security;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const COURSEMANAGERLOWSECURITY;
 use const ENT_QUOTES;
@@ -15,6 +16,10 @@ use const PREG_SPLIT_NO_EMPTY;
 
 final class WikiPageRenderer
 {
+    public function __construct(
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     public function normalizeReflink(?string $raw): string
     {
         if (null === $raw || '' === trim($raw)) {
@@ -22,7 +27,7 @@ final class WikiPageRenderer
         }
 
         $normalized = $this->normalizeToken($raw);
-        $homeLabel = \function_exists('get_lang') ? (string) get_lang('Home') : 'Home';
+        $homeLabel = $this->translator->trans('Home');
         $aliases = array_filter([
             'index',
             $this->normalizeToken($homeLabel),
@@ -34,7 +39,7 @@ final class WikiPageRenderer
     public function displayTitle(string $reflink, ?string $storedTitle = null): string
     {
         if ('index' === $reflink) {
-            return \function_exists('get_lang') ? (string) get_lang('Home') : 'Home';
+            return $this->translator->trans('Home');
         }
 
         if (null !== $storedTitle && '' !== trim($storedTitle)) {

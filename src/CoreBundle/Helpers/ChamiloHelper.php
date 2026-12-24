@@ -579,7 +579,7 @@ class ChamiloHelper
         // Render the whole block at the bottom
         $form->addHtml('
         <div class="mt-6">
-            <div class="text-lg font-semibold text-gray-90 mb-2">'.get_lang('Terms and Conditions').'</div>
+            <div class="text-lg font-semibold text-gray-90 mb-2">'.Container::getTranslator()->trans('Terms and Conditions').'</div>
             <div class="bg-gray-15 border border-gray-25 rounded-xl p-4 max-h-72 overflow-y-auto shadow-sm">
                 '.$fullHtml.'
             </div>
@@ -641,8 +641,8 @@ class ChamiloHelper
             ) ?? '';
 
             foreach ($bossIds as $bossId) {
-                $subject = \sprintf(get_lang('User %s signed the agreement.'), $current['complete_name']);
-                $content = \sprintf(get_lang('User %s signed the agreement the %s.'), $current['complete_name'], $dateStr);
+                $subject = \sprintf(Container::getTranslator()->trans('User %s signed the agreement.'), $current['complete_name']);
+                $content = \sprintf(Container::getTranslator()->trans('User %s signed the agreement the %s.'), $current['complete_name'], $dateStr);
                 MessageManager::send_message_simple($bossId, $subject, $content, $userId);
             }
         }
@@ -672,10 +672,10 @@ class ChamiloHelper
         $term = $payload['term'];
         $fullHtml = $payload['html'];
 
-        Display::display_header(get_lang('Terms and Conditions'));
+        Display::display_header(Container::getTranslator()->trans('Terms and Conditions'));
 
         echo '<div class="max-w-3xl mx-auto bg-white shadow p-8 rounded">';
-        echo '<h1 class="text-2xl font-bold text-primary mb-6">'.get_lang('Terms and Conditions').'</h1>';
+        echo '<h1 class="text-2xl font-bold text-primary mb-6">'.Container::getTranslator()->trans('Terms and Conditions').'</h1>';
 
         if (!empty($infoMessage)) {
             echo '<div class="mb-4">'.$infoMessage.'</div>';
@@ -704,15 +704,15 @@ class ChamiloHelper
             } else {
                 echo '<label class="flex items-start space-x-2">';
                 echo '<input type="checkbox" name="legal_accept" value="1" required class="rounded border-gray-300 text-primary focus:ring-primary">';
-                echo '<span class="text-gray-90 text-sm">'.get_lang('I have read and agree to the').' ';
-                echo '<a href="tc.php?preview=1" target="_blank" class="text-primary hover:underline">'.get_lang('Terms and Conditions').'</a>';
+                echo '<span class="text-gray-90 text-sm">'.Container::getTranslator()->trans('I have read and agree to the').' ';
+                echo '<a href="tc.php?preview=1" target="_blank" class="text-primary hover:underline">'.Container::getTranslator()->trans('Terms and Conditions').'</a>';
                 echo '</span>';
                 echo '</label>';
             }
 
-            echo '<div><button type="submit" class="inline-block bg-primary text-white font-semibold px-6 py-3 rounded hover:opacity-90 transition">'.get_lang('Accept Terms and Conditions').'</button></div>';
+            echo '<div><button type="submit" class="inline-block bg-primary text-white font-semibold px-6 py-3 rounded hover:opacity-90 transition">'.Container::getTranslator()->trans('Accept Terms and Conditions').'</button></div>';
         } else {
-            echo '<div><button type="button" class="inline-block bg-gray-400 text-white font-semibold px-6 py-3 rounded cursor-not-allowed" disabled>'.get_lang('Accept Terms and Conditions').'</button></div>';
+            echo '<div><button type="button" class="inline-block bg-gray-400 text-white font-semibold px-6 py-3 rounded cursor-not-allowed" disabled>'.Container::getTranslator()->trans('Accept Terms and Conditions').'</button></div>';
         }
 
         echo '</form>';

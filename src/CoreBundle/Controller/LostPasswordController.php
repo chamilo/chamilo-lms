@@ -17,6 +17,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Data and action endpoints for the Vue password-recovery page (/lost-password).
@@ -30,13 +31,14 @@ final class LostPasswordController extends AbstractController
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly LoginCaptchaManager $loginCaptchaManager,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/lost-password-data', name: 'lost_password_data', methods: ['GET'])]
     public function data(Request $request): JsonResponse
     {
         if ('false' === $this->settingsManager->getSetting('allow_lostpassword', true)) {
-            return $this->json(['error' => get_lang('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
+            return $this->json(['error' => $this->translator->trans('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
         }
 
         if (!api_is_anonymous()) {
@@ -51,12 +53,12 @@ final class LostPasswordController extends AbstractController
         return $this->json([
             'captcha' => $this->isCaptchaEnabled(),
             'labels' => [
-                'title' => get_lang('I lost my password'),
-                'identifier' => get_lang('Username or e-mail address'),
-                'identifierHelp' => get_lang('Enter the username or the e-mail address with which you registered and we will send your password.'),
-                'captcha' => get_lang('Enter the letters you see.'),
-                'captchaHelp' => get_lang('Click on the image to load a new one.'),
-                'submit' => get_lang('Send message'),
+                'title' => $this->translator->trans('I lost my password'),
+                'identifier' => $this->translator->trans('Username or e-mail address'),
+                'identifierHelp' => $this->translator->trans('Enter the username or the e-mail address with which you registered and we will send your password.'),
+                'captcha' => $this->translator->trans('Enter the letters you see.'),
+                'captchaHelp' => $this->translator->trans('Click on the image to load a new one.'),
+                'submit' => $this->translator->trans('Send message'),
             ],
         ]);
     }
@@ -65,7 +67,7 @@ final class LostPasswordController extends AbstractController
     public function submit(Request $request): JsonResponse
     {
         if ('false' === $this->settingsManager->getSetting('allow_lostpassword', true)) {
-            return $this->json(['error' => get_lang('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
+            return $this->json(['error' => $this->translator->trans('You are not allowed to see this page.')], Response::HTTP_FORBIDDEN);
         }
 
         if (!api_is_anonymous()) {
@@ -81,21 +83,21 @@ final class LostPasswordController extends AbstractController
         $errors = [];
 
         if ('' === $identifier) {
-            $errors['user'] = get_lang('Required field');
+            $errors['user'] = $this->translator->trans('Required field');
         }
 
         if ($this->isCaptchaEnabled()) {
             $captcha = trim((string) $request->request->get('captcha', ''));
             if ('' === $captcha) {
-                $errors['captcha'] = get_lang('Required field');
+                $errors['captcha'] = $this->translator->trans('Required field');
             } elseif (!$this->loginCaptchaManager->validateCaptcha($request, $captcha)) {
-                $errors['captcha'] = get_lang('The text you entered doesn\'t match the picture.');
+                $errors['captcha'] = $this->translator->trans('The text you entered doesn\'t match the picture.');
             }
         }
 
         if ([] !== $errors) {
             return $this->json([
-                'error' => get_lang('One or more fields contain invalid values.'),
+                'error' => $this->translator->trans('One or more fields contain invalid values.'),
                 'fieldErrors' => $errors,
             ], Response::HTTP_BAD_REQUEST);
         }
@@ -114,7 +116,7 @@ final class LostPasswordController extends AbstractController
         // Always return the same response: account existence and authentication source are private.
         return $this->json([
             'success' => true,
-            'message' => get_lang('Check your e-mail and follow the instructions.'),
+            'message' => $this->translator->trans('Check your e-mail and follow the instructions.'),
         ]);
     }
 

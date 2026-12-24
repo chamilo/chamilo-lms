@@ -29,6 +29,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Tracking;
 
 /**
@@ -48,6 +49,7 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
         private Security $security,
         private SettingsManager $settingsManager,
         private StudentViewHelper $studentViewHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -360,10 +362,6 @@ final readonly class AnnouncementFormProvider implements ProviderInterface
 
     private function translate(string $message): string
     {
-        if (\function_exists('get_lang')) {
-            return (string) get_lang($message);
-        }
-
-        return $message;
+        return $this->translator->trans($message);
     }
 }

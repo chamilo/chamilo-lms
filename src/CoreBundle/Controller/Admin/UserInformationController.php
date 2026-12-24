@@ -31,6 +31,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Tracking;
 use UserManager;
 
@@ -52,6 +53,7 @@ final class UserInformationController extends AbstractController
         private readonly AccessUrlRepository $urls,
         private readonly CsrfTokenManagerInterface $csrfTokens,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -81,28 +83,28 @@ final class UserInformationController extends AbstractController
         $data = $this->profile($user, $url);
         $rows = [];
         foreach ($data['information'] as $item) {
-            $rows[] = [get_lang($item['label']), $item['value']];
+            $rows[] = [$this->translator->trans($item['label']), $item['value']];
         }
-        $rows[] = [get_lang('Reporting')];
-        $rows[] = [get_lang('First connection'), $data['firstConnection']];
-        $rows[] = [get_lang('Latest login'), $data['lastConnection']];
+        $rows[] = [$this->translator->trans('Reporting')];
+        $rows[] = [$this->translator->trans('First connection'), $data['firstConnection']];
+        $rows[] = [$this->translator->trans('Latest login'), $data['lastConnection']];
         if (null !== $data['legal']) {
-            $rows[] = [get_lang('Legal accepted'), $data['legal'] ?: get_lang('Not Registered')];
+            $rows[] = [$this->translator->trans('Legal accepted'), $data['legal'] ?: $this->translator->trans('Not Registered')];
         }
         foreach ($data['sessions'] as $session) {
             $rows[] = [];
-            $rows[] = [get_lang('Course sessions'), $session['title']];
+            $rows[] = [$this->translator->trans('Course sessions'), $session['title']];
             $this->appendCourseRows($rows, $session['courses']);
         }
         $rows[] = [];
-        $rows[] = [get_lang('Courses')];
+        $rows[] = [$this->translator->trans('Courses')];
         $this->appendCourseRows($rows, $data['courses']);
         foreach (['bosses' => 'Superior (n+1)', 'hrm' => 'Human Resource Managers list', 'followed' => 'List of users assigned to Human Resources manager', 'skills' => 'Achieved skills', 'careers' => 'Careers', 'portals' => 'URL list'] as $key => $label) {
             if ([] === $data[$key]) {
                 continue;
             }
             $rows[] = [];
-            $rows[] = [get_lang($label)];
+            $rows[] = [$this->translator->trans($label)];
             foreach ($data[$key] as $item) {
                 $rows[] = [\is_array($item) ? $item['label'] : $item];
             }
@@ -441,7 +443,7 @@ final class UserInformationController extends AbstractController
             ['label' => 'E-mail', 'value' => $user->getEmail()],
             ['label' => 'Phone', 'value' => (string) $user->getPhone()],
             ['label' => 'Course code', 'value' => (string) $user->getOfficialCode()],
-            ['label' => 'Status', 'value' => api_get_status_langvars()[$user->getStatus()] ?? get_lang('Learner')],
+            ['label' => 'Status', 'value' => api_get_status_langvars()[$user->getStatus()] ?? $this->translator->trans('Learner')],
         ];
         if ('' !== $creatorName) {
             $information[] = ['label' => 'Created by', 'value' => $creatorName];
@@ -486,7 +488,7 @@ final class UserInformationController extends AbstractController
             'id' => $id,
             'code' => $course->getCode(),
             'title' => $course->getTitle(),
-            'status' => '' === $status ? '' : get_lang($status),
+            'status' => '' === $status ? '' : $this->translator->trans($status),
             'time' => api_time_to_hms(Tracking::get_time_spent_on_the_course($userId, $id, $sid)),
             'posts' => (int) (null === $session
                 ? Container::getForumPostRepository()->countUserForumPosts($user, $course)
@@ -497,7 +499,7 @@ final class UserInformationController extends AbstractController
 
     private function appendCourseRows(array &$rows, array $courses): void
     {
-        $rows[] = array_map('get_lang', ['Course code', 'Title', 'Status', 'Time spent in the course', 'Total posts in all forums.']);
+        $rows[] = array_map(fn (string $label): string => $this->translator->trans($label), ['Course code', 'Title', 'Status', 'Time spent in the course', 'Total posts in all forums.']);
         foreach ($courses as $course) {
             $rows[] = [$course['code'], $course['title'], $course['status'], $course['time'], $course['posts']];
         }

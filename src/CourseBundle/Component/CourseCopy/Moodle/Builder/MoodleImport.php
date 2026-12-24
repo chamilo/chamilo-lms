@@ -273,7 +273,7 @@ class MoodleImport
                         $raw = $this->readPageContent($moduleXml);
                         $html = (string) $this->wrapHtmlIfNeeded(
                             $this->rewritePluginfileBasic($this->normalizePluginfileContent($raw), 'page'),
-                            get_lang('Introduction')
+                            Container::getTranslator()->trans('Introduction')
                         );
                         if (!isset($resources['tool_intro']['course_homepage'])) {
                             $resources['tool_intro']['course_homepage'] = $this->mkLegacyItem('tool_intro', 0, [

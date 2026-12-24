@@ -30,6 +30,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SystemAnnouncementManager;
 use Throwable;
 
@@ -46,6 +47,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -62,7 +64,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
                 'start' => api_get_local_time($announcement->getDateStart()),
                 'end' => api_get_local_time($announcement->getDateEnd()),
                 'active' => $announcement->isVisible(),
-                'language' => $announcement->getLang() ? ($languages[$announcement->getLang()] ?? $announcement->getLang()) : get_lang('All'),
+                'language' => $announcement->getLang() ? ($languages[$announcement->getLang()] ?? $announcement->getLang()) : $this->translator->trans('All'),
                 'roles' => implode(', ', array_map(static fn (string $role): string => $roles[$role] ?? $role, $announcement->getRoles())),
             ];
         }
@@ -76,7 +78,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         $portal = $this->scope($request);
         $announcement = $id ? $this->find($id, $portal) : null;
         $roles = $this->roles();
-        $languages = ['' => get_lang('All')] + api_get_languages_with_platform_default();
+        $languages = ['' => $this->translator->trans('All')] + api_get_languages_with_platform_default();
         $language = $announcement?->getLang() ?? '';
         if (!isset($languages[$language])) {
             $languages[$language] = $language;
@@ -295,7 +297,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
      */
     private function roles(): array
     {
-        $roles = ['ROLE_ANONYMOUS' => get_lang('Anonymous')];
+        $roles = ['ROLE_ANONYMOUS' => $this->translator->trans('Anonymous')];
         foreach (api_get_roles() as $key => $label) {
             $roles[api_normalize_role_code((string) $key)] = $label;
         }

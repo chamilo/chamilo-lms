@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Resources;
 
+use Chamilo\CoreBundle\Framework\Container;
+
 /**
  * Class for migrating the wiki
  * Wiki backup script.
@@ -57,6 +59,6 @@ class Wiki extends Resource
     public function show(): void
     {
         parent::show();
-        echo $this->reflink.' ('.(empty($this->group_id) ? get_lang('Everyone') : get_lang('Group').' '.$this->group_id).') <i>('.$this->dtime.')</i>';
+        echo $this->reflink.' ('.(empty($this->group_id) ? Container::getTranslator()->trans('Everyone') : Container::getTranslator()->trans('Group').' '.$this->group_id).') <i>('.$this->dtime.')</i>';
     }
 }

@@ -28,7 +28,7 @@ if (null === $course || null === $courseNodeId) {
 $courseId = (int) $course->getId();
 $sessionId = (int) api_get_session_id();
 $groupId = (int) api_get_group_id();
-$renderer = new WikiPageRenderer();
+$renderer = new WikiPageRenderer(Container::getTranslator());
 $resolver = new WikiLegacyRouteResolver();
 
 $scalarString = static fn (mixed $value, string $default = ''): string => \is_scalar($value)

@@ -8,6 +8,7 @@ namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
 use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AnnouncementsForumExport;
@@ -121,7 +122,7 @@ class MoodleExport
         if (!is_dir($tempDir)) {
             if (!mkdir($tempDir, api_get_permissions_for_new_directories(), true)) {
                 @error_log('[MoodleExport::export] ERROR cannot create tempDir='.$tempDir);
-                throw new Exception(get_lang('Unable to create the folder.'));
+                throw new Exception(Container::getTranslator()->trans('Unable to create the folder.'));
             }
             @error_log('[MoodleExport::export] Created tempDir='.$tempDir);
         }
@@ -129,7 +130,7 @@ class MoodleExport
         $courseInfo = api_get_course_info($courseId);
         if (!$courseInfo) {
             @error_log('[MoodleExport::export] ERROR CourseNotFound id='.$courseId);
-            throw new Exception(get_lang('Course not found'));
+            throw new Exception(Container::getTranslator()->trans('Course not found'));
         }
 
         $backupCourseId = (int) ($courseInfo['real_id'] ?? 0);
@@ -752,7 +753,7 @@ class MoodleExport
         $xmlContent .= '    <original_wwwroot>'.$wwwRoot.'</original_wwwroot>'.PHP_EOL;
         $xmlContent .= '    <original_site_identifier_hash>'.$siteHash.'</original_site_identifier_hash>'.PHP_EOL;
         $xmlContent .= '    <original_course_id>'.htmlspecialchars((string) ($courseInfo['real_id'] ?? 0)).'</original_course_id>'.PHP_EOL;
-        $xmlContent .= '    <original_course_format>'.get_lang('Topics').'</original_course_format>'.PHP_EOL;
+        $xmlContent .= '    <original_course_format>'.Container::getTranslator()->trans('Topics').'</original_course_format>'.PHP_EOL;
         $xmlContent .= '    <original_course_fullname>'.htmlspecialchars((string) ($courseInfo['title'] ?? '')).'</original_course_fullname>'.PHP_EOL;
         $xmlContent .= '    <original_course_shortname>'.htmlspecialchars((string) ($courseInfo['code'] ?? '')).'</original_course_shortname>'.PHP_EOL;
         $xmlContent .= '    <original_course_startdate>'.$courseStartDate.'</original_course_startdate>'.PHP_EOL;
@@ -888,8 +889,8 @@ class MoodleExport
             $sections[] = [
                 'id' => 0,
                 'number' => 0,
-                'name' => get_lang('General'),
-                'summary' => get_lang('GeneralResourcesCourse'),
+                'name' => Container::getTranslator()->trans('General'),
+                'summary' => Container::getTranslator()->trans('GeneralResourcesCourse'),
                 'sequence' => 0,
                 'visible' => 1,
                 'timemodified' => time(),
@@ -979,7 +980,7 @@ class MoodleExport
                     $moduleName = 'glossary';
                     $instanceId = 1;
                     if ('' === $title) {
-                        $title = get_lang('Glossary');
+                        $title = Container::getTranslator()->trans('Glossary');
                     }
                     self::flagActivityUserinfo('glossary', 1, true);
                 } elseif (\in_array($itemType, ['document', 'video'], true)) {
@@ -1045,7 +1046,7 @@ class MoodleExport
                 'sectionid' => 0,
                 'modulename' => 'page',
                 'moduleid' => ActivityExport::INTRO_PAGE_MODULE_ID,
-                'title' => get_lang('Introduction'),
+                'title' => Container::getTranslator()->trans('Introduction'),
                 'order' => 0,
             ];
         }
@@ -1154,7 +1155,7 @@ class MoodleExport
                             'sectionid' => 0,
                             'modulename' => 'glossary',
                             'moduleid' => 1,
-                            'title' => get_lang('Glossary'),
+                            'title' => Container::getTranslator()->trans('Glossary'),
                             'order' => 0,
                         ];
                         self::flagActivityUserinfo('glossary', 1, true);
@@ -1211,7 +1212,7 @@ class MoodleExport
                             'sectionid' => 0,
                             'modulename' => 'wiki',
                             'moduleid' => self::WIKI_MODULE_ID,
-                            'title' => get_lang('Wiki') ?: 'Wiki',
+                            'title' => Container::getTranslator()->trans('Wiki') ?: 'Wiki',
                             'order' => 0,
                         ];
                         self::flagActivityUserinfo('wiki', self::WIKI_MODULE_ID, true);
@@ -1347,7 +1348,7 @@ class MoodleExport
                     'sectionid' => 0,
                     'modulename' => 'forum',
                     'moduleid' => self::ANNOUNCEMENTS_MODULE_ID,
-                    'title' => get_lang('Announcements'),
+                    'title' => Container::getTranslator()->trans('Announcements'),
                     '__from' => 'announcements',
                     'order' => 0,
                 ];
@@ -2186,7 +2187,7 @@ class MoodleExport
         $zipFile = $sourceDir.'.mbz';
 
         if (true !== $zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE)) {
-            throw new Exception(get_lang('Error creating zip file'));
+            throw new Exception(Container::getTranslator()->trans('Error creating zip file'));
         }
 
         $files = new RecursiveIteratorIterator(
@@ -2200,13 +2201,13 @@ class MoodleExport
                 $relativePath = substr((string) $filePath, \strlen($sourceDir) + 1);
 
                 if (!$zip->addFile((string) $filePath, $relativePath)) {
-                    throw new Exception(get_lang('Error adding file to zip').": $relativePath");
+                    throw new Exception(Container::getTranslator()->trans('Error adding file to zip').": $relativePath");
                 }
             }
         }
 
         if (!$zip->close()) {
-            throw new Exception(get_lang('Error closing zip file'));
+            throw new Exception(Container::getTranslator()->trans('Error closing zip file'));
         }
 
         return $zipFile;

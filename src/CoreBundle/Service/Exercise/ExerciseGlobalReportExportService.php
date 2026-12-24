@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * CSV export for the migrated exercise global report.
@@ -32,6 +33,7 @@ final readonly class ExerciseGlobalReportExportService
     public function __construct(
         private Connection $connection,
         private Security $security,
+        private TranslatorInterface $translator,
     ) {}
 
     public function exportCsv(Request $request): StreamedResponse
@@ -367,7 +369,7 @@ SQL;
 
     private function trans(string $key): string
     {
-        return \function_exists('get_lang') ? (string) get_lang($key) : $key;
+        return $this->translator->trans($key);
     }
 
     private function formatNumber(float $value): string

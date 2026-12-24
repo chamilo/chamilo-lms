@@ -16,14 +16,22 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelUsergroup;
-use CourseManager;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,7 +39,6 @@ use Psr\Log\LoggerInterface;
 use RedirectionPlugin;
 use RuntimeException;
 use SensitiveParameter;
-use SessionManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use UserGroupModel;
@@ -61,6 +68,13 @@ final readonly class UserImportService
         private SettingsManager $settings,
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
+        private UsernameHelper $usernameHelper,
+        private CourseUserLimitHelper $courseUserLimitHelper,
+        private SessionRepository $sessionRepository,
+        private SessionSubscriptionWriter $sessionSubscriptions,
+        private CourseSubscriptionWriter $courseSubscriptions,
+        private UserWriter $userWriter,
+        private UserRoleOptions $userRoleOptions,
     ) {}
 
     /**
@@ -109,7 +123,7 @@ final readonly class UserImportService
         foreach ($rows as &$row) {
             $name = $emailLogin ? trim($row['Email'] ?? '') : trim($row['UserName'] ?? '');
             if (!$emailLogin && '' !== $name && \strlen($name) <= User::USERNAME_MAX_LENGTH) {
-                $name = (string) UserManager::purify_username($name, false);
+                $name = UsernameHelper::removeSpaces($name);
                 $row['UserName'] = $name;
             }
             if ('' !== $name) {
@@ -127,12 +141,12 @@ final readonly class UserImportService
             if ('' !== $name) {
                 // Do not silently shorten an explicitly supplied login.
                 if (\strlen($name) <= User::USERNAME_MAX_LENGTH) {
-                    $row['UserName'] = (string) UserManager::purify_username($name, false);
+                    $row['UserName'] = UsernameHelper::removeSpaces($name);
                 }
 
                 continue;
             }
-            $base = $random ? bin2hex(random_bytes(5)) : (string) UserManager::create_unique_username($row['FirstName'] ?? '', $row['LastName'] ?? '');
+            $base = $random ? bin2hex(random_bytes(5)) : $this->usernameHelper->createUniqueFromName($row['FirstName'] ?? '', $row['LastName'] ?? '');
             if ('' === $base) {
                 $base = 'user'.bin2hex(random_bytes(6));
             }
@@ -177,7 +191,7 @@ final readonly class UserImportService
                 throw new UserImportValidationException('Please enter a valid e-mail address !');
             }
             $emailLogin = $this->enabled('profile.login_is_email');
-            if ('' === $username || ($emailLogin && $username !== $email) || (!$emailLogin && (\strlen($username) > User::USERNAME_MAX_LENGTH || !UserManager::is_username_valid($username)))) {
+            if ('' === $username || ($emailLogin && $username !== $email) || (!$emailLogin && (\strlen($username) > User::USERNAME_MAX_LENGTH || !$this->usernameHelper->isValid($username)))) {
                 throw new UserImportValidationException('Invalid username');
             }
             if (null !== $this->users->findByUsernameCaseInsensitive($username)) {
@@ -188,7 +202,7 @@ final readonly class UserImportService
             }
             $status = $this->status($row['Status'] ?? '');
             $role = User::getRoleFromStatus($status);
-            if (!UserManager::areRolesAllowedInUserForm([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
+            if (!$this->userRoleOptions->areAllowed([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
                 throw new UserImportValidationException('Access denied.');
             }
             $auth = array_values(array_unique(array_filter(array_map('trim', explode(',', $row['AuthSource'] ?? '')), static fn (string $v): bool => '' !== $v)));
@@ -228,41 +242,36 @@ final readonly class UserImportService
                     throw new UserImportValidationException('Subscription not allowed');
                 }
             }
-            $id = UserManager::create_user(
+            $user = $this->userWriter->create(new NewUser(
                 $first,
                 $last,
-                $status,
-                $email,
                 $username,
+                $email,
                 $password,
-                $officialCode,
-                $this->locale($row['language'] ?? ''),
-                $phone,
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                locale: $this->locale($row['language'] ?? ''),
                 authSources: $auth,
                 expirationDate: $expiration,
                 active: '1' === $active ? User::ACTIVE : User::INACTIVE,
+                creatorId: (int) $actor->getId(),
+                isTemporary: true,
                 sendMail: $sendMail,
-                creatorId: $actor->getId(),
-                applyTemporaryPasswordPolicy: true,
-            );
-            if (!$id) {
-                $result['messages'][] = $this->translator->trans('The account could not be created. Check user limits and platform notifications.');
-
-                return $result;
-            }
-            $result['userId'] = (int) $id;
+            ));
+            $id = (int) $user->getId();
+            $result['userId'] = $id;
             $result['status'] = 'success';
             $result['messages'][] = $this->translator->trans('The user has been added');
-            $user = $this->users->find((int) $id);
-            if (!$user instanceof User || !$this->urls->isUrlActiveForUser($url, $user)) {
+            if (!$this->urls->isUrlActiveForUser($url, $user)) {
                 throw new RuntimeException('Created account is not registered on the current portal.');
             }
             $this->loginOnlyUrlAccess->grantOnCreation($user, $url);
-            if ('' !== $redirection && !RedirectionPlugin::insert((int) $id, $redirection)) {
+            if ('' !== $redirection && !RedirectionPlugin::insert($id, $redirection)) {
                 $result['messages'][] = $this->translator->trans('Invalid redirection URL');
                 $result['status'] = 'partial';
             }
-            $warnings = $this->enroll($row, $url, $actor, $admin, (int) $id, $status);
+            $warnings = $this->enroll($row, $url, $actor, $admin, $id, $status);
             foreach ($fields as $variable => $field) {
                 if (!isset($row[$variable])) {
                     continue;
@@ -270,7 +279,7 @@ final readonly class UserImportService
                 $value = UserExtraFieldFormService::sanitizePlainText($row[$variable]);
                 if (ExtraField::FIELD_TYPE_TAG === $field->getValueType()) {
                     foreach (array_filter(array_map('trim', explode(',', $value))) as $tag) {
-                        if (mb_strlen($tag) > 255 || !UserManager::add_tag($tag, (int) $id, (int) $field->getId())) {
+                        if (mb_strlen($tag) > 255 || !UserManager::add_tag($tag, $id, (int) $field->getId())) {
                             $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                         }
                     }
@@ -284,7 +293,7 @@ final readonly class UserImportService
                         break;
                     }
                 }
-                if (false === UserManager::update_extra_field_value((int) $id, $variable, $value)) {
+                if (!$this->userWriter->saveExtraField($id, $variable, $value)) {
                     $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                 }
             }
@@ -292,6 +301,8 @@ final readonly class UserImportService
                 $result['messages'] = [...$result['messages'], ...$warnings];
                 $result['status'] = 'partial';
             }
+        } catch (UserRefusedException $exception) {
+            $result['messages'][] = $exception->getMessage();
         } catch (UserImportValidationException $exception) {
             // Validation exceptions are raised above with fixed, translatable messages.
             $result['messages'][] = $this->translator->trans($exception->getMessage());
@@ -384,13 +395,12 @@ final readonly class UserImportService
                 continue;
             }
             $id = (int) $course->getId();
-            if (CourseManager::wouldOperationExceedGlobalLimit($id, [$userId])) {
+            if ($this->courseUserLimitHelper->wouldExceed($id, [$userId])) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($code, 0, 100);
 
                 continue;
             }
-            $outcome = CourseManager::subscribeUser($userId, $id, $status, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-            if (!\is_array($outcome) || empty($outcome['ok'])) {
+            if (!$this->courseSubscriptions->subscribe($userId, $id, $status)->done) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($code, 0, 100);
             }
         }
@@ -402,8 +412,8 @@ final readonly class UserImportService
 
                 continue;
             }
-            if (!SessionManager::subscribeUsersToSession((int) $session->getId(), [$userId], SESSION_VISIBLE_READ_ONLY, false)
-                || !SessionManager::isUserSubscribedAsStudent((int) $session->getId(), $userId)) {
+            if (!$this->sessionSubscriptions->subscribeStudents((int) $session->getId(), [$userId], Session::READ_ONLY)
+                || !$this->sessionRepository->isStudentInSession((int) $session->getId(), $userId)) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($value, 0, 100);
             }
         }
@@ -461,7 +471,7 @@ final readonly class UserImportService
             return false;
         }
         foreach ($courses as $id) {
-            if (null !== $userId && CourseManager::wouldOperationExceedGlobalLimit($id, [$userId])) {
+            if (null !== $userId && $this->courseUserLimitHelper->wouldExceed($id, [$userId])) {
                 return false;
             }
         }

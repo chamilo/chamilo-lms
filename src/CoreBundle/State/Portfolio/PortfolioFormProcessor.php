@@ -18,15 +18,15 @@ use Chamilo\CoreBundle\Event\PortfolioItemAddedEvent;
 use Chamilo\CoreBundle\Event\PortfolioItemEditedEvent;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use MessageManager;
-use SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -54,6 +54,8 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         private UploadFilenamePolicy $uploadFilenamePolicy,
         private EventDispatcherInterface $eventDispatcher,
         private CidReqHelper $cidReqHelper,
+        private CourseRelUserRepository $courseUserRepository,
+        private SessionRelCourseRelUserRepository $sessionCourseUserRepository,
     ) {}
 
     /**
@@ -263,17 +265,12 @@ final readonly class PortfolioFormProcessor implements ProcessorInterface
         }
 
         try {
-            if ($session instanceof Session && class_exists(SessionManager::class)) {
-                $recipientIds = array_values(SessionManager::getCoachesByCourseSession(
-                    (int) $session->getId(),
-                    (int) $course->getId(),
-                ));
+            if ($session instanceof Session) {
+                $recipientIds = $this->sessionCourseUserRepository->getUserIds((int) $session->getId(), (int) $course->getId(), Session::COURSE_COACH);
                 $courseTitle = $course->getTitle().' ('.$session->getTitle().')';
-            } elseif (class_exists(CourseManager::class)) {
-                $recipientIds = array_keys(CourseManager::get_teacher_list_from_course_code($course->getCode()));
-                $courseTitle = $course->getTitle();
             } else {
-                return;
+                $recipientIds = $this->courseUserRepository->getTeacherIds((int) $course->getId());
+                $courseTitle = $course->getTitle();
             }
 
             $path = '/resources/portfolio/'.(int) $course->getResourceNode()?->getId()

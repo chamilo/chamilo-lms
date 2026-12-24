@@ -18,7 +18,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 /**
  * Sends a learner their terms and conditions to sign, or deletes their acceptance, for a
@@ -74,7 +73,7 @@ class LegalAgreementController extends AbstractController
         }
 
         // Same rule as the legacy pages: a platform administrator, or the learner's boss.
-        if (!$this->isGranted('ROLE_ADMIN') && !UserManager::userIsBossOfStudent((int) $currentUser->getId(), $userId)) {
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->userRepository->isUserBossOfStudent($userId, (int) $currentUser->getId())) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 

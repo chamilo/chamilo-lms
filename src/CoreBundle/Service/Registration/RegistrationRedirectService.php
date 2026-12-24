@@ -7,19 +7,24 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionResult;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Exercise;
 use ExtraFieldValue;
-use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
-
-use const SESSION_VISIBLE_READ_ONLY;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
 /**
  * "Direct registration" links and the redirects that follow a registration. Port of the redirect handling of the
@@ -43,6 +48,12 @@ class RegistrationRedirectService
         private readonly SettingsManager $settingsManager,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserHelper $userHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly RequestStack $requestStack,
     ) {}
 
     /**
@@ -86,7 +97,7 @@ class RegistrationRedirectService
         if ($courseId > 0) {
             if ($this->isOpenCourse($courseId)) {
                 if ($exerciseId > 0) {
-                    CourseManager::autoSubscribeToCourse($courseId);
+                    $this->subscribeCurrentUser($courseId);
                 }
 
                 return $this->buildDirectLinkRedirectUrl($courseId, $exerciseId);
@@ -99,9 +110,11 @@ class RegistrationRedirectService
         $courseId = (int) Session::read('course_redirect');
         if ($courseId > 0 && $this->isOpenCourse($courseId)) {
             $courseInfo = api_get_course_info_by_id($courseId);
-            CourseManager::subscribeUser($this->userHelper->getCurrentId(), $courseId);
+            $this->subscribe((int) $this->userHelper->getCurrentId(), $courseId);
 
-            if (!empty($courseInfo) && CourseManager::is_user_subscribed_in_course($this->userHelper->getCurrentId(), $courseInfo['code'])) {
+            $course = $this->em->find(Course::class, $courseId);
+
+            if (!empty($courseInfo) && null !== $course && $this->courseMembershipHelper->isSubscribed($this->userHelper->getCurrentId(), $course)) {
                 $url = $this->exerciseOverviewUrl($courseInfo, (int) Session::read('exercise_redirect'))
                     ?? $courseInfo['course_public_url'];
                 $this->clearContext();
@@ -122,13 +135,13 @@ class RegistrationRedirectService
         // Checked again here: the value lives in the session between the link and the submission.
         if ($sessionId > 0 && !Session::read('SessionIsPremium') && $this->isPubliclyListedSession($sessionId)) {
             if (!empty(api_get_session_info($sessionId))) {
-                SessionManager::subscribeUsersToSession($sessionId, [$userId], SESSION_VISIBLE_READ_ONLY, false);
+                $this->sessionSubscriptions->subscribeStudents($sessionId, [$userId], SessionEntity::READ_ONLY);
             }
         }
 
         $courseId = (int) Session::read('course_redirect');
         if ($courseId > 0 && $this->isOpenCourse($courseId)) {
-            CourseManager::subscribeUser($userId, $courseId);
+            $this->subscribe($userId, $courseId);
         }
     }
 
@@ -215,7 +228,7 @@ class RegistrationRedirectService
         if ($this->isOpenCourse($courseId)) {
             // Only for exercises: helps tracking, but must not gate the redirect.
             if ($exerciseId > 0) {
-                CourseManager::autoSubscribeToCourse($courseId);
+                $this->subscribeCurrentUser($courseId);
             }
 
             return $this->buildDirectLinkRedirectUrl($courseId, $exerciseId);
@@ -224,13 +237,35 @@ class RegistrationRedirectService
         return api_get_path(WEB_PATH).'course/'.$courseId.'/about';
     }
 
+    private function subscribeCurrentUser(int $courseId): void
+    {
+        $this->showResult(
+            $this->courseSubscriptions->subscribeCurrentUser($courseId, sessionId: (int) $this->cidReqHelper->getSessionId())
+        );
+    }
+
+    private function subscribe(int $userId, int $courseId): void
+    {
+        $this->showResult(
+            $this->courseSubscriptions->subscribe($userId, $courseId, sessionId: (int) $this->cidReqHelper->getSessionId())
+        );
+    }
+
+    private function showResult(CourseSubscriptionResult $result): void
+    {
+        $session = $this->requestStack->getSession();
+        if ($session instanceof FlashBagAwareSessionInterface) {
+            $result->addFlash($session->getFlashBag());
+        }
+    }
+
     private function sessionUrl(int $userId): ?string
     {
         $sessionId = (int) Session::read('session_redirect');
         if ($sessionId <= 0 || empty(api_get_session_info($sessionId))) {
             return null;
         }
-        if (!SessionManager::isUserSubscribedAsStudent($sessionId, $userId)) {
+        if (!$this->sessionRepository->isStudentInSession($sessionId, $userId)) {
             return null;
         }
 

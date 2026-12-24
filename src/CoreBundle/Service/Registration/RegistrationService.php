@@ -8,13 +8,17 @@ namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
@@ -29,7 +33,6 @@ use Symfony\Bundle\SecurityBundle\Security as SymfonySecurity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const COURSEMANAGER;
 use const STUDENT;
@@ -70,6 +73,9 @@ class RegistrationService
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly UserWriter $userWriter,
+        private readonly UserAccountNotifier $userAccountNotifier,
     ) {}
 
     /**
@@ -206,7 +212,7 @@ class RegistrationService
                     $this->translator->trans('The login needs to be maximum %s characters long'),
                     (string) User::USERNAME_MAX_LENGTH
                 );
-            } elseif (!$rules->loginIsEmail && !UserManager::is_username_valid($username)) {
+            } elseif (!$rules->loginIsEmail && !$this->usernameHelper->isValid($username)) {
                 $errors[$loginField] = $this->translator->trans('Your login can only contain letters, numbers and _.-');
             } elseif (!$this->userRepository->isUsernameAvailable($username)) {
                 $errors[$loginField] = $this->translator->trans('This login is already in use');
@@ -346,64 +352,52 @@ class RegistrationService
 
         ['extra' => $extra, 'files' => $extraFiles] = $this->extraFieldForm->collectValues($request, $extraDefinitions);
 
-        $userId = UserManager::create_user(
-            $firstname,
-            $lastname,
-            $status,
-            $email,
-            $username,
-            (string) $payload->get('pass1', ''),
-            $officialCode,
-            $language,
-            $phone,
-            null,
-            [UserAuthSource::PLATFORM],
-            null,
-            1,
-            0,
-            $extra,
-            '',
-            true,
-            false,
-            $address,
-            true,
-            null,
-            $this->resolveCreatorId()
-        );
-
-        if (!$userId) {
-            return ['status' => 'error', 'error' => $this->collectFlashErrors($request) ?? $this->translator->trans('Error')];
+        try {
+            $user = $this->userWriter->create(new NewUser(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                (string) $payload->get('pass1', ''),
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                address: $address,
+                locale: $language,
+                creatorId: $this->resolveCreatorId(),
+                extraFields: $extra,
+                sendMail: true,
+                notifyAdmins: true
+            ));
+        } catch (UserRefusedException $exception) {
+            return ['status' => 'error', 'error' => $exception->getMessage()];
         }
-
-        $user = $this->userRepository->find($userId);
-        if (!$user instanceof User) {
-            return ['status' => 'error', 'error' => $this->translator->trans('Error')];
-        }
+        $userId = (int) $user->getId();
 
         if ($this->captchaManager->isEnabled()) {
             $this->captchaManager->resetCaptchaState($this->captchaStateKey($request));
         }
 
         $this->completeProfile($user, $rules, $request);
-        $this->saveExtraFields((int) $userId, $extra, $extraFiles);
+        $this->saveExtraFields($userId, $extra, $extraFiles);
 
         if (null !== $legalTerms && ($legalTerms['hideAccept'] || $payload->getBoolean('legalAccept'))) {
-            ChamiloHelper::saveUserTermsAcceptance((int) $userId, $legalTerms['acceptType']);
+            ChamiloHelper::saveUserTermsAcceptance($userId, $legalTerms['acceptType']);
         }
 
-        $this->redirects->subscribeToRememberedTargets((int) $userId);
+        $this->redirects->subscribeToRememberedTargets($userId);
 
         $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
         if ('approval' === $mode) {
             MessageManager::sendNotificationOfNewRegisteredUserApproval($user);
-            UserManager::disable((int) $userId);
+            $this->userWriter->setActive($userId, User::INACTIVE);
             $this->redirects->clearContext();
 
             return ['status' => 'approval', 'message' => $this->translator->trans('Your account has to be approved')];
         }
         if ('confirmation' === $mode) {
-            UserManager::sendUserConfirmationMail($user);
-            UserManager::disable((int) $userId);
+            $this->userAccountNotifier->askConfirmation($user);
+            $this->userWriter->setActive($userId, User::INACTIVE);
             $this->redirects->clearContext();
 
             return [
@@ -424,7 +418,7 @@ class RegistrationService
             $this->redirects->clearContext();
         }
 
-        $redirectUrl ??= $this->redirects->redirectAfterRegistration((int) $userId);
+        $redirectUrl ??= $this->redirects->redirectAfterRegistration($userId);
 
         return [
             'status' => 'created',
@@ -465,9 +459,7 @@ class RegistrationService
             return 0;
         }
 
-        $administrators = UserManager::get_all_administrators();
-
-        return empty($administrators) ? 1 : (int) current($administrators)['user_id'];
+        return $this->userRepository->getAdministratorIds(true)[0] ?? 1;
     }
 
     private function completeProfile(User $user, RegistrationRules $rules, Request $request): void
@@ -599,24 +591,6 @@ class RegistrationService
         }
 
         return $after;
-    }
-
-    /**
-     * UserManager::create_user() reports its refusals (hosting limits, …) as flash messages.
-     */
-    private function collectFlashErrors(Request $request): ?string
-    {
-        $messages = [];
-        foreach ($request->getSession()->getFlashBag()->all() as $flashes) {
-            foreach ($flashes as $flash) {
-                $text = trim(strip_tags((string) $flash));
-                if ('' !== $text) {
-                    $messages[] = $text;
-                }
-            }
-        }
-
-        return [] === $messages ? null : implode(' ', array_unique($messages));
     }
 
     /**

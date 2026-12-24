@@ -365,7 +365,7 @@
         {% set course_video = '' %}
         {% for extra_field in extra_fields %}
             {% if extra_field.value.getField().getVariable() == 'video_url' %}
-                {% set course_video = extra_field.value.getValue() %}
+                {% set course_video = extra_field.value.getFieldValue() %}
             {% endif %}
         {% endfor %}
         {% set image_path = image|split('?')|first|lower %}
@@ -377,7 +377,7 @@
                     <div class="course-about-hero-media">
                         {% if course_video %}
                             <div class="course-about-video">
-                                {{ essence.replace(course_video)|raw }}
+                                {{ essence.replace(course_video|striptags)|raw }}
                             </div>
                         {% else %}
                             <img

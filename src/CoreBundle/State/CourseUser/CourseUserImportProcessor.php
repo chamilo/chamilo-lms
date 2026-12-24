@@ -9,13 +9,13 @@ namespace Chamilo\CoreBundle\State\CourseUser;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\CourseUser\CourseUserImport;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Import;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const CASE_LOWER;
 
@@ -29,6 +29,7 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
         private CourseUserManager $courseUserManager,
         private CourseUserWriteManager $writeManager,
         private TranslatorInterface $translator,
+        private UserRepository $userRepository,
     ) {}
 
     /**
@@ -75,12 +76,12 @@ final readonly class CourseUserImportProcessor implements ProcessorInterface
             $userId = 0;
             $username = trim((string) ($row['username'] ?? ''));
             if ('' !== $username) {
-                $userId = (int) UserManager::get_user_id_from_username($username);
+                $userId = (int) $this->userRepository->findOneBy(['username' => $username])?->getId();
             } elseif (isset($row['id'])) {
                 $userId = (int) $row['id'];
             }
 
-            if ($userId > 0 && UserManager::is_user_id_valid($userId)) {
+            if ($userId > 0 && null !== $this->userRepository->find($userId)) {
                 $validUserIds[] = $userId;
 
                 continue;

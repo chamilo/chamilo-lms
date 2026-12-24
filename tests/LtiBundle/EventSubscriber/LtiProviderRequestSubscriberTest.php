@@ -9,7 +9,9 @@ namespace Chamilo\Tests\LtiBundle\EventSubscriber;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\LtiBundle\EventSubscriber\LtiProviderRequestSubscriber;
 use Chamilo\LtiBundle\Security\LtiProviderLaunchToken;
 use Doctrine\ORM\EntityManagerInterface;
@@ -98,6 +100,7 @@ final class LtiProviderRequestSubscriberTest extends TestCase
             new TokenStorage(),
             new NullLogger(),
             new AccessUrlHelper($accessUrlRepository, $requestStack),
+            new CourseMembershipHelper($entityManager, $this->createStub(SettingsManager::class)),
         );
 
         $subscriber->onKernelRequest(new RequestEvent(

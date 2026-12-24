@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\TrackELogin;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UsergroupRelUser;
 use Chamilo\CoreBundle\Entity\UserRelTag;
@@ -779,7 +780,7 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
 
     /**
      * Whether $bossUserId is a student boss of $targetUserId through the UserRelUser BOSS
-     * relation. Native replacement for UserManager::userIsBossOfStudent().
+     * relation. The legacy UserManager::userIsBossOfStudent() takes the boss first.
      */
     public function isUserBossOfStudent(int $targetUserId, int $bossUserId): bool
     {
@@ -797,6 +798,124 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
         ;
 
         return $count > 0;
+    }
+
+    /**
+     * Ids of the student bosses of a user, in the order they were assigned.
+     *
+     * @return list<int>
+     */
+    public function getStudentBossIds(int $userId): array
+    {
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(uru.friend) AS boss')
+            ->from(UserRelUser::class, 'uru')
+            ->where('uru.user = :user')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('user', $userId)
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_BOSS)
+            ->orderBy('uru.id', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    /**
+     * Ids of the platform and global administrators, those of the current access URL when there are several.
+     * The soft-deleted ones are left out; the inactive ones too when asked.
+     *
+     * @return list<int>
+     */
+    public function getAdministratorIds(bool $withInactive = false): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->select('u.id')
+            ->where('(u.roles LIKE :roleAdmin OR u.roles LIKE :roleGlobalAdmin)')
+            ->andWhere('u.active <> :softDeleted')
+            ->setParameter('roleAdmin', '%ROLE_ADMIN%')
+            ->setParameter('roleGlobalAdmin', '%ROLE_GLOBAL_ADMIN%')
+            ->setParameter('softDeleted', User::SOFT_DELETED)
+            ->orderBy('u.id', 'ASC')
+        ;
+        if (!$withInactive) {
+            $qb->andWhere('u.active <> 0');
+        }
+        if ($this->accessUrlHelper->isMultiple()) {
+            $this->addAccessUrlQueryBuilder($this->accessUrlHelper->getCurrentId(), $qb);
+        }
+
+        return array_map('intval', $qb->getQuery()->getSingleColumnResult());
+    }
+
+    /**
+     * Users of an access URL followed by a human resources manager, ordered by name.
+     *
+     * @return list<User>
+     */
+    public function getUsersFollowedByHrm(int $hrmId, int $accessUrlId, bool $firstNameFirst): array
+    {
+        $order = $firstNameFirst ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+
+        return $this->createQueryBuilder('u')
+            ->innerJoin('u.portals', 'p')
+            ->innerJoin(UserRelUser::class, 'uru', 'WITH', 'uru.user = u')
+            ->where('p.url = :url')
+            ->andWhere('uru.friend = :hrm')
+            ->andWhere('uru.relationType = :relationType')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('hrm', $hrmId)
+            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_HRM)
+            ->orderBy($order[0], 'ASC')
+            ->addOrderBy($order[1], 'ASC')
+            ->addOrderBy('u.id', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * Active teachers of an access URL (status "teacher"), ordered by name.
+     *
+     * @return list<User>
+     */
+    public function findActiveTeachers(int $accessUrlId, bool $firstNameFirst): array
+    {
+        $order = $firstNameFirst ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+
+        return $this->createQueryBuilder('u')
+            ->innerJoin('u.portals', 'p')
+            ->where('p.url = :url')
+            ->andWhere('u.status = 1')
+            ->andWhere('u.active = :active')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('active', User::ACTIVE)
+            ->orderBy($order[0], 'ASC')
+            ->addOrderBy($order[1], 'ASC')
+            ->addOrderBy('u.username', 'ASC')
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * Titles of the careers a user follows, the oldest subscription first.
+     *
+     * @return list<string>
+     */
+    public function getCareerTitles(int $userId): array
+    {
+        return $this->getEntityManager()->createQueryBuilder()
+            ->select('c.title')
+            ->from(UserCareer::class, 'uc')
+            ->innerJoin('uc.career', 'c')
+            ->where('uc.user = :user')
+            ->setParameter('user', $userId)
+            ->orderBy('uc.createdAt', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
     }
 
     /**

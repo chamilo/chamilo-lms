@@ -18,7 +18,6 @@ use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Twig\Environment;
-use UserManager;
 
 use const PHP_URL_PATH;
 
@@ -143,7 +142,7 @@ final class LegacyCliBootstrapper
             throw new RuntimeException(\sprintf('Sender %d was not found or is inactive.', $senderId));
         }
 
-        if (!UserManager::is_admin($senderId)) {
+        if (!$sender->isAdmin() && !$sender->isSuperAdmin()) {
             throw new RuntimeException(\sprintf('Sender %d must be a platform administrator.', $senderId));
         }
 

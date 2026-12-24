@@ -4,7 +4,6 @@
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
-use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
@@ -20,9 +19,10 @@ use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\CourseCreatedEvent;
 use Chamilo\CoreBundle\Event\CourseDeletedEvent;
-use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridFilter;
@@ -30,6 +30,8 @@ use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionNotifier;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
@@ -37,7 +39,6 @@ use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CGroup;
 use ChamiloSession as Session;
-use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Query\QueryBuilder;
@@ -284,17 +285,8 @@ class CourseManager
      */
     public static function updateUserCourseTutor($userId, $courseId, $isTutor)
     {
-        $affected = Database::getManager()->getConnection()->createQueryBuilder()
-            ->update(Database::get_main_table(TABLE_MAIN_COURSE_USER))
-            ->set('is_tutor', ':isTutor')
-            ->where('user_id = :userId')
-            ->andWhere('c_id = :courseId')
-            ->setParameter('isTutor', (int) $isTutor)
-            ->setParameter('userId', (int) $userId)
-            ->setParameter('courseId', (int) $courseId)
-            ->executeStatement();
-
-        return $affected > 0;
+        return Container::$container->get(CourseSubscriptionWriter::class)
+            ->setTutor((int) $userId, (int) $courseId, (bool) $isTutor);
     }
 
     /**
@@ -332,184 +324,15 @@ class CourseManager
      */
     public static function unsubscribe_user($user_id, $course_code, $session_id = 0)
     {
-        if (empty($user_id)) {
-            return false;
-        }
-        if (!is_array($user_id)) {
-            $user_id = [$user_id];
-        }
+        $userIds = array_filter(array_map('intval', (array) $user_id));
+        $course = empty($course_code) ? null : Container::getCourseRepository()->findOneBy(['code' => $course_code]);
 
-        if (0 == count($user_id)) {
+        if (empty($userIds) || null === $course) {
             return false;
         }
 
-        if (!empty($session_id)) {
-            $session_id = (int) $session_id;
-        } else {
-            $session_id = api_get_session_id();
-        }
-
-        if (empty($course_code)) {
-            return false;
-        }
-
-        $userList = [];
-        // Cleaning the $user_id variable
-        if (is_array($user_id)) {
-            $new_user_id_list = [];
-            foreach ($user_id as $my_user_id) {
-                $new_user_id_list[] = (int) $my_user_id;
-            }
-            $new_user_id_list = array_filter($new_user_id_list);
-            $userList = $new_user_id_list;
-            $user_ids = implode(',', $new_user_id_list);
-        } else {
-            $user_ids = (int) $user_id;
-            $userList[] = $user_id;
-        }
-
-        $course_info = api_get_course_info($course_code);
-        $course_id = $course_info['real_id'];
-
-        $unsubscribeConnection = Database::getManager()->getConnection();
-        $deleteUsersOfCourse = static function (string $table) use ($unsubscribeConnection, $course_id, $userList): void {
-            $unsubscribeConnection->createQueryBuilder()
-                ->delete($table)
-                ->where('c_id = :courseId')
-                ->andWhere('user_id IN (:userIds)')
-                ->setParameter('courseId', (int) $course_id)
-                ->setParameter('userIds', $userList, ArrayParameterType::INTEGER)
-                ->executeStatement();
-        };
-
-        // Unsubscribe user from all groups in the course.
-        $deleteUsersOfCourse(Database::get_course_table(TABLE_GROUP_USER));
-        $deleteUsersOfCourse(Database::get_course_table(TABLE_GROUP_TUTOR));
-
-        // Erase user assignments (works) in the course - by André Boivin
-        // @todo this should be handled by doctrine.
-        /*if (!empty($userList)) {
-            foreach ($userList as $userId) {
-                // Getting all work from user
-                $workList = getWorkPerUser($userId);
-                if (!empty($workList)) {
-                    foreach ($workList as $work) {
-                        $work = $work['work'];
-                        // Getting user results
-                        if (!empty($work->user_results)) {
-                            foreach ($work->user_results as $workSent) {
-                                deleteWorkItem($workSent['id'], $course_info);
-                            }
-                        }
-                    }
-                }
-            }
-        }*/
-
-        // Unsubscribe user from all blogs in the course.
-
-        // Deleting users in forum_notification and mailqueue course tables
-        $deleteUsersOfCourse(Database::get_course_table(TABLE_FORUM_NOTIFICATION));
-        $deleteUsersOfCourse(Database::get_course_table(TABLE_FORUM_MAIL_QUEUE));
-
-        // Unsubscribe user from the course.
-        if (!empty($session_id)) {
-            foreach ($userList as $uid) {
-                SessionManager::unSubscribeUserFromCourseSession($uid, $course_id, $session_id);
-
-                // check if a user is register in the session with other course
-                $registeredInSession = $unsubscribeConnection->createQueryBuilder()
-                    ->select('user_id')
-                    ->from(Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER))
-                    ->where('session_id = :sessionId')
-                    ->andWhere('user_id = :userId')
-                    ->setParameter('sessionId', $session_id)
-                    ->setParameter('userId', (int) $uid)
-                    ->executeQuery()
-                    ->fetchAssociative();
-
-                if (false === $registeredInSession) {
-                    SessionManager::unsubscribe_user_from_session($session_id, $uid);
-                }
-            }
-
-            $user_id = api_get_user_id();
-            Event::addEvent(
-                LOG_UNSUBSCRIBE_USER_FROM_COURSE,
-                LOG_COURSE_CODE,
-                $course_code,
-                api_get_utc_datetime(),
-                $user_id,
-                $course_id,
-                $session_id
-            );
-        } else {
-            $unsubscribeConnection->createQueryBuilder()
-                ->delete(Database::get_main_table(TABLE_MAIN_COURSE_USER))
-                ->where('user_id IN (:userIds)')
-                ->andWhere('relation_type <> :rrhh')
-                ->andWhere('c_id = :courseId')
-                ->setParameter('userIds', $userList, ArrayParameterType::INTEGER)
-                ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
-                ->setParameter('courseId', (int) $course_id)
-                ->executeStatement();
-
-            // add event to system log
-            $user_id = api_get_user_id();
-
-            Event::addEvent(
-                LOG_UNSUBSCRIBE_USER_FROM_COURSE,
-                LOG_COURSE_CODE,
-                $course_code,
-                api_get_utc_datetime(),
-                $user_id,
-                $course_id
-            );
-
-            foreach ($userList as $userId) {
-                $userInfo = api_get_user_info($userId);
-                Event::addEvent(
-                    LOG_UNSUBSCRIBE_USER_FROM_COURSE,
-                    LOG_USER_OBJECT,
-                    $userInfo,
-                    api_get_utc_datetime(),
-                    $user_id,
-                    $course_id
-                );
-            }
-        }
-        if ('true' === api_get_setting('catalog.course_subscription_in_user_s_session')) {
-            // Also unlink the course from the users' currently accessible sessions
-            /** @var Course $course */
-            $course = Container::getCourseRepository()->findOneBy([
-                'code' => $course_code,
-            ]);
-            if (is_null($course)) {
-                return false;
-            }
-            /** @var Chamilo\CoreBundle\Entity\User $user */
-            foreach (Container::getUserRepository()->matching(
-                Criteria::create()->where(Criteria::expr()->in('id', $userList))
-            ) as $user) {
-                foreach ($user->getCurrentlyAccessibleSessions() as $session) {
-                    $session->removeCourse($course);
-                    // unsubscribe user from course within this session
-                    SessionManager::unSubscribeUserFromCourseSession($user->getId(), $course->getId(), $session->getId());
-                }
-            }
-            try {
-                Database::getManager()->flush();
-            } catch (\Doctrine\ORM\OptimisticLockException $exception) {
-                Display::addFlash(
-                    Display::return_message(
-                        sprintf(get_lang('Internal database error: %s'), $exception->getMessage()),
-                        'warning'
-                    )
-                );
-
-                return false;
-            }
-        }
+        Container::$container->get(CourseSubscriptionWriter::class)
+            ->unsubscribe($userIds, $course, (int) $session_id ?: api_get_session_id());
 
         return true;
     }
@@ -522,145 +345,11 @@ class CourseManager
      */
     public static function autoSubscribeToCourse(int $courseId, int $status = STUDENT): bool
     {
-        if (api_is_anonymous()) {
-            return false;
-        }
+        $result = Container::$container->get(CourseSubscriptionWriter::class)
+            ->subscribeCurrentUser($courseId, $status, api_get_session_id());
+        $result->addFlash(Container::getSession()->getFlashBag());
 
-        $course = Container::getCourseRepository()->findOneBy(['id' => $courseId]);
-
-        if (null === $course) {
-            return false;
-        }
-
-        $visibility = (int) $course->getVisibility();
-
-        if (in_array($visibility, [
-                Course::CLOSED,
-                //Course::REGISTERED,
-                Course::HIDDEN,
-        ])) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang('Subscribing not allowed'),
-                    'warning'
-        )
-            );
-
-            return false;
-        }
-
-        // Private course can allow auto subscription
-        if (Course::REGISTERED === $visibility && false === $course->getSubscribe()) {
-            Display::addFlash(
-                Display::return_message(
-                    get_lang('Subscribing not allowed'),
-                    'warning'
-                )
-            );
-
-            return false;
-        }
-
-        $userId = api_get_user_id();
-
-        if ('true' === api_get_setting('catalog.course_subscription_in_user_s_session')) {
-            $user = api_get_user_entity($userId);
-            $sessions = $user->getCurrentlyAccessibleSessions();
-            if (empty($sessions)) {
-                // user has no accessible session
-                if ($user->getSessionsAsStudent()) {
-                    // user has ancient or future student session(s) but not available now
-                    Display::addFlash(
-                        Display::return_message(
-                            get_lang('You cannot subscribe to the course any more because your session has expired.'),
-                            'warning'
-                        )
-                    );
-
-                    return false;
-                }
-                // user has no session at all, create one starting now
-                $numberOfDays = (int) api_get_setting('session.user_s_session_duration');
-                try {
-                    $duration = new DateInterval(sprintf('P%dD', $numberOfDays));
-                } catch (Exception $exception) {
-                    Display::addFlash(
-                        Display::return_message(
-                            sprintf(get_lang('Wrong number of days: %s: %s'), $numberOfDays, $exception->getMessage()),
-                            'warning'
-                        )
-                    );
-
-                    return false;
-                }
-                $endDate = new DateTime();
-                $endDate->add($duration);
-                $session = new SessionEntity();
-                $session->setTitle(
-                    sprintf(get_lang('Courses of %s %s'), $user->getFirstname(), $user->getLastname())
-                );
-                $session->setAccessEndDate($endDate);
-                $session->setCoachAccessEndDate($endDate);
-                $session->setDisplayEndDate($endDate);
-                $session->setSendSubscriptionNotification(false);
-                $adminId = (int) api_get_setting('session.session_automatic_creation_user_id');
-                $session->addSessionAdmin(api_get_user_entity($adminId));
-                $session->addUserInSession(0, $user);
-                Database::getManager()->persist($session);
-                try {
-                    Database::getManager()->flush();
-                } catch (\Doctrine\ORM\OptimisticLockException $exception) {
-                    Display::addFlash(
-                        Display::return_message(
-                            sprintf(get_lang('Internal database error: %s'), $exception->getMessage()),
-                            'warning'
-                        )
-                    );
-
-                    return false;
-                }
-                $accessUrlRelSession = new AccessUrlRelSession();
-                $accessUrlRelSession->setUrl(api_get_url_entity());
-                $accessUrlRelSession->setSession($session);
-                Database::getManager()->persist($accessUrlRelSession);
-                try {
-                    Database::getManager()->flush();
-                } catch (\Doctrine\ORM\OptimisticLockException $exception) {
-                    Display::addFlash(
-                        Display::return_message(
-                            sprintf(get_lang('Internal database error: %s'), $exception->getMessage()),
-                            'warning'
-                        )
-                    );
-
-                    return false;
-                }
-            } else {
-                // user has at least one accessible session, let's use it
-                $session = $sessions[0];
-            }
-            // add chosen course to the user session
-            $session->addCourse($course);
-            Database::getManager()->persist($session);
-            try {
-                Database::getManager()->flush();
-            } catch (\Doctrine\ORM\OptimisticLockException $exception) {
-                Display::addFlash(
-                    Display::return_message(
-                        sprintf(get_lang('Internal database error: %s'), $exception->getMessage()),
-                        'warning'
-                    )
-                );
-
-                return false;
-            }
-            // subscribe user to course within this session
-            SessionManager::subscribe_users_to_session_course([$userId], $session->getId(), $course->getCode());
-
-            return true;
-        }
-
-        return self::subscribeUser($userId, $course->getId(), $status, 0);
+        return $result->done;
     }
 
     /**
@@ -769,237 +458,21 @@ class CourseManager
         $checkTeacherPermission = true,
         array $options = []
     ) {
-        $userId = (int) $userId;
-        $courseId = (int) $courseId;
-        $status = (int) $status;
-
-        $returnStructured = !empty($options['result']);
-        $showFlash = !array_key_exists('flash', $options) || (bool) $options['flash'];
-        $sendEmails = !array_key_exists('emails', $options) || (bool) $options['emails'];
-
-        $finish = static function (bool $ok, string $message = '') use ($returnStructured, $showFlash) {
-            if ($showFlash && '' !== $message) {
-                Display::addFlash(
-                    Display::return_message(
-                        $message,
-                        $ok ? 'normal' : 'warning'
-                    )
-                );
-            }
-
-            if ($returnStructured) {
-                return [
-                    'ok' => $ok,
-                    'message' => $message,
-                ];
-            }
-
-            return $ok;
-        };
-
-        if (empty($userId) || empty($courseId)) {
-            return $finish(
-                false,
-                get_lang('Unexpected error while subscribing the user')
-            );
-        }
-
-        $course = api_get_course_entity($courseId);
-
-        if (null === $course) {
-            return $finish(
-                false,
-                get_lang('This course doesn\'t exist')
-            );
-        }
-
-        $user = api_get_user_entity($userId);
-
-        if (null === $user) {
-            return $finish(
-                false,
-                get_lang('This user doesn\'t exist')
-            );
-        }
-
-        $courseCode = $course->getCode();
-        $userCourseCategoryId = (int) $userCourseCategoryId;
-        $sessionId = empty($sessionId) ? api_get_session_id() : (int) $sessionId;
-        $status = STUDENT === $status || COURSEMANAGER === $status ? $status : STUDENT;
-
-        if (STUDENT === $status) {
-            $subscriptionCheckEvent = new CourseUserSubscriptionCheckEvent(
-                [
-                    'course_id' => $courseId,
-                    'user_ids' => [$userId],
-                    'status' => $status,
-                    'session_id' => $sessionId,
-                ],
-                AbstractEvent::TYPE_PRE
-            );
-
-            Container::getEventDispatcher()->dispatch(
-                $subscriptionCheckEvent,
-                Events::COURSE_USER_SUBSCRIPTION_CHECK
-            );
-
-            if (!$subscriptionCheckEvent->isAllowed()) {
-                return $finish(
-                    false,
-                    $subscriptionCheckEvent->getMessage() ?: get_lang('Subscription not allowed')
-                );
-            }
-        }
-
-        if (!empty($sessionId)) {
-            SessionManager::subscribe_users_to_session_course(
-                [$userId],
-                $sessionId,
-                $courseCode
-            );
-
-            return $finish(
-                true,
-                sprintf(
-                    get_lang('User %s has been registered to course %s'),
-                    UserManager::formatUserFullName($user, true),
-                    $course->getTitle()
-                )
-            );
-        }
-
-        $alreadySubscribed = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('*')
-            ->from(Database::get_main_table(TABLE_MAIN_COURSE_USER))
-            ->where('user_id = :userId')
-            ->andWhere('relation_type <> :rrhh')
-            ->andWhere('c_id = :courseId')
-            ->setParameter('userId', $userId)
-            ->setParameter('rrhh', COURSE_RELATION_TYPE_RRHH)
-            ->setParameter('courseId', $courseId)
-            ->executeQuery()
-            ->fetchAssociative();
-        if (false !== $alreadySubscribed) {
-            return $finish(
-                false,
-                get_lang('Already registered in course')
-            );
-        }
-
-        if ($checkTeacherPermission && !api_is_course_admin()) {
-            if (SUBSCRIBE_NOT_ALLOWED === (int) $course->getSubscribe()) {
-                return $finish(
-                    false,
-                    get_lang('Subscription not allowed')
-                );
-            }
-        }
-
-        if (STUDENT === $status) {
-            if (!api_is_platform_admin() && self::wouldOperationExceedUsersPerCourseLimit($courseId, [$userId])) {
-                return $finish(
-                    false,
-                    self::getUsersPerCourseLimitCancelMessage($courseId)
-                );
-            }
-
-            $extraFieldValue = new ExtraFieldValue('course');
-            $value = $extraFieldValue->get_values_by_handler_and_field_variable(
-                $courseId,
-                'max_subscribed_students'
-            );
-
-            if (!empty($value) && isset($value['value']) && '' !== $value['value']) {
-                $maxStudents = (int) $value['value'];
-                $count = self::get_user_list_from_course_code(
-                    $courseCode,
-                    0,
-                    null,
-                    null,
-                    STUDENT,
-                    true,
-                    false
-                );
-
-                if ($count >= $maxStudents) {
-                    return $finish(
-                        false,
-                        get_lang(
-                            'The maximum number of student has already been reached, it is not possible to subscribe more student.'
-                        )
-                    );
-                }
-            }
-        }
-
-        $maxSort = api_max_sort_value(0, $userId) + 1;
-
-        $insertId = self::insertUserInCourse(
-            $user,
-            $course,
-            [
-                'status' => $status,
-                'sort' => $maxSort,
-                'user_course_cat' => $userCourseCategoryId,
-            ]
+        $result = Container::$container->get(CourseSubscriptionWriter::class)->subscribe(
+            (int) $userId,
+            (int) $courseId,
+            (int) $status,
+            (int) $sessionId ?: api_get_session_id(),
+            (int) $userCourseCategoryId,
+            (bool) $checkTeacherPermission,
+            (bool) ($options['emails'] ?? true)
         );
 
-        if (!$insertId) {
-            return $finish(
-                false,
-                get_lang('Unexpected error while subscribing the user')
-            );
+        if ($options['flash'] ?? true) {
+            $result->addFlash(Container::getSession()->getFlashBag());
         }
 
-        $message = sprintf(
-            get_lang('User %s has been registered to course %s'),
-            UserManager::formatUserFullName($user, true),
-            $course->getTitle()
-        );
-
-        if ($sendEmails) {
-            $sendToStudent = (int) api_get_course_setting('email_alert_student_on_manual_subscription', $course);
-            if (1 === $sendToStudent) {
-                $subject = get_lang('You have been enrolled in the course').' '.$course->getTitle();
-                $mailMessage = sprintf(
-                    get_lang('Hello %s, you have been enrolled in the course %s.'),
-                    UserManager::formatUserFullName($user, true),
-                    $course->getTitle()
-                );
-
-                MessageManager::send_message_simple(
-                    $userId,
-                    $subject,
-                    $mailMessage,
-                    api_get_user_id(),
-                    false,
-                    true
-                );
-            }
-
-            $send = (int) api_get_course_setting('email_alert_to_teacher_on_new_user_in_course', $course);
-
-            if (1 === $send) {
-                self::email_to_tutor(
-                    $userId,
-                    $courseId,
-                    false
-                );
-            } elseif (2 === $send) {
-                self::email_to_tutor(
-                    $userId,
-                    $courseId,
-                    true
-                );
-            }
-
-            $subscribe = (int) api_get_course_setting('subscribe_users_to_forum_notifications', $course);
-            if (1 === $subscribe) {
-                // Keep current behavior unchanged.
-            }
-        }
-
-        return $finish(true, $message);
+        return empty($options['result']) ? $result->done : ['ok' => $result->done, 'message' => $result->message];
     }
 
     /**
@@ -2703,7 +2176,6 @@ class CourseManager
             }
         }
 
-
         return $groupList;
     }
 
@@ -3167,56 +2639,11 @@ class CourseManager
      */
     public static function email_to_tutor($user_id, $courseId, $send_to_tutor_also = false)
     {
-        $user_id = (int) $user_id;
-        $courseId = (int) $courseId;
-        $information = api_get_course_info_by_id($courseId);
-        $course_code = $information['code'];
-        $student = api_get_user_info($user_id);
-
-        $name_course = $information['title'];
-        $tutorsQuery = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('*')
-            ->from(Database::get_main_table(TABLE_MAIN_COURSE_USER))
-            ->where('c_id = :courseId')
-            ->setParameter('courseId', $courseId);
-
-        // TODO: Ivan: This is a mistake, please, have a look at it. Intention here is diffcult to be guessed.
-        //if ($send_to_tutor_also = true)
-        // Proposed change:
-        if ($send_to_tutor_also) {
-            $tutorsQuery->andWhere('is_tutor = 1');
-        } else {
-            $tutorsQuery->andWhere('status = 1');
-        }
-
-        $result = $tutorsQuery->executeQuery();
-        while ($row = $result->fetchAssociative()) {
-            $tutor = api_get_user_info($row['user_id']);
-            $emailto = $tutor['email'];
-            $emailsubject = get_lang('New user in the course').': '.$name_course;
-            $emailbody = get_lang('Dear').': '.api_get_person_name($tutor['firstname'], $tutor['lastname'])."\n";
-            $emailbody .= get_lang('There is a new user in the course').': '.$name_course."\n";
-            $emailbody .= get_lang('Username').': '.$student['username']."\n";
-            if (api_is_western_name_order()) {
-                $emailbody .= get_lang('First name').': '.$student['firstname']."\n";
-                $emailbody .= get_lang('Last name').': '.$student['lastname']."\n";
-            } else {
-                $emailbody .= get_lang('Last name').': '.$student['lastname']."\n";
-                $emailbody .= get_lang('First name').': '.$student['firstname']."\n";
-            }
-            $emailbody .= get_lang('E-mail').': <a href="mailto:'.$student['email'].'">'.$student['email']."</a>\n\n";
-            $recipient_name = api_get_person_name(
-                $tutor['firstname'],
-                $tutor['lastname'],
-                null,
-                PERSON_NAME_EMAIL_ADDRESS
-            );
-            api_mail_html(
-                $recipient_name,
-                $emailto,
-                $emailsubject,
-                $emailbody
-            );
+        $user = api_get_user_entity((int) $user_id);
+        $course = api_get_course_entity((int) $courseId);
+        if (null !== $user && null !== $course) {
+            Container::$container->get(CourseSubscriptionNotifier::class)
+                ->notifyTeachers($user, $course, (bool) $send_to_tutor_also);
         }
     }
 
@@ -6882,8 +6309,7 @@ class CourseManager
             return;
         }
 
-        $globalTemplateSetting = api_get_setting('course.course_creation_use_template');
-        $globalTemplateId = is_numeric($globalTemplateSetting) ? (int) $globalTemplateSetting : 0;
+        $globalTemplateId = Container::$container->get(CourseHelper::class)->getDefaultTemplateId();
 
         $teacherCanSelectCourseTemplate = 'true' === api_get_setting('workflows.teacher_can_select_course_template');
         $selectedTemplateId = $courseTemplate > 0 ? (int) $courseTemplate : 0;
@@ -7475,56 +6901,12 @@ class CourseManager
     }
 
     /**
-     * Return the BuyCourses plugin instance when available.
-     */
-    private static function getBuyCoursesPlugin()
-    {
-        if (!class_exists('BuyCoursesPlugin')) {
-            return null;
-        }
-
-        return BuyCoursesPlugin::create();
-    }
-
-    /**
      * Count enrolled students for the users-per-course limit.
      * Teachers are not counted.
      */
     public static function countStudentsForUsersPerCourseLimit(int $courseId): int
     {
-        $courseId = (int) $courseId;
-
-        if ($courseId <= 0) {
-            return 0;
-        }
-
-        $courseUserTable = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $sessionCourseUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
-        // No UNION in DBAL/DQL: the two sets are merged and deduplicated here.
-        $connection = Database::getManager()->getConnection();
-        $directStudents = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($courseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('status = :status')
-            ->andWhere('relation_type <> :relationType')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('status', STUDENT)
-            ->setParameter('relationType', COURSE_RELATION_TYPE_RRHH)
-            ->executeQuery()
-            ->fetchFirstColumn();
-        $sessionStudents = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($sessionCourseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('status = :status')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('status', SessionEntity::STUDENT)
-            ->executeQuery()
-            ->fetchFirstColumn();
-
-        return count(array_unique(array_map('intval', array_merge($directStudents, $sessionStudents))));
+        return Container::$container->get(CourseUserLimitHelper::class)->countStudents($courseId);
     }
 
     /**
@@ -7534,19 +6916,7 @@ class CourseManager
      */
     public static function getEffectiveUsersPerCourseLimit(int $courseId): int
     {
-        $courseId = (int) $courseId;
-
-        if ($courseId <= 0) {
-            return max(0, (int) api_get_setting('platform.hosting_limit_users_per_course'));
-        }
-
-        $plugin = self::getBuyCoursesPlugin();
-
-        if (null !== $plugin && method_exists($plugin, 'getEffectiveUsersPerCourseLimitForCourse')) {
-            return max(0, (int) $plugin->getEffectiveUsersPerCourseLimitForCourse($courseId));
-        }
-
-        return max(0, (int) api_get_setting('platform.hosting_limit_users_per_course'));
+        return Container::$container->get(CourseUserLimitHelper::class)->getLimit($courseId);
     }
 
     /**
@@ -7557,62 +6927,7 @@ class CourseManager
      */
     public static function wouldOperationExceedUsersPerCourseLimit(int $courseId, array $userIds): bool
     {
-        $limit = self::getEffectiveUsersPerCourseLimit($courseId);
-        if ($limit <= 0) {
-            return false;
-        }
-
-        $courseId = (int) $courseId;
-        if ($courseId <= 0 || empty($userIds)) {
-            return false;
-        }
-
-        $userIds = array_values(array_unique(array_map('intval', $userIds)));
-        $userIds = array_filter(
-            $userIds,
-            static function (int $id): bool {
-                return $id > 0;
-            }
-        );
-
-        if (empty($userIds)) {
-            return false;
-        }
-
-        $courseUserTable = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $sessionCourseUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        // No UNION in DBAL/DQL: the two sets are merged and deduplicated here.
-        $connection = Database::getManager()->getConnection();
-        $inCourse = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($courseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('relation_type <> :relationType')
-            ->andWhere('user_id IN (:userIds)')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('relationType', COURSE_RELATION_TYPE_RRHH)
-            ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER)
-            ->executeQuery()
-            ->fetchFirstColumn();
-        $inSession = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($sessionCourseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('user_id IN (:userIds)')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER)
-            ->executeQuery()
-            ->fetchFirstColumn();
-        $already = count(array_unique(array_map('intval', array_merge($inCourse, $inSession))));
-
-        $newCount = count($userIds) - $already;
-        if ($newCount <= 0) {
-            return false;
-        }
-
-        $current = self::countStudentsForUsersPerCourseLimit($courseId);
-
-        return ($current + $newCount) > $limit;
+        return Container::$container->get(CourseUserLimitHelper::class)->wouldExceed($courseId, $userIds);
     }
 
     /**
@@ -7620,25 +6935,7 @@ class CourseManager
      */
     public static function getUsersPerCourseLimitCancelMessage(int $courseId = 0): string
     {
-        $courseId = (int) $courseId;
-        $plugin = self::getBuyCoursesPlugin();
-
-        if ($courseId > 0 && null !== $plugin && method_exists($plugin, 'getUsersPerCourseLimitMessage')) {
-            return (string) $plugin->getUsersPerCourseLimitMessage($courseId);
-        }
-
-        $limit = self::getEffectiveUsersPerCourseLimit($courseId);
-
-        if ($limit > 0) {
-            return sprintf(
-                get_lang('This operation would exceed the limit of %d users allowed for this course.'),
-                $limit
-            );
-        }
-
-        return get_lang(
-            'This operation would exceed the allowed user limit for the selected course.'
-        );
+        return Container::$container->get(CourseUserLimitHelper::class)->getExceededMessage($courseId);
     }
 
     /**

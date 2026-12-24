@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\ResourceFile;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
@@ -27,7 +28,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Throwable;
-use UserManager;
 
 use const COURSEMANAGERLOWSECURITY;
 use const DATE_ATOM;
@@ -322,12 +322,11 @@ trait PortfolioAccessHelperTrait
         }
 
         $imageUrl = '';
-        if (class_exists(UserManager::class)) {
-            try {
-                $imageUrl = (string) UserManager::getUserPicture((int) $user->getId());
-            } catch (Throwable) {
-                $imageUrl = '';
-            }
+
+        try {
+            $imageUrl = Container::getUserRepository()->getUserPicture((int) $user->getId());
+        } catch (Throwable) {
+            $imageUrl = '';
         }
 
         return [

@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Command;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Database;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -24,7 +25,6 @@ use Symfony\Component\HttpFoundation\Session\Session as HttpSession;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
-use UserManager;
 
 #[AsCommand(
     name: 'chamilo:delete-users-outside-access-url',
@@ -42,6 +42,7 @@ final class DeleteUsersOutsideAccessUrlCommand extends Command
         private readonly Connection $connection,
         private readonly EntityManager $em,
         private readonly KernelInterface $kernel,
+        private readonly UserDeleter $userDeleter,
     ) {
         parent::__construct();
     }
@@ -52,7 +53,7 @@ final class DeleteUsersOutsideAccessUrlCommand extends Command
             'Deletes the accounts that have no subscription to the access URL given with --url, whatever their status '
             .'(active, inactive or already soft-deleted) and their role, administrators included. The accounts given '
             .'with --keep-username, the anonymous user and the fallback user are always kept. Each account goes through '
-            .'UserManager::delete_user($id, true), the same path as "Delete permanently" in the admin "Deleted users" '
+            .'UserDeleter::delete($id, true), the same path as "Delete permanently" in the admin "Deleted users" '
             .'tab: its resources are handed over to the fallback user, so no course is deleted, and an account that is '
             .'the only teacher of a course is reported and skipped. This cannot be undone.'
         );
@@ -135,7 +136,7 @@ final class DeleteUsersOutsideAccessUrlCommand extends Command
             $progress = $io->createProgressBar(\count($ids));
             foreach ($ids as $i => $id) {
                 try {
-                    if (UserManager::delete_user($id, true)) {
+                    if ($this->userDeleter->delete($id, true)) {
                         ++$deleted;
                     } else {
                         $failed[] = $id;

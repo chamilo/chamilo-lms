@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\SettingsManagerHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Translation\SubLanguageCatalogue;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -35,7 +36,6 @@ use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
-use UserManager;
 
 use const LOG_PLATFORM_LANGUAGE;
 use const LOG_PLATFORM_LANGUAGE_CHANGE;
@@ -56,6 +56,7 @@ final class LanguageAdministrationController extends AbstractController
         private readonly SubLanguageCatalogue $catalogues,
         private readonly LoggerInterface $logger,
         private readonly UserHelper $userHelper,
+        private readonly UserWriter $userWriter,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -126,7 +127,7 @@ final class LanguageAdministrationController extends AbstractController
                     $language->setAvailable($available);
                     if ($fallback) {
                         // User and course languages are global. This is only allowed after explicit confirmation.
-                        UserManager::update_all_user_languages($language->getIsocode(), $fallback->getIsocode());
+                        $this->userWriter->replaceLocale($language->getIsocode(), $fallback->getIsocode());
                         $this->em->createQueryBuilder()->update(Course::class, 'c')
                             ->set('c.courseLanguageEntity', ':fallback')
                             ->where('IDENTITY(c.courseLanguageEntity) = :language')

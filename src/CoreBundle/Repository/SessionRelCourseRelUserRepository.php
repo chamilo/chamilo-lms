@@ -85,4 +85,51 @@ class SessionRelCourseRelUserRepository extends ServiceEntityRepository
 
         return $qb->getQuery()->getResult();
     }
+
+    /**
+     * Ids of the users of a session with this status: in one course, or in any of them.
+     *
+     * @param int $status Session::STUDENT or Session::COURSE_COACH
+     *
+     * @return list<int>
+     */
+    public function getUserIds(int $sessionId, ?int $courseId, int $status): array
+    {
+        $qb = $this->createQueryBuilder('scru')
+            ->select('DISTINCT IDENTITY(scru.user) AS userId')
+            ->where('scru.session = :session')
+            ->andWhere('scru.status = :status')
+            ->setParameter('session', $sessionId)
+            ->setParameter('status', $status)
+            ->orderBy('userId', 'ASC')
+        ;
+        if (null !== $courseId) {
+            $qb->andWhere('scru.course = :course')->setParameter('course', $courseId);
+        }
+
+        return array_map('intval', $qb->getQuery()->getSingleColumnResult());
+    }
+
+    /**
+     * Statuses of a user in a course of a session: one user can be both student and tutor.
+     *
+     * @return list<int>
+     */
+    public function getUserStatuses(int $sessionId, int $courseId, int $userId): array
+    {
+        $statuses = $this->createQueryBuilder('scru')
+            ->select('scru.status')
+            ->where('scru.session = :session')
+            ->andWhere('scru.course = :course')
+            ->andWhere('scru.user = :user')
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->setParameter('user', $userId)
+            ->orderBy('scru.id', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $statuses);
+    }
 }

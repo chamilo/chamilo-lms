@@ -28,7 +28,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 // Disabled until the ImsLti plugin integration is completed. The course-level LTI screens are
 // served by public/plugin/ImsLti/ instead. Restore the #[Route] attributes (class prefix
@@ -174,7 +173,7 @@ class CourseController extends ToolBaseController
         $params['user_id'] = $toolUserId;
 
         if ($tool->isSharingPicture()) {
-            $params['user_image'] = UserManager::getUserPicture($user->getId());
+            $params['user_image'] = $this->managerRegistry->getRepository(User::class)->getUserPicture($user->getId());
         }
 
         $params['roles'] = Utils::generateUserRoles($user);

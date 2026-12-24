@@ -14,7 +14,9 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
@@ -43,6 +45,8 @@ final class CourseEnrollmentController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -169,8 +173,8 @@ final class CourseEnrollmentController extends AbstractController
             $eligible = array_values(array_filter($users, static fn (array $user): bool => DRH !== (int) $user['status']));
             $eligibleIds = array_map('intval', array_column($eligible, 'id'));
             foreach ($courses as $course) {
-                if ([] !== $eligibleIds && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course['id'], $eligibleIds)) {
-                    return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage((int) $course['id'])], 409);
+                if ([] !== $eligibleIds && $this->courseUserLimitHelper->wouldExceed((int) $course['id'], $eligibleIds)) {
+                    return $this->response(['error' => $this->courseUserLimitHelper->getExceededMessage((int) $course['id'])], 409);
                 }
             }
             // Keep the authenticated session: the legacy subscription lifecycle may write to it.
@@ -203,8 +207,8 @@ final class CourseEnrollmentController extends AbstractController
 
                             continue;
                         }
-                        $result = CourseManager::subscribeUser($userId, $courseId, STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                        $results[] = $row + ['status' => !empty($result['ok']) ? 'enrolled' : 'error', 'message' => (string) ($result['message'] ?? $this->translator->trans('Unexpected error while subscribing the user'))];
+                        $result = $this->courseSubscriptions->subscribe($userId, $courseId);
+                        $results[] = $row + ['status' => $result->done ? 'enrolled' : 'error', 'message' => $result->message];
                     } catch (Throwable $exception) {
                         $this->logger->error('Bulk course enrollment failed.', ['exception' => $exception, 'courseId' => $courseId, 'userId' => $userId]);
                         $results[] = $row + ['status' => 'error', 'message' => $this->translator->trans('Enrollment failed. Check the course list before retrying.')];

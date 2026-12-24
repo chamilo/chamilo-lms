@@ -78,7 +78,6 @@ use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CWikiCategoryRepository;
 use Chamilo\CourseBundle\Repository\CWikiRepository;
 use CourseManager;
-use Database;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -489,7 +488,7 @@ class CourseRestorer
         $src = $this->course->info ?? [];
 
         if (!empty($src['language'])) {
-            $language = Database::getManager()->getRepository(Language::class)->findOneBy([
+            $language = Container::getEntityManager()->getRepository(Language::class)->findOneBy([
                 'isocode' => (string) $src['language'],
             ]);
             if ($language instanceof Language) {
@@ -521,7 +520,7 @@ class CourseRestorer
             $courseEntity->setUnsubscribe((bool) $src['unsubscribe']);
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $em->persist($courseEntity);
         $restoredRows = $this->restoreCourseSettingRows($courseEntity, $em);
         $em->flush();
@@ -1519,8 +1518,8 @@ class CourseRestorer
                 $resourceFile = $entity->getResourceNode()?->getFirstResourceFile();
                 if ($resourceFile instanceof ResourceFile) {
                     $resourceFile->setMimeType('text/html');
-                    Database::getManager()->persist($resourceFile);
-                    Database::getManager()->flush();
+                    Container::getEntityManager()->persist($resourceFile);
+                    Container::getEntityManager()->flush();
                 }
             }
 
@@ -1654,7 +1653,7 @@ class CourseRestorer
                 return;
             }
 
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
 
             /** @var ResourceLinkRepository $linkRepo */
             $linkRepo = $em->getRepository(ResourceLink::class);
@@ -1731,7 +1730,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $catRepo = Container::getForumCategoryRepository();
 
         /** @var CourseEntity|null $courseEntity */
@@ -1930,7 +1929,7 @@ class CourseRestorer
             }
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $catRepo = Container::getForumCategoryRepository();
         $forumRepo = Container::getForumRepository();
 
@@ -2192,7 +2191,7 @@ class CourseRestorer
             return null;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $forumRepo = Container::getForumRepository();
         $threadRepo = Container::getForumThreadRepository();
         $postRepo = Container::getForumPostRepository();
@@ -2326,7 +2325,7 @@ class CourseRestorer
             return null;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $forumRepo = Container::getForumRepository();
         $threadRepo = Container::getForumThreadRepository();
         $postRepo = Container::getForumPostRepository();
@@ -2494,7 +2493,7 @@ class CourseRestorer
         $description = (string) ($e->description ?? ($srcCat->extra['description'] ?? '') ?? '');
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var CLinkCategoryRepository $catRepo */
         $catRepo = Container::getLinkCategoryRepository();
@@ -2674,7 +2673,7 @@ class CourseRestorer
         ]);
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var CLinkRepository $linkRepo */
         $linkRepo = Container::getLinkRepository();
@@ -2982,7 +2981,7 @@ class CourseRestorer
             'session_id' => $sessionId,
         ]);
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $course = api_get_course_entity($this->destination_course_id);
         $session = $sessionId ? api_get_session_entity($sessionId) : null;
 
@@ -3138,7 +3137,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $toolRepo = $em->getRepository(Tool::class);
         $cToolRepo = $em->getRepository(CTool::class);
 
@@ -3377,7 +3376,7 @@ class CourseRestorer
         ]);
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $course = api_get_course_entity($this->destination_course_id);
         $session = api_get_session_entity($sessionId);
         $group = null;
@@ -3653,7 +3652,7 @@ class CourseRestorer
         ]);
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $repo = Container::getCourseDescriptionRepository();
 
@@ -4038,7 +4037,7 @@ class CourseRestorer
         ]);
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         // Resolve destination course entity safely (avoid CourseCopy\Course collisions).
         $courseEntity = null;
@@ -4494,7 +4493,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $resources = $this->course->resources;
 
         /** @var CourseEntity $courseEntity */
@@ -4609,7 +4608,7 @@ class CourseRestorer
             if (isset($quiz->question_selection_type) && '' !== (string) $quiz->question_selection_type && null !== $quiz->question_selection_type) {
                 $entity->setQuestionSelectionType((int) $quiz->question_selection_type);
             }
-            if ('true' === api_get_setting('exercise.allow_notification_setting_per_exercise')) {
+            if ('true' === Container::getSettingsManager()->getSetting('exercise.allow_notification_setting_per_exercise', true)) {
                 $entity->setNotifications((string) ($quiz->notifications ?? ''));
             }
             if (isset($quiz->autolaunch)) {
@@ -4674,7 +4673,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $hasChanges = false;
 
         foreach ($categories as $categoryData) {
@@ -4706,7 +4705,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         foreach ($counts as $countData) {
             $row = $this->backupDataToArray($countData);
@@ -4759,7 +4758,7 @@ class CourseRestorer
         $sourceCategoryId = (int) ($row['id'] ?? $row['category_id'] ?? $row['iid'] ?? 0);
 
         if ($sourceCategoryId > 0 && isset($this->quizQuestionCategoryMap[$sourceCategoryId])) {
-            $existingMapped = Database::getManager()
+            $existingMapped = Container::getEntityManager()
                 ->getRepository(CQuizQuestionCategory::class)
                 ->find($this->quizQuestionCategoryMap[$sourceCategoryId])
             ;
@@ -4785,7 +4784,7 @@ class CourseRestorer
                 ->setDescription($description)
             ;
 
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
             $em->persist($category);
             $em->flush();
         }
@@ -4802,7 +4801,7 @@ class CourseRestorer
         CourseEntity $courseEntity,
         ?SessionEntity $sessionEntity
     ): ?CQuizQuestionCategory {
-        $qb = Database::getManager()->createQueryBuilder();
+        $qb = Container::getEntityManager()->createQueryBuilder();
 
         $qb
             ->select('category')
@@ -4859,7 +4858,7 @@ class CourseRestorer
      */
     public function restore_quiz_question($id, int $session_id = 0)
     {
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $resources = $this->course->resources;
 
         if (empty($resources[RESOURCE_QUIZQUESTION]) && !empty($resources['Exercise_Question'])) {
@@ -5097,7 +5096,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $surveyRepo = Container::getSurveyRepository();
 
         /** @var CourseEntity $courseEntity */
@@ -5396,7 +5395,7 @@ class CourseRestorer
         }
 
         $surveyRepo = Container::getSurveyRepository();
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $survey = $surveyRepo->find((int) $survey_id);
         if (!$survey instanceof CSurvey) {
@@ -5563,7 +5562,7 @@ class CourseRestorer
      */
     private function attachScormPackages(): void
     {
-        if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
+        if ('true' !== Container::getSettingsManager()->getSetting('lp.allow_import_scorm_package_in_course_builder', true)) {
             return;
         }
 
@@ -5610,7 +5609,7 @@ class CourseRestorer
         /** @var AssetRepository $assetRepo */
         $assetRepo = Container::$container->get(AssetRepository::class);
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $courseInfo = $this->destination_course_info;
         if (empty($courseInfo) || empty($courseInfo['real_id'])) {
@@ -5659,7 +5658,7 @@ class CourseRestorer
         // A failed flush closes the entity manager. Reopen it and reload what the next packages use.
         $recover = function () use (&$em, &$courseEntity, &$session, &$lpTop, $docRepo, $courseInfo, $sid): void {
             $this->reopenEntityManagerIfClosed();
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
             $courseEntity = api_get_course_entity((int) $courseInfo['real_id']);
             $session = api_get_session_entity($sid);
             $lpTop = $docRepo->ensureLearningPathSystemFolder($courseEntity, $session);
@@ -6086,7 +6085,7 @@ class CourseRestorer
         }
 
         // Create LP + items with resolved paths to new destination iids ---
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $courseEnt = api_get_course_entity((int) $this->destination_course_id);
         if (!$courseEnt) {
@@ -6423,7 +6422,7 @@ class CourseRestorer
             // A SCORM learning path only runs from its package (restore_scorm_documents() attaches it).
             // Without one it would be created empty and fail as soon as a learner opens it.
             if (CLp::SCORM_TYPE === $lpType && !$this->isScormPackageRestorable((int) $srcLpId, $lpWrap)) {
-                $scormImportEnabled = 'true' === api_get_setting('lp.allow_import_scorm_package_in_course_builder');
+                $scormImportEnabled = 'true' === Container::getSettingsManager()->getSetting('lp.allow_import_scorm_package_in_course_builder', true);
                 error_log('COURSE_RESTORE: SCORM learning path not restored, its package is not available '.json_encode([
                     'source_lp_id' => (int) $srcLpId,
                     'title' => $title,
@@ -6935,7 +6934,7 @@ class CourseRestorer
         $policy = $this->normalizeFilePolicy($this->file_option ?? null);
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var CourseEntity $course */
         $course = api_get_course_entity((int) $this->destination_course_id);
@@ -7198,7 +7197,7 @@ class CourseRestorer
         }
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var CWikiRepository $repo */
         $repo = $em->getRepository(CWiki::class);
@@ -7768,7 +7767,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var CourseEntity|null $courseEntity */
         $courseEntity = api_get_course_entity($this->destination_course_id);
@@ -7999,7 +7998,7 @@ class CourseRestorer
             return;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var CourseEntity|null $courseEntity */
         $courseEntity = api_get_course_entity($this->destination_course_id);
@@ -8322,7 +8321,7 @@ class CourseRestorer
         }
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $copyOnlySessionItems = (bool) (
             $this->course->copy_only_session_items
@@ -8674,7 +8673,7 @@ class CourseRestorer
                         try {
                             $link = $pub->getFirstResourceLink();
                             if ($link) {
-                                $eventTitle = \sprintf(get_lang('Handing over of task %s'), $pub->getTitle());
+                                $eventTitle = \sprintf(Container::getTranslator()->trans('Handing over of task %s'), $pub->getTitle());
 
                                 $content = (string) $pub->getDescription();
                                 $content = $this->rewriteHtmlForCourse($content, (int) $sessionId, '[work.calendar]');
@@ -9983,7 +9982,7 @@ class CourseRestorer
             return null;
         }
 
-        $resource = Database::getManager()->getRepository($resourceClass)->find($legacyRef);
+        $resource = Container::getEntityManager()->getRepository($resourceClass)->find($legacyRef);
         if (!\is_object($resource) || !method_exists($resource, 'getResourceNode')) {
             return null;
         }
@@ -10007,7 +10006,7 @@ class CourseRestorer
         }
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         /** @var Course $courseEntity */
         $courseEntity = api_get_course_entity($this->destination_course_id);
@@ -10358,7 +10357,7 @@ class CourseRestorer
      */
     private function isScormPackageRestorable(int $srcLpId, object $lpWrap): bool
     {
-        if ('true' !== api_get_setting('lp.allow_import_scorm_package_in_course_builder')) {
+        if ('true' !== Container::getSettingsManager()->getSetting('lp.allow_import_scorm_package_in_course_builder', true)) {
             return false;
         }
 
@@ -10774,7 +10773,7 @@ class CourseRestorer
      */
     private function reopenEntityManagerIfClosed(): void
     {
-        if (!Database::getManager()->isOpen()) {
+        if (!Container::getEntityManager()->isOpen()) {
             Container::$container->get('doctrine')->resetManager();
         }
     }
@@ -10783,7 +10782,7 @@ class CourseRestorer
     {
         try {
             // Get the current EntityManager
-            $em = Database::getManager();
+            $em = Container::getEntityManager();
 
             if (!$em->isOpen()) {
                 // If closed, reset the manager to recover from fatal transaction errors

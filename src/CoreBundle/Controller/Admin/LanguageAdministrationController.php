@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SettingsManagerHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -54,6 +55,7 @@ final class LanguageAdministrationController extends AbstractController
         private readonly SettingsManagerHelper $settingOverrides,
         private readonly SubLanguageCatalogue $catalogues,
         private readonly LoggerInterface $logger,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -343,8 +345,8 @@ final class LanguageAdministrationController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settings->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
             throw $this->createAccessDeniedException();
         }

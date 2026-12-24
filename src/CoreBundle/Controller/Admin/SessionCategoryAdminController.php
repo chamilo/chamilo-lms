@@ -15,7 +15,9 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -46,6 +48,8 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -305,7 +309,7 @@ final class SessionCategoryAdminController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin(true) || ($requireList && !$this->canList())
+            || !$this->userHelper->isPlatformAdmin(true) || ($requireList && !$this->canList())
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -315,7 +319,7 @@ final class SessionCategoryAdminController extends AbstractController
 
     private function canList(): bool
     {
-        return !api_is_session_admin() || 'true' !== api_get_setting('limit_session_admin_role');
+        return !$this->userHelper->hasRole('ROLE_SESSION_MANAGER') || 'true' !== $this->settingsManager->getSetting('limit_session_admin_role', true);
     }
 
     private function category(int $id, AccessUrl $url, bool $lock = false): array

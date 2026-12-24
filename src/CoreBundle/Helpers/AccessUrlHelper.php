@@ -88,6 +88,14 @@ readonly class AccessUrlHelper
     }
 
     /**
+     * Id of the current access URL, or of the main one when none matches.
+     */
+    public function getCurrentId(): int
+    {
+        return $this->getCurrent()?->getId() ?? 1;
+    }
+
+    /**
      * Base URL, with a trailing slash, for absolute links read outside the request (e-mails).
      * It comes from the access URL, because the client chooses the Host header. The request is
      * only used while the main URL still holds the placeholder written at installation.

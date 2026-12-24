@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\Plugin;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 /**
@@ -156,6 +157,7 @@ final class PluginAdministrationCatalogHelper
         private readonly PluginRepository $plugins,
         #[Autowire('%kernel.project_dir%/public/plugin')]
         private readonly string $pluginDirectory,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     /**
@@ -259,7 +261,7 @@ final class PluginAdministrationCatalogHelper
 
     public function getRegionDescription(string $region): string
     {
-        return get_lang(self::REGION_DESCRIPTIONS[$region] ?? 'Displayed in the selected plugin region.');
+        return $this->translator->trans(self::REGION_DESCRIPTIONS[$region] ?? 'Displayed in the selected plugin region.');
     }
 
     /**

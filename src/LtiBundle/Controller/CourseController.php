@@ -27,6 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use UserManager;
 
 // Disabled until the ImsLti plugin integration is completed. The course-level LTI screens are
@@ -38,6 +39,7 @@ class CourseController extends ToolBaseController
         private readonly CShortcutRepository $shortcutRepository,
         private readonly ManagerRegistry $managerRegistry,
         private readonly UserHelper $userHelper,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     public function edit(int $id, Request $request): Response
@@ -560,7 +562,7 @@ class CourseController extends ToolBaseController
         );
 
         $form->insertElementBefore($slcLtiTools, 'hid_category_id');
-        $form->addRule('name', get_lang('Required field'), 'required');
+        $form->addRule('name', $this->translator->trans('Required field'), 'required');
 
         /** @var ExternalTool[] $allTools */
         $allTools = $toolRepo->findAll();

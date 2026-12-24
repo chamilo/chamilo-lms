@@ -30,6 +30,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use UserGroupModel;
 
 use const INVITEE;
@@ -48,6 +49,7 @@ final readonly class CourseGroupManager
         private CForumRepository $forumRepository,
         private CourseGroupToolAccessHelper $groupToolAccess,
         private IsAllowedToEditHelper $editAccess,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -191,7 +193,7 @@ final readonly class CourseGroupManager
         $categories = $categoryQueryBuilder->getQuery()->getResult();
         if ([] === $categories && $allowCategories && $canManage) {
             GroupManager::create_category(
-                get_lang('Default groups'),
+                $this->translator->trans('Default groups'),
                 '',
                 CGroup::TOOL_NOT_AVAILABLE,
                 CGroup::TOOL_NOT_AVAILABLE,

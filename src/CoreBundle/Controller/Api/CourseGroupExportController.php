@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
 use const PHP_SESSION_ACTIVE;
@@ -32,6 +33,7 @@ final class CourseGroupExportController extends AbstractController
 {
     public function __construct(
         private readonly CourseGroupManager $manager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route(
@@ -108,7 +110,7 @@ final class CourseGroupExportController extends AbstractController
      */
     private function exportPdf(array $rows, string $filename): Response
     {
-        $html = '<h1>'.htmlspecialchars(get_lang('Groups overview'), ENT_QUOTES, 'UTF-8').'</h1>';
+        $html = '<h1>'.htmlspecialchars($this->translator->trans('Groups overview'), ENT_QUOTES, 'UTF-8').'</h1>';
         $html .= '<table style="border-collapse:collapse;width:100%;font-size:8pt">';
         foreach ($rows as $index => $row) {
             $html .= '<tr>';
@@ -129,7 +131,7 @@ final class CourseGroupExportController extends AbstractController
             'orientation' => 'L',
             'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
         ], SafeMpdfHttpClient::container());
-        $mpdf->SetTitle(get_lang('Groups overview'));
+        $mpdf->SetTitle($this->translator->trans('Groups overview'));
         $mpdf->WriteHTML($html);
 
         return new Response(

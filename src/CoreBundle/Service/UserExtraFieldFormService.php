@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service;
 
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use DateTimeZone;
 use ExtraField;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -24,25 +25,25 @@ use const ENT_QUOTES;
 class UserExtraFieldFormService
 {
     private const array MULTIPLE_VALUE_TYPES = [
-        ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-        ExtraField::FIELD_TYPE_CHECKBOX,
-        ExtraField::FIELD_TYPE_TAG,
+        ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE,
+        ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
+        ExtraFieldEntity::FIELD_TYPE_TAG,
     ];
 
     private const array GROUPED_VALUE_TYPES = [
-        ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-        ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-        ExtraField::FIELD_TYPE_TRIPLE_SELECT,
+        ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+        ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+        ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
     ];
 
     private const array GEOLOCATION_VALUE_TYPES = [
-        ExtraField::FIELD_TYPE_GEOLOCALIZATION,
-        ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
+        ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION,
+        ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
     ];
 
     private const array FILE_VALUE_TYPES = [
-        ExtraField::FIELD_TYPE_FILE_IMAGE,
-        ExtraField::FIELD_TYPE_FILE,
+        ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE,
+        ExtraFieldEntity::FIELD_TYPE_FILE,
     ];
 
     private const array ANONYMOUS_DOCUMENT_EXTENSIONS = ['pdf', 'txt', 'doc', 'docx', 'odt', 'xls', 'xlsx', 'ods', 'ppt', 'pptx', 'odp'];
@@ -80,7 +81,7 @@ class UserExtraFieldFormService
         foreach ($fields as $field) {
             $valueType = (int) $field['value_type'];
 
-            if (ExtraField::FIELD_TYPE_TIMEZONE === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TIMEZONE === $valueType) {
                 // Timezones have no stored options. Keep the alphabetical order of the original form.
                 $timezones = DateTimeZone::listIdentifiers();
                 sort($timezones);
@@ -176,7 +177,7 @@ class UserExtraFieldFormService
             if (\in_array($field['valueType'], self::FILE_VALUE_TYPES, true)) {
                 $uploadedFile = $request->files->get($key);
                 if ($uploadedFile instanceof UploadedFile) {
-                    $error = $this->validateUploadedFile($uploadedFile, ExtraField::FIELD_TYPE_FILE_IMAGE === $field['valueType'], $restrictFiles);
+                    $error = $this->validateUploadedFile($uploadedFile, ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE === $field['valueType'], $restrictFiles);
                     if (null !== $error) {
                         $errors[$field['variable']] = $error;
                     }
@@ -195,22 +196,22 @@ class UserExtraFieldFormService
             }
 
             $error = match ($field['valueType']) {
-                ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
+                ExtraFieldEntity::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
                     ? null
                     : $this->translator->trans('Mobile phone number is incomplete or contains invalid characters'),
-                ExtraField::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters (a-z) and numbers (0-9)'),
-                ExtraField::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters and spaces'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters, numbers and spaces'),
-                ExtraField::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
                     ? null
                     : $this->translator->trans('Invalid format'),
                 default => null,
@@ -243,7 +244,7 @@ class UserExtraFieldFormService
             $key = 'extra_'.$field['variable'];
             $valueType = $field['valueType'];
 
-            if (ExtraField::FIELD_TYPE_DIVIDER === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_DIVIDER === $valueType) {
                 continue;
             }
 
@@ -251,7 +252,7 @@ class UserExtraFieldFormService
             // only the array form creates one tag per entry.
             // A checkbox without options is a single on/off switch: the form posts "1" or "0", and
             // ExtraFieldValue::saveFieldValues() stores 1 only for the legacy [extra_<var> => 1] shape.
-            if (ExtraField::FIELD_TYPE_CHECKBOX === $valueType && \is_scalar($payload->all()[$key] ?? null)) {
+            if (ExtraFieldEntity::FIELD_TYPE_CHECKBOX === $valueType && \is_scalar($payload->all()[$key] ?? null)) {
                 $extra[$key] = '1' === (string) $payload->get($key) ? [$key => 1] : [];
 
                 continue;
@@ -302,13 +303,13 @@ class UserExtraFieldFormService
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
+            if (ExtraFieldEntity::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
                 $extra[$key] = self::filterMobilePhoneNumber((string) $payload->get($key));
 
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
+            if (ExtraFieldEntity::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
                 $extra[$key] = self::durationToSeconds((string) $payload->get($key));
 
                 continue;

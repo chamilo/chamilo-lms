@@ -19,6 +19,7 @@ use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @implements ProcessorInterface<SurveyTemplate, SurveyTemplate>
@@ -32,6 +33,7 @@ final readonly class SurveyTemplateProcessor implements ProcessorInterface
         private SurveyHelper $surveyHelper,
         private SettingsManager $settingsManager,
         private TrainingSatisfactionSurveyCreator $surveyCreator,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -64,7 +66,7 @@ final readonly class SurveyTemplateProcessor implements ProcessorInterface
         $language = trim($course->getCourseLanguage());
         $title = trim(strip_tags($data->title));
         if ('' === $title) {
-            $title = get_lang('Training satisfaction survey', $language);
+            $title = $this->translator->trans('Training satisfaction survey', [], null, $language);
         }
 
         try {

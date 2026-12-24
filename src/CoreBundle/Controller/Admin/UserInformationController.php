@@ -15,9 +15,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
-use Database;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use ExtraFieldValue;
@@ -31,6 +32,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Tracking;
 use UserManager;
 
@@ -41,10 +43,6 @@ use const LOG_UNSUBSCRIBE_USER_FROM_COURSE;
 use const LOG_USER_OBJECT;
 use const PHP_SESSION_ACTIVE;
 use const STUDENT;
-use const TABLE_FORUM_MAIL_QUEUE;
-use const TABLE_FORUM_NOTIFICATION;
-use const TABLE_GROUP_TUTOR;
-use const TABLE_GROUP_USER;
 use const USER_IMAGE_SIZE_BIG;
 
 #[IsGranted('ROLE_ADMIN')]
@@ -55,6 +53,9 @@ final class UserInformationController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly CsrfTokenManagerInterface $csrfTokens,
+        private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -84,28 +85,28 @@ final class UserInformationController extends AbstractController
         $data = $this->profile($user, $url);
         $rows = [];
         foreach ($data['information'] as $item) {
-            $rows[] = [get_lang($item['label']), $item['value']];
+            $rows[] = [$this->translator->trans($item['label']), $item['value']];
         }
-        $rows[] = [get_lang('Reporting')];
-        $rows[] = [get_lang('First connection'), $data['firstConnection']];
-        $rows[] = [get_lang('Latest login'), $data['lastConnection']];
+        $rows[] = [$this->translator->trans('Reporting')];
+        $rows[] = [$this->translator->trans('First connection'), $data['firstConnection']];
+        $rows[] = [$this->translator->trans('Latest login'), $data['lastConnection']];
         if (null !== $data['legal']) {
-            $rows[] = [get_lang('Legal accepted'), $data['legal'] ?: get_lang('Not Registered')];
+            $rows[] = [$this->translator->trans('Legal accepted'), $data['legal'] ?: $this->translator->trans('Not Registered')];
         }
         foreach ($data['sessions'] as $session) {
             $rows[] = [];
-            $rows[] = [get_lang('Course sessions'), $session['title']];
+            $rows[] = [$this->translator->trans('Course sessions'), $session['title']];
             $this->appendCourseRows($rows, $session['courses']);
         }
         $rows[] = [];
-        $rows[] = [get_lang('Courses')];
+        $rows[] = [$this->translator->trans('Courses')];
         $this->appendCourseRows($rows, $data['courses']);
         foreach (['bosses' => 'Superior (n+1)', 'hrm' => 'Human Resource Managers list', 'followed' => 'List of users assigned to Human Resources manager', 'skills' => 'Achieved skills', 'careers' => 'Careers', 'portals' => 'URL list'] as $key => $label) {
             if ([] === $data[$key]) {
                 continue;
             }
             $rows[] = [];
-            $rows[] = [get_lang($label)];
+            $rows[] = [$this->translator->trans($label)];
             foreach ($data[$key] as $item) {
                 $rows[] = [\is_array($item) ? $item['label'] : $item];
             }
@@ -141,7 +142,7 @@ final class UserInformationController extends AbstractController
 
             case 'send-legal':
             case 'delete-legal':
-                if ('true' !== api_get_setting('allow_terms_conditions')) {
+                if ('true' !== $this->settingsManager->getSetting('allow_terms_conditions', true)) {
                     throw $this->createAccessDeniedException();
                 }
                 $value = (new ExtraFieldValue('user'))->get_values_by_handler_and_field_variable($id, 'legal_accept');
@@ -159,7 +160,7 @@ final class UserInformationController extends AbstractController
                 break;
 
             case 'clear-session':
-                if ('true' !== api_get_setting('security.prevent_multiple_simultaneous_login')) {
+                if ('true' !== $this->settingsManager->getSetting('security.prevent_multiple_simultaneous_login', true)) {
                     throw $this->createAccessDeniedException();
                 }
                 $this->releaseSession();
@@ -212,12 +213,12 @@ final class UserInformationController extends AbstractController
             $hasSessions = (bool) $connection->fetchOne('SELECT 1 FROM session_rel_course WHERE c_id = ? LIMIT 1', [$courseId]);
             $hasSessionUsers = (bool) $connection->fetchOne('SELECT 1 FROM session_rel_course_rel_user WHERE c_id = ? LIMIT 1', [$courseId]);
             $studentTables = [
-                Database::get_course_table(TABLE_GROUP_USER),
-                Database::get_course_table(TABLE_FORUM_NOTIFICATION),
-                Database::get_course_table(TABLE_FORUM_MAIL_QUEUE),
+                'c_group_rel_user',
+                'c_forum_notification',
+                'c_forum_mailcue',
             ];
             // A group tutor is not a student subscription. Never remove that role from this action.
-            $tutorTable = Database::get_course_table(TABLE_GROUP_TUTOR);
+            $tutorTable = 'c_group_rel_tutor';
             if ($connection->fetchOne('SELECT 1 FROM '.$tutorTable.' WHERE c_id = ? AND user_id = ? LIMIT 1', [$courseId, $userId])) {
                 return $this->json(['error' => 'The selection has changed. Reload before saving.'], 409);
             }
@@ -265,12 +266,12 @@ final class UserInformationController extends AbstractController
     {
         $actor = $this->getUser();
         $url = $this->accessUrls->getCurrent();
-        if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin()
+        if (!$actor instanceof User || !$actor->isActive() || !$this->userHelper->isPlatformAdmin()
             || !$url instanceof AccessUrl || null === $url->getId()
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || (api_is_student_boss() && !UserManager::userIsBossOfStudent((int) $actor->getId(), $id))
+            || ($this->userHelper->hasRole('ROLE_STUDENT_BOSS') && !UserManager::userIsBossOfStudent((int) $actor->getId(), $id))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -402,7 +403,7 @@ final class UserInformationController extends AbstractController
         }
         $legal = null;
         $legalAccepted = false;
-        if ('true' === api_get_setting('allow_terms_conditions')) {
+        if ('true' === $this->settingsManager->getSetting('allow_terms_conditions', true)) {
             $value = (new ExtraFieldValue('user'))->get_values_by_handler_and_field_variable($id, 'legal_accept');
             $legalAccepted = !empty($value['value']);
             $parts = explode(':', (string) ($value['value'] ?? ''), 3);
@@ -413,7 +414,7 @@ final class UserInformationController extends AbstractController
             ['label' => 'Business card', 'icon' => 'file-text', 'url' => '/main/social/vcard_export.php?userId='.$id],
             ['label' => 'Add Human Resources Manager to user', 'icon' => 'user-add', 'url' => '/main/admin/add_drh_to_user.php?u='.$id],
         ];
-        if ('true' === api_get_setting('certificate.transcript_enabled')) {
+        if ('true' === $this->settingsManager->getSetting('certificate.transcript_enabled', true)) {
             $actions[] = ['label' => 'Transcript', 'icon' => 'certificate-selected', 'url' => '/transcript?userId='.$id];
         }
         $canEdit = api_global_admin_can_edit_admin($id);
@@ -425,7 +426,7 @@ final class UserInformationController extends AbstractController
         }
         $actor = $this->getUser();
         $portals = [];
-        if (api_is_multiple_url_enabled()) {
+        if ($this->accessUrls->isMultiple()) {
             $portals = [$url->getUrl()];
             if ($actor instanceof User && $actor->isSuperAdmin() && Container::getAccessUrlScopeHelper()->isUnrestricted($actor)) {
                 foreach ($user->getPortals() as $relation) {
@@ -444,7 +445,7 @@ final class UserInformationController extends AbstractController
             ['label' => 'E-mail', 'value' => $user->getEmail()],
             ['label' => 'Phone', 'value' => (string) $user->getPhone()],
             ['label' => 'Course code', 'value' => (string) $user->getOfficialCode()],
-            ['label' => 'Status', 'value' => api_get_status_langvars()[$user->getStatus()] ?? get_lang('Learner')],
+            ['label' => 'Status', 'value' => api_get_status_langvars()[$user->getStatus()] ?? $this->translator->trans('Learner')],
         ];
         if ('' !== $creatorName) {
             $information[] = ['label' => 'Created by', 'value' => $creatorName];
@@ -458,20 +459,20 @@ final class UserInformationController extends AbstractController
             'name' => UserManager::formatUserFullName($user),
             'picture' => UserManager::getUserPicture($id, USER_IMAGE_SIZE_BIG, false),
             'information' => $information,
-            'socialEnabled' => 'true' === api_get_setting('allow_social_tool'),
+            'socialEnabled' => 'true' === $this->settingsManager->getSetting('allow_social_tool', true),
             'firstConnection' => (string) Tracking::get_first_connection_date($id),
             'lastConnection' => (string) Tracking::get_last_connection_date($id),
             'legal' => $legal,
             'legalAccepted' => $legalAccepted,
             'canManageLegal' => $canManageAccount && null !== $legal,
-            'canClearSession' => $canManageAccount && 'true' === api_get_setting('security.prevent_multiple_simultaneous_login'),
+            'canClearSession' => $canManageAccount && 'true' === $this->settingsManager->getSetting('security.prevent_multiple_simultaneous_login', true),
             'sessions' => $sessions,
             'courses' => $courses,
             'bosses' => $bosses,
             'hrm' => $hrm,
             'followed' => $followed,
             'skills' => array_values($skills),
-            'careers' => 1 === $user->getPortals()->count() && 'true' === api_get_setting('session.allow_career_users') ? array_map(static fn (array $career): string => (string) $career['title'], UserManager::getUserCareers($id)) : [],
+            'careers' => 1 === $user->getPortals()->count() && 'true' === $this->settingsManager->getSetting('session.allow_career_users', true) ? array_map(static fn (array $career): string => (string) $career['title'], UserManager::getUserCareers($id)) : [],
             'portals' => $portals,
             'actions' => $actions,
             'canEdit' => $canEdit,
@@ -489,7 +490,7 @@ final class UserInformationController extends AbstractController
             'id' => $id,
             'code' => $course->getCode(),
             'title' => $course->getTitle(),
-            'status' => '' === $status ? '' : get_lang($status),
+            'status' => '' === $status ? '' : $this->translator->trans($status),
             'time' => api_time_to_hms(Tracking::get_time_spent_on_the_course($userId, $id, $sid)),
             'posts' => (int) (null === $session
                 ? Container::getForumPostRepository()->countUserForumPosts($user, $course)
@@ -500,7 +501,7 @@ final class UserInformationController extends AbstractController
 
     private function appendCourseRows(array &$rows, array $courses): void
     {
-        $rows[] = array_map('get_lang', ['Course code', 'Title', 'Status', 'Time spent in the course', 'Total posts in all forums.']);
+        $rows[] = array_map(fn (string $label): string => $this->translator->trans($label), ['Course code', 'Title', 'Status', 'Time spent in the course', 'Total posts in all forums.']);
         foreach ($courses as $course) {
             $rows[] = [$course['code'], $course['title'], $course['status'], $course['time'], $course['posts']];
         }

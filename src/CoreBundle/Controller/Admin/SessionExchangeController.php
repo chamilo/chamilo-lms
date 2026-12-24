@@ -18,12 +18,14 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseCsvImportService;
 use Chamilo\CoreBundle\Service\Admin\SessionExchangeFile;
 use Chamilo\CoreBundle\Service\Admin\UserImportService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
 use CourseManager;
 use DateTimeInterface;
@@ -69,6 +71,8 @@ final class SessionExchangeController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly UserImportService $userImport,
         private readonly CourseCsvImportService $courseImport,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -147,7 +151,7 @@ final class SessionExchangeController extends AbstractController
     {
         $this->scope($request, true);
 
-        $settings = api_get_setting('session.session_import_settings', true);
+        $settings = $this->settingsManager->getDecodedSetting('session.session_import_settings');
         $options = \is_array($settings) && \is_array($settings['options'] ?? null) ? $settings['options'] : [];
 
         return $this->response([
@@ -157,8 +161,8 @@ final class SessionExchangeController extends AbstractController
                 'overwrite' => \in_array($options['session_exists_default_option'] ?? false, [true, 1, '1', 'true'], true),
                 'sendMail' => \in_array($options['send_mail_default_option'] ?? true, [true, 1, '1', 'true'], true),
             ],
-            'canAssignClasses' => api_is_platform_admin(),
-            'canCreateResources' => api_is_platform_admin(),
+            'canAssignClasses' => $this->userHelper->isPlatformAdmin(),
+            'canCreateResources' => $this->userHelper->isPlatformAdmin(),
         ]);
     }
 
@@ -186,7 +190,7 @@ final class SessionExchangeController extends AbstractController
         }
         if ((!$options['overwrite'] && ($options['delete_users_not_in_list'] || $options['update_course_coaches']))
             || ($options['overwrite'] && '1' === $update)
-            || ($options['create_resources'] && ('xml' !== $format || !api_is_platform_admin()))
+            || ($options['create_resources'] && ('xml' !== $format || !$this->userHelper->isPlatformAdmin()))
             || ($options['sendMail'] && !$options['create_resources'])) {
             return $this->response(['error' => 'Invalid selection.'], 422);
         }
@@ -346,8 +350,8 @@ final class SessionExchangeController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin(true)
-            || ($import && (!SessionManager::cantEditSession(null, false) || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))))) {
+            || !$this->userHelper->isPlatformAdmin(true)
+            || ($import && (!SessionManager::cantEditSession(null, false) || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))))) {
             throw $this->createAccessDeniedException();
         }
 
@@ -607,7 +611,7 @@ final class SessionExchangeController extends AbstractController
 
     private function resolveClass(string $name, AccessUrl $url): Usergroup
     {
-        if (!api_is_platform_admin()) {
+        if (!$this->userHelper->isPlatformAdmin()) {
             throw new InvalidArgumentException('Invalid selection.');
         }
         $matches = $this->em->createQueryBuilder()->select('DISTINCT g')->from(Usergroup::class, 'g')
@@ -693,7 +697,7 @@ final class SessionExchangeController extends AbstractController
             $plan[] = [...compact('fields', 'session', 'coaches', 'students', 'courses', 'groups'),
                 'provided' => $record['provided'], 'hasCoaches' => $record['hasCoaches'] && [] !== $record['coaches']];
         }
-        if (!api_is_platform_admin()) {
+        if (!$this->userHelper->isPlatformAdmin()) {
             foreach ($courseUsers as $courseId => $ids) {
                 if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, array_keys($ids))) {
                     throw new InvalidArgumentException(CourseManager::getUsersPerCourseLimitCancelMessage($courseId));
@@ -725,13 +729,13 @@ final class SessionExchangeController extends AbstractController
             if ((!$self || $courseCoach) && !$user->isTeacher()) {
                 throw new InvalidArgumentException('Invalid user or course selection.');
             }
-            if (!$self && !api_is_platform_admin() && api_is_teacher()) {
+            if (!$self && !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER')) {
                 throw new InvalidArgumentException('Invalid user or course selection.');
             }
         } elseif (!array_intersect(['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_ADMIN', 'ROLE_GLOBAL_ADMIN'], $user->getRoles()) || User::ROLE_FALLBACK === $user->getStatus()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
-        if (!$self && !api_is_platform_admin() && api_is_session_admin() && 'true' === api_get_setting('session.prevent_session_admins_to_manage_all_users') && $user->getCreatorId() !== $actor->getId()) {
+        if (!$self && !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) && $user->getCreatorId() !== $actor->getId()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
 
@@ -748,9 +752,9 @@ final class SessionExchangeController extends AbstractController
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
         $course = $matches[0];
-        if (!api_is_platform_admin() && api_is_teacher()) {
+        if (!$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER')) {
             $allowed = array_map('intval', array_column($this->courses->getCoursesInfoByUser($actor, $url, COURSEMANAGER), 'id'));
-            $category = api_get_setting('course.course_category_code_to_use_as_model');
+            $category = $this->settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
             if (\is_string($category) && '' !== $category) {
                 foreach (CourseCategory::getCoursesInCategory($category) as $item) {
                     $allowed[] = (int) $item->getId();
@@ -817,8 +821,8 @@ final class SessionExchangeController extends AbstractController
     private function assertManagedRelation(User $user, User $actor, AccessUrl $url): void
     {
         if (!$this->inPortal($user->getPortals(), $url)
-            || (!api_is_platform_admin() && ($user->isAdmin() || $user->isSuperAdmin()
-                || ('true' === api_get_setting('session.prevent_session_admins_to_manage_all_users') && $user->getCreatorId() !== $actor->getId())))) {
+            || (!$this->userHelper->isPlatformAdmin() && ($user->isAdmin() || $user->isSuperAdmin()
+                || ('true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) && $user->getCreatorId() !== $actor->getId())))) {
             throw new InvalidArgumentException('Invalid selection.');
         }
     }

@@ -44,6 +44,7 @@ use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Corrects manual Vue runtime answers using the migrated tracking flow.
@@ -76,6 +77,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
         private SettingsManager $settingsManager,
         private IsAllowedToEditHelper $isAllowedToEditHelper,
         private AiDisclosureHelper $aiDisclosureHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -564,10 +566,7 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
             return false;
         }
 
-        $subject = 'Examsheet viewed/corrected/commented by the trainer';
-        if (\function_exists('get_lang')) {
-            $subject = get_lang('Examsheet viewed/corrected/commented by the trainer');
-        }
+        $subject = $this->translator->trans('Examsheet viewed/corrected/commented by the trainer');
 
         MessageManager::send_message_simple(
             (int) $attempt->getUser()->getId(),

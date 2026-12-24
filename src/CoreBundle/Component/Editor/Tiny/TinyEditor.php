@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\SystemTemplate;
 use Chamilo\CoreBundle\Entity\Templates;
 use Chamilo\CoreBundle\Framework\Container;
-use Database;
 
 use const JSON_UNESCAPED_SLASHES;
 
@@ -389,7 +388,7 @@ class TinyEditor extends Editor
     {
         return [
             [
-                'title' => get_lang('Blank template'),
+                'title' => $this->translator->trans('Blank template'),
                 'description' => null,
                 'image' => api_get_path(WEB_PUBLIC_PATH).'img/template_thumb/empty.gif',
                 'html' => '
@@ -412,10 +411,10 @@ class TinyEditor extends Editor
      */
     private function getPlatformTemplates(): array
     {
-        $entityManager = Database::getManager();
+        $entityManager = Container::getEntityManager();
         $systemTemplateRepository = $entityManager->getRepository(SystemTemplate::class);
 
-        $systemTemplates = 'true' === (string) api_get_setting('language.template_activate_language_filter')
+        $systemTemplates = 'true' === (string) Container::getSettingsManager()->getSetting('language.template_activate_language_filter', true)
         && method_exists($systemTemplateRepository, 'findForLanguageFilter')
             ? $systemTemplateRepository->findForLanguageFilter($this->getTemplateLanguageCandidates())
             : $systemTemplateRepository->findVisible();
@@ -438,8 +437,8 @@ class TinyEditor extends Editor
             $content = str_replace($search, $replace, $templateContent);
 
             $templateList[] = [
-                'title' => get_lang($template->getTitle()),
-                'description' => get_lang($template->getComment()),
+                'title' => $this->translator->trans($template->getTitle()),
+                'description' => $this->translator->trans($template->getComment()),
                 'image' => $image,
                 'html' => $content,
             ];
@@ -459,7 +458,7 @@ class TinyEditor extends Editor
             $userId = api_get_user_id();
         }
 
-        $entityManager = Database::getManager();
+        $entityManager = Container::getEntityManager();
         $templatesRepo = $entityManager->getRepository(Templates::class);
         $user = api_get_user_entity($userId);
         $course = $entityManager->find(Course::class, api_get_course_int_id());

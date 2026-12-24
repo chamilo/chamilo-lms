@@ -16,7 +16,8 @@ use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
-use Database;
+use Chamilo\CoreBundle\Settings\SettingsManager;
+use Doctrine\DBAL\Connection;
 use ExtraFieldValue;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -63,6 +64,8 @@ final class UserAddController extends AbstractController
         private readonly UserCreationEnrollmentService $enrollmentService,
         private readonly UserExtraFieldFormService $extraFieldForm,
         private readonly LoginOnlyUrlAccessHelper $loginOnlyUrlAccess,
+        private readonly Connection $connection,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -73,7 +76,7 @@ final class UserAddController extends AbstractController
         }
 
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
-        $days = (int) api_get_setting('account_valid_duration');
+        $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
         $enrollmentUrl = $this->enrollmentUrl($request);
         $enrollmentOptions = null === $enrollmentUrl
             ? ['courses' => [], 'sessions' => []]
@@ -81,14 +84,14 @@ final class UserAddController extends AbstractController
 
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
-            'loginIsEmail' => 'true' === api_get_setting('login_is_email'),
-            'emailRequired' => 'true' === api_get_setting('registration', 'email'),
-            'firstnameRequired' => 'false' !== api_get_setting('registration.firstname_required'),
-            'hideNeverExpireOption' => 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN'),
-            'adminsCanSetUsersPass' => 'true' === api_get_setting('security.admins_can_set_users_pass'),
+            'loginIsEmail' => 'true' === $this->settingsManager->getSetting('login_is_email', true),
+            'emailRequired' => $this->isEmailRequired(),
+            'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
+            'hideNeverExpireOption' => 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN'),
+            'adminsCanSetUsersPass' => 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true),
             'defaultExpirationDate' => api_get_local_time('+'.$days.' day'),
             'defaultLocale' => api_get_language_isocode(),
-            'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === api_get_setting('session.limit_session_admin_list_users'),
+            'redirectToAddAnotherAfterCreate' => $isSessionAdmin && 'true' === $this->settingsManager->getSetting('session.limit_session_admin_list_users', true),
             'authSources' => $this->buildAuthSources(),
             'roleOptions' => $this->buildRoleOptions(),
             'canEnroll' => null !== $enrollmentUrl,
@@ -108,19 +111,19 @@ final class UserAddController extends AbstractController
 
         $payload = $request->request;
 
-        $loginIsEmail = 'true' === api_get_setting('login_is_email');
-        $hideNeverExpireOption = 'true' === api_get_setting('registration.user_hide_never_expire_option') && !$this->isGranted('ROLE_ADMIN');
-        $adminsCanSetUsersPass = 'true' === api_get_setting('security.admins_can_set_users_pass');
+        $loginIsEmail = 'true' === $this->settingsManager->getSetting('login_is_email', true);
+        $hideNeverExpireOption = 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN');
+        $adminsCanSetUsersPass = 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true);
 
         $firstname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('firstname', ''));
         $lastname = UserExtraFieldFormService::sanitizePlainText((string) $payload->get('lastname', ''));
 
-        if ('' === $lastname || ('' === $firstname && 'false' !== api_get_setting('registration.firstname_required'))) {
+        if ('' === $lastname || ('' === $firstname && 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true))) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
 
         $email = trim((string) $payload->get('email', ''));
-        if ('' === $email && ('true' === api_get_setting('registration', 'email') || $loginIsEmail)) {
+        if ('' === $email && ($this->isEmailRequired() || $loginIsEmail)) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
         if ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -173,7 +176,7 @@ final class UserAddController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === api_get_setting('security.check_password') && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !api_check_password($password)) {
                 return $this->json([
                     'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
                 ], Response::HTTP_BAD_REQUEST);
@@ -192,7 +195,7 @@ final class UserAddController extends AbstractController
         if ($hasExpirationDate) {
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
-                $days = (int) api_get_setting('account_valid_duration');
+                $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
                 $expirationDate = api_get_local_time('+'.$days.' day');
             }
         }
@@ -377,7 +380,7 @@ final class UserAddController extends AbstractController
     private function denyIfSessionAdminLimited(): ?JsonResponse
     {
         $isSessionAdmin = $this->isGranted('ROLE_SESSION_MANAGER') && !$this->isGranted('ROLE_ADMIN');
-        if ($isSessionAdmin && 'true' === api_get_setting('limit_session_admin_role')) {
+        if ($isSessionAdmin && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true)) {
             return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
         }
 
@@ -434,14 +437,13 @@ final class UserAddController extends AbstractController
      */
     private function buildEmailTemplateTypes(): array
     {
-        $urlId = api_get_current_access_url_id();
+        $urlId = $this->accessUrlHelper->getCurrentId();
         $items = [];
 
         foreach (self::EMAIL_TEMPLATE_TYPES as $type) {
-            $rows = Database::select(
-                'id, title, template, default_template',
-                'mail_template',
-                ['where' => ['type = ? AND url_id = ?' => [$type, $urlId]]]
+            $rows = $this->connection->fetchAllAssociative(
+                'SELECT id, title, template, default_template FROM mail_template WHERE type = ? AND url_id = ? ORDER BY id',
+                [$type, $urlId]
             );
 
             if (empty($rows)) {
@@ -469,5 +471,10 @@ final class UserAddController extends AbstractController
         }
 
         return $items;
+    }
+
+    private function isEmailRequired(): bool
+    {
+        return \in_array('email', (array) $this->settingsManager->getDecodedSetting('registration.required_profile_fields'), true);
     }
 }

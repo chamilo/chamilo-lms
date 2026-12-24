@@ -103,6 +103,8 @@ class CourseHelper
         private readonly PermissionHelper $permissionHelper,
         private readonly CourseExampleCreator $examples,
         private readonly PluginAdministrationCatalogHelper $pluginCatalog,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly UserHelper $userHelper,
     ) {}
 
     public function createCourse(array $params): ?Course
@@ -949,7 +951,7 @@ class CourseHelper
         $request = $this->requestStack->getCurrentRequest();
 
         if (null === $request) {
-            return api_get_group_id() > 0;
+            return (int) $this->cidReqHelper->getGroupId() > 0;
         }
 
         $groupId = $request->query->getInt('gid');
@@ -958,7 +960,7 @@ class CourseHelper
             $groupId = $request->request->getInt('gid');
         }
 
-        return $groupId > 0 || api_get_group_id() > 0;
+        return $groupId > 0 || (int) $this->cidReqHelper->getGroupId() > 0;
     }
 
     /**
@@ -1423,7 +1425,7 @@ class CourseHelper
             LOG_COURSE_CODE,
             $courseCode,
             api_get_utc_datetime(),
-            api_get_user_id(),
+            $this->userHelper->getCurrentId(),
             $courseId
         );
 

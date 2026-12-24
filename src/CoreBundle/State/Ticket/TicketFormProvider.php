@@ -29,6 +29,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @implements ProviderInterface<TicketForm>
@@ -41,6 +42,7 @@ final readonly class TicketFormProvider implements ProviderInterface
         private Security $security,
         private SettingsManager $settingsManager,
         private AccessUrlHelper $accessUrlHelper,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -257,16 +259,16 @@ final readonly class TicketFormProvider implements ProviderInterface
     private function getSources(bool $isAdmin): array
     {
         $sources = [
-            ['id' => 'PLA', 'label' => (string) get_lang('Platform')],
+            ['id' => 'PLA', 'label' => $this->translator->trans('Platform')],
         ];
 
         if (!$isAdmin) {
             return $sources;
         }
 
-        $sources[] = ['id' => 'MAI', 'label' => (string) get_lang('E-mail')];
-        $sources[] = ['id' => 'TEL', 'label' => (string) get_lang('Phone')];
-        $sources[] = ['id' => 'PRE', 'label' => (string) get_lang('Presential')];
+        $sources[] = ['id' => 'MAI', 'label' => $this->translator->trans('E-mail')];
+        $sources[] = ['id' => 'TEL', 'label' => $this->translator->trans('Phone')];
+        $sources[] = ['id' => 'PRE', 'label' => $this->translator->trans('Presential')];
 
         return $sources;
     }

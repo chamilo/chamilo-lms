@@ -8,6 +8,7 @@ namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use BuyCoursesPlugin;
 use Chamilo\CoreBundle\Helpers\BuyCoursesPurchaseReminderHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -29,7 +30,10 @@ final class BuyCoursesPurchaseRemindersTest extends BuyCoursesCharacterizationTe
         parent::setUp();
         $this->selectCurrency('EUR');
         $this->setPluginSettings(['purchase_reminders_enable' => 'true', 'tax_enable' => 'false']);
-        $this->reminders = new BuyCoursesPurchaseReminderHelper($this->conn);
+        $this->reminders = new BuyCoursesPurchaseReminderHelper(
+            $this->conn,
+            self::getContainer()->get(SettingsManager::class)
+        );
         $this->reminders->setPlugin($this->plugin);
         $this->mails = [];
         $this->reminders->setMailSender(function (string $name, string $email, string $subject, string $body): bool {

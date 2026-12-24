@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory as LegacyCourseCategory;
 use CourseManager;
 use Psr\Log\LoggerInterface;
@@ -30,6 +31,7 @@ final readonly class CourseCsvImportService
         private AccessUrlRepository $urls,
         private CourseCsvImportValidator $validator,
         private LoggerInterface $logger,
+        private SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -209,7 +211,7 @@ final readonly class CourseCsvImportService
      */
     private function categoryIds(AccessUrl $url): array
     {
-        return $this->categories->findIdsInAccessUrlTree('true' === api_get_setting('course.allow_base_course_category') ? [(int) $url->getId(), 1] : [(int) $url->getId()]);
+        return $this->categories->findIdsInAccessUrlTree('true' === $this->settingsManager->getSetting('course.allow_base_course_category', true) ? [(int) $url->getId(), 1] : [(int) $url->getId()]);
     }
 
     private function findCategory(string $code, string $normalized): ?CourseCategory

@@ -79,7 +79,7 @@ final readonly class SessionCreationExtraFields
         foreach ($this->form->buildDefinitions(array_keys($metadata), 'session') as $field) {
             $variable = $field['variable'];
             $value = $stored[(int) $metadata[$variable]['id']] ?? $field['defaultValue'];
-            if (null !== $templateId && ExtraField::FIELD_TYPE_TAG === $field['valueType']) {
+            if (null !== $templateId && Field::FIELD_TYPE_TAG === $field['valueType']) {
                 // Session tags use extra_field_rel_tag, not the user tag relation.
                 $value = [];
                 foreach ($this->em->getRepository(ExtraFieldRelTag::class)->findBy(['field' => (int) $metadata[$variable]['id'], 'itemId' => $templateId], ['id' => 'ASC']) as $relation) {
@@ -258,7 +258,7 @@ final readonly class SessionCreationExtraFields
 
     private static function isFile(int $type): bool
     {
-        return \in_array($type, [ExtraField::FIELD_TYPE_FILE, ExtraField::FIELD_TYPE_FILE_IMAGE], true);
+        return \in_array($type, [Field::FIELD_TYPE_FILE, Field::FIELD_TYPE_FILE_IMAGE], true);
     }
 
     private function fileName(string $name): string
@@ -275,7 +275,7 @@ final readonly class SessionCreationExtraFields
 
     private function validMime(int $type, string $extension, string $mime): bool
     {
-        if (ExtraField::FIELD_TYPE_FILE_IMAGE === $type && !\in_array($extension, ['png', 'jpg', 'jpeg', 'gif'], true)) {
+        if (Field::FIELD_TYPE_FILE_IMAGE === $type && !\in_array($extension, ['png', 'jpg', 'jpeg', 'gif'], true)) {
             return false;
         }
         $types = match ($extension) {

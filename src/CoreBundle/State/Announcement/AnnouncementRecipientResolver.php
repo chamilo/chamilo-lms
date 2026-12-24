@@ -21,6 +21,7 @@ use Chamilo\CourseBundle\Repository\CGroupRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class AnnouncementRecipientResolver
 {
@@ -28,6 +29,7 @@ final readonly class AnnouncementRecipientResolver
         private EntityManagerInterface $entityManager,
         private CGroupRepository $groupRepository,
         private UsergroupRepository $usergroupRepository,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -636,10 +638,6 @@ final readonly class AnnouncementRecipientResolver
 
     private function translate(string $message): string
     {
-        if (\function_exists('get_lang')) {
-            return (string) get_lang($message);
-        }
-
-        return $message;
+        return $this->translator->trans($message);
     }
 }

@@ -23,6 +23,7 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const ENT_QUOTES;
 use const PHP_SESSION_ACTIVE;
@@ -32,6 +33,7 @@ final class CourseUserExportController extends AbstractController
 {
     public function __construct(
         private readonly CourseUserManager $courseUserManager,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route(
@@ -103,23 +105,23 @@ final class CourseUserExportController extends AbstractController
         $sortByFirstName = api_sort_by_first_name();
         $headers = ['ID'];
         if ($sortByFirstName) {
-            $headers[] = get_lang('First name');
-            $headers[] = get_lang('Last name');
+            $headers[] = $this->translator->trans('First name');
+            $headers[] = $this->translator->trans('Last name');
         } else {
-            $headers[] = get_lang('Last name');
-            $headers[] = get_lang('First name');
+            $headers[] = $this->translator->trans('Last name');
+            $headers[] = $this->translator->trans('First name');
         }
-        $headers[] = get_lang('Username');
+        $headers[] = $this->translator->trans('Username');
 
         if ($showEmail) {
-            $headers[] = get_lang('E-mail');
+            $headers[] = $this->translator->trans('E-mail');
         }
 
-        $headers[] = get_lang('Phone');
-        $headers[] = get_lang('Code');
-        $headers[] = get_lang('active');
+        $headers[] = $this->translator->trans('Phone');
+        $headers[] = $this->translator->trans('Code');
+        $headers[] = $this->translator->trans('active');
         if (!empty($data['showLegalAgreement'])) {
-            $headers[] = get_lang('Legal agreement accepted');
+            $headers[] = $this->translator->trans('Legal agreement accepted');
         }
         foreach ($extraFields as $field) {
             $headers[] = (string) ($field['label'] ?? '');
@@ -144,9 +146,9 @@ final class CourseUserExportController extends AbstractController
 
             $row[] = (string) ($item['phone'] ?? '');
             $row[] = (string) ($item['officialCode'] ?? '');
-            $row[] = !empty($item['active']) ? get_lang('Yes') : get_lang('No');
+            $row[] = !empty($item['active']) ? $this->translator->trans('Yes') : $this->translator->trans('No');
             if (!empty($data['showLegalAgreement'])) {
-                $row[] = !empty($item['legalAgreement']) ? get_lang('Yes') : get_lang('No');
+                $row[] = !empty($item['legalAgreement']) ? $this->translator->trans('Yes') : $this->translator->trans('No');
             }
             foreach ($extraFields as $field) {
                 $fieldId = (string) ($field['id'] ?? '');
@@ -222,19 +224,19 @@ final class CourseUserExportController extends AbstractController
         $extraFields = \is_array($data['extraFields'] ?? null) ? $data['extraFields'] : [];
         $headers = [
             '#',
-            get_lang('Picture'),
-            get_lang('Code'),
+            $this->translator->trans('Picture'),
+            $this->translator->trans('Code'),
             $westernNameOrder
-                ? get_lang('First name').', '.get_lang('Last name')
-                : get_lang('Last name').', '.get_lang('First name'),
-            get_lang('E-mail'),
-            get_lang('Phone'),
+                ? $this->translator->trans('First name').', '.$this->translator->trans('Last name')
+                : $this->translator->trans('Last name').', '.$this->translator->trans('First name'),
+            $this->translator->trans('E-mail'),
+            $this->translator->trans('Phone'),
         ];
         foreach ($extraFields as $field) {
             $headers[] = (string) ($field['label'] ?? '');
         }
 
-        $html = '<h1>'.htmlspecialchars(get_lang('Users'), ENT_QUOTES, 'UTF-8').'</h1>';
+        $html = '<h1>'.htmlspecialchars($this->translator->trans('Users'), ENT_QUOTES, 'UTF-8').'</h1>';
         $html .= '<table style="border-collapse:collapse;width:100%;font-size:9pt">';
         $html .= '<tr>';
         foreach ($headers as $header) {
@@ -291,7 +293,7 @@ final class CourseUserExportController extends AbstractController
             'orientation' => 'L',
             'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',
         ], SafeMpdfHttpClient::container());
-        $mpdf->SetTitle(get_lang('Users'));
+        $mpdf->SetTitle($this->translator->trans('Users'));
         $mpdf->WriteHTML($html);
 
         return new Response(

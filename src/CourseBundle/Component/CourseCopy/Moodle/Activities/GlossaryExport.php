@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder\MoodleExport;
 
 use const PHP_EOL;
@@ -165,7 +166,7 @@ class GlossaryExport extends ActivityExport
             'moduleid'         => (int) $moduleId,
             'modulename'       => 'glossary',
             'contextid'        => (int) ($this->course->info['real_id'] ?? 0),
-            'name'             => get_lang('Glossary'),
+            'name'             => Container::getTranslator()->trans('Glossary'),
             'description'      => '',
             'timecreated'      => time(),
             'timemodified'     => time(),
@@ -191,7 +192,7 @@ class GlossaryExport extends ActivityExport
 
         $introHtml = $glossaryData['description'] !== ''
             ? $glossaryData['description']
-            : '<p>'.get_lang('Glossary').'</p>';
+            : '<p>'.Container::getTranslator()->trans('Glossary').'</p>';
 
         $xml  = '<?xml version="1.0" encoding="UTF-8"?>'.PHP_EOL;
         $xml .= '<activity id="'.$glossaryData['id'].'" moduleid="'.$glossaryData['moduleid'].'" modulename="'.$glossaryData['modulename'].'" contextid="'.$glossaryData['contextid'].'">'.PHP_EOL;

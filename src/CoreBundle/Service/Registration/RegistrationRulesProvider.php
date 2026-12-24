@@ -6,15 +6,18 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Registration;
 
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use ExtraField;
 use Security;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 use const COURSEMANAGER;
 use const STUDENT;
 
 /**
  * Port of the settings handling at the top of the legacy public/main/auth/registration.php.
- * The setting names are the exact strings the legacy page passes to api_get_setting().
+ * The setting names are the ones the legacy page read.
  */
 class RegistrationRulesProvider
 {
@@ -48,6 +51,11 @@ class RegistrationRulesProvider
         'openarea' => ['mypersonalopenarea'],
     ];
 
+    public function __construct(
+        private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
+    ) {}
+
     /**
      * @param bool $ensureConditionFields create the checkbox extra fields behind profile.show_conditions_to_user
      *                                    when missing (done on submit only: a GET must not write)
@@ -73,7 +81,7 @@ class RegistrationRulesProvider
 
         // The 1.11 "registration/email" setting no longer exists: only required_profile_fields remains.
         $emailRequired = isset($requiredProfileFields['email']);
-        $loginIsEmail = 'true' === api_get_setting('login_is_email');
+        $loginIsEmail = 'true' === $this->settingsManager->getSetting('login_is_email', true);
         if ($loginIsEmail) {
             // The e-mail is the login: always required.
             $emailRequired = true;
@@ -89,7 +97,7 @@ class RegistrationRulesProvider
             allowTeacher: $allowTeacher,
             loginIsEmail: $loginIsEmail,
             emailRequired: $emailRequired,
-            firstnameRequired: 'false' !== api_get_setting('registration.firstname_required'),
+            firstnameRequired: 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             westernNameOrder: (bool) api_is_western_name_order(),
             phoneVisible: \in_array('phone', $allowedFields, true),
             phoneRequired: isset($requiredProfileFields['phone']),
@@ -107,11 +115,11 @@ class RegistrationRulesProvider
             extraFieldVariables: $extraFieldVariables,
             requiredExtraFields: $requiredExtraFields,
             conditions: $conditions,
-            strengthChecker: 'true' === api_get_setting('allow_strength_pass_checker'),
+            strengthChecker: 'true' === $this->settingsManager->getSetting('allow_strength_pass_checker', true),
             passwordRules: $this->buildPasswordRules(),
-            checkPassword: 'true' === api_get_setting('security.check_password'),
-            doubleValidation: 'true' === api_get_setting('registration.allow_double_validation_in_registration'),
-            twoNamesHelp: 'true' === api_get_setting('profile.registration_add_helptext_for_2_names'),
+            checkPassword: 'true' === $this->settingsManager->getSetting('security.check_password', true),
+            doubleValidation: 'true' === $this->settingsManager->getSetting('registration.allow_double_validation_in_registration', true),
+            twoNamesHelp: 'true' === $this->settingsManager->getSetting('profile.registration_add_helptext_for_2_names', true),
         );
     }
 
@@ -128,9 +136,9 @@ class RegistrationRulesProvider
 
     public function isTeacherRegistrationAllowed(): bool
     {
-        $raw = api_get_setting('registration.allow_registration_as_teacher');
+        $raw = $this->settingsManager->getSetting('registration.allow_registration_as_teacher', true);
         if (null === $raw || '' === (string) $raw) {
-            $raw = api_get_setting('allow_registration_as_teacher');
+            $raw = $this->settingsManager->getSetting('allow_registration_as_teacher', true);
         }
 
         return \in_array((string) $raw, ['true', '1', 'yes'], true);
@@ -204,7 +212,7 @@ class RegistrationRulesProvider
     {
         $default = ['official_code', 'phone', 'status', 'language', 'extra_fields', 'address'];
 
-        $configuration = api_get_setting('registration.allow_fields_inscription', true);
+        $configuration = $this->settingsManager->getDecodedSetting('registration.allow_fields_inscription');
         if ('false' === $configuration || !\is_array($configuration)) {
             return $default;
         }
@@ -219,7 +227,7 @@ class RegistrationRulesProvider
      */
     private function readAllowedExtraFields(): array
     {
-        $configuration = api_get_setting('registration.allow_fields_inscription', true);
+        $configuration = $this->settingsManager->getDecodedSetting('registration.allow_fields_inscription');
         if ('false' === $configuration || !\is_array($configuration)) {
             return [];
         }
@@ -231,7 +239,7 @@ class RegistrationRulesProvider
 
     private function hasAllowedFieldsConfiguration(): bool
     {
-        $configuration = api_get_setting('registration.allow_fields_inscription', true);
+        $configuration = $this->settingsManager->getDecodedSetting('registration.allow_fields_inscription');
 
         return 'false' !== $configuration && \is_array($configuration);
     }
@@ -241,7 +249,7 @@ class RegistrationRulesProvider
      */
     private function readRequiredProfileFields(): array
     {
-        $tokens = $this->normalizeSettingList(api_get_setting('registration.required_profile_fields', true));
+        $tokens = $this->normalizeSettingList($this->settingsManager->getDecodedSetting('registration.required_profile_fields'));
 
         $required = [];
         foreach ($tokens as $token) {
@@ -259,7 +267,7 @@ class RegistrationRulesProvider
      */
     private function readConditions(): array
     {
-        $setting = api_get_setting('profile.show_conditions_to_user', true);
+        $setting = $this->settingsManager->getDecodedSetting('profile.show_conditions_to_user');
         if (!\is_array($setting) || !isset($setting['conditions']) || !\is_array($setting['conditions'])) {
             return [];
         }
@@ -292,7 +300,7 @@ class RegistrationRulesProvider
                 continue;
             }
             $extraField->save([
-                'value_type' => ExtraField::FIELD_TYPE_CHECKBOX,
+                'value_type' => ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
                 'variable' => $condition['variable'],
                 'display_text' => $condition['displayText'],
                 'default_value' => '',
@@ -312,8 +320,8 @@ class RegistrationRulesProvider
         // The legacy page also required profile.extended_profile (Portfolio) to be on, so an administrator who listed
         // fields here and left Portfolio off saw nothing. Listing them in the registration setting is explicit enough.
         $fields = [];
-        $shown = $this->normalizeSettingList(api_get_setting('registration.extendedprofile_registration', true));
-        $required = $this->normalizeSettingList(api_get_setting('registration.extendedprofile_registrationrequired', true));
+        $shown = $this->normalizeSettingList($this->settingsManager->getDecodedSetting('registration.extendedprofile_registration'));
+        $required = $this->normalizeSettingList($this->settingsManager->getDecodedSetting('registration.extendedprofile_registrationrequired'));
         foreach (self::EXTENDED_PROFILE_FIELDS as $key => $spellings) {
             if ([] !== array_intersect($spellings, $shown)) {
                 $fields[$key] = [] !== array_intersect($spellings, $required);
@@ -331,7 +339,7 @@ class RegistrationRulesProvider
      */
     private function resolveExtraFields(array $allowedFields, array $conditions): array
     {
-        $requiredVariables = $this->normalizeSettingList(api_get_setting('registration.required_extra_fields_in_inscription', true));
+        $requiredVariables = $this->normalizeSettingList($this->settingsManager->getDecodedSetting('registration.required_extra_fields_in_inscription'));
         $forcedVariables = array_column($conditions, 'variable');
 
         // Extra fields are loaded when they are enabled in allow_fields_inscription, when some are required, or
@@ -385,7 +393,7 @@ class RegistrationRulesProvider
      */
     private function buildPasswordRules(): array
     {
-        if ('true' !== api_get_setting('allow_strength_pass_checker')) {
+        if ('true' !== $this->settingsManager->getSetting('allow_strength_pass_checker', true)) {
             return [];
         }
 
@@ -404,7 +412,7 @@ class RegistrationRulesProvider
                 $rules[] = [
                     'minChar' => (int) $min[$key],
                     'pattern' => $pattern,
-                    'helpText' => \sprintf(get_lang($label), (string) $min[$key]),
+                    'helpText' => \sprintf($this->translator->trans($label), (string) $min[$key]),
                 ];
             }
         }

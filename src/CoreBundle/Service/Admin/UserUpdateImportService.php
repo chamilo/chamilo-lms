@@ -68,7 +68,7 @@ final readonly class UserUpdateImportService
     public function extraFields(bool $admin): array
     {
         $reserved = array_map('strtolower', [...self::COLUMNS, ...self::METADATA, 'PictureUri', 'ask_new_password']);
-        $conditions = api_get_setting('profile.show_conditions_to_user', true);
+        $conditions = $this->settings->getDecodedSetting('profile.show_conditions_to_user');
         if (\is_array($conditions) && \is_array($conditions['conditions'] ?? null)) {
             foreach ($conditions['conditions'] as $condition) {
                 if (\is_array($condition) && \is_string($condition['variable'] ?? null)) {

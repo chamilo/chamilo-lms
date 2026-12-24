@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Moodle\Builder;
 
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\ActivityExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\AssignExport;
 use Chamilo\CourseBundle\Component\CourseCopy\Moodle\Activities\FeedbackExport;
@@ -69,8 +70,8 @@ class SectionExport
             $sectionData = [
                 'id' => 0,
                 'number' => 0,
-                'name' => get_lang('General'),
-                'summary' => get_lang('GeneralResourcesCourse'),
+                'name' => Container::getTranslator()->trans('General'),
+                'summary' => Container::getTranslator()->trans('GeneralResourcesCourse'),
                 'sequence' => 0,
                 'visible' => 1,
                 'timemodified' => time(),

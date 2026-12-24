@@ -18,7 +18,7 @@ class Survey extends Basic
      */
     public function getConfig()
     {
-        if ('true' !== api_get_setting('more_buttons_maximized_mode')) {
+        if ('true' !== $this->getSetting('more_buttons_maximized_mode')) {
             $config['toolbar'] = $this->getNormalToolbar();
         } else {
             $config['toolbar_minToolbar'] = $this->getMinimizedToolbar();
@@ -69,9 +69,9 @@ class Survey extends Basic
                 '-',
                 'TextColor',
                 'BGColor',
-                'true' === api_get_setting('editor.translate_html') ? 'translatehtml' : '',
+                'true' === $this->getSetting('editor.translate_html') ? 'translatehtml' : '',
             ],
-            ['true' === api_get_setting('allow_spellcheck') ? 'Scayt' : ''],
+            ['true' === $this->getSetting('allow_spellcheck') ? 'Scayt' : ''],
             ['Styles', 'Format', 'Font', 'FontSize'],
             ['PageBreak', 'ShowBlocks', 'Source'],
             ['Toolbarswitch'],
@@ -118,7 +118,7 @@ class Survey extends Basic
                 'Underline',
                 'TextColor',
                 'BGColor',
-                'true' === api_get_setting('editor.translate_html') ? 'translatehtml' : '',
+                'true' === $this->getSetting('editor.translate_html') ? 'translatehtml' : '',
                 'Source',
             ],
             ['Toolbarswitch'],

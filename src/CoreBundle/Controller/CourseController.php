@@ -107,6 +107,7 @@ class CourseController extends ToolBaseController
         private readonly SerializerInterface $serializer,
         private readonly UserHelper $userHelper,
         private readonly ManagerRegistry $doctrine,
+        private readonly CidReqHelper $cidReqHelper,
     ) {}
 
     /**
@@ -2304,9 +2305,9 @@ class CourseController extends ToolBaseController
         }
 
         $query = http_build_query([
-            'cid' => (int) api_get_course_int_id(),
-            'sid' => (int) api_get_session_id(),
-            'gid' => (int) api_get_group_id(),
+            'cid' => (int) $this->cidReqHelper->getCourseId(),
+            'sid' => (int) $this->cidReqHelper->getSessionId(),
+            'gid' => (int) $this->cidReqHelper->getGroupId(),
         ]);
 
         return rtrim(api_get_path(WEB_PATH), '/').$path.'?'.$query;

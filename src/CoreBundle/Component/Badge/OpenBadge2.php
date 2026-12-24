@@ -30,7 +30,7 @@ final class OpenBadge2
 
     public static function issuer(): array
     {
-        $name = trim((string) api_get_setting('Institution'));
+        $name = trim((string) Container::getSettingsManager()->getSetting('Institution', true));
         if ('' === $name) {
             throw new RuntimeException('Configure the institution name before issuing badges.');
         }
@@ -41,7 +41,7 @@ final class OpenBadge2
             'name' => $name,
             'url' => api_get_path(WEB_PATH),
         ];
-        $email = trim((string) api_get_setting('emailAdministrator'));
+        $email = trim((string) Container::getSettingsManager()->getSetting('emailAdministrator', true));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new RuntimeException('Configure a valid institution contact email before issuing badges.');
         }

@@ -17,6 +17,7 @@ use SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use UserManager;
 
 final readonly class CourseUserWriteManager
@@ -26,6 +27,7 @@ final readonly class CourseUserWriteManager
         private Security $security,
         private CourseUserManager $courseUserManager,
         private CourseStudentAccessChecker $studentAccessChecker,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -66,7 +68,7 @@ final readonly class CourseUserWriteManager
                     continue;
                 }
 
-                $failed[] = ['id' => $userId, 'message' => get_lang('Unexpected error while subscribing the user')];
+                $failed[] = ['id' => $userId, 'message' => $this->translator->trans('Unexpected error while subscribing the user')];
 
                 continue;
             }
@@ -94,8 +96,8 @@ final readonly class CourseUserWriteManager
             $failed[] = [
                 'id' => $userId,
                 'message' => \is_array($result)
-                    ? (string) ($result['message'] ?? get_lang('Unexpected error while subscribing the user'))
-                    : get_lang('Unexpected error while subscribing the user'),
+                    ? (string) ($result['message'] ?? $this->translator->trans('Unexpected error while subscribing the user'))
+                    : $this->translator->trans('Unexpected error while subscribing the user'),
             ];
         }
 

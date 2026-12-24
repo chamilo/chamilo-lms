@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\State\Exercise;
 
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\State\Exercise\ExerciseRuntimeResultProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,7 +22,10 @@ final class ExerciseResultAiDisclosureTest extends TestCase
     public function testDisclosureRespectsResultVisibilityAndAttemptIdentity(bool $enabled, array $markers, array $visibility, bool $expected): void
     {
         // Use the real helper with a populated request cache, without accessing a database.
-        $helper = new AiDisclosureHelper($this->createStub(EntityManagerInterface::class));
+        $helper = new AiDisclosureHelper(
+            $this->createStub(EntityManagerInterface::class),
+            $this->createStub(SettingsManager::class)
+        );
         (new ReflectionProperty(AiDisclosureHelper::class, 'enabledCache'))->setValue($helper, $enabled);
         (new ReflectionProperty(AiDisclosureHelper::class, 'aiAssistedCache'))->setValue($helper, $markers);
 

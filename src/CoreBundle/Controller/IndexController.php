@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class IndexController extends BaseController
 {
@@ -170,7 +171,7 @@ class IndexController extends BaseController
     }
 
     #[Route('/lost-password', name: 'custom_lost_password', methods: ['GET'])]
-    public function lostPassword(Request $request, PageHelper $pageHelper): Response
+    public function lostPassword(Request $request, PageHelper $pageHelper, SettingsManager $settingsManager, TranslatorInterface $translator): Response
     {
         if (!$request->query->has('normal') && null === $this->getUser()) {
             $customPageResponse = $pageHelper->getCustomPageResponse(
@@ -182,15 +183,15 @@ class IndexController extends BaseController
             }
         }
 
-        if ('false' === api_get_setting('allow_lostpassword')) {
-            return new Response(get_lang('You are not allowed to see this page.'), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        if ('false' === $settingsManager->getSetting('allow_lostpassword', true)) {
+            return new Response($translator->trans('You are not allowed to see this page.'), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain; charset=UTF-8']);
         }
 
         if (null !== $this->getUser()) {
             return $this->redirect($request->getBasePath().'/');
         }
 
-        $customPasswordReminderLink = trim((string) api_get_setting('profile.pass_reminder_custom_link'));
+        $customPasswordReminderLink = trim((string) $settingsManager->getSetting('profile.pass_reminder_custom_link', true));
         if ('' !== $customPasswordReminderLink && $this->isSafePasswordReminderCustomLink($customPasswordReminderLink)) {
             return $this->redirect($customPasswordReminderLink);
         }

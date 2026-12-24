@@ -30,6 +30,7 @@ use GroupManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class CourseUserManager
 {
@@ -48,6 +49,7 @@ final readonly class CourseUserManager
         private CourseHelper $courseHelper,
         private UserRepository $userRepository,
         private CourseStudentAccessChecker $studentAccessChecker,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -253,7 +255,7 @@ final readonly class CourseUserManager
 
         if ($state['showUpgradeCta']) {
             $state['warning'] = \sprintf(
-                get_lang('This course is close to its user subscription limit (%d/%d).'),
+                $this->translator->trans('This course is close to its user subscription limit (%d/%d).'),
                 $count,
                 $limit,
             );

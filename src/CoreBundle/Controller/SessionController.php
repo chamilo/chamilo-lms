@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use CourseDescription;
 use DateTime;
@@ -57,7 +58,8 @@ class SessionController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly TranslatorInterface $translator,
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -265,19 +267,19 @@ class SessionController extends AbstractController
             'has_requirements' => $hasRequirements,
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
-            'show_tutor' => 'true' === api_get_setting('show_session_coach'),
+            'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
             'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
             'is_subscribed' => SessionManager::isUserSubscribedAsStudent(
                 $session->getId(),
-                api_get_user_id()
+                $this->userHelper->getCurrentId()
             ),
             'user_session_time' => SessionManager::getDayLeftInSession(
                 [
                     'id' => $session->getId(),
                     'duration' => $session->getDuration(),
                 ],
-                api_get_user_id()
+                $this->userHelper->getCurrentId()
             ),
             'base_url' => $request->getSchemeAndHttpHost(),
         ];

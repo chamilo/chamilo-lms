@@ -9,7 +9,6 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Document;
 use Chamilo\CourseBundle\Component\CourseCopy\Resources\Resource;
 use Chamilo\CourseBundle\Entity\CDocument;
-use Database;
 use Display;
 
 /**
@@ -305,7 +304,7 @@ class CourseSelectForm
             return $fallbackId;
         }
 
-        return get_lang('Untitled');
+        return Container::getTranslator()->trans('Untitled');
     }
 
     /**
@@ -364,7 +363,7 @@ class CourseSelectForm
             }
 
             if ($expires) {
-                $html .= '  <span class="truncate text-xs text-gray-50">'.self::safeStr(get_lang('Deadline')).': '.self::safeStr($expires).'</span>';
+                $html .= '  <span class="truncate text-xs text-gray-50">'.self::safeStr(Container::getTranslator()->trans('Deadline')).': '.self::safeStr($expires).'</span>';
             }
 
             $html .= '</div>';
@@ -404,7 +403,7 @@ class CourseSelectForm
             return null;
         }
 
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $course = $em->find(Course::class, $courseRealId);
         if (!$course instanceof Course) {
             return null;
@@ -501,27 +500,27 @@ class CourseSelectForm
     public static function getResourceTitleList()
     {
         $list = [];
-        $list[RESOURCE_ASSET] = get_lang('Assets');
-        $list[RESOURCE_GRADEBOOK] = get_lang('Assessments');
-        $list[RESOURCE_EVENT] = get_lang('Events');
-        $list[RESOURCE_ANNOUNCEMENT] = get_lang('Announcements');
-        $list[RESOURCE_DOCUMENT] = get_lang('Documents');
-        $list[RESOURCE_LINK] = get_lang('Links');
-        $list[RESOURCE_COURSEDESCRIPTION] = get_lang('Course Description');
-        $list[RESOURCE_FORUM] = get_lang('Forums');
-        $list[RESOURCE_FORUMCATEGORY] = get_lang('Forum category');
-        $list[RESOURCE_QUIZ] = get_lang('Tests');
-        $list[RESOURCE_TEST_CATEGORY] = get_lang('Questions category');
-        $list[RESOURCE_LEARNPATH] = get_lang('Learning path');
-        $list[RESOURCE_LEARNPATH_CATEGORY] = get_lang('Learning path categories');
+        $list[RESOURCE_ASSET] = Container::getTranslator()->trans('Assets');
+        $list[RESOURCE_GRADEBOOK] = Container::getTranslator()->trans('Assessments');
+        $list[RESOURCE_EVENT] = Container::getTranslator()->trans('Events');
+        $list[RESOURCE_ANNOUNCEMENT] = Container::getTranslator()->trans('Announcements');
+        $list[RESOURCE_DOCUMENT] = Container::getTranslator()->trans('Documents');
+        $list[RESOURCE_LINK] = Container::getTranslator()->trans('Links');
+        $list[RESOURCE_COURSEDESCRIPTION] = Container::getTranslator()->trans('Course Description');
+        $list[RESOURCE_FORUM] = Container::getTranslator()->trans('Forums');
+        $list[RESOURCE_FORUMCATEGORY] = Container::getTranslator()->trans('Forum category');
+        $list[RESOURCE_QUIZ] = Container::getTranslator()->trans('Tests');
+        $list[RESOURCE_TEST_CATEGORY] = Container::getTranslator()->trans('Questions category');
+        $list[RESOURCE_LEARNPATH] = Container::getTranslator()->trans('Learning path');
+        $list[RESOURCE_LEARNPATH_CATEGORY] = Container::getTranslator()->trans('Learning path categories');
         $list[RESOURCE_SCORM] = 'SCORM';
-        $list[RESOURCE_TOOL_INTRO] = get_lang('Tool introduction');
-        $list[RESOURCE_SURVEY] = get_lang('Survey');
-        $list[RESOURCE_GLOSSARY] = get_lang('Glossary');
-        $list[RESOURCE_WIKI] = get_lang('Group wiki');
-        $list[RESOURCE_THEMATIC] = get_lang('Thematic');
-        $list[RESOURCE_ATTENDANCE] = get_lang('Attendance');
-        $list[RESOURCE_WORK] = get_lang('Assignments');
+        $list[RESOURCE_TOOL_INTRO] = Container::getTranslator()->trans('Tool introduction');
+        $list[RESOURCE_SURVEY] = Container::getTranslator()->trans('Survey');
+        $list[RESOURCE_GLOSSARY] = Container::getTranslator()->trans('Glossary');
+        $list[RESOURCE_WIKI] = Container::getTranslator()->trans('Group wiki');
+        $list[RESOURCE_THEMATIC] = Container::getTranslator()->trans('Thematic');
+        $list[RESOURCE_ATTENDANCE] = Container::getTranslator()->trans('Attendance');
+        $list[RESOURCE_WORK] = Container::getTranslator()->trans('Assignments');
 
         return $list;
     }
@@ -726,7 +725,7 @@ class CourseSelectForm
             echo '<div class="'.self::twCard().'">';
             echo '  <div class="flex items-start justify-between gap-3">';
             echo '    <div>';
-            echo '      <h2 class="text-lg font-semibold text-gray-90">'.get_lang('Target course').'</h2>';
+            echo '      <h2 class="text-lg font-semibold text-gray-90">'.Container::getTranslator()->trans('Target course').'</h2>';
             echo '      <p class="text-sm text-gray-50">';
             echo            htmlspecialchars($courseInfo['title'].' ('.$courseInfo['code'].')'.$sessionTitle, ENT_QUOTES, api_get_system_encoding());
             echo '      </p>';
@@ -736,8 +735,8 @@ class CourseSelectForm
         }
 
         echo '<div class="'.self::twCard().'">';
-        echo '  <p class="text-sm font-medium text-gray-90">'.get_lang('Select resources').'</p>';
-        echo '  <div class="mt-2">'.Display::return_message(get_lang('Don\'t forget to select the media files if your resource need it'), 'info').'</div>';
+        echo '  <p class="text-sm font-medium text-gray-90">'.Container::getTranslator()->trans('Select resources').'</p>';
+        echo '  <div class="mt-2">'.Display::return_message(Container::getTranslator()->trans('Don\'t forget to select the media files if your resource need it'), 'info').'</div>';
         echo '</div>';
 
         echo '<div class="tool-backups-options">';
@@ -793,7 +792,7 @@ class CourseSelectForm
                     $forum_category->show();
                 } else {
                     $title = (string) ($forum_category->cat_title ?? $forum_category->title ?? $forum_category->name ?? '');
-                    echo api_htmlentities($title !== '' ? $title : get_lang('Untitled'), ENT_QUOTES);
+                    echo api_htmlentities($title !== '' ? $title : Container::getTranslator()->trans('Untitled'), ENT_QUOTES);
                 }
                 echo '    </span>';
                 echo '  </label>';
@@ -817,7 +816,7 @@ class CourseSelectForm
                             $forum->show();
                         } else {
                             $title = (string) ($forum->cat_title ?? $forum->title ?? $forum->name ?? '');
-                            echo api_htmlentities($title !== '' ? $title : get_lang('Untitled'), ENT_QUOTES);
+                            echo api_htmlentities($title !== '' ? $title : Container::getTranslator()->trans('Untitled'), ENT_QUOTES);
                         }
                         echo '    </span>';
                         echo '  </label>';
@@ -843,7 +842,7 @@ class CourseSelectForm
                                         $topic->show();
                                     } else {
                                         $tTitle = (string) ($topic->title ?? $topic->name ?? '');
-                                        echo api_htmlentities($tTitle !== '' ? $tTitle : get_lang('Untitled'), ENT_QUOTES);
+                                        echo api_htmlentities($tTitle !== '' ? $tTitle : Container::getTranslator()->trans('Untitled'), ENT_QUOTES);
                                     }
                                     echo '  </span>';
                                     echo '</label>';
@@ -883,9 +882,9 @@ class CourseSelectForm
 
         $recycleOption = isset($_POST['recycle_option']) ? true : false;
         if (empty($element_count)) {
-            echo '<div class="mt-4">'.Display::return_message(get_lang('No data available'), 'warning').'</div>';
+            echo '<div class="mt-4">'.Display::return_message(Container::getTranslator()->trans('No data available'), 'warning').'</div>';
         } else {
-            $confirm = addslashes(api_htmlentities(get_lang('Please confirm your choice'), ENT_QUOTES));
+            $confirm = addslashes(api_htmlentities(Container::getTranslator()->trans('Please confirm your choice'), ENT_QUOTES));
 
             echo '<div class="mt-4 flex items-center justify-end gap-2">';
 
@@ -895,7 +894,7 @@ class CourseSelectForm
                         class="'.self::twBtnPrimary().'"
                         style="'.self::twBtnPrimaryStyle().'"
                         onclick="javascript:if(!confirm(\''.$confirm.'\')) return false;">'
-                    .get_lang('Validate')
+                    .Container::getTranslator()->trans('Validate')
                     .'</button>';
             } else {
                 if ($recycleOption) {
@@ -903,15 +902,15 @@ class CourseSelectForm
                             type="submit"
                             class="'.self::twBtnPrimary().'"
                             style="'.self::twBtnPrimaryStyle().'">'
-                        .get_lang('Validate')
+                        .Container::getTranslator()->trans('Validate')
                         .'</button>';
                 } else {
                     echo '<button
                             type="submit"
                             class="'.self::twBtnPrimary().'"
                             style="'.self::twBtnPrimaryStyle().'"
-                            onclick="checkLearnPath(\''.addslashes(get_lang('Documents will be added too')).'\')">'
-                        .get_lang('Validate')
+                            onclick="checkLearnPath(\''.addslashes(Container::getTranslator()->trans('Documents will be added too')).'\')">'
+                        .Container::getTranslator()->trans('Validate')
                         .'</button>';
                 }
             }
@@ -1026,26 +1025,26 @@ class CourseSelectForm
 
                     if (RESOURCE_LEARNPATH == $type) {
                         echo '<div class="mb-3">'.Display::return_message(
-                                get_lang('To export courses with quiz you have to select quiz'),
+                                Container::getTranslator()->trans('To export courses with quiz you have to select quiz'),
                                 'warning'
                             ).'</div>';
                         echo '<div class="mb-3">'.Display::return_message(
-                                get_lang('If your LPs have audio files included you should select them from the documents'),
+                                Container::getTranslator()->trans('If your LPs have audio files included you should select them from the documents'),
                                 'warning'
                             ).'</div>';
                     }
 
                     if (RESOURCE_QUIZ == $type) {
                         echo '<div class="mb-3">'.Display::return_message(
-                                get_lang('If your quiz have hotspot questions included you should select the images from the documents'),
+                                Container::getTranslator()->trans('If your quiz have hotspot questions included you should select the images from the documents'),
                                 'warning'
                             ).'</div>';
                     }
 
                     if ($showItems) {
                         echo '<div class="mb-3 flex items-center justify-end gap-2">';
-                        echo '  <button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$type.'\',true);">'.get_lang('All').'</button>';
-                        echo '  <button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$type.'\',false);">'.get_lang('None').'</button>';
+                        echo '  <button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$type.'\',true);">'.Container::getTranslator()->trans('All').'</button>';
+                        echo '  <button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$type.'\',false);">'.Container::getTranslator()->trans('None').'</button>';
                         echo '</div>';
 
                         echo '<ul class="space-y-2">';
@@ -1328,7 +1327,7 @@ class CourseSelectForm
             }
             $courseInfo = api_get_course_info($hidden_fields['destination_course']);
             echo '<div class="'.self::twCard().'">';
-            echo '<h3 class="text-lg font-semibold text-gray-90">'.get_lang('Target course').' : '
+            echo '<h3 class="text-lg font-semibold text-gray-90">'.Container::getTranslator()->trans('Target course').' : '
                 .htmlspecialchars($courseInfo['title'].$sessionTitle, ENT_QUOTES, api_get_system_encoding())
                 .'</h3>';
             echo '</div>';
@@ -1366,8 +1365,8 @@ class CourseSelectForm
 
                     echo '<div class="p-4" id="div_'.$code.'">';
                     echo '<div class="mb-3 flex items-center justify-end gap-2">';
-                    echo '<button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$code.'\',true);">'.get_lang('All').'</button>';
-                    echo '<button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$code.'\',false);">'.get_lang('none').'</button>';
+                    echo '<button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$code.'\',true);">'.Container::getTranslator()->trans('All').'</button>';
+                    echo '<button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$code.'\',false);">'.Container::getTranslator()->trans('none').'</button>';
                     echo '</div>';
 
                     echo '<div class="space-y-2">';
@@ -1406,7 +1405,7 @@ class CourseSelectForm
         if ($lastCourse) {
             echo '<input type="hidden" name="course" value="'.base64_encode(Course::serialize($lastCourse)).'"/>';
         } else {
-            echo '<div class="mt-4">'.Display::return_message(get_lang('No data available'), 'warning').'</div>';
+            echo '<div class="mt-4">'.Display::return_message(Container::getTranslator()->trans('No data available'), 'warning').'</div>';
         }
 
         if (is_array($hidden_fields)) {
@@ -1421,8 +1420,8 @@ class CourseSelectForm
         echo '<button class="inline-flex items-center gap-2 text-white rounded-md px-4 py-2 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
                 style="'.$btnStyle.'"
                 type="submit"
-                onclick="checkLearnPath(\''.addslashes(get_lang('Documents will be added too')).'\')">'
-            .get_lang('Validate')
+                onclick="checkLearnPath(\''.addslashes(Container::getTranslator()->trans('Documents will be added too')).'\')">'
+            .Container::getTranslator()->trans('Validate')
             .'</button>';
         echo '</div>';
 

@@ -92,7 +92,7 @@ function generateAikenForm()
         );
     }
 
-    $generateUrl = api_get_path(WEB_PLUGIN_PATH).'ai_helper/tool/answers.php';
+    $generateUrl = api_get_path(WEB_PLUGIN_PATH).'ai_helper/tool/answers.php?'.api_get_cidreq();
     $language = api_get_interface_language();
     $form->addHtml('<script>
                 $(function () {

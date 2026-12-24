@@ -65,7 +65,7 @@ if (!$ltiTool) {
     api_not_allowed();
 }
 
-if (!api_is_allowed_to_edit() || !$course || !ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course)) {
+if (!api_is_allowed_to_edit() || !$course || !($ltiTool->isGlobal() || ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course))) {
     api_not_allowed();
 }
 

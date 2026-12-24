@@ -79,7 +79,7 @@ try {
         throw new Exception('LTI tool not found');
     }
 
-    if (!api_is_allowed_to_edit() || !$course || !ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course)) {
+    if (!api_is_allowed_to_edit() || !$course || !($ltiTool->isGlobal() || ImsLtiPlugin::existsToolInCourse($ltiTool->getId(), $course))) {
         throw new Exception(get_lang('NotAllowed'));
     }
 

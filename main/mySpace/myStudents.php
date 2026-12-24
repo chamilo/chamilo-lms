@@ -115,13 +115,21 @@ $nameTools = get_lang('StudentDetails');
 $tbl_course_user = Database::get_main_table(TABLE_MAIN_COURSE_USER);
 $tbl_stats_exercices = Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES);
 
+// The working time of a learner can only be changed in a course that the user manages.
+$canEditWorkingTime = $workingTimeEdit
+    && !empty($courseInfo)
+    && ($hasWideTrackingScope
+        || CourseManager::is_course_teacher(api_get_user_id(), $courseInfo['code'])
+        || 1 === (int) CourseManager::get_tutor_in_course_status(api_get_user_id(), $courseInfo['real_id'])
+        || (!empty($sessionId) && api_is_coach($sessionId, $courseInfo['real_id'])));
+
 switch ($action) {
     case 'delete_msg':
         $messageId = (int) $_GET['msg_id'];
         MessageManager::delete_message_by_user_sender(api_get_user_id(), $messageId);
         break;
     case 'add_work_time':
-        if (false === $workingTimeEdit) {
+        if (!$canEditWorkingTime) {
             api_not_allowed(true);
         }
         $workingTime = isset($_GET['time']) ? $_GET['time'] : '';
@@ -132,7 +140,7 @@ switch ($action) {
         header('Location: '.$currentUrl);
         exit;
     case 'remove_work_time':
-        if (false === $workingTimeEdit) {
+        if (!$canEditWorkingTime) {
             api_not_allowed(true);
         }
         $workingTime = isset($_GET['time']) ? $_GET['time'] : '';
@@ -2849,7 +2857,7 @@ if (empty($details)) {
                     $time = $field->getValue();
                     echo '<td class="text-center">';
                     echo $time;
-                    if ($workingTimeEdit && $showOnce) {
+                    if ($canEditWorkingTime && $showOnce) {
                         $showOnce = false;
                         echo '&nbsp;'.Display::url(
                             get_lang('AddTime'),

@@ -210,7 +210,8 @@ async function submit() {
     importResult.value = response.result || {}
   } catch (error) {
     console.error("[CourseGroup] Import failed", error)
-    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
+    const data = error?.response?.data
+    showErrorNotification(t(data?.detail || data?.error || error?.message || "An error occurred"))
   } finally {
     saving.value = false
   }

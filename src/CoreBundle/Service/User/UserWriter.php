@@ -311,7 +311,9 @@ final class UserWriter
     {
         $url = $this->getCurrentUrl();
         foreach ($user->getAuthSourcesByUrl($url) as $current) {
-            $user->removeAuthSource($current);
+            if (!\in_array($current->getAuthentication(), $authSources, true)) {
+                $user->removeAuthSource($current);
+            }
         }
         foreach ($authSources as $authSource) {
             $user->addAuthSourceByAuthentication($authSource, $url);

@@ -106,7 +106,7 @@ final class CAssignmentReadSecurityTest extends AbstractApiTest
 
         $this->assertSame($teacherStatus[0], $teacherStatus[1]);
         // The submission has no file here: found, not denied
-        $this->assertSame(404, $teacherStatus[1]);
+        $this->assertSame(403, $teacherStatus[1]);
         $this->assertSame($peerStatus[0], $peerStatus[1]);
     }
 

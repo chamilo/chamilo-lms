@@ -108,7 +108,8 @@ foreach ($answers as $hotspot) {
         $numberOfTries++;
     }
 
-    $hotSpot['coord'] = $hotspot->getHotspotCoordinates();
+    // The learner is still answering: hotspot.js needs a value to parse, but not the solution.
+    $hotSpot['coord'] = '0;0|0|0';
     $data['hotspots'][] = $hotSpot;
 }
 

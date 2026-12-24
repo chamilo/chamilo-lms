@@ -3178,9 +3178,9 @@ class GroupManager
 
             $class = 'inline-flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-medium ';
             if ($isActive) {
-                $class .= 'border-blue-600 text-blue-700';
+                $class .= 'border-primary text-primary';
             } else {
-                $class .= 'border-transparent text-gray-600 hover:border-gray-10 hover:text-gray-800';
+                $class .= 'border-transparent text-gray-90 hover:border-gray-10 hover:text-gray-90';
             }
 
             $html .= '<a href="'.Security::remove_XSS($tab['href']).'" class="'.$class.'">';

@@ -306,7 +306,7 @@ if ($viewIsAdmin && api_is_platform_admin(true, true)) {
     echo MySpace::renderAdminReportCardsSection(null, $currentScriptName, true);
 
     // Filter form card
-    echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+    echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
     echo '      <div class="p-4 md:p-5">';
     $form->display();
     echo        Display::return_message(
@@ -318,7 +318,7 @@ if ($viewIsAdmin && api_is_platform_admin(true, true)) {
 
     // Results table or "no results" message
     if (!empty($html_result)) {
-        echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+        echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
         echo '      <div class="p-4 md:p-5 overflow-x-auto">';
         echo            $html_result;
         echo '      </div>';

@@ -137,7 +137,7 @@ function renderTrackingSection(string $title, string $description, string $conte
     return '<section class="bg-white rounded-xl shadow-sm border border-gray-50 overflow-hidden">'
         .'<div class="p-4 md:p-5 border-b border-gray-25">'
         .'<h3 class="text-lg font-semibold m-0">'.Security::remove_XSS($title).'</h3>'
-        .'<p class="text-sm text-gray-600 mt-1 mb-0">'.Security::remove_XSS($description).'</p>'
+        .'<p class="text-sm text-gray-90 mt-1 mb-0">'.Security::remove_XSS($description).'</p>'
         .'</div>'
         .'<div class="p-4 md:p-5 overflow-x-auto">'.$content.'</div>'
         .'</section>';

@@ -275,7 +275,7 @@ function generateBadgePanel(int $userId, int $courseId, int $sessionId = 0, int 
 
                     <div class='sm:col-span-6'>
                         <div class='text-lg font-semibold text-gray-90'>$safeTitle</div>
-                        <div class='mt-1 text-sm text-gray-50'>$safeDesc</div>
+                        <div class='mt-1 text-sm text-gray-90'>$safeDesc</div>
                     </div>
 
                     <div class='sm:col-span-3'>

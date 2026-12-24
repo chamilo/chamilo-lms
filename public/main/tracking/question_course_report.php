@@ -270,7 +270,7 @@ if (!$export_to_xls) {
         echo MySpace::renderAdminReportCardsSection(null, $currentScriptName, true);
 
         // Filter form card
-        echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+        echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
         echo '      <div class="p-4 md:p-5">';
         $form->display();
         echo '      </div>';
@@ -285,7 +285,7 @@ if (!$export_to_xls) {
 
         // Results table or "no results" message
         if (!empty($html_result)) {
-            echo '  <section class="bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+            echo '  <section class="bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
             echo '      <div class="p-4 md:p-5 overflow-x-auto">';
             echo            $html_result;
             echo '      </div>';

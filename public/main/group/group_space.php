@@ -99,14 +99,14 @@ if ($courseResourceNodeId > 0) {
 $actionsHtml = '<div class="flex flex-wrap items-center gap-2">';
 
 $actionsHtml .= '<a href="'.Security::remove_XSS($backUrl).'"
-    class="inline-flex items-center gap-2 rounded-md border border-gray-25 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm hover:bg-gray-20">';
+    class="inline-flex items-center gap-2 rounded-md border border-gray-25 bg-white px-3 py-2 text-sm text-gray-90 shadow-sm hover:bg-gray-20">';
 $actionsHtml .= Display::getMdiIcon(ActionIcon::BACK, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Back'));
 $actionsHtml .= '<span>'.sprintf(get_lang('Back to %s'), get_lang('Group list')).'</span>';
 $actionsHtml .= '</a>';
 
 if ($can_edit) {
     $actionsHtml .= '<a href="'.Security::remove_XSS($editUrl).'"
-        class="inline-flex items-center gap-2 rounded-md border border-gray-25 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm hover:bg-gray-20">';
+        class="inline-flex items-center gap-2 rounded-md border border-gray-25 bg-white px-3 py-2 text-sm text-gray-90 shadow-sm hover:bg-gray-20">';
     $actionsHtml .= Display::getMdiIcon(ActionIcon::EDIT, 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Edit this group'));
     $actionsHtml .= '<span>'.get_lang('Edit this group').'</span>';
     $actionsHtml .= '</a>';
@@ -124,7 +124,7 @@ if (GroupManager::is_self_registration_allowed($user_id, $groupEntity)) {
 if (GroupManager::is_self_unregistration_allowed($user_id, $groupEntity)) {
     $actionsHtml .= '<a href="'.Security::remove_XSS($unsubscribeUrl).'"
         onclick="javascript: if(!confirm(\''.$confirmationMessage.'\')) return false;"
-        class="inline-flex items-center gap-2 rounded-md border border-red-200 bg-white px-3 py-2 text-sm font-medium text-red-700 shadow-sm hover:bg-red-50">';
+        class="inline-flex items-center gap-2 rounded-md border border-danger-border bg-white px-3 py-2 text-sm font-medium text-danger shadow-sm hover:bg-danger-light">';
     $actionsHtml .= Display::getMdiIcon('account-remove', 'ch-tool-icon', null, ICON_SIZE_SMALL, get_lang('Unsubscribe me from this group.'));
     $actionsHtml .= '<span>'.get_lang('Unsubscribe me from this group.').'</span>';
     $actionsHtml .= '</a>';
@@ -135,10 +135,10 @@ $actionsHtml .= '</div>';
 echo '<div class="mx-auto wd-full px-4 sm:px-6 lg:px-8">';
 echo '<div class="mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">';
 echo '<div>';
-echo '<h1 class="text-2xl font-semibold text-gray-900">'.Security::remove_XSS($groupEntity->getTitle()).'</h1>';
+echo '<h1 class="text-2xl font-semibold text-gray-90">'.Security::remove_XSS($groupEntity->getTitle()).'</h1>';
 
 if (!empty($groupEntity->getDescription())) {
-    echo '<p class="mt-2 text-sm text-gray-600">'.Security::remove_XSS($groupEntity->getDescription()).'</p>';
+    echo '<p class="mt-2 text-sm text-gray-90">'.Security::remove_XSS($groupEntity->getDescription()).'</p>';
 }
 echo '</div>';
 echo $actionsHtml;
@@ -293,8 +293,8 @@ if ($hasBrowseAccess) {
 // Render tool shortcuts as cards (icon + label)
 if (!empty($actions_array)) {
     echo '<div class="rounded-2xl border border-gray-50 bg-white p-6 shadow-sm">';
-    echo '<h2 class="text-base font-semibold text-gray-900">'.get_lang('Tools').'</h2>';
-    echo '<p class="mt-1 text-sm text-gray-600">'.get_lang('Access the group tools and resources').'</p>';
+    echo '<h2 class="text-base font-semibold text-gray-90">'.get_lang('Tools').'</h2>';
+    echo '<p class="mt-1 text-sm text-gray-90">'.get_lang('Access the group tools and resources').'</p>';
 
     echo '<div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">';
     foreach ($actions_array as $item) {
@@ -319,10 +319,10 @@ if (!empty($actions_array)) {
 
         echo '<div class="min-w-0">';
         if (!empty($label)) {
-            echo '<div class="truncate text-sm font-medium text-gray-900">'.$label.'</div>';
+            echo '<div class="truncate text-sm font-medium text-gray-90">'.$label.'</div>';
         }
         if (!empty($subtitle)) {
-            echo '<div class="truncate text-xs text-gray-600">'.$subtitle.'</div>';
+            echo '<div class="truncate text-xs text-gray-90">'.$subtitle.'</div>';
         }
         echo '</div>';
 
@@ -338,10 +338,10 @@ if (!empty($actions_array)) {
 $tutors = $groupEntity->getTutors();
 
 echo '<div class="mt-8 rounded-2xl border border-gray-50 bg-white p-6 shadow-sm">';
-echo '<h2 class="text-base font-semibold text-gray-900">'.get_lang('Tutors').'</h2>';
+echo '<h2 class="text-base font-semibold text-gray-90">'.get_lang('Tutors').'</h2>';
 
 if (0 == count($tutors)) {
-    echo '<p class="mt-3 text-sm text-gray-600">'.get_lang('(none)').'</p>';
+    echo '<p class="mt-3 text-sm text-gray-90">'.get_lang('(none)').'</p>';
 } else {
     echo '<ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">';
     foreach ($tutors as $tutor) {
@@ -354,8 +354,8 @@ if (0 == count($tutors)) {
             alt="'.Security::remove_XSS($completeName).'"
             class="h-10 w-10 rounded-full object-cover" />';
         echo '<div class="min-w-0">';
-        echo '<div class="truncate text-sm font-medium text-gray-900">'.Security::remove_XSS($completeName).'</div>';
-        echo '<div class="truncate text-xs text-gray-600">'.Security::remove_XSS($user->getUsername()).'</div>';
+        echo '<div class="truncate text-sm font-medium text-gray-90">'.Security::remove_XSS($completeName).'</div>';
+        echo '<div class="truncate text-xs text-gray-90">'.Security::remove_XSS($user->getUsername()).'</div>';
         echo '</div>';
         echo '</li>';
     }
@@ -369,8 +369,8 @@ echo '</div>';
 echo '<div class="mt-8 rounded-2xl border border-gray-50 bg-white p-6 shadow-sm">';
 echo '<div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">';
 echo '<div>';
-echo '<h2 class="text-base font-semibold text-gray-900">'.get_lang('Group members').'</h2>';
-echo '<p class="mt-1 text-sm text-gray-600">'.sprintf(get_lang('%s members'), (int) get_number_of_group_users()).'</p>';
+echo '<h2 class="text-base font-semibold text-gray-90">'.get_lang('Group members').'</h2>';
+echo '<p class="mt-1 text-sm text-gray-90">'.sprintf(get_lang('%s members'), (int) get_number_of_group_users()).'</p>';
 echo '</div>';
 echo '</div>';
 

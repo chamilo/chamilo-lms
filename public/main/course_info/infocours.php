@@ -386,7 +386,7 @@ $form->addHtml('
                     class="min-h-24 rounded-2xl border border-dashed border-support-3 bg-white p-4"
                 >
                     <p class="m-0 mb-2 text-body-2 font-semibold text-gray-90">'.get_lang('Add image').'</p>
-                    <p class="m-0 mb-3 text-caption text-gray-50">
+                    <p class="m-0 mb-3 text-caption text-gray-90">
                         '.get_lang('Only PNG, JPG or GIF images allowed').' ('.implode(', ', $allowed_picture_types).')
                     </p>
 ');
@@ -462,7 +462,7 @@ if ($canGenerateCoursePictureWithAi) {
     $form->addHtml('
     <div
         id="course-picture-ai-modal"
-        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-overlay p-4"
     >
         <div class="w-full max-w-lg rounded-2xl bg-white p-5 shadow-lg">
             <div class="mb-3 flex items-center justify-between gap-2">

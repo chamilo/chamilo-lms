@@ -758,7 +758,7 @@ echo '<script>
     var container = createEl("div", "space-y-4");
 
     var header = createEl("div", "flex items-center justify-between gap-3");
-    var title = createEl("h3", "text-lg font-semibold text-gray-900", titleText);
+    var title = createEl("h3", "text-lg font-semibold text-gray-90", titleText);
     header.appendChild(title);
     container.appendChild(header);
 
@@ -770,7 +770,7 @@ echo '<script>
       if (!image) image = defaultBadge;
 
       var a = document.createElement("a");
-      a.className = "group flex flex-col items-center text-center p-3 rounded-2xl border border-gray-30 bg-white hover:bg-gray-15 hover:border-gray-200 transition";
+      a.className = "group flex flex-col items-center text-center p-3 rounded-2xl border border-gray-30 bg-white hover:bg-gray-15 hover:border-gray-25 transition";
       a.title = name || "";
       a.href = "/main/skills/issued_all.php?skill=" + encodeURIComponent(id) +
         "&user=" + encodeURIComponent(userId) +
@@ -791,8 +791,8 @@ echo '<script>
 
       badgeWrap.appendChild(img);
 
-      var nameEl = createEl("div", "mt-2 text-sm font-semibold text-gray-900 leading-snug line-clamp-2", name || "");
-      var hintEl = createEl("div", "mt-1 text-xs text-gray-600 group-hover:text-gray-700", viewBadgeText);
+      var nameEl = createEl("div", "mt-2 text-sm font-semibold text-gray-90 leading-snug line-clamp-2", name || "");
+      var hintEl = createEl("div", "mt-1 text-xs text-gray-90 group-hover:text-gray-90", viewBadgeText);
 
       a.appendChild(badgeWrap);
       a.appendChild(nameEl);

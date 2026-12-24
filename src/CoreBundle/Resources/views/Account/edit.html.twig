@@ -85,10 +85,10 @@
                         {% if has_pause_training %}
                             <div class="pause-training-panel rounded-2xl border border-gray-50 bg-white p-5">
                                 <div class="mb-4">
-                                    <h3 class="text-lg font-semibold text-gray-900">
+                                    <h3 class="text-lg font-semibold text-gray-90">
                                         {{ 'Pause training'|trans }}
                                     </h3>
-                                    <p class="text-sm text-gray-600 mt-1">
+                                    <p class="text-sm text-gray-90 mt-1">
                                         {{ 'Temporarily pause inactivity follow-up and related reminders for your account.'|trans }}
                                     </p>
                                 </div>
@@ -158,12 +158,12 @@
                             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4 lg:col-span-3">
                                 <div class="mb-3 flex items-center gap-2">
                                     <span class="mdi mdi-account-circle-outline ch-tool-icon"></span>
-                                    <h3 class="m-0 text-base font-semibold text-gray-900">
+                                    <h3 class="m-0 text-base font-semibold text-gray-90">
                                         {{ 'Profile picture'|trans }}
                                     </h3>
                                 </div>
 
-                                <p class="m-0 mb-3 text-sm text-gray-600">
+                                <p class="m-0 mb-3 text-sm text-gray-90">
                                     {{ 'Upload a new picture, adjust the crop, or remove the current one.'|trans }}
                                 </p>
 
@@ -204,11 +204,11 @@
                                             <label
                                                 for="{{ form.delete_illustration.vars.id }}"
                                                 id="profile-picture-delete-label"
-                                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+                                                class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-danger-border bg-danger-light px-3 py-2 text-sm font-medium text-gray-90 hover:bg-danger-light"
                                             >
                                                 {{ form_widget(form.delete_illustration, {
                                                     'attr': {
-                                                        'class': 'h-4 w-4 rounded border-red-300 text-red-600 js-profile-picture-delete'
+                                                        'class': 'h-4 w-4 rounded border-danger-border text-danger js-profile-picture-delete'
                                                     }
                                                 }) }}
                                                 <span>{{ form.delete_illustration.vars.label|trans }}</span>
@@ -225,7 +225,7 @@
                                     >
                                         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                                             <div>
-                                                <p class="m-0 mb-2 text-sm font-semibold text-gray-900">
+                                                <p class="m-0 mb-2 text-sm font-semibold text-gray-90">
                                                     {{ 'Adjust crop'|trans }}
                                                 </p>
                                                 <div
@@ -247,7 +247,7 @@
                                             <div class="flex flex-col justify-center">
                                                 <label
                                                     for="profile-picture-zoom"
-                                                    class="mb-2 block text-sm font-medium text-gray-700"
+                                                    class="mb-2 block text-sm font-medium text-gray-90"
                                                 >
                                                     {{ 'Zoom'|trans }}
                                                 </label>
@@ -260,7 +260,7 @@
                                                     step="0.01"
                                                     value="1"
                                                 />
-                                                <p class="m-0 mt-3 text-sm text-gray-600">
+                                                <p class="m-0 mt-3 text-sm text-gray-90">
                                                     {{ 'Drag the picture inside the circle to adjust the visible area.'|trans }}
                                                 </p>
                                             </div>
@@ -271,7 +271,7 @@
 
                             <div class="rounded-2xl border border-gray-25 bg-support-2 p-3 lg:col-span-1">
                                 <div class="mb-3 flex items-center justify-between gap-2">
-                                    <span class="text-sm font-semibold text-gray-900">
+                                    <span class="text-sm font-semibold text-gray-90">
                                         {{ 'Preview'|trans }}
                                     </span>
                                     <span
@@ -293,7 +293,7 @@
 
                                 <p
                                     id="profile-picture-delete-notice"
-                                    class="m-0 mt-3 hidden text-sm font-semibold text-red-700"
+                                    class="m-0 mt-3 hidden text-sm font-semibold text-danger"
                                 >
                                     {{ 'The current picture will be removed when you update your profile.'|trans }}
                                 </p>
@@ -302,7 +302,7 @@
                     </div>
                 {% endif %}
 
-                <div class="mt-2 mb-4 text-sm text-gray-600">
+                <div class="mt-2 mb-4 text-sm text-gray-90">
                     <span class="required-marker">*</span> {{ 'Required fields'|trans }}
                 </div>
 
@@ -421,8 +421,8 @@
               if (isRemoved) {
                 setStatus(
                   '{{ 'Will be removed'|trans|e('js') }}',
-                  ['bg-red-100', 'text-red-700'],
-                  ['bg-primary', 'text-white', 'bg-success', 'text-gray-900']
+                  ['bg-danger-light', 'text-gray-90'],
+                  ['bg-primary', 'text-white', 'bg-success']
                 );
 
                 return;
@@ -431,7 +431,7 @@
               setStatus(
                 '{{ 'Current picture'|trans|e('js') }}',
                 ['bg-primary', 'text-white'],
-                ['bg-red-100', 'text-red-700', 'bg-success', 'text-gray-900']
+                ['bg-danger-light', 'text-gray-90', 'bg-success']
               );
             }
 
@@ -542,7 +542,7 @@
                 setStatus(
                   '{{ 'New picture'|trans|e('js') }}',
                   ['bg-success', 'text-white'],
-                  ['bg-primary', 'text-gray-900', 'bg-red-100', 'text-red-700']
+                  ['bg-primary', 'text-gray-90', 'bg-danger-light']
                 );
               };
               cropImage.src = objectUrl;

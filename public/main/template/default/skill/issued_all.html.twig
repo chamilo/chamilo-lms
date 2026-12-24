@@ -21,17 +21,17 @@
                     <figcaption class="mt-2">
                         <p class="text-lg font-semibold">{{ badge.issue_info.skill_name }}</p>
                         {% if badge.issue_info.skill_short_code %}
-                            <p class="text-gray-500">{{ badge.issue_info.skill_short_code }}</p>
+                            <p class="text-gray-90">{{ badge.issue_info.skill_short_code }}</p>
                         {% endif %}
                     </figcaption>
                 </figure>
                 <div class="mt-4 text-center">
                     {% if badge.issue_info.skill_description %}
-                        <p class="text-gray-600">{{ badge.issue_info.skill_description }}</p>
+                        <p class="text-gray-90">{{ badge.issue_info.skill_description }}</p>
                     {% endif %}
                     {% if badge.issue_info.skill_criteria %}
                         <h3 class="font-bold mt-3">{{ 'Criteria to earn the badge'|trans }}</h3>
-                        <p class="text-gray-600">{{ badge.issue_info.skill_criteria }}</p>
+                        <p class="text-gray-90">{{ badge.issue_info.skill_criteria }}</p>
                     {% endif %}
                 </div>
 
@@ -123,22 +123,22 @@
                         <p class="italic font-semibold">
                             {{ 'User %s indicated:'|trans|format(badge.issue_info.argumentation_author_name) }}
                         </p>
-                        <p class="text-gray-600">{{ badge.issue_info.argumentation }}</p>
+                        <p class="text-gray-90">{{ badge.issue_info.argumentation }}</p>
                     </li>
                 {% endif %}
             </ul>
 
             {% if show_level %}
                 <h4 class="mt-4 font-bold">{{ 'Level acquired'|trans }}</h4>
-                <p class="flex items-center text-green-600">
+                <p class="flex items-center text-success">
                     <i class="mdi mdi-check-circle"></i> {{ badge.issue_info.acquired_level }}
                 </p>
             {% endif %}
 
             {% if badge.allow_comment %}
                 <hr class="my-4">
-                <div class="border border-blue-300 rounded-lg bg-blue-100 p-4">
-                    <div class="font-bold text-blue-700">
+                <div class="border border-info-border rounded-lg bg-info-light p-4">
+                    <div class="font-bold text-primary">
                         <i class="mdi mdi-check-circle"></i> {{ 'Change acquired level'|trans }}
                     </div>
                     <div class="mt-2">
@@ -147,8 +147,8 @@
                 </div>
 
                 <hr class="my-4">
-                <div class="border border-blue-300 rounded-lg bg-blue-100 p-4">
-                    <div class="font-bold text-blue-700 flex justify-between items-center">
+                <div class="border border-info-border rounded-lg bg-info-light p-4">
+                    <div class="font-bold text-primary flex justify-between items-center">
                         <span>
                             <i class="mdi mdi-comment-quote"></i> {{ '%s comments'|trans|format(badge.issue_info.comments|length) }}
                         </span>
@@ -164,7 +164,7 @@
                                 <article class="flex items-start space-x-4">
                                     <div>
                                         <h4 class="font-bold">{{ comment.giver_complete_name }}</h4>
-                                        <p class="text-sm text-gray-600">{{ comment.datetime }}</p>
+                                        <p class="text-sm text-gray-90">{{ comment.datetime }}</p>
                                         <p>{{ comment.text }}</p>
                                     </div>
                                     <div class="flex justify-end items-center w-16">
@@ -196,7 +196,7 @@
                                 <h4 class="font-bold truncate">
                                     {{ comment.giver_complete_name ?? comment.giver_name ?? '—' }}
                                 </h4>
-                                <p class="text-sm text-gray-600">{{ comment.datetime }}</p>
+                                <p class="text-sm text-gray-90">{{ comment.datetime }}</p>
                                 {% if comment.text %}
                                     <p class="mt-2 whitespace-pre-line">{{ comment.text }}</p>
                                 {% endif %}

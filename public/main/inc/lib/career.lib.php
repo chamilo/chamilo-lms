@@ -1465,9 +1465,9 @@ class Career extends Model
             $classes = 'rounded-xl border p-4 text-sm leading-6 shadow-sm';
 
             if ('warning' === $item['type']) {
-                $classes .= ' border-yellow-200 bg-yellow-50 text-yellow-900';
+                $classes .= ' border-warning-border bg-warning-light text-gray-90';
             } else {
-                $classes .= ' border-blue-200 bg-blue-50 text-blue-900';
+                $classes .= ' border-info-border bg-info-light text-gray-90';
             }
 
             $html .= '<section class="'.$classes.'">';

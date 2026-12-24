@@ -98,30 +98,30 @@ $renderer = $form->defaultRenderer();
 $renderer->setElementTemplate(
     '
     <div class="mb-5">
-        <label {label-for} class="mb-2 block text-sm font-medium text-gray-700">
-            <!-- BEGIN required --><span class="text-red-600">*</span> <!-- END required -->{label}
+        <label {label-for} class="mb-2 block text-sm font-medium text-gray-90">
+            <!-- BEGIN required --><span class="text-danger">*</span> <!-- END required -->{label}
         </label>
         <div>
             {element}
             <!-- BEGIN error -->
-                <div class="mt-2 text-sm text-red-600">{error}</div>
+                <div class="mt-2 text-sm text-danger">{error}</div>
             <!-- END error -->
             <!-- BEGIN label_2 -->
-                <div class="mt-1 text-sm text-gray-500">{label_2}</div>
+                <div class="mt-1 text-sm text-gray-90">{label_2}</div>
             <!-- END label_2 -->
         </div>
     </div>'
 );
 
 $renderer->setRequiredNoteTemplate(
-    '<div class="mt-4 text-sm text-gray-500">{requiredNote}</div>'
+    '<div class="mt-4 text-sm text-gray-90">{requiredNote}</div>'
 );
 
 $form->setRequiredNote(
-    '<span class="text-red-600">*</span> '.get_lang('Required field')
+    '<span class="text-danger">*</span> '.get_lang('Required field')
 );
 
-$inputClass = 'block w-full rounded-xl border border-gray-30 bg-white px-4 py-3 text-sm text-gray-900 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
+$inputClass = 'block w-full rounded-xl border border-gray-30 bg-white px-4 py-3 text-sm text-gray-90 shadow-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary-border';
 $selectClass = $inputClass;
 
 $form->addElement(
@@ -183,7 +183,7 @@ $form->addHtml(
         >
             '.get_lang('Search').'
         </button>
-        <span id="loading-state" class="hidden text-sm text-gray-500">'.get_lang('Loading').'...</span>
+        <span id="loading-state" class="hidden text-sm text-gray-90">'.get_lang('Loading').'...</span>
     </div>'
 );
 
@@ -244,8 +244,8 @@ function setInfoMessage(targetSelector, text, toneClass) {
 }
 
 function renderAccessDetailsEmptyState() {
-    setInfoMessage('#messages', '".$noDataLabel."', 'border-gray-30 bg-gray-20 text-amber-800');
-    setInfoMessage('#cev_cont_stats', '".$noDataLabel."', 'border-gray-30 bg-gray-20 text-amber-800');
+    setInfoMessage('#messages', '".$noDataLabel."', 'border-gray-30 bg-gray-20 text-gray-90');
+    setInfoMessage('#cev_cont_stats', '".$noDataLabel."', 'border-gray-30 bg-gray-20 text-gray-90');
     $('#graph').empty();
     $('#export-link-container').empty();
 }
@@ -278,7 +278,7 @@ function loadGraph() {
 
     if (startDate > endDate) {
         $('#messages').html(
-            '<div class=\"rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800\">Start date must be before end date</div>'
+            '<div class=\"rounded-xl border border-danger-border bg-danger-light px-4 py-3 text-sm text-gray-90\">Start date must be before end date</div>'
         );
         return false;
     }
@@ -318,7 +318,7 @@ function loadGraph() {
                 var exportLink = $('<a></a>')
                     .attr('href', requestUrl + '&export=excel')
                     .attr('target', '_blank')
-                    .attr('class', 'inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700')
+                    .attr('class', 'inline-flex items-center rounded-xl bg-success px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90')
                     .text('Export to XLS');
 
                 $('#export-link-container').html(exportLink);
@@ -328,7 +328,7 @@ function loadGraph() {
         },
         error: function() {
             $('#messages').html(
-                '<div class=\"rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800\">An error occurred</div>'
+                '<div class=\"rounded-xl border border-danger-border bg-danger-light px-4 py-3 text-sm text-gray-90\">An error occurred</div>'
             );
             $('#graph').empty();
             $('#export-link-container').empty();
@@ -360,7 +360,7 @@ $(function() {
     });
 
     if (!$('#messages').children().length) {
-        setInfoMessage('#messages', '".$emptyInstruction."', 'border-sky-200 bg-sky-50 text-sky-800');
+        setInfoMessage('#messages', '".$emptyInstruction."', 'border-info-border bg-info-light text-gray-90');
     }
 
     loadGraph();
@@ -374,7 +374,7 @@ Display::display_header('');
 echo '<div class="mb-4">';
 echo '    <a
             href="'.$backUrl.'"
-            class="inline-flex items-center gap-2 rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:bg-gray-10 hover:text-gray-900"
+            class="inline-flex items-center gap-2 rounded-xl border border-gray-30 bg-white px-4 py-2 text-sm font-semibold text-gray-90 shadow-sm transition hover:bg-gray-10 hover:text-gray-90"
         >';
 echo          Display::getMdiIcon('arrow-left', 'ch-tool-icon', null, 18, get_lang('Back'));
 echo '        <span>'.get_lang('Back').'</span>';
@@ -393,8 +393,8 @@ echo '<div class="mt-6 space-y-6">';
 
 echo '<div class="rounded-2xl border border-gray-30 bg-white shadow-sm">';
 echo '    <div class="border-b border-gray-30 px-6 py-4">';
-echo '        <h2 class="text-lg font-semibold text-gray-800">'.get_lang('Filter').'</h2>';
-echo '        <p class="mt-1 text-sm text-gray-500">'.get_lang('Select a date range and grouping type to review the learner access details.').'</p>';
+echo '        <h2 class="text-lg font-semibold text-gray-90">'.get_lang('Filter').'</h2>';
+echo '        <p class="mt-1 text-sm text-gray-90">'.get_lang('Select a date range and grouping type to review the learner access details.').'</p>';
 echo '    </div>';
 echo '    <div class="px-6 py-6">';
 $form->display();
@@ -405,27 +405,27 @@ echo '<div class="grid grid-cols-1 gap-6 xl:grid-cols-2">';
 
 echo '    <div class="rounded-2xl border border-gray-30 bg-white shadow-sm">';
 echo '        <div class="border-b border-gray-30 px-6 py-4">';
-echo '            <h3 class="text-lg font-semibold text-gray-800">'.get_lang('Statistics').'</h3>';
+echo '            <h3 class="text-lg font-semibold text-gray-90">'.get_lang('Statistics').'</h3>';
 echo '        </div>';
 echo '        <div id="cev_cont_stats" class="px-6 py-6">';
 
 if (!empty($data)) {
     echo '      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-3">';
     echo '          <div class="rounded-xl bg-gray-20 p-4">';
-    echo '              <dt class="text-sm font-medium text-gray-500">'.get_lang('Total').'</dt>';
-    echo '              <dd class="mt-2 text-xl font-semibold text-gray-900">'.($data['total'] ?? '-').'</dd>';
+    echo '              <dt class="text-sm font-medium text-gray-90">'.get_lang('Total').'</dt>';
+    echo '              <dd class="mt-2 text-xl font-semibold text-gray-90">'.($data['total'] ?? '-').'</dd>';
     echo '          </div>';
     echo '          <div class="rounded-xl bg-gray-20 p-4">';
-    echo '              <dt class="text-sm font-medium text-gray-500">'.get_lang('Average').'</dt>';
-    echo '              <dd class="mt-2 text-xl font-semibold text-gray-900">'.($data['avg'] ?? '-').'</dd>';
+    echo '              <dt class="text-sm font-medium text-gray-90">'.get_lang('Average').'</dt>';
+    echo '              <dd class="mt-2 text-xl font-semibold text-gray-90">'.($data['avg'] ?? '-').'</dd>';
     echo '          </div>';
     echo '          <div class="rounded-xl bg-gray-20 p-4">';
-    echo '              <dt class="text-sm font-medium text-gray-500">'.get_lang('Quantity').'</dt>';
-    echo '              <dd class="mt-2 text-xl font-semibold text-gray-900">'.($data['times'] ?? '0').'</dd>';
+    echo '              <dt class="text-sm font-medium text-gray-90">'.get_lang('Quantity').'</dt>';
+    echo '              <dd class="mt-2 text-xl font-semibold text-gray-90">'.($data['times'] ?? '0').'</dd>';
     echo '          </div>';
     echo '      </dl>';
 } else {
-    echo '<div class="rounded-xl border border-gray-30 bg-gray-10 px-4 py-3 text-sm text-amber-800">'.get_lang('No data available').'</div>';
+    echo '<div class="rounded-xl border border-gray-30 bg-gray-10 px-4 py-3 text-sm text-gray-90">'.get_lang('No data available').'</div>';
 }
 
 echo '        </div>';
@@ -434,7 +434,7 @@ echo '    </div>';
 echo '    <div class="rounded-2xl border border-gray-30 bg-white shadow-sm">';
 echo '        <div class="border-b border-gray-30 px-6 py-4">';
 echo '            <div class="flex flex-wrap items-center justify-between gap-3">';
-echo '                <h3 class="text-lg font-semibold text-gray-800">'.get_lang('Details').'</h3>';
+echo '                <h3 class="text-lg font-semibold text-gray-90">'.get_lang('Details').'</h3>';
 echo '                <div id="export-link-container"></div>';
 echo '            </div>';
 echo '        </div>';
@@ -447,7 +447,7 @@ echo '</div>';
 
 echo '<div class="rounded-2xl border border-gray-30 bg-white shadow-sm">';
 echo '    <div class="border-b border-gray-30 px-6 py-4">';
-echo '        <h3 class="text-lg font-semibold text-gray-800">'.get_lang('Access details').'</h3>';
+echo '        <h3 class="text-lg font-semibold text-gray-90">'.get_lang('Access details').'</h3>';
 echo '    </div>';
 echo '    <div class="px-6 py-6">';
 echo '        <div id="graph" class="overflow-x-auto"></div>';

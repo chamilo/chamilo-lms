@@ -192,12 +192,12 @@
                                 <div id="wrapper-iframe" class="relative h-full min-h-0 max-w-full overflow-hidden rounded-xl bg-white">
                                     <div
                                             id="lp-iframe-loader"
-                                            class="absolute inset-0 z-50 hidden items-center justify-center bg-white/75"
+                                            class="absolute inset-0 z-50 hidden items-center justify-center bg-white"
                                             aria-hidden="true"
                                     >
-                                        <div class="flex items-center gap-2.5 rounded-xl bg-gray-90/70 px-3.5 py-2.5 text-sm text-white">
+                                        <div class="flex items-center gap-2.5 rounded-xl bg-gray-90 px-3.5 py-2.5 text-sm text-white">
                                             <div
-                                                    class="h-[18px] w-[18px] animate-spin rounded-full border-2 border-white/40 border-t-white"
+                                                    class="h-[18px] w-[18px] animate-spin rounded-full border-2 border-gray-50 border-t-white"
                                                     aria-hidden="true"
                                             ></div>
                                             <div>Loading…</div>
@@ -205,11 +205,11 @@
                                     </div>
                                     <div
                                             id="lp-video-next-overlay"
-                                            class="absolute inset-0 z-[70] hidden items-center justify-center bg-gray-90/45 p-6"
+                                            class="absolute inset-0 z-[70] hidden items-center justify-center bg-overlay p-6"
                                             aria-hidden="true"
                                     >
                                         <div
-                                                class="w-full max-w-[420px] rounded-[18px] border border-white/25 bg-white/95 p-6 text-center shadow-2xl"
+                                                class="w-full max-w-[420px] rounded-[18px] bg-white p-6 text-center shadow-2xl"
                                                 role="dialog"
                                                 aria-modal="true"
                                                 aria-labelledby="lp-video-next-title"
@@ -221,7 +221,7 @@
                                                 <span class="mdi mdi-play-circle-outline"></span>
                                             </div>
                                             <div id="lp-video-next-title" class="text-xl font-bold leading-tight text-gray-90">{{ "Finished"|trans }}</div>
-                                            <div class="mt-2 text-sm leading-relaxed text-gray-60">{{ "Continue"|trans }}</div>
+                                            <div class="mt-2 text-sm leading-relaxed text-gray-90">{{ "Continue"|trans }}</div>
                                             <div class="mt-5 flex flex-wrap justify-center gap-2">
                                                 <button
                                                         type="button"
@@ -234,7 +234,7 @@
                                                 <button
                                                         type="button"
                                                         id="lp-video-next-close"
-                                                        class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-gray-30 bg-white px-4 py-2 text-sm font-semibold text-gray-70 hover:brightness-95"
+                                                        class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-gray-30 bg-white px-4 py-2 text-sm font-semibold text-gray-90 hover:brightness-95"
                                                 >
                                                     {{ "Close"|trans }}
                                                 </button>
@@ -272,7 +272,7 @@
                                             <button
                                                     type="button"
                                                     id="lp-ai-learning-helper-open"
-                                                    class="group relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-xl ring-4 ring-primary/15 transition hover:-translate-y-0.5 hover:shadow-2xl hover:brightness-95 focus:outline-none focus:ring-4 focus:ring-primary/25"
+                                                    class="group relative inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-white shadow-xl ring-4 ring-primary-border transition hover:-translate-y-0.5 hover:shadow-2xl hover:brightness-95 focus:outline-none focus:ring-4 focus:ring-primary-border"
                                                     aria-label="AI study helper"
                                                     title="AI study helper"
                                             >
@@ -285,14 +285,14 @@
                                         </div>
                                         <div
                                                 id="lp-ai-learning-helper-modal"
-                                                class="fixed inset-0 z-[1000001] hidden items-start justify-center overflow-y-auto overscroll-contain bg-gray-90/45 p-6"
+                                                class="fixed inset-0 z-[1000001] hidden items-start justify-center overflow-y-auto overscroll-contain bg-overlay p-6"
                                                 aria-hidden="true"
                                         >
                                             <div class="lp-ai-learning-helper-dialog flex max-h-[calc(100vh-48px)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white p-6 shadow-xl">
                                                 <div class="mb-4 flex items-start justify-between gap-4">
                                                     <div>
                                                         <h3 class="text-xl font-semibold text-gray-90">AI study helper</h3>
-                                                        <p class="mt-1 text-sm text-gray-50">
+                                                        <p class="mt-1 text-sm text-gray-90">
                                                             Select a learning technique and generate a learner-friendly explanation from the selected text.
                                                         </p>
                                                     </div>
@@ -307,7 +307,7 @@
                                                 </div>
                                                 <div class="lp-ai-learning-helper-body min-h-0 overflow-y-auto pe-1">
                                                     <div class="mb-4 rounded-xl border border-gray-25 bg-gray-15 p-3">
-                                                        <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-50">Selected text</div>
+                                                        <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-90">Selected text</div>
                                                         <div id="lp-ai-learning-helper-selection" class="max-h-32 overflow-auto text-sm text-gray-90"></div>
                                                     </div>
                                                     <label for="lp-ai-learning-helper-method" class="mb-1 block text-sm font-semibold text-gray-90">
@@ -338,10 +338,10 @@
                                                             <i class="mdi mdi-auto-fix" aria-hidden="true"></i>
                                                             <span>Generate</span>
                                                         </button>
-                                                        <span id="lp-ai-learning-helper-status" class="text-sm text-gray-50"></span>
+                                                        <span id="lp-ai-learning-helper-status" class="text-sm text-gray-90"></span>
                                                     </div>
                                                     <div id="lp-ai-learning-helper-answer-wrap" class="hidden rounded-xl border border-gray-25 bg-white p-4">
-                                                        <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-50">AI response</div>
+                                                        <div class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-90">AI response</div>
                                                         <div id="lp-ai-learning-helper-answer" class="max-h-[min(46vh,520px)] overflow-y-auto whitespace-pre-wrap pe-1 text-sm leading-6 text-gray-90"></div>
                                                     </div>
                                                 </div>

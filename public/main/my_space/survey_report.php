@@ -103,7 +103,7 @@ echo MySpace::renderAdminReportCardsSection(null, $currentScriptName, true);
 // -----------------------------------------------------------------------------
 // Filter form card
 // -----------------------------------------------------------------------------
-echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
 echo '      <div class="p-4 md:p-5">';
 $form->display();
 echo '      </div>';
@@ -113,7 +113,7 @@ echo '  </section>';
 // Results: user survey reports
 // -----------------------------------------------------------------------------
 if (!empty($userInfo)) {
-    echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-200 w-full">';
+    echo '  <section class="reporting-admin-card bg-white rounded-xl shadow-sm border border-gray-25 w-full">';
     echo '      <div class="p-4 md:p-5 space-y-4">';
 
     echo            Display::page_subheader($userInfo['complete_name']);

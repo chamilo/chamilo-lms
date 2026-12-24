@@ -5,11 +5,11 @@
 
 {% autoescape false %}
     <div class="summary-course mb-4" id="summary-{{ course.id }}">
-        <article class="rounded-2xl border border-gray-200 bg-white shadow-sm p-4 md:p-6">
+        <article class="rounded-2xl border border-gray-25 bg-white shadow-sm p-4 md:p-6">
             <div class="grid gap-6 md:grid-cols-12 md:items-start">
                 {# Course basic information #}
                 <div class="md:col-span-3 flex flex-col items-start gap-3">
-                    <div class="w-full overflow-hidden rounded-xl border border-gray-100 bg-gray-20">
+                    <div class="w-full overflow-hidden rounded-xl border border-gray-25 bg-gray-20">
                         <img
                                 class="h-32 w-full object-cover"
                                 src="{{ course | illustration }}"
@@ -18,13 +18,13 @@
                     </div>
 
                     <div class="space-y-1">
-                        <h4 class="text-base font-semibold text-gray-900">
+                        <h4 class="text-base font-semibold text-gray-90">
                             {{ course.title }}
                         </h4>
 
                         {% if course.code %}
-                            <p class="text-xs text-gray-500">
-                            <span class="font-medium text-gray-700">
+                            <p class="text-xs text-gray-90">
+                            <span class="font-medium text-gray-90">
                                 {{ 'Wanted course code'|get_lang }}:
                             </span>
                                 <span class="ms-1">{{ course.code }}</span>
@@ -33,8 +33,8 @@
 
                         {% if course.categories %}
                             {% for category in course.categories %}
-                                <p class="text-xs text-gray-500">
-                                <span class="font-medium text-gray-700">
+                                <p class="text-xs text-gray-90">
+                                <span class="font-medium text-gray-90">
                                     {{ 'Category'|get_lang }}:
                                 </span>
                                     <span class="ms-1">{{ category.title }}</span>
@@ -47,23 +47,23 @@
                 {# Main stats #}
                 <div class="md:col-span-5 flex flex-col gap-4">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="rounded-xl border border-gray-100 bg-gray-20 px-3 py-2.5">
-                            <p class="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                        <div class="rounded-xl border border-gray-25 bg-gray-20 px-3 py-2.5">
+                            <p class="text-[11px] font-medium uppercase tracking-wide text-gray-90">
                                 {{ 'Time spent in the course'|get_lang }}
                             </p>
-                            <p class="mt-1 flex items-center gap-2 text-sm font-semibold text-gray-900">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sky-50">
-                                <i class="mdi mdi-alarm ch-tool-icon text-sky-500 text-base" aria-hidden="true"></i>
+                            <p class="mt-1 flex items-center gap-2 text-sm font-semibold text-gray-90">
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light">
+                                <i class="mdi mdi-alarm ch-tool-icon text-primary text-base" aria-hidden="true"></i>
                             </span>
                                 <span>{{ data.time_spent }}</span>
                             </p>
                         </div>
 
-                        <div class="rounded-xl border border-gray-100 bg-gray-20 px-3 py-2.5">
-                            <p class="text-[11px] font-medium uppercase tracking-wide text-gray-500">
+                        <div class="rounded-xl border border-gray-25 bg-gray-20 px-3 py-2.5">
+                            <p class="text-[11px] font-medium uppercase tracking-wide text-gray-90">
                                 {{ 'Total score obtained for tests'|get_lang }}
                             </p>
-                            <p class="mt-1 text-lg font-semibold text-gray-900">
+                            <p class="mt-1 text-lg font-semibold text-gray-90">
                                 {{ data.total_score }}
                             </p>
                         </div>
@@ -76,13 +76,13 @@
                                     data-percent="{{ avgProgress }}"
                                     title="{{ 'Progress'|get_lang }}"
                             >
-                                <div class="flex h-full w-full items-center justify-center rounded-full border border-sky-200 bg-sky-50">
-                                <span class="text-lg font-semibold text-sky-600">
+                                <div class="flex h-full w-full items-center justify-center rounded-full border border-info-border bg-info-light">
+                                <span class="text-lg font-semibold text-primary">
                                     {{ avgProgress }}%
                                 </span>
                                 </div>
                             </div>
-                            <p class="text-xs text-center text-gray-500">
+                            <p class="text-xs text-center text-gray-90">
                                 {{ 'Progress'|get_lang }}
                             </p>
                         </div>
@@ -93,13 +93,13 @@
                                     data-percent="{{ avgScore }}"
                                     title="{{ 'Average score in learning paths'|get_lang }}"
                             >
-                                <div class="flex h-full w-full items-center justify-center rounded-full border border-indigo-200 bg-indigo-50">
-                                <span class="text-lg font-semibold text-indigo-600">
+                                <div class="flex h-full w-full items-center justify-center rounded-full border border-info-border bg-info-light">
+                                <span class="text-lg font-semibold text-primary">
                                     {{ data.avg_score == '-' ? '-' : data.avg_score ~ '%' }}
                                 </span>
                                 </div>
                             </div>
-                            <p class="text-xs text-center text-gray-500">
+                            <p class="text-xs text-center text-gray-90">
                                 {{ 'Average score in learning paths'|get_lang }}
                             </p>
                         </div>
@@ -110,48 +110,48 @@
                 <div class="md:col-span-4">
                     <dl class="space-y-3 text-sm">
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex-1 text-gray-500">
+                            <dt class="flex-1 text-gray-90">
                                 {{ 'Total number of messages'|get_lang }}
                             </dt>
-                            <dd class="flex items-center gap-2 font-medium text-gray-900">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50">
-                                <i class="mdi mdi-comment-text-outline ch-tool-icon text-slate-500 text-base" aria-hidden="true"></i>
+                            <dd class="flex items-center gap-2 font-medium text-gray-90">
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10">
+                                <i class="mdi mdi-comment-text-outline ch-tool-icon text-gray-90 text-base" aria-hidden="true"></i>
                             </span>
                                 <span>{{ data.number_message }}</span>
                             </dd>
                         </div>
 
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex-1 text-gray-500">
+                            <dt class="flex-1 text-gray-90">
                                 {{ 'Total number of assignments'|get_lang }}
                             </dt>
-                            <dd class="flex items-center gap-2 font-medium text-gray-900">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50">
-                                <i class="mdi mdi-pencil-outline ch-tool-icon text-slate-500 text-base" aria-hidden="true"></i>
+                            <dd class="flex items-center gap-2 font-medium text-gray-90">
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10">
+                                <i class="mdi mdi-pencil-outline ch-tool-icon text-gray-90 text-base" aria-hidden="true"></i>
                             </span>
                                 <span>{{ data.number_assignments }}</span>
                             </dd>
                         </div>
 
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex-1 text-gray-500">
+                            <dt class="flex-1 text-gray-90">
                                 {{ 'Number of tests answered'|get_lang }}
                             </dt>
-                            <dd class="flex items-center gap-2 font-medium text-gray-900">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50">
-                                <i class="mdi mdi-file-document-outline ch-tool-icon text-slate-500 text-base" aria-hidden="true"></i>
+                            <dd class="flex items-center gap-2 font-medium text-gray-90">
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10">
+                                <i class="mdi mdi-file-document-outline ch-tool-icon text-gray-90 text-base" aria-hidden="true"></i>
                             </span>
                                 <span>{{ data.questions_answered }}</span>
                             </dd>
                         </div>
 
                         <div class="flex items-center justify-between gap-3">
-                            <dt class="flex-1 text-gray-500">
+                            <dt class="flex-1 text-gray-90">
                                 {{ 'Latest login'|get_lang }}
                             </dt>
-                            <dd class="flex items-center gap-2 font-medium text-gray-900">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50">
-                                <i class="mdi mdi-calendar-clock ch-tool-icon text-slate-500 text-base" aria-hidden="true"></i>
+                            <dd class="flex items-center gap-2 font-medium text-gray-90">
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10">
+                                <i class="mdi mdi-calendar-clock ch-tool-icon text-gray-90 text-base" aria-hidden="true"></i>
                             </span>
                                 <span>{{ data.last_login }}</span>
                             </dd>

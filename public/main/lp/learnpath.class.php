@@ -6204,24 +6204,24 @@ document.addEventListener("DOMContentLoaded", function () {
         $return .= Display::page_header($title);
 
         $return .= '<form method="POST" class="space-y-6">';
-        $return .= '  <div class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">';
+        $return .= '  <div class="bg-white border border-gray-25 rounded-2xl shadow-sm overflow-hidden">';
         $return .= '    <div class="overflow-x-auto">';
-        $return .= '      <table class="min-w-full divide-y divide-gray-200">';
+        $return .= '      <table class="min-w-full divide-y divide-gray-25">';
         $return .= '        <thead class="bg-gray-20">';
         $return .= '          <tr>';
-        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-600 uppercase tracking-wider">'.get_lang('Prerequisites').'</th>';
-        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-600 uppercase tracking-wider w-36">'.get_lang('minimum').'</th>';
-        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-600 uppercase tracking-wider w-36">'.get_lang('maximum').'</th>';
+        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-90 uppercase tracking-wider">'.get_lang('Prerequisites').'</th>';
+        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-90 uppercase tracking-wider w-36">'.get_lang('minimum').'</th>';
+        $return .= '            <th class="px-6 py-3 text-start text-xs font-semibold text-gray-90 uppercase tracking-wider w-36">'.get_lang('maximum').'</th>';
         $return .= '          </tr>';
         $return .= '        </thead>';
-        $return .= '        <tbody class="divide-y divide-gray-100 bg-white">';
+        $return .= '        <tbody class="divide-y divide-gray-25 bg-white">';
 
         // None row
         $return .= '          <tr class="hover:bg-gray-20">';
         $return .= '            <td colspan="3" class="px-6 py-4">';
         $return .= '              <label for="idnone" class="flex items-center gap-3 cursor-pointer select-none">';
-        $return .= '                <input '.$noneChecked.' id="idnone" name="prerequisites" type="radio" value="0" class="h-4 w-4 border-gray-300 text-indigo-600 focus:ring-indigo-500" />';
-        $return .= '                <span class="text-sm text-gray-800">'.get_lang('none').'</span>';
+        $return .= '                <input '.$noneChecked.' id="idnone" name="prerequisites" type="radio" value="0" class="h-4 w-4 border-gray-30 text-primary focus:ring-primary" />';
+        $return .= '                <span class="text-sm text-gray-90">'.get_lang('none').'</span>';
         $return .= '              </label>';
         $return .= '            </td>';
         $return .= '          </tr>';
@@ -6293,9 +6293,9 @@ document.addEventListener("DOMContentLoaded", function () {
                         name="prerequisites"
                         type="radio"
                         value="'.$itemId.'"
-                        class="h-4 w-4 border-gray-50 text-indigo-600 focus:ring-indigo-500"
+                        class="h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                     />
-                    <span class="flex items-center gap-2 text-sm text-gray-800">'.$icon.'<span>'.$item['title'].'</span></span>
+                    <span class="flex items-center gap-2 text-sm text-gray-90">'.$icon.'<span>'.$item['title'].'</span></span>
                 </label>
             ';
 
@@ -6326,7 +6326,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         $selectedMinScoreValue = $masteryScoreAsMinValue;
                     }
 
-                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
+                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
                     $return .= '<td class="px-6 py-3">
                     <input class="'.$inputClass.'" name="min_'.$itemId.'" type="number" min="0" step="any" max="'.$item['maxScore'].'" value="'.$selectedMinScoreValue.'" />
                 </td>';
@@ -6336,7 +6336,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
                 if (TOOL_HOTPOTATOES == $type) {
-                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500';
+                    $inputClass = 'w-28 rounded-lg border border-gray-50 shadow-sm px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary';
                     $return .= '<td class="px-6 py-3">
                     <input class="'.$inputClass.'" name="min_'.$itemId.'" type="number" min="0" step="any" max="'.$item['maxScore'].'" value="'.$selectedMinScoreValue.'" />
                 </td>';

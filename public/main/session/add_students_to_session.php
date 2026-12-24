@@ -108,7 +108,7 @@ echo '  <div class="rounded-lg border border-gray-30 bg-white p-4 shadow-sm">';
 echo '    <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">';
 echo '      <div class="min-w-0">';
 echo '        <h1 class="text-lg font-semibold text-gray-90">'.htmlspecialchars($tool_name, ENT_QUOTES, api_get_system_encoding()).'</h1>';
-echo '        <p class="text-sm text-gray-50">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
+echo '        <p class="text-sm text-gray-90">'.htmlspecialchars($sessionTitle, ENT_QUOTES, api_get_system_encoding()).'</p>';
 echo '      </div>';
 echo '      <div class="flex items-center gap-2">';
 echo '        <a href="'.$backUrl.'" class="inline-flex items-center gap-2 rounded-md border border-gray-30 bg-white px-3 py-1.5 text-sm font-medium text-gray-90 shadow-sm hover:bg-gray-10">';
@@ -154,7 +154,7 @@ if (!empty($htmlResult)) {
     echo '      </div>';
 }
 
-echo '      <div class="rounded-md border border-gray-20 bg-gray-10 p-3 text-sm text-gray-70">';
+echo '      <div class="rounded-md border border-gray-20 bg-gray-10 p-3 text-sm text-gray-90">';
 echo '        <span class="font-semibold text-gray-90">'.get_lang('Tip').':</span> ';
 echo          get_lang('Select one or more source sessions and one or more destination sessions to copy students').'.';
 echo '      </div>';
@@ -177,7 +177,7 @@ echo              Display::select(
     ],
     false
 );
-echo '            <p class="text-xs text-gray-60">'.get_lang('Hold Ctrl (or Cmd) to select multiple items').'.</p>';
+echo '            <p class="text-xs text-gray-90">'.get_lang('Hold Ctrl (or Cmd) to select multiple items').'.</p>';
 echo '          </div>';
 
 echo '          <div class="space-y-2">';
@@ -194,7 +194,7 @@ echo              Display::select(
     ],
     false
 );
-echo '            <p class="text-xs text-gray-60">'.get_lang('Select destination sessions').'.</p>';
+echo '            <p class="text-xs text-gray-90">'.get_lang('Select destination sessions').'.</p>';
 echo '          </div>';
 echo '        </div>';
 

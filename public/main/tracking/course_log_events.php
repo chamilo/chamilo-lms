@@ -186,7 +186,7 @@ echo '  <section id="course-log-events-card" class="bg-white rounded-xl shadow-s
 echo '      <div class="flex items-center gap-2 px-4 pt-4">';
 echo            Display::getMdiIcon(
     'file-document-outline',
-    'ch-tool-icon text-gray-400',
+    'ch-tool-icon text-gray-90',
     null,
     ICON_SIZE_MEDIUM,
     $pageTitle

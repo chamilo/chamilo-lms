@@ -22,13 +22,13 @@ if (null === $meeting) {
     api_not_allowed(true);
 }
 
-if (!$plugin->userIsConferenceManager($meeting)) {
-    api_not_allowed(true);
-}
 $returnURL = 'meetings.php';
 $urlExtra = '';
 if ($meeting->isCourseMeeting()) {
     api_protect_course_script(true);
+    if (!$plugin->meetingMatchesCurrentCourseContext($meeting)) {
+        api_not_allowed(true);
+    }
     $urlExtra = api_get_cidreq();
     $returnURL = 'start.php?'.$urlExtra;
     if (api_is_in_group()) {
@@ -41,6 +41,10 @@ if ($meeting->isCourseMeeting()) {
             'name' => get_lang('Group area').' '.$meeting->getGroup()->getTitle(),
         ];
     }
+}
+
+if (!$plugin->userIsConferenceManager($meeting)) {
+    api_not_allowed(true);
 }
 
 $interbreadcrumb[] = [

@@ -204,4 +204,49 @@ class UserRelUserTest extends AbstractApiTest
 
         $this->assertResponseStatusCodeSame(403);
     }
+
+    /**
+     * An owned relation must not become a relation that only administrators may set,
+     * nor point at another user.
+     */
+    public function testAFriendshipCannotBecomeAnotherRelation(): void
+    {
+        $suffix = uniqid();
+        $user = $this->createUser('rel_user_'.$suffix);
+        $friend = $this->createUser('rel_friend_'.$suffix);
+        $boss = $this->createUser('rel_boss_'.$suffix);
+        $victim = $this->createUser('rel_victim_'.$suffix);
+
+        $em = $this->getEntityManager();
+        $relations = [];
+        foreach ([
+            UserRelUser::USER_RELATION_TYPE_FRIEND => $friend,
+            UserRelUser::USER_RELATION_TYPE_BOSS => $boss,
+        ] as $type => $other) {
+            $relations[$type] = (new UserRelUser())->setUser($user)->setFriend($other)->setRelationType($type);
+            $em->persist($relations[$type]);
+        }
+        $em->flush();
+
+        $friendIri = '/api/user_rel_users/'.$relations[UserRelUser::USER_RELATION_TYPE_FRIEND]->getId();
+        $bossIri = '/api/user_rel_users/'.$relations[UserRelUser::USER_RELATION_TYPE_BOSS]->getId();
+        $token = $this->getUserTokenFromUser($user);
+
+        foreach ([
+            [$friendIri, ['relationType' => UserRelUser::USER_RELATION_TYPE_BOSS]],
+            [$friendIri, ['relationType' => UserRelUser::USER_RELATION_TYPE_RRHH]],
+            [$friendIri, ['friend' => $victim->getIri(), 'relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND]],
+            [$bossIri, ['relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND]],
+        ] as [$iri, $payload]) {
+            $this->createClientWithCredentials($token)->request('PUT', $iri, ['json' => $payload]);
+            $this->assertResponseStatusCodeSame(403);
+        }
+
+        $this->createClientWithCredentials($token)->request(
+            'PUT',
+            $friendIri,
+            ['json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_GOODFRIEND]]
+        );
+        $this->assertResponseIsSuccessful();
+    }
 }

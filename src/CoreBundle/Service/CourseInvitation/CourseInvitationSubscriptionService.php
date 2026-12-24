@@ -10,8 +10,8 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseInvitation;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
-use CourseManager;
 use RuntimeException;
 
 /**
@@ -23,6 +23,7 @@ final class CourseInvitationSubscriptionService
 {
     public function __construct(
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     public function subscribe(User $user, CourseInvitation $invitation): void
@@ -38,15 +39,7 @@ final class CourseInvitationSubscriptionService
         }
 
         if (null !== $course) {
-            CourseManager::subscribeUser(
-                $userId,
-                (int) $course->getId(),
-                STUDENT,
-                0,
-                0,
-                true,
-                ['flash' => false, 'result' => true],
-            );
+            $this->courseSubscriptions->subscribe($userId, (int) $course->getId());
 
             return;
         }

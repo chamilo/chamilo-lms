@@ -35,6 +35,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Type;
@@ -5556,15 +5557,7 @@ class UserManager
             return false;
         }
 
-        Container::getEntityManager()->createQueryBuilder()
-            ->delete(UserRelUser::class, 'uru')
-            ->where('uru.user = :userId')
-            ->andWhere('uru.relationType = :relationType')
-            ->setParameter('userId', $userId)
-            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_BOSS)
-            ->getQuery()
-            ->execute()
-        ;
+        Container::$container->get(StudentBossAssigner::class)->removeAll($userId);
 
         return true;
     }
@@ -5583,71 +5576,8 @@ class UserManager
         $bossList,
         $sendNotification = false
     ) {
-        $inserted = 0;
-        if (!empty($bossList)) {
-            sort($bossList);
-            $studentId = (int) $studentId;
-            $studentInfo = api_get_user_info($studentId);
-
-            if (empty($studentInfo)) {
-                return false;
-            }
-
-            $previousBossList = self::getStudentBossList($studentId);
-            $previousBossList = !empty($previousBossList) ? array_column($previousBossList, 'boss_id') : [];
-            sort($previousBossList);
-
-            // Boss list is the same, nothing changed.
-            if ($bossList == $previousBossList) {
-                return false;
-            }
-
-            $userRelUserTable = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-            self::removeAllBossFromStudent($studentId);
-
-            foreach ($bossList as $bossId) {
-                $bossId = (int) $bossId;
-                $bossInfo = api_get_user_info($bossId);
-
-                if (empty($bossInfo)) {
-                    continue;
-                }
-
-                $bossLanguage = $bossInfo['locale'];
-                $now = api_get_utc_datetime();
-                Database::insertIfAbsent(
-                    'user_rel_user',
-                    [
-                        'user_id' => (int) $studentId,
-                        'friend_user_id' => $bossId,
-                        'relation_type' => UserRelUser::USER_RELATION_TYPE_BOSS,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ],
-                    ['user_id', 'friend_user_id', 'relation_type']
-                );
-
-                // INSERT IGNORE returned a truthy result even when it ignored a repeated boss: count and notify it too.
-                if ($sendNotification) {
-                    $name = $studentInfo['complete_name'];
-                    // Absolute: the message is also sent by e-mail.
-                    $url = api_get_path(WEB_PATH).'reporting/learners/'.$studentId;
-                    $url = Display::url($url, $url);
-                    $subject = sprintf(get_lang('You have been assigned the learner %s', $bossLanguage), $name);
-                    $message = sprintf(get_lang('You have been assigned the learner %s with url %s', $bossLanguage), $name, $url);
-                    MessageManager::send_message_simple(
-                        $bossId,
-                        $subject,
-                        $message
-                    );
-                }
-                $inserted++;
-            }
-        } else {
-            self::removeAllBossFromStudent($studentId);
-        }
-
-        return $inserted;
+        return Container::$container->get(StudentBossAssigner::class)
+            ->assign((int) $studentId, (array) $bossList, (bool) $sendNotification) ?? false;
     }
 
     /**

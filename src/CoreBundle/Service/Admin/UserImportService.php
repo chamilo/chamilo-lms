@@ -22,12 +22,12 @@ use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelUsergroup;
-use CourseManager;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -68,6 +68,7 @@ final readonly class UserImportService
         private CourseUserLimitHelper $courseUserLimitHelper,
         private SessionRepository $sessionRepository,
         private SessionSubscriptionWriter $sessionSubscriptions,
+        private CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     /**
@@ -396,8 +397,7 @@ final readonly class UserImportService
 
                 continue;
             }
-            $outcome = CourseManager::subscribeUser($userId, $id, $status, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-            if (!\is_array($outcome) || empty($outcome['ok'])) {
+            if (!$this->courseSubscriptions->subscribe($userId, $id, $status)->done) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($code, 0, 100);
             }
         }

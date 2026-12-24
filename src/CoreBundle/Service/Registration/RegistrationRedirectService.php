@@ -10,17 +10,21 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionResult;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Exercise;
 use ExtraFieldValue;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 
 /**
  * "Direct registration" links and the redirects that follow a registration. Port of the redirect handling of the
@@ -47,6 +51,9 @@ class RegistrationRedirectService
         private readonly SessionRepository $sessionRepository,
         private readonly CourseMembershipHelper $courseMembershipHelper,
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly RequestStack $requestStack,
     ) {}
 
     /**
@@ -90,7 +97,7 @@ class RegistrationRedirectService
         if ($courseId > 0) {
             if ($this->isOpenCourse($courseId)) {
                 if ($exerciseId > 0) {
-                    CourseManager::autoSubscribeToCourse($courseId);
+                    $this->subscribeCurrentUser($courseId);
                 }
 
                 return $this->buildDirectLinkRedirectUrl($courseId, $exerciseId);
@@ -103,7 +110,7 @@ class RegistrationRedirectService
         $courseId = (int) Session::read('course_redirect');
         if ($courseId > 0 && $this->isOpenCourse($courseId)) {
             $courseInfo = api_get_course_info_by_id($courseId);
-            CourseManager::subscribeUser($this->userHelper->getCurrentId(), $courseId);
+            $this->subscribe((int) $this->userHelper->getCurrentId(), $courseId);
 
             $course = $this->em->find(Course::class, $courseId);
 
@@ -134,7 +141,7 @@ class RegistrationRedirectService
 
         $courseId = (int) Session::read('course_redirect');
         if ($courseId > 0 && $this->isOpenCourse($courseId)) {
-            CourseManager::subscribeUser($userId, $courseId);
+            $this->subscribe($userId, $courseId);
         }
     }
 
@@ -221,13 +228,35 @@ class RegistrationRedirectService
         if ($this->isOpenCourse($courseId)) {
             // Only for exercises: helps tracking, but must not gate the redirect.
             if ($exerciseId > 0) {
-                CourseManager::autoSubscribeToCourse($courseId);
+                $this->subscribeCurrentUser($courseId);
             }
 
             return $this->buildDirectLinkRedirectUrl($courseId, $exerciseId);
         }
 
         return api_get_path(WEB_PATH).'course/'.$courseId.'/about';
+    }
+
+    private function subscribeCurrentUser(int $courseId): void
+    {
+        $this->showResult(
+            $this->courseSubscriptions->subscribeCurrentUser($courseId, sessionId: (int) $this->cidReqHelper->getSessionId())
+        );
+    }
+
+    private function subscribe(int $userId, int $courseId): void
+    {
+        $this->showResult(
+            $this->courseSubscriptions->subscribe($userId, $courseId, sessionId: (int) $this->cidReqHelper->getSessionId())
+        );
+    }
+
+    private function showResult(CourseSubscriptionResult $result): void
+    {
+        $session = $this->requestStack->getSession();
+        if ($session instanceof FlashBagAwareSessionInterface) {
+            $result->addFlash($session->getFlashBag());
+        }
     }
 
     private function sessionUrl(int $userId): ?string

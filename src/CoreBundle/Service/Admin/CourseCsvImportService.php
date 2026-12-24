@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory as LegacyCourseCategory;
@@ -36,6 +37,7 @@ final readonly class CourseCsvImportService
         private SettingsManager $settingsManager,
         private CourseRepository $courseRepository,
         private CourseRelUserRepository $courseUserRepository,
+        private CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     /**
@@ -183,7 +185,7 @@ final readonly class CourseCsvImportService
                     if (\in_array((int) $teacherId, $this->courseUserRepository->getTeacherIds((int) $course->getId()), true)) {
                         continue;
                     }
-                    if (0 !== api_get_session_id() || !CourseManager::subscribeUser($teacherId, $course->getId(), CourseRelUser::TEACHER, 0, 0, true, ['flash' => false])) {
+                    if (0 !== api_get_session_id() || !$this->courseSubscriptions->subscribe((int) $teacherId, $localCourseId, CourseRelUser::TEACHER)->done) {
                         $messages[] = 'Could not subscribe teacher: '.$teacherId;
                     }
                 }

@@ -29,10 +29,10 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
-use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -82,6 +82,7 @@ final class SessionEnrollmentController extends AbstractController
         private readonly CourseRelUserRepository $courseUserRepository,
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     #[Route('/admin/session-enrollment-data/{id}/{kind}', name: 'admin_session_enrollment_data', requirements: ['id' => '\d+', 'kind' => 'courses|users|classes'], methods: ['GET'], priority: 10)]
@@ -552,14 +553,9 @@ final class SessionEnrollmentController extends AbstractController
                 $memberIds = array_values(array_unique($memberIds));
                 $pending = $memberIds;
                 if ($destination instanceof Course) {
-                    // A pre-existing learner relation is deliberately promoted by the legacy updateTeachers().
+                    // A pre-existing learner relation is deliberately promoted to teacher.
                     $pending = $this->missingBaseTeachers($destinationId, $memberIds);
-                    $courseInfo = api_get_course_info_by_id($destinationId);
-                    if ((int) ($courseInfo['real_id'] ?? 0) !== $destinationId) {
-                        throw $this->createAccessDeniedException();
-                    }
                 } else {
-                    $courseInfo = null;
                     $existing = $this->relationIds($destinationId, 'users');
                     $pending = array_values(array_diff($memberIds, $existing));
                     foreach ($destination->getCourses() as $relation) {
@@ -577,7 +573,7 @@ final class SessionEnrollmentController extends AbstractController
                         return $denial;
                     }
                 }
-                $plans[] = ['destination' => $destination, 'courseInfo' => $courseInfo, 'members' => $memberIds, 'pending' => $pending];
+                $plans[] = ['destination' => $destination, 'members' => $memberIds, 'pending' => $pending];
             }
             if (!$this->userHelper->isPlatformAdmin()) {
                 foreach ($courseUsers as $courseId => $memberIds) {
@@ -595,8 +591,7 @@ final class SessionEnrollmentController extends AbstractController
                 if ([] !== $pending) {
                     $writeStarted = true;
                     if ($destination instanceof Course) {
-                        // Same flags as copyCoachesFromSessionToCourse(): no deletion or session tutor synchronization.
-                        CourseManager::updateTeachers($plan['courseInfo'], $pending, false, false, false);
+                        $this->courseSubscriptions->assignTeachers($pending, $destinationId);
                         if ([] !== $this->missingBaseTeachers($destinationId, $plan['members'])) {
                             throw new RuntimeException('Some requested base course teachers were not assigned.');
                         }

@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
+use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
@@ -88,6 +89,7 @@ final class UserEditController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly UsernameHelper $usernameHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
+        private readonly StudentBossAssigner $studentBossAssigner,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -450,11 +452,7 @@ final class UserEditController extends AbstractController
             applyTemporaryPasswordPolicy: true
         );
 
-        UserManager::subscribeUserToBossList(
-            $userId,
-            array_map('intval', (array) $payload->all('studentBoss')),
-            true
-        );
+        $this->studentBossAssigner->assign($userId, array_map('intval', $payload->all('studentBoss')), true);
 
         $userEntity = $this->userRepository->find($userId);
         if ($userEntity instanceof User) {

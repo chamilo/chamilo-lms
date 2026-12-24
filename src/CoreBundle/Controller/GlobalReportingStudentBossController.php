@@ -10,13 +10,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UserManager;
 
 /**
  * Learner assignment for the "Student's superior follow up" report (formerly main/my_space/tc_report.php).
@@ -32,6 +32,7 @@ class GlobalReportingStudentBossController extends BaseController
         private readonly UserRepository $userRepository,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly StudentBossAssigner $studentBossAssigner,
     ) {}
 
     #[Route('/global-reporting/student-bosses/learners-data', name: 'global_reporting_student_boss_learners', methods: ['GET'])]
@@ -72,7 +73,7 @@ class GlobalReportingStudentBossController extends BaseController
         $learner = $this->findUserWithRoleInCurrentUrl($learnerId, 'ROLE_STUDENT');
 
         // Same call as the legacy page: the learner's boss list is replaced by this boss.
-        UserManager::subscribeUserToBossList($learner->getId(), [$boss->getId()], true);
+        $this->studentBossAssigner->assign((int) $learner->getId(), [(int) $boss->getId()], true);
 
         return $this->json(['learnerId' => $learner->getId(), 'bossId' => $boss->getId()]);
     }

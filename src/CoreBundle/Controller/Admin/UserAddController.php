@@ -236,7 +236,6 @@ final class UserAddController extends AbstractController
                 return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_FORBIDDEN);
             }
 
-            // CourseManager::subscribeUser() falls back to the current session when given 0.
             // Never allow an unrelated course context to redirect a direct enrollment.
             if ([] !== $courseIds && 0 !== api_get_session_id()) {
                 return $this->json(['error' => $this->translator->trans('Subscription not allowed')], Response::HTTP_BAD_REQUEST);

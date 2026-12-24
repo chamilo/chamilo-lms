@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
@@ -45,6 +46,7 @@ final class CourseEnrollmentController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -205,8 +207,8 @@ final class CourseEnrollmentController extends AbstractController
 
                             continue;
                         }
-                        $result = CourseManager::subscribeUser($userId, $courseId, STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                        $results[] = $row + ['status' => !empty($result['ok']) ? 'enrolled' : 'error', 'message' => (string) ($result['message'] ?? $this->translator->trans('Unexpected error while subscribing the user'))];
+                        $result = $this->courseSubscriptions->subscribe($userId, $courseId);
+                        $results[] = $row + ['status' => $result->done ? 'enrolled' : 'error', 'message' => $result->message];
                     } catch (Throwable $exception) {
                         $this->logger->error('Bulk course enrollment failed.', ['exception' => $exception, 'courseId' => $courseId, 'userId' => $userId]);
                         $results[] = $row + ['status' => 'error', 'message' => $this->translator->trans('Enrollment failed. Check the course list before retrying.')];

@@ -13,8 +13,8 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -31,6 +31,7 @@ final readonly class CourseUserWriteManager
         private TranslatorInterface $translator,
         private AccessUrlHelper $accessUrlHelper,
         private SessionSubscriptionWriter $sessionSubscriptions,
+        private CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     /**
@@ -72,32 +73,20 @@ final readonly class CourseUserWriteManager
                 continue;
             }
 
-            $result = CourseManager::subscribeUser(
+            $result = $this->courseSubscriptions->subscribe(
                 $userId,
                 (int) $course->getId(),
                 $type,
-                $session?->getId() ?? 0,
-                0,
-                true,
-                [
-                    'result' => true,
-                    'flash' => false,
-                    'emails' => true,
-                ],
+                (int) $session?->getId()
             );
 
-            if (\is_array($result) && !empty($result['ok'])) {
+            if ($result->done) {
                 $affectedIds[] = $userId;
 
                 continue;
             }
 
-            $failed[] = [
-                'id' => $userId,
-                'message' => \is_array($result)
-                    ? (string) ($result['message'] ?? $this->translator->trans('Unexpected error while subscribing the user'))
-                    : $this->translator->trans('Unexpected error while subscribing the user'),
-            ];
+            $failed[] = ['id' => $userId, 'message' => $result->message];
         }
 
         return ['affectedIds' => $affectedIds, 'failed' => $failed];
@@ -134,15 +123,7 @@ final readonly class CourseUserWriteManager
             throw new BadRequestHttpException('No valid users were selected.');
         }
 
-        $success = CourseManager::unsubscribe_user(
-            $userIds,
-            $course->getCode(),
-            $session?->getId() ?? 0,
-        );
-
-        if (!$success) {
-            throw new BadRequestHttpException('The selected users could not be unsubscribed.');
-        }
+        $this->courseSubscriptions->unsubscribe($userIds, $course, (int) $session?->getId());
 
         return $userIds;
     }
@@ -210,7 +191,7 @@ final readonly class CourseUserWriteManager
             throw new BadRequestHttpException('Invitees cannot be tutors.');
         }
 
-        return CourseManager::updateUserCourseTutor($userId, (int) $course->getId(), $isTutor);
+        return $this->courseSubscriptions->setTutor($userId, (int) $course->getId(), $isTutor);
     }
 
     /**

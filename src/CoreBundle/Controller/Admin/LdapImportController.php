@@ -20,8 +20,8 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -40,7 +40,6 @@ use Throwable;
 
 use const COURSE_RELATION_TYPE_RRHH;
 use const PHP_SESSION_ACTIVE;
-use const STUDENT;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/ldap-import-data', name: 'admin_ldap_import_')]
@@ -58,6 +57,7 @@ final class LdapImportController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -228,9 +228,9 @@ final class LdapImportController extends AbstractController
                     }
                     if ($course) {
                         // Keep the existing enrollment lifecycle, limits, events and configured notifications.
-                        $result = CourseManager::subscribeUser((int) $user->getId(), (int) $course->getId(), STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                        $row['enrollment'] = \is_array($result) && !empty($result['ok']) ? 'enrolled' : 'error';
-                        $row['message'] = \is_array($result) ? (string) ($result['message'] ?? '') : '';
+                        $result = $this->courseSubscriptions->subscribe((int) $user->getId(), (int) $course->getId());
+                        $row['enrollment'] = $result->done ? 'enrolled' : 'error';
+                        $row['message'] = $result->message;
                     }
                 } catch (Throwable) {
                     if ($transaction) {

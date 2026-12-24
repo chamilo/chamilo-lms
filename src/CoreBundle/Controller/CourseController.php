@@ -41,6 +41,7 @@ use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
@@ -98,6 +99,7 @@ use const FILTER_VALIDATE_INT;
 use const FILTER_VALIDATE_URL;
 use const PHP_QUERY_RFC3986;
 use const PHP_URL_SCHEME;
+use const STUDENT;
 
 /**
  * @author Julio Montoya <gugli100@gmail.com>
@@ -113,6 +115,7 @@ class CourseController extends ToolBaseController
         private readonly CidReqHelper $cidReqHelper,
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     /**
@@ -298,9 +301,12 @@ class CourseController extends ToolBaseController
         $isSpecialCourse = $course->isSticky();
 
         if ($user && $isSpecialCourse && (isset($_GET['autoreg']) && 1 === (int) $_GET['autoreg'])
-            && CourseManager::subscribeUser($userId, $courseId, STUDENT)
         ) {
-            $sessionHandler->set('is_allowed_in_course', true);
+            $subscription = $this->courseSubscriptions->subscribe((int) $userId, (int) $courseId, sessionId: $sessionId);
+            $subscription->addFlash($sessionHandler->getFlashBag());
+            if ($subscription->done) {
+                $sessionHandler->set('is_allowed_in_course', true);
+            }
         }
 
         $logInfo = [
@@ -1288,7 +1294,7 @@ class CourseController extends ToolBaseController
         }
 
         if (class_exists('Security')) {
-            $userStatus = \defined('STUDENT') ? \STUDENT : null;
+            $userStatus = \defined('STUDENT') ? STUDENT : null;
 
             return (string) \Security::remove_XSS($content, $userStatus);
         }

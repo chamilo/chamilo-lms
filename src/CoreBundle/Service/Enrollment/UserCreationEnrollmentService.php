@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\Service\Enrollment;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
@@ -17,7 +16,6 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
-use CourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,6 +38,7 @@ final readonly class UserCreationEnrollmentService
         private LoggerInterface $logger,
         private SessionRepository $sessionRepository,
         private SessionSubscriptionWriter $sessionSubscriptions,
+        private CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     public function resolveUrl(User $actor, Request $request): ?AccessUrl
@@ -189,8 +188,7 @@ final readonly class UserCreationEnrollmentService
                     if ($course->hasUserAsStudent($user)) {
                         continue;
                     }
-                    $result = CourseManager::subscribeUser($userId, $id, CourseRelUser::STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                    if (!\is_array($result) || empty($result['ok'])) {
+                    if (!$this->courseSubscriptions->subscribe($userId, $id)->done) {
                         throw new RuntimeException('Course enrollment was refused.');
                     }
                 } else {

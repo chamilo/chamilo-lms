@@ -1,44 +1,32 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Wiki')" />
-
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            icon="home"
-            :label="t('Home')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getPageRoute('index')"
-          />
-          <BaseButton
-            icon="eye-on"
-            :label="t('View')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getPageRoute(historyData.reflink || 'index')"
-          />
-          <BaseButton
-            icon="list"
-            :label="t('All pages')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('all')"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Wiki')">
+      <BaseButton
+        icon="home"
+        :label="t('Home')"
+        only-icon
+        type="primary-text"
+        :route="getPageRoute('index')"
+      />
+      <BaseButton
+        icon="eye-on"
+        :label="t('View')"
+        only-icon
+        type="primary-text"
+        :route="getPageRoute(historyData.reflink || 'index')"
+      />
+      <BaseButton
+        icon="list"
+        :label="t('All pages')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('all')"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
@@ -117,7 +105,7 @@
           >
             <template #body="slotProps">
               <div class="flex items-center gap-2">
-                <span class="font-medium">{{ slotProps.data.version }}</span>
+                <span class="font-semibold">{{ slotProps.data.version }}</span>
                 <BaseTag
                   v-if="slotProps.data.isCurrent"
                   :label="t('Current version')"
@@ -198,13 +186,13 @@
           </BaseMessage>
 
           <div
-            class="break-words text-gray-90 [&_a]:font-medium [&_img]:max-w-full [&_table]:max-w-full"
+            class="break-words text-gray-90 [&_a]:font-semibold [&_img]:max-w-full [&_table]:max-w-full"
             @click="handleContentClick"
             dir="auto"
             v-html="historyData.selectedVersion.content"
           ></div>
 
-          <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-gray-20 pt-4 text-sm text-gray-90">
+          <div class="flex flex-wrap gap-x-6 gap-y-2 border-t border-gray-25 pt-4 text-body-2 text-gray-90">
             <span>{{ t("Author") }}: {{ historyData.selectedVersion.authorName }}</span>
             <span>{{ t("Progress") }}: {{ historyData.selectedVersion.progress }}%</span>
             <span>{{ t("Words") }}: {{ historyData.selectedVersion.wordCount }}</span>
@@ -225,21 +213,21 @@
           v-if="'line' === historyData.comparison.mode"
           class="overflow-x-auto"
         >
-          <table class="w-full border-collapse text-sm">
+          <table class="w-full border-collapse text-body-2">
             <tbody>
               <tr
                 v-for="(change, index) in historyData.comparison.lineChanges"
                 :key="`${index}-${change.type}`"
               >
                 <td
-                  class="w-28 border border-gray-20 px-3 py-2 align-top font-semibold"
+                  class="w-28 border border-gray-25 px-3 py-2 align-top font-semibold"
                   :data-change-type="change.type"
                   :style="getLineCellStyle(change.type, true)"
                 >
                   {{ t(getLineLabel(change.type)) }}
                 </td>
                 <td
-                  class="border border-gray-20 px-3 py-2 align-top"
+                  class="border border-gray-25 px-3 py-2 align-top"
                   :data-change-type="change.type"
                   :style="getLineCellStyle(change.type)"
                   dir="auto"
@@ -252,7 +240,7 @@
 
         <div
           v-else
-          class="whitespace-pre-wrap rounded-xl border border-gray-20 bg-white p-4 text-sm leading-7 text-gray-90"
+          class="whitespace-pre-wrap leading-7 text-gray-90"
         >
           <template
             v-for="(change, index) in historyData.comparison.wordChanges"
@@ -260,13 +248,13 @@
           >
             <del
               v-if="'deleted' === change.type"
-              class="rounded-sm px-1 py-0.5 font-medium decoration-2"
+              class="rounded-sm px-1 py-0.5 font-semibold decoration-2"
               :data-change-type="change.type"
               :style="getWordChangeStyle(change.type)"
             >{{ change.text }}</del>
             <ins
               v-else-if="'added' === change.type"
-              class="rounded-sm px-1 py-0.5 font-medium no-underline"
+              class="rounded-sm px-1 py-0.5 font-semibold no-underline"
               :data-change-type="change.type"
               :style="getWordChangeStyle(change.type)"
             >{{ change.text }}</ins>
@@ -287,7 +275,6 @@ import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import wikiService from "../../services/wikiService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"

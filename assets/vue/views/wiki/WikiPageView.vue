@@ -1,219 +1,165 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Wiki')" />
-
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            icon="home"
-            :label="t('Home')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getWikiRoute('index')"
-          />
-          <BaseButton
-            v-if="wikiPage.canCreate"
-            icon="plus"
-            :label="t('Add new page')"
-            only-icon
-            size="large"
-            type="success-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getCreateRoute()"
-          />
-          <BaseButton
-            v-if="wikiPage.canEdit"
-            icon="edit"
-            :label="t('Edit page')"
-            only-icon
-            size="large"
-            type="secondary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getEditRoute()"
-          />
-          <BaseButton
-            icon="list"
-            :label="t('All pages')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('all')"
-          />
-          <BaseButton
-            icon="refresh"
-            :label="t('Latest changes')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('recent')"
-          />
-          <BaseButton
-            icon="search"
-            :label="t('Search')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('search')"
-          />
-          <BaseButton
-            v-if="wikiPage.canManageCategories"
-            icon="folder-generic"
-            :label="t('Manage categories')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getCategoryRoute()"
-          />
-          <BaseButton
-            v-if="wikiPage.canManageSettings"
-            icon="settings"
-            :label="t('Wiki settings')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getSettingsRoute()"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            v-if="wikiPage.exists && Number(wikiPage.pageId) > 0"
-            icon="restore"
-            :label="t('History')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getHistoryRoute()"
-          />
-          <BaseButton
-            v-if="wikiPage.canDiscuss && Number(wikiPage.pageId) > 0"
-            icon="comment"
-            :label="t('Discussion')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getDiscussionRoute()"
-          />
-          <BaseButton
-            v-if="wikiPage.exists"
-            icon="information"
-            :label="t('What links here')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('backlinks', { target: wikiPage.reflink })"
-          />
-          <BaseButton
-            v-if="wikiPage.canChangeVisibility"
-            :icon="wikiPage.visible ? 'eye-on' : 'eye-off'"
-            :is-loading="isManaging"
-            :label="wikiPage.visible ? t('Hide page') : t('Show page')"
-            only-icon
-            size="large"
-            type="secondary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeVisibility"
-          />
-          <BaseButton
-            v-if="wikiPage.canChangeProtection"
-            :icon="wikiPage.editLocked ? 'unlock' : 'lock'"
-            :is-loading="isManaging"
-            :label="wikiPage.editLocked ? t('Unlock page') : t('Lock page')"
-            only-icon
-            size="large"
-            type="secondary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeProtection"
-          />
-          <BaseButton
-            v-if="wikiPage.canChangeAddLock"
-            icon="file-add"
-            :is-loading="isManaging"
-            :label="
-              wikiPage.addLocked ? t('Allow new pages') : t('Block new pages')
-            "
-            only-icon
-            size="large"
-            :type="wikiPage.addLocked ? 'success-text' : 'danger-text'"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeAddLock"
-          />
-          <BaseButton
-            v-if="wikiPage.canSubscribe"
-            icon="notification"
-            :is-loading="isManaging"
-            :label="
-              wikiPage.subscribed ? t('Stop notifying me') : t('Notify me')
-            "
-            only-icon
-            size="large"
-            :type="wikiPage.subscribed ? 'danger-text' : 'primary-text'"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeSubscription"
-          />
-          <BaseButton
-            v-if="wikiPage.canExportPdf"
-            icon="file-pdf"
-            :is-loading="isExportingPdf"
-            :label="t('Export to PDF')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="downloadPdf"
-          />
-          <BaseButton
-            v-if="wikiPage.canExportToDocuments"
-            icon="file-export"
-            :is-loading="isExportingToDocuments"
-            :label="t('Export to documents')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="exportToDocuments"
-          />
-          <BaseButton
-            v-if="wikiPage.canPrint"
-            icon="file-text"
-            :label="t('Print')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="printPage"
-          />
-          <BaseButton
-            v-if="wikiPage.canDelete"
-            icon="delete"
-            :is-loading="isManaging"
-            :label="t('Delete page')"
-            only-icon
-            size="large"
-            type="danger-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="confirmDeletePage"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Wiki')">
+      <BaseButton
+        icon="home"
+        :label="t('Home')"
+        only-icon
+        type="primary-text"
+        :route="getWikiRoute('index')"
+      />
+      <BaseButton
+        v-if="wikiPage.canCreate"
+        icon="plus"
+        :label="t('Add new page')"
+        type="success"
+        :route="getCreateRoute()"
+      />
+      <BaseButton
+        v-if="wikiPage.canEdit"
+        icon="edit"
+        :label="t('Edit page')"
+        only-icon
+        type="secondary-text"
+        :route="getEditRoute()"
+      />
+      <BaseButton
+        icon="list"
+        :label="t('All pages')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('all')"
+      />
+      <BaseButton
+        icon="refresh"
+        :label="t('Latest changes')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('recent')"
+      />
+      <BaseButton
+        icon="search"
+        :label="t('Search')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('search')"
+      />
+      <BaseButton
+        v-if="wikiPage.canManageCategories"
+        icon="folder-generic"
+        :label="t('Manage categories')"
+        only-icon
+        type="primary-text"
+        :route="getCategoryRoute()"
+      />
+      <BaseButton
+        v-if="wikiPage.canManageSettings"
+        icon="settings"
+        :label="t('Wiki settings')"
+        only-icon
+        type="primary-text"
+        :route="getSettingsRoute()"
+      />
+      <BaseButton
+        v-if="wikiPage.exists && Number(wikiPage.pageId) > 0"
+        icon="restore"
+        :label="t('History')"
+        only-icon
+        type="primary-text"
+        :route="getHistoryRoute()"
+      />
+      <BaseButton
+        v-if="wikiPage.canDiscuss && Number(wikiPage.pageId) > 0"
+        icon="comment"
+        :label="t('Discussion')"
+        only-icon
+        type="primary-text"
+        :route="getDiscussionRoute()"
+      />
+      <BaseButton
+        v-if="wikiPage.exists"
+        icon="information"
+        :label="t('What links here')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('backlinks', { target: wikiPage.reflink })"
+      />
+      <BaseButton
+        v-if="wikiPage.canChangeVisibility"
+        :icon="wikiPage.visible ? 'eye-on' : 'eye-off'"
+        :is-loading="isManaging"
+        :label="wikiPage.visible ? t('Hide page') : t('Show page')"
+        only-icon
+        type="secondary-text"
+        @click="changeVisibility"
+      />
+      <BaseButton
+        v-if="wikiPage.canChangeProtection"
+        :icon="wikiPage.editLocked ? 'unlock' : 'lock'"
+        :is-loading="isManaging"
+        :label="wikiPage.editLocked ? t('Unlock page') : t('Lock page')"
+        only-icon
+        type="secondary-text"
+        @click="changeProtection"
+      />
+      <BaseButton
+        v-if="wikiPage.canChangeAddLock"
+        icon="file-add"
+        :is-loading="isManaging"
+        :label="wikiPage.addLocked ? t('Allow new pages') : t('Block new pages')"
+        only-icon
+        :type="wikiPage.addLocked ? 'success-text' : 'danger-text'"
+        @click="changeAddLock"
+      />
+      <BaseButton
+        v-if="wikiPage.canSubscribe"
+        icon="notification"
+        :is-loading="isManaging"
+        :label="wikiPage.subscribed ? t('Stop notifying me') : t('Notify me')"
+        only-icon
+        :type="wikiPage.subscribed ? 'danger-text' : 'primary-text'"
+        @click="changeSubscription"
+      />
+      <BaseButton
+        v-if="wikiPage.canExportPdf"
+        icon="file-pdf"
+        :is-loading="isExportingPdf"
+        :label="t('Export to PDF')"
+        only-icon
+        type="primary-text"
+        @click="downloadPdf"
+      />
+      <BaseButton
+        v-if="wikiPage.canExportToDocuments"
+        icon="file-export"
+        :is-loading="isExportingToDocuments"
+        :label="t('Export to documents')"
+        only-icon
+        type="primary-text"
+        @click="exportToDocuments"
+      />
+      <BaseButton
+        v-if="wikiPage.canPrint"
+        icon="file-text"
+        :label="t('Print')"
+        only-icon
+        type="primary-text"
+        @click="printPage"
+      />
+      <BaseButton
+        v-if="wikiPage.canDelete"
+        icon="delete"
+        :is-loading="isManaging"
+        :label="t('Delete page')"
+        only-icon
+        type="danger-text"
+        @click="confirmDeletePage"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
@@ -265,19 +211,15 @@
         />
 
         <div
-          class="break-words text-gray-90 [&_a]:font-medium [&_img]:max-w-full [&_table]:max-w-full"
+          class="break-words text-gray-90 [&_a]:font-semibold [&_img]:max-w-full [&_table]:max-w-full"
           @click="handleContentClick"
           dir="auto"
           v-html="wikiPage.task"
         ></div>
 
-        <div class="grid gap-2 text-sm text-gray-90 md:grid-cols-2">
-          <span v-if="formattedAssignmentStart">
-            {{ t("Start date") }}: {{ formattedAssignmentStart }}
-          </span>
-          <span v-if="formattedAssignmentEnd">
-            {{ t("End date") }}: {{ formattedAssignmentEnd }}
-          </span>
+        <div class="grid gap-2 text-body-2 text-gray-90 md:grid-cols-2">
+          <span v-if="formattedAssignmentStart"> {{ t("Start date") }}: {{ formattedAssignmentStart }} </span>
+          <span v-if="formattedAssignmentEnd"> {{ t("End date") }}: {{ formattedAssignmentEnd }} </span>
           <span>
             {{ t("Allow delayed sending") }}:
             {{ wikiPage.delayedSubmit ? t("Yes") : t("No") }}
@@ -317,64 +259,64 @@
             v-if="Number(wikiPage.assignment) === 1"
             icon="human-male-board"
             size="small"
-            :tooltip="t('Assignment')"
           />
           <BaseIcon
             v-else-if="Number(wikiPage.assignment) === 2"
             icon="account"
             size="small"
-            :tooltip="t('Learner')"
           />
           <BaseIcon
             v-if="wikiPage.hasTask"
             icon="file-text"
             size="small"
-            :tooltip="t('Task')"
           />
           <BaseIcon
             v-if="wikiPage.editLocked"
             icon="lock"
             size="small"
-            :tooltip="t('Locked')"
           />
           <BaseIcon
             v-if="wikiPage.exists && !wikiPage.visible"
             icon="eye-off"
             size="small"
-            :tooltip="t('Invisible')"
           />
         </SectionHeader>
 
         <div
           v-if="wikiPage.exists && wikiPage.content"
-          class="break-words text-gray-90 [&_a]:font-medium [&_img]:max-w-full [&_table]:max-w-full"
+          class="break-words text-gray-90 [&_a]:font-semibold [&_img]:max-w-full [&_table]:max-w-full"
           @click="handleContentClick"
           dir="auto"
           v-html="wikiPage.content"
         ></div>
 
-        <div v-else class="py-8 text-center">
-          <BaseIcon class="mb-3 text-gray-90" icon="information" size="big" />
-          <p class="text-sm italic text-gray-90">
+        <div
+          v-else
+          class="py-8 text-center"
+        >
+          <BaseIcon
+            class="mb-3 text-gray-90"
+            icon="information"
+            size="big"
+          />
+          <p class="text-body-2 italic text-gray-90">
             {{ t("No content") }}
           </p>
         </div>
 
         <div
           v-if="wikiPage.exists"
-          class="space-y-3 border-t border-gray-20 pt-4"
+          class="space-y-3 border-t border-gray-25 pt-4"
         >
           <div
             v-if="wikiPage.categories?.length"
             class="flex flex-wrap items-center gap-2"
           >
-            <span class="text-sm font-medium text-gray-90">
-              {{ t("Categories") }}:
-            </span>
+            <span class="text-body-2 font-semibold text-gray-90"> {{ t("Categories") }}: </span>
             <router-link
               v-for="category in wikiPage.categories"
               :key="category.id"
-              class="rounded-full border border-primary-border px-3 py-1 text-xs font-medium text-primary hover:underline"
+              class="rounded-full border border-primary-border px-3 py-1 text-caption font-semibold text-primary hover:underline"
               :title="category.pathTitle || category.title"
               :to="getCategorySearchRoute(category.id)"
             >
@@ -382,9 +324,7 @@
             </router-link>
           </div>
 
-          <div
-            class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-90"
-          >
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-body-2 text-gray-90">
             <span>{{ t("Progress") }}: {{ wikiPage.progress }}%</span>
             <span>{{ t("Rating") }}: {{ wikiPage.score ?? 0 }}</span>
             <span>{{ t("Words") }}: {{ wikiPage.wordCount }}</span>
@@ -405,15 +345,14 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
-import { useConfirmation } from "../../composables/useConfirmation";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import wikiService from "../../services/wikiService";
+import { computed, onMounted, reactive, ref, watch } from "vue"
+import { useI18n } from "vue-i18n"
+import { useRoute, useRouter } from "vue-router"
+import { useConfirmation } from "../../composables/useConfirmation"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import wikiService from "../../services/wikiService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

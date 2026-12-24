@@ -277,8 +277,8 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                             $sql_session = "INSERT INTO $tbl_session SET
                                     name = '".Database::escape_string($session_name)."',
                                     id_coach = '$coach_id',
-                                    access_start_date = '$date_start',
-                                    access_end_date = '$date_end',
+                                    access_start_date = '".Database::escape_string($date_start)."',
+                                    access_end_date = '".Database::escape_string($date_end)."',
                                     visibility = '$visibilityAfterExpirationPerSession',
                                     ".(!empty($session_category_id) ? "session_category_id = '{$session_category_id}'," : "")."
                                     session_admin_id=".api_get_user_id();
@@ -294,8 +294,8 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                                 $sql_session = "INSERT INTO $tbl_session SET
                                         name = '".Database::escape_string($session_name)."',
                                         id_coach = '$coach_id',
-                                        access_start_date = '$date_start',
-                                        access_end_date = '$date_end',
+                                        access_start_date = '".Database::escape_string($date_start)."',
+                                        access_end_date = '".Database::escape_string($date_end)."',
                                         visibility = '$visibilityAfterExpirationPerSession',
                                         ".(!empty($session_category_id) ? "session_category_id = '{$session_category_id}'," : "")."
                                         session_admin_id=".api_get_user_id();
@@ -306,13 +306,13 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                                 // if the session already exists - update it.
                                 $sql_session = "UPDATE $tbl_session SET
                                         id_coach = '$coach_id',
-                                        access_start_date = '$date_start',
-                                        access_end_date = '$date_end',
+                                        access_start_date = '".Database::escape_string($date_start)."',
+                                        access_end_date = '".Database::escape_string($date_end)."',
                                         visibility = '$visibilityAfterExpirationPerSession',
                                         session_category_id = '$session_category_id'
-                                    WHERE name = '$session_name'";
+                                    WHERE name = '".Database::escape_string($session_name)."'";
                                 $rs_session = Database::query($sql_session);
-                                $session_id = Database::query("SELECT id FROM $tbl_session WHERE name='$session_name'");
+                                $session_id = Database::query("SELECT id FROM $tbl_session WHERE name='".Database::escape_string($session_name)."'");
                                 list($session_id) = Database::fetch_array($session_id);
                                 Database::query("DELETE FROM $tbl_session_user WHERE session_id ='$session_id'");
                                 Database::query("DELETE FROM $tbl_session_course WHERE session_id='$session_id'");

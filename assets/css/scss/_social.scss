@@ -8,14 +8,14 @@
   .menu-item {
     @apply block;
     padding: 0.5rem 1rem;
-    color: var(--text-color, #333);
+    color: var(--text-color, theme("colors.gray.90"));
     text-decoration: none;
     transition: background-color 0.2s;
     font-weight: 500;
   }
 
   .menu-item.active {
-    background-color: var(--active-bg-color, #f0f0f0);
+    background-color: var(--active-bg-color, theme("colors.gray.15"));
   }
 
   .menu-item i {
@@ -32,7 +32,7 @@
     white-space: nowrap;
     vertical-align: baseline;
     border-radius: 0.25rem;
-    background-color: var(--badge-bg-color, #f76c6c);
+    background-color: var(--badge-bg-color, rgb(var(--color-danger-base)));
     margin-inline-start: 0.5rem;
   }
 
@@ -41,11 +41,11 @@
   }
 
   .active {
-    background-color: #eee;
+    background-color: theme("colors.gray.20");
   }
 
   .nav li.active a {
-    color: #333;
+    color: theme("colors.gray.90");
   }
 
   .badge {
@@ -58,8 +58,8 @@
     white-space: nowrap;
     vertical-align: baseline;
     border-radius: 0.25rem;
-    background-color: #f0ad4e;
-    color: #fff;
+    background-color: rgb(var(--color-warning-base));
+    color: theme("colors.gray.90");
   }
 }
 
@@ -116,7 +116,7 @@
   }
 
   .list-group-item:hover {
-    background-color: #f0f0f0;
+    background-color: theme("colors.gray.15");
   }
 
   .input-group {
@@ -146,7 +146,7 @@
   }
 
   .friend-item:not(:last-child) {
-    border-bottom: 1px solid #eaeaea;
+    border-bottom: 1px solid theme("colors.gray.25");
   }
 }
 
@@ -178,7 +178,7 @@
 .user-rel-user-search {
   .user-card {
     @apply flex items-center;
-    border-bottom: 1px solid #e1e1e1;
+    border-bottom: 1px solid theme("colors.gray.25");
     padding: 10px 0;
   }
 
@@ -223,22 +223,22 @@
   }
 
   .invite-button {
-    background-color: #3498db;
+    background-color: rgb(var(--color-primary-base));
     color: white;
   }
 
   .invite-button:hover {
-    background-color: #2980b9;
+    background-color: rgb(var(--color-primary-gradient));
     box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.24), 0 2px 10px 0 rgba(0, 0, 0, 0.19);
   }
 
   .message-button {
-    background-color: #f39c12;
-    color: white;
+    background-color: rgb(var(--color-warning-base));
+    color: theme("colors.gray.90");
   }
 
   .message-button:hover {
-    background-color: #e67e22;
+    background-color: rgb(var(--color-warning-gradient));
     box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.24), 0 2px 10px 0 rgba(0, 0, 0, 0.19);
   }
 }
@@ -272,7 +272,7 @@
   }
 
   .group-card {
-    border: 1px solid #dee2e6;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 0.25rem;
     overflow: hidden;
     transition: box-shadow 0.3s;
@@ -283,7 +283,7 @@
   }
 
   .group-image {
-    background-color: #f8f9fa;
+    background-color: theme("colors.gray.10");
     @apply flex items-center;
     justify-content: center;
     padding: 2rem;
@@ -301,14 +301,14 @@
 
   .group-description {
     font-size: 1rem;
-    color: #6c757d;
+    color: theme("colors.gray.90");
   }
 
   .p-button-text {
     @apply block;
     margin-top: 1rem;
     text-align: center;
-    color: var(--primary-color, #007bff);
+    color: var(--primary-color, rgb(var(--color-primary-base)));
     font-weight: bold;
   }
 
@@ -319,7 +319,7 @@
   }
 
   .social-groups-container .create-group-button {
-    background-color: #5c6bc0;
+    background-color: rgb(var(--color-primary-base));
     color: white;
     padding: 0.5rem 1rem;
     border: none;
@@ -330,7 +330,7 @@
   }
 
   .social-groups-container .create-group-button:hover {
-    background-color: #3949ab;
+    background-color: rgb(var(--color-primary-gradient));
   }
 
   .social-group-tabs .p-tabview-nav {
@@ -340,8 +340,8 @@
 
   .social-group-tabs .p-tabview-nav .p-tabview-selected {
     @apply bg-white;
-    border-color: #e0e0e0;
-    border-bottom: 2px solid #3949ab;
+    border-color: theme("colors.gray.25");
+    border-bottom: 2px solid rgb(var(--color-primary-gradient));
   }
 
   .social-group-tabs .p-tabview-nav .p-tabview-selected a {
@@ -351,7 +351,7 @@
   .group-list .group-item {
     @apply flex items-center;
     padding: 1rem;
-    border-bottom: 1px solid #e0e0e0;
+    border-bottom: 1px solid theme("colors.gray.25");
   }
 
   .group-list .group-item .mdi {
@@ -372,7 +372,7 @@
   .group-list .group-item .group-details .group-info {
     @apply flex items-center;
     font-size: 0.875rem;
-    color: #666;
+    color: theme("colors.gray.90");
   }
 
   .group-list .group-item .group-details .group-info .group-member-count {
@@ -386,7 +386,7 @@
 
   .social-group-tabs .p-tabview-nav .p-tabview-selected .tab-header {
     font-weight: bold;
-    border-bottom: 3px solid #1976D2;
+    border-bottom: 3px solid rgb(var(--color-primary-base));
   }
 
   .social-group-tabs .p-tabview-nav .p-tabview-selected {
@@ -401,12 +401,12 @@
   }
 
   .tab:hover {
-    border-bottom: 2px solid #d1d5db;
+    border-bottom: 2px solid theme("colors.gray.25");
   }
 
   .tab-active {
-    border-bottom: 2px solid #3b82f6;
-    color: #3b82f6;
+    border-bottom: 2px solid rgb(var(--color-primary-base));
+    color: rgb(var(--color-primary-base));
     font-weight: bold;
   }
 }
@@ -423,7 +423,7 @@
   }
 
   .group-description {
-    color: #666;
+    color: theme("colors.gray.90");
   }
 
   .discussions-header {
@@ -443,7 +443,7 @@
     justify-content: space-between;
     @apply items-center;
     padding: 20px 0;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid theme("colors.gray.25");
   }
 
   .discussion-content {
@@ -504,12 +504,12 @@
   }
 
   .discussions-container {
-    border-top: 1px solid #ccc;
+    border-top: 1px solid theme("colors.gray.25");
   }
 
   .discussion-info {
     font-size: 0.9em;
-    color: #666;
+    color: theme("colors.gray.90");
   }
 
   .mdi {
@@ -519,7 +519,7 @@
   }
 
   .members-container {
-    border-top: 1px solid #ccc;
+    border-top: 1px solid theme("colors.gray.25");
   }
 
   .group-members {
@@ -543,7 +543,7 @@
   }
 
   .member-card {
-    border: 1px solid #ccc;
+    border: 1px solid theme("colors.gray.25");
     padding: 10px;
     text-align: center;
   }
@@ -569,30 +569,30 @@
   }
 
   .member-role {
-    color: #666;
+    color: theme("colors.gray.90");
   }
 
   .member-item {
     padding: 16px;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid theme("colors.gray.25");
     @apply flex items-center;
   }
 
   .member-name {
     font-size: 1.2em;
-    color: #333;
+    color: theme("colors.gray.90");
   }
 
   .member-role {
     font-size: 0.9em;
-    color: #666;
+    color: theme("colors.gray.90");
   }
 
   .tabs {
     list-style-type: none;
     padding: 0;
     @apply flex;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid theme("colors.gray.25");
   }
 
   .tabs li {
@@ -602,13 +602,13 @@
   }
 
   .tabs li.active {
-    border-top-color: #007bff;
-    background-color: #f8f9fa;
+    border-top-color: rgb(var(--color-primary-base));
+    background-color: theme("colors.gray.10");
   }
 
   .tab-content {
     padding: 20px;
-    border: 1px solid #ccc;
+    border: 1px solid theme("colors.gray.25");
     border-top: none;
   }
 }
@@ -635,13 +635,13 @@
   }
 
   .list-header {
-    background-color: #f5f5f5;
+    background-color: theme("colors.gray.15");
     padding: 10px;
     border-radius: 5px;
   }
 
   .list-content {
-    border: 1px solid #ddd;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 5px;
     padding: 10px;
     height: 300px;
@@ -675,7 +675,7 @@
 
   .invite-btn, .remove-btn {
     border: none;
-    background-color: #5cb85c;
+    background-color: rgb(var(--color-success-base));
     color: white;
     padding: 5px 10px;
     border-radius: 5px;
@@ -683,13 +683,13 @@
   }
 
   .remove-btn {
-    background-color: #d9534f;
+    background-color: rgb(var(--color-danger-base));
   }
 
   .send-invites-btn {
     width: 100%;
     padding: 10px 20px;
-    background-color: #0275d8;
+    background-color: rgb(var(--color-primary-base));
     color: white;
     border: none;
     border-radius: 5px;
@@ -697,7 +697,7 @@
   }
 
   .send-invites-btn:hover {
-    background-color: #025aa5;
+    background-color: rgb(var(--color-primary-gradient));
   }
 
   .invited-users-container {
@@ -715,9 +715,9 @@
     flex-direction: column;
     @apply items-center;
     padding: 10px;
-    border: 1px solid #ddd;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 5px;
-    background-color: #f9f9f9;
+    background-color: theme("colors.gray.10");
   }
 
   .user-avatar {
@@ -741,7 +741,7 @@
 .user-profile-card {
   .extra-info-container {
     margin-top: 0;
-    background: #f5f5f5;
+    background: theme("colors.gray.15");
     padding: 0;
     border-radius: 0.5rem;
     text-align: start;
@@ -812,7 +812,7 @@
     height: 100px;
     padding: 10px;
     margin-bottom: 20px;
-    border: 1px solid #ccc;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 4px;
     resize: none;
   }
@@ -821,7 +821,7 @@
     width: 100%;
     padding: 10px 20px;
     border: none;
-    background-color: #007bff;
+    background-color: rgb(var(--color-primary-base));
     color: white;
     border-radius: 4px;
     cursor: pointer;
@@ -829,7 +829,7 @@
   }
 
   .invitation-modal-send:hover {
-    background-color: #0056b3;
+    background-color: rgb(var(--color-primary-gradient));
   }
 
   .group-card {
@@ -857,7 +857,7 @@
 
   .group-info p {
     font-size: 0.875rem;
-    color: #666;
+    color: theme("colors.gray.90");
   }
 
   .message-modal-overlay {
@@ -914,7 +914,7 @@
     width: 100%;
     padding: 10px;
     margin-bottom: 15px;
-    border: 1px solid #CCC;
+    border: 1px solid theme("colors.gray.25");
     border-radius: 4px;
   }
 
@@ -927,7 +927,7 @@
     width: 100%;
     padding: 10px;
     border: none;
-    background-color: #007bff;
+    background-color: rgb(var(--color-primary-base));
     color: white;
     border-radius: 4px;
     cursor: pointer;
@@ -935,7 +935,7 @@
   }
 
   .message-modal-send:hover {
-    background-color: #0056b3;
+    background-color: rgb(var(--color-primary-gradient));
   }
 }
 
@@ -945,7 +945,7 @@
   }
 
   .invitation-item {
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid theme("colors.gray.25");
     padding-bottom: 1rem;
     margin-bottom: 1rem;
   }
@@ -981,7 +981,7 @@
 .social-group-messages {
   .message-item {
     @apply flex;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid theme("colors.gray.25");
     padding: 10px;
     align-items: flex-start;
   }
@@ -1034,7 +1034,7 @@
 
 #social-wall-container {
   .tab-active:hover {
-    @apply bg-primary/90;
+    @apply opacity-90;
   }
 
   .tab:disabled {
@@ -1140,7 +1140,7 @@
   /* Legacy .tabs list variant */
   .tabs li.active {
     border-top-color: var(--ui-primary) !important;
-    background-color: #f8f9fa; /* keep strip readable */
+    background-color: theme("colors.gray.10"); /* keep strip readable */
     color: var(--ui-primary) !important;
   }
 

@@ -702,7 +702,7 @@ class ChamiloHelper
                 echo '<input type="hidden" name="legal_accept" value="1">';
             } else {
                 echo '<label class="flex items-start space-x-2">';
-                echo '<input type="checkbox" name="legal_accept" value="1" required class="rounded border-gray-300 text-primary focus:ring-primary">';
+                echo '<input type="checkbox" name="legal_accept" value="1" required class="rounded border-gray-50 text-primary focus:ring-primary">';
                 echo '<span class="text-gray-90 text-sm">'.Container::getTranslator()->trans('I have read and agree to the').' ';
                 echo '<a href="tc.php?preview=1" target="_blank" class="text-primary hover:underline">'.Container::getTranslator()->trans('Terms and Conditions').'</a>';
                 echo '</span>';

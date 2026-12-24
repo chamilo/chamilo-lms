@@ -2,10 +2,10 @@
 // Styles for tracking / reporting pages (courseLog, resources, events, groups, my_space course)
 
 // Shared color tokens
-$reporting-border: #e5e7eb;
-$reporting-bg-light: #f9fafb;
+$reporting-border: theme("colors.gray.25");
+$reporting-bg-light: theme("colors.gray.10");
 $reporting-bg-card: #ffffff;
-$reporting-text-muted: #4b5563;
+$reporting-text-muted: theme("colors.gray.90");
 
 // -------------------------------------
 // 1) Generic cards & containers
@@ -57,12 +57,12 @@ $reporting-text-muted: #4b5563;
   transition: background-color 0.15s ease, color 0.15s ease;
 
   &:hover {
-    background-color: #f3f4f6;
+    background-color: theme("colors.gray.15");
   }
 
   &.course-log-nav-link--active,
   &--active {
-    background-color: #111827;
+    background-color: theme("colors.gray.90");
     color: #ffffff;
 
     .course-log-nav-icon {
@@ -249,7 +249,7 @@ $reporting-text-muted: #4b5563;
     font-weight: 600;
     margin: 0;
     font-size: 13px;
-    color: #374151;
+    color: theme("colors.gray.90");
     padding-top: 4px;
   }
 
@@ -320,7 +320,7 @@ $reporting-text-muted: #4b5563;
   label {
     font-weight: 600;
     font-size: 13px;
-    color: #374151;
+    color: theme("colors.gray.90");
     margin-bottom: 2px;
   }
 
@@ -366,7 +366,7 @@ $reporting-text-muted: #4b5563;
     }
 
     tr:nth-child(even) td {
-      background: #fdfdfd;
+      background: theme("colors.gray.5");
     }
   }
 }
@@ -426,7 +426,7 @@ $reporting-text-muted: #4b5563;
   &__title {
     font-weight: 600;
     font-size: 14px;
-    color: #111827;
+    color: theme("colors.gray.90");
   }
 
   &__subsection-title {
@@ -446,9 +446,9 @@ $reporting-text-muted: #4b5563;
 .boss_column {
   @apply flex;
   flex-direction: column;
-  background-color: #f9fafb;
+  background-color: theme("colors.gray.10");
   border-radius: 0.75rem;
-  border: 1px solid #e5e7eb;
+  border: 1px solid theme("colors.gray.25");
   padding: 0.75rem 1rem;
   margin-inline-end: 1rem;
   margin-bottom: 1rem;
@@ -468,7 +468,7 @@ $reporting-text-muted: #4b5563;
 
 .boss_column .add_user {
   margin-top: 0.75rem;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid theme("colors.gray.25");
   padding-top: 0.5rem;
 }
 
@@ -493,28 +493,28 @@ $reporting-text-muted: #4b5563;
 }
 
 .reporting-admin-card {
-  border-color: #e5e7eb !important;
+  border-color: theme("colors.gray.25") !important;
   border-width: 1px !important;
 }
 
 .reporting-admin-card .panel,
 .reporting-admin-card fieldset {
-  border-color: #e5e7eb !important;
+  border-color: theme("colors.gray.25") !important;
 }
 
 .admin-report-card-active {
-  border-color: #0284c7 !important;
-  background-color: #e0f2fe !important;
+  border-color: rgb(var(--color-primary-base)) !important;
+  background-color: rgb(var(--color-info-base) / 0.1) !important;
 }
 
 .reporting-admin-card {
-  border-color: #e5e7eb !important;
+  border-color: theme("colors.gray.25") !important;
   border-width: 1px !important;
 }
 
 .reporting-admin-card .panel,
 .reporting-admin-card fieldset {
-  border-color: #e5e7eb !important;
+  border-color: theme("colors.gray.25") !important;
 }
 .course-log-session-list {
   list-style: none;

@@ -95,7 +95,7 @@
     }
 
     .fc-prev-button {
-      @apply border-e-white/30;
+      @apply border-e-white;
     }
   }
 
@@ -236,7 +236,7 @@
     }
 
     .p-button:first-child {
-      @apply rounded-e-none border-e-white/30;
+      @apply rounded-e-none border-e-white;
     }
 
     .p-button:last-child {
@@ -345,7 +345,7 @@
   @apply relative overflow-hidden rounded-lg border border-gray-25 bg-white;
 
   &__loading {
-    @apply absolute inset-0 z-20 flex items-center justify-center gap-3 bg-white/70 text-gray-50;
+    @apply absolute inset-0 z-20 flex items-center justify-center gap-3 bg-overlay text-gray-90;
   }
 
   &__header {

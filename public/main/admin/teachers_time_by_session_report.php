@@ -23,7 +23,9 @@ $em = Database::getManager();
 if (api_is_platform_admin()) {
     $sessionsInfo = SessionManager::get_sessions_list();
 } elseif (api_is_session_admin()) {
-    $sessionsInfo = SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN);
+    // Both lists are indexed by session id. A session administrator can also coach sessions of others.
+    $sessionsInfo = SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN)
+        + Tracking::get_sessions_coached_by_user(api_get_user_id());
 } else {
     $sessionsInfo = Tracking::get_sessions_coached_by_user(api_get_user_id());
 }

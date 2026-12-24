@@ -144,7 +144,7 @@ final class CourseGroupWriter
                 ->set('f.forumGroupPublicPrivate', ':visibility')
                 ->where('f.forumOfGroup = :group')
                 ->setParameter('visibility', $forumVisibility)
-                ->setParameter('group', $groupId)
+                ->setParameter('group', (string) $groupId)
                 ->getQuery()
                 ->execute()
             ;
@@ -169,7 +169,7 @@ final class CourseGroupWriter
         $this->entityManager->createQueryBuilder()
             ->delete(CForum::class, 'f')
             ->where('f.forumOfGroup = :group')
-            ->setParameter('group', $groupId)
+            ->setParameter('group', (string) $groupId)
             ->getQuery()
             ->execute()
         ;

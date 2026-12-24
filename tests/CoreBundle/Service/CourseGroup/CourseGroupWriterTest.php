@@ -148,6 +148,23 @@ final class CourseGroupWriterTest extends KernelTestCase
         self::assertNull($this->getForum($group));
     }
 
+    /**
+     * MySQL refuses to compare such a column with a number in an update or a deletion.
+     */
+    public function testForumsWithAnEmptyGroupDoNotGetInTheWay(): void
+    {
+        $group = $this->createGroup(null, 0);
+        $other = $this->getForum($this->createGroup(null, 0));
+        $other?->setForumOfGroup('');
+        $this->getEntityManager()->flush();
+
+        $this->writer->updateGroup((int) $group->getIid(), 'Renamed', '', new CourseGroupSettings(forumState: CGroup::TOOL_PRIVATE));
+        self::assertSame('private', $this->getForum($group)?->getForumGroupPublicPrivate());
+
+        $this->writer->deleteGroup($group);
+        self::assertNotNull($this->getEntityManager()->getRepository(CForum::class)->find($other?->getIid()));
+    }
+
     private function createCategory(int $maxStudent = 8): CGroupCategory
     {
         return $this->writer->createCategory(

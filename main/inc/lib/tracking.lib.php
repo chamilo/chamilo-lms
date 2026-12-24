@@ -589,7 +589,7 @@ class Tracking
                     // Selecting the exe_id from stats attempts tables in order to look the max score value.
                     $sql = 'SELECT * FROM '.$tblStatsExercises.'
                             WHERE
-                                exe_exo_id="'.$row['path'].'" AND
+                                exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                 exe_user_id="'.$userId.'" AND
                                 orig_lp_id = "'.$lpId.'" AND
                                 orig_lp_item_id = "'.$row['myid'].'" AND
@@ -665,7 +665,7 @@ class Tracking
                             $sql = 'SELECT SUM(exe_duration) exe_duration
                                     FROM '.$tblStatsExercises.'
                                     WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$userId.'" AND
                                         orig_lp_id = "'.$lpId.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND
@@ -709,7 +709,7 @@ class Tracking
                         if ('quiz' === $row['item_type']) {
                             $sql = 'SELECT * FROM '.$tblStatsExercises.'
                                      WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$userId.'" AND
                                         orig_lp_id = "'.$lpId.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND
@@ -1573,7 +1573,7 @@ class Tracking
                     // Selecting the exe_id from stats attempts tables in order to look the max score value.
                     $sql = 'SELECT * FROM '.$tbl_stats_exercices.'
                             WHERE
-                                exe_exo_id="'.$row['path'].'" AND
+                                exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                 exe_user_id="'.$user_id.'" AND
                                 orig_lp_id = "'.$lp_id.'" AND
                                 orig_lp_item_id = "'.$row['myid'].'" AND
@@ -1652,7 +1652,7 @@ class Tracking
                             $sql = 'SELECT SUM(exe_duration) exe_duration
                                     FROM '.$tbl_stats_exercices.'
                                     WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$user_id.'" AND
                                         orig_lp_id = "'.$lp_id.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND
@@ -1728,7 +1728,7 @@ class Tracking
                         if ($row['item_type'] === 'quiz') {
                             $sql = 'SELECT * FROM '.$tbl_stats_exercices.'
                                      WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$user_id.'" AND
                                         orig_lp_id = "'.$lp_id.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND
@@ -4431,7 +4431,7 @@ class Tracking
                             $sql = 'SELECT SUM(exe_duration) exe_duration
                                     FROM '.$trackExercises.'
                                     WHERE
-                                        exe_exo_id="'.$row['path'].'" AND
+                                        exe_exo_id="'.Database::escape_string($row['path']).'" AND
                                         exe_user_id="'.$student_id.'" AND
                                         orig_lp_id = "'.$lp_id.'" AND
                                         orig_lp_item_id = "'.$row['myid'].'" AND

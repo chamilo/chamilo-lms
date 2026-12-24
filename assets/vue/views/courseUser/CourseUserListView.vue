@@ -1,139 +1,89 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Users')" />
+    <SectionHeader :title="t('Users')">
+      <BaseButton
+        v-if="permissions.canSubscribe"
+        :label="t('Add')"
+        :route="buildSubscribeRoute()"
+        icon="user-add"
+        type="success"
+      />
+      <BaseButton
+        v-if="permissions.canInviteByEmail"
+        :label="t('Invite by email')"
+        :route="buildInvitationRoute()"
+        icon="email-outline"
+        only-icon
+        type="success-text"
+      />
+      <BaseButton
+        v-if="permissions.canImport"
+        :label="t('Import users list')"
+        :route="buildImportRoute()"
+        icon="import"
+        only-icon
+        type="success-text"
+      />
+      <BaseButton
+        v-if="permissions.canManage"
+        :label="t('CSV export')"
+        icon="file-delimited-outline"
+        only-icon
+        type="primary-text"
+        @click="exportFile('csv')"
+      />
+      <BaseButton
+        v-if="permissions.canManage"
+        :label="t('Excel export')"
+        icon="file-excel"
+        only-icon
+        type="primary-text"
+        @click="exportFile('xlsx')"
+      />
+      <BaseButton
+        v-if="permissions.canManage"
+        :label="t('Export to PDF')"
+        icon="file-pdf"
+        only-icon
+        type="primary-text"
+        @click="exportFile('pdf')"
+      />
+      <BaseButton
+        v-if="permissions.showSessionManagement"
+        :label="t('Course sessions')"
+        :route="buildSessionsRoute()"
+        icon="sessions"
+        only-icon
+        type="primary-text"
+      />
+      <BaseButton
+        :label="searchVisible ? t('Hide search') : t('Search')"
+        :icon="searchVisible ? 'close' : 'search'"
+        only-icon
+        type="primary-text"
+        @click="searchVisible = !searchVisible"
+      />
+    </SectionHeader>
 
-    <BaseToolbar>
-      <template #start>
-        <div
-          v-if="permissions.showSubscriptionTabs"
-          class="flex flex-wrap items-center gap-2"
-        >
-          <BaseButton
-            :label="t('Learners')"
-            icon="account"
-            :type="userType === STUDENT ? 'primary' : 'primary-text'"
-            @click="changeType(STUDENT)"
-          />
-          <BaseButton
-            :label="t('Teachers')"
-            icon="human-male-board"
-            :type="userType === TEACHER ? 'primary' : 'primary-text'"
-            @click="changeType(TEACHER)"
-          />
-          <BaseButton
-            :label="t('Groups')"
-            :route="buildGroupsRoute()"
-            icon="join-group"
-            type="primary-text"
-          />
-          <BaseButton
-            v-if="permissions.showClasses"
-            :label="t('Classes')"
-            :route="buildClassesRoute()"
-            icon="sessions"
-            type="primary-text"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="flex flex-wrap items-center gap-2">
-          <BaseButton
-            v-if="permissions.canSubscribe"
-            :label="t('Add')"
-            :route="buildSubscribeRoute()"
-            icon="user-add"
-            only-icon
-            size="normal"
-            :tooltip="t('Add')"
-            type="success"
-          />
-          <BaseButton
-            v-if="permissions.canInviteByEmail"
-            :label="t('Invite by email')"
-            :route="buildInvitationRoute()"
-            icon="email-outline"
-            only-icon
-            size="normal"
-            :tooltip="t('Invite by email')"
-            type="success"
-          />
-          <BaseButton
-            v-if="permissions.canImport"
-            :label="t('Import users list')"
-            :route="buildImportRoute()"
-            icon="import"
-            only-icon
-            size="normal"
-            :tooltip="t('Import users list')"
-            type="success"
-          />
-          <BaseButton
-            v-if="permissions.canManage"
-            :label="t('CSV export')"
-            icon="file-delimited-outline"
-            only-icon
-            size="normal"
-            :tooltip="t('CSV export')"
-            type="primary"
-            @click="exportFile('csv')"
-          />
-          <BaseButton
-            v-if="permissions.canManage"
-            :label="t('Excel export')"
-            icon="file-excel"
-            only-icon
-            size="normal"
-            :tooltip="t('Excel export')"
-            type="primary"
-            @click="exportFile('xlsx')"
-          />
-          <BaseButton
-            v-if="permissions.canManage"
-            :label="t('Export to PDF')"
-            icon="file-pdf"
-            only-icon
-            size="normal"
-            :tooltip="t('Export to PDF')"
-            type="primary"
-            @click="exportFile('pdf')"
-          />
-          <BaseButton
-            v-if="permissions.showSessionManagement"
-            :label="t('Course sessions')"
-            :route="buildSessionsRoute()"
-            icon="sessions"
-            only-icon
-            size="normal"
-            :tooltip="t('Course sessions')"
-            type="primary"
-          />
-          <BaseButton
-            :label="searchVisible ? t('Hide search') : t('Search')"
-            :icon="searchVisible ? 'close' : 'search'"
-            only-icon
-            size="normal"
-            :tooltip="searchVisible ? t('Hide search') : t('Search')"
-            type="primary"
-            @click="searchVisible = !searchVisible"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <CourseUserTabs
+      v-if="permissions.showSubscriptionTabs"
+      :active="userType === TEACHER ? 'teachers' : 'learners'"
+      :show-classes="permissions.showClasses"
+    />
 
     <form
       v-if="searchVisible"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       @submit.prevent="applySearch"
     >
       <div class="flex flex-col gap-3 md:flex-row md:items-start">
-        <BaseInputText
-          id="course-user-search"
-          v-model="searchDraft"
-          class="flex-1"
-          :label="t('Search users')"
-          name="search"
-        />
+        <div class="flex-1">
+          <BaseInputText
+            id="course-user-search"
+            v-model="searchDraft"
+            :label="t('Search users')"
+            name="search"
+          />
+        </div>
         <BaseSelect
           id="course-user-active-filter"
           v-model="activeDraft"
@@ -152,16 +102,16 @@
           <BaseButton
             :label="t('Clear search')"
             icon="close"
-            type="secondary"
+            type="tertiary-alternative"
             @click="clearSearch"
           />
         </div>
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="warningMessage"
-      class="rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800"
+      type="warning"
     >
       <p>{{ warningMessage }}</p>
       <p
@@ -170,7 +120,7 @@
       >
         {{ t("User subscriptions are limited through your course properties. To increase your limit, get a") }}
         <a
-          class="font-semibold text-primary underline"
+          class="font-semibold underline"
           href="/resources/courses/new"
         >
           {{ t("pro plan") }}
@@ -181,27 +131,13 @@
           )
         }}
       </p>
-    </div>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
+    </BaseMessage>
 
     <div
       v-if="selectedUserIds.length > 0 && permissions.canUnsubscribe"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-20 bg-white px-4 py-3 shadow-sm"
+      class="flex flex-wrap items-center justify-between gap-3"
     >
-      <span class="font-semibold text-gray-800">
+      <span class="font-semibold text-gray-90">
         {{ t("{0} users selected", [selectedUserIds.length]) }}
       </span>
       <div class="flex flex-wrap gap-2">
@@ -330,9 +266,10 @@
         :header="t('Status')"
       >
         <template #body="{ data }">
-          <span class="rounded-full bg-gray-100 px-2 py-1 text-xs text-gray-700">
-            {{ t(data.status) }}
-          </span>
+          <BaseTag
+            :label="t(data.status)"
+            type="neutral"
+          />
         </template>
       </Column>
 
@@ -353,9 +290,10 @@
         :header="t('Course access')"
       >
         <template #body="{ data }">
-          <span :class="data.courseAccessEnabled ? 'text-success' : 'text-danger'">
-            {{ data.courseAccessEnabled ? t("Enabled") : t("Disabled") }}
-          </span>
+          <BaseTag
+            :label="data.courseAccessEnabled ? t('Enabled') : t('Disabled')"
+            :type="data.courseAccessEnabled ? 'success' : 'danger'"
+          />
         </template>
       </Column>
 
@@ -411,7 +349,6 @@
             <BaseButton
               v-if="permissions.canChangeCourseAccess && data.canChangeCourseAccess"
               :label="courseAccessActionLabel(data)"
-              :tooltip="courseAccessActionLabel(data)"
               :icon="data.courseAccessEnabled ? 'eye-off' : 'eye-on'"
               only-icon
               size="small"
@@ -437,35 +374,36 @@
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
-import { useRoute, useRouter } from "vue-router"
+import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseUserService from "../../services/courseUserService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import CourseUserTabs from "../../components/courseUser/CourseUserTabs.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import { useNotification } from "../../composables/notification"
 
 const STUDENT = 5
 const TEACHER = 1
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
-const router = useRouter()
 const { requireConfirmation } = useConfirmation()
 const { cid, sid, gid, contextQuery } = useRouteCourseContext()
 
 const users = ref([])
 const totalItems = ref(0)
 const loading = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const warningMessage = ref("")
 const showUpgradeCta = ref(false)
 const selectedUserIds = ref([])
@@ -535,7 +473,6 @@ function requestParams() {
 
 async function loadUsers() {
   loading.value = true
-  errorMessage.value = ""
 
   try {
     const response = await courseUserService.getList(requestParams())
@@ -564,16 +501,10 @@ async function loadUsers() {
     selectedUserIds.value = selectedUserIds.value.filter((id) => users.value.some((user) => user.id === id))
   } catch (error) {
     console.error("[CourseUser] Failed to load course users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
-}
-
-function changeType(type) {
-  selectedUserIds.value = []
-  page.value = 1
-  router.push({ name: "CourseUserList", params: route.params, query: { ...contextQuery.value, type } })
 }
 
 function buildSubscribeRoute() {
@@ -593,14 +524,6 @@ function buildInvitationRoute() {
 
 function buildImportRoute() {
   return { name: "CourseUserImport", params: route.params, query: { ...contextQuery.value, type: userType.value } }
-}
-
-function buildGroupsRoute() {
-  return { name: "CourseUserGroups", params: route.params, query: contextQuery.value }
-}
-
-function buildClassesRoute() {
-  return { name: "CourseUserClasses", params: route.params, query: { ...contextQuery.value, type: undefined } }
 }
 
 function buildSessionsRoute() {
@@ -660,17 +583,15 @@ function confirmBulkUnsubscribe() {
 
 async function unsubscribeUsers(userIds) {
   loading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseUserService.unsubscribe(userIds, requestParams())
-    successMessage.value = response.message || t("The selected users have been unsubscribed from the course")
+    showSuccessNotification(response.message || t("The selected users have been unsubscribed from the course"))
     selectedUserIds.value = []
     await loadUsers()
   } catch (error) {
     console.error("[CourseUser] Failed to unsubscribe users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -685,16 +606,14 @@ function confirmTutorChange(user) {
 
 async function setTutor(user) {
   loading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseUserService.setTutor(user.id, !user.isTutor, requestParams())
-    successMessage.value = response.message || t("Update successful")
+    showSuccessNotification(response.message || t("Update successful"))
     await loadUsers()
   } catch (error) {
     console.error("[CourseUser] Failed to update tutor role", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -714,24 +633,20 @@ function confirmCourseAccessChange(user) {
 
 async function setCourseAccess(user) {
   loading.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
 
   try {
     const response = await courseUserService.setCourseAccess(user.id, !user.courseAccessEnabled, requestParams())
-    successMessage.value = response.message || t("Update successful")
+    showSuccessNotification(response.message || t("Update successful"))
     await loadUsers()
   } catch (error) {
     console.error("[CourseUser] Failed to change course access", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
 }
 
 async function exportFile(format) {
-  errorMessage.value = ""
-
   try {
     const response = await courseUserService.exportFile(format, requestParams())
     const blob = response?.data instanceof Blob ? response.data : response
@@ -746,7 +661,7 @@ async function exportFile(format) {
     window.URL.revokeObjectURL(url)
   } catch (error) {
     console.error("[CourseUser] Failed to export course users", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   }
 }
 
@@ -768,7 +683,11 @@ function isHidden(field) {
   return hiddenFields.value.includes(field)
 }
 
-watch(userType, () => loadUsers())
+watch(userType, () => {
+  selectedUserIds.value = []
+  page.value = 1
+  loadUsers()
+})
 
 onMounted(() => {
   searchDraft.value = String(route.query.search || "")

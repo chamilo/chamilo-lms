@@ -41,10 +41,10 @@
       <div class="col-span-full">
         <div
           v-if="isLoadingMore"
-          class="flex items-center justify-center gap-3 py-6 text-gray-600"
+          class="flex items-center justify-center gap-3 py-6 text-gray-90"
         >
           <span
-            class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-300 border-t-gray-700"
+            class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-gray-25 border-t-primary"
           ></span>
           <span>{{ t("Loading more courses") }}</span>
         </div>

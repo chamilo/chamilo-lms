@@ -1,23 +1,19 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar v-if="backRoute">
-      <template #end>
-        <BaseButton
-          :label="t('Back')"
-          :route="backRoute"
-          icon="back"
-          only-icon
-          size="normal"
-          :tooltip="t('Back')"
-          type="tertiary-alternative"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Invite by email')">
+      <BaseButton
+        v-if="backRoute"
+        :label="t('Back')"
+        :route="backRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="isSessionContext"
-      class="rounded-xl border border-blue-200 bg-blue-100 p-4 text-sm text-blue-700"
-      role="status"
+      type="info"
     >
       {{
         t(
@@ -25,35 +21,13 @@
           [contextTitle],
         )
       }}
-    </div>
+    </BaseMessage>
 
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-      role="status"
-      aria-live="polite"
+    <form
+      class="flex items-start gap-4"
+      @submit.prevent="sendInvitation"
     >
-      {{ successMessage }}
-    </div>
-
-    <div
-      v-if="actionErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-      aria-live="assertive"
-    >
-      {{ actionErrorMessage }}
-    </div>
-
-    <BaseCard>
-      <template #title>
-        {{ t("Invite by email") }}
-      </template>
-
-      <form
-        class="invitation-send-form flex items-end gap-4"
-        @submit.prevent="sendInvitation"
-      >
+      <div class="max-w-sm grow">
         <BaseInputText
           id="invitation-email"
           v-model="email"
@@ -61,33 +35,31 @@
           name="email"
           type="email"
           required
-          class="max-w-sm grow"
         />
-        <BaseButton
-          :label="t('Send invitation')"
-          icon="email-outline"
-          type="success"
-          is-submit
-          :is-loading="isSending"
-        />
-      </form>
-    </BaseCard>
+      </div>
+      <BaseButton
+        :label="t('Send invitation')"
+        icon="email-outline"
+        type="success"
+        is-submit
+        :is-loading="isSending"
+      />
+    </form>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <BaseTable
       v-else
@@ -101,24 +73,21 @@
       />
       <Column :header="t('Status')">
         <template #body="{ data }">
-          <span
+          <BaseTag
             v-if="data.acceptedAt"
-            class="rounded-full bg-green-100 px-3 py-1 text-xs text-green-700"
-          >
-            {{ t("Accepted") }}
-          </span>
-          <span
+            :label="t('Accepted')"
+            type="success"
+          />
+          <BaseTag
             v-else-if="data.revokedAt"
-            class="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-700"
-          >
-            {{ t("Revoked") }}
-          </span>
-          <span
+            :label="t('Revoked')"
+            type="neutral"
+          />
+          <BaseTag
             v-else
-            class="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700"
-          >
-            {{ t("Pending") }}
-          </span>
+            :label="t('Pending')"
+            type="info"
+          />
         </template>
       </Column>
       <Column :header="t('Sent on')">
@@ -140,7 +109,6 @@
             only-icon
             size="small"
             type="primary-text"
-            :tooltip="t('Copy')"
             @click="copyInvitationLink(data)"
           />
           <BaseButton
@@ -151,7 +119,6 @@
             only-icon
             size="small"
             type="danger-text"
-            :tooltip="t('Revoke')"
             @click="confirmRevoke(data)"
           />
         </template>
@@ -165,15 +132,18 @@ import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
 import courseInvitationService from "../../services/courseInvitationService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { abbreviatedDatetime } = useFormatDate()
 const { requireConfirmation } = useConfirmation()
@@ -183,8 +153,6 @@ const isLoading = ref(false)
 const isSending = ref(false)
 const revokingId = ref(null)
 const errorMessage = ref("")
-const actionErrorMessage = ref("")
-const successMessage = ref("")
 const isSessionContext = ref(false)
 const contextTitle = ref("")
 const email = ref("")
@@ -254,8 +222,6 @@ async function loadInvitations() {
 }
 
 async function loadAll() {
-  actionErrorMessage.value = ""
-  successMessage.value = ""
   await Promise.all([loadForm(), loadInvitations()])
 }
 
@@ -265,33 +231,29 @@ async function sendInvitation() {
   }
 
   isSending.value = true
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await courseInvitationService.create({ email: email.value }, getContextParams())
     email.value = ""
-    successMessage.value = t("Invitation has been sent")
+    showSuccessNotification(t("Invitation has been sent"))
     await loadAll()
   } catch (error) {
     console.error("Error sending course invitation", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     isSending.value = false
   }
 }
 
 async function copyInvitationLink(invitation) {
-  actionErrorMessage.value = ""
-  successMessage.value = ""
-
   try {
     // navigator.clipboard requires a secure context (HTTPS, or the literal
     // "localhost" host) - plain-HTTP installs (e.g. a custom dev hostname
     // that isn't literally "localhost") don't have it, so this throws there.
     await navigator.clipboard.writeText(invitation.invitationUrl)
-    successMessage.value = t("Copied to clipboard")
+    showSuccessNotification(t("Copied to clipboard"))
   } catch (error) {
     console.error("Error copying invitation link, falling back to prompt", error)
     window.prompt(t("Copy link"), invitation.invitationUrl)
@@ -311,17 +273,16 @@ async function revokeInvitation(invitation) {
   }
 
   revokingId.value = invitation.id
-  actionErrorMessage.value = ""
-  successMessage.value = ""
 
   try {
     await courseInvitationService.revoke(invitation.id, getContextParams())
-    successMessage.value = t("Invitation has been revoked")
+    showSuccessNotification(t("Invitation has been revoked"))
     await loadInvitations()
   } catch (error) {
     console.error("Error revoking course invitation", error)
-    actionErrorMessage.value =
-      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred")
+    showErrorNotification(
+      error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
+    )
   } finally {
     revokingId.value = null
   }
@@ -331,12 +292,3 @@ onMounted(loadAll)
 
 watch(() => [route.query.cid, route.query.sid], loadAll)
 </script>
-
-<style scoped>
-/* BaseInputText's ".field" wrapper carries a global mb-5 for stacked forms;
-   it has no counterpart on BaseButton, which throws off items-end alignment
-   in this single-row layout. */
-.invitation-send-form :deep(.field) {
-  margin-bottom: 0;
-}
-</style>

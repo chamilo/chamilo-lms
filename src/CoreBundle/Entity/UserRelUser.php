@@ -89,7 +89,7 @@ class UserRelUser
     /**
      * Types that the users of a relation can set themselves.
      */
-    public const EDITABLE_SOCIAL_TYPES = [
+    public const array EDITABLE_SOCIAL_TYPES = [
         self::USER_RELATION_TYPE_FRIEND,
         self::USER_RELATION_TYPE_GOODFRIEND,
         self::USER_RELATION_TYPE_DELETED,

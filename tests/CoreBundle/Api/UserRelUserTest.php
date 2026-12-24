@@ -121,6 +121,13 @@ class UserRelUserTest extends AbstractApiTest
         $userRelUser = $friend->getFriendsWithMe()->first();
         $this->assertSame(UserRelUser::USER_RELATION_TYPE_FRIEND, $userRelUser->getRelationType());
 
+        // The friendship also exists from the side of the user who accepted it.
+        $this->assertSame(1, $em->getRepository(UserRelUser::class)->count([
+            'user' => $friend->getId(),
+            'friend' => $user->getId(),
+            'relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND,
+        ]));
+
         $em->clear();
 
         // 3. friend removes user :(
@@ -240,14 +247,34 @@ class UserRelUserTest extends AbstractApiTest
             [$friendIri, ['friend' => $victim->getIri(), 'relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND]],
             [$bossIri, ['relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND]],
         ] as [$iri, $payload]) {
-            $this->createClientWithCredentials($token)->request('PUT', $iri, ['json' => $payload]);
+            $this->createClientWithCredentials($token)->request(
+                'PATCH',
+                $iri,
+                ['headers' => ['Content-Type' => 'application/merge-patch+json'], 'json' => $payload]
+            );
+            $this->assertResponseStatusCodeSame(403);
+        }
+
+        // PUT replaces the whole relation, so it must follow the same rules.
+        foreach ([
+            [$friend, UserRelUser::USER_RELATION_TYPE_BOSS],
+            [$victim, UserRelUser::USER_RELATION_TYPE_FRIEND],
+        ] as [$other, $type]) {
+            $this->createClientWithCredentials($token)->request('PUT', $friendIri, ['json' => [
+                'user' => $user->getIri(),
+                'friend' => $other->getIri(),
+                'relationType' => $type,
+            ]]);
             $this->assertResponseStatusCodeSame(403);
         }
 
         $this->createClientWithCredentials($token)->request(
-            'PUT',
+            'PATCH',
             $friendIri,
-            ['json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_GOODFRIEND]]
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['relationType' => UserRelUser::USER_RELATION_TYPE_GOODFRIEND],
+            ]
         );
         $this->assertResponseIsSuccessful();
     }

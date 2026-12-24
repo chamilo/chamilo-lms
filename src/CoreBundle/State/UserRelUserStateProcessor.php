@@ -9,7 +9,6 @@ namespace Chamilo\CoreBundle\State;
 use ApiPlatform\Metadata\DeleteOperationInterface;
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Put;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -44,7 +43,7 @@ final class UserRelUserStateProcessor implements ProcessorInterface
 
         \assert($result instanceof UserRelUser);
 
-        if ($operation instanceof Put) {
+        if (!$operation instanceof Post) {
             if (UserRelUser::USER_RELATION_TYPE_FRIEND === $data->getRelationType()) {
                 $repo = $this->entityManager->getRepository(UserRelUser::class);
                 // Check if the inverse connection is a friend request.

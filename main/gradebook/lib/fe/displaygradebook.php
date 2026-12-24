@@ -51,7 +51,7 @@ class DisplayGradebook
                 $header .= '<a href="'.api_get_self().'?'.api_get_cidreq().'&print=&selecteval='.$evalobj->get_id().'" target="_blank">'
                     .Display::return_icon('printer.png', get_lang('Print'), [], ICON_SIZE_MEDIUM).'</a>';
             } else {
-                $header .= '<a href="gradebook_view_result.php?'.api_get_cidreq().'&selecteval='.Security::remove_XSS($_GET['selecteval']).'"> '
+                $header .= '<a href="gradebook_view_result.php?'.api_get_cidreq().'&selecteval='.(int) $_GET['selecteval'].'"> '
                     .Display::return_icon('back.png', get_lang('FolderView'), [], ICON_SIZE_MEDIUM).'</a>';
             }
             $header .= '</div>';
@@ -116,7 +116,7 @@ class DisplayGradebook
 
         if ($page != 'statistics') {
             if (api_is_allowed_to_edit(null, true)) {
-                $evalinfo .= '<br /><a href="gradebook_statistics.php?'.api_get_cidreq().'&selecteval='.Security::remove_XSS($_GET['selecteval']).'"> '
+                $evalinfo .= '<br /><a href="gradebook_statistics.php?'.api_get_cidreq().'&selecteval='.(int) $_GET['selecteval'].'"> '
                     .Display::return_icon(
                         'statistics.png',
                         get_lang('ViewStatistics'),

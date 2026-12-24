@@ -17,6 +17,7 @@ use Chamilo\CourseBundle\Entity\CCalendarEvent;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -52,6 +53,17 @@ final class CCalendarEventStateProcessor implements ProcessorInterface
         if ($this->isPersonalEvent($data)) {
             if ($currentUser->getResourceNode()->getId() !== $data->getParentResourceNode()) {
                 throw new Exception('Not allowed');
+            }
+        }
+
+        if (!$this->security->isGranted('ROLE_ADMIN')) {
+            $hasSubscriptionSettings = CCalendarEvent::SUBSCRIPTION_VISIBILITY_NO !== $data->getSubscriptionVisibility()
+                || (null !== $data->getSubscriptionItemId() && 0 !== $data->getSubscriptionItemId())
+                || (null !== $data->getMaxAttendees() && 0 !== $data->getMaxAttendees())
+                || CCalendarEvent::TYPE_SUBSCRIPTION === $data->getInvitationType();
+
+            if ($hasSubscriptionSettings) {
+                throw new AccessDeniedHttpException('Only administrators can configure event subscriptions.');
             }
         }
 

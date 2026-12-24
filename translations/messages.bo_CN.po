@@ -15072,8 +15072,8 @@ msgstr "རྒྱུན་རྟེན་སྒྲིག་འཛུགས།"
 msgid "There are not questions for this survey"
 msgstr "འདི་ལ་སློབ་རྒྱུན་མེད།"
 
-msgid "Allow learners to delete their own publications"
-msgstr "སློབ་སློབ་རྣམས་ལ་རང་གི་སྡེབས་རིམ་པ་སུབས་འཛུགས་མཛོད།"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "སློབ་སློབ་རྣམས་ལ་རང་གི་སྡེབས་རིམ་པ་རྩོམ་སྒྲིག་བྱེད་པའམ་སུབས་འཛུགས་མཛོད། (སྐར་རྟགས་མ་བཏབ་བར་དུ)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "ཁྱེད་ཀྱི་སྐྱོན་རྟོགས་མཛོད། འདི་ལ་ཡོན་ཀུན་སུབས་ནས་སློབ་རྒྱུན་མེད་པར་འགྱུར།"

@@ -15076,8 +15076,8 @@ msgstr "Կարգավորել ընդլայնումները"
 msgid "There are not questions for this survey"
 msgstr "Այս հարցումի համար հարցեր չկան"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Թույլ տալ աշակերտներին ջնջել իրենց հրապարակումները"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Թույլատրել սովորողներին խմբագրել կամ ջնջել իրենց հրապարակումները (մինչև գնահատվեն)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Խնդրում ենք հաստատել Ձեր ընտրությունը: Սա կջնջի բոլոր ֆայլերը առանց վերականգնման հնարավորության"

@@ -15072,8 +15072,8 @@ msgstr "پیکربندی افزونه‌ها"
 msgid "There are not questions for this survey"
 msgstr "سوالی برای این نظرسنجی وجود ندارد"
 
-msgid "Allow learners to delete their own publications"
-msgstr "اجازه حذف انتشارات خود به یادگیرندگان"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "اجازه به متعلمین برای ویرایش یا حذف نشریهٔ خود (تا زمان نمره‌دهی)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "لطفاً انتخاب خود را تأیید کنید. این کار تمام فایل‌ها را بدون امکان بازیابی حذف خواهد کرد"

@@ -15072,8 +15072,8 @@ msgstr "გაფართოებების კონფიგურაც�
 msgid "There are not questions for this survey"
 msgstr "ამ გამოკითხვისთვის შეკითხვები არ არის"
 
-msgid "Allow learners to delete their own publications"
-msgstr "მიეცით სწავლებლებს უფლება წაშალონ საკუთარი გამოქვეყნებები"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "მოსწავლეებს საკუთარი პუბლიკაციების რედაქტირების ან წაშლის უფლება (სანამ შეფასდება)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "გთხოვთ დაადასტუროთ თქვენი არჩევანი. ეს წაშლის ყველა ფაილს აღდგენის შეუძლებლობის გარეშე"

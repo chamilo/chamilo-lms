@@ -15072,8 +15072,8 @@ msgstr "Ṣe atunṣe awọn amuguru"
 msgid "There are not questions for this survey"
 msgstr "Ko si awọn ibeere fun iwadii yii"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Gba awọn akẹkọ lọwọ lati paarẹ awọn atẹjade tiwọn"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Jẹ́ kí àwọn akẹ́kọ̀ọ́ ṣàtúnṣe tàbí pa ìtẹ̀jáde tiwọn (títí di ìgbà tí a fi dín lọ́nà)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Jọwọ jẹrisi yiyan rẹ. Eyi yoo pa gbogbo awọn faili laisi iṣeeṣe ti imularada"

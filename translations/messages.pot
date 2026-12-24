@@ -15073,7 +15073,7 @@ msgstr ""
 msgid "There are not questions for this survey"
 msgstr ""
 
-msgid "Allow learners to delete their own publications"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
 msgstr ""
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"

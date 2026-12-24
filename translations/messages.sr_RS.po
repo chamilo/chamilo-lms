@@ -15078,8 +15078,8 @@ msgstr "Podesi ekstenzije"
 msgid "There are not questions for this survey"
 msgstr "Nema pitanja za ovu anketu"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Dozvoli koristnicima da obrišu svoje publikacije"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Dozvoli polaznicima da uređuju ili brišu sopstvene objave (dok nisu ocenjene)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Potvrdjivanjem vašeg izbora će obrisati sve fajlove i to neće biti moguće naknadno ispraviti"

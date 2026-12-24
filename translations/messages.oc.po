@@ -15072,8 +15072,8 @@ msgstr "Configurar las extensions"
 msgid "There are not questions for this survey"
 msgstr "Cap de question per aquesta enquesta"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Permetre ais aprentents de suprimir lor proprias publicacions"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Permetre als aprendents de modificar o suprimir lor pròpria publicacion (fins que siá notada)"
 
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Confirmatz vòstra election. Aquò suprimirà totes los fichièrs sens possibilitat de recuperacion"

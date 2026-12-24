@@ -1,0 +1,50 @@
+// Large filled fields of the public pages (login, contact): second group of the Figma "Input Fields".
+// Goes on the container of the fields.
+.filled-fields {
+  .p-inputtext {
+    @apply h-auto border-none py-4 ps-4 text-support-3;
+
+    font-size: 16px;
+
+    &::placeholder {
+      @apply text-support-3;
+    }
+
+    &:hover,
+    &:focus {
+      @apply ring-1 ring-primary text-primary;
+
+      + i.pi:last-of-type {
+        @apply text-primary;
+      }
+    }
+
+    &.p-invalid.p-component {
+      @apply bg-danger-light text-danger;
+
+      &:hover,
+      &:focus {
+        @apply ring-danger;
+      }
+    }
+  }
+
+  // Native select: room for its arrow.
+  select.p-inputtext {
+    @apply pe-10;
+  }
+
+  // Label above its field.
+  .field > label {
+    @apply mb-1 block text-caption font-semibold text-primary;
+  }
+
+  .field:has(> .p-invalid) > label {
+    @apply text-danger;
+  }
+
+  // Error list that Symfony renders under a field.
+  .field > ul {
+    @apply mt-1 text-caption text-danger;
+  }
+}

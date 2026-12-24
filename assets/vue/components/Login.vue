@@ -2,7 +2,7 @@
   <div
     v-if="showLoginForm"
     :class="{ 'login-section--embedded': embedded }"
-    class="login-section"
+    class="login-section filled-fields"
   >
     <h2
       v-if="!embedded"

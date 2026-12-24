@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Component\Essence\SafeEssenceHttpClient;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
@@ -66,6 +67,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Essence\Essence;
 use Event;
 use Exercise;
 use ExtraFieldValue;
@@ -1123,6 +1125,8 @@ class CourseController extends ToolBaseController
                 null,
                 true
             ),
+            // The video URL is set by the teacher: fetch it through the IP-filtered client.
+            'essence' => new Essence(['Http' => new SafeEssenceHttpClient()]),
             'subscription' => $subscriptionUser,
             'url' => $urlCourse,
             'is_premium' => '',

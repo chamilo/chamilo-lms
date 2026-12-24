@@ -125,7 +125,7 @@
         {% set course_video = '' %}
         {% for extra_field in course_data.extra_fields %}
             {% if extra_field.value.getField().getVariable() == 'video_url' %}
-                {% set course_video = extra_field.value.getValue() %}
+                {% set course_video = extra_field.value.getFieldValue() %}
             {% endif %}
         {% endfor %}
         <div class="panel panel-default panel-course">
@@ -134,7 +134,7 @@
                     <div class="col-sm-5">
                         {% if course_video %}
                             <div class="embed-responsive embed-responsive-16by9">
-                                {{ essence.replace(course_video) }}
+                                {{ essence.replace(course_video|striptags) }}
                             </div>
                         {% else %}
                             <div class="course-image">
@@ -296,11 +296,11 @@
                                             {% endif %}
                                             {% for coach_extra_field in coach.extra_fields %}
                                                 {% set coach_field = coach_extra_field.value.field %}
-                                                {% set coach_field_value = coach_extra_field.value.value %}
+                                                {% set coach_field_value = coach_extra_field.value.fieldValue %}
                                                 {% if not coach_field_value is empty %}
                                                     <dl class="coach-extrafield">
-                                                        <dt class="extrafield_dt dt_{{ coach_field.variable }}">{{ coach_field.displayText }}</dt>
-                                                        <dd class="extrafield_dd dd_{{ coach_field.variable }}">{{ coach_extra_field.value.value }}</dd>
+                                                        <dt class="extrafield_dt dt_{{ coach_field.variable }}">{{ coach_field.displayText|e }}</dt>
+                                                        <dd class="extrafield_dd dd_{{ coach_field.variable }}">{{ coach_field_value|e }}</dd>
                                                     </dl>
                                                 {% endif %}
                                             {% endfor %}

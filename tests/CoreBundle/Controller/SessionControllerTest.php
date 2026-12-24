@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Entity\ExtraField;
+use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
@@ -152,5 +154,52 @@ class SessionControllerTest extends AbstractApiTest
         $this->assertStringContainsString('sacoach-openarea', $content);
         $this->assertStringContainsString('sacoach-diploma &lt;img', $content);
         $this->assertStringNotContainsString('onerror="', $content);
+    }
+
+    /**
+     * Neither about page may break on the fields visible to others: the ones of the coaches of the session, and the
+     * video of the course. The pages are public and their values unescaped, so no markup of theirs may get through.
+     */
+    public function testAboutShowsTheVisibleExtraFields(): void
+    {
+        $session = $this->createSession('session extra fields');
+        $course = $this->createCourse('course extra fields');
+        $coach = $this->createUser('session_about_extra', '', '', 'ROLE_TEACHER');
+        $sessionRepo = self::getContainer()->get(SessionRepository::class);
+        $session->addCourse($course);
+        $sessionRepo->update($session);
+        $sessionRepo->addUserInCourse(Session::COURSE_COACH, $coach, $course, $session);
+        $sessionRepo->update($session);
+
+        $this->addVisibleValue(ExtraField::USER_FIELD_TYPE, 'saextra_city', (int) $coach->getId(), 'saextra-city');
+        $this->addVisibleValue(ExtraField::COURSE_FIELD_TYPE, 'video_url', (int) $course->getId(), 'saextra-video');
+
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($coach));
+        foreach (['/sessions/'.$session->getId().'/about', '/course/'.$course->getId().'/about'] as $url) {
+            $response = $client->request('GET', $url);
+            $this->assertResponseStatusCodeSame(200);
+            $content = $response->getContent();
+            $this->assertStringContainsString('saextra-video', $content);
+            $this->assertStringNotContainsString('onerror="', $content);
+            if (str_starts_with($url, '/sessions')) {
+                $this->assertStringContainsString('saextra-city &lt;img', $content);
+            }
+        }
+    }
+
+    private function addVisibleValue(int $itemType, string $variable, int $itemId, string $text): void
+    {
+        $em = $this->getEntityManager();
+        $field = $em->getRepository(ExtraField::class)->findOneBy(['itemType' => $itemType, 'variable' => $variable])
+            ?? (new ExtraField())->setItemType($itemType)->setVariable($variable)->setDisplayText($variable)->setValueType(1);
+        $field->setVisibleToOthers(true);
+        $em->persist($field);
+        $em->persist(
+            (new ExtraFieldValues())
+                ->setField($field)
+                ->setItemId($itemId)
+                ->setFieldValue($text.' <img src="x.png" alt="x" onerror="alert(1)">')
+        );
+        $em->flush();
     }
 }

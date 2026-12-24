@@ -7,6 +7,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useNotification } from "../../composables/notification"
 import supportBotService from "../../services/supportBotService"
 
@@ -77,14 +78,14 @@ function outcomeLabel(outcome) {
   return labels[outcome] || outcome
 }
 
-function outcomeClass(outcome) {
-  const classes = {
-    in_progress: "bg-info/10 text-info",
-    resolved: "bg-success/10 text-success",
-    escalated: "bg-gray-20 text-gray-70",
-    abandoned: "bg-danger/10 text-danger",
+function outcomeType(outcome) {
+  const types = {
+    in_progress: "info",
+    resolved: "success",
+    escalated: "warning",
+    abandoned: "danger",
   }
-  return classes[outcome] || "bg-gray-10 text-gray-700"
+  return types[outcome] || "neutral"
 }
 
 onMounted(loadConversations)
@@ -104,7 +105,7 @@ onMounted(loadConversations)
       />
     </SectionHeader>
 
-    <div class="grid gap-4 rounded-xl border border-gray-20 bg-white p-4 shadow-sm md:grid-cols-4">
+    <div class="grid gap-4 rounded-xl border border-gray-25 bg-white p-4 shadow-sm md:grid-cols-4">
       <BaseSelect
         id="support_bot_conversation_outcome"
         v-model="filters.outcome"
@@ -178,12 +179,10 @@ onMounted(loadConversations)
       </Column>
       <Column :header="t('Outcome')">
         <template #body="{ data }">
-          <span
-            :class="outcomeClass(data.outcome)"
-            class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-          >
-            {{ outcomeLabel(data.outcome) }}
-          </span>
+          <BaseTag
+            :label="outcomeLabel(data.outcome)"
+            :type="outcomeType(data.outcome)"
+          />
         </template>
       </Column>
       <Column

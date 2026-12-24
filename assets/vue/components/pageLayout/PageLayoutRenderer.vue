@@ -4,7 +4,7 @@
       v-for="col in layout?.page?.layout?.columns"
       :key="col.id"
       :style="{ width: col.width }"
-      class="border border-gray-300 rounded p-4 min-h-[200px] bg-white shadow flex-1"
+      class="border border-gray-25 rounded p-4 min-h-[200px] bg-white shadow flex-1"
     >
       <h3 class="text-center font-semibold mb-4">Column {{ col.id }}</h3>
 
@@ -32,13 +32,13 @@ const props = defineProps({
 function getBlockComponent(type) {
   if (!type) {
     return {
-      template: `<div class="text-red-600">Block type missing</div>`,
+      template: `<div class="text-danger">Block type missing</div>`,
     }
   }
 
   return (
     blockComponents[type] || {
-      template: `<div class="text-red-600">Unknown block type: ${type}</div>`,
+      template: `<div class="text-danger">Unknown block type: ${type}</div>`,
     }
   )
 }

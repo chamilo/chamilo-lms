@@ -7,6 +7,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
 import supportBotService from "../../services/supportBotService"
@@ -403,7 +404,7 @@ onMounted(loadTree)
 
     <div
       v-if="!form.editable && !isLoading"
-      class="rounded-xl border border-gray-20 bg-gray-10 p-4 text-sm text-gray-700"
+      class="rounded-xl border border-gray-25 bg-gray-10 p-4 text-body-2 text-gray-90"
     >
       {{
         t(
@@ -413,7 +414,7 @@ onMounted(loadTree)
     </div>
 
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div class="space-y-5 rounded-xl border border-gray-20 bg-white p-5 shadow-sm">
+      <div class="space-y-5 rounded-xl border border-gray-25 bg-white p-5 shadow-sm">
         <BaseInputText
           id="support_bot_tree_title"
           v-model="form.title"
@@ -444,24 +445,24 @@ onMounted(loadTree)
           @change="onDefaultProjectChange"
         />
 
-        <div class="grid grid-cols-2 gap-4 text-sm">
+        <div class="grid grid-cols-2 gap-4 text-body-2">
           <div>
-            <div class="font-medium text-gray-700">{{ t("Status") }}</div>
-            <div class="text-gray-600">{{ treeStatusLabel(form.status) }}</div>
+            <div class="font-semibold text-gray-90">{{ t("Status") }}</div>
+            <div class="text-gray-90">{{ treeStatusLabel(form.status) }}</div>
           </div>
           <div>
-            <div class="font-medium text-gray-700">{{ t("Version") }}</div>
-            <div class="text-gray-600">{{ form.version }}</div>
+            <div class="font-semibold text-gray-90">{{ t("Version") }}</div>
+            <div class="text-gray-90">{{ form.version }}</div>
           </div>
           <div class="col-span-2">
-            <div class="font-medium text-gray-700">{{ t("Portal scope") }}</div>
-            <div class="break-all text-gray-600">{{ form.scopeLabel }}</div>
+            <div class="font-semibold text-gray-90">{{ t("Portal scope") }}</div>
+            <div class="break-all text-gray-90">{{ form.scopeLabel }}</div>
           </div>
         </div>
       </div>
 
-      <div class="rounded-xl border border-gray-20 bg-white p-5 text-sm text-gray-600 shadow-sm">
-        <p class="font-medium text-gray-700">{{ t("Decision tree rules") }}</p>
+      <div class="rounded-xl border border-gray-25 bg-white p-5 text-body-2 text-gray-90 shadow-sm">
+        <p class="font-semibold text-gray-90">{{ t("Decision tree rules") }}</p>
         <ul class="mt-2 list-disc space-y-1 pl-5">
           <li>{{ t("Every node must contain at least one option.") }}</li>
           <li>{{ t("A final node must end the conversation or create a support ticket.") }}</li>
@@ -472,9 +473,9 @@ onMounted(loadTree)
     </div>
 
     <div class="grid min-h-[36rem] gap-5 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <aside class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
+      <aside class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm">
         <div class="mb-4 flex items-center justify-between gap-2">
-          <h2 class="font-semibold text-gray-800">{{ t("Nodes") }}</h2>
+          <h2 class="font-semibold text-gray-90">{{ t("Nodes") }}</h2>
           <BaseButton
             v-if="form.editable"
             :label="t('Add node')"
@@ -490,22 +491,21 @@ onMounted(loadTree)
           <div
             v-for="(node, index) in form.nodes"
             :key="node.ref"
-            :class="selectedNodeRef === node.ref ? 'border-primary bg-primary/5' : 'border-gray-20 bg-white'"
+            :class="selectedNodeRef === node.ref ? 'border-primary bg-info-light' : 'border-gray-25 bg-white'"
             class="rounded-lg border p-2"
           >
             <button
               :aria-label="nodeLabel(node, index)"
-              class="w-full text-left text-sm font-medium text-gray-800"
+              class="w-full text-left text-body-2 font-semibold text-gray-90"
               type="button"
               @click="selectedNodeRef = node.ref"
             >
               <span class="block truncate">{{ nodeLabel(node, index) }}</span>
-              <span
+              <BaseTag
                 v-if="form.entryNodeRef === node.ref"
-                class="mt-1 inline-flex rounded-full bg-success/10 px-2 py-0.5 text-xs text-success"
-              >
-                {{ t("Entry node") }}
-              </span>
+                :label="t('Entry node')"
+                type="success"
+              />
             </button>
 
             <div
@@ -552,12 +552,12 @@ onMounted(loadTree)
         </div>
       </aside>
 
-      <main class="rounded-xl border border-gray-20 bg-white p-5 shadow-sm">
+      <main class="rounded-xl border border-gray-25 bg-white p-5 shadow-sm">
         <template v-if="selectedNode">
           <div class="mb-5 flex items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-semibold text-gray-800">{{ t("Node") }}</h2>
-              <p class="text-xs text-gray-500">{{ selectedNode.ref }}</p>
+              <h2 class="text-lg font-semibold text-gray-90">{{ t("Node") }}</h2>
+              <p class="text-caption text-gray-90">{{ selectedNode.ref }}</p>
             </div>
             <BaseButton
               v-if="form.editable"
@@ -581,10 +581,10 @@ onMounted(loadTree)
             <div
               v-for="(option, optionIndex) in selectedNode.options"
               :key="`${selectedNode.ref}-${optionIndex}`"
-              class="rounded-lg border border-gray-20 bg-gray-10 p-4"
+              class="rounded-lg border border-gray-25 bg-gray-10 p-4"
             >
               <div class="mb-4 flex items-center justify-between gap-2">
-                <strong class="text-sm text-gray-800">{{ t("Option") }} {{ optionIndex + 1 }}</strong>
+                <strong class="text-body-2 text-gray-90">{{ t("Option") }} {{ optionIndex + 1 }}</strong>
                 <BaseButton
                   v-if="form.editable"
                   :label="t('Delete')"
@@ -664,7 +664,7 @@ onMounted(loadTree)
 
         <div
           v-else
-          class="flex min-h-64 items-center justify-center text-sm text-gray-500"
+          class="flex min-h-64 items-center justify-center text-body-2 text-gray-90"
         >
           {{ t("Select a node to edit it.") }}
         </div>

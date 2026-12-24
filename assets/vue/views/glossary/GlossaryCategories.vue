@@ -1,16 +1,14 @@
 <template>
   <div>
-    <SectionHeader :title="t('Manage categories')" />
-
-    <BaseToolbar>
+    <SectionHeader :title="t('Manage categories')">
       <BaseButton
         :label="t('Back')"
         icon="back"
         only-icon
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
         @click="goBack"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
     <div class="mb-5 grid gap-3 md:grid-cols-[1fr_auto] md:items-start">
       <BaseInputText
@@ -82,7 +80,6 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseDialogDelete from "../../components/basecomponents/BaseDialogDelete.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import glossaryService from "../../services/glossaryService"

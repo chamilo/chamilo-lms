@@ -1,20 +1,21 @@
 <template>
   <section class="space-y-6">
+    <SectionHeader :title="form.isNew ? t('Add') : t('Edit')" />
+
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -22,56 +23,44 @@
       novalidate
       @submit.prevent="saveNote"
     >
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon
-              icon="edit"
-              size="normal"
-            />
-            <span>{{ t("Notebook") }}</span>
-          </div>
-        </template>
+      <div class="space-y-5">
+        <BaseInputText
+          id="notebook_title"
+          v-model="form.title"
+          :error-text="t('Title is required')"
+          :form-submitted="formSubmitted"
+          :is-invalid="formSubmitted && !form.title.trim()"
+          :label="t('Title')"
+          maxlength="255"
+          name="title"
+          required
+        />
 
-        <div class="space-y-5">
-          <BaseInputText
-            id="notebook_title"
-            v-model="form.title"
-            :error-text="t('Title is required')"
-            :form-submitted="formSubmitted"
-            :is-invalid="formSubmitted && !form.title.trim()"
-            :label="t('Title')"
-            maxlength="255"
-            name="title"
-            required
+        <BaseTinyEditor
+          v-model="form.content"
+          editor-id="notebook_content"
+          :editor-config="editorConfig"
+          :full-page="false"
+          :title="t('Content')"
+        />
+
+        <BaseAdvancedSettingsButton
+          v-if="resourceLanguageEnabled && form.languages.length > 1"
+          v-model="showAdvancedSettings"
+        >
+          <ResourceLanguageSelector
+            id="resource_language"
+            v-model="form.language"
+            name="language"
+            :options="languageOptions"
+            :hide-when-single-language="false"
           />
-
-          <BaseTinyEditor
-            v-model="form.content"
-            editor-id="notebook_content"
-            :editor-config="editorConfig"
-            :full-page="false"
-            :title="t('Content')"
-          />
-
-          <BaseAdvancedSettingsButton
-            v-if="resourceLanguageEnabled && form.languages.length > 1"
-            v-model="showAdvancedSettings"
-          >
-            <ResourceLanguageSelector
-              id="resource_language"
-              v-model="form.language"
-              name="language"
-              :options="languageOptions"
-              :hide-when-single-language="false"
-            />
-          </BaseAdvancedSettingsButton>
-        </div>
-      </BaseCard>
+        </BaseAdvancedSettingsButton>
+      </div>
 
       <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :route="listRoute"
@@ -95,17 +84,17 @@ import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import notebookService from "../../services/notebookService"
 
 const { t } = useI18n()
-const { showWarningNotification, showErrorNotification } = useNotification()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -218,8 +207,6 @@ async function saveNote() {
   formSubmitted.value = true
 
   if (!form.value.title.trim()) {
-    showWarningNotification(t("Please complete all required fields."))
-
     return
   }
 

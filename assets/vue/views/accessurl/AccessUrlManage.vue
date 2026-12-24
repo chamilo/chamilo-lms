@@ -12,6 +12,7 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 const { t } = useI18n()
 const notification = useNotification()
@@ -196,9 +197,9 @@ onMounted(() => {
       />
     </SectionHeader>
 
-    <div
+    <BaseMessage
       v-if="myMissingUrls.length && canManageAllUrls"
-      class="rounded bg-orange-100 text-orange-800 px-4 py-3 text-sm flex items-center justify-between gap-4 flex-wrap"
+      type="warning"
     >
       <span>{{ t("Admin user should be registered here") }}: {{ myMissingUrls.map((u) => u.url).join(", ") }}</span>
       <BaseButton
@@ -206,7 +207,7 @@ onMounted(() => {
         type="secondary"
         @click="registerAdmin"
       />
-    </div>
+    </BaseMessage>
 
     <BaseTable
       :values="items"
@@ -238,13 +239,15 @@ onMounted(() => {
       />
       <Column :header="t('Active')">
         <template #body="{ data }">
-          <button
+          <BaseButton
             v-if="!data.isDefault && canManageAllUrls"
-            type="button"
+            :icon="data.active ? 'toggle-switch' : 'toggle-switch-off'"
+            :label="data.active ? t('Deactivate') : t('Activate')"
+            only-icon
+            size="small"
+            type="secondary-text"
             @click="toggleStatus(data)"
-          >
-            <BaseIcon :icon="data.active ? 'toggle-switch' : 'toggle-switch-off'" />
-          </button>
+          />
           <BaseIcon
             v-else
             :icon="data.active ? 'toggle-switch' : 'toggle-switch-off'"

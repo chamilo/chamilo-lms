@@ -1,71 +1,60 @@
 <template>
-  <div class="terms-edit-view mb-8">
-    <div class="w-full px-4 sm:px-6 lg:px-8">
-      <Message
-        :closable="false"
+  <div class="mb-8">
+    <div>
+      <SectionHeader :title="t('Edit Terms and Conditions')">
+        <BaseButton
+          :disabled="isLoading"
+          :label="t('All versions')"
+          icon="back"
+          only-icon
+          type="tertiary-alternative-text"
+          @click="backToList"
+        />
+      </SectionHeader>
+
+      <BaseMessage
         class="mt-5"
-        icon="mdi mdi-send"
-        severity="info"
+        type="info"
       >
         {{
           t(
             "Display a Terms & Conditions statement on the registration page, require visitor to accept the T&C to register",
           )
         }}
-      </Message>
+      </BaseMessage>
 
-      <Message
-        :closable="false"
+      <BaseMessage
         class="mt-2"
-        icon="mdi mdi-alert"
-        severity="warn"
+        type="warning"
       >
         {{
           t(
             "Please remember that modifications to the terms related to GDPR require you to report those modifications to third parties to whom you have provided personal information about your users, as stated in Article 19 of GDPR",
           )
         }}
-      </Message>
+      </BaseMessage>
 
-      <BaseToolbar
-        showTopBorder
-        class="mt-4"
-      >
-        <div class="w-full flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3">
-          <div class="w-full lg:max-w-xl">
-            <BaseSelect
-              v-model="selectedLanguage"
-              :options="languages"
-              class="w-full mb-0"
-              id="language-dropdown"
-              :label="t('Language')"
-              name="language"
-              option-value="id"
-              option-label="name"
-              :placeholder="t('Please select a language')"
-            />
-          </div>
-
-          <div class="flex items-center justify-start lg:justify-end gap-2 flex-nowrap">
-            <BaseButton
-              class="whitespace-nowrap"
-              :label="t('Load')"
-              icon="search"
-              type="button"
-              :disabled="!selectedLanguage || isLoading"
-              @click="loadTermsByLanguage"
-            />
-            <BaseButton
-              class="whitespace-nowrap"
-              :label="t('All versions')"
-              icon="back"
-              type="secondary"
-              :disabled="isLoading"
-              @click="backToList"
-            />
-          </div>
+      <div class="mt-4 flex items-start gap-4">
+        <div class="w-full lg:max-w-xl">
+          <BaseSelect
+            id="language-dropdown"
+            v-model="selectedLanguage"
+            :label="t('Language')"
+            :options="languages"
+            :placeholder="t('Please select a language')"
+            name="language"
+            option-label="name"
+            option-value="id"
+          />
         </div>
-      </BaseToolbar>
+        <BaseButton
+          :disabled="!selectedLanguage || isLoading"
+          :label="t('Load')"
+          icon="search"
+          type="primary"
+          @click="loadTermsByLanguage"
+        />
+      </div>
 
       <div
         v-if="termsLoaded"
@@ -78,51 +67,52 @@
           <!-- Sidebar -->
           <aside class="col-span-12 lg:col-span-3">
             <div class="lg:sticky lg:top-4 space-y-4">
-              <div class="rounded-2xl border border-gray-25 bg-white p-4 shadow-sm">
+              <div>
                 <div class="flex items-start justify-between gap-3">
                   <div>
-                    <div class="text-sm text-gray-60">{{ t("Version currently loaded") }}</div>
+                    <div class="text-body-2 text-gray-90">{{ t("Version currently loaded") }}</div>
                     <div class="text-lg font-semibold text-gray-90">
                       {{ loadedVersion ?? t("None") }}
                     </div>
                   </div>
 
                   <div class="text-end">
-                    <div class="text-sm text-gray-60">{{ t("Completion") }}</div>
+                    <div class="text-body-2 text-gray-90">{{ t("Completion") }}</div>
                     <div class="text-lg font-semibold text-gray-90">{{ filledCount }}/16</div>
                   </div>
                 </div>
 
                 <div
                   v-if="isLoading"
-                  class="mt-3 text-sm text-gray-60"
+                  class="mt-3 text-body-2 text-gray-90"
                 >
                   {{ t("Loading...") }}
                 </div>
               </div>
 
-              <div class="rounded-2xl border border-gray-25 bg-white p-4 shadow-sm">
-                <div class="text-sm font-semibold text-gray-90 mb-3">
+              <div>
+                <div class="text-body-2 font-semibold text-gray-90 mb-3">
                   {{ t("Quick navigation") }}
                 </div>
 
                 <div class="space-y-2">
-                  <button
+                  <div
                     v-for="(section, idx) in sectionsDefinition"
                     :key="section.type"
-                    type="button"
-                    class="w-full flex items-center justify-between gap-2 rounded-xl border border-gray-25 px-3 py-2 text-start hover:bg-gray-15"
-                    @click="focusSection(idx, section.type)"
+                    class="flex items-center justify-between gap-2"
                   >
-                    <span class="text-sm text-gray-90 line-clamp-1"> {{ idx + 1 }}. {{ section.title }} </span>
-
-                    <span
-                      class="text-xs px-2 py-1 rounded-full"
-                      :class="isSectionFilled(section.type) ? 'bg-green-100 text-green-700' : 'bg-gray-15 text-gray-60'"
-                    >
-                      {{ isSectionFilled(section.type) ? t("Filled") : t("Empty") }}
-                    </span>
-                  </button>
+                    <BaseButton
+                      :label="`${idx + 1}. ${section.title}`"
+                      class="text-start"
+                      size="small"
+                      type="primary-text"
+                      @click="focusSection(idx, section.type)"
+                    />
+                    <BaseTag
+                      :label="isSectionFilled(section.type) ? t('Filled') : t('Empty')"
+                      :type="isSectionFilled(section.type) ? 'success' : 'neutral'"
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -130,17 +120,15 @@
 
           <!-- Main content -->
           <section class="col-span-12 lg:col-span-9 space-y-4">
-            <div class="rounded-2xl border border-gray-25 bg-white shadow-sm overflow-hidden">
-              <div class="p-4 border-b border-gray-25">
-                <div class="text-base font-semibold text-gray-90">
-                  {{ t("Terms sections") }}
-                </div>
-                <div class="text-sm text-gray-60">
-                  {{ t("Open a section to edit its content.") }}
-                </div>
-              </div>
+            <div>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Terms sections')"
+                size="3"
+              />
+              <p class="mb-4 text-body-2 text-gray-90">{{ t("Open a section to edit its content.") }}</p>
 
-              <div class="p-4">
+              <div>
                 <Accordion
                   class="terms-accordion"
                   :activeIndex="activeIndex"
@@ -162,7 +150,7 @@
                       <div class="w-full flex items-start justify-between gap-4">
                         <div class="min-w-0 flex items-start gap-3">
                           <span
-                            class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-15 text-xs font-semibold text-gray-90"
+                            class="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gray-15 text-caption font-semibold text-gray-90"
                           >
                             {{ idx + 1 }}
                           </span>
@@ -173,21 +161,17 @@
                             </span>
                             <span
                               v-if="section.helpText"
-                              class="text-xs text-gray-60 mt-1 line-clamp-2"
+                              class="text-caption text-gray-90 mt-1 line-clamp-2"
                             >
                               {{ section.helpText }}
                             </span>
                           </div>
                         </div>
 
-                        <span
-                          class="text-xs px-2 py-1 rounded-full whitespace-nowrap mt-0.5"
-                          :class="
-                            isSectionFilled(section.type) ? 'bg-green-100 text-green-700' : 'bg-gray-15 text-gray-60'
-                          "
-                        >
-                          {{ isSectionFilled(section.type) ? t("Filled") : t("Empty") }}
-                        </span>
+                        <BaseTag
+                          :label="isSectionFilled(section.type) ? t('Filled') : t('Empty')"
+                          :type="isSectionFilled(section.type) ? 'success' : 'neutral'"
+                        />
                       </div>
                     </template>
 
@@ -208,7 +192,7 @@
 
                       <div
                         v-if="!isEditorMounted(idx)"
-                        class="text-sm text-gray-60"
+                        class="text-body-2 text-gray-90"
                       >
                         {{ t("Open this section to load the editor.") }}
                       </div>
@@ -218,18 +202,17 @@
               </div>
             </div>
 
-            <div class="rounded-2xl border border-gray-25 bg-white p-4 shadow-sm">
+            <div>
               <BaseTextArea
                 id="changes"
                 v-model="termData.changes"
-                :label="t('Explain changes')"
+                label="Explain changes"
               />
             </div>
 
-            <Dialog
-              v-model:visible="dialogVisible"
-              :header="t('Preview')"
-              :modal="true"
+            <BaseDialog
+              v-model:is-visible="dialogVisible"
+              :title="t('Preview')"
               :style="{ width: 'min(950px, 92vw)' }"
             >
               <div
@@ -237,25 +220,21 @@
                 dir="auto"
                 v-html="previewContent"
               />
-            </Dialog>
+            </BaseDialog>
 
-            <Dialog
-              v-model:visible="translationDialogVisible"
-              :header="t('Translate with AI')"
-              :modal="true"
+            <BaseDialog
+              v-model:is-visible="translationDialogVisible"
+              :title="t('Translate with AI')"
               :style="{ width: 'min(680px, 92vw)' }"
             >
               <div class="space-y-4">
-                <Message
-                  :closable="false"
-                  severity="warn"
-                >
+                <BaseMessage type="warning">
                   {{
                     t(
                       "The terms and conditions content will be sent to an AI language model. Review the proposed translation before saving it.",
                     )
                   }}
-                </Message>
+                </BaseMessage>
 
                 <BaseSelect
                   id="terms-ai-target-language"
@@ -279,28 +258,19 @@
                   :placeholder="t('Please select a provider')"
                 />
 
-                <Message
+                <BaseMessage
                   v-if="selectedTargetLanguageOption?.latestVersion"
-                  :closable="false"
-                  severity="warn"
+                  type="warning"
                 >
                   {{
                     t(
                       "A saved version already exists for the target language. Saving this proposal will create a new version.",
                     )
                   }}
-                </Message>
+                </BaseMessage>
               </div>
 
               <template #footer>
-                <BaseButton
-                  id="terms-ai-cancel"
-                  :label="t('Cancel')"
-                  icon="close"
-                  type="secondary"
-                  :disabled="isTranslating"
-                  @click="translationDialogVisible = false"
-                />
                 <BaseButton
                   id="terms-ai-generate"
                   :label="t('Generate translation')"
@@ -311,17 +281,15 @@
                   @click="generateAiTranslation"
                 />
               </template>
-            </Dialog>
+            </BaseDialog>
 
             <!-- Sticky actions -->
             <div class="sticky bottom-0 z-10">
-              <div
-                class="rounded-2xl border border-gray-25 bg-white/90 backdrop-blur p-3 shadow-sm flex flex-wrap gap-2 justify-end"
-              >
+              <div class="flex flex-wrap justify-end gap-2 bg-white py-3">
                 <BaseButton
-                  icon="back"
-                  :label="t('Back')"
-                  type="secondary"
+                  icon="close"
+                  :label="t('Cancel')"
+                  type="tertiary-alternative"
                   :disabled="isLoading"
                   @click="backToList"
                 />
@@ -361,16 +329,17 @@
 import { computed, nextTick, onMounted, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
-import Message from "primevue/message"
-import Dialog from "primevue/dialog"
 import Accordion from "primevue/accordion"
 import AccordionTab from "primevue/accordiontab"
 
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 import languageService from "../../services/languageService"
 import legalService from "../../services/legalService"
@@ -716,15 +685,15 @@ onMounted(async () => {
 }
 /* Accordion: clearer separation and active state */
 :deep(.terms-accordion .p-accordion-header-link) {
-  background: rgb(249 250 251); /* gray-50 */
+  background: theme("colors.gray.10");
 }
 
 :deep(.terms-accordion .p-accordion-tab-active .p-accordion-header-link) {
-  background: rgb(239 246 255); /* blue-50 */
+  background: theme("colors.info.light");
 }
 
 :deep(.terms-accordion .p-accordion-header-link:hover) {
-  background: rgb(243 244 246); /* gray-100 */
+  background: theme("colors.gray.15");
 }
 
 :deep(.terms-accordion .p-accordion-content) {

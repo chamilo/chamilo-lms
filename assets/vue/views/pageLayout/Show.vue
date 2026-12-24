@@ -26,7 +26,7 @@
 
     <p
       v-else
-      class="text-gray-600"
+      class="text-gray-90"
     >
       {{ t("Loading layout") }}
     </p>

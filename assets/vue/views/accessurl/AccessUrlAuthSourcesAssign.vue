@@ -4,7 +4,6 @@ import { useI18n } from "vue-i18n"
 import { useRouter } from "vue-router"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import baseService from "../../services/baseService"
@@ -149,19 +148,15 @@ listAccessUrl().then((items) => (accessUrlList.value = items))
 </script>
 
 <template>
-  <SectionHeader :title="t('Assign authentication sources to users')" />
-
-  <BaseToolbar>
-    <template #start>
-      <BaseButton
-        :title="t('Back to user assignment page')"
-        icon="back"
-        only-icon
-        type="tertiary-alternative"
-        @click="router.back()"
-      />
-    </template>
-  </BaseToolbar>
+  <SectionHeader :title="t('Assign authentication sources to users')">
+    <BaseButton
+      :label="t('Back to user assignment page')"
+      icon="back"
+      only-icon
+      type="tertiary-alternative-text"
+      @click="router.back()"
+    />
+  </SectionHeader>
 
   <div class="grid grid-flow-row-dense md:grid-cols-5 gap-4">
     <div class="md:col-span-3">
@@ -201,7 +196,7 @@ listAccessUrl().then((items) => (accessUrlList.value = items))
         :is-loading="isLoadingAssign"
         :label="t('Assign')"
         icon="save"
-        type="primary"
+        type="success"
         @click="assignAuthSources"
       />
     </div>

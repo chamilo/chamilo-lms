@@ -62,7 +62,7 @@
           class="space-y-4"
         >
           <div v-if="currentPreviewImage">
-            <p class="font-semibold text-gray-600">{{ t("Current icon") }}</p>
+            <p class="font-semibold text-gray-90">{{ t("Current icon") }}</p>
             <img
               :src="currentPreviewImage"
               alt="Custom Image"
@@ -90,10 +90,10 @@
             }"
           />
 
-          <p class="text-sm text-gray-600">
+          <p class="text-body-2 text-gray-90">
             {{ t("This icon will show for the link displayed as a tool on the course homepage.") }}
           </p>
-          <p class="text-sm text-gray-600">
+          <p class="text-body-2 text-gray-90">
             {{ t("Use the crop tool to select a 1:1 region. Recommended size: 120x120 pixels.") }}
           </p>
         </div>

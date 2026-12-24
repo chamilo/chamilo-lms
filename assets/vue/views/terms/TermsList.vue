@@ -1,20 +1,17 @@
 <template>
-  <div class="terms-list-view mt-4">
-    <BaseToolbar showTopBorder>
+  <div class="space-y-4">
+    <SectionHeader :title="t('Terms and Conditions')">
       <BaseButton
         :label="t('Edit Terms and Conditions')"
         icon="edit"
         type="secondary"
         @click="editTerms"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
-    <Message
-      :closable="false"
-      severity="warn"
-    >
+    <BaseMessage type="warning">
       {{ t('You should create the "Term and Conditions" for all the available languages') }}
-    </Message>
+    </BaseMessage>
 
     <BaseTable
       :is-loading="isLoading"
@@ -22,14 +19,14 @@
     >
       <Column
         field="version"
-        header="Version"
+        :header="t('Version')"
       ></Column>
       <Column
         field="language"
-        header="Language"
+        :header="t('Language')"
       ></Column>
 
-      <Column header="Content">
+      <Column :header="t('Content')">
         <template #body="slotProps">
           <div
             dir="auto"
@@ -40,15 +37,15 @@
 
       <Column
         field="changes"
-        header="Changes"
+        :header="t('Changes')"
       ></Column>
       <Column
         field="typeLabel"
-        header="Type"
+        :header="t('Type')"
       ></Column>
       <Column
         field="date"
-        header="Date"
+        :header="t('Date')"
       >
         <template #body="slotProps">
           {{ formatDate(slotProps.data.date) }}
@@ -61,12 +58,12 @@
 <script setup>
 import { onMounted, ref } from "vue"
 import Column from "primevue/column"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useI18n } from "vue-i18n"
 import { useRouter } from "vue-router"
-import Message from "primevue/message"
 import languageService from "../../services/languageService"
 import legalService from "../../services/legalService"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"

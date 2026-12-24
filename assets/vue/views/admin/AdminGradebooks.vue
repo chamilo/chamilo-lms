@@ -8,7 +8,6 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputNumber from "../../components/basecomponents/BaseInputNumber.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import LayoutFormButtons from "../../components/layout/LayoutFormButtons.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 
@@ -160,7 +159,6 @@ watch(() => route.fullPath, load, { immediate: true })
         :label="t('Add')"
         icon="plus-box"
         type="success"
-        only-icon
       />
       <BaseButton
         v-else-if="mode !== 'list'"
@@ -172,42 +170,55 @@ watch(() => route.fullPath, load, { immediate: true })
         :disabled="saving"
       />
     </SectionHeader>
-    <BaseToolbar v-if="mode === 'list' && (result || keyword)">
-      <template #start>
-        <form
-          class="gradebook-search flex flex-wrap items-center justify-start gap-2"
-          @submit.prevent="router.push({ query: { keyword: keyword.trim() || undefined, limit } })"
-        >
-          <div class="min-w-0 w-full sm:w-80">
-            <BaseInputText
-              id="gradebook-keyword"
-              v-model="keyword"
-              name="keyword"
-              :label="t('Name or course code')"
-              maxlength="255"
-            />
-          </div>
-          <BaseButton
-            :label="t('Search')"
-            icon="search"
-            type="primary"
-            is-submit
-            only-icon
-          />
-          <BaseButton
-            v-if="route.query.keyword"
-            :label="t('Reset')"
-            icon="refresh"
-            type="tertiary-alternative"
-            :route="{ name: 'AdminGradebooks' }"
-            only-icon
-          />
-        </form>
-      </template>
-    </BaseToolbar>
-    <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
-    <p v-if="notice" role="status">{{ notice }}</p>
-    <p v-if="loading" role="status">{{ t("Loading") }}</p>
+    <form
+      v-if="mode === 'list' && (result || keyword)"
+      class="gradebook-search flex flex-wrap items-start gap-2"
+      @submit.prevent="router.push({ query: { keyword: keyword.trim() || undefined, limit } })"
+    >
+      <div class="min-w-0 w-full sm:w-80">
+        <BaseInputText
+          id="gradebook-keyword"
+          v-model="keyword"
+          name="keyword"
+          :label="t('Name or course code')"
+          maxlength="255"
+        />
+      </div>
+      <BaseButton
+        :label="t('Search')"
+        icon="search"
+        type="primary"
+        is-submit
+        only-icon
+      />
+      <BaseButton
+        v-if="route.query.keyword"
+        :label="t('Reset')"
+        icon="refresh"
+        type="tertiary-alternative"
+        :route="{ name: 'AdminGradebooks' }"
+        only-icon
+      />
+    </form>
+    <p
+      v-if="error"
+      class="text-danger"
+      role="alert"
+    >
+      {{ error }}
+    </p>
+    <p
+      v-if="notice"
+      role="status"
+    >
+      {{ notice }}
+    </p>
+    <p
+      v-if="loading"
+      role="status"
+    >
+      {{ t("Loading") }}
+    </p>
     <template v-if="result">
       <template v-if="mode === 'detail'">
         <h3>{{ result.title }} — {{ result.course.name }} {{ result.session }}</h3>

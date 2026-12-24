@@ -16,7 +16,7 @@
     <div class="bg-white rounded shadow p-6 space-y-6 w-full">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
         <div class="md:col-span-2">
-          <label class="block text-gray-700 font-semibold mb-1">
+          <label class="block text-gray-90 font-semibold mb-1">
             {{ t("Layout template name") }}
           </label>
           <BaseInputText
@@ -27,13 +27,13 @@
           />
           <small
             v-if="submitted && !templateTitle"
-            class="text-red-500"
+            class="text-danger"
           >
             {{ t("Template name is required") }}
           </small>
         </div>
         <div class="md:col-span-2">
-          <label class="block text-gray-700 font-semibold mb-1">
+          <label class="block text-gray-90 font-semibold mb-1">
             {{ t("Replace layout with predefined type?") }}
           </label>
           <BaseSelect

@@ -8,7 +8,7 @@
     </div>
 
     <div v-else-if="items.length === 0">
-      <p class="text-gray-500 py-4">{{ t("No branches have been created yet") }}</p>
+      <p class="text-gray-90 py-4">{{ t("No branches have been created yet") }}</p>
     </div>
 
     <BaseTable

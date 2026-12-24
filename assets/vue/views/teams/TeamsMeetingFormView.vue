@@ -8,7 +8,7 @@
         :label="t('Back')"
         icon="back"
         only-icon
-        type="black"
+        type="primary"
         @click="goBack"
       />
     </SectionHeader>
@@ -21,26 +21,26 @@
       <div class="h-48 rounded bg-gray-15" />
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+      type="danger"
     >
       {{ t("An error occurred") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="!configured"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+      type="warning"
     >
       {{ t("Microsoft Teams integration is not configured.") }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-else-if="!canSubmit"
-      class="rounded-lg border border-warning/30 bg-warning/10 p-4 text-warning-dark"
+      type="warning"
     >
       {{ t("You are not allowed to manage Microsoft Teams meetings in this context.") }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -54,7 +54,7 @@
           </h2>
           <p
             v-if="!isEdit && mode === 'instant'"
-            class="mt-1 text-sm text-gray-50"
+            class="mt-1 text-body-2 text-gray-90"
           >
             {{ t("The meeting starts immediately and is created with a one-hour duration.") }}
           </p>
@@ -118,7 +118,7 @@
           :disabled="saving"
           :label="t('Back')"
           icon="back"
-          type="black"
+          type="primary"
           @click="goBack"
         />
         <BaseButton
@@ -146,6 +146,7 @@ import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
 import announcementService from "../../services/announcementService"

@@ -15,11 +15,11 @@
         :style="{ width: 'min(960px, 95vw)' }"
         modal
       >
-        <p class="mb-3 text-sm">{{ details.branchTitle }} — {{ details.roomTitle }}</p>
+        <p class="mb-3 text-body-2">{{ details.branchTitle }} — {{ details.roomTitle }}</p>
         <p
           v-if="imageFailed"
           role="status"
-          class="text-sm text-gray-600"
+          class="text-body-2 text-gray-90"
         >
           {{ t("Floor plan unavailable") }}
         </p>
@@ -71,26 +71,26 @@
     class="mt-2 rounded border p-3"
     @toggle="onToggle"
   >
-    <summary class="cursor-pointer font-medium">{{ t("View room on floor plan") }}</summary>
+    <summary class="cursor-pointer font-semibold">{{ t("View room on floor plan") }}</summary>
     <p
       v-if="loading"
-      class="mt-2 text-sm"
+      class="mt-2 text-body-2"
     >
       {{ t("Loading") }}...
     </p>
     <p
       v-else-if="error"
       role="status"
-      class="mt-2 text-sm text-gray-600"
+      class="mt-2 text-body-2 text-gray-90"
     >
       {{ error }}
     </p>
     <template v-else-if="details?.available">
-      <p class="my-2 text-sm">{{ details.branchTitle }} — {{ details.roomTitle }}</p>
+      <p class="my-2 text-body-2">{{ details.branchTitle }} — {{ details.roomTitle }}</p>
       <p
         v-if="imageFailed"
         role="status"
-        class="text-sm text-gray-600"
+        class="text-body-2 text-gray-90"
       >
         {{ t("Floor plan unavailable") }}
       </p>
@@ -123,7 +123,7 @@
     </template>
     <p
       v-else-if="loaded"
-      class="mt-2 text-sm"
+      class="mt-2 text-body-2"
     >
       {{ t("No floor plan available") }}
     </p>

@@ -1,28 +1,21 @@
 <template>
-  <SectionHeader :title="t('Assignments')" />
-
-  <BaseToolbar>
-    <template #start>
-      <BaseButton
-        v-if="isTeacherUI"
-        icon="folder-plus"
-        size="normal"
-        @click="goToNewAssignment"
-        type="tertiary-alternative"
-        :label="t('Create Assignment')"
-        :onlyIcon="true"
-      />
-      <BaseButton
-        v-if="isTeacherUI"
-        icon="account"
-        size="normal"
-        @click="openProgressDialog"
-        type="tertiary-alternative"
-        :label="t('Student progress')"
-        :onlyIcon="true"
-      />
-    </template>
-  </BaseToolbar>
+  <SectionHeader :title="t('Assignments')">
+    <BaseButton
+      v-if="isTeacherUI"
+      icon="folder-plus"
+      @click="goToNewAssignment"
+      type="success"
+      :label="t('Create Assignment')"
+    />
+    <BaseButton
+      v-if="isTeacherUI"
+      icon="account"
+      @click="openProgressDialog"
+      type="primary-text"
+      :label="t('Student progress')"
+      only-icon
+    />
+  </SectionHeader>
 
   <component
     :is="componentToShow"
@@ -58,7 +51,6 @@ import TeacherAssignmentList from "../../components/assignments/TeacherAssignmen
 import StudentAssignmentList from "../../components/assignments/StudentAssignmentList.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useI18n } from "vue-i18n"

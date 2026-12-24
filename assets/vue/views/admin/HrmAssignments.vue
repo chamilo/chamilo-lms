@@ -385,7 +385,7 @@ watch(
       </div>
       <div class="flex justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           type="tertiary-alternative"
           :disabled="saving"

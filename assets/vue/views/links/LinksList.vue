@@ -79,7 +79,7 @@
 
             <div
               v-if="canEditLinks"
-              class="flex items-center gap-2 text-xs text-gray-600"
+              class="flex items-center gap-2 text-caption text-gray-90"
             >
               <BaseIcon
                 icon="dots-vertical"
@@ -125,7 +125,7 @@
 
         <p
           v-if="linksWithoutCategory.length === 0"
-          class="text-sm text-gray-600"
+          class="text-body-2 text-gray-90"
         >
           {{ t("Drop links here to keep them without category") }}
         </p>
@@ -159,14 +159,12 @@
                     size="normal"
                   />
                   <h5 class="truncate">{{ category.info.title }}</h5>
-                  <span class="shrink-0 text-xs text-gray-500">
-                    ({{ (category.links || []).length }})
-                  </span>
+                  <span class="shrink-0 text-caption text-gray-90"> ({{ (category.links || []).length }}) </span>
                 </button>
 
                 <div
                   v-if="securityStore.isAuthenticated && canEditLinks"
-                  class="flex items-center gap-3 text-gray-700"
+                  class="flex items-center gap-3 text-gray-90"
                 >
                   <BaseButton
                     :label="t('Edit')"
@@ -197,7 +195,7 @@
 
               <p
                 v-if="category.info.description"
-                class="text-sm text-gray-600"
+                class="text-body-2 text-gray-90"
                 :class="{ 'line-clamp-2': isCategoryCollapsed(category.info.id) }"
               >
                 {{ category.info.description }}
@@ -241,7 +239,7 @@
 
           <p
             v-if="!isCategoryCollapsed(category.info.id) && (!category.links || category.links.length === 0)"
-            class="text-sm text-gray-600"
+            class="text-body-2 text-gray-90"
           >
             {{ t("There are no links in this category") }}
           </p>
@@ -274,7 +272,7 @@
 
                 <div
                   v-if="securityStore.isAuthenticated && canEditLinks"
-                  class="flex items-center gap-3 text-gray-700"
+                  class="flex items-center gap-3 text-gray-90"
                 >
                   <BaseButton
                     :label="t('Edit')"
@@ -342,7 +340,7 @@
 
             <p
               v-if="!isCategoryCollapsed(category.info.id) && (!category.links || category.links.length === 0)"
-              class="text-sm text-gray-600"
+              class="text-body-2 text-gray-90"
             >
               {{ t("There are no links in this category") }}
             </p>

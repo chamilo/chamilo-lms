@@ -7,6 +7,7 @@ import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
 import supportBotService from "../../services/supportBotService"
@@ -46,15 +47,15 @@ function statusLabel(status) {
   return t("Draft")
 }
 
-function statusClass(status) {
+function statusType(status) {
   if (status === "published") {
-    return "bg-success/10 text-success"
+    return "success"
   }
   if (status === "archived") {
-    return "bg-gray-20 text-gray-70"
+    return "warning"
   }
 
-  return "bg-gray-10 text-gray-700"
+  return "neutral"
 }
 
 function formatDate(value) {
@@ -162,7 +163,7 @@ onMounted(loadTrees)
       </div>
     </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 text-sm text-gray-600 shadow-sm">
+    <div class="rounded-xl border border-gray-25 bg-white p-4 text-body-2 text-gray-90 shadow-sm">
       <p>
         {{ t("Build a fixed decision tree that guides users through support questions and can escalate to Tickets.") }}
       </p>
@@ -193,12 +194,10 @@ onMounted(loadTrees)
       />
       <Column :header="t('Status')">
         <template #body="{ data }">
-          <span
-            :class="statusClass(data.status)"
-            class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-          >
-            {{ statusLabel(data.status) }}
-          </span>
+          <BaseTag
+            :label="statusLabel(data.status)"
+            :type="statusType(data.status)"
+          />
         </template>
       </Column>
       <Column
@@ -301,17 +300,17 @@ onMounted(loadTrees)
       header-icon="import"
     >
       <div class="space-y-4">
-        <p class="text-sm text-gray-600">
+        <p class="text-body-2 text-gray-90">
           {{ t("Import a JSON export or a CSV decision tree. The imported tree is always created as a new draft.") }}
         </p>
-        <p class="text-sm text-gray-600">
+        <p class="text-body-2 text-gray-90">
           {{
             t(
               "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed.",
             )
           }}
         </p>
-        <div class="flex flex-wrap gap-4 text-sm">
+        <div class="flex flex-wrap gap-4 text-body-2">
           <a
             class="text-primary underline hover:no-underline"
             download="support-bot-example.json"

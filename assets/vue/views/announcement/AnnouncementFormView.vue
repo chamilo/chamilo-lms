@@ -1,34 +1,29 @@
 <template>
   <section class="space-y-4">
-    <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          icon="back"
-          :label="t('Back')"
-          only-icon
-          :route="listRoute"
-          size="large"
-          :tooltip="t('Back')"
-          type="primary-text"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="form.id ? t('Edit announcement') : t('Add an announcement')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        :route="listRoute"
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-lg border border-gray-20 bg-white p-6 text-center text-sm text-gray-600"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadErrorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ loadErrorMessage }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else
@@ -37,366 +32,299 @@
       @submit.prevent="saveAnnouncement"
     >
       <div
-        v-if="formErrorMessage"
-        ref="formErrorRef"
-        class="flex items-start gap-3 rounded-lg border border-error bg-error/10 p-4 text-sm text-error shadow-sm"
-        role="alert"
-        aria-live="assertive"
-        tabindex="-1"
-      >
-        <BaseIcon
-          class="mt-0.5 shrink-0"
-          icon="alert"
-          size="small"
-        />
-        <span>{{ formErrorMessage }}</span>
-      </div>
-
-      <div
         v-if="formWarningMessage"
         ref="formWarningRef"
-        class="flex items-start gap-3 whitespace-pre-line rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800 shadow-sm"
-        role="alert"
-        aria-live="assertive"
         tabindex="-1"
       >
-        <BaseIcon
-          class="mt-0.5 shrink-0"
-          icon="alert"
-          size="small"
-        />
-        <span>{{ formWarningMessage }}</span>
+        <BaseMessage type="warning">
+          <span class="whitespace-pre-line">{{ formWarningMessage }}</span>
+        </BaseMessage>
       </div>
 
-      <BaseCard>
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon
-              icon="announcement"
-              size="small"
-            />
-            <span>{{ form.id ? t("Edit announcement") : t("Add an announcement") }}</span>
-          </div>
-        </template>
+      <div class="space-y-4">
+        <BaseSelect
+          v-if="form.classes.length"
+          id="announcement_class"
+          v-model="selectedClassId"
+          :allow-clear="true"
+          :label="form.classLabel || t('Classes')"
+          name="announcement_class"
+          option-label="label"
+          option-value="id"
+          :options="form.classes"
+          @change="applyClassRecipients"
+        />
 
-        <div class="space-y-4">
-          <BaseSelect
-            v-if="form.classes.length"
-            id="announcement_class"
-            v-model="selectedClassId"
-            :allow-clear="true"
-            :label="form.classLabel || t('Classes')"
-            name="announcement_class"
-            option-label="label"
-            option-value="id"
-            :options="form.classes"
-            @change="applyClassRecipients"
-          />
+        <BaseMultiSelect
+          v-if="groupRecipientOptions.length"
+          input-id="announcement_groups"
+          :label="t('Groups')"
+          :model-value="selectedGroupRecipients"
+          option-label="label"
+          option-value="value"
+          :options="groupRecipientOptions"
+          @update:model-value="updateGroupRecipients"
+        />
 
-          <BaseMultiSelect
-            v-if="groupRecipientOptions.length"
-            input-id="announcement_groups"
-            :label="t('Groups')"
-            :model-value="selectedGroupRecipients"
-            option-label="label"
-            option-value="value"
-            :options="groupRecipientOptions"
-            @update:model-value="updateGroupRecipients"
-          />
+        <BaseMultiSelect
+          input-id="announcement_recipients"
+          :error-text="t('Required field')"
+          :is-invalid="formSubmitted && form.recipients.length === 0"
+          :label="t('Recipients')"
+          :model-value="selectedIndividualRecipients"
+          option-label="label"
+          option-value="value"
+          :options="recipientOptions"
+          @update:model-value="updateRecipients"
+        />
+        <input
+          name="recipients"
+          type="hidden"
+          :value="form.recipients.join(',')"
+        />
 
-          <BaseMultiSelect
-            input-id="announcement_recipients"
-            :error-text="t('Required field')"
-            :is-invalid="formSubmitted && form.recipients.length === 0"
-            :label="t('Recipients')"
-            :model-value="selectedIndividualRecipients"
-            option-label="label"
-            option-value="value"
-            :options="recipientOptions"
-            @update:model-value="updateRecipients"
-          />
-          <input
-            name="recipients"
-            type="hidden"
-            :value="form.recipients.join(',')"
-          />
+        <BaseInputText
+          id="announcement_subject"
+          v-model="form.title"
+          :error-text="t('Required field')"
+          :form-submitted="formSubmitted"
+          :is-invalid="formSubmitted && !form.title.trim()"
+          :label="t('Subject')"
+          name="title"
+          required
+        />
 
-          <BaseInputText
-            id="announcement_subject"
-            v-model="form.title"
-            :error-text="t('Required field')"
-            :form-submitted="formSubmitted"
-            :is-invalid="formSubmitted && !form.title.trim()"
-            :label="t('Subject')"
-            name="title"
-            required
-          />
-
-          <details
-            v-if="form.tags.length"
-            class="rounded-lg border border-gray-20 bg-gray-10 px-4 py-3"
-          >
-            <summary class="cursor-pointer text-sm font-semibold text-primary">
-              {{ t("Tags") }}
-            </summary>
-            <div class="mt-3">
-              <p class="mb-3 text-sm text-gray-600">
-                {{
-                  t(
-                    "Tags can be copied and pasted inside the text area below and will be dynamically replaced with their value for each user individually when sending them.",
-                  )
-                }}
-              </p>
-              <div class="flex flex-wrap gap-2">
-                <code
-                  v-for="tag in form.tags"
-                  :key="tag"
-                  class="rounded bg-white px-2 py-1 text-sm text-gray-700"
-                >
-                  {{ tag }}
-                </code>
-              </div>
+        <details v-if="form.tags.length">
+          <summary class="cursor-pointer text-body-2 font-semibold text-primary">
+            {{ t("Tags") }}
+          </summary>
+          <div class="mt-3">
+            <p class="mb-3 text-body-2 text-gray-90">
+              {{
+                t(
+                  "Tags can be copied and pasted inside the text area below and will be dynamically replaced with their value for each user individually when sending them.",
+                )
+              }}
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <code
+                v-for="tag in form.tags"
+                :key="tag"
+                class="rounded bg-white px-2 py-1 text-body-2 text-gray-90"
+              >
+                {{ tag }}
+              </code>
             </div>
-          </details>
+          </div>
+        </details>
 
-          <BaseTinyEditor
-            v-model="form.content"
-            editor-id="announcement_content"
-            :editor-config="editorConfig"
-            :full-page="false"
-            required
-            :title="t('Description')"
-          />
+        <BaseTinyEditor
+          v-model="form.content"
+          editor-id="announcement_content"
+          :editor-config="editorConfig"
+          :full-page="false"
+          :error-text="t('Required field')"
+          :is-invalid="formSubmitted && !hasContent"
+          required
+          :title="t('Description')"
+        />
 
-          <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
-            <div class="space-y-5">
-              <ResourceLanguageSelector
-                v-if="resourceLanguageEnabled && form.languages.length > 2"
-                id="resource_language"
-                v-model="form.language"
-                name="language"
-                :options="form.languages"
-                :hide-when-single-language="false"
+        <BaseAdvancedSettingsButton v-model="showAdvancedSettings">
+          <div class="space-y-5">
+            <ResourceLanguageSelector
+              v-if="resourceLanguageEnabled && form.languages.length > 2"
+              id="resource_language"
+              v-model="form.language"
+              name="language"
+              :options="form.languages"
+              :hide-when-single-language="false"
+            />
+
+            <div>
+              <SectionHeader
+                :show-student-view-button="false"
+                :title="t('Email')"
+                size="4"
               />
 
-              <div class="space-y-3 rounded-lg border border-gray-20 bg-white p-4">
-                <p class="text-sm font-semibold text-gray-90">
-                  {{ t("Email") }}
-                </p>
+              <BaseMessage
+                v-if="form.emailAlreadySent"
+                class="mb-4"
+                type="info"
+              >
+                {{ t("This announcement has already been sent by email.") }}
+              </BaseMessage>
 
-                <p
-                  v-if="form.emailAlreadySent"
-                  class="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800"
-                >
-                  {{ t("This announcement has already been sent by email.") }}
-                </p>
+              <BaseCheckbox
+                v-else
+                id="announcement_send_by_email"
+                v-model="form.sendByEmail"
+                :label="t('Send this announcement by email to selected groups/users')"
+                name="sendByEmail"
+              />
 
+              <div
+                v-if="form.sendByEmail && !form.emailAlreadySent"
+                class="space-y-3 ps-6"
+              >
                 <BaseCheckbox
-                  v-else
-                  id="announcement_send_by_email"
-                  v-model="form.sendByEmail"
-                  :label="t('Send this announcement by email to selected groups/users')"
-                  name="sendByEmail"
+                  v-if="form.sendToSessionsAvailable"
+                  id="announcement_send_to_users_in_sessions"
+                  v-model="form.sendToUsersInSessions"
+                  :label="t('Send to users in all sessions of this course')"
+                  name="sendToUsersInSessions"
                 />
 
-                <div
-                  v-if="form.sendByEmail && !form.emailAlreadySent"
-                  class="space-y-3 ps-6"
-                >
-                  <BaseCheckbox
-                    v-if="form.sendToSessionsAvailable"
-                    id="announcement_send_to_users_in_sessions"
-                    v-model="form.sendToUsersInSessions"
-                    :label="t('Send to users in all sessions of this course')"
-                    name="sendToUsersInSessions"
-                  />
-
-                  <BaseCheckbox
-                    v-if="form.sendToHrmAvailable && !form.scheduleByDate"
-                    id="announcement_send_to_hrm_users"
-                    v-model="form.sendToHrmUsers"
-                    :label="t('Send a copy to HR managers of selected students')"
-                    name="sendToHrmUsers"
-                  />
-                </div>
-
-                <div
-                  v-if="form.scheduleAvailable && form.sendByEmail && !form.emailAlreadySent"
-                  class="space-y-3 rounded-lg border border-gray-20 bg-gray-10 p-3"
-                >
-                  <BaseCheckbox
-                    id="announcement_schedule_by_date"
-                    v-model="form.scheduleByDate"
-                    :label="t('Send notification at a specific date')"
-                    name="scheduleByDate"
-                  />
-
-                  <BaseInputText
-                    v-if="form.scheduleByDate"
-                    id="announcement_schedule_date"
-                    v-model="form.scheduleDate"
-                    :error-text="t('Required field')"
-                    :is-invalid="formSubmitted && !form.scheduleDate"
-                    :label="t('Date to send notification')"
-                    :min="form.scheduleMinimumDate"
-                    name="scheduleDate"
-                    type="date"
-                  />
-                </div>
-
                 <BaseCheckbox
-                  id="announcement_send_copy_to_self"
-                  v-model="form.sendCopyToSelf"
-                  :label="t('Send a copy by email to myself.')"
-                  name="sendCopyToSelf"
+                  v-if="form.sendToHrmAvailable && !form.scheduleByDate"
+                  id="announcement_send_to_hrm_users"
+                  v-model="form.sendToHrmUsers"
+                  :label="t('Send a copy to HR managers of selected students')"
+                  name="sendToHrmUsers"
                 />
               </div>
 
               <div
-                v-if="form.calendarAvailable"
-                class="space-y-4 rounded-lg border border-gray-20 bg-white p-4"
+                v-if="form.scheduleAvailable && form.sendByEmail && !form.emailAlreadySent"
+                class="ps-6"
               >
                 <BaseCheckbox
-                  id="announcement_add_to_calendar"
-                  v-model="form.addToCalendar"
-                  :label="t('Add event in course calendar')"
-                  name="addToCalendar"
+                  id="announcement_schedule_by_date"
+                  v-model="form.scheduleByDate"
+                  :label="t('Send notification at a specific date')"
+                  name="scheduleByDate"
                 />
 
-                <div
-                  v-if="form.addToCalendar"
-                  class="space-y-4 ps-6"
-                >
-                  <div class="grid gap-4 md:grid-cols-2">
-                    <BaseCalendar
-                      id="announcement_event_start_date"
-                      v-model="form.eventStartDate"
-                      :is-invalid="formSubmitted && !form.eventStartDate"
-                      :label="t('Start date')"
-                      show-time
-                    />
-
-                    <BaseCalendar
-                      id="announcement_event_end_date"
-                      v-model="form.eventEndDate"
-                      :is-invalid="formSubmitted && !form.eventEndDate"
-                      :label="t('End date')"
-                      show-time
-                    />
-                  </div>
-
-                  <CalendarRemindersEditor v-model="form" />
-                </div>
+                <BaseInputText
+                  v-if="form.scheduleByDate"
+                  id="announcement_schedule_date"
+                  v-model="form.scheduleDate"
+                  :error-text="t('Required field')"
+                  :is-invalid="formSubmitted && !form.scheduleDate"
+                  :label="t('Date to send notification')"
+                  :min="form.scheduleMinimumDate"
+                  name="scheduleDate"
+                  type="date"
+                />
               </div>
 
+              <BaseCheckbox
+                id="announcement_send_copy_to_self"
+                v-model="form.sendCopyToSelf"
+                :label="t('Send a copy by email to myself.')"
+                name="sendCopyToSelf"
+              />
+            </div>
+
+            <div
+              v-if="form.calendarAvailable"
+              class="space-y-4"
+            >
+              <BaseCheckbox
+                id="announcement_add_to_calendar"
+                v-model="form.addToCalendar"
+                :label="t('Add event in course calendar')"
+                name="addToCalendar"
+              />
+
               <div
-                v-if="form.attachmentsEnabled"
-                class="space-y-3"
+                v-if="form.addToCalendar"
+                class="space-y-4 ps-6"
               >
-                <div>
-                  <label
-                    class="mb-2 block text-sm font-semibold text-gray-90"
-                    for="announcement_attachments"
-                  >
-                    {{ t("Add attachment") }}
-                  </label>
-                  <input
-                    id="announcement_attachments"
-                    ref="attachmentInputRef"
-                    class="block w-full rounded-lg border border-gray-30 bg-white px-3 py-2 text-sm text-gray-700 file:me-3 file:rounded-md file:border-0 file:bg-gray-20 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-gray-90 hover:file:bg-gray-25"
-                    multiple
-                    name="attachments[]"
-                    type="file"
-                    @change="handleAttachmentFiles"
+                <div class="grid gap-4 md:grid-cols-2">
+                  <BaseCalendar
+                    id="announcement_event_start_date"
+                    v-model="form.eventStartDate"
+                    :is-invalid="formSubmitted && !form.eventStartDate"
+                    :label="t('Start date')"
+                    show-time
+                  />
+
+                  <BaseCalendar
+                    id="announcement_event_end_date"
+                    v-model="form.eventEndDate"
+                    :is-invalid="formSubmitted && !form.eventEndDate"
+                    :label="t('End date')"
+                    show-time
                   />
                 </div>
 
-                <ul
-                  v-if="attachmentFiles.length"
-                  class="space-y-1 text-sm text-gray-600"
-                >
+                <CalendarRemindersEditor v-model="form" />
+              </div>
+            </div>
+
+            <div
+              v-if="form.attachmentsEnabled"
+              class="space-y-3"
+            >
+              <BaseFileUploadMultiple
+                v-model="attachmentFiles"
+                :label="t('Add attachment')"
+                name="attachments[]"
+              />
+
+              <BaseTextArea
+                v-if="attachmentFiles.length"
+                id="announcement_file_comment"
+                v-model="fileComment"
+                label="File comment"
+                name="file_comment"
+                rows="3"
+              />
+
+              <div v-if="form.attachments.length">
+                <p class="mb-2 text-body-2 font-semibold text-gray-90">
+                  {{ t("Attachments") }}
+                </p>
+                <ul class="space-y-2">
                   <li
-                    v-for="file in attachmentFiles"
-                    :key="`${file.name}-${file.size}-${file.lastModified}`"
-                    class="flex items-center gap-2"
+                    v-for="attachment in form.attachments"
+                    :key="attachment.id"
+                    class="flex flex-wrap items-center gap-2"
                   >
                     <BaseIcon
                       icon="attachment"
                       size="small"
                     />
-                    <span class="break-all">{{ file.name }}</span>
+                    <a
+                      class="font-semibold text-primary hover:underline"
+                      :href="attachment.downloadUrl"
+                    >
+                      {{ attachment.filename }}
+                    </a>
+                    <span
+                      v-if="attachment.comment"
+                      class="min-w-0 flex-1 text-body-2 text-gray-90"
+                    >
+                      {{ attachment.comment }}
+                    </span>
+                    <BaseButton
+                      icon="delete"
+                      :is-loading="deletingAttachmentId === Number(attachment.id)"
+                      :label="t('Delete')"
+                      only-icon
+                      size="small"
+                      type="danger-text"
+                      @click="confirmDeleteAttachment(attachment)"
+                    />
                   </li>
                 </ul>
-
-                <BaseTextArea
-                  v-if="attachmentFiles.length"
-                  id="announcement_file_comment"
-                  v-model="fileComment"
-                  :label="t('File comment')"
-                  name="file_comment"
-                  rows="3"
-                />
-
-                <div v-if="form.attachments.length">
-                  <p class="mb-2 text-sm font-semibold text-gray-90">
-                    {{ t("Attachments") }}
-                  </p>
-                  <ul class="space-y-2">
-                    <li
-                      v-for="attachment in form.attachments"
-                      :key="attachment.id"
-                      class="flex flex-wrap items-center gap-2 rounded-lg border border-gray-20 bg-white px-3 py-2"
-                    >
-                      <BaseIcon
-                        icon="attachment"
-                        size="small"
-                      />
-                      <a
-                        class="font-medium text-primary hover:underline"
-                        :href="attachment.downloadUrl"
-                      >
-                        {{ attachment.filename }}
-                      </a>
-                      <span
-                        v-if="attachment.comment"
-                        class="min-w-0 flex-1 text-sm text-gray-600"
-                      >
-                        {{ attachment.comment }}
-                      </span>
-                      <BaseButton
-                        icon="delete"
-                        :is-loading="deletingAttachmentId === Number(attachment.id)"
-                        :label="t('Delete')"
-                        only-icon
-                        size="small"
-                        :tooltip="t('Delete')"
-                        type="danger-text"
-                        @click="confirmDeleteAttachment(attachment)"
-                      />
-                    </li>
-                  </ul>
-                </div>
               </div>
             </div>
-          </BaseAdvancedSettingsButton>
-        </div>
-      </BaseCard>
-
-      <BaseCard v-if="previewReady">
-        <template #title>
-          <div class="flex items-center gap-2">
-            <BaseIcon
-              icon="email-outline"
-              size="small"
-            />
-            <span>{{ t("Email preview") }}</span>
           </div>
-        </template>
+        </BaseAdvancedSettingsButton>
+      </div>
 
+      <div v-if="previewReady">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Email preview')"
+          size="3"
+        />
         <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_16rem]">
           <div class="min-w-0 space-y-3">
             <template v-if="previewEmail && previewDocument">
-              <div class="flex items-start gap-2 text-sm text-gray-700">
+              <div class="flex items-start gap-2 text-body-2 text-gray-90">
                 <BaseIcon
                   class="mt-0.5 shrink-0"
                   icon="information"
@@ -407,12 +335,14 @@
                   {{ t("This preview uses your own recipient details. Remote images and links are disabled.") }}
                 </p>
               </div>
-              <div class="rounded-lg border border-gray-20 bg-gray-10 p-3 sm:p-4">
-                <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-gray-20 bg-white shadow-sm">
-                  <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-gray-20 px-4 py-3 text-sm">
-                    <dt class="text-gray-700">{{ t("Subject") }}</dt>
+              <div>
+                <div class="mx-auto max-w-3xl">
+                  <dl
+                    class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 border-b border-gray-25 px-4 py-3 text-body-2"
+                  >
+                    <dt class="text-gray-90">{{ t("Subject") }}</dt>
                     <dd class="break-words font-semibold text-gray-90">{{ previewEmail.subject }}</dd>
-                    <dt class="text-gray-700">{{ t("To") }}</dt>
+                    <dt class="text-gray-90">{{ t("To") }}</dt>
                     <dd class="break-words text-gray-90">{{ previewEmail.recipient }}</dd>
                   </dl>
                   <iframe
@@ -424,16 +354,16 @@
                   />
                   <div
                     v-if="attachmentFiles.length"
-                    class="space-y-2 border-t border-gray-20 px-4 py-3 text-sm"
+                    class="space-y-2 border-t border-gray-25 px-4 py-3 text-body-2"
                   >
-                    <div class="flex items-center gap-2 font-medium text-gray-90">
+                    <div class="flex items-center gap-2 font-semibold text-gray-90">
                       <BaseIcon
                         icon="attachment"
                         size="small"
                       />
                       {{ t("Attachments") }}
                     </div>
-                    <ul class="list-disc space-y-1 break-words ps-6 text-gray-700">
+                    <ul class="list-disc space-y-1 break-words ps-6 text-gray-90">
                       <li
                         v-for="(file, index) in attachmentFiles"
                         :key="index"
@@ -447,7 +377,7 @@
             </template>
             <p
               v-else
-              class="text-sm text-gray-700"
+              class="text-body-2 text-gray-90"
               role="status"
             >
               {{ t("The email preview is unavailable.") }}
@@ -456,20 +386,20 @@
 
           <div
             v-if="previewRecipients.length"
-            class="self-start rounded-lg border border-gray-20 bg-white"
+            class="self-start"
           >
-            <div class="flex items-start gap-2 border-b border-gray-20 bg-gray-10 px-4 py-3">
+            <div class="flex items-start gap-2 border-b border-gray-25 bg-gray-10 px-4 py-3">
               <BaseIcon
                 class="mt-0.5 shrink-0"
                 icon="account-group"
                 size="small"
               />
-              <p class="flex-1 text-sm font-semibold text-gray-90">
+              <p class="flex-1 text-body-2 font-semibold text-gray-90">
                 {{ t("Announcement will be sent to") }}
               </p>
-              <span class="text-sm font-medium text-gray-700">{{ previewRecipients.length }}</span>
+              <span class="text-body-2 font-semibold text-gray-90">{{ previewRecipients.length }}</span>
             </div>
-            <ul class="max-h-64 divide-y divide-gray-20 overflow-y-auto px-4 text-sm text-gray-700">
+            <ul class="max-h-64 divide-y divide-gray-25 overflow-y-auto px-4 text-body-2 text-gray-90">
               <li
                 v-for="recipient in previewRecipients"
                 :key="recipient"
@@ -480,11 +410,11 @@
             </ul>
           </div>
         </div>
-      </BaseCard>
+      </div>
 
-      <div class="flex flex-wrap justify-end gap-2 border-t border-gray-20 pt-4">
+      <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
-          icon="back"
+          icon="close"
           :label="t('Cancel')"
           :route="listRoute"
           type="tertiary-alternative"
@@ -495,7 +425,7 @@
           :is-loading="isPreviewing"
           :label="t('Preview')"
           name="preview"
-          type="secondary-text"
+          type="primary"
           @click="previewAnnouncement"
         />
         <BaseButton
@@ -519,7 +449,6 @@ import { useRoute, useRouter } from "vue-router"
 import BaseAdvancedSettingsButton from "../../components/basecomponents/BaseAdvancedSettingsButton.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
-import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -527,14 +456,18 @@ import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import ResourceLanguageSelector from "../../components/resources/ResourceLanguageSelector.vue"
 import CalendarRemindersEditor from "../../components/ccalendarevent/CalendarRemindersEditor.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useResourceLanguageVisibility } from "../../composables/useResourceLanguageVisibility"
 import announcementService from "../../services/announcementService"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { resourceLanguageEnabled } = useResourceLanguageVisibility()
@@ -545,9 +478,7 @@ const isSaving = ref(false)
 const isPreviewing = ref(false)
 const formSubmitted = ref(false)
 const loadErrorMessage = ref("")
-const formErrorMessage = ref("")
 const formWarningMessage = ref("")
-const formErrorRef = ref(null)
 const formWarningRef = ref(null)
 const previewRecipients = ref([])
 const previewEmail = ref(null)
@@ -589,7 +520,13 @@ const previewPayload = ref(null)
 const showAdvancedSettings = ref(false)
 const selectedClassId = ref(null)
 const attachmentFiles = ref([])
-const attachmentInputRef = ref(null)
+const hasContent = computed(() =>
+  Boolean(
+    String(form.value.content || "")
+      .replace(/<[^>]*>/g, "")
+      .trim(),
+  ),
+)
 const fileComment = ref("")
 const deletingAttachmentId = ref(0)
 
@@ -737,11 +674,6 @@ function applyClassRecipients() {
   form.value.recipients = [...new Set([...selectedGroupRecipients.value, ...users])]
 }
 
-function handleAttachmentFiles(event) {
-  attachmentFiles.value = Array.from(event?.target?.files || [])
-  resetPreview()
-}
-
 function resetPreview() {
   ++previewRevision
   previewReady.value = false
@@ -753,7 +685,6 @@ function resetPreview() {
 async function loadForm() {
   isLoading.value = true
   loadErrorMessage.value = ""
-  formErrorMessage.value = ""
   formWarningMessage.value = ""
 
   try {
@@ -914,23 +845,12 @@ function formatEmailDeliveryWarning(response, fallbackMessage) {
 function clearSelectedAttachments() {
   attachmentFiles.value = []
   fileComment.value = ""
-  if (attachmentInputRef.value) {
-    attachmentInputRef.value.value = ""
-  }
 }
 
 function blurActiveElement() {
   if (typeof document !== "undefined" && document.activeElement instanceof HTMLElement) {
     document.activeElement.blur()
   }
-}
-
-async function showFormError(message) {
-  formErrorMessage.value = message
-  await nextTick()
-  blurActiveElement()
-  formErrorRef.value?.scrollIntoView({ behavior: "smooth", block: "center" })
-  formErrorRef.value?.focus({ preventScroll: true })
 }
 
 async function showFormWarning(message) {
@@ -944,12 +864,11 @@ async function showFormWarning(message) {
 async function previewAnnouncement() {
   if (isPreviewing.value || isSaving.value) return
 
-  formErrorMessage.value = ""
   formWarningMessage.value = ""
 
   if (selectedClassId.value && form.value.recipients.length === 0) {
     resetPreview()
-    await showFormError(t("No available options"))
+    showErrorNotification(t("No available options"))
 
     return
   }
@@ -957,7 +876,7 @@ async function previewAnnouncement() {
   const calendarValidationMessage = getCalendarDateValidationMessage()
   if (calendarValidationMessage) {
     resetPreview()
-    await showFormError(calendarValidationMessage)
+    showErrorNotification(calendarValidationMessage)
 
     return
   }
@@ -986,7 +905,7 @@ async function previewAnnouncement() {
 
     console.error("Error previewing announcement", error)
     resetPreview()
-    await showFormError(
+    showErrorNotification(
       error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
     )
   } finally {
@@ -996,35 +915,25 @@ async function previewAnnouncement() {
 
 async function saveAnnouncement() {
   formSubmitted.value = true
-  formErrorMessage.value = ""
   formWarningMessage.value = ""
 
-  if (
-    !form.value.title.trim() ||
-    !String(form.value.content || "")
-      .replace(/<[^>]*>/g, "")
-      .trim()
-  ) {
-    await showFormError(t("Please fill all required fields"))
-
+  if (!form.value.title.trim() || !hasContent.value) {
     return
   }
 
   if (form.value.scheduleByDate && !form.value.scheduleDate) {
-    await showFormError(t("Date to send notification"))
-
     return
   }
 
   const calendarValidationMessage = getCalendarDateValidationMessage()
   if (calendarValidationMessage) {
-    await showFormError(calendarValidationMessage)
+    showErrorNotification(calendarValidationMessage)
 
     return
   }
 
   if (!previewReady.value || !previewPayload.value) {
-    await showFormError(t("Preview"))
+    showErrorNotification(t("Preview"))
 
     return
   }
@@ -1120,7 +1029,7 @@ async function saveAnnouncement() {
     await router.push(listRoute.value)
   } catch (error) {
     console.error("Error saving announcement", error)
-    await showFormError(
+    showErrorNotification(
       error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
     )
   } finally {
@@ -1139,7 +1048,6 @@ async function deleteAttachment(attachment) {
   if (!form.value.id) return
 
   deletingAttachmentId.value = Number(attachment.id)
-  formErrorMessage.value = ""
 
   try {
     await announcementService.deleteAttachment(form.value.id, attachment.id, getContextParams())
@@ -1147,13 +1055,15 @@ async function deleteAttachment(attachment) {
     resetPreview()
   } catch (error) {
     console.error("Error deleting announcement attachment", error)
-    await showFormError(
+    showErrorNotification(
       error?.response?.data?.detail || error?.response?.data?.["hydra:description"] || t("An error occurred"),
     )
   } finally {
     deletingAttachmentId.value = 0
   }
 }
+
+watch(attachmentFiles, () => resetPreview())
 
 watch(
   () => [

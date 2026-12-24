@@ -1,195 +1,153 @@
 <template>
-  <section class="mx-auto max-w-3xl space-y-5 pb-8">
-    <h1 class="text-2xl font-semibold">{{ t("New confidential report") }}</h1>
-    <p class="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900">
+  <section>
+    <SectionHeader :title="t('New confidential report')">
+      <BaseButton
+        :label="t('Back')"
+        :route="{ name: 'WelfareList' }"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
+
+    <BaseMessage
+      class="mb-5"
+      type="warning"
+    >
       {{
         t(
           "Your identity is protected from investigators by default, but avoid including identifying details in the report text or attachments. This is not an emergency service.",
         )
       }}
-    </p>
-    <p
-      v-if="errorMessage"
-      role="alert"
-      class="rounded-lg border border-red-200 p-3 text-red-700"
-    >
-      {{ errorMessage }}
-    </p>
+    </BaseMessage>
 
-    <form
-      class="space-y-4 rounded-xl border border-gray-25 bg-white p-5"
-      @submit.prevent="submit"
-    >
-      <div>
-        <label
-          for="welfare-target-search"
-          class="mb-1 block font-semibold"
-          >{{ t("Find the user involved") }}</label
-        >
-        <div class="flex gap-2">
-          <input
-            id="welfare-target-search"
-            v-model="searchTerm"
-            name="user_search"
-            type="search"
-            minlength="3"
-            maxlength="100"
-            class="form-control w-full"
-            :placeholder="t('Name or username')"
-          />
-          <BaseButton
-            icon="search"
-            :label="t('Search')"
-            :is-loading="searching"
-            @click="searchTargets"
-          />
-        </div>
-        <select
-          id="welfare-target"
-          v-model.number="targetUserId"
-          name="target_user_id"
-          required
-          class="form-control mt-2 w-full"
-        >
-          <option :value="0">{{ t("Select a user") }}</option>
-          <option
-            v-for="user in targets"
-            :key="user.id"
-            :value="user.id"
-          >
-            {{ user.label }}
-          </option>
-        </select>
-      </div>
-
-      <div>
-        <label
-          for="welfare-subject"
-          class="mb-1 block font-semibold"
-          >{{ t("Subject") }}</label
-        >
-        <input
-          id="welfare-subject"
-          v-model="subject"
-          name="subject"
-          required
-          minlength="3"
-          maxlength="160"
-          class="form-control w-full"
-        />
-      </div>
-      <div>
-        <label
-          for="welfare-body"
-          class="mb-1 block font-semibold"
-          >{{ t("Describe the situation") }}</label
-        >
-        <textarea
-          id="welfare-body"
-          v-model="body"
-          name="body"
-          required
-          minlength="10"
-          maxlength="10000"
-          rows="8"
-          class="form-control w-full"
-        />
-      </div>
-      <div v-if="attachmentsEnabled">
-        <label
-          for="welfare-files"
-          class="mb-1 block font-semibold"
-          >{{ t("Evidence (optional)") }}</label
-        >
-        <input
-          id="welfare-files"
-          name="attachments[]"
-          type="file"
+    <form @submit.prevent="submit">
+      <BaseAutocomplete
+        id="welfare-target"
+        v-model="target"
+        :error-text="t('This field is required')"
+        :is-invalid="submitted && !targetUserId"
+        :label="t('Find the user involved')"
+        :search="searchTargets"
+        option-label="label"
+      />
+      <BaseInputText
+        id="welfare-subject"
+        v-model="subject"
+        :error-text="t('This field is required')"
+        :form-submitted="submitted"
+        :is-invalid="submitted && isSubjectInvalid"
+        :label="t('Subject')"
+        maxlength="160"
+        minlength="3"
+        name="subject"
+        show-required-marker
+      />
+      <BaseTextArea
+        id="welfare-body"
+        v-model="body"
+        :error-text="t('This field is required')"
+        :is-invalid="submitted && isBodyInvalid"
+        label="Describe the situation"
+        maxlength="10000"
+        minlength="10"
+        name="body"
+        rows="8"
+      />
+      <div
+        v-if="attachmentsEnabled"
+        class="mb-5"
+      >
+        <BaseFileUploadMultiple
+          v-model="files"
+          :label="t('Evidence (optional)')"
           accept="image/jpeg,image/png,image/webp,audio/mpeg,audio/ogg,audio/wav,video/mp4,video/webm"
-          multiple
-          class="form-control w-full"
-          @change="updateFiles"
+          name="attachments[]"
         />
-        <p class="mt-1 text-sm text-gray-600">
+        <small class="mt-2 block">
           {{ t("Up to three files, maximum 8 MiB each. Images, audio or short videos.") }}
-        </p>
+        </small>
       </div>
-      <label class="flex items-start gap-2 text-sm">
-        <input
-          v-model="shareContact"
-          name="share_contact"
-          type="checkbox"
-          class="mt-1"
-        />
-        <span>{{
+      <BaseCheckbox
+        id="welfare-share-contact"
+        v-model="shareContact"
+        :label="
           t(
-            "I agree that authorized investigators may see my name and email for this specific report. I can withdraw this permission later.",
+            'I agree that authorized investigators may see my name and email for this specific report. I can withdraw this permission later.',
           )
-        }}</span>
-      </label>
-      <div class="flex justify-end gap-2">
-        <BaseButton
-          icon="arrow-left"
-          type="secondary"
-          :label="t('Back')"
-          :route="{ name: 'WelfareList' }"
-        />
-        <BaseButton
-          icon="send"
-          :is-loading="saving"
-          :label="t('Send confidential report')"
-          is-submit
-          type="primary"
-        />
-      </div>
+        "
+        name="share_contact"
+      />
+      <BaseButton
+        :is-loading="saving"
+        :label="t('Send confidential report')"
+        icon="send"
+        is-submit
+        type="success"
+      />
     </form>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted } from "vue"
+import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRouter } from "vue-router"
+import BaseAutocomplete from "../../components/basecomponents/BaseAutocomplete.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseFileUploadMultiple from "../../components/basecomponents/BaseFileUploadMultiple.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 import welfareService from "../../services/welfareService"
 
 const { t } = useI18n()
 const router = useRouter()
-const searchTerm = ref("")
-const targets = ref([])
-const targetUserId = ref(0)
+const { showErrorNotification } = useNotification()
+const target = ref(null)
 const subject = ref("")
 const body = ref("")
 const shareContact = ref(false)
 const files = ref([])
 const attachmentsEnabled = ref(false)
-const searching = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
+const submitted = ref(false)
 
-async function searchTargets() {
-  if (searchTerm.value.trim().length < 3) return
-  searching.value = true
-  errorMessage.value = ""
-  targetUserId.value = 0
+const targetUserId = computed(() => Number(target.value?.id || 0))
+const isSubjectInvalid = computed(() => subject.value.trim().length < 3)
+const isBodyInvalid = computed(() => body.value.trim().length < 10)
+
+/**
+ * Search the users that can be reported.
+ *
+ * @param {string} query Text typed by the reporter
+ * @returns {Promise<Array>}
+ */
+async function searchTargets(query) {
+  const term = String(query || "").trim()
+  if (term.length < 3) {
+    return []
+  }
+
   try {
-    targets.value = (await welfareService.targets(searchTerm.value.trim())).items || []
+    return (await welfareService.targets(term)).items || []
   } catch {
-    errorMessage.value = t("Could not search users")
-  } finally {
-    searching.value = false
+    showErrorNotification(t("Could not search users"))
+    return []
   }
 }
 
-function updateFiles(event) {
-  files.value = Array.from(event.target.files || [])
-}
-
+/**
+ * Validate the form and send the report.
+ */
 async function submit() {
-  if (saving.value || !targetUserId.value) return
-  errorMessage.value = ""
+  submitted.value = true
+  if (saving.value || !targetUserId.value || isSubjectInvalid.value || isBodyInvalid.value) return
   if (files.value.length > 3 || files.value.some((file) => file.size > 8388608)) {
-    errorMessage.value = t("Up to three files, maximum 8 MiB each.")
+    showErrorNotification(t("Up to three files, maximum 8 MiB each."))
     return
   }
   const payload = new FormData()
@@ -203,7 +161,7 @@ async function submit() {
     const result = await welfareService.create(payload)
     await router.replace({ name: "WelfareDetail", params: { reference: result.reference } })
   } catch {
-    errorMessage.value = t("The confidential report could not be saved.")
+    showErrorNotification(t("The confidential report could not be saved."))
   } finally {
     saving.value = false
   }

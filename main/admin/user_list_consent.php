@@ -236,10 +236,10 @@ function get_user_data($from, $number_of_items, $column, $direction)
         $users[] = [
             $user[0],
             $photo,
-            $user[1],
+            Security::remove_XSS($user[1]),
             $user[2],
             $user[3],
-            $user[4],
+            Security::remove_XSS($user[4]),
             $user[5],
             $user[6],
             $user[7],
@@ -276,7 +276,7 @@ function email_filter($email)
  */
 function user_filter($name, $params, $row)
 {
-    return '<a href="'.api_get_path(WEB_PATH).'whoisonline.php?origin=user_list&id='.$row[0].'">'.$name.'</a>';
+    return '<a href="'.api_get_path(WEB_PATH).'whoisonline.php?origin=user_list&id='.$row[0].'">'.Security::remove_XSS($name).'</a>';
 }
 
 function requestTypeFilter($fieldId, $url_params, $row)

@@ -4095,7 +4095,7 @@ class Tracking
                     } else {
                         // Case of a TOOL_QUIZ element
                         $item_id = $row_max_score['iid'];
-                        $item_path = $row_max_score['path'];
+                        $item_path = Database::escape_string($row_max_score['path']);
                         $lp_item_view_id = (int) $row_max_score['lp_item_view_id'];
 
                         if (empty($lp_item_view_id)) {

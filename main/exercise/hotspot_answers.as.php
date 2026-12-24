@@ -49,11 +49,16 @@ if (!api_is_allowed_to_edit(null, true)) {
         api_not_allowed();
     }
 
-    // The question must be one of the attempt's test.
+    // The question must be one of the attempt. Old attempts have no question list.
+    $attemptQuestions = array_filter(array_map('intval', explode(',', (string) $trackExerciseInfo['data_tracking'])));
+    if (!empty($attemptQuestions) && !in_array((int) $questionId, $attemptQuestions, true)) {
+        api_not_allowed();
+    }
+
     $sql = 'SELECT 1 FROM '.Database::get_course_table(TABLE_QUIZ_TEST_QUESTION).'
             WHERE c_id = '.$courseId.' AND exercice_id = '.(int) $trackExerciseInfo['exe_exo_id'].'
             AND question_id = '.$questionId;
-    if (Database::num_rows(Database::query($sql)) < 1) {
+    if (empty($attemptQuestions) && Database::num_rows(Database::query($sql)) < 1) {
         api_not_allowed();
     }
 }

@@ -21,7 +21,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
-use Mpdf\Mpdf;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;
@@ -70,7 +70,7 @@ final readonly class CourseProgressPdfManager
         $html = $this->buildHtml($data);
 
         try {
-            $mpdf = new Mpdf([
+            $mpdf = new SafeMpdf([
                 'format' => 'A4',
                 'orientation' => $orientation,
                 'tempDir' => api_get_path(SYS_ARCHIVE_PATH).'mpdf/',

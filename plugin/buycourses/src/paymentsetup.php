@@ -10,7 +10,7 @@ $cidReset = true;
 
 require_once __DIR__.'/../../../main/inc/global.inc.php';
 
-api_protect_admin_script(true);
+api_protect_admin_script();
 
 $plugin = BuyCoursesPlugin::create();
 

@@ -97,7 +97,7 @@ class GroupManager
     {
         $repo = Container::getGroupRepository();
         $course = api_get_course_entity($courseId);
-        if (null !== $course) {
+        if (null === $course) {
             return [];
         }
 
@@ -110,7 +110,7 @@ class GroupManager
      * Get list of groups for current course.
      *
      * @param int    $categoryId       The id of the category from which the groups are
-     *                                 requested
+     *                                 requested, null for all of them
      * @param Course $course           Default is current course
      * @param int    $status           group status
      * @param int    $sessionId
@@ -148,7 +148,7 @@ class GroupManager
         $session = api_get_session_entity($sessionId);
 
         // Do not rely on repository keyword filtering here.
-        $qb = $repo->findAllByCourse($course, $session, null, $status, $categoryId);
+        $qb = $repo->findAllByCourse($course, $session, null, $status, $categoryId)->addOrderBy('resource.title');
 
         if ($returnEntityList) {
             $groups = $qb->getQuery()->getResult();

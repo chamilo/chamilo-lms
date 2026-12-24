@@ -1,5 +1,7 @@
 # This YAML file defines the configuration for the available user authentication methods in Chamilo LMS v2, organized by access URL.
 # Read more https://github.com/chamilo/chamilo-lms/wiki/External-Authentication-configuration
+# Before enabling an external provider, read the security setup guidance:
+# https://docs.chamilo.org/2.x/admin-guide/authentication/oauth2#secure-your-identity-provider-setup
 parameters:
     authentication:
         default:

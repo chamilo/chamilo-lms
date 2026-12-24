@@ -200,4 +200,22 @@ class CourseRelUserRepository extends ServiceEntityRepository
 
         return $out;
     }
+
+    /**
+     * @return list<int>
+     */
+    public function getTeacherIds(int $courseId): array
+    {
+        $ids = $this->createQueryBuilder('cru')
+            ->select('DISTINCT IDENTITY(cru.user)')
+            ->where('cru.course = :course')
+            ->andWhere('cru.status = :status')
+            ->setParameter('course', $courseId)
+            ->setParameter('status', CourseRelUser::TEACHER)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
 }

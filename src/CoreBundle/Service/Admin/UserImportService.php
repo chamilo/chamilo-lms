@@ -16,10 +16,12 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\LoginOnlyUrlAccessHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -63,6 +65,8 @@ final readonly class UserImportService
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private UsernameHelper $usernameHelper,
+        private CourseUserLimitHelper $courseUserLimitHelper,
+        private SessionRepository $sessionRepository,
     ) {}
 
     /**
@@ -386,7 +390,7 @@ final readonly class UserImportService
                 continue;
             }
             $id = (int) $course->getId();
-            if (CourseManager::wouldOperationExceedGlobalLimit($id, [$userId])) {
+            if ($this->courseUserLimitHelper->wouldExceed($id, [$userId])) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($code, 0, 100);
 
                 continue;
@@ -405,7 +409,7 @@ final readonly class UserImportService
                 continue;
             }
             if (!SessionManager::subscribeUsersToSession((int) $session->getId(), [$userId], SESSION_VISIBLE_READ_ONLY, false)
-                || !SessionManager::isUserSubscribedAsStudent((int) $session->getId(), $userId)) {
+                || !$this->sessionRepository->isStudentInSession((int) $session->getId(), $userId)) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($value, 0, 100);
             }
         }
@@ -463,7 +467,7 @@ final readonly class UserImportService
             return false;
         }
         foreach ($courses as $id) {
-            if (null !== $userId && CourseManager::wouldOperationExceedGlobalLimit($id, [$userId])) {
+            if (null !== $userId && $this->courseUserLimitHelper->wouldExceed($id, [$userId])) {
                 return false;
             }
         }

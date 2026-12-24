@@ -7,9 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Service\Registration;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use CourseManager;
@@ -43,6 +46,8 @@ class RegistrationRedirectService
         private readonly SettingsManager $settingsManager,
         private readonly AccessUrlHelper $accessUrlHelper,
         private readonly UserHelper $userHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
     ) {}
 
     /**
@@ -101,7 +106,9 @@ class RegistrationRedirectService
             $courseInfo = api_get_course_info_by_id($courseId);
             CourseManager::subscribeUser($this->userHelper->getCurrentId(), $courseId);
 
-            if (!empty($courseInfo) && CourseManager::is_user_subscribed_in_course($this->userHelper->getCurrentId(), $courseInfo['code'])) {
+            $course = $this->em->find(Course::class, $courseId);
+
+            if (!empty($courseInfo) && null !== $course && $this->courseMembershipHelper->isSubscribed($this->userHelper->getCurrentId(), $course)) {
                 $url = $this->exerciseOverviewUrl($courseInfo, (int) Session::read('exercise_redirect'))
                     ?? $courseInfo['course_public_url'];
                 $this->clearContext();
@@ -230,7 +237,7 @@ class RegistrationRedirectService
         if ($sessionId <= 0 || empty(api_get_session_info($sessionId))) {
             return null;
         }
-        if (!SessionManager::isUserSubscribedAsStudent($sessionId, $userId)) {
+        if (!$this->sessionRepository->isStudentInSession($sessionId, $userId)) {
             return null;
         }
 

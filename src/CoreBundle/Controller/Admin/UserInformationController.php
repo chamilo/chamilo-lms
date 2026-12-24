@@ -16,9 +16,11 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Service\Admin\UserExportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -58,6 +60,8 @@ final class UserInformationController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly NameConventionHelper $nameConventionHelper,
         private readonly UserRepository $userRepository,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
     ) {}
 
     #[Route('/admin/user-information-data/{id}', name: 'admin_user_information_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -340,22 +344,22 @@ final class UserInformationController extends AbstractController
         foreach (Container::getSessionRepository()->getSessionsByUser($user, $url)->getQuery()->getResult() as $session) {
             $sessionCourses = [];
             $canManageSession = $canManageAccount && 1 === $session->getUrls()->count()
-                && SessionManager::canManageSessionId((int) $session->getId())
+                && $this->sessionAccessHelper->canManageId((int) $session->getId())
                 && $session->getCourses()->forAll(static fn (int $key, $item): bool => $item->getCourse()->getUrls()->exists(static fn (int $key, $urlRelation): bool => $urlRelation->getUrl()?->getId() === $url->getId()));
             foreach ($session->getCourses() as $relation) {
                 $course = $relation->getCourse();
                 if (!$course->getUrls()->exists(static fn (int $key, $item): bool => $item->getUrl()?->getId() === $url->getId())) {
                     continue;
                 }
-                $status = SessionManager::get_user_status_in_course_session($id, (int) $course->getId(), (int) $session->getId());
-                $label = match (false === $status ? false : (int) $status) {
+                $statuses = $this->sessionCourseUserRepository->getUserStatuses((int) $session->getId(), (int) $course->getId(), $id);
+                $label = match ($statuses[0] ?? null) {
                     Session::COURSE_COACH => 'Course tutor',
                     Session::STUDENT, STUDENT => 'Learner',
                     default => '',
                 };
                 $row = $this->courseRow($user, $course, $session, $label);
                 $row['canRemoveStudent'] = $canManageSession
-                    && \in_array(Session::STUDENT, SessionManager::getUserStatusesInCourseSession((int) $session->getId(), (int) $course->getId(), $id), true);
+                    && \in_array(Session::STUDENT, $statuses, true);
                 $sessionCourses[] = $row;
             }
             $sid = (int) $session->getId();

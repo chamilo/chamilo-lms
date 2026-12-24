@@ -19,11 +19,15 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
@@ -73,6 +77,10 @@ final class SessionEnrollmentController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseRelUserRepository $courseUserRepository,
+        private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
     ) {}
 
     #[Route('/admin/session-enrollment-data/{id}/{kind}', name: 'admin_session_enrollment_data', requirements: ['id' => '\d+', 'kind' => 'courses|users|classes'], methods: ['GET'], priority: 10)]
@@ -301,13 +309,13 @@ final class SessionEnrollmentController extends AbstractController
                         continue;
                     }
                     if ($flags['copyTeachers']) {
-                        $teachers = array_map('intval', array_column(CourseManager::get_teacher_list_from_course_code($course->getCode()) ?: [], 'user_id'));
+                        $teachers = $this->courseUserRepository->getTeacherIds((int) $course->getId());
                         if (!$this->allUsersInPortal($teachers, $url)) {
                             return $this->response(['error' => 'A related user or course is outside the current portal.'], 409);
                         }
                     }
-                    if (!$this->userHelper->isPlatformAdmin() && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course->getId(), $students)) {
-                        return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage((int) $course->getId())], 409);
+                    if (!$this->userHelper->isPlatformAdmin() && $this->courseUserLimitHelper->wouldExceed((int) $course->getId(), $students)) {
+                        return $this->response(['error' => $this->courseUserLimitHelper->getExceededMessage((int) $course->getId())], 409);
                     }
                 }
                 $success = SessionManager::add_courses_to_session($id, $pending, false, $flags['copyEvaluation'], $flags['copyTeachers'], $flags['importAssignments']);
@@ -326,8 +334,8 @@ final class SessionEnrollmentController extends AbstractController
                             }
                         }
                     }
-                    if (!$this->userHelper->isPlatformAdmin() && CourseManager::wouldOperationExceedUsersPerCourseLimit((int) $course->getId(), $pending)) {
-                        return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage((int) $course->getId())], 409);
+                    if (!$this->userHelper->isPlatformAdmin() && $this->courseUserLimitHelper->wouldExceed((int) $course->getId(), $pending)) {
+                        return $this->response(['error' => $this->courseUserLimitHelper->getExceededMessage((int) $course->getId())], 409);
                     }
                 }
                 if (null !== $denial = $this->validateResubscription($pending, $id)) {
@@ -401,7 +409,7 @@ final class SessionEnrollmentController extends AbstractController
             }
             // Apply the legacy session management policy before paginating authorized results.
             foreach ($qb->getQuery()->getArrayResult() as $row) {
-                if (!SessionManager::canManageSessionId((int) $row['id'])) {
+                if (!$this->sessionAccessHelper->canManageId((int) $row['id'])) {
                     continue;
                 }
                 if ($offset > 0) {
@@ -493,7 +501,7 @@ final class SessionEnrollmentController extends AbstractController
                     }
                 }
                 $memberIds = 'teachers' === $kind
-                    ? SessionManager::getCoachesBySession($sourceId)
+                    ? $this->sessionCourseUserRepository->getUserIds($sourceId, null, Session::COURSE_COACH)
                     : array_column(SessionManager::get_users_by_session($sourceId, Session::STUDENT), 'user_id');
                 $memberIds = array_values(array_unique(array_map('intval', $memberIds)));
                 if (!$this->allUsersInPortal($memberIds, $url) || !$this->copyUsersAllowed($actor, $memberIds)) {
@@ -572,8 +580,8 @@ final class SessionEnrollmentController extends AbstractController
             }
             if (!$this->userHelper->isPlatformAdmin()) {
                 foreach ($courseUsers as $courseId => $memberIds) {
-                    if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, array_values(array_unique($memberIds)))) {
-                        return $this->response(['error' => CourseManager::getUsersPerCourseLimitCancelMessage($courseId)], 409);
+                    if ($this->courseUserLimitHelper->wouldExceed($courseId, array_values(array_unique($memberIds)))) {
+                        return $this->response(['error' => $this->courseUserLimitHelper->getExceededMessage($courseId)], 409);
                     }
                 }
             }
@@ -848,7 +856,7 @@ final class SessionEnrollmentController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !SessionManager::canManageSessionId($id)
+            || !$this->sessionAccessHelper->canManageId($id)
         ) {
             throw $this->createAccessDeniedException();
         }

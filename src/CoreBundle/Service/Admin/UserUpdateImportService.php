@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -21,7 +22,6 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,6 +57,7 @@ final readonly class UserUpdateImportService
         private TranslatorInterface $translator,
         private LoggerInterface $logger,
         private UsernameHelper $usernameHelper,
+        private CourseMembershipHelper $courseMembershipHelper,
     ) {}
 
     public function enabled(string $setting): bool
@@ -196,7 +197,7 @@ final readonly class UserUpdateImportService
                 if (!UserManager::areRolesAllowedInUserForm([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
                     throw new UserImportValidationException('Access denied.');
                 }
-                if (HRM === $status && CourseManager::is_user_subscribed_in_course($targetId)) {
+                if (HRM === $status && $this->courseMembershipHelper->isSubscribedToAnyCourse($targetId)) {
                     throw new UserImportValidationException('The status of this user cannot be changed to human resources manager.');
                 }
                 if (STUDENT === $status) {

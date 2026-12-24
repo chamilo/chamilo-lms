@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\LdapAuthenticatorHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -56,6 +57,7 @@ final class LdapImportController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -204,10 +206,10 @@ final class LdapImportController extends AbstractController
                     }
                     if ($course) {
                         $courseId = (int) $course->getId();
-                        $limit = CourseManager::getEffectiveUsersPerCourseLimit($courseId);
-                        if (($user && CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, [(int) $user->getId()]))
-                            || (!$user && $limit > 0 && CourseManager::countStudentsForUsersPerCourseLimit($courseId) >= $limit)) {
-                            $results[] = array_replace($row, ['enrollment' => 'error', 'message' => CourseManager::getUsersPerCourseLimitCancelMessage($courseId)]);
+                        $limit = $this->courseUserLimitHelper->getLimit($courseId);
+                        if (($user && $this->courseUserLimitHelper->wouldExceed($courseId, [(int) $user->getId()]))
+                            || (!$user && $limit > 0 && $this->courseUserLimitHelper->countStudents($courseId) >= $limit)) {
+                            $results[] = array_replace($row, ['enrollment' => 'error', 'message' => $this->courseUserLimitHelper->getExceededMessage($courseId)]);
 
                             continue;
                         }

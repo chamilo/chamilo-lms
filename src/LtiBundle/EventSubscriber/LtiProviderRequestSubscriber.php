@@ -7,8 +7,8 @@ namespace Chamilo\LtiBundle\EventSubscriber;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\LtiBundle\Security\LtiProviderLaunchToken;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -57,6 +57,7 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
         private readonly TokenStorageInterface $tokenStorage,
         private readonly LoggerInterface $logger,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
     ) {}
 
     public static function getSubscribedEvents(): array
@@ -446,13 +447,7 @@ final class LtiProviderRequestSubscriber implements EventSubscriberInterface
     private function isUserSubscribedToCourse(User $user, Course $course): bool
     {
         try {
-            $result = CourseManager::is_user_subscribed_in_course($user->getId(), $course->getCode());
-
-            if (!$result) {
-                $result = CourseManager::is_user_subscribed_in_course($course->getCode(), $user->getId());
-            }
-
-            return (bool) $result;
+            return $this->courseMembershipHelper->isSubscribed((int) $user->getId(), $course);
         } catch (Throwable $throwable) {
             $this->logger->warning('[LtiProvider subscriber] Subscription check failed. Falling back to trusting launch validation.', [
                 'user_id' => $user->getId(),

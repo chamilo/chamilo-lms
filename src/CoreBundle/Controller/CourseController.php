@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
@@ -109,6 +110,7 @@ class CourseController extends ToolBaseController
         private readonly ManagerRegistry $doctrine,
         private readonly CidReqHelper $cidReqHelper,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
     ) {}
 
     /**
@@ -284,19 +286,14 @@ class CourseController extends ToolBaseController
         $courseId = $course->getId();
 
         if ($user && $user->isInvitee()) {
-            $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                $userId,
-                $courseCode,
-                $isInASession,
-                $sessionId
-            );
+            $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
             if (!$isSubscribed) {
                 throw $this->createAccessDeniedException();
             }
         }
 
-        $isSpecialCourse = CourseManager::isSpecialCourse($courseId);
+        $isSpecialCourse = $course->isSticky();
 
         if ($user && $isSpecialCourse && (isset($_GET['autoreg']) && 1 === (int) $_GET['autoreg'])
             && CourseManager::subscribeUser($userId, $courseId, STUDENT)
@@ -1106,7 +1103,7 @@ class CourseController extends ToolBaseController
         $subscriptionUser = false;
 
         if ($user) {
-            $subscriptionUser = CourseManager::is_user_subscribed_in_course($user->getId(), $course->getCode());
+            $subscriptionUser = $this->courseMembershipHelper->isSubscribed((int) $user->getId(), $course);
         }
 
         $allowSubscribe = CourseManager::canUserSubscribeToCourse($course->getCode());
@@ -2119,12 +2116,7 @@ class CourseController extends ToolBaseController
 
         // Extra safety for invitees (same logic as home.json).
         if (method_exists($user, 'isInvitee') && $user->isInvitee()) {
-            $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                $userId,
-                $course->getCode(),
-                $sessionId > 0,
-                $sessionId
-            );
+            $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
             if (!$isSubscribed) {
                 throw $this->createAccessDeniedException('User is not subscribed to the course.');
@@ -2199,12 +2191,7 @@ class CourseController extends ToolBaseController
 
             // Extra safety for invitees (same logic as home.json / studentInfoJson).
             if (method_exists($user, 'isInvitee') && $user->isInvitee()) {
-                $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                    $userId,
-                    $course->getCode(),
-                    $sessionId > 0,
-                    $sessionId
-                );
+                $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
                 if (!$isSubscribed) {
                     continue;
@@ -2259,12 +2246,7 @@ class CourseController extends ToolBaseController
         }
 
         if (method_exists($user, 'isInvitee') && $user->isInvitee()) {
-            $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                $userId,
-                $course->getCode(),
-                $sessionId > 0,
-                $sessionId
-            );
+            $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
             if (!$isSubscribed) {
                 throw $this->createAccessDeniedException('User is not subscribed to the course.');

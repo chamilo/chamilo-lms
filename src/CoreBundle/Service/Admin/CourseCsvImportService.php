@@ -12,7 +12,9 @@ use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -32,6 +34,8 @@ final readonly class CourseCsvImportService
         private CourseCsvImportValidator $validator,
         private LoggerInterface $logger,
         private SettingsManager $settingsManager,
+        private CourseRepository $courseRepository,
+        private CourseRelUserRepository $courseUserRepository,
     ) {}
 
     /**
@@ -57,7 +61,7 @@ final readonly class CourseCsvImportService
                 $messages[] = 'The course code is invalid.';
             } elseif (isset($seen[$code])) {
                 $messages[] = 'A code has been used twice in the file. This is not authorized. Courses codes should be unique.';
-            } elseif (CourseManager::course_code_exists($code)) {
+            } elseif ($this->courseRepository->courseCodeExists($code)) {
                 $messages[] = 'This code exists';
             }
             $seen[$code] = true;
@@ -130,7 +134,7 @@ final readonly class CourseCsvImportService
             $localCourseId = null;
 
             try {
-                if (CourseManager::course_code_exists($code)) {
+                if ($this->courseRepository->courseCodeExists($code)) {
                     $results[] = $this->result($line, $code, $title, 'error', ['This code exists']);
 
                     continue;
@@ -176,7 +180,7 @@ final readonly class CourseCsvImportService
                 $localCourseId = (int) $course->getId();
                 $messages = [];
                 foreach ($row['teachers'] as $teacherId) {
-                    if (CourseRelUser::TEACHER === (int) CourseManager::getUserInCourseStatus($teacherId, $course->getId())) {
+                    if (\in_array((int) $teacherId, $this->courseUserRepository->getTeacherIds((int) $course->getId()), true)) {
                         continue;
                     }
                     if (0 !== api_get_session_id() || !CourseManager::subscribeUser($teacherId, $course->getId(), CourseRelUser::TEACHER, 0, 0, true, ['flash' => false])) {

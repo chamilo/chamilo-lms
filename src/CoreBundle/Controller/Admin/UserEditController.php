@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
@@ -22,7 +23,6 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
@@ -87,6 +87,7 @@ final class UserEditController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UsernameHelper $usernameHelper,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -234,7 +235,7 @@ final class UserEditController extends AbstractController
         }
         $newStatus = api_status_from_roles($roles);
 
-        if (HRM === $newStatus && CourseManager::is_user_subscribed_in_course($userId)) {
+        if (HRM === $newStatus && $this->courseMembershipHelper->isSubscribedToAnyCourse($userId)) {
             return $this->json([
                 'error' => $this->translator->trans('The status of this user cannot be changed to human resources manager.'),
             ], Response::HTTP_CONFLICT);

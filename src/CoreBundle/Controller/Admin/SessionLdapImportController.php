@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\LdapAuthenticatorHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -22,7 +23,6 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -49,6 +49,7 @@ final class SessionLdapImportController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -266,7 +267,7 @@ final class SessionLdapImportController extends AbstractController
 
     private function manageable(Session $session, AccessUrl $portal): bool
     {
-        if (1 !== $session->getUrls()->count() || $session->getUrls()->first()->getUrl()?->getId() !== $portal->getId() || !SessionManager::canManageSessionId((int) $session->getId())) {
+        if (1 !== $session->getUrls()->count() || $session->getUrls()->first()->getUrl()?->getId() !== $portal->getId() || !$this->sessionAccessHelper->canManageId((int) $session->getId())) {
             return false;
         }
         foreach ($session->getCourses() as $relation) {

@@ -15,8 +15,10 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionResultsMove;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -52,6 +54,8 @@ final class SessionResultsMoveController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRepository $sessionRepository,
     ) {}
 
     #[Route('/courses', name: 'courses', methods: ['GET'], priority: 10)]
@@ -84,9 +88,9 @@ final class SessionResultsMoveController extends AbstractController
         $portal = $this->scope($request);
         $course = $this->course($id, $portal);
         $sessions = [];
-        foreach (SessionManager::get_session_by_course($id) as $row) {
-            $session = $this->em->find(Session::class, (int) $row['id']);
-            if ($session instanceof Session && $this->exclusive($session->getUrls(), $portal) && SessionManager::canManageSessionId((int) $session->getId())) {
+        foreach ($this->sessionRepository->getIdsByCourseInUrl($id, (int) $portal->getId()) as $sessionId) {
+            $session = $this->em->find(Session::class, $sessionId);
+            if ($session instanceof Session && $this->exclusive($session->getUrls(), $portal) && $this->sessionAccessHelper->canManageId((int) $session->getId())) {
                 $sessions[] = ['id' => (int) $session->getId(), 'title' => $session->getTitle()];
             }
         }
@@ -285,7 +289,7 @@ final class SessionResultsMoveController extends AbstractController
     private function session(int $id, Course $course, AccessUrl $portal): Session
     {
         $session = $this->em->find(Session::class, $id);
-        if (!$session instanceof Session || !$session->hasCourse($course) || !$this->exclusive($session->getUrls(), $portal) || !SessionManager::canManageSessionId($id)) {
+        if (!$session instanceof Session || !$session->hasCourse($course) || !$this->exclusive($session->getUrls(), $portal) || !$this->sessionAccessHelper->canManageId($id)) {
             throw $this->createAccessDeniedException();
         }
 

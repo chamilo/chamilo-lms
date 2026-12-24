@@ -29,6 +29,7 @@ use Chamilo\CoreBundle\Helpers\GridFilter;
 use Chamilo\CoreBundle\Helpers\GridFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridOrder;
 use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
@@ -5690,73 +5691,15 @@ class SessionManager
 
     public static function cantEditSession(?Session $session = null, bool $checkSession = true): bool
     {
-        if (!self::allowToManageSessions()) {
-            return false;
+        $access = Container::$container->get(SessionAccessHelper::class);
+        if (null !== $session && $checkSession) {
+            return $access->canManage($session);
         }
 
-        if (!self::isSessionInUserUrlScope($session)) {
-            return false;
-        }
-
-        if (api_is_platform_admin() && self::allowed($session)) {
-            return true;
-        }
-
-        if ($checkSession) {
-            if (self::allowed($session)) {
-                return true;
-            }
-
-            return false;
-        }
-
-        return true;
-    }
-
-    /**
-     * Access URL tenancy of a session: on a multi-URL install, only an unrestricted admin (registered on a root URL)
-     * reaches every session. A subtree-scoped admin reaches the sessions linked to a URL it manages; anybody else
-     * (session admin, coach, teacher) the sessions linked to the current URL. A session without any
-     * access_url_rel_session row belongs to no URL (the session lists INNER JOIN that table), so only the
-     * unrestricted admins reach it. Single-URL installs, calls without a session and calls without a user
-     * (cron/CLI) are not restricted.
-     */
-    private static function isSessionInUserUrlScope(?Session $session): bool
-    {
-        if (null === $session || !api_get_multiple_access_url()) {
-            return true;
-        }
-
-        $user = api_get_user_entity();
-        if (null === $user) {
-            return true;
-        }
-
-        $urlIds = [(int) api_get_current_access_url_id()];
-        if (api_is_platform_admin()) {
-            $managed = Container::getAccessUrlScopeHelper()->getManagedUrlIds($user);
-            if (null === $managed) {
-                return true;
-            }
-            $urlIds = $managed;
-        }
-
-        if ([] === $urlIds) {
-            return false;
-        }
-
-        $found = Container::getEntityManager()->getConnection()->createQueryBuilder()
-            ->select('1')
-            ->from('access_url_rel_session')
-            ->where('session_id = :sessionId')
-            ->andWhere('access_url_id IN (:urlIds)')
-            ->setParameter('sessionId', (int) $session->getId())
-            ->setParameter('urlIds', array_map('intval', $urlIds), ArrayParameterType::INTEGER)
-            ->setMaxResults(1)
-            ->executeQuery()
-            ->fetchOne();
-
-        return false !== $found;
+        // Without a session to check, or one not to be checked but for its access URL.
+        return $access->canManageSessions()
+            && (null === $session || $access->isInScope($session))
+            && (!$checkSession || api_is_platform_admin());
     }
 
     /**
@@ -5778,32 +5721,7 @@ class SessionManager
      */
     public static function canManageSessionId(int $sessionId): bool
     {
-        if ($sessionId <= 0) {
-            return false;
-        }
-
-        $session = api_get_session_entity($sessionId);
-        if (null === $session) {
-            return false;
-        }
-
-        if (api_get_multiple_access_url()) {
-            $inUrl = Container::getEntityManager()->getConnection()->createQueryBuilder()
-                ->select('1')
-                ->from('access_url_rel_session')
-                ->where('session_id = :sessionId')
-                ->andWhere('access_url_id = :accessUrlId')
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('accessUrlId', (int) api_get_current_access_url_id())
-                ->setMaxResults(1)
-                ->executeQuery()
-                ->fetchOne();
-            if (false === $inUrl) {
-                return false;
-            }
-        }
-
-        return self::cantEditSession($session);
+        return Container::$container->get(SessionAccessHelper::class)->canManageId($sessionId);
     }
 
     /**
@@ -5887,15 +5805,7 @@ class SessionManager
 
     public static function allowToManageSessions(): bool
     {
-        if (self::allowManageAllSessions()) {
-            return true;
-        }
-
-        if (api_is_teacher() && 'true' === api_get_setting('allow_teachers_to_create_sessions')) {
-            return true;
-        }
-
-        return false;
+        return Container::$container->get(SessionAccessHelper::class)->canManageSessions();
     }
 
     /**
@@ -10926,38 +10836,6 @@ class SessionManager
         }
     }
 
-    private static function allowed(?Session $session = null): bool
-    {
-        if (api_is_platform_admin()) {
-            return true;
-        }
-
-        if (null === $session) {
-            return false;
-        }
-
-        $user = api_get_user_entity();
-
-        if (api_is_session_admin() &&
-            'true' !== api_get_setting('session.allow_session_admins_to_manage_all_sessions')
-        ) {
-
-            if (!$session->hasUserAsSessionAdmin($user)) {
-                return false;
-            }
-        }
-
-        if (api_is_teacher() &&
-            'true' === api_get_setting('session.allow_teachers_to_create_sessions')
-        ) {
-            if (!$session->hasUserAsGeneralCoach($user))  {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     /**
      * Add classes (by their names) to a session.
      *
@@ -11166,7 +11044,6 @@ class SessionManager
 
         return $sessions;
     }
-
 
     /**
      * Method to export sessions data as CSV

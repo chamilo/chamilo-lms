@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use CourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -38,6 +39,7 @@ final readonly class UserCreationEnrollmentService
         private AccessUrlHelper $accessUrlHelper,
         private AccessUrlRepository $accessUrlRepository,
         private LoggerInterface $logger,
+        private SessionRepository $sessionRepository,
     ) {}
 
     public function resolveUrl(User $actor, Request $request): ?AccessUrl
@@ -210,7 +212,7 @@ final readonly class UserCreationEnrollmentService
                         ->getQuery()
                         ->getSingleScalarResult()
                     ;
-                    if (!SessionManager::isUserSubscribedAsStudent($id, $userId) || 0 !== (int) $missing) {
+                    if (!$this->sessionRepository->isStudentInSession($id, $userId) || 0 !== (int) $missing) {
                         throw new RuntimeException('Session enrollment could not be confirmed.');
                     }
                 }

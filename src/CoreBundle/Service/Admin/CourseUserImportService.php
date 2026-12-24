@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
@@ -29,6 +30,7 @@ final readonly class CourseUserImportService
         private EntityManagerInterface $em,
         private LoggerInterface $logger,
         private SettingsManager $settingsManager,
+        private CourseUserLimitHelper $courseUserLimitHelper,
     ) {}
 
     /**
@@ -137,7 +139,7 @@ final readonly class CourseUserImportService
             $userId = $row['userId'];
             if (STUDENT === (int) $row['role']) {
                 $candidates = [...($plannedStudents[$courseId] ?? []), $userId];
-                if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, $candidates)) {
+                if ($this->courseUserLimitHelper->wouldExceed($courseId, $candidates)) {
                     $results[] = $row + ['status' => 'skipped', 'message' => 'Course enrollment limit reached.'];
                     $blocked[$userId] = true;
 
@@ -198,7 +200,7 @@ final readonly class CourseUserImportService
                     ->getQuery()->getArrayResult()
                 ;
                 if ('add' === $row['status']) {
-                    if ([] !== $relations || (STUDENT === (int) $row['role'] && CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, [$userId]))) {
+                    if ([] !== $relations || (STUDENT === (int) $row['role'] && $this->courseUserLimitHelper->wouldExceed($courseId, [$userId]))) {
                         throw new InvalidArgumentException('Enrollment state changed. Preview the file again.');
                     }
                     $result = CourseManager::subscribeUser($userId, $courseId, (int) $row['role'], 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);

@@ -12,6 +12,8 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
@@ -53,6 +55,8 @@ final class SessionAddController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionLabelHelper $sessionLabelHelper,
     ) {}
 
     #[Route('/admin/session-add-data', name: 'admin_session_add_data', methods: ['GET'], priority: 10)]
@@ -64,7 +68,7 @@ final class SessionAddController extends AbstractController
             $categories[] = ['value' => $category->getId(), 'label' => $category->getTitle()];
         }
         $statuses = [];
-        foreach (SessionManager::getStatusList() as $value => $label) {
+        foreach ($this->sessionLabelHelper->getStatuses() as $value => $label) {
             $statuses[] = ['value' => $value, 'label' => $label];
         }
         $localNow = str_replace(' ', 'T', substr((string) api_get_local_time(), 0, 16));
@@ -128,7 +132,7 @@ final class SessionAddController extends AbstractController
         ;
         $options = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            if (SessionManager::canManageSessionId((int) $row['id'])) {
+            if ($this->sessionAccessHelper->canManageId((int) $row['id'])) {
                 $options[] = ['id' => (int) $row['id'], 'label' => UserExtraFieldFormService::sanitizePlainText($row['title'])];
             }
         }
@@ -163,7 +167,7 @@ final class SessionAddController extends AbstractController
 
         return $this->response([
             'legacyRequired' => false,
-            'pictureUrl' => $session->hasImage() ? SessionManager::getSessionPictureUrl($session) : '',
+            'pictureUrl' => $session->hasImage() ? $this->assets->getAssetUrl($session->getImage()) : '',
             'fields' => [
                 'session_category' => $category?->getId() ?? 0,
                 'description' => Security::remove_XSS($session->getDescription() ?? '', COURSEMANAGER),
@@ -171,7 +175,7 @@ final class SessionAddController extends AbstractController
                 'access_mode' => $duration > 0 ? 'duration' : 'dates',
                 'duration' => $duration > 0 ? (string) $duration : '',
                 'session_visibility' => \in_array($session->getVisibility(), [1, 2, 3], true) ? $session->getVisibility() : 1,
-                'status' => SessionManager::STATUS_PLANNED,
+                'status' => Session::STATUS_PLANNED,
                 'access_start_date' => $this->localDate($session->getAccessStartDate()),
                 'access_end_date' => $this->localDate($session->getAccessEndDate()),
                 'display_start_date' => $this->localDate($session->getDisplayStartDate()),
@@ -337,7 +341,7 @@ final class SessionAddController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !SessionManager::cantEditSession(null, false)
+            || !$this->sessionAccessHelper->canManageSessions()
             || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && $this->enabled('limit_session_admin_role'))
         ) {
             throw $this->createAccessDeniedException();
@@ -349,7 +353,7 @@ final class SessionAddController extends AbstractController
     private function managedSession(int $id, AccessUrl $url): Session
     {
         $session = $this->em->find(Session::class, $id);
-        if ($session instanceof Session && SessionManager::canManageSessionId($id)) {
+        if ($session instanceof Session && $this->sessionAccessHelper->canManageId($id)) {
             foreach ($session->getUrls() as $relation) {
                 if ($relation->getUrl()?->getId() === $url->getId()) {
                     return $session;

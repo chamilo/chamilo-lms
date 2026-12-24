@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
@@ -36,7 +37,6 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Types\Types;
-use SessionManager;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
@@ -137,6 +137,7 @@ final readonly class GlobalReportingSectionQueryService
         private SessionRepository $sessionRepository,
         private SessionTimeLimit $sessionTimeLimit,
         private NameConventionHelper $nameConventionHelper,
+        private SessionAccessHelper $sessionAccessHelper,
     ) {}
 
     /**
@@ -1651,7 +1652,7 @@ final readonly class GlobalReportingSectionQueryService
 
         return array_values(array_filter(
             $sessionIds,
-            static fn (int $sessionId): bool => SessionManager::canManageSessionId($sessionId),
+            fn (int $sessionId): bool => $this->sessionAccessHelper->canManageId($sessionId),
         ));
     }
 

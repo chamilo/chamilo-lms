@@ -18,11 +18,14 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseCsvImportService;
 use Chamilo\CoreBundle\Service\Admin\SessionExchangeFile;
 use Chamilo\CoreBundle\Service\Admin\UserImportService;
@@ -74,6 +77,9 @@ final class SessionExchangeController extends AbstractController
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
         private readonly UsernameHelper $usernameHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly SessionRepository $sessionRepository,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -352,7 +358,7 @@ final class SessionExchangeController extends AbstractController
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
             || !$this->userHelper->isPlatformAdmin(true)
-            || ($import && (!SessionManager::cantEditSession(null, false) || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))))) {
+            || ($import && (!$this->sessionAccessHelper->canManageSessions() || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))))) {
             throw $this->createAccessDeniedException();
         }
 
@@ -362,8 +368,8 @@ final class SessionExchangeController extends AbstractController
     private function sessionOptions(AccessUrl $url): array
     {
         $options = [];
-        foreach (SessionManager::getSessionTitlesForSelect((int) $url->getId()) as $row) {
-            if (SessionManager::canManageSessionId((int) $row['id'])) {
+        foreach ($this->sessionRepository->getTitlesByUrl((int) $url->getId()) as $row) {
+            if ($this->sessionAccessHelper->canManageId((int) $row['id'])) {
                 $options[] = ['id' => (int) $row['id'], 'title' => $row['title']];
             }
         }
@@ -384,7 +390,7 @@ final class SessionExchangeController extends AbstractController
 
     private function editable(Session $session, AccessUrl $url): bool
     {
-        return 1 === $session->getUrls()->count() && $this->inPortal($session->getUrls(), $url) && SessionManager::canManageSessionId((int) $session->getId());
+        return 1 === $session->getUrls()->count() && $this->inPortal($session->getUrls(), $url) && $this->sessionAccessHelper->canManageId((int) $session->getId());
     }
 
     private function date(?DateTimeInterface $date): string
@@ -396,7 +402,7 @@ final class SessionExchangeController extends AbstractController
     {
         foreach ($ids as $id) {
             $session = $this->em->find(Session::class, $id);
-            if (!$session instanceof Session || !$this->inPortal($session->getUrls(), $url) || !SessionManager::canManageSessionId($id)) {
+            if (!$session instanceof Session || !$this->inPortal($session->getUrls(), $url) || !$this->sessionAccessHelper->canManageId($id)) {
                 throw $this->createAccessDeniedException();
             }
             $category = $session->getCategory();
@@ -530,7 +536,7 @@ final class SessionExchangeController extends AbstractController
             if (CourseManager::generate_course_code($code) !== $code || '0' === $code) {
                 throw new InvalidArgumentException('Invalid or duplicate XML resource definition.');
             }
-            if (CourseManager::course_code_exists($code)) {
+            if ($this->courses->courseCodeExists($code)) {
                 $this->resolveCourse($code, $actor, $url);
 
                 continue;
@@ -700,8 +706,8 @@ final class SessionExchangeController extends AbstractController
         }
         if (!$this->userHelper->isPlatformAdmin()) {
             foreach ($courseUsers as $courseId => $ids) {
-                if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, array_keys($ids))) {
-                    throw new InvalidArgumentException(CourseManager::getUsersPerCourseLimitCancelMessage($courseId));
+                if ($this->courseUserLimitHelper->wouldExceed($courseId, array_keys($ids))) {
+                    throw new InvalidArgumentException($this->courseUserLimitHelper->getExceededMessage($courseId));
                 }
             }
         }

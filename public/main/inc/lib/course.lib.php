@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Event\CourseDeletedEvent;
 use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\GridFilter;
@@ -2702,7 +2703,6 @@ class CourseManager
                 $groupList[$group->getIid()] = $group;
             }
         }
-
 
         return $groupList;
     }
@@ -7475,56 +7475,12 @@ class CourseManager
     }
 
     /**
-     * Return the BuyCourses plugin instance when available.
-     */
-    private static function getBuyCoursesPlugin()
-    {
-        if (!class_exists('BuyCoursesPlugin')) {
-            return null;
-        }
-
-        return BuyCoursesPlugin::create();
-    }
-
-    /**
      * Count enrolled students for the users-per-course limit.
      * Teachers are not counted.
      */
     public static function countStudentsForUsersPerCourseLimit(int $courseId): int
     {
-        $courseId = (int) $courseId;
-
-        if ($courseId <= 0) {
-            return 0;
-        }
-
-        $courseUserTable = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $sessionCourseUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-
-        // No UNION in DBAL/DQL: the two sets are merged and deduplicated here.
-        $connection = Database::getManager()->getConnection();
-        $directStudents = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($courseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('status = :status')
-            ->andWhere('relation_type <> :relationType')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('status', STUDENT)
-            ->setParameter('relationType', COURSE_RELATION_TYPE_RRHH)
-            ->executeQuery()
-            ->fetchFirstColumn();
-        $sessionStudents = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($sessionCourseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('status = :status')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('status', SessionEntity::STUDENT)
-            ->executeQuery()
-            ->fetchFirstColumn();
-
-        return count(array_unique(array_map('intval', array_merge($directStudents, $sessionStudents))));
+        return Container::$container->get(CourseUserLimitHelper::class)->countStudents($courseId);
     }
 
     /**
@@ -7534,19 +7490,7 @@ class CourseManager
      */
     public static function getEffectiveUsersPerCourseLimit(int $courseId): int
     {
-        $courseId = (int) $courseId;
-
-        if ($courseId <= 0) {
-            return max(0, (int) api_get_setting('platform.hosting_limit_users_per_course'));
-        }
-
-        $plugin = self::getBuyCoursesPlugin();
-
-        if (null !== $plugin && method_exists($plugin, 'getEffectiveUsersPerCourseLimitForCourse')) {
-            return max(0, (int) $plugin->getEffectiveUsersPerCourseLimitForCourse($courseId));
-        }
-
-        return max(0, (int) api_get_setting('platform.hosting_limit_users_per_course'));
+        return Container::$container->get(CourseUserLimitHelper::class)->getLimit($courseId);
     }
 
     /**
@@ -7557,62 +7501,7 @@ class CourseManager
      */
     public static function wouldOperationExceedUsersPerCourseLimit(int $courseId, array $userIds): bool
     {
-        $limit = self::getEffectiveUsersPerCourseLimit($courseId);
-        if ($limit <= 0) {
-            return false;
-        }
-
-        $courseId = (int) $courseId;
-        if ($courseId <= 0 || empty($userIds)) {
-            return false;
-        }
-
-        $userIds = array_values(array_unique(array_map('intval', $userIds)));
-        $userIds = array_filter(
-            $userIds,
-            static function (int $id): bool {
-                return $id > 0;
-            }
-        );
-
-        if (empty($userIds)) {
-            return false;
-        }
-
-        $courseUserTable = Database::get_main_table(TABLE_MAIN_COURSE_USER);
-        $sessionCourseUserTable = Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER);
-        // No UNION in DBAL/DQL: the two sets are merged and deduplicated here.
-        $connection = Database::getManager()->getConnection();
-        $inCourse = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($courseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('relation_type <> :relationType')
-            ->andWhere('user_id IN (:userIds)')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('relationType', COURSE_RELATION_TYPE_RRHH)
-            ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER)
-            ->executeQuery()
-            ->fetchFirstColumn();
-        $inSession = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from($sessionCourseUserTable)
-            ->where('c_id = :courseId')
-            ->andWhere('user_id IN (:userIds)')
-            ->setParameter('courseId', $courseId)
-            ->setParameter('userIds', $userIds, ArrayParameterType::INTEGER)
-            ->executeQuery()
-            ->fetchFirstColumn();
-        $already = count(array_unique(array_map('intval', array_merge($inCourse, $inSession))));
-
-        $newCount = count($userIds) - $already;
-        if ($newCount <= 0) {
-            return false;
-        }
-
-        $current = self::countStudentsForUsersPerCourseLimit($courseId);
-
-        return ($current + $newCount) > $limit;
+        return Container::$container->get(CourseUserLimitHelper::class)->wouldExceed($courseId, $userIds);
     }
 
     /**
@@ -7620,25 +7509,7 @@ class CourseManager
      */
     public static function getUsersPerCourseLimitCancelMessage(int $courseId = 0): string
     {
-        $courseId = (int) $courseId;
-        $plugin = self::getBuyCoursesPlugin();
-
-        if ($courseId > 0 && null !== $plugin && method_exists($plugin, 'getUsersPerCourseLimitMessage')) {
-            return (string) $plugin->getUsersPerCourseLimitMessage($courseId);
-        }
-
-        $limit = self::getEffectiveUsersPerCourseLimit($courseId);
-
-        if ($limit > 0) {
-            return sprintf(
-                get_lang('This operation would exceed the limit of %d users allowed for this course.'),
-                $limit
-            );
-        }
-
-        return get_lang(
-            'This operation would exceed the allowed user limit for the selected course.'
-        );
+        return Container::$container->get(CourseUserLimitHelper::class)->getExceededMessage($courseId);
     }
 
     /**

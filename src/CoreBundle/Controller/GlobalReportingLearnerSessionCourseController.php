@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Controller;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
@@ -38,6 +39,7 @@ class GlobalReportingLearnerSessionCourseController extends BaseController
         private readonly UserRepository $userRepository,
         private readonly SessionRepository $sessionRepository,
         private readonly CourseRepository $courseRepository,
+        private readonly SessionAccessHelper $sessionAccessHelper,
     ) {}
 
     #[Route('/global-reporting/learners/{userId}/session-courses', name: 'global_reporting_learner_session_courses', requirements: ['userId' => '\d+'], methods: ['POST'])]
@@ -72,7 +74,7 @@ class GlobalReportingLearnerSessionCourseController extends BaseController
         if (
             !$session instanceof Session
             || !$session->hasUserInSession($learner, Session::STUDENT)
-            || !SessionManager::canManageSessionId($sessionId)
+            || !$this->sessionAccessHelper->canManageId($sessionId)
         ) {
             throw new AccessDeniedHttpException('You cannot manage the subscriptions of this session.');
         }

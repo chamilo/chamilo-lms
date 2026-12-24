@@ -13,7 +13,10 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
@@ -60,6 +63,9 @@ final class SessionEditController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly AssetRepository $assetRepository,
     ) {}
 
     #[Route('/admin/session-edit-data/{id}', name: 'admin_session_edit_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -142,7 +148,7 @@ final class SessionEditController extends AbstractController
         }
         $options = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            if (SessionManager::canManageSessionId((int) $row['id'])) {
+            if ($this->sessionAccessHelper->canManageId((int) $row['id'])) {
                 $options[] = ['id' => (int) $row['id'], 'label' => UserExtraFieldFormService::sanitizePlainText($row['title'])];
             }
         }
@@ -382,7 +388,7 @@ final class SessionEditController extends AbstractController
     private function managedSession(int $id, AccessUrl $url): Session
     {
         $session = $this->em->find(Session::class, $id);
-        if ($session instanceof Session && SessionManager::canManageSessionId($id)
+        if ($session instanceof Session && $this->sessionAccessHelper->canManageId($id)
             && $this->em->getConnection()->fetchOne('SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?', [$id, $url->getId()])) {
             return $session;
         }
@@ -422,7 +428,7 @@ final class SessionEditController extends AbstractController
             $categories[] = ['value' => $category->getId(), 'label' => $category->getTitle()];
         }
         $statuses = [];
-        foreach (SessionManager::getStatusList() as $value => $label) {
+        foreach ($this->sessionLabelHelper->getStatuses() as $value => $label) {
             $statuses[] = ['value' => $value, 'label' => $label];
         }
         $coaches = [];
@@ -434,7 +440,7 @@ final class SessionEditController extends AbstractController
         $parentReadOnly = false;
         if ($session->getParentId()) {
             $parent = $this->em->find(Session::class, $session->getParentId());
-            $parentReadOnly = !$parent instanceof Session || !SessionManager::canManageSessionId($session->getParentId())
+            $parentReadOnly = !$parent instanceof Session || !$this->sessionAccessHelper->canManageId($session->getParentId())
                 || !$this->em->getConnection()->fetchOne('SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?', [$session->getParentId(), $url->getId()]);
         }
         $extra = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $session->getId());
@@ -474,7 +480,7 @@ final class SessionEditController extends AbstractController
             'id' => $session->getId(), 'fields' => $fields, 'categories' => $categories, 'statuses' => $statuses,
             'selfCoachOnly' => $this->selfCoachOnly(), 'parentReadOnly' => $parentReadOnly,
             'reinscription' => $reinscription, 'replication' => $replication, 'extraFields' => $extra,
-            'pictureUrl' => $session->hasImage() ? SessionManager::getSessionPictureUrl($session) : '',
+            'pictureUrl' => $session->hasImage() ? $this->assetRepository->getAssetUrl($session->getImage()) : '',
             'revision' => $revision,
         ];
     }

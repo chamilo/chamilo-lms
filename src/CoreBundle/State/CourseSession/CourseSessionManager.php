@@ -13,10 +13,11 @@ use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -48,6 +49,8 @@ final readonly class CourseSessionManager
         private AccessUrlHelper $accessUrlHelper,
         private UserHelper $userHelper,
         private NameConventionHelper $nameConventionHelper,
+        private SessionLabelHelper $sessionLabelHelper,
+        private CourseUserLimitHelper $courseUserLimitHelper,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -270,7 +273,7 @@ final readonly class CourseSessionManager
                     $session->getCoachAccessStartDate(),
                     $session->getCoachAccessEndDate(),
                 ),
-                'visibility' => SessionManager::getSessionVisibility($session),
+                'visibility' => $this->sessionLabelHelper->getVisibility($session),
                 'urls' => $urls,
             ],
             'courses' => $courses,
@@ -350,10 +353,7 @@ final readonly class CourseSessionManager
         }
 
         $user = $this->findSessionStudent($session, $userId);
-        $avoidedIds = array_map(
-            'intval',
-            SessionManager::getAvoidedCoursesInSession($user, $session),
-        );
+        $avoidedIds = $this->getAvoidedCourseIds($user, $session);
         $courses = [];
 
         foreach ($session->getCourses() as $relation) {
@@ -495,10 +495,7 @@ final readonly class CourseSessionManager
             throw new UnprocessableEntityHttpException('A user cannot be blocked from every course in the session. Unsubscribe the user instead.');
         }
 
-        $currentAvoidedIds = array_map(
-            'intval',
-            SessionManager::getAvoidedCoursesInSession($user, $session),
-        );
+        $currentAvoidedIds = $this->getAvoidedCourseIds($user, $session);
 
         foreach ($avoidedCourseIds as $courseId) {
             $course = $this->entityManager->getRepository(Course::class)->find($courseId);
@@ -760,6 +757,24 @@ final readonly class CourseSessionManager
     }
 
     /**
+     * Ids of the courses of the session the user is not subscribed to.
+     *
+     * @return list<int>
+     */
+    private function getAvoidedCourseIds(User $user, Session $session): array
+    {
+        $courseIds = [];
+        foreach ($session->getCourses() as $relation) {
+            $course = $relation->getCourse();
+            if (null !== $course && !$session->hasUserInCourse($user, $course)) {
+                $courseIds[] = (int) $course->getId();
+            }
+        }
+
+        return $courseIds;
+    }
+
+    /**
      * @param array<string, string> $extraFilters
      *
      * @return int[]|null
@@ -805,11 +820,11 @@ final readonly class CourseSessionManager
 
             $course = $relation->getCourse();
             $courseId = (int) $course->getId();
-            if (!CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, $userIds)) {
+            if (!$this->courseUserLimitHelper->wouldExceed($courseId, $userIds)) {
                 continue;
             }
 
-            throw new UnprocessableEntityHttpException(CourseManager::getUsersPerCourseLimitCancelMessage($courseId).' '.$course->getTitle());
+            throw new UnprocessableEntityHttpException($this->courseUserLimitHelper->getExceededMessage($courseId).' '.$course->getTitle());
         }
     }
 
@@ -874,7 +889,7 @@ final readonly class CourseSessionManager
             'accessEndDate' => $this->formatDate($session->getAccessEndDate()),
             'coachName' => implode(', ', $coachNames),
             'active' => $this->isSessionActive($session) ? 1 : 0,
-            'visibility' => SessionManager::getSessionVisibility($session),
+            'visibility' => $this->sessionLabelHelper->getVisibility($session),
         ];
     }
 

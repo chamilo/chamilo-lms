@@ -644,4 +644,118 @@ class SessionRepository extends ServiceEntityRepository
 
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
+
+    /**
+     * Whether the user is subscribed to the session as a student.
+     */
+    public function isStudentInSession(int $sessionId, int $userId): bool
+    {
+        return $this->getEntityManager()->getRepository(SessionRelUser::class)->count([
+            'session' => $sessionId,
+            'user' => $userId,
+            'relationType' => Session::STUDENT,
+        ]) > 0;
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getStudentIds(int $sessionId): array
+    {
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('DISTINCT IDENTITY(sru.user)')
+            ->from(SessionRelUser::class, 'sru')
+            ->where('sru.session = :session')
+            ->andWhere('sru.relationType = :relationType')
+            ->setParameter('session', $sessionId)
+            ->setParameter('relationType', Session::STUDENT)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * Ids of the sessions of an access URL that contain a course.
+     *
+     * @return list<int>
+     */
+    public function getIdsByCourseInUrl(int $courseId, int $accessUrlId): array
+    {
+        $ids = $this->createQueryBuilder('s')
+            ->select('s.id')
+            ->innerJoin('s.courses', 'sc')
+            ->innerJoin('s.urls', 'su')
+            ->where('sc.course = :course')
+            ->andWhere('su.url = :url')
+            ->setParameter('course', $courseId)
+            ->setParameter('url', $accessUrlId)
+            ->orderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * Ids and titles of the sessions of an access URL, ordered by title.
+     *
+     * @return list<array{id: int, title: string}>
+     */
+    public function getTitlesByUrl(int $accessUrlId): array
+    {
+        return $this->createQueryBuilder('s')
+            ->select('s.id', 's.title')
+            ->innerJoin('s.urls', 'su')
+            ->where('su.url = :url')
+            ->setParameter('url', $accessUrlId)
+            ->orderBy('s.title', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getArrayResult()
+        ;
+    }
+
+    /**
+     * Ids of the sessions of an access URL assigned to a human resources manager.
+     *
+     * @return list<int>
+     */
+    public function getIdsAssignedToHrm(int $userId, int $accessUrlId): array
+    {
+        $ids = $this->createQueryBuilder('s')
+            ->select('DISTINCT s.id')
+            ->innerJoin('s.users', 'sru')
+            ->innerJoin('s.urls', 'su')
+            ->where('sru.user = :user')
+            ->andWhere('sru.relationType = :relationType')
+            ->andWhere('su.url = :url')
+            ->setParameter('user', $userId)
+            ->setParameter('relationType', Session::HRM)
+            ->setParameter('url', $accessUrlId)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function getIdsByCategory(int $categoryId): array
+    {
+        $ids = $this->createQueryBuilder('s')
+            ->select('s.id')
+            ->where('s.category = :category')
+            ->setParameter('category', $categoryId)
+            ->orderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
 }

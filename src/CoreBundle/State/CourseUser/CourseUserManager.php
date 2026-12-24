@@ -16,6 +16,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
@@ -50,6 +51,7 @@ final readonly class CourseUserManager
         private UserRepository $userRepository,
         private CourseStudentAccessChecker $studentAccessChecker,
         private TranslatorInterface $translator,
+        private CourseUserLimitHelper $courseUserLimitHelper,
     ) {}
 
     /**
@@ -235,12 +237,12 @@ final readonly class CourseUserManager
         }
 
         $courseId = (int) $course->getId();
-        $limit = CourseManager::getEffectiveUsersPerCourseLimit($courseId);
+        $limit = $this->courseUserLimitHelper->getLimit($courseId);
         if ($limit <= 0) {
             return $state;
         }
 
-        $count = CourseManager::countStudentsForUsersPerCourseLimit($courseId);
+        $count = $this->courseUserLimitHelper->countStudents($courseId);
         $state['reached'] = $count >= $limit;
 
         $warningFrom = max(0, $limit - self::UPGRADE_CTA_REMAINING_USERS_THRESHOLD);
@@ -248,7 +250,7 @@ final readonly class CourseUserManager
             && $this->courseHelper->shouldOfferBuyCoursesHostingLimitUpgrade($course);
 
         if ($state['reached']) {
-            $state['warning'] = CourseManager::getUsersPerCourseLimitCancelMessage($courseId);
+            $state['warning'] = $this->courseUserLimitHelper->getExceededMessage($courseId);
 
             return $state;
         }

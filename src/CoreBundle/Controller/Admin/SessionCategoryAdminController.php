@@ -15,8 +15,10 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -50,6 +52,8 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRepository $sessionRepository,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -155,7 +159,7 @@ final class SessionCategoryAdminController extends AbstractController
         $assigned = [];
         foreach ($rows as $row) {
             $sessionId = (int) $row['id'];
-            if (!SessionManager::canManageSessionId($sessionId)) {
+            if (!$this->sessionAccessHelper->canManageId($sessionId)) {
                 continue;
             }
             $item = ['id' => $sessionId, 'title' => $row['title'], 'categoryId' => null === $row['categoryId'] ? null : (int) $row['categoryId']];
@@ -352,11 +356,8 @@ final class SessionCategoryAdminController extends AbstractController
         if ($lock) {
             return array_map('intval', $this->em->getConnection()->fetchFirstColumn('SELECT id FROM session WHERE session_category_id = ? ORDER BY id'.$this->forUpdate(), [$id]));
         }
-        $rows = SessionManager::getSessionsOfCategory($id);
-        $ids = array_map('intval', array_column($rows, 'id'));
-        sort($ids, SORT_NUMERIC);
 
-        return $ids;
+        return $this->sessionRepository->getIdsByCategory($id);
     }
 
     private function exclusive(int $id, AccessUrl $url, bool $lock = false): bool
@@ -369,7 +370,7 @@ final class SessionCategoryAdminController extends AbstractController
     private function allManageable(array $ids, AccessUrl $url, bool $lock = false): bool
     {
         foreach ($ids as $id) {
-            if (!$this->exclusive($id, $url, $lock) || !SessionManager::canManageSessionId($id)) {
+            if (!$this->exclusive($id, $url, $lock) || !$this->sessionAccessHelper->canManageId($id)) {
                 return false;
             }
         }

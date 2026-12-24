@@ -26,6 +26,7 @@ use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
@@ -61,6 +62,7 @@ class SessionController extends AbstractController
         private readonly RequestStack $requestStack,
         private readonly SettingsManager $settingsManager,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly SessionRepository $sessionRepository,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -271,7 +273,7 @@ class SessionController extends AbstractController
             'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
             'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
-            'is_subscribed' => SessionManager::isUserSubscribedAsStudent(
+            'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),
                 $this->userHelper->getCurrentId()
             ),

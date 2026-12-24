@@ -12,9 +12,11 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -46,6 +48,8 @@ final class SessionHrmController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly SettingsManager $settingsManager,
         private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRepository $sessionRepository,
     ) {}
 
     #[Route('/admin/session-hrm-data/{id}', name: 'admin_session_hrm_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -244,16 +248,16 @@ final class SessionHrmController extends AbstractController
         $portalIds = array_map('intval', $this->em->createQueryBuilder()->select('IDENTITY(p.url)')->from(AccessUrlRelSession::class, 'p')
             ->where('p.session = :session')->setParameter('session', $session->getId())->getQuery()->getSingleColumnResult());
 
-        return [(int) $url->getId()] === $portalIds && SessionManager::canManageSessionId((int) $session->getId());
+        return [(int) $url->getId()] === $portalIds && $this->sessionAccessHelper->canManageId((int) $session->getId());
     }
 
     private function snapshot(int $id, AccessUrl $url): array
     {
         $items = [];
         $editable = [];
-        foreach (SessionManager::getDrhSessionIds($id, (int) $url->getId()) as $sessionId) {
+        foreach ($this->sessionRepository->getIdsAssignedToHrm($id, (int) $url->getId()) as $sessionId) {
             $session = $this->em->find(Session::class, $sessionId);
-            if (!$session instanceof Session || !SessionManager::canManageSessionId($sessionId)) {
+            if (!$session instanceof Session || !$this->sessionAccessHelper->canManageId($sessionId)) {
                 continue;
             }
             $canEdit = $this->editable($session, $url);

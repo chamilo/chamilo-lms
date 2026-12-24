@@ -85,7 +85,7 @@ final class UserAddController extends AbstractController
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
             'loginIsEmail' => 'true' === $this->settingsManager->getSetting('login_is_email', true),
-            'emailRequired' => 'true' === api_get_setting('registration', 'email'),
+            'emailRequired' => $this->isEmailRequired(),
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             'hideNeverExpireOption' => 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true) && !$this->isGranted('ROLE_ADMIN'),
             'adminsCanSetUsersPass' => 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true),
@@ -123,7 +123,7 @@ final class UserAddController extends AbstractController
         }
 
         $email = trim((string) $payload->get('email', ''));
-        if ('' === $email && ('true' === api_get_setting('registration', 'email') || $loginIsEmail)) {
+        if ('' === $email && ($this->isEmailRequired() || $loginIsEmail)) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
         if ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -471,5 +471,10 @@ final class UserAddController extends AbstractController
         }
 
         return $items;
+    }
+
+    private function isEmailRequired(): bool
+    {
+        return \in_array('email', (array) $this->settingsManager->getDecodedSetting('registration.required_profile_fields'), true);
     }
 }

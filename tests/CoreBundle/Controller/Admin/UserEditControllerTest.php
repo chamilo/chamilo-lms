@@ -11,12 +11,57 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserEditControllerTest extends WebTestCase
 {
     use ChamiloTestTrait;
+
+    #[DataProvider('requiredProfileFields')]
+    public function testEmailIsRequiredOnlyWhenTheSettingListsIt(array $fields, bool $required): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        static::getContainer()->get(SettingsManager::class)->updateSetting('registration.required_profile_fields', $fields);
+        $target = $this->createUser('user_edit_no_email');
+
+        $client->request('GET', '/admin/user-edit-data', ['user_id' => $target->getId()], [], ['HTTP_ACCEPT' => 'application/json']);
+        $this->assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertSame($required, $data['emailRequired']);
+
+        $client->request(
+            'POST',
+            '/admin/user-edit-action',
+            [
+                'user_id' => $target->getId(),
+                'firstname' => 'No',
+                'lastname' => 'Email',
+                'email' => '',
+                'username' => 'user_edit_no_email',
+                'authSource' => ['platform'],
+                'roles' => ['ROLE_STUDENT'],
+                'locale' => 'en_US',
+                'sendMail' => '0',
+                'active' => '1',
+                'resetPassword' => '0',
+            ],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+        $this->assertResponseStatusCodeSame($required ? 400 : 200);
+    }
+
+    public static function requiredProfileFields(): iterable
+    {
+        yield 'email listed' => [['officialcode', 'email'], true];
+
+        yield 'email not listed' => [['officialcode'], false];
+
+        yield 'nothing listed' => [[], false];
+    }
 
     public function testDataEndpointAsAdmin(): void
     {

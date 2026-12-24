@@ -132,7 +132,7 @@ final class UserEditController extends AbstractController
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
             'loginIsEmail' => $loginIsEmail,
-            'emailRequired' => 'true' === api_get_setting('registration', 'email'),
+            'emailRequired' => $this->isEmailRequired(),
             'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             'hideNeverExpireOption' => $hideNeverExpireOption,
             'adminsCanSetUsersPass' => $adminsCanSetUsersPass,
@@ -201,7 +201,7 @@ final class UserEditController extends AbstractController
         }
 
         $email = trim((string) $payload->get('email', ''));
-        if ('' === $email && ('true' === api_get_setting('registration', 'email') || $loginIsEmail)) {
+        if ('' === $email && ($this->isEmailRequired() || $loginIsEmail)) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
         if ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -1107,5 +1107,10 @@ final class UserEditController extends AbstractController
         }
 
         return $items;
+    }
+
+    private function isEmailRequired(): bool
+    {
+        return \in_array('email', (array) $this->settingsManager->getDecodedSetting('registration.required_profile_fields'), true);
     }
 }

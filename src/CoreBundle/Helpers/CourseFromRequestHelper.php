@@ -64,13 +64,19 @@ class CourseFromRequestHelper
     }
 
     /**
-     * Returns the course id when the request references the course numerically,
-     * null when absent or referenced by course code. Use resolveCourse() when a
+     * Returns the id of the course CidReqListener resolved for this request. Before that, the
+     * course id when the request references the course numerically, null when absent or
+     * referenced by course code. Use resolveCourse() when a
      * code reference must be honored too — this getter is for callers that only
      * need a cheap id comparison without a database lookup.
      */
     public function getCourseId(Request $request): ?int
     {
+        $resolvedCourseId = $request->attributes->get(CidReqHelper::COURSE_ID_ATTRIBUTE);
+        if (\is_int($resolvedCourseId) && $resolvedCourseId > 0) {
+            return $resolvedCourseId;
+        }
+
         $reference = $this->getCourseReference($request);
 
         if (null !== $reference && ctype_digit($reference)) {

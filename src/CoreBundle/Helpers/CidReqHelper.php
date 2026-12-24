@@ -21,6 +21,11 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
  */
 class CidReqHelper
 {
+    /**
+     * Request attribute holding the id of the course CidReqListener resolved for this request.
+     */
+    public const COURSE_ID_ATTRIBUTE = '_chamilo_course_id';
+
     public function __construct(
         private readonly RequestStack $requestStack,
         private readonly EntityManagerInterface $em,

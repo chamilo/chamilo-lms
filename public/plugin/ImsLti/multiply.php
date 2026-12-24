@@ -77,9 +77,9 @@ $renderFormContent = static function (
     $html = '';
     $html .= '<div id="imslti-multiply-form-wrapper" class="space-y-6">';
     $html .= '    <div class="rounded-2xl border border-gray-25 bg-support-2 p-5">';
-    $html .= '        <div class="mb-2 text-caption font-semibold uppercase tracking-wide text-gray-50">'.$plugin->get_lang('Tool').'</div>';
+    $html .= '        <div class="mb-2 text-caption font-semibold uppercase tracking-wide text-gray-90">'.$plugin->get_lang('Tool').'</div>';
     $html .= '        <div class="text-body-1 font-semibold text-gray-90">'.$toolTitle.'</div>';
-    $html .= '        <p class="mt-3 text-body-2 text-gray-50">'.$plugin->get_lang('SelectCoursesForExternalTool').'</p>';
+    $html .= '        <p class="mt-3 text-body-2 text-gray-90">'.$plugin->get_lang('SelectCoursesForExternalTool').'</p>';
     $html .= '    </div>';
 
     $html .= '    <div class="js-imslti-assigned-courses hidden" data-assigned="'.$assignedCoursesJson.'"></div>';
@@ -92,7 +92,7 @@ $renderFormContent = static function (
         );
 
         $html .= '    <div class="rounded-2xl border border-gray-25 bg-white p-5">';
-        $html .= '        <div class="mb-3 text-caption font-semibold uppercase tracking-wide text-gray-50">'.$plugin->get_lang('Courses').'</div>';
+        $html .= '        <div class="mb-3 text-caption font-semibold uppercase tracking-wide text-gray-90">'.$plugin->get_lang('Courses').'</div>';
         $html .= '        <div class="flex flex-wrap gap-2">';
 
         foreach ($assignedCourses as $courseItem) {

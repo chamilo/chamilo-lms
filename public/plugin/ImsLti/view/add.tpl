@@ -11,7 +11,7 @@
         <div class="overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-xl">
             <div class="border-b border-gray-25 bg-support-2 px-6 py-5 lg:px-8">
                 <h1 class="text-2xl font-semibold text-gray-90">{{ page_title }}</h1>
-                <p class="mt-2 max-w-3xl text-body-2 text-gray-50">
+                <p class="mt-2 max-w-3xl text-body-2 text-gray-90">
                     {{ page_description }}
                 </p>
             </div>
@@ -174,7 +174,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     addClasses(
         root.querySelectorAll('.help-block, .form-text, small'),
-        ['mt-2', 'block', 'max-w-3xl', 'text-caption', 'text-gray-50']
+        ['mt-2', 'block', 'max-w-3xl', 'text-caption', 'text-gray-90']
     );
 
     addClasses(

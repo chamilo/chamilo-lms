@@ -262,7 +262,7 @@ class NotebookTeacher
         echo '              <span class="mdi mdi-notebook-edit-outline ch-tool-icon-gradient text-4xl" aria-hidden="true"></span>';
         echo '              <div>';
         echo '                  <h2 class="text-2xl font-semibold text-gray-90">'.$plugin->get_lang('NotebookTeacher').'</h2>';
-        echo '                  <p class="mt-1 text-sm text-gray-50">'.$plugin->get_lang('TeacherNotesHelp').'</p>';
+        echo '                  <p class="mt-1 text-sm text-gray-90">'.$plugin->get_lang('TeacherNotesHelp').'</p>';
         echo '              </div>';
         echo '          </div>';
         echo '          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">';
@@ -277,7 +277,7 @@ class NotebookTeacher
         echo '      <div class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">';
         echo '          <div class="w-full xl:max-w-sm">';
         echo '              <label for="student_filter" class="mb-2 block text-sm font-semibold text-gray-90">'.$plugin->get_lang('StudentFilter').'</label>';
-        echo '              <select id="student_filter" name="student_filter" class="w-full rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20" onchange="studentFilter();">';
+        echo '              <select id="student_filter" name="student_filter" class="w-full rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-border" onchange="studentFilter();">';
         foreach ($students as $id => $name) {
             $selected = (int) $id === $studentId ? ' selected="selected"' : '';
             echo '                  <option value="'.(int) $id.'"'.$selected.'>'.Security::remove_XSS($name).'</option>';
@@ -292,7 +292,7 @@ class NotebookTeacher
                     $currentUrl.'&action=addnote',
                     get_lang('Add new note in my personal notebook'),
                     'mdi-plus-box',
-                    'bg-primary text-white hover:bg-primary/90'
+                    'bg-primary text-white hover:opacity-90'
                 );
             }
         }
@@ -301,19 +301,19 @@ class NotebookTeacher
             $currentUrl.'&action=changeview&view=creation_date&direction='.$linkSortDirection,
             get_lang('Sort by date created'),
             'mdi-sort-calendar-ascending',
-            'bg-white text-primary hover:bg-primary/10'
+            'bg-white text-primary hover:bg-primary-light'
         );
         echo self::renderIconAction(
             $currentUrl.'&action=changeview&view=update_date&direction='.$linkSortDirection,
             get_lang('Sort by date last modified'),
             'mdi-sort-clock-ascending-outline',
-            'bg-white text-primary hover:bg-primary/10'
+            'bg-white text-primary hover:bg-primary-light'
         );
         echo self::renderIconAction(
             $currentUrl.'&action=changeview&view=title&direction='.$linkSortDirection,
             get_lang('Sort by title'),
             'mdi-sort-alphabetical-ascending',
-            'bg-white text-primary hover:bg-primary/10'
+            'bg-white text-primary hover:bg-primary-light'
         );
         echo '          </div>';
         echo '      </div>';
@@ -420,7 +420,7 @@ class NotebookTeacher
             '<div class="flex items-center gap-3">'.
             '<span class="mdi '.$icon.' ch-tool-icon text-xl" aria-hidden="true"></span>'.
             '<div>'.
-            '<p class="text-xs font-semibold uppercase tracking-wide text-gray-50">'.Security::remove_XSS($label).'</p>'.
+            '<p class="text-xs font-semibold uppercase tracking-wide text-gray-90">'.Security::remove_XSS($label).'</p>'.
             '<p class="text-lg font-semibold text-gray-90">'.Security::remove_XSS($value).'</p>'.
             '</div>'.
             '</div>'.
@@ -439,7 +439,7 @@ class NotebookTeacher
             '</a>';
     }
 
-    private static function renderIconAction($url, $label, $icon, $classes = 'bg-white text-primary hover:bg-primary/10')
+    private static function renderIconAction($url, $label, $icon, $classes = 'bg-white text-primary hover:bg-primary-light')
     {
         $safeLabel = Security::remove_XSS($label);
 
@@ -459,7 +459,7 @@ class NotebookTeacher
         echo '  <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">';
         echo '      <div>';
         echo '          <h3 class="text-lg font-semibold text-gray-90">'.$title.'</h3>';
-        echo '          <p class="text-sm text-gray-50">'.count($notes).' '.get_lang('Notes').'</p>';
+        echo '          <p class="text-sm text-gray-90">'.count($notes).' '.get_lang('Notes').'</p>';
         echo '      </div>';
         echo '  </div>';
         echo '  <div class="grid gap-4">';
@@ -496,11 +496,11 @@ class NotebookTeacher
             $editLabel = Security::remove_XSS(get_lang('Edit'));
             $deleteLabel = Security::remove_XSS(get_lang('Delete'));
             $actions = '<div class="flex items-center gap-2">'.
-                '<a href="'.$editUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary/10" title="'.$editLabel.'" aria-label="'.$editLabel.'">'.
+                '<a href="'.$editUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light" title="'.$editLabel.'" aria-label="'.$editLabel.'">'.
                 '<span class="mdi mdi-pencil text-lg" aria-hidden="true"></span>'.
                 '<span class="sr-only">'.$editLabel.'</span>'.
                 '</a>'.
-                '<a href="'.$deleteUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-danger/20 bg-white text-danger shadow-sm transition hover:bg-danger/10" title="'.$deleteLabel.'" aria-label="'.$deleteLabel.'" onclick="return confirmation('.htmlspecialchars(json_encode($row['title']), ENT_QUOTES).');">'.
+                '<a href="'.$deleteUrl.'" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-danger-border bg-white text-danger shadow-sm transition hover:bg-danger-light" title="'.$deleteLabel.'" aria-label="'.$deleteLabel.'" onclick="return confirmation('.htmlspecialchars(json_encode($row['title']), ENT_QUOTES).');">'.
                 '<span class="mdi mdi-delete text-lg" aria-hidden="true"></span>'.
                 '<span class="sr-only">'.$deleteLabel.'</span>'.
                 '</a>'.
@@ -514,7 +514,7 @@ class NotebookTeacher
             '<h4 class="text-base font-semibold text-gray-90">'.Security::remove_XSS($row['title']).'</h4>'.
             $sessionImg.
             '</div>'.
-            '<div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-50">'.
+            '<div class="mt-2 flex flex-wrap items-center gap-3 text-xs text-gray-90">'.
             '<span class="inline-flex items-center gap-1">'.
             '<span class="mdi mdi-calendar-outline text-sm" aria-hidden="true"></span>'.
             get_lang('Creation date').': '.Display::dateToStringAgoAndLongDate($row['creation_date']).
@@ -539,7 +539,7 @@ class NotebookTeacher
         return '<div class="rounded-2xl border border-gray-25 bg-gray-15 p-8 text-center shadow-sm">'.
             '<span class="mdi mdi-notebook-outline ch-tool-icon-gradient text-5xl" aria-hidden="true"></span>'.
             '<h3 class="mt-4 text-lg font-semibold text-gray-90">'.Security::remove_XSS($message).'</h3>'.
-            '<p class="mt-2 text-sm text-gray-50">'.Security::remove_XSS($helpMessage).'</p>'.
+            '<p class="mt-2 text-sm text-gray-90">'.Security::remove_XSS($helpMessage).'</p>'.
             '</div>';
     }
 
@@ -582,7 +582,7 @@ class NotebookTeacher
             $students,
             [
                 'id' => 'student_id',
-                'class' => 'w-full rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20',
+                'class' => 'w-full rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-border',
             ]
         );
 
@@ -592,7 +592,7 @@ class NotebookTeacher
             get_lang('Note title'),
             [
                 'id' => 'note_title',
-                'class' => 'w-full rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20',
+                'class' => 'w-full rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm text-gray-90 shadow-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-border',
             ]
         );
         $form->applyFilter('note_title', 'html_filter');

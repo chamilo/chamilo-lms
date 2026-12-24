@@ -222,16 +222,16 @@ class BeforeLoginPlugin extends Plugin
 
         $classes = 'direct' === $context
             ? 'mx-auto max-w-5xl'
-            : 'fixed inset-0 z-[9999] overflow-y-auto bg-gray-90/75 p-4 md:p-8';
+            : 'fixed inset-0 z-[9999] overflow-y-auto bg-overlay p-4 md:p-8';
 
         $content = '<div class="'.$classes.'" data-before-login-gate="1">';
         $content .= '<div class="mx-auto max-w-5xl rounded-2xl border border-gray-20 bg-white p-6 shadow-xl">';
         $content .= '<div class="mb-6">';
-        $content .= '<p class="text-xs font-semibold uppercase tracking-wide text-blue-700">'
+        $content .= '<p class="text-xs font-semibold uppercase tracking-wide text-primary">'
             .$this->escape($this->get_lang('BeforeLogin')).'</p>';
         $content .= '<h1 class="mt-1 text-2xl font-bold text-gray-90">'
             .$this->escape($this->get_title()).'</h1>';
-        $content .= '<p class="mt-2 text-sm text-gray-50">'
+        $content .= '<p class="mt-2 text-sm text-gray-90">'
             .$this->escape($this->get_comment()).'</p>';
         $content .= '</div>';
 
@@ -263,11 +263,11 @@ class BeforeLoginPlugin extends Plugin
         $token = $this->getToken();
 
         $content = '<section class="rounded-xl border border-gray-20 bg-gray-10 p-4">';
-        $content .= '<div class="prose max-w-none text-sm text-gray-80">'.$html.'</div>';
+        $content .= '<div class="prose max-w-none text-sm text-gray-90">'.$html.'</div>';
         $content .= '<form method="post" action="'.$this->escape($this->getFormActionUrl()).'" class="mt-4 space-y-4">';
         $content .= '<input type="hidden" name="'.self::ACTION_FIELD.'" value="'.$this->escape($option).'">';
         $content .= '<input type="hidden" name="'.self::TOKEN_FIELD.'" value="'.$this->escape($token).'">';
-        $content .= '<label class="flex items-center gap-2 text-sm font-semibold text-gray-80">';
+        $content .= '<label class="flex items-center gap-2 text-sm font-semibold text-gray-90">';
         $content .= '<input type="checkbox" name="'.$this->escape($confirmName).'" value="1" required>';
         $content .= '<span>'.$this->escape($this->get_lang('IConfirmThisChoice')).'</span>';
         $content .= '</label>';
@@ -284,8 +284,8 @@ class BeforeLoginPlugin extends Plugin
     private function renderMessage(string $message, string $type): string
     {
         $classes = 'warning' === $type
-            ? 'mb-4 rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-800'
-            : 'mb-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800';
+            ? 'mb-4 rounded-lg border border-warning-border bg-warning-light p-3 text-sm text-gray-90'
+            : 'mb-4 rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90';
 
         return '<div class="'.$classes.'">'.$this->escape($message).'</div>';
     }

@@ -150,7 +150,7 @@ class RegisterCourseWidget
         return $messageHtml.'
             <div class="rounded-2xl border border-gray-20 bg-white p-4 shadow-sm">
                 <h3 class="mb-2 text-lg font-semibold">'.SearchCourseWidget::escape(get_lang('This course requires a password')).'</h3>
-                <p class="mb-4 text-sm text-gray-60">'.$visualCode.' - '.$title.'</p>
+                <p class="mb-4 text-sm text-gray-90">'.$visualCode.' - '.$title.'</p>
                 <form method="post" action="'.SearchCourseWidget::escape(SearchCourseWidget::getSearchPageUrl()).'" class="flex flex-wrap items-end gap-3">
                     <input type="hidden" name="sec_token" value="'.$token.'">
                     <input type="hidden" name="action" value="'.self::ACTION_SUBSCRIBE.'">

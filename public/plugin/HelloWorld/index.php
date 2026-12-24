@@ -47,7 +47,7 @@ echo <<<HTML
                 <h3 class="mb-0 text-lg font-semibold text-gray-90">{$title}</h3>
                 <span class="rounded-full bg-support-1 px-2 py-0.5 text-xs font-medium text-primary">{$regionLabel}</span>
             </div>
-            <p class="mb-3 text-body-2 text-gray-50">{$description}</p>
+            <p class="mb-3 text-body-2 text-gray-90">{$description}</p>
             <div class="rounded-xl bg-gray-15 px-4 py-3 text-xl font-semibold text-primary">
                 {$greeting}
             </div>

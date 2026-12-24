@@ -1,5 +1,5 @@
 <div class="space-y-6">
-    <div class="text-base leading-6 text-gray-800">
+    <div class="text-base leading-6 text-gray-90">
         {{ 'LtiProviderDescription'|get_plugin_lang('LtiProviderPlugin') }}
     </div>
 

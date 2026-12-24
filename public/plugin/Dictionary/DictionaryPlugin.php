@@ -77,14 +77,14 @@ class DictionaryPlugin extends Plugin
 
         $html = '<section class="rounded-2xl border border-gray-20 bg-white p-4 shadow-sm" data-dictionary-region-block="1">';
         $html .= '<div class="mb-4">';
-        $html .= '<p class="text-xs font-semibold uppercase tracking-wide text-blue-700">'.$this->escape($this->get_lang('Dictionary')).'</p>';
+        $html .= '<p class="text-xs font-semibold uppercase tracking-wide text-primary">'.$this->escape($this->get_lang('Dictionary')).'</p>';
         $html .= '<h2 class="mt-1 text-xl font-bold text-gray-90">'.$this->escape($this->get_title()).'</h2>';
         $html .= '</div>';
 
         $html .= $this->renderSearchForm('region');
 
         if ([] === $terms) {
-            $html .= '<div class="mt-4 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">';
+            $html .= '<div class="mt-4 rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">';
             $html .= $this->escape($this->get_lang('NoTermsAvailable'));
             $html .= '</div>';
             $html .= '</section>';
@@ -100,7 +100,7 @@ class DictionaryPlugin extends Plugin
 
         $html .= '</div>';
         $html .= '<div class="mt-4">';
-        $html .= '<a class="inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline" href="'
+        $html .= '<a class="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline" href="'
             .$this->escape($this->getDictionaryPageUrl()).'">';
         $html .= '<span class="mdi mdi-book-open-page-variant ch-tool-icon" aria-hidden="true"></span>';
         $html .= $this->escape($this->get_lang('ViewFullDictionary'));
@@ -130,9 +130,9 @@ class DictionaryPlugin extends Plugin
         $html .= '<div class="space-y-6">';
         $html .= '<section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">';
         $html .= '<div class="mb-6">';
-        $html .= '<p class="text-xs font-semibold uppercase tracking-wide text-blue-700">'.$this->escape($this->get_lang('Dictionary')).'</p>';
+        $html .= '<p class="text-xs font-semibold uppercase tracking-wide text-primary">'.$this->escape($this->get_lang('Dictionary')).'</p>';
         $html .= '<h1 class="mt-1 text-2xl font-bold text-gray-90">'.$this->escape($this->get_title()).'</h1>';
-        $html .= '<p class="mt-2 text-sm text-gray-50">'.$this->escape($this->get_comment()).'</p>';
+        $html .= '<p class="mt-2 text-sm text-gray-90">'.$this->escape($this->get_comment()).'</p>';
         $html .= '</div>';
         $html .= $this->renderSearchForm('full', $keyword);
         $html .= '</section>';
@@ -140,11 +140,11 @@ class DictionaryPlugin extends Plugin
         $html .= '<section class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">';
         $html .= '<div class="mb-4 flex items-center justify-between gap-4">';
         $html .= '<h2 class="text-xl font-semibold text-gray-90">'.$this->escape($this->get_lang('Terms')).'</h2>';
-        $html .= '<span class="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold text-blue-700">'.count($terms).'</span>';
+        $html .= '<span class="rounded-full bg-info-light px-3 py-1 text-sm font-semibold text-gray-90">'.count($terms).'</span>';
         $html .= '</div>';
 
         if ([] === $terms) {
-            $html .= '<div class="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">';
+            $html .= '<div class="rounded-lg border border-info-border bg-info-light p-3 text-sm text-gray-90">';
             $html .= $this->escape($this->get_lang('NoTermsFound'));
             $html .= '</div>';
             $html .= '</section></div>';
@@ -156,8 +156,8 @@ class DictionaryPlugin extends Plugin
         $html .= '<table class="min-w-full divide-y divide-gray-20 text-sm">';
         $html .= '<thead class="bg-gray-10">';
         $html .= '<tr>';
-        $html .= '<th class="px-4 py-3 text-start font-semibold text-gray-70">'.$this->escape($this->get_lang('Term')).'</th>';
-        $html .= '<th class="px-4 py-3 text-start font-semibold text-gray-70">'.$this->escape($this->get_lang('Definition')).'</th>';
+        $html .= '<th class="px-4 py-3 text-start font-semibold text-gray-90">'.$this->escape($this->get_lang('Term')).'</th>';
+        $html .= '<th class="px-4 py-3 text-start font-semibold text-gray-90">'.$this->escape($this->get_lang('Definition')).'</th>';
         $html .= '</tr>';
         $html .= '</thead>';
         $html .= '<tbody class="divide-y divide-gray-20 bg-white">';
@@ -165,7 +165,7 @@ class DictionaryPlugin extends Plugin
         foreach ($terms as $term) {
             $html .= '<tr class="hover:bg-gray-10">';
             $html .= '<td class="px-4 py-3 align-top font-semibold text-gray-90">'.$this->escape((string) $term['term']).'</td>';
-            $html .= '<td class="px-4 py-3 align-top text-gray-70">'.nl2br($this->escape((string) $term['definition'])).'</td>';
+            $html .= '<td class="px-4 py-3 align-top text-gray-90">'.nl2br($this->escape((string) $term['definition'])).'</td>';
             $html .= '</tr>';
         }
 
@@ -183,7 +183,7 @@ class DictionaryPlugin extends Plugin
         $html = '<form class="flex flex-col gap-3 sm:flex-row sm:items-end" method="get" action="'
             .$this->escape($this->getDictionaryPageUrl()).'">';
         $html .= '<div class="flex-1">';
-        $html .= '<label class="mb-1 block text-sm font-semibold text-gray-70" for="'.$this->escape($inputId).'">'
+        $html .= '<label class="mb-1 block text-sm font-semibold text-gray-90" for="'.$this->escape($inputId).'">'
             .$this->escape($this->get_lang('SearchTerm')).'</label>';
         $html .= '<input id="'.$this->escape($inputId).'" name="q" value="'.$this->escape($keyword).'"';
         $html .= ' class="w-full rounded-lg border border-gray-30 px-3 py-2 text-sm text-gray-90"';
@@ -352,7 +352,7 @@ class DictionaryPlugin extends Plugin
         return '
             <article class="rounded-xl border border-gray-20 bg-gray-10 p-4">
                 <h3 class="text-base font-semibold text-gray-90">'.$this->escape((string) ($term['term'] ?? '')).'</h3>
-                <p class="mt-2 text-sm text-gray-70">'.$this->escape($definition).'</p>
+                <p class="mt-2 text-sm text-gray-90">'.$this->escape($definition).'</p>
             </article>';
     }
 

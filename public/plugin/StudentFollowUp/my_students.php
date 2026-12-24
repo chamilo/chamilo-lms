@@ -126,7 +126,7 @@ if ($totalItems > 1 && $pagesCount > 1) {
         }
 
         $pagination .= '<li>';
-        $pagination .= '<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-gray-25 bg-white px-3 text-sm font-semibold text-primary shadow-sm hover:bg-primary/10" href="'.$pageUrl.'">'.$newPage.'</a>';
+        $pagination .= '<a class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg border border-gray-25 bg-white px-3 text-sm font-semibold text-primary shadow-sm hover:bg-primary-light" href="'.$pageUrl.'">'.$newPage.'</a>';
         $pagination .= '</li>';
     }
 

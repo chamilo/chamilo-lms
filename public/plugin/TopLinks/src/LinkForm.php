@@ -98,7 +98,7 @@ class LinkForm extends FormValidator
         $this->addRule('url', get_lang('ThisFieldIsRequired'), 'required');
 
         $this->addHtml(
-            '<p class="mt-1 text-caption text-gray-50">'.
+            '<p class="mt-1 text-caption text-gray-90">'.
             htmlspecialchars($this->lang('AllowedTopLinkFormats'), ENT_QUOTES).
             '</p>'
         );
@@ -115,7 +115,7 @@ class LinkForm extends FormValidator
             ]
         );
         $this->addHtml(
-            '<p class="mt-1 text-caption text-gray-50">'.
+            '<p class="mt-1 text-caption text-gray-90">'.
             htmlspecialchars($this->lang('AddTargetOfLinkOnHomepage'), ENT_QUOTES).
             '</p>'
         );
@@ -131,7 +131,7 @@ class LinkForm extends FormValidator
             ]
         );
         $this->addHtml(
-            '<p class="mt-1 text-caption text-gray-50">'.
+            '<p class="mt-1 text-caption text-gray-90">'.
             htmlspecialchars($this->lang('Only PNG, JPG or GIF images allowed'), ENT_QUOTES).
             '</p>'
         );

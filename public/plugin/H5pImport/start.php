@@ -222,7 +222,7 @@ if (!function_exists('h5pimport_render_actions')) {
                 <input type="hidden" name="sec_token" value="'.h5pimport_escape($deleteToken).'">
                 <button
                     type="submit"
-                    class="inline-flex items-center justify-center rounded-xl border border-danger/20 bg-danger px-4 py-2 text-body-2 font-semibold text-white transition hover:opacity-90"
+                    class="inline-flex items-center justify-center rounded-xl border border-danger-border bg-danger px-4 py-2 text-body-2 font-semibold text-white transition hover:opacity-90"
                 >
                     '.h5pimport_escape(get_lang('Delete')).'
                 </button>
@@ -259,7 +259,7 @@ if (!function_exists('h5pimport_render_add_form')) {
                 <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
                     <div class="mb-6">
                         <h2 class="text-xl font-semibold text-gray-90">'.$title.'</h2>
-                        <p class="mt-2 text-body-2 text-gray-50">'.h5pimport_escape($helpText).'</p>
+                        <p class="mt-2 text-body-2 text-gray-90">'.h5pimport_escape($helpText).'</p>
                     </div>
 
                     <form
@@ -280,7 +280,7 @@ if (!function_exists('h5pimport_render_add_form')) {
                                 name="file"
                                 accept=".h5p"
                                 required
-                                class="block w-full rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 file:me-4 file:rounded-xl file:border-0 file:bg-primary file:px-4 file:py-2 file:font-semibold file:text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                class="block w-full rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 file:me-4 file:rounded-xl file:border-0 file:bg-primary file:px-4 file:py-2 file:font-semibold file:text-white focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-border"
                             >
                         </div>
 
@@ -292,7 +292,7 @@ if (!function_exists('h5pimport_render_add_form')) {
                                 id="h5pimport_description"
                                 name="description"
                                 rows="5"
-                                class="block w-full rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 placeholder-gray-50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+                                class="block w-full rounded-xl border border-gray-25 bg-white text-body-2 text-gray-90 placeholder-gray-50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 placeholder="Optional description"
                             >'.h5pimport_escape($description).'</textarea>
                         </div>
@@ -603,7 +603,7 @@ switch ($action) {
             $htmlContent = '
                 <div class="rounded-2xl border border-gray-25 bg-white p-10 text-center shadow-sm">
                     <h2 class="text-xl font-semibold text-gray-90">'.$plugin->getToolTitle().'</h2>
-                    <p class="mt-3 text-body-2 text-gray-50">'.h5pimport_escape($emptyMessage).'</p>
+                    <p class="mt-3 text-body-2 text-gray-90">'.h5pimport_escape($emptyMessage).'</p>
                 </div>
             ';
             break;
@@ -629,7 +629,7 @@ switch ($action) {
             $description = h5pimport_format_description($h5pImport->getDescription());
 
             $rowsHtml .= '
-                <tr class="border-t border-gray-20 transition hover:bg-gray-10/50">
+                <tr class="border-t border-gray-20 transition hover:bg-gray-10">
                     <td class="px-5 py-4 align-middle">
                         <a
                             href="'.h5pimport_escape($openUrl).'"

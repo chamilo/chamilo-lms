@@ -55,7 +55,7 @@ $content .= '<div class="flex flex-col gap-4 md:flex-row md:items-center md:just
 $content .= '<div>';
 $content .= '<p class="text-xs font-semibold uppercase tracking-wide text-primary">'.Security::remove_XSS(get_lang('Plugin')).'</p>';
 $content .= '<h1 class="mt-1 text-2xl font-bold text-gray-90">'.Security::remove_XSS(get_lang('Redirection')).'</h1>';
-$content .= '<p class="mt-2 text-sm text-gray-50">'.
+$content .= '<p class="mt-2 text-sm text-gray-90">'.
     Security::remove_XSS(get_lang('Configure a URL where selected users will be redirected after login.')).
     '</p>';
 $content .= '</div>';
@@ -67,7 +67,7 @@ $content .= '</div>';
 $content .= '<div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">';
 $content .= '<div class="mb-5 border-b border-gray-20 pb-4">';
 $content .= '<h2 class="text-lg font-semibold text-gray-90">'.Security::remove_XSS(get_lang('Add redirection')).'</h2>';
-$content .= '<p class="mt-1 text-sm text-gray-50">'.Security::remove_XSS(get_lang('Choose a user and define the destination URL.')).'</p>';
+$content .= '<p class="mt-1 text-sm text-gray-90">'.Security::remove_XSS(get_lang('Choose a user and define the destination URL.')).'</p>';
 $content .= '</div>';
 $content .= $form->returnForm();
 $content .= '<div class="mt-3 rounded-lg border border-info bg-support-1 px-4 py-3 text-sm text-support-4">'.
@@ -79,7 +79,7 @@ $content .= '<div class="rounded-2xl border border-gray-25 bg-white shadow-sm">'
 $content .= '<div class="flex flex-col gap-2 border-b border-gray-25 px-6 py-4 md:flex-row md:items-center md:justify-between">';
 $content .= '<div>';
 $content .= '<h2 class="text-lg font-semibold text-gray-90">'.Security::remove_XSS(get_lang('Configured redirections')).'</h2>';
-$content .= '<p class="mt-1 text-sm text-gray-50">'.Security::remove_XSS(get_lang('Users listed here will be redirected after a successful login.')).'</p>';
+$content .= '<p class="mt-1 text-sm text-gray-90">'.Security::remove_XSS(get_lang('Users listed here will be redirected after a successful login.')).'</p>';
 $content .= '</div>';
 $content .= '<span class="inline-flex w-fit items-center rounded-full bg-support-1 px-3 py-1 text-xs font-semibold text-support-4">'.
     count($list).' '.Security::remove_XSS(get_lang('Redirections')).
@@ -92,7 +92,7 @@ if (empty($list)) {
     $content .= '<span class="mdi mdi-arrow-decision-outline text-2xl" aria-hidden="true"></span>';
     $content .= '</div>';
     $content .= '<p class="text-sm font-semibold text-gray-90">'.Security::remove_XSS(get_lang('No redirection configured')).'</p>';
-    $content .= '<p class="mt-1 text-sm text-gray-50">'.Security::remove_XSS(get_lang('Add a user redirection using the form above.')).'</p>';
+    $content .= '<p class="mt-1 text-sm text-gray-90">'.Security::remove_XSS(get_lang('Add a user redirection using the form above.')).'</p>';
     $content .= '</div>';
 } else {
     $content .= '<div class="overflow-x-auto">';

@@ -16,14 +16,14 @@
             >
                 {{ meeting_topic|default('') ?: ('Meeting'|get_lang) }}
             </h1>
-            <div class="mt-3 flex flex-wrap gap-2 text-sm text-gray-70">
+            <div class="mt-3 flex flex-wrap gap-2 text-sm text-gray-90">
                 {% if meeting.meetingId is defined and meeting.meetingId %}
                     <span class="inline-flex rounded-full bg-gray-15 px-3 py-1">
                         #{{ meeting.meetingId }}
                     </span>
                 {% endif %}
                 {% if meeting_status %}
-                    <span class="inline-flex rounded-full bg-blue-100 px-3 py-1 font-semibold text-blue-700">
+                    <span class="inline-flex rounded-full bg-info-light px-3 py-1 font-semibold text-gray-90">
                         {{ meeting_status }}
                     </span>
                 {% endif %}
@@ -45,7 +45,7 @@
         <div class="flex flex-wrap gap-2">
             {% if 'finished' != meeting_status %}
                 <a
-                    class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90"
+                    class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
                     href="join_meeting.php?meetingId={{ meeting.meetingId }}&{{ url_extra }}"
                 >
                     <span class="mdi mdi-login-variant ch-tool-icon me-1 text-white"></span>
@@ -56,7 +56,7 @@
             {% if isConferenceManager is defined and isConferenceManager %}
                 {% if 'waiting' == meeting_status and meeting_info and meeting_info.start_url is defined and meeting_info.start_url %}
                     <a
-                        class="inline-flex items-center justify-center rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-success/90"
+                        class="inline-flex items-center justify-center rounded-lg bg-success px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
                         href="{{ meeting_info.start_url }}"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -89,11 +89,11 @@
     {% if meeting_type == 2 or meeting_type == 8 %}
         <dl class="mb-6 grid gap-4 md:grid-cols-2">
             <div class="rounded-xl border border-gray-25 bg-gray-15 p-4">
-                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'StartTime'|get_lang }}</dt>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'StartTime'|get_lang }}</dt>
                 <dd class="mt-1 text-sm font-semibold text-gray-90">{{ meeting.formattedStartTime|default('') }}</dd>
             </div>
             <div class="rounded-xl border border-gray-25 bg-gray-15 p-4">
-                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'Duration'|get_lang }}</dt>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'Duration'|get_lang }}</dt>
                 <dd class="mt-1 text-sm font-semibold text-gray-90">{{ meeting.formattedDuration|default('') }}</dd>
             </div>
         </dl>

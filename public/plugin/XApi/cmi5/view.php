@@ -102,7 +102,7 @@ $tocHtml = $itemsRepo->buildTree(
                 return Display::tag(
                     'div',
                     Security::remove_XSS($title),
-                    ['class' => 'mt-4 mb-2 text-sm font-semibold text-gray-800']
+                    ['class' => 'mt-4 mb-2 text-sm font-semibold text-gray-90']
                 );
             }
 
@@ -111,7 +111,7 @@ $tocHtml = $itemsRepo->buildTree(
                 "launch.php?tool={$toolLaunch->getId()}&id={$node['id']}&$cidReq",
                 [
                     'target' => 'ifr_content',
-                    'class' => 'block w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-start text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-primary',
+                    'class' => 'block w-full rounded-xl border border-gray-25 bg-white px-3 py-2 text-start text-sm font-medium text-gray-90 hover:bg-gray-50 hover:text-primary',
                 ]
             );
         },

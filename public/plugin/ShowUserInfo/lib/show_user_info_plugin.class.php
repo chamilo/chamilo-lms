@@ -63,13 +63,13 @@ class ShowUserInfoPlugin extends Plugin
 
         return '<section class="show-user-info-plugin rounded-2xl border border-gray-25 bg-white p-4 shadow-sm">'
             .'<div class="flex items-center gap-4">'
-            .'<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary/10">'
+            .'<div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-light">'
             .'<span class="mdi mdi-account-circle ch-tool-icon text-2xl" aria-hidden="true"></span>'
             .'</div>'
             .'<div class="min-w-0">'
-            .'<p class="m-0 text-xs font-semibold uppercase tracking-wide text-gray-50">'.$title.'</p>'
+            .'<p class="m-0 text-xs font-semibold uppercase tracking-wide text-gray-90">'.$title.'</p>'
             .'<p class="m-0 text-base font-semibold text-gray-90">'.$message.'</p>'
-            .'<p class="m-0 text-sm text-gray-50">'.$label.'</p>'
+            .'<p class="m-0 text-sm text-gray-90">'.$label.'</p>'
             .'</div>'
             .'</div>'
             .'</section>';

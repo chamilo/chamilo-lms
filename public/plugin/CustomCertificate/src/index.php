@@ -305,7 +305,7 @@ echo '<div class="flex items-center gap-3">';
 echo Display::getMdiIcon(ObjectIcon::CERTIFICATE, 'ch-tool-icon-gradient', null, ICON_SIZE_MEDIUM, get_lang('Certificate'));
 echo '<div>';
 echo '<h2 class="m-0 text-xl font-semibold text-gray-90">'.$nameTools.'</h2>';
-echo '<p class="m-0 mt-1 text-body-2 text-gray-50">'.$plugin->get_lang('CertificateSetting').'</p>';
+echo '<p class="m-0 mt-1 text-body-2 text-gray-90">'.$plugin->get_lang('CertificateSetting').'</p>';
 echo '</div>';
 echo '</div>';
 echo '<div class="flex flex-wrap items-center gap-2">'.$actionsLeft.'</div>';

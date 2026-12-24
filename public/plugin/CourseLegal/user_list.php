@@ -119,7 +119,7 @@ echo '
                 <span class="mdi mdi-account-check-outline ch-tool-icon text-primary"></span>
                 <h2 class="m-0 text-h3 font-semibold text-gray-90">'.get_lang('User list').'</h2>
             </div>
-            <p class="m-0 text-body-2 text-gray-70">
+            <p class="m-0 text-body-2 text-gray-90">
                 Review learners who accepted the course legal agreement.
             </p>
         </div>

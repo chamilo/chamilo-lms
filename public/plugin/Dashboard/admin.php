@@ -69,9 +69,9 @@ function dashboard_card(string $title, int $value, string $icon, string $descrip
             '.dashboard_widget_handle($widgetId).'
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="m-0 text-body-2 font-semibold text-gray-50">'.$safeTitle.'</p>
+                    <p class="m-0 text-body-2 font-semibold text-gray-90">'.$safeTitle.'</p>
                     <p class="m-0 mt-2 text-3xl font-bold text-gray-90">'.dashboard_format_number($value).'</p>
-                    '.('' !== $safeDescription ? '<p class="m-0 mt-2 text-body-2 text-gray-50">'.$safeDescription.'</p>' : '').'
+                    '.('' !== $safeDescription ? '<p class="m-0 mt-2 text-body-2 text-gray-90">'.$safeDescription.'</p>' : '').'
                 </div>
                 <span class="mdi '.$icon.' ch-tool-icon rounded-xl bg-support-2 p-2 text-3xl text-primary" aria-hidden="true"></span>
             </div>
@@ -90,7 +90,7 @@ function dashboard_bar_row(string $label, int $value, int $maxValue, string $des
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <p class="m-0 text-body-2 font-semibold text-gray-90">'.$safeLabel.'</p>
-                    '.('' !== $safeDescription ? '<p class="m-0 text-caption text-gray-50">'.$safeDescription.'</p>' : '').'
+                    '.('' !== $safeDescription ? '<p class="m-0 text-caption text-gray-90">'.$safeDescription.'</p>' : '').'
                 </div>
                 <span class="rounded-full bg-support-1 px-3 py-1 text-caption font-semibold text-primary">'.dashboard_format_number($value).'</span>
             </div>
@@ -114,7 +114,7 @@ function dashboard_chart_panel(string $title, string $subtitle, array $items, st
             <div class="mb-5 flex items-start justify-between gap-4">
                 <div>
                     <h3 class="m-0 text-lg font-semibold text-gray-90">'.Security::remove_XSS($title).'</h3>
-                    <p class="m-0 mt-1 text-body-2 text-gray-50">'.Security::remove_XSS($subtitle).'</p>
+                    <p class="m-0 mt-1 text-body-2 text-gray-90">'.Security::remove_XSS($subtitle).'</p>
                 </div>
                 <span class="mdi mdi-chart-bar ch-tool-icon rounded-xl bg-support-2 p-2 text-2xl text-primary" aria-hidden="true"></span>
             </div>
@@ -122,7 +122,7 @@ function dashboard_chart_panel(string $title, string $subtitle, array $items, st
     ';
 
     if (empty($items)) {
-        $html .= '<p class="m-0 text-body-2 text-gray-50">'.get_lang('NoDataAvailable').'</p>';
+        $html .= '<p class="m-0 text-body-2 text-gray-90">'.get_lang('NoDataAvailable').'</p>';
     } else {
         foreach ($items as $item) {
             $html .= dashboard_bar_row(
@@ -154,7 +154,7 @@ function dashboard_status_panel(string $title, string $subtitle, int $activeUser
             <div class="mb-5 flex items-start justify-between gap-4">
                 <div>
                     <h3 class="m-0 text-lg font-semibold text-gray-90">'.Security::remove_XSS($title).'</h3>
-                    <p class="m-0 mt-1 text-body-2 text-gray-50">'.Security::remove_XSS($subtitle).'</p>
+                    <p class="m-0 mt-1 text-body-2 text-gray-90">'.Security::remove_XSS($subtitle).'</p>
                 </div>
                 <span class="mdi mdi-account-check-outline ch-tool-icon rounded-xl bg-support-2 p-2 text-2xl text-primary" aria-hidden="true"></span>
             </div>
@@ -163,12 +163,12 @@ function dashboard_status_panel(string $title, string $subtitle, int $activeUser
             </div>
             <div class="grid grid-cols-2 gap-3">
                 <div class="rounded-xl bg-support-1 p-4">
-                    <p class="m-0 text-caption font-semibold text-gray-50">'.Security::remove_XSS(get_lang('ActiveUsers')).'</p>
+                    <p class="m-0 text-caption font-semibold text-gray-90">'.Security::remove_XSS(get_lang('ActiveUsers')).'</p>
                     <p class="m-0 mt-1 text-2xl font-bold text-gray-90">'.dashboard_format_number($activeUsers).'</p>
                     <p class="m-0 mt-1 text-caption text-primary">'.$activePercent.'%</p>
                 </div>
                 <div class="rounded-xl bg-support-2 p-4">
-                    <p class="m-0 text-caption font-semibold text-gray-50">'.Security::remove_XSS(get_lang('InactiveUsers')).'</p>
+                    <p class="m-0 text-caption font-semibold text-gray-90">'.Security::remove_XSS(get_lang('InactiveUsers')).'</p>
                     <p class="m-0 mt-1 text-2xl font-bold text-gray-90">'.dashboard_format_number($inactiveUsers).'</p>
                     <p class="m-0 mt-1 text-caption text-primary">'.$inactivePercent.'%</p>
                 </div>
@@ -189,7 +189,7 @@ function dashboard_rows_table(string $title, array $headers, array $rows, callab
     ';
 
     if (empty($rows)) {
-        $html .= '<div class="px-5 py-4 text-body-2 text-gray-50">'.Security::remove_XSS($emptyMessage).'</div>';
+        $html .= '<div class="px-5 py-4 text-body-2 text-gray-90">'.Security::remove_XSS($emptyMessage).'</div>';
     } else {
         $html .= '<table class="table table-hover m-0 w-full">';
         $html .= '<thead><tr>';
@@ -288,7 +288,7 @@ echo '
         <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
                 <h2 class="m-0 text-2xl font-semibold text-gray-90">'.$plugin->get_lang('plugin_title').'</h2>
-                <p class="m-0 mt-2 max-w-4xl text-body-2 text-gray-50">'.$plugin->get_lang('DashboardIntro').'</p>
+                <p class="m-0 mt-2 max-w-4xl text-body-2 text-gray-90">'.$plugin->get_lang('DashboardIntro').'</p>
             </div>
             <div class="flex flex-wrap gap-2">
                 <button id="dashboard-reset-layout" type="button" class="btn btn--plain">
@@ -343,7 +343,7 @@ echo dashboard_rows_table(
         $active = 1 === (int) ($row['active'] ?? 0);
 
         return '<tr>'
-            .'<td>'.Security::remove_XSS((string) $label).'<br><span class="text-body-2 text-gray-50">@'.Security::remove_XSS((string) ($row['username'] ?? '')).'</span></td>'
+            .'<td>'.Security::remove_XSS((string) $label).'<br><span class="text-body-2 text-gray-90">@'.Security::remove_XSS((string) ($row['username'] ?? '')).'</span></td>'
             .'<td>'.Security::remove_XSS((string) ($row['email'] ?? '')).'</td>'
             .'<td><span class="badge '.($active ? 'badge--success' : 'badge--warning').'">'.($active ? get_lang('Active') : get_lang('Inactive')).'</span></td>'
             .'</tr>';

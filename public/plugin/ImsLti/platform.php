@@ -68,18 +68,18 @@ $content = '
         <div class="overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-xl">
             <div class="border-b border-gray-25 bg-support-2 px-6 py-5 lg:px-8">
                 <h1 class="text-2xl font-semibold text-gray-90">'.$pageTitle.'</h1>
-                <p class="mt-2 max-w-3xl text-body-2 text-gray-50">'.$pageDescription.'</p>
+                <p class="mt-2 max-w-3xl text-body-2 text-gray-90">'.$pageDescription.'</p>
             </div>
 
             <div class="p-6 lg:p-8">
                 <div class="mb-6 rounded-2xl border border-gray-25 bg-gray-10 p-5">
-                    <div class="mb-2 text-caption font-semibold uppercase tracking-wide text-gray-50">Key ID</div>
+                    <div class="mb-2 text-caption font-semibold uppercase tracking-wide text-gray-90">Key ID</div>
                     <div class="text-body-2 font-semibold text-gray-90">'.($kid ?: '—').'</div>
                 </div>';
 
 if (null !== $platformError) {
     $content .= '
-                <div class="rounded-2xl border border-danger bg-danger/10 p-5 text-body-2 text-danger">
+                <div class="rounded-2xl border border-danger bg-danger-light p-5 text-body-2 text-gray-90">
                     '.htmlspecialchars($platformError, ENT_QUOTES).'
                 </div>';
 } elseif (empty($publicKey) && empty($privateKey)) {

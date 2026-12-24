@@ -79,7 +79,7 @@ ob_start();
             </div>
         </div>
 
-        <div class="w-full rounded-2xl border border-primary/20 bg-support-2 p-4 text-body-2 text-primary">
+        <div class="w-full rounded-2xl border border-primary-border bg-support-2 p-4 text-body-2 text-primary">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span class="font-semibold">PDF</span>
                 <span>—</span>
@@ -190,7 +190,7 @@ ob_start();
                 </div>
             <?php } else { ?>
                 <div class="p-6">
-                    <div class="rounded-2xl border border-warning/20 bg-support-6 px-4 py-3 text-body-2 text-gray-90">
+                    <div class="rounded-2xl border border-warning-border bg-support-6 px-4 py-3 text-body-2 text-gray-90">
                         <?php echo htmlspecialchars($noExerciseLabel, ENT_QUOTES, 'UTF-8'); ?>
                     </div>
                 </div>

@@ -42,7 +42,7 @@ if (!function_exists('h5pimport_render_view_header')) {
         $descriptionHtml = '';
         if ('' !== $description) {
             $descriptionHtml = '
-                <p class="mt-3 max-w-3xl text-body-2 text-gray-50">
+                <p class="mt-3 max-w-3xl text-body-2 text-gray-90">
                     '.h5pimport_escape($description).'
                 </p>
             ';
@@ -84,7 +84,7 @@ if (!function_exists('h5pimport_render_empty_state')) {
     {
         return '
             <div class="rounded-2xl border border-gray-25 bg-white p-10 text-center shadow-sm">
-                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning/10 text-warning">
+                <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-warning-light text-warning">
                     <span class="text-xl font-bold">!</span>
                 </div>
                 <p class="mt-4 text-body-1 font-medium text-gray-90">

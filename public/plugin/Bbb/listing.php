@@ -225,7 +225,7 @@ function bbb_listing_style_form_html(string $html): string
                     'mt-2',
                     'block',
                     'text-caption',
-                    'text-gray-50',
+                    'text-gray-90',
                 ]);
             }
         }
@@ -313,19 +313,19 @@ function bbb_listing_build_header_html(BbbPlugin $plugin, bool $status, int $use
                     <em class="mdi mdi-video-outline me-2"></em>'.htmlspecialchars($plugin->get_lang('Videoconference'), ENT_QUOTES).'
                 </div>
                 <h2 class="mb-0 text-2xl font-semibold text-gray-90">'.htmlspecialchars($plugin->get_lang('Videoconference'), ENT_QUOTES).'</h2>
-                <p class="mb-0 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('RecordList'), ENT_QUOTES).'</p>
+                <p class="mb-0 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('RecordList'), ENT_QUOTES).'</p>
             </div>
             <div class="grid gap-3 sm:grid-cols-3">
                 <div class="rounded-xl border border-gray-25 bg-support-2 px-4 py-3">
-                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.htmlspecialchars(get_lang('Status'), ENT_QUOTES).'</div>
+                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.htmlspecialchars(get_lang('Status'), ENT_QUOTES).'</div>
                     <div class="mt-2"><span class="badge '.$statusClasses.'">'.htmlspecialchars($statusLabel, ENT_QUOTES).'</span></div>
                 </div>
                 <div class="rounded-xl border border-gray-25 bg-support-2 px-4 py-3">
-                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.htmlspecialchars(get_lang('Users'), ENT_QUOTES).'</div>
+                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.htmlspecialchars(get_lang('Users'), ENT_QUOTES).'</div>
                     <div class="mt-2 text-xl font-semibold text-gray-90">'.$usersLabel.'</div>
                 </div>
                 <div class="rounded-xl border border-gray-25 bg-support-2 px-4 py-3">
-                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.htmlspecialchars($plugin->get_lang('RecordList'), ENT_QUOTES).'</div>
+                    <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.htmlspecialchars($plugin->get_lang('RecordList'), ENT_QUOTES).'</div>
                     <div class="mt-2 text-xl font-semibold text-gray-90">'.$meetingsLabel.'</div>
                 </div>
             </div>
@@ -817,13 +817,13 @@ if ($conferenceManager && $allowToEdit) {
        style="position:absolute; inset-inline-end:0; top:40px; z-index:50;
               width:min(820px, calc(100vw - 4rem));
               max-width:calc(100vw - 4rem);">
-    <div class="mb-3 text-body-2 text-gray-50">{$help}</div>
+    <div class="mb-3 text-body-2 text-gray-90">{$help}</div>
     <div id="preupload-list"
          class="overflow-auto rounded-xl border border-gray-25 bg-support-2 p-3 text-body-2 text-gray-90"
          style="max-height:380px;">
       {$loadingTxt}…
     </div>
-    <div class="mt-3 flex items-center justify-between gap-3 text-caption text-gray-50">
+    <div class="mt-3 flex items-center justify-between gap-3 text-caption text-gray-90">
       <span>{$maxLabel}</span>
       <span><span id="preupload-total">0</span> MB</span>
     </div>
@@ -845,7 +845,7 @@ if ($conferenceManager && $allowToEdit) {
   function setListMessage(text, className) {
     list.innerHTML = '';
     var message = document.createElement('p');
-    message.className = className || 'text-sm text-gray-50';
+    message.className = className || 'text-sm text-gray-90';
     message.textContent = text || '';
     list.appendChild(message);
   }
@@ -899,7 +899,7 @@ if ($conferenceManager && $allowToEdit) {
     nameNode.textContent = filename;
 
     var sizeNode = document.createElement('span');
-    sizeNode.className = 'whitespace-nowrap text-caption text-gray-50';
+    sizeNode.className = 'whitespace-nowrap text-caption text-gray-90';
     sizeNode.style.gridColumn = '3';
     sizeNode.style.textAlign = 'right';
     sizeNode.textContent = formatSize(size);
@@ -919,7 +919,7 @@ if ($conferenceManager && $allowToEdit) {
     list.innerHTML = '';
 
     if (!items.length) {
-      setListMessage(config.noDocsText, 'text-sm text-gray-50');
+      setListMessage(config.noDocsText, 'text-sm text-gray-90');
       return;
     }
 

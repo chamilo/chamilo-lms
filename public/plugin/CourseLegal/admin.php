@@ -18,10 +18,10 @@ echo '
         <span class="mdi mdi-file-document-check-outline ch-tool-icon text-primary"></span>
         <h2 class="m-0 text-h3 font-semibold text-gray-90">'.htmlspecialchars($plugin->get_title(), ENT_QUOTES | ENT_SUBSTITUTE).'</h2>
     </div>
-    <p class="mb-4 text-body-2 text-gray-70">
+    <p class="mb-4 text-body-2 text-gray-90">
         '.htmlspecialchars($plugin->get_comment(), ENT_QUOTES | ENT_SUBSTITUTE).'
     </p>
-    <div class="rounded-xl border border-gray-25 bg-support-2 p-4 text-body-2 text-gray-70">
+    <div class="rounded-xl border border-gray-25 bg-support-2 p-4 text-body-2 text-gray-90">
         <p class="mb-2">
             This plugin is configured per course.
         </p>

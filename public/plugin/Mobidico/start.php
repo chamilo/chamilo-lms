@@ -43,12 +43,12 @@ if (null === $launchUrl) {
         <section class="mx-auto max-w-4xl px-4 py-6">
             <div class="rounded-2xl border border-danger bg-white p-6 shadow-sm">
                 <div class="flex flex-col gap-4 md:flex-row md:items-start">
-                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-danger/10">
+                    <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-danger-light">
                         <span class="mdi mdi-alert-circle-outline text-4xl text-danger" aria-hidden="true"></span>
                     </div>
                     <div class="flex-1">
                         <h2 class="m-0 text-title font-semibold text-gray-90">'.$escape($translate('UnableToLaunchMobidico')).'</h2>
-                        <p class="mt-2 text-body-2 text-gray-50">'.$escape($translate('CheckMobidicoConfiguration')).'</p>
+                        <p class="mt-2 text-body-2 text-gray-90">'.$escape($translate('CheckMobidicoConfiguration')).'</p>
                         <div class="mt-6">
                             <a class="btn btn--plain-outline inline-flex items-center gap-2" href="'.$escape($backUrl).'">
                                 <span class="mdi mdi-arrow-left rtl:rotate-180" aria-hidden="true"></span>
@@ -78,7 +78,7 @@ $content = '
                         </div>
                         <div>
                             <h2 class="m-0 text-title font-semibold text-gray-90">'.$escape($title).'</h2>
-                            <p class="mt-1 text-body-2 text-gray-50">'.$escape($translate('MobidicoReadySubtitle')).'</p>
+                            <p class="mt-1 text-body-2 text-gray-90">'.$escape($translate('MobidicoReadySubtitle')).'</p>
                         </div>
                     </div>
                     <a
@@ -100,12 +100,12 @@ $content = '
                         <span class="mdi mdi-check-circle-outline mt-0.5 text-2xl text-success" aria-hidden="true"></span>
                         <div>
                             <h3 class="m-0 text-base font-semibold text-gray-90">'.$escape($translate('MobidicoReadyTitle')).'</h3>
-                            <p class="mt-1 text-body-2 text-gray-50">'.$escape($translate('MobidicoLaunchDescription')).'</p>
+                            <p class="mt-1 text-body-2 text-gray-90">'.$escape($translate('MobidicoLaunchDescription')).'</p>
                         </div>
                     </div>
                 </div>
 
-                <div class="rounded-xl bg-support-1 p-4 text-body-2 text-gray-50">
+                <div class="rounded-xl bg-support-1 p-4 text-body-2 text-gray-90">
                     <span class="mdi mdi-information-outline me-1 text-primary" aria-hidden="true"></span>
                     '.$escape($translate('MobidicoPopupHelp')).'
                 </div>

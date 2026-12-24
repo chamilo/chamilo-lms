@@ -1,14 +1,19 @@
 <template>
   <div>
-    <SectionHeader :title="t('Forums')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="t('Forums')">
+      <BaseButton
+        v-if="lpId"
+        :label="t('Back to learning path')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBackToLearningPath"
+      />
       <BaseButton
         v-if="isAllowedToEdit"
         :label="t('Add a category')"
         icon="folder-plus"
         only-icon
-        size="small"
         type="success-text"
         @click="openCreateCategoryDialog"
       />
@@ -16,9 +21,7 @@
         v-if="isAllowedToEdit"
         :label="t('Add forum')"
         icon="add-topic"
-        only-icon
-        size="small"
-        type="success-text"
+        type="success"
         @click="openCreateForumDialog()"
       />
       <BaseButton
@@ -26,19 +29,9 @@
         :route="{ name: 'ForumSearch', params: { node: parentId }, query: route.query }"
         icon="search"
         only-icon
-        size="small"
         type="primary-text"
       />
-      <BaseButton
-        v-if="lpId"
-        :label="t('Back to learning path')"
-        icon="back"
-        only-icon
-        size="small"
-        type="tertiary-alternative"
-        @click="goBackToLearningPath"
-      />
-    </BaseToolbar>
+    </SectionHeader>
 
     <div
       v-if="isLoading"
@@ -567,7 +560,6 @@ import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import forumService from "../../services/forumService"
 import ForumCardList from "./ForumCardList.vue"

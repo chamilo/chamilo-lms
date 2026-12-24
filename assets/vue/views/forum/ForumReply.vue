@@ -1,17 +1,14 @@
 <template>
   <div>
-    <SectionHeader :title="replyPageTitle" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="replyPageTitle">
       <BaseButton
         :label="t('Back to posts')"
         :route="{ name: 'ForumPostList', params: { node: parentId, forumId, threadId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
     <BaseMessage
       v-if="forumAvailabilityMessage"
@@ -84,7 +81,7 @@
         <div class="flex flex-wrap justify-end gap-2">
           <BaseButton
             :label="t('Cancel')"
-            icon="back"
+            icon="close"
             :route="{ name: 'ForumPostList', params: { node: parentId, forumId, threadId }, query: route.query }"
             type="tertiary-alternative"
           />
@@ -219,7 +216,6 @@ import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInpu
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

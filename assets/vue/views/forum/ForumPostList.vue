@@ -1,32 +1,34 @@
 <template>
   <div>
-    <SectionHeader :title="thread?.title || t('Posts')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="thread?.title || t('Posts')">
+      <BaseButton
+        v-if="lpId && !isLearningPathContext"
+        :label="t('Back to learning path')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBackToLearningPath"
+      />
       <BaseButton
         v-if="!isLearningPathContext"
         :label="t('Back to threads')"
         :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="canReply"
         :label="t('Reply')"
         :route="{ name: 'ForumReply', params: { node: parentId, forumId, threadId }, query: route.query }"
         icon="send"
-        only-icon
-        size="small"
-        type="success-text"
+        type="success"
       />
       <BaseButton
         v-if="thread?.canSubscribe"
         :label="thread?.subscribed ? t('Stop notifying me') : t('Notify me')"
         :icon="thread?.subscribed ? 'email-unread' : 'email-plus'"
         only-icon
-        size="small"
         type="primary-text"
         @click="toggleThreadNotification"
       />
@@ -35,34 +37,13 @@
         :route="{ name: 'ForumSearch', params: { node: parentId }, query: route.query }"
         icon="search"
         only-icon
-        size="small"
         type="primary-text"
       />
-      <BaseButton
-        v-if="lpId && !isLearningPathContext"
-        :label="t('Back to learning path')"
-        icon="back"
-        only-icon
-        size="small"
-        type="tertiary-alternative"
-        @click="goBackToLearningPath"
-      />
-      <div class="w-40">
-        <BaseSelect
-          id="forum-view-type"
-          v-model="viewType"
-          :label="t('View')"
-          :options="viewTypeOptions"
-          name="forum_view_type"
-          @change="changeViewType"
-        />
-      </div>
       <BaseButton
         v-if="canManageThread && !isLearningPathContext"
         :label="'desc' === postsOrder ? t('Oldest first') : t('Newest first')"
         icon="swap-vertical"
         only-icon
-        size="small"
         type="primary-text"
         @click="togglePostsOrder"
       />
@@ -71,7 +52,6 @@
         :label="thread?.threadSticky ? t('Remove sticky') : t('Make sticky')"
         icon="tag-outline"
         only-icon
-        size="small"
         type="secondary-text"
         @click="toggleThreadSticky"
       />
@@ -80,7 +60,6 @@
         :label="isThreadVisible(thread) ? t('Hide') : t('Show')"
         :icon="isThreadVisible(thread) ? 'eye-on' : 'eye-off'"
         only-icon
-        size="small"
         type="primary-text"
         @click="toggleThreadVisibility"
       />
@@ -89,7 +68,6 @@
         :label="Number(thread?.locked || 0) ? t('Open thread') : t('Close thread')"
         :icon="Number(thread?.locked || 0) ? 'unlock' : 'lock'"
         only-icon
-        size="small"
         type="secondary-text"
         @click="toggleThreadLock"
       />
@@ -98,11 +76,21 @@
         :label="t('Delete thread')"
         icon="delete"
         only-icon
-        size="small"
         type="danger-text"
         @click="confirmDeleteThread"
       />
-    </BaseToolbar>
+    </SectionHeader>
+
+    <div class="w-40">
+      <BaseSelect
+        id="forum-view-type"
+        v-model="viewType"
+        :label="t('View')"
+        :options="viewTypeOptions"
+        name="forum_view_type"
+        @change="changeViewType"
+      />
+    </div>
 
     <BaseMessage
       v-if="thread && !isThreadVisible(thread)"
@@ -569,7 +557,6 @@ import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

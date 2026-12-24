@@ -1,43 +1,36 @@
 <template>
   <div>
-    <SectionHeader :title="forum?.title || t('Threads')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="forum?.title || t('Threads')">
+      <BaseButton
+        v-if="lpId"
+        :label="t('Back to learning path')"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+        @click="goBackToLearningPath"
+      />
       <BaseButton
         :label="t('Back to forums')"
         :route="{ name: 'ForumList', params: { node: parentId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
       <BaseButton
         v-if="canCreateThread"
         :label="t('New thread')"
         :route="{ name: 'ForumCreateThread', params: { node: parentId, forumId }, query: route.query }"
         icon="add-topic"
-        only-icon
-        size="small"
-        type="success-text"
+        type="success"
       />
       <BaseButton
         :label="t('Search')"
         :route="{ name: 'ForumSearch', params: { node: parentId }, query: route.query }"
         icon="search"
         only-icon
-        size="small"
         type="primary-text"
       />
-      <BaseButton
-        v-if="lpId"
-        :label="t('Back to learning path')"
-        icon="back"
-        only-icon
-        size="small"
-        type="tertiary-alternative"
-        @click="goBackToLearningPath"
-      />
-    </BaseToolbar>
+    </SectionHeader>
 
     <BaseMessage
       v-if="forumAvailabilityMessage"
@@ -635,7 +628,6 @@ import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInpu
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

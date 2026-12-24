@@ -1,17 +1,14 @@
 <template>
   <div>
-    <SectionHeader :title="t('Search in the Forum')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="t('Search in the Forum')">
       <BaseButton
         :label="t('Back to forums')"
         :route="{ name: 'ForumList', params: { node: parentId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
     <form
       class="mb-4"
@@ -139,7 +136,6 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import forumService from "../../services/forumService"

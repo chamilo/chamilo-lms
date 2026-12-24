@@ -1,17 +1,14 @@
 <template>
   <div>
-    <SectionHeader :title="t('Create thread')" />
-
-    <BaseToolbar class="mb-4">
+    <SectionHeader :title="t('Create thread')">
       <BaseButton
         :label="t('Back to threads')"
         :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
         icon="back"
         only-icon
-        size="small"
-        type="tertiary-alternative"
+        type="tertiary-alternative-text"
       />
-    </BaseToolbar>
+    </SectionHeader>
 
     <BaseMessage
       v-if="forumAvailabilityMessage"
@@ -143,7 +140,7 @@
         <div class="flex flex-wrap justify-end gap-2">
           <BaseButton
             :label="t('Cancel')"
-            icon="back"
+            icon="close"
             :route="{ name: 'ForumThreadList', params: { node: parentId, forumId }, query: route.query }"
             type="tertiary-alternative"
           />
@@ -176,7 +173,6 @@ import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInpu
 import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import { useCourseSettings } from "../../store/courseSettingStore"

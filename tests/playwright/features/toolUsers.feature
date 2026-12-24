@@ -193,7 +193,7 @@ Feature: Users tool
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I press "Teachers"
+    And I click the "[role='tab']:has-text('Teachers')" element
     And I wait for the page to be loaded
     And I click the "a[href*='/resources/course-users/'][href*='/subscribe']" element
     And I wait for the page to be loaded
@@ -233,7 +233,7 @@ Feature: Users tool
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I press "Teachers"
+    And I click the "[role='tab']:has-text('Teachers')" element
     # NOT "I wait for the page to be loaded": the tab switch is a router.push,
     # which fires no navigation event at all, and both tabs render the same
     # toolbar, so domcontentloaded resolves against the tab we just left. The

@@ -3232,11 +3232,11 @@ Then(
 Then(
   "I click the {string} icon in the group category header for {string}",
   async ({ page }, selector: string, categoryText: string) => {
-    // CourseGroupListView.vue: each category is an <article> whose <header> holds its title and buttons.
+    // CourseGroupListView.vue: each category is an <article> whose SectionHeader holds its title and buttons.
     await page
       .locator("article")
-      .filter({ has: page.locator("header h2", { hasText: new RegExp(`^\\s*${escapeRegExp(categoryText)}\\s*$`) }) })
-      .locator("header")
+      .filter({ has: page.getByRole("heading", { name: categoryText, exact: true }) })
+      .locator(".section-header")
       .locator(selector)
       .first()
       .click()

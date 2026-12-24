@@ -46,7 +46,7 @@ Feature: Student view
     And I wait for the page to be loaded
     And I follow the course tool "Users"
     And I wait for the page to be loaded
-    And I press "Teachers"
+    And I click the "[role='tab']:has-text('Teachers')" element
     # Gate on the tab having ACTUALLY switched before reading the list: networkidle resolves on a lull, not on the
     # re-render, and the role a subscription gets is decided by the active tab.
     Then the URL should contain "type=1"
@@ -130,13 +130,13 @@ Feature: Student view
     # tile label is ucfirst('forum').
     And I follow the course tool "Forum"
     And I wait for the page content to settle
-    Then I should see "Add a category"
+    Then I should see the "button[aria-label='Add a category']" element
     When I click the ".studentview-button" element
     And I wait for the page content to settle
-    Then I should not see "Add a category"
+    Then I should not see the "button[aria-label='Add a category']" element
     When I click the ".studentview-button" element
     And I wait for the page content to settle
-    Then I should see "Add a category"
+    Then I should see the "button[aria-label='Add a category']" element
 
   # The switch only exists where a SectionHeader is mounted, so a tool whose landing view
   # has no header silently has no switch at all — which is exactly how most course tools

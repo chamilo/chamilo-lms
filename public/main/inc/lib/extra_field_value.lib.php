@@ -501,6 +501,11 @@ class ExtraFieldValue extends Model
                 if ($extraFieldInfo['field_loggeable'] == 1) {
                 */
                 if (ExtraField::FIELD_TYPE_TAG == $extraFieldInfo['value_type']) {
+                    // No tag to add: do not create an empty option
+                    if ('' === trim((string) $params['field_value'])) {
+                        return false;
+                    }
+
                     $option = new ExtraFieldOption($this->type);
                     $optionExists = $option->get($params['field_value']);
                     if (empty($optionExists)) {

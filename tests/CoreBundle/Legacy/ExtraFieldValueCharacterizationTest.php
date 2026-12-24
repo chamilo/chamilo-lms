@@ -337,6 +337,20 @@ class ExtraFieldValueCharacterizationTest extends AbstractApiTest
         $this->assertSame('12::34', $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ?', [$f]));
     }
 
+    public function testSaveOfAnEmptyTagCreatesNoOptionAndNoValue(): void
+    {
+        // A user import with an empty tags column used to add an empty option on every line. A later import
+        // then matched the empty cell to the label of that option and crashed on its null value.
+        $f = $this->field(self::USER, 'emptytag', ExtraField::FIELD_TYPE_TAG);
+        $efv = new ExtraFieldValue('user');
+
+        $this->assertFalse($efv->save(['item_id' => self::ITEM, 'field_id' => $f, 'field_value' => '']));
+        $this->assertFalse($efv->save(['item_id' => self::ITEM, 'field_id' => $f, 'field_value' => '  ']));
+
+        $this->assertSame(0, (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM extra_field_options WHERE field_id = ?', [$f]));
+        $this->assertSame(0, $this->rows($f, self::ITEM));
+    }
+
     public function testSaveOfAnUnknownFieldWritesNothing(): void
     {
         $before = (int) $this->conn()->fetchOne('SELECT COUNT(*) FROM extra_field_values');

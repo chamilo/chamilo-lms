@@ -27,10 +27,35 @@ $selectedExercises = [];
 $groupList = [];
 $allGroups = [];
 $allUsers = [];
+$isPlatformAdmin = api_is_platform_admin(true, true);
+$currentUserId = api_get_user_id();
+
 if (!empty($courseIdList)) {
     foreach ($courseIdList as $courseId) {
         $courseId = (int) $courseId;
         $courseInfo = api_get_course_info_by_id($courseId);
+        if (empty($courseInfo)) {
+            continue;
+        }
+
+        if (!$isPlatformAdmin
+            && !CourseManager::is_course_teacher($currentUserId, $courseInfo['code'])
+            && 1 != CourseManager::get_tutor_in_course_status($currentUserId, $courseId)
+        ) {
+            $sessionCoachResult = Database::query(
+                "SELECT 1
+                FROM ".Database::get_main_table(TABLE_MAIN_SESSION_COURSE_USER)."
+                WHERE user_id = $currentUserId AND c_id = $courseId AND status = 2
+                UNION
+                SELECT 1
+                FROM ".Database::get_main_table(TABLE_MAIN_SESSION)." s
+                INNER JOIN ".Database::get_main_table(TABLE_MAIN_SESSION_COURSE)." sc ON sc.session_id = s.id
+                WHERE s.id_coach = $currentUserId AND sc.c_id = $courseId"
+            );
+            if (0 === Database::num_rows($sessionCoachResult)) {
+                continue;
+            }
+        }
         $courseGroups = GroupManager::get_group_list(null, $courseInfo);
         if (!empty($courseGroups)) {
             $courseGroups = array_column($courseGroups, 'name', 'iid');

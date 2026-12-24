@@ -318,6 +318,7 @@ if ($action_todo) {
 
     if ($form->validate()) {
         $values = $form->getSubmitValues();
+        $values['content'] = Security::remove_XSS($values['content'] ?? '', COURSEMANAGER);
         if ('all' === $values['lang']) {
             $values['lang'] = null;
         }

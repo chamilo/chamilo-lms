@@ -41,8 +41,12 @@ final readonly class ExerciseGlobalReportProvider implements ProviderInterface
     {
         $this->assertAccessAllowed();
 
-        $selectedCourseId = max(0, (int) ($this->cidReqHelper->getCourseId()
-            ?? $operation->getParameters()?->get('courseId')?->getValue(0)));
+        // API Platform gives a ParameterNotFound object when the parameter is not in the URL.
+        $legacyCourseId = $operation->getParameters()?->get('courseId')?->getValue();
+        $selectedCourseId = max(
+            0,
+            (int) ($this->cidReqHelper->getCourseId() ?? (is_numeric($legacyCourseId) ? $legacyCourseId : 0))
+        );
         $data = new ExerciseGlobalReport();
         $data->courseOptions = $this->getCourseOptions();
         $data->selectedCourseId = $selectedCourseId;

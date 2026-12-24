@@ -9,6 +9,8 @@ namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -131,6 +133,41 @@ class UserEditControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertTrue($data['success']);
+    }
+
+    public function testTheAuthenticationMethodsAreSavedWithoutANewPassword(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        $target = $this->createUser('user_edit_auth_sources');
+        $url = static::getContainer()->get(AccessUrlHelper::class)->getCurrent();
+        $target->removeAuthSources()->addAuthSourceByAuthentication(UserAuthSource::LDAP, $url);
+        $this->getEntityManager()->flush();
+        $password = $target->getPassword();
+        $payload = [
+            'user_id' => $target->getId(),
+            'firstname' => 'Auth',
+            'lastname' => 'Source',
+            'email' => $target->getEmail(),
+            'username' => 'user_edit_auth_sources',
+            'authSource' => ['platform'],
+            'roles' => ['ROLE_STUDENT'],
+            'locale' => 'en_US',
+            'sendMail' => '0',
+            'active' => '1',
+            'resetPassword' => '0',
+        ];
+
+        $client->request('POST', '/admin/user-edit-action', $payload, [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        $this->assertResponseIsSuccessful();
+        $saved = $this->getEntityManager()->getConnection();
+        // LDAP is not enabled here: the form does not show it, so nobody has removed it.
+        $this->assertEqualsCanonicalizing([UserAuthSource::LDAP, UserAuthSource::PLATFORM], $saved->fetchFirstColumn(
+            'SELECT authentication FROM user_auth_source WHERE user_id = ?',
+            [$target->getId()]
+        ));
+        $this->assertSame($password, $saved->fetchOne('SELECT password FROM user WHERE id = ?', [$target->getId()]));
     }
 
     public function testUpdateAsAdminSucceeds(): void

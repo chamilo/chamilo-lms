@@ -268,6 +268,11 @@ final class UserEditController extends AbstractController
         if ([] === $submittedAuthSources) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
+        // Those that are not enabled now are not in the form: the user keeps them.
+        $hiddenAuthSources = array_diff(
+            $user->getAuthSourcesAuthentications($this->accessUrlHelper->getCurrent()),
+            $allowedAuthSources
+        );
         $hasPlatformAuth = \in_array(UserAuthSource::PLATFORM, $submittedAuthSources, true);
 
         // 0 = don't reset, 1 = auto-generate, 2 = set manually (only when allowed).
@@ -443,7 +448,7 @@ final class UserEditController extends AbstractController
                 $user->getAddress(),
                 expirationDate: $expirationDate,
                 password: $newPassword,
-                authSources: null === $newPassword ? null : [UserAuthSource::PLATFORM],
+                authSources: [...$submittedAuthSources, ...$hiddenAuthSources],
                 isTemporary: true,
                 sendMail: (bool) $sendMail,
                 mailTemplates: $emailTemplate

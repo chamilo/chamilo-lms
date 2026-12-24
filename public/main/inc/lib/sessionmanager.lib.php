@@ -7006,7 +7006,8 @@ class SessionManager
             // Followed teachers by drh
             if (api_drh_can_access_all_session_content()) {
                 if (empty($sessionIdList)) {
-                    $sessions = self::get_sessions_followed_by_drh($userId);
+                    // An administrator follows no session, but sees the teachers of all of them.
+                    $sessions = api_is_drh() ? self::get_sessions_followed_by_drh($userId) : self::get_sessions_list();
                     $sessionIdList = [];
                     foreach ($sessions as $session) {
                         $sessionIdList[] = $session['id'];

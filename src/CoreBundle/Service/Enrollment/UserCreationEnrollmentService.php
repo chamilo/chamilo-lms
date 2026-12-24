@@ -22,7 +22,6 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Throwable;
 
@@ -40,6 +39,7 @@ final readonly class UserCreationEnrollmentService
         private AccessUrlRepository $accessUrlRepository,
         private LoggerInterface $logger,
         private SessionRepository $sessionRepository,
+        private SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     public function resolveUrl(User $actor, Request $request): ?AccessUrl
@@ -194,9 +194,9 @@ final readonly class UserCreationEnrollmentService
                         throw new RuntimeException('Course enrollment was refused.');
                     }
                 } else {
-                    // false is essential: never replace the existing session roster.
+                    // The students already in the session stay in it.
                     // Register the learner in all session courses, just like the administration screen.
-                    if (!SessionManager::subscribeUsersToSession($id, [$userId], null, false, true)) {
+                    if (!$this->sessionSubscriptions->subscribeStudents($id, [$userId])) {
                         throw new RuntimeException('Session enrollment was refused.');
                     }
                     // The legacy method returns true even if an individual course

@@ -13,10 +13,10 @@ use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingContextResolver;
 use Chamilo\CoreBundle\Service\GlobalReporting\GlobalReportingQueryService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use SessionManager;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -40,6 +40,7 @@ class GlobalReportingLearnerSessionCourseController extends BaseController
         private readonly SessionRepository $sessionRepository,
         private readonly CourseRepository $courseRepository,
         private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('/global-reporting/learners/{userId}/session-courses', name: 'global_reporting_learner_session_courses', requirements: ['userId' => '\d+'], methods: ['POST'])]
@@ -93,12 +94,15 @@ class GlobalReportingLearnerSessionCourseController extends BaseController
 
         foreach ($courses as $course) {
             if ('subscribe' === $action) {
-                SessionManager::subscribe_users_to_session_course([$userId], $sessionId, $course->getCode());
+                $denial = $this->sessionSubscriptions->subscribeStudentsToCourse([$userId], (int) $course->getId(), $sessionId);
+                if (null !== $denial) {
+                    throw new BadRequestHttpException($denial);
+                }
 
                 continue;
             }
 
-            SessionManager::removeUsersFromCourseSession([$userId], $sessionId, ['real_id' => $course->getId()], Session::STUDENT);
+            $this->sessionSubscriptions->removeUsersFromCourse([$userId], (int) $course->getId(), $sessionId, Session::STUDENT);
         }
 
         return $this->json(['updated' => \count($courses)]);

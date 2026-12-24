@@ -13,16 +13,14 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Exercise;
 use ExtraFieldValue;
-use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
-
-use const SESSION_VISIBLE_READ_ONLY;
 
 /**
  * "Direct registration" links and the redirects that follow a registration. Port of the redirect handling of the
@@ -48,6 +46,7 @@ class RegistrationRedirectService
         private readonly UserHelper $userHelper,
         private readonly SessionRepository $sessionRepository,
         private readonly CourseMembershipHelper $courseMembershipHelper,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     /**
@@ -129,7 +128,7 @@ class RegistrationRedirectService
         // Checked again here: the value lives in the session between the link and the submission.
         if ($sessionId > 0 && !Session::read('SessionIsPremium') && $this->isPubliclyListedSession($sessionId)) {
             if (!empty(api_get_session_info($sessionId))) {
-                SessionManager::subscribeUsersToSession($sessionId, [$userId], SESSION_VISIBLE_READ_ONLY, false);
+                $this->sessionSubscriptions->subscribeStudents($sessionId, [$userId], SessionEntity::READ_ONLY);
             }
         }
 

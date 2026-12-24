@@ -29,6 +29,7 @@ use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
 use CourseManager;
@@ -57,7 +58,6 @@ use Throwable;
 use UserGroupModel;
 
 use const COURSEMANAGER;
-use const SESSION_VISIBLE_READ_ONLY;
 use const SORT_STRING;
 
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
@@ -81,6 +81,7 @@ final class SessionEnrollmentController extends AbstractController
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly CourseRelUserRepository $courseUserRepository,
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('/admin/session-enrollment-data/{id}/{kind}', name: 'admin_session_enrollment_data', requirements: ['id' => '\d+', 'kind' => 'courses|users|classes'], methods: ['GET'], priority: 10)]
@@ -341,7 +342,7 @@ final class SessionEnrollmentController extends AbstractController
                 if (null !== $denial = $this->validateResubscription($pending, $id)) {
                     return $denial;
                 }
-                $success = SessionManager::subscribeUsersToSession($id, $pending, null, false);
+                $success = $this->sessionSubscriptions->subscribeStudents($id, $pending);
             }
             if (!$success) {
                 throw new RuntimeException('The session enrollment operation did not complete.');
@@ -601,7 +602,7 @@ final class SessionEnrollmentController extends AbstractController
                         }
                     } else {
                         // Preserve the legacy visibility and append-only semantics, without duplicate notifications.
-                        if (!SessionManager::subscribeUsersToSession($destinationId, $pending, SESSION_VISIBLE_READ_ONLY, false)
+                        if (!$this->sessionSubscriptions->subscribeStudents($destinationId, $pending, Session::READ_ONLY)
                             || array_diff($plan['members'], $this->relationIds($destinationId, 'users'))
                         ) {
                             throw new RuntimeException('Some requested session relations were not created.');

@@ -19,7 +19,6 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Enums\ObjectIcon;
 use Chamilo\CoreBundle\Enums\StateIcon;
 use Chamilo\CoreBundle\Event\AbstractEvent;
-use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Framework\Container;
@@ -31,6 +30,7 @@ use Chamilo\CoreBundle\Helpers\GridOrder;
 use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -2403,267 +2403,13 @@ class SessionManager
             }
         }
 
-        $tbl_session_rel_user = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-
-        $session = api_get_session_entity($sessionId);
-
-        // from function parameter
-        if (empty($session_visibility)) {
-            $session_visibility = $session->getVisibility();
-            //default status loaded if empty
-            // by default readonly 1
-            if (empty($session_visibility)) {
-                $session_visibility = SESSION_VISIBLE_READ_ONLY;
-            }
-        } elseif (!in_array($session_visibility, [SESSION_VISIBLE_READ_ONLY, SESSION_VISIBLE, SESSION_INVISIBLE])) {
-            $session_visibility = SESSION_VISIBLE_READ_ONLY;
-        }
-
-        $connection = Container::getEntityManager()->getConnection();
-
-        $course_list = array_column(
-            $connection->createQueryBuilder()
-                ->select('c_id')
-                ->from('session_rel_course')
-                ->where('session_id = :sessionId')
-                ->setParameter('sessionId', $sessionId)
-                ->executeQuery()
-                ->fetchAllAssociative(),
-            'c_id'
+        return self::subscriptions()->subscribeStudents(
+            $sessionId,
+            $userList,
+            empty($session_visibility) ? null : (int) $session_visibility,
+            (bool) $empty_users,
+            (bool) $registerUsersToAllCourses
         );
-
-        if ($session->getSendSubscriptionNotification() && is_array($userList)) {
-            $showUsername = 'true' === api_get_setting(
-                    'session.email_template_subscription_to_session_confirmation_username'
-                );
-            $showLostPasswordLink = 'true' === api_get_setting(
-                    'session.email_template_subscription_to_session_confirmation_lost_password'
-                );
-            $lostPasswordUrl = api_get_path(WEB_CODE_PATH).'auth/lostPassword.php';
-
-            foreach ($userList as $user_id) {
-                $tplSubject = new Template(
-                    null,
-                    false,
-                    false,
-                    false,
-                    false,
-                    false
-                );
-                $subject = '';
-                $mailTemplateManagerSubject = new MailTemplateManager();
-                $subjectTemplateText = $mailTemplateManagerSubject->getTemplateByType(
-                    'subject_subscription_to_session_confirmation.html.twig'
-                );
-                if (!empty($subjectTemplateText)) {
-                    // Stored mail templates are admin-edited and therefore untrusted: render
-                    // them through a sandboxed Twig environment instead of compiling the raw
-                    // string with the full application Twig (which would allow SSTI → RCE).
-                    $subject = MailTemplateManager::renderSandboxedTemplate($subjectTemplateText, $tplSubject->params);
-                }
-                if (empty($subject)) {
-                    $layoutSubject = $tplSubject->get_template(
-                        'mail/subject_subscription_to_session_confirmation.tpl'
-                    );
-                    $subject = $tplSubject->fetch($layoutSubject);
-                }
-
-                $user_info = api_get_user_info($user_id);
-
-                $username = $user_info['username'] ?? $user_info['user_name'] ?? '';
-
-                $tplContent = new Template(
-                    null,
-                    false,
-                    false,
-                    false,
-                    false,
-                    false
-                );
-
-                // Variables for default template.
-                $tplContent->assign('complete_name', stripslashes($user_info['complete_name']));
-                $tplContent->assign('session_name', $session->getTitle());
-                $tplContent->assign(
-                    'session_coaches',
-                    $session->getGeneralCoaches()->map(fn(User $coach) => UserManager::formatUserFullName($coach))
-                );
-
-                // Optional variables controlled by session settings.
-                $tplContent->assign('show_username', $showUsername);
-                $tplContent->assign('username', $username);
-                $tplContent->assign('username_label', get_lang('Username'));
-                $tplContent->assign('show_lost_password_link', $showLostPasswordLink);
-                $tplContent->assign('lost_password_url', $lostPasswordUrl);
-                $tplContent->assign('lost_password_link_label', get_lang('Recover your password'));
-
-                $content = '';
-                $mailTemplateManager = new MailTemplateManager();
-                $templateText = $mailTemplateManager->getTemplateByType(
-                    'content_subscription_to_session_confirmation.html.twig'
-                );
-                if (!empty($templateText)) {
-                    // Stored mail templates are admin-edited and therefore untrusted: render
-                    // them through a sandboxed Twig environment instead of compiling the raw
-                    // string with the full application Twig (which would allow SSTI → RCE).
-                    $content = MailTemplateManager::renderSandboxedTemplate($templateText, $tplContent->params);
-                }
-                if (empty($content)) {
-                    $layoutContent = $tplContent->get_template(
-                        'mail/content_subscription_to_session_confirmation.tpl'
-                    );
-                    $content = $tplContent->fetch($layoutContent);
-                }
-
-                // Send email.
-                api_mail_html(
-                    $user_info['complete_name'],
-                    $user_info['mail'],
-                    $subject,
-                    $content
-                );
-
-                // Record message in system, without a second email.
-                MessageManager::send_message_simple(
-                    $user_id,
-                    $subject,
-                    $content,
-                    api_get_user_id(),
-                    false,
-                    true,
-                    sendEmailNotification: false
-                );
-            }
-        }
-
-        if ($session->getNotifyBoss()) {
-            foreach ($userList as $user_id) {
-                $studentBossList = UserManager::getStudentBossList($user_id);
-
-                if (!empty($studentBossList)) {
-                    $studentBossList = array_column($studentBossList, 'boss_id');
-                    foreach ($studentBossList as $bossId) {
-                        $boss = api_get_user_entity($bossId);
-                        self::notifyBossOfInscription($boss, $session, $user_id);
-                    }
-                }
-            }
-        }
-
-        if ($registerUsersToAllCourses) {
-            foreach ($course_list as $courseId) {
-                // for each course in the session
-                $nbr_users = 0;
-                $courseId = (int) $courseId;
-
-                $existingUsers = array_column(
-                    $connection->createQueryBuilder()
-                        ->select('DISTINCT user_id')
-                        ->from('session_rel_course_rel_user')
-                        ->where('session_id = :sessionId')
-                        ->andWhere('c_id = :courseId')
-                        ->andWhere('status = :status')
-                        ->setParameter('sessionId', $sessionId)
-                        ->setParameter('courseId', $courseId)
-                        ->setParameter('status', Session::STUDENT)
-                        ->executeQuery()
-                        ->fetchAllAssociative(),
-                    'user_id'
-                );
-
-                // Delete existing users
-                if ($empty_users) {
-                    foreach ($existingUsers as $existing_user) {
-                        if (!in_array($existing_user, $userList)) {
-                            self::unSubscribeUserFromCourseSession($existing_user, $courseId, $sessionId);
-                        }
-                    }
-                }
-
-                $usersToSubscribeInCourse = array_filter(
-                    $userList,
-                    function ($userId) use ($existingUsers) {
-                        return !in_array($userId, $existingUsers);
-                    }
-                );
-
-                self::insertUsersInCourse(
-                    $usersToSubscribeInCourse,
-                    $courseId,
-                    $sessionId,
-                    ['visibility' => $session_visibility],
-                    false
-                );
-            }
-        }
-
-        // Delete users from the session
-        if (true === $empty_users) {
-            $deleteQb = $connection->createQueryBuilder()
-                ->delete('session_rel_user')
-                ->where('session_id = :sessionId')
-                ->andWhere('relation_type = :relationType')
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('relationType', Session::STUDENT);
-            // Don't reset session_rel_user.registered_at of users that will be registered later anyways.
-            if (!empty($userList)) {
-                $deleteQb->andWhere('user_id NOT IN (:avoidDeleteThisUsers)')
-                    ->setParameter('avoidDeleteThisUsers', array_map('intval', $userList), ArrayParameterType::INTEGER);
-            }
-            Event::addEvent(
-                LOG_SESSION_DELETE_USER,
-                LOG_USER_ID,
-                'all',
-                api_get_utc_datetime(),
-                api_get_user_id(),
-                null,
-                $sessionId
-            );
-            $deleteQb->executeStatement();
-        }
-
-        // Insert missing users into session
-        foreach ($userList as $enreg_user) {
-            $isUserSubscribed = self::isUserSubscribedAsStudent($sessionId, $enreg_user);
-            if (false === $isUserSubscribed) {
-                $enreg_user = (int) $enreg_user;
-                $sessionUserValues = [
-                    'relation_type' => Session::STUDENT,
-                    'session_id' => (int) $sessionId,
-                    'user_id' => $enreg_user,
-                    'duration' => 0,
-                    'registered_at' => api_get_utc_datetime(),
-                ];
-                if (!($session->getDuration() > 0)) {
-                    $sessionUserValues['access_start_date'] = null != ($accessStartDate = $session->getAccessStartDate())
-                        ? $accessStartDate->format('Y-m-d H:i:s')
-                        : null;
-                    $sessionUserValues['access_end_date'] = null != ($accessEndDate = $session->getAccessEndDate())
-                        ? $accessEndDate->format('Y-m-d H:i:s')
-                        : null;
-                }
-                Database::insertIfAbsent('session_rel_user', $sessionUserValues, ['session_id', 'user_id', 'relation_type']);
-                Event::addEvent(
-                    LOG_SESSION_ADD_USER,
-                    LOG_USER_ID,
-                    $enreg_user,
-                    api_get_utc_datetime(),
-                    api_get_user_id(),
-                    null,
-                    $sessionId
-                );
-            }
-        }
-
-        // update number of users in the session
-        $connection->createQueryBuilder()
-            ->update('session')
-            ->set('nbr_users', '(SELECT COUNT(user_id) FROM session_rel_user WHERE session_id = :sessionId)')
-            ->where('id = :sessionId')
-            ->setParameter('sessionId', $sessionId)
-            ->executeStatement();
-
-        return true;
     }
 
     /**
@@ -2818,67 +2564,17 @@ class SessionManager
         $status = null,
         $updateTotal = true
     ) {
-        $connection = Container::getEntityManager()->getConnection();
-        $sessionId = (int) $sessionId;
-
         if (empty($sessionId) || empty($userList) || empty($courseInfo)) {
             return false;
         }
 
-        $courseId = (int) (is_array($courseInfo) ? $courseInfo['real_id'] : $courseInfo);
-
-        foreach ($userList as $userId) {
-            $userId = (int) $userId;
-            $deleteQb = $connection->createQueryBuilder()
-                ->delete('session_rel_course_rel_user')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->andWhere('user_id = :userId')
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', $courseId)
-                ->setParameter('userId', $userId);
-            if (isset($status)) {
-                $deleteQb->andWhere('status = :status')
-                    ->setParameter('status', (int) $status);
-            }
-            $deleteQb->executeStatement();
-
-            Event::addEvent(
-                LOG_SESSION_DELETE_USER_COURSE,
-                LOG_USER_ID,
-                $userId,
-                api_get_utc_datetime(),
-                api_get_user_id(),
-                $courseId,
-                $sessionId
-            );
-        }
-
-        if ($updateTotal) {
-            // Count users in this session-course relation
-            $userCount = (int) $connection->createQueryBuilder()
-                ->select('COUNT(user_id) AS nbUsers')
-                ->from('session_rel_course_rel_user')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->andWhere('status = :status')
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', $courseId)
-                ->setParameter('status', Session::STUDENT)
-                ->executeQuery()
-                ->fetchOne();
-
-            // update the session-course relation to add the users total
-            $connection->createQueryBuilder()
-                ->update('session_rel_course')
-                ->set('nbr_users', ':userCount')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->setParameter('userCount', $userCount)
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', $courseId)
-                ->executeStatement();
-        }
+        self::subscriptions()->removeUsersFromCourse(
+            array_map('intval', $userList),
+            (int) (is_array($courseInfo) ? $courseInfo['real_id'] : $courseInfo),
+            (int) $sessionId,
+            isset($status) ? (int) $status : null,
+            (bool) $updateTotal
+        );
     }
 
     /**
@@ -2903,195 +2599,26 @@ class SessionManager
             return false;
         }
 
-        $session_id = (int) $session_id;
-        $session_visibility = (int) $session_visibility;
-        $course_code = Database::escape_string($course_code);
         $courseInfo = api_get_course_info($course_code);
 
         if (empty($courseInfo) || empty($courseInfo['real_id'])) {
             return false;
         }
 
-        $courseId = (int) $courseInfo['real_id'];
-
-        if (!is_array($user_list)) {
-            $user_list = [$user_list];
-        }
-
-        $user_list = array_values(array_unique(array_filter(array_map('intval', $user_list))));
-
-        if ($removeUsersNotInList) {
-            $currentUsers = self::getUsersByCourseSession($session_id, $courseInfo, 0);
-
-            if (!empty($user_list)) {
-                $userToDelete = array_diff($currentUsers, $user_list);
-            } else {
-                $userToDelete = $currentUsers;
-            }
-
-            if (!empty($userToDelete)) {
-                self::removeUsersFromCourseSession(
-                    $userToDelete,
-                    $session_id,
-                    $courseInfo,
-                    0,
-                    true
-                );
-            }
-        }
-
-        if (!empty($user_list)) {
-            $subscriptionCheckEvent = new CourseUserSubscriptionCheckEvent(
-                [
-                    'course_id' => $courseId,
-                    'user_ids' => $user_list,
-                    'status' => STUDENT,
-                    'session_id' => $session_id,
-                ],
-                AbstractEvent::TYPE_PRE
-            );
-
-            Container::getEventDispatcher()->dispatch(
-                $subscriptionCheckEvent,
-                Events::COURSE_USER_SUBSCRIPTION_CHECK
-            );
-
-            if (!$subscriptionCheckEvent->isAllowed()) {
-                Display::addFlash(
-                    Display::return_message(
-                        $subscriptionCheckEvent->getMessage() ?: get_lang('Subscription not allowed'),
-                        'warning'
-                    )
-                );
-
-                return false;
-            }
-        }
-
-        self::insertUsersInCourse(
-            $user_list,
-            $courseId,
-            $session_id,
-            ['visibility' => $session_visibility],
-            true,
-            true
+        $denial = self::subscriptions()->subscribeStudentsToCourse(
+            is_array($user_list) ? $user_list : [$user_list],
+            (int) $courseInfo['real_id'],
+            (int) $session_id,
+            (int) $session_visibility,
+            (bool) $removeUsersNotInList
         );
+        if (null !== $denial) {
+            Display::addFlash(Display::return_message($denial, 'warning'));
+
+            return false;
+        }
 
         return true;
-    }
-
-    private static function subscribeUsersToCourseForumNotifications(
-        array $studentIds,
-        int $courseId,
-        int $sessionId
-    ): void {
-        $studentIds = array_values(array_unique(array_filter(array_map('intval', $studentIds))));
-
-        if (empty($studentIds) || empty($courseId) || empty($sessionId)) {
-            return;
-        }
-
-        $courseInfo = api_get_course_info_by_id($courseId);
-
-        if (empty($courseInfo)) {
-            return;
-        }
-
-        $subscribe = (int) api_get_course_setting(
-            'subscribe_users_to_forum_notifications',
-            $courseInfo
-        );
-
-        if (1 !== $subscribe) {
-            return;
-        }
-
-        $forums = self::getForumsForNotificationSubscription($courseId, $sessionId);
-
-        if (empty($forums)) {
-            return;
-        }
-
-        self::loadForumNotificationFunctions();
-
-        foreach ($studentIds as $studentId) {
-            $userInfo = api_get_user_info($studentId);
-
-            if (empty($userInfo)) {
-                continue;
-            }
-
-            foreach ($forums as $forum) {
-                $forumId = self::getForumIdForNotificationSubscription($forum);
-
-                if (empty($forumId)) {
-                    continue;
-                }
-
-                set_notification('forum', $forumId, true, $userInfo, $courseInfo);
-            }
-        }
-    }
-
-    private static function getForumsForNotificationSubscription(int $courseId, int $sessionId): array
-    {
-        if (empty($courseId) || empty($sessionId)) {
-            return [];
-        }
-
-        self::loadForumNotificationFunctions();
-
-        $forumsById = [];
-
-        foreach (get_forums($courseId, $sessionId) as $forum) {
-            $forumId = self::getForumIdForNotificationSubscription($forum);
-
-            if (empty($forumId)) {
-                continue;
-            }
-
-            $forumsById[$forumId] = $forum;
-        }
-
-        $includeBaseCourseForums = 'true' === api_get_setting(
-                'forum.subscribe_users_to_forum_notifications_also_in_base_course'
-            );
-
-        if ($includeBaseCourseForums) {
-            foreach (get_forums($courseId, 0) as $forum) {
-                $forumId = self::getForumIdForNotificationSubscription($forum);
-
-                if (empty($forumId)) {
-                    continue;
-                }
-
-                $forumsById[$forumId] = $forum;
-            }
-        }
-
-        return array_values($forumsById);
-    }
-
-    private static function getForumIdForNotificationSubscription($forum): int
-    {
-        if (is_object($forum) && method_exists($forum, 'getIid')) {
-            return (int) $forum->getIid();
-        }
-
-        if (is_array($forum)) {
-            return (int) ($forum['iid'] ?? $forum['forum_id'] ?? 0);
-        }
-
-        return 0;
-    }
-
-    private static function loadForumNotificationFunctions(): void
-    {
-        if (function_exists('get_forums') && function_exists('set_notification')) {
-            return;
-        }
-
-        require_once api_get_path(SYS_CODE_PATH).'forum/forumfunction.inc.php';
     }
 
     /**
@@ -3104,47 +2631,7 @@ class SessionManager
      */
     public static function unsubscribe_user_from_session($session_id, $user_id)
     {
-        $session_id = (int) $session_id;
-        $user_id = (int) $user_id;
-
-        $connection = Container::getEntityManager()->getConnection();
-
-        $removed = $connection->createQueryBuilder()
-            ->delete('session_rel_user')
-            ->where('session_id = :sessionId')
-            ->andWhere('user_id = :userId')
-            ->setParameter('sessionId', $session_id)
-            ->setParameter('userId', $user_id)
-            ->executeStatement();
-
-        // Update number of users, only when a subscription was actually removed: the counter went negative when
-        // this was called for a user who was not subscribed (for example when removing a class member from a class).
-        if ($removed > 0) {
-            $connection->createQueryBuilder()
-                ->update('session')
-                ->set('nbr_users', 'nbr_users - 1')
-                ->where('id = :sessionId')
-                ->setParameter('sessionId', $session_id)
-                ->executeStatement();
-        }
-
-        Event::addEvent(
-            LOG_SESSION_DELETE_USER,
-            LOG_USER_ID,
-            $user_id,
-            api_get_utc_datetime(),
-            api_get_user_id(),
-            null,
-            $session_id
-        );
-
-        // Get the list of courses related to this session
-        $course_list = self::get_course_list_by_session_id($session_id);
-        if (!empty($course_list)) {
-            foreach ($course_list as $course) {
-                self::unSubscribeUserFromCourseSession($user_id, $course['id'], $session_id);
-            }
-        }
+        self::subscriptions()->unsubscribeUser((int) $session_id, (int) $user_id);
 
         return true;
     }
@@ -3156,44 +2643,7 @@ class SessionManager
      */
     public static function unSubscribeUserFromCourseSession($user_id, $courseId, $session_id)
     {
-        $user_id = (int) $user_id;
-        $courseId = (int) $courseId;
-        $session_id = (int) $session_id;
-
-        $connection = Container::getEntityManager()->getConnection();
-
-        // Delete user from course
-        $removed = $connection->createQueryBuilder()
-            ->delete('session_rel_course_rel_user')
-            ->where('session_id = :sessionId')
-            ->andWhere('c_id = :courseId')
-            ->andWhere('user_id = :userId')
-            ->setParameter('sessionId', $session_id)
-            ->setParameter('courseId', $courseId)
-            ->setParameter('userId', $user_id)
-            ->executeStatement();
-
-        if ($removed) {
-            // Update number of users in this relation
-            $connection->createQueryBuilder()
-                ->update('session_rel_course')
-                ->set('nbr_users', 'nbr_users - 1')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->setParameter('sessionId', $session_id)
-                ->setParameter('courseId', $courseId)
-                ->executeStatement();
-        }
-
-        Event::addEvent(
-            LOG_SESSION_DELETE_USER_COURSE,
-            LOG_USER_ID,
-            $user_id,
-            api_get_utc_datetime(),
-            api_get_user_id(),
-            $courseId,
-            $session_id
-        );
+        self::subscriptions()->unsubscribeUserFromCourse((int) $user_id, (int) $courseId, (int) $session_id);
     }
 
     /**
@@ -3517,49 +2967,7 @@ class SessionManager
             return false;
         }
 
-        $connection = Container::getEntityManager()->getConnection();
-
-        // Unsubscribe course.
-        $nb_affected = $connection->createQueryBuilder()
-            ->delete('session_rel_course')
-            ->where('c_id = :courseId')
-            ->andWhere('session_id = :sessionId')
-            ->setParameter('courseId', $course_id)
-            ->setParameter('sessionId', $session_id)
-            ->executeStatement();
-
-        $connection->createQueryBuilder()
-            ->delete('session_rel_course_rel_user')
-            ->where('c_id = :courseId')
-            ->andWhere('session_id = :sessionId')
-            ->setParameter('courseId', $course_id)
-            ->setParameter('sessionId', $session_id)
-            ->executeStatement();
-
-        Event::addEvent(
-            LOG_SESSION_DELETE_COURSE,
-            LOG_COURSE_ID,
-            $course_id,
-            api_get_utc_datetime(),
-            api_get_user_id(),
-            $course_id,
-            $session_id
-        );
-
-        if ($nb_affected > 0) {
-            // Update number of courses in the session
-            $connection->createQueryBuilder()
-                ->update('session')
-                ->set('nbr_courses', 'nbr_courses - :removed')
-                ->where('id = :sessionId')
-                ->setParameter('removed', (int) $nb_affected)
-                ->setParameter('sessionId', $session_id)
-                ->executeStatement();
-
-            return true;
-        }
-
-        return false;
+        return self::subscriptions()->removeCourse($session_id, $course_id);
     }
 
     /**
@@ -3697,23 +3105,7 @@ class SessionManager
      */
     public static function subscribeDrhToSessions(int $userId, array $sessionIds): void
     {
-        $tblSessionRelUser = Database::get_main_table(TABLE_MAIN_SESSION_USER);
-        $registeredAt = api_get_utc_datetime();
-
-        foreach ($sessionIds as $sessionId) {
-            // (session_id, user_id, relation_type) is the unique key of session_rel_user.
-            Database::insertIfAbsent(
-                $tblSessionRelUser,
-                [
-                    'session_id' => (int) $sessionId,
-                    'user_id' => $userId,
-                    'relation_type' => Session::DRH,
-                    'duration' => 0,
-                    'registered_at' => $registeredAt,
-                ],
-                ['session_id', 'user_id', 'relation_type']
-            );
-        }
+        self::subscriptions()->assignHrm($userId, array_map('intval', $sessionIds));
     }
 
     /**
@@ -3821,26 +3213,7 @@ class SessionManager
      */
     public static function unsubscribeDrhFromSessions(int $userId, ?array $sessionIds = null): void
     {
-        if (null !== $sessionIds && empty($sessionIds)) {
-            return;
-        }
-
-        $qb = Container::getEntityManager()->createQueryBuilder()
-            ->delete(SessionRelUser::class, 'sru')
-            ->where('sru.user = :userId')
-            ->andWhere('sru.relationType = :relationType')
-            ->setParameter('userId', $userId)
-            ->setParameter('relationType', Session::DRH)
-        ;
-
-        if (null !== $sessionIds) {
-            $qb
-                ->andWhere('sru.session IN (:sessionIds)')
-                ->setParameter('sessionIds', array_map('intval', $sessionIds))
-            ;
-        }
-
-        $qb->getQuery()->execute();
+        self::subscriptions()->unassignHrm($userId, null === $sessionIds ? null : array_map('intval', $sessionIds));
     }
 
     /**
@@ -4347,112 +3720,15 @@ class SessionManager
         $userId = (int) $userId;
 
         $sessionId = !empty($sessionId) ? (int) $sessionId : api_get_session_id();
-        $courseId = !empty($courseId) ? (int) $courseId : api_get_course_id();
+        $courseId = !empty($courseId) ? (int) $courseId : api_get_course_int_id();
 
         if (empty($sessionId) || empty($courseId) || empty($userId)) {
             return false;
         }
 
-        $connection = Container::getEntityManager()->getConnection();
-
-        $user = api_get_user_entity($userId);
-
-        if (null === $user || !$user->isTeacher()) {
-            return false;
-        }
-
-        if ($noCoach) {
-            // Delete the course-specific coach record
-            $removed = $connection->createQueryBuilder()
-                ->delete('session_rel_course_rel_user')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->andWhere('user_id = :userId')
-                ->andWhere('status = :status')
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', $courseId)
-                ->setParameter('userId', $userId)
-                ->setParameter('status', Session::COURSE_COACH)
-                ->executeStatement();
-
-            // Check if the user is still a coach for any course in this session
-            $remaining = (int) $connection->createQueryBuilder()
-                ->select('COUNT(*) AS count')
-                ->from('session_rel_course_rel_user')
-                ->where('session_id = :sessionId')
-                ->andWhere('user_id = :userId')
-                ->andWhere('status = :status')
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('userId', $userId)
-                ->setParameter('status', Session::COURSE_COACH)
-                ->executeQuery()
-                ->fetchOne();
-
-            // If the user is no longer a coach for any course in this session, remove the session relationship
-            if (0 === $remaining) {
-                $connection->createQueryBuilder()
-                    ->delete('session_rel_user')
-                    ->where('session_id = :sessionId')
-                    ->andWhere('user_id = :userId')
-                    ->andWhere('relation_type = :relationType')
-                    ->setParameter('sessionId', $sessionId)
-                    ->setParameter('userId', $userId)
-                    ->setParameter('relationType', Session::COURSE_COACH)
-                    ->executeStatement();
-            }
-
-            return $removed > 0;
-        }
-
-        // Assign user as a coach to course
-        // First check if the user is registered to the course
-        $registered = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from('session_rel_course_rel_user')
-            ->where('session_id = :sessionId')
-            ->andWhere('c_id = :courseId')
-            ->andWhere('user_id = :userId')
-            ->setParameter('sessionId', $sessionId)
-            ->setParameter('courseId', $courseId)
-            ->setParameter('userId', $userId)
-            ->executeQuery()
-            ->fetchAllAssociative();
-
-        // Then update or insert.
-        if (count($registered) > 0) {
-            $updated = $connection->createQueryBuilder()
-                ->update('session_rel_course_rel_user')
-                ->set('status', ':status')
-                ->where('session_id = :sessionId')
-                ->andWhere('c_id = :courseId')
-                ->andWhere('user_id = :userId')
-                ->setParameter('status', Session::COURSE_COACH)
-                ->setParameter('sessionId', $sessionId)
-                ->setParameter('courseId', $courseId)
-                ->setParameter('userId', $userId)
-                ->executeStatement();
-
-            return $updated > 0;
-        }
-
-        $em = Container::getEntityManager();
-        $em->clear();
-        $session = $em->getRepository(Session::class)->find($sessionId);
-        $course = api_get_course_entity($courseId);
-        if (!$session->hasCourse($course)) {
-            $session->addCourse($course);
-        }
-        $sessionRepo = Container::getSessionRepository();
-        $sessionRepo->addUserInCourse(
-            Session::COURSE_COACH,
-            api_get_user_entity($userId),
-            $course,
-            $session
-        );
-
-        $sessionRepo->update($session);
-
-        return true;
+        return $noCoach
+            ? self::subscriptions()->removeCourseCoach($userId, $courseId, $sessionId)
+            : self::subscriptions()->assignCourseCoach($userId, $courseId, $sessionId);
     }
 
     /**
@@ -10283,39 +9559,7 @@ class SessionManager
      */
     public static function removeCoursesFromSession(int $sessionId, array $courseIds): void
     {
-        $em = Container::getEntityManager();
-        $courseIds = array_map('intval', $courseIds);
-
-        $affectedRows = (int) $em->createQueryBuilder()
-            ->delete(SessionRelCourse::class, 'src')
-            ->where('src.session = :sessionId')
-            ->andWhere('src.course IN (:courseIds)')
-            ->setParameter('sessionId', $sessionId)
-            ->setParameter('courseIds', $courseIds)
-            ->getQuery()
-            ->execute()
-        ;
-
-        $em->createQueryBuilder()
-            ->delete(SessionRelCourseRelUser::class, 'srcu')
-            ->where('srcu.session = :sessionId')
-            ->andWhere('srcu.course IN (:courseIds)')
-            ->setParameter('sessionId', $sessionId)
-            ->setParameter('courseIds', $courseIds)
-            ->getQuery()
-            ->execute()
-        ;
-
-        // Never below zero: DQL has no GREATEST().
-        $em->createQueryBuilder()
-            ->update(Session::class, 's')
-            ->set('s.nbrCourses', 'CASE WHEN s.nbrCourses > :affectedRows THEN s.nbrCourses - :affectedRows ELSE 0 END')
-            ->where('s.id = :sessionId')
-            ->setParameter('affectedRows', $affectedRows)
-            ->setParameter('sessionId', $sessionId)
-            ->getQuery()
-            ->execute()
-        ;
+        self::subscriptions()->removeCourses($sessionId, array_map('intval', $courseIds));
     }
 
     /**
@@ -10737,103 +9981,18 @@ class SessionManager
         bool $updateSession = true,
         bool $sendNotification = false
     ) {
-        $studentIds = array_values(array_unique(array_filter(array_map('intval', $studentIds))));
-
-        if (empty($studentIds) || empty($courseId) || empty($sessionId)) {
+        if (empty($courseId) || empty($sessionId)) {
             return;
         }
 
-        $em = Database::getManager();
-        $course = api_get_course_entity($courseId);
-        $session = api_get_session_entity($sessionId);
-
-        if (null === $course || null === $session) {
-            return;
-        }
-
-        $relationInfo = array_merge(
-            [
-                'visibility' => 0,
-                'status' => Session::STUDENT,
-            ],
-            $relationInfo
-        );
-
-        $usersToInsert = [];
-
-        foreach ($studentIds as $studentId) {
-            $user = api_get_user_entity($studentId);
-
-            if (null === $user) {
-                continue;
-            }
-
-            $subscription = $session->addUserInCourse($relationInfo['status'], $user, $course);
-
-            // Session::addUserInCourse() returns null when the user is already subscribed: nothing to insert.
-            if (null === $subscription) {
-                continue;
-            }
-
-            $subscription->setVisibility($relationInfo['visibility']);
-
-            Event::logUserSubscribedInCourseSession($user, $course, $session);
-
-            if ($updateSession && !$session->hasUserInSession($user, Session::STUDENT)) {
-                $session->addUserInSession(Session::STUDENT, $user);
-            }
-
-            $usersToInsert[] = $studentId;
-        }
-
-        if (empty($usersToInsert)) {
-            return;
-        }
-
-        $em->persist($session);
-        $em->flush();
-
-        self::subscribeUsersToCourseForumNotifications(
-            $usersToInsert,
+        self::subscriptions()->addStudentsToCourse(
+            $studentIds,
             $courseId,
-            $sessionId
+            $sessionId,
+            (int) ($relationInfo['visibility'] ?? 0),
+            $updateSession,
+            $sendNotification
         );
-
-        if ($sendNotification) {
-            foreach ($usersToInsert as $userId) {
-                $user = api_get_user_entity($userId);
-
-                if (null === $user) {
-                    continue;
-                }
-
-                $courseTitle = $course->getTitle();
-                $sessionTitle = $session->getTitle();
-
-                $subject = sprintf(
-                    get_lang('You have been enrolled in the course %s for the session %s'),
-                    $courseTitle,
-                    $sessionTitle
-                );
-
-                $message = sprintf(
-                    get_lang('Hello %s, you have been enrolled in the course %s for the session %s.'),
-                    UserManager::formatUserFullName($user, true),
-                    $courseTitle,
-                    $sessionTitle
-                );
-
-                MessageManager::send_message_simple(
-                    $userId,
-                    $subject,
-                    $message,
-                    api_get_user_id(),
-                    false,
-                    true,
-                    false
-                );
-            }
-        }
     }
 
     /**
@@ -11963,20 +11122,11 @@ class SessionManager
      */
     public static function setSessionsCategory(array $sessionIds, ?int $categoryId): void
     {
-        $sessionIds = array_values(array_unique(array_map('intval', $sessionIds)));
-        if ([] === $sessionIds) {
-            return;
-        }
+        self::subscriptions()->setCategory(array_values(array_unique(array_map('intval', $sessionIds))), $categoryId);
+    }
 
-        $qb = Container::getEntityManager()->createQueryBuilder()
-            ->update(Session::class, 's')
-            ->where('s.id IN (:ids)')
-            ->setParameter('ids', $sessionIds);
-        if (null === $categoryId) {
-            $qb->set('s.category', 'NULL');
-        } else {
-            $qb->set('s.category', ':categoryId')->setParameter('categoryId', $categoryId);
-        }
-        $qb->getQuery()->execute();
+    private static function subscriptions(): SessionSubscriptionWriter
+    {
+        return Container::$container->get(SessionSubscriptionWriter::class);
     }
 }

@@ -18,12 +18,12 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -50,6 +50,7 @@ final class SessionHrmController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionRepository $sessionRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('/admin/session-hrm-data/{id}', name: 'admin_session_hrm_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -355,13 +356,13 @@ final class SessionHrmController extends AbstractController
         $connection = $this->em->getConnection();
 
         try {
-            $connection->transactional(static function () use ($connection, $plan, $touched): void {
+            $connection->transactional(function () use ($connection, $plan, $touched): void {
                 foreach ($plan as $id => $change) {
-                    SessionManager::unsubscribeDrhFromSessions($id, $change['remove']);
-                    SessionManager::subscribeDrhToSessions($id, $change['add']);
+                    $this->sessionSubscriptions->unassignHrm($id, $change['remove']);
+                    $this->sessionSubscriptions->assignHrm($id, $change['add']);
                 }
                 foreach ($touched as $id) {
-                    // Same counter definition as SessionManager::subscribeUsersToSession().
+                    // Same counter definition as SessionSubscriptionWriter::subscribeStudents().
                     $connection->executeStatement('UPDATE session SET nbr_users = (SELECT COUNT(*) FROM session_rel_user WHERE session_id = ?) WHERE id = ?', [$id, $id]);
                 }
             });

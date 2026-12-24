@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionResultsMove;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -27,7 +28,6 @@ use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Resubscription;
 use RuntimeException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -56,6 +56,7 @@ final class SessionResultsMoveController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionRepository $sessionRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('/courses', name: 'courses', methods: ['GET'], priority: 10)]
@@ -168,7 +169,7 @@ final class SessionResultsMoveController extends AbstractController
                 $this->validateEnrollment($plan, $destination, $portal);
                 // Preserve legacy enrollment in all destination courses, only for new session learners.
                 // Notification-enabled destinations are blocked by the plan before any write.
-                if (!SessionManager::subscribeUsersToSession((int) $destination->getId(), $plan['enroll'], null, false)) {
+                if (!$this->sessionSubscriptions->subscribeStudents((int) $destination->getId(), $plan['enroll'])) {
                     throw new RuntimeException('Session enrollment failed.');
                 }
                 $this->verifyEnrollment($plan, (int) $destination->getId());

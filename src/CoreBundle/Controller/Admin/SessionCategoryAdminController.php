@@ -19,6 +19,7 @@ use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -54,6 +55,7 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly UserHelper $userHelper,
         private readonly SessionAccessHelper $sessionAccessHelper,
         private readonly SessionRepository $sessionRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -225,8 +227,8 @@ final class SessionCategoryAdminController extends AbstractController
             if ([] === array_diff(array_merge($members, $addIds), $removed)) {
                 throw new InvalidArgumentException('Select category and sessions');
             }
-            SessionManager::setSessionsCategory($removed, null);
-            SessionManager::setSessionsCategory($addIds, $id);
+            $this->sessionSubscriptions->setCategory($removed, null);
+            $this->sessionSubscriptions->setCategory($addIds, $id);
 
             return $this->response(['success' => true]);
         });

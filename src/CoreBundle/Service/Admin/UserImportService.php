@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -34,7 +35,6 @@ use Psr\Log\LoggerInterface;
 use RedirectionPlugin;
 use RuntimeException;
 use SensitiveParameter;
-use SessionManager;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 use UserGroupModel;
@@ -67,6 +67,7 @@ final readonly class UserImportService
         private UsernameHelper $usernameHelper,
         private CourseUserLimitHelper $courseUserLimitHelper,
         private SessionRepository $sessionRepository,
+        private SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     /**
@@ -408,7 +409,7 @@ final readonly class UserImportService
 
                 continue;
             }
-            if (!SessionManager::subscribeUsersToSession((int) $session->getId(), [$userId], SESSION_VISIBLE_READ_ONLY, false)
+            if (!$this->sessionSubscriptions->subscribeStudents((int) $session->getId(), [$userId], Session::READ_ONLY)
                 || !$this->sessionRepository->isStudentInSession((int) $session->getId(), $userId)) {
                 $warnings[] = $this->translator->trans('Subscription not allowed').': '.mb_substr($value, 0, 100);
             }

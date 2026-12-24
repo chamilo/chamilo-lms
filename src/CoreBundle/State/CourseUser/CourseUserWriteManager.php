@@ -13,9 +13,9 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Security\CourseStudentAccessChecker;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
-use SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -30,6 +30,7 @@ final readonly class CourseUserWriteManager
         private CourseStudentAccessChecker $studentAccessChecker,
         private TranslatorInterface $translator,
         private AccessUrlHelper $accessUrlHelper,
+        private SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     /**
@@ -58,11 +59,7 @@ final readonly class CourseUserWriteManager
 
         foreach ($userIds as $userId) {
             if ($session instanceof Session && CourseUserManager::TYPE_TEACHER === $type) {
-                $success = SessionManager::set_coach_to_course_session(
-                    $userId,
-                    (int) $session->getId(),
-                    (int) $course->getId(),
-                );
+                $success = $this->sessionSubscriptions->assignCourseCoach($userId, (int) $course->getId(), (int) $session->getId());
 
                 if ($success) {
                     $affectedIds[] = $userId;

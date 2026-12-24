@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -25,7 +26,6 @@ use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
-use SessionManager;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -51,6 +51,7 @@ final readonly class CourseSessionManager
         private NameConventionHelper $nameConventionHelper,
         private SessionLabelHelper $sessionLabelHelper,
         private CourseUserLimitHelper $courseUserLimitHelper,
+        private SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -414,13 +415,7 @@ final readonly class CourseSessionManager
 
         $this->assertUsersPerCourseLimits($session, $validUserIds);
 
-        return SessionManager::subscribeUsersToSession(
-            (int) $session->getId(),
-            $validUserIds,
-            null,
-            false,
-            true,
-        );
+        return $this->sessionSubscriptions->subscribeStudents((int) $session->getId(), $validUserIds);
     }
 
     /**
@@ -437,7 +432,7 @@ final readonly class CourseSessionManager
             }
 
             $this->findSessionStudent($session, $userId);
-            SessionManager::unsubscribe_user_from_session((int) $session->getId(), $userId);
+            $this->sessionSubscriptions->unsubscribeUser((int) $session->getId(), $userId);
             $processed = true;
         }
 

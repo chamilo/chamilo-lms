@@ -195,18 +195,22 @@ if (!is_object($objExercise)) {
 // Validate learning-path triple before counting or creating attempts.
 if ($learnpath_id > 0 || $learnpath_item_id > 0 || $learnpath_item_view_id > 0) {
     $validLpTriple = false;
-    $resolvedExerciseId = (int) $objExercise->id;
+    $resolvedExerciseId = (int) $objExercise->iid;
     $currentUid = (int) api_get_user_id();
     $cid = (int) api_get_course_int_id();
-    if ($learnpath_id > 0 && $learnpath_item_id > 0 && $learnpath_item_view_id > 0 && $resolvedExerciseId > 0 && $currentUid > 0) {
+    if ($learnpath_id > 0 && $learnpath_item_id > 0 && $resolvedExerciseId > 0 && $currentUid > 0) {
         $tblLpItem = Database::get_course_table(TABLE_LP_ITEM);
         $tblLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);
         $tblLpView = Database::get_course_table(TABLE_LP_VIEW);
+        // Links built from the entity send the id column, which differs from iid in old rows.
+        $viewCondition = $learnpath_item_view_id > 0
+            ? "(iv.iid = $learnpath_item_view_id OR iv.id = $learnpath_item_view_id)"
+            : '1 = 1';
         $sqlLpCheck = "SELECT iv.iid
             FROM $tblLpItemView iv
             INNER JOIN $tblLpView v ON (v.iid = iv.lp_view_id AND v.c_id = iv.c_id)
             INNER JOIN $tblLpItem i ON (i.iid = iv.lp_item_id AND i.c_id = iv.c_id)
-            WHERE iv.iid = ".(int) $learnpath_item_view_id."
+            WHERE $viewCondition
               AND iv.c_id = $cid
               AND iv.lp_item_id = ".(int) $learnpath_item_id."
               AND v.lp_id = ".(int) $learnpath_id."
@@ -214,10 +218,15 @@ if ($learnpath_id > 0 || $learnpath_item_id > 0 || $learnpath_item_view_id > 0) 
               AND i.lp_id = ".(int) $learnpath_id."
               AND i.item_type = 'quiz'
               AND i.path = '$resolvedExerciseId'
+            ORDER BY iv.view_count DESC
             LIMIT 1";
         $resLpCheck = Database::query($sqlLpCheck);
         if ($resLpCheck && Database::num_rows($resLpCheck) > 0) {
             $validLpTriple = true;
+            // The feedback modal comes back without the item view.
+            if ($learnpath_item_view_id <= 0) {
+                $learnpath_item_view_id = (int) Database::result($resLpCheck, 0, 'iid');
+            }
         }
     }
     if (!$validLpTriple) {

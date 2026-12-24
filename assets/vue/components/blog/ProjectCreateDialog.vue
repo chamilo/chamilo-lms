@@ -1,29 +1,32 @@
 <template>
   <BaseDialog
     v-model:isVisible="visibleProxy"
+    :style="{ width: '560px' }"
     :title="t('New project')"
-    :width="'560px'"
     header-icon="plus"
   >
-    <div class="grid gap-4">
+    <div>
       <BaseInputText
         id="p-title"
         v-model="title"
         :form-submitted="submitted"
-        :is-invalid="!title"
+        :error-text="t('This field is required')"
+        :is-invalid="submitted && !title.trim()"
         :label="t('Title')"
+        name="title"
       />
       <BaseInputText
         id="p-sub"
         v-model="subtitle"
-        :label="t('subtitle')"
+        :label="t('Subtitle')"
+        name="subtitle"
       />
     </div>
     <template #footer>
       <BaseButton
         :label="t('Create')"
-        icon="check"
-        type="primary"
+        icon="save"
+        type="success"
         @click="submit"
       />
     </template>

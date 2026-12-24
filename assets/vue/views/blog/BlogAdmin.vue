@@ -1,17 +1,6 @@
 <template>
-  <div
-    v-if="isAdminOrTeacher"
-    class="blog-admin"
-  >
+  <div v-if="isAdminOrTeacher">
     <SectionHeader :title="t('Projects')">
-      <BaseInputText
-        id="search"
-        v-model="q"
-        :label="t('Search')"
-        :placeholder="t('Search for projects...')"
-        class="search-input"
-        label-position="invisible"
-      />
       <BaseButton
         :label="t('New project')"
         icon="plus"
@@ -20,99 +9,105 @@
       />
     </SectionHeader>
 
-    <!-- CONTROLS -->
-    <BaseToolbar>
-      <template #start>
-        <BaseCheckbox
-          id="visible-filter"
-          v-model="onlyVisible"
-          :label="t('Only visible')"
-          name="visible-filter"
-        />
-      </template>
-      <template #end>
-        <BaseSelect
-          v-model="sort"
-          :label="t('Sort by')"
-          :options="sortOptions"
-          class="w-44"
-          optionLabel="label"
-          optionValue="value"
-        />
-      </template>
-    </BaseToolbar>
+    <div class="grid items-start gap-x-4 md:grid-cols-3">
+      <BaseInputText
+        id="search"
+        v-model="q"
+        :label="t('Search for projects...')"
+        name="search"
+      />
+      <BaseSelect
+        id="blog-project-sort"
+        v-model="sort"
+        :label="t('Sort by')"
+        :options="sortOptions"
+        name="sort"
+      />
+      <BaseCheckbox
+        id="visible-filter"
+        v-model="onlyVisible"
+        :label="t('Only visible')"
+        name="visible-filter"
+      />
+    </div>
 
-    <!-- GRID -->
-    <div class="cards-grid">
+    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       <div
         v-for="proj in filtered"
         :key="proj.id"
-        :class="{ 'card--hidden': !proj.visible }"
-        class="card"
+        class="flex flex-col gap-2 rounded-xl border border-gray-25 bg-white p-4"
       >
-        <div class="card-head">
-          <div>
-            <div class="meta">{{ t("Created") }}: {{ formatDate(proj.createdAt) }}</div>
-
-            <BaseAppLink
-              :to="{ name: 'BlogPosts', params: { ...$route.params, blogId: proj.id }, query: $route.query }"
-              class="title-link"
-            >
-              <h4 class="title">{{ proj.title }}</h4>
-            </BaseAppLink>
-
-            <div class="subtitle">{{ proj.subtitle }}</div>
-          </div>
-        </div>
-
-        <div class="owner">
-          <i class="mdi mdi-account-outline"></i>
-          <span>{{ proj.owner.name }}</span>
-        </div>
-
-        <div class="actions icons">
+        <div class="flex items-start justify-between gap-2">
           <BaseAppLink
             :to="{ name: 'BlogPosts', params: { ...$route.params, blogId: proj.id }, query: $route.query }"
-            class="no-underline"
+            class="min-w-0 font-semibold"
           >
+            {{ proj.title }}
+          </BaseAppLink>
+          <BaseTag
+            v-if="!proj.visible"
+            :label="t('Hidden')"
+            type="neutral"
+          />
+        </div>
+
+        <div
+          v-if="proj.subtitle"
+          class="truncate text-gray-90"
+        >
+          {{ proj.subtitle }}
+        </div>
+
+        <div class="text-caption text-gray-90">{{ t("Created") }}: {{ formatDate(proj.createdAt) }}</div>
+
+        <div class="mt-auto flex items-center justify-between gap-2">
+          <span class="flex min-w-0 items-center gap-1 text-caption text-gray-90">
+            <BaseIcon
+              icon="account"
+              size="small"
+            />
+            <span class="truncate">{{ proj.owner?.name }}</span>
+          </span>
+
+          <div class="flex shrink-0">
             <BaseButton
               :label="t('Open')"
+              :route="{ name: 'BlogPosts', params: { ...$route.params, blogId: proj.id }, query: $route.query }"
               icon="link-external"
               only-icon
+              size="small"
+              type="primary-text"
             />
-          </BaseAppLink>
-
-          <BaseButton
-            :label="t('Rename')"
-            aria-label="rename"
-            icon="edit"
-            only-icon
-            type="secondary"
-            @click="openRename(proj)"
-          />
-
-          <BaseButton
-            :icon="proj.visible ? 'eye-on' : 'eye-off'"
-            :label="proj.visible ? t('Hide') : t('Show')"
-            only-icon
-            type="tertiary-alternative"
-            @click="toggleVisibility(proj)"
-          />
-
-          <BaseButton
-            :label="t('Delete')"
-            icon="trash"
-            only-icon
-            type="danger"
-            @click="remove(proj)"
-          />
+            <BaseButton
+              :label="t('Rename')"
+              icon="edit"
+              only-icon
+              size="small"
+              type="secondary-text"
+              @click="openRename(proj)"
+            />
+            <BaseButton
+              :icon="proj.visible ? 'eye-on' : 'eye-off'"
+              :label="proj.visible ? t('Hide') : t('Show')"
+              only-icon
+              size="small"
+              type="secondary-text"
+              @click="toggleVisibility(proj)"
+            />
+            <BaseButton
+              :label="t('Delete')"
+              icon="delete"
+              only-icon
+              size="small"
+              type="danger-text"
+              @click="remove(proj)"
+            />
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="footer">
-      <span class="text-sm text-gray-500">{{ t("Total") }}: {{ total }}</span>
-    </div>
+    <div class="mt-4 text-end text-caption text-gray-90">{{ t("Total") }}: {{ total }}</div>
 
     <!-- DIALOGS -->
     <ProjectCreateDialog
@@ -122,22 +117,24 @@
     />
     <BaseDialog
       v-model:isVisible="showRename"
+      :style="{ width: '520px' }"
       :title="t('Rename project')"
-      :width="'520px'"
       header-icon="pencil"
     >
       <BaseInputText
         id="rename"
         v-model="renameTitle"
         :form-submitted="renameSubmitted"
-        :is-invalid="!renameTitle"
+        :error-text="t('This field is required')"
+        :is-invalid="renameSubmitted && !renameTitle.trim()"
         :label="t('New title')"
+        name="title"
       />
       <template #footer>
         <BaseButton
           :label="t('Save')"
-          icon="check"
-          type="primary"
+          icon="save"
+          type="success"
           @click="saveRename"
         />
       </template>
@@ -145,37 +142,36 @@
   </div>
 
   <!-- FALLBACK FOR UNAUTHORIZED USERS -->
-  <div
+  <BaseMessage
     v-else
-    class="p-8 text-center text-gray-600"
+    :title="t('Access denied')"
+    type="danger"
   >
-    <div class="inline-flex items-center gap-2 text-red-600 font-semibold mb-2">
-      <i class="mdi mdi-lock-alert-outline text-2xl"></i>
-      <span>{{ t("Access denied") }}</span>
-    </div>
-    <div class="text-sm">
-      {{ t("You need to be a admin or teacher to manage projects.") }}
-    </div>
-  </div>
+    {{ t("You need to be a admin or teacher to manage projects.") }}
+  </BaseMessage>
 </template>
 
 <script setup>
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import ProjectCreateDialog from "../../components/blog/ProjectCreateDialog.vue"
+import { useConfirmation } from "../../composables/useConfirmation"
 import service from "../../services/blogs"
 import { useSecurityStore } from "../../store/securityStore"
 import { RESOURCE_LINK_DRAFT } from "../../constants/entity/resourcelink"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 const { t } = useI18n()
+const { requireConfirmation } = useConfirmation()
 const route = useRoute()
 
 // Access control
@@ -286,11 +282,21 @@ async function ensureHiddenBeforeDelete(p) {
   }
 }
 
-async function remove(p) {
-  if (!confirm(t("Delete this project? This action cannot be undone."))) return
-  await ensureHiddenBeforeDelete(p)
-  await service.deleteProject(p.id)
-  await load()
+/**
+ * Asks for confirmation, then hides and deletes the project.
+ *
+ * @param {Object} p
+ * @returns {void}
+ */
+function remove(p) {
+  requireConfirmation({
+    message: t("Delete this project? This action cannot be undone."),
+    accept: async () => {
+      await ensureHiddenBeforeDelete(p)
+      await service.deleteProject(p.id)
+      await load()
+    },
+  })
 }
 
 onMounted(load)

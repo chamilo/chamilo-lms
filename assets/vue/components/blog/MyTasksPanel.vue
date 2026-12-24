@@ -1,20 +1,24 @@
 <template>
   <div class="space-y-2">
-    <div v-if="!items.length" class="text-sm text-gray-500">
+    <div
+      v-if="!items.length"
+      class="text-body-2 text-gray-90"
+    >
       {{ t("No tasks") }}
     </div>
     <div
       v-for="it in items"
       :key="it.id"
-      class="text-sm flex items-center justify-between gap-2"
+      class="flex items-center justify-between gap-2 text-body-2"
     >
-      <div class="truncate">
-        • <span class="font-medium">{{ it.title }}</span>
-        <span class="ms-2 text-xs px-2 py-0.5 rounded border">
-          {{ it.statusText }}
-        </span>
+      <div class="min-w-0">
+        <div class="truncate font-semibold">{{ it.title }}</div>
+        <div class="text-caption text-gray-90">{{ it.targetDate }}</div>
       </div>
-      <span class="text-xs text-gray-500">{{ it.targetDate }}</span>
+      <BaseTag
+        :label="it.statusText"
+        :type="taskStatusType(it.status)"
+      />
     </div>
   </div>
 </template>
@@ -22,6 +26,8 @@
 <script setup>
 import { computed } from "vue"
 import { useI18n } from "vue-i18n"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import { taskStatusType } from "./taskStatus"
 
 const props = defineProps({
   assignments: { type: Array, default: () => [] },
@@ -47,6 +53,7 @@ const items = computed(() => {
       taskId: a.taskId,
       title: tRow?.title || `#${a.taskId}`,
       targetDate: a.targetDate,
+      status: a.status,
       statusText: statusLabel(a.status),
     }
   })

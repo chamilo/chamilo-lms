@@ -2,50 +2,46 @@
   <BaseDialog
     v-model:isVisible="visible"
     :header-icon="headerIconComputed"
+    :style="{ width: '560px' }"
     :title="dialogTitleComputed"
-    :width="'560px'"
     @update:isVisible="(v) => !v && $emit('close')"
   >
-    <div class="space-y-3">
+    <div>
       <BaseInputText
         id="t-title"
         v-model="title"
         :form-submitted="submitted"
-        :is-invalid="!title"
+        :error-text="t('This field is required')"
+        :is-invalid="submitted && !title.trim()"
         :label="t('Title')"
+        name="title"
       />
       <BaseInputText
         id="t-desc"
         v-model="description"
         :label="t('Description')"
+        name="description"
       />
-      <div>
-        <label class="text-sm block mb-1">{{ t("Color") }}</label>
-        <input
-          v-model="color"
-          class="h-9 w-16 border rounded"
-          type="color"
-        />
-      </div>
-
-      <div v-if="isEdit && canEditStatusTemplate">
-        <label class="text-sm block mb-1">{{ t("Template type") }}</label>
-        <select
-          v-model="systemTask"
-          class="border rounded h-9 px-2 w-full"
-        >
-          <option :value="false">Standard</option>
-          <option :value="true">System</option>
-        </select>
-      </div>
+      <BaseColorPicker
+        v-model="color"
+        :label="t('Color')"
+        class="field"
+      />
+      <BaseSelect
+        v-if="isEdit && canEditStatusTemplate"
+        id="t-system"
+        v-model="systemTask"
+        :label="t('Template type')"
+        :options="templateTypeOptions"
+        name="system_task"
+      />
     </div>
     <template #footer>
       <BaseButton
-        :disabled="!title"
-        :icon="isEdit ? 'check' : 'check'"
         :isLoading="saving"
         :label="isEdit ? t('Save') : t('Create')"
-        type="primary"
+        icon="save"
+        type="success"
         @click="submit"
       />
     </template>
@@ -53,12 +49,17 @@
 </template>
 
 <script setup>
+import Color from "colorjs.io"
 import { computed, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseDialog from "../basecomponents/BaseDialog.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseColorPicker from "../basecomponents/BaseColorPicker.vue"
+import BaseSelect from "../basecomponents/BaseSelect.vue"
 import service from "../../services/blogs"
+
+const DEFAULT_COLOR = "#0ea5e9"
 
 const { t } = useI18n()
 const emit = defineEmits(["close", "created", "saved"])
@@ -76,18 +77,37 @@ const saving = ref(false)
 
 const isEdit = computed(() => props.mode === "edit")
 
+const templateTypeOptions = computed(() => [
+  { label: t("Task"), value: 0 },
+  { label: t("System"), value: 1 },
+])
+
+/**
+ * Converts a stored colour into the object that BaseColorPicker needs.
+ *
+ * @param {string|undefined} value
+ * @returns {Color}
+ */
+function toColor(value) {
+  try {
+    return new Color(value || DEFAULT_COLOR)
+  } catch {
+    return new Color(DEFAULT_COLOR)
+  }
+}
+
 const title = ref(props.initial.title || "")
 const description = ref(props.initial.description || "")
-const color = ref(props.initial.color || "#0ea5e9")
-const systemTask = ref(!!props.initial.system)
+const color = ref(toColor(props.initial.color))
+const systemTask = ref(Number(!!props.initial.system))
 
 watch(
   () => props.initial,
   (v) => {
     title.value = v?.title || ""
     description.value = v?.description || ""
-    color.value = v?.color || "#0ea5e9"
-    systemTask.value = !!v?.system
+    color.value = toColor(v?.color)
+    systemTask.value = Number(!!v?.system)
   },
   { deep: true },
 )
@@ -109,7 +129,7 @@ async function submit() {
       await service.updateTask(props.taskId, {
         title: title.value.trim(),
         description: description.value,
-        color: color.value,
+        color: color.value.toString({ format: "hex", collapse: false }),
         ...(props.canEditStatusTemplate ? { systemTask: !!systemTask.value } : {}),
       })
       emit("saved")
@@ -117,7 +137,7 @@ async function submit() {
       await service.createTask({
         title: title.value.trim(),
         description: description.value,
-        color: color.value,
+        color: color.value.toString({ format: "hex", collapse: false }),
         systemTask: !!systemTask.value,
       })
       emit("created")

@@ -138,7 +138,7 @@
                                             type="radio"
                                             name="discount_type"
                                             value="{{ discountTypeId }}"
-                                            class="h-4 w-4 border-gray-25 text-primary focus:ring-primary"
+                                            class="h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                                             {{ data.discount_type|default('') == discountTypeId ? 'checked' : '' }}
                                         >
                                         <span class="text-sm font-medium text-gray-90">{{ discountTypeLabel }}</span>
@@ -218,7 +218,7 @@
                             type="checkbox"
                             name="active"
                             value="1"
-                            class="h-4 w-4 border-gray-25 text-primary focus:ring-primary"
+                            class="h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                             {{ data.active|default(false) ? 'checked' : '' }}
                         >
                         <span class="text-sm font-medium text-gray-90">{{ 'Active'|get_lang }}</span>

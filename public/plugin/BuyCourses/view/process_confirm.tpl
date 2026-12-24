@@ -327,7 +327,7 @@
                                     id="confirmTermsAndConditions"
                                     name="accept_terms"
                                     value="1"
-                                    class="mt-1 h-4 w-4 border-gray-25 text-primary focus:ring-primary"
+                                    class="mt-1 h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                                 >
                                 <span class="text-sm text-gray-90">
                                     {{ 'IConfirmIReadAndAcceptTermsAndCondition'|get_plugin_lang('BuyCoursesPlugin') }}

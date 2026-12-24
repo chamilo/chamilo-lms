@@ -196,7 +196,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 addTailwindClassesToElement($input, [
                     'h-4',
                     'w-4',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);

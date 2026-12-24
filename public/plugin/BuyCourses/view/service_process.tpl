@@ -345,7 +345,7 @@
 
             $form.find('textarea').addClass('min-h-[120px]');
 
-            $form.find('input[type="radio"], input[type="checkbox"]').addClass('h-4 w-4 border-gray-25 text-primary focus:ring-primary');
+            $form.find('input[type="radio"], input[type="checkbox"]').addClass('h-4 w-4 border-gray-50 text-primary focus:ring-primary');
 
             $form.find('.radio, .checkbox').each(function () {
                 $(this).addClass('rounded-2xl border border-gray-25 bg-white px-4 py-3');

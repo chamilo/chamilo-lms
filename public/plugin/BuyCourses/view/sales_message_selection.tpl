@@ -3,7 +3,7 @@
     <input type="hidden" name="buycourses_admin_sec_token" value="{{ admin_token|e('html_attr') }}">
     <input type="hidden" name="buycourses_message_sale_ids" value="">
     <label class="inline-flex items-center gap-2 text-sm">
-        <input type="checkbox" id="buycourses-select-sales" name="select_sales" class="rounded border-gray-25">
+        <input type="checkbox" id="buycourses-select-sales" name="select_sales" class="rounded border-gray-50">
         {{ 'Select all'|get_lang|e }}
     </label>
     <button type="submit" id="buycourses-compose-message" disabled

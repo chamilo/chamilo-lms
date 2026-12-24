@@ -162,7 +162,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'h-4',
                     'w-4',
                     'rounded',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);

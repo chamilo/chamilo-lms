@@ -92,7 +92,7 @@
                             <input
                                 type="checkbox"
                                 id="checkAll"
-                                class="h-4 w-4 rounded border-gray-25 text-primary focus:ring-primary"
+                                class="h-4 w-4 rounded border-gray-50 text-primary focus:ring-primary"
                             >
                         </th>
                         <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
@@ -123,7 +123,7 @@
                                         type="checkbox"
                                         name="data[]"
                                         value="{{ payout.commission }}"
-                                        class="h-4 w-4 rounded border-gray-25 text-primary focus:ring-primary"
+                                        class="h-4 w-4 rounded border-gray-50 text-primary focus:ring-primary"
                                     >
                                 {% else %}
                                     <span class="inline-flex items-center rounded-full bg-gray-20 px-2 py-1 text-xs font-semibold text-gray-90">

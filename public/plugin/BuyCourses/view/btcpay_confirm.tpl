@@ -5,7 +5,7 @@
             <h1 class="text-2xl font-semibold text-gray-90">
                 {{ 'PurchaseData'|get_plugin_lang('BuyCoursesPlugin') }}
             </h1>
-            <p class="text-sm text-gray-50">
+            <p class="text-sm text-gray-90">
                 {{ 'ProcessConfirmIntro'|get_plugin_lang('BuyCoursesPlugin') }}
             </p>
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-support-2 p-5">
@@ -18,7 +18,7 @@
     <section class="rounded-3xl border border-gray-25 bg-white p-6 shadow-sm lg:p-8">
         <div class="space-y-5">
             <h2 class="text-lg font-semibold text-gray-90">BTCPay Server</h2>
-            <p class="text-sm leading-6 text-gray-50">
+            <p class="text-sm leading-6 text-gray-90">
                 {{ 'BtcPayConfirmMessage'|get_plugin_lang('BuyCoursesPlugin') }}
             </p>
 

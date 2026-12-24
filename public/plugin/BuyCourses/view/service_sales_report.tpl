@@ -1,5 +1,5 @@
 {% autoescape false %}
-{% set formShell = 'rounded-3xl border border-gray-25 bg-white p-5 shadow-sm [&_form]:space-y-6 [&_.form-group]:mb-0 [&_.form-group]:rounded-2xl [&_.form-group]:border [&_.form-group]:border-gray-25 [&_.form-group]:bg-white [&_.form-group]:p-5 [&_.form-group]:shadow-sm [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-semibold [&_label]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox])]:block [&_input:not([type=radio]):not([type=checkbox])]:w-full [&_input:not([type=radio]):not([type=checkbox])]:rounded-xl [&_input:not([type=radio]):not([type=checkbox])]:border-gray-25 [&_input:not([type=radio]):not([type=checkbox])]:bg-white [&_input:not([type=radio]):not([type=checkbox])]:text-sm [&_input:not([type=radio]):not([type=checkbox])]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox])]:shadow-sm [&_input:not([type=radio]):not([type=checkbox])]:placeholder:text-gray-50 [&_input:not([type=radio]):not([type=checkbox])]:focus:border-primary [&_input:not([type=radio]):not([type=checkbox])]:focus:ring-primary [&_select]:block [&_select]:w-full [&_select]:rounded-xl [&_select]:border-gray-25 [&_select]:bg-white [&_select]:text-sm [&_select]:text-gray-90 [&_select]:shadow-sm [&_select]:focus:border-primary [&_select]:focus:ring-primary [&_.btn]:inline-flex [&_.btn]:items-center [&_.btn]:justify-center [&_.btn]:gap-2 [&_.btn]:rounded-xl [&_.btn]:px-4 [&_.btn]:py-2.5 [&_.btn]:text-sm [&_.btn]:font-semibold [&_.btn]:shadow-sm [&_.btn]:transition [&_.btn]:hover:opacity-90 [&_.btn]:focus:outline-none [&_.btn]:focus:ring-2 [&_.btn]:focus:ring-offset-2 [&_.btn-primary]:bg-primary [&_.btn-primary]:text-white [&_.btn-primary]:focus:ring-primary/30 [&_.btn-success]:bg-success [&_.btn-success]:text-white [&_.btn-success]:focus:ring-success/30 [&_.btn-default]:border [&_.btn-default]:border-gray-25 [&_.btn-default]:bg-white [&_.btn-default]:text-gray-90 [&_.help-block]:mt-2 [&_.help-block]:block [&_.help-block]:text-sm [&_.help-block]:text-gray-50 [&_.col-sm-2]:w-full [&_.col-sm-3]:w-full [&_.col-sm-7]:w-full [&_.col-sm-8]:w-full [&_.col-sm-10]:w-full [&_.col-sm-11]:w-full' %}
+{% set formShell = 'rounded-3xl border border-gray-25 bg-white p-5 shadow-sm [&_form]:space-y-6 [&_.form-group]:mb-0 [&_.form-group]:rounded-2xl [&_.form-group]:border [&_.form-group]:border-gray-25 [&_.form-group]:bg-white [&_.form-group]:p-5 [&_.form-group]:shadow-sm [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-semibold [&_label]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox])]:block [&_input:not([type=radio]):not([type=checkbox])]:w-full [&_input:not([type=radio]):not([type=checkbox])]:rounded-xl [&_input:not([type=radio]):not([type=checkbox])]:border-gray-25 [&_input:not([type=radio]):not([type=checkbox])]:bg-white [&_input:not([type=radio]):not([type=checkbox])]:text-sm [&_input:not([type=radio]):not([type=checkbox])]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox])]:shadow-sm [&_input:not([type=radio]):not([type=checkbox])]:placeholder:text-gray-50 [&_input:not([type=radio]):not([type=checkbox])]:focus:border-primary [&_input:not([type=radio]):not([type=checkbox])]:focus:ring-primary [&_select]:block [&_select]:w-full [&_select]:rounded-xl [&_select]:border-gray-25 [&_select]:bg-white [&_select]:text-sm [&_select]:text-gray-90 [&_select]:shadow-sm [&_select]:focus:border-primary [&_select]:focus:ring-primary [&_.btn]:inline-flex [&_.btn]:items-center [&_.btn]:justify-center [&_.btn]:gap-2 [&_.btn]:rounded-xl [&_.btn]:px-4 [&_.btn]:py-2.5 [&_.btn]:text-sm [&_.btn]:font-semibold [&_.btn]:shadow-sm [&_.btn]:transition [&_.btn]:hover:opacity-90 [&_.btn]:focus:outline-none [&_.btn]:focus:ring-2 [&_.btn]:focus:ring-offset-2 [&_.btn-primary]:bg-primary [&_.btn-primary]:text-white [&_.btn-primary]:focus:ring-primary-border [&_.btn-success]:bg-success [&_.btn-success]:text-white [&_.btn-success]:focus:ring-success-border [&_.btn-default]:border [&_.btn-default]:border-gray-25 [&_.btn-default]:bg-white [&_.btn-default]:text-gray-90 [&_.help-block]:mt-2 [&_.help-block]:block [&_.help-block]:text-sm [&_.help-block]:text-gray-90 [&_.col-sm-2]:w-full [&_.col-sm-3]:w-full [&_.col-sm-7]:w-full [&_.col-sm-8]:w-full [&_.col-sm-10]:w-full [&_.col-sm-11]:w-full' %}
 
 <div class="mx-auto w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
     <section class="rounded-3xl border border-gray-25 bg-white p-6 shadow-sm">
@@ -13,7 +13,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'ServiceSalesReportIntroFull'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -22,7 +22,7 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
                     href="{{ back_url }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -30,7 +30,7 @@
 
                 <a
                     href="{{ export_report_url }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-file-excel fa-fw"></em>
                     {{ 'GenerateReport'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -39,7 +39,7 @@
                 {% if paypal_enable and commissions_enable %}
                     <a
                         href="{{ paypal_payout_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-secondary/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-secondary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-secondary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-bank-transfer"></em>
                         {{ 'PaypalPayoutCommissions'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -49,7 +49,7 @@
                 {% if commissions_enable %}
                     <a
                         href="{{ payout_report_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-info px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-info-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-cash"></em>
                         {{ 'PayoutReport'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -60,7 +60,7 @@
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Results'|get_lang }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -69,7 +69,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'OrderStatus'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -78,7 +78,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Scope'|get_lang }}
                 </div>
                 <div class="mt-2 text-sm leading-6 text-gray-90">
@@ -87,7 +87,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Invoicing'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -135,7 +135,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'Search'|get_lang }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'ServiceSalesFilterHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -154,7 +154,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'Services'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'ServiceSalesTableIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -164,44 +164,44 @@
             <table id="buycourses-service-sales-table" class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                     <tr>
-                        <th class="px-4 py-3 text-start text-xs font-semibold text-gray-50">{{ 'Select'|get_lang|e }}</th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold text-gray-90">{{ 'Select'|get_lang|e }}</th>
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'OrderReference'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'OrderStatus'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'OrderDate'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'PaymentMethod'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'LastPayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'TotalCollected'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'CouponDiscount'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Coupon'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Name'|get_lang }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'UserName'|get_lang }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Email'|get_lang }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Actions'|get_lang }}
                         </th>
                     </tr>
@@ -286,7 +286,7 @@
                                 <div class="flex flex-wrap gap-2">
                                     <button
                                         type="button"
-                                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                         onclick="openServiceSaleInfo({{ sale.id|default(0) }})"
                                     >
                                         <em class="mdi mdi-information-outline"></em>
@@ -296,7 +296,7 @@
                                     {% if sale.status == sale_status_pending %}
                                         <button
                                             type="button"
-                                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                                             onclick="runServiceSaleAction('service_sale_confirm', {{ sale.id|default(0) }})"
                                         >
                                             <em class="mdi mdi-check-circle-outline"></em>
@@ -305,7 +305,7 @@
 
                                         <button
                                             type="button"
-                                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                                             onclick="runServiceSaleAction('service_sale_cancel', {{ sale.id|default(0) }})"
                                         >
                                             <em class="mdi mdi-close-circle-outline"></em>
@@ -325,7 +325,7 @@
                                     <h3 class="text-lg font-semibold text-gray-90">
                                         {{ 'NoResults'|get_lang }}
                                     </h3>
-                                    <p class="text-sm text-gray-50">
+                                    <p class="text-sm text-gray-90">
                                         {{ 'NoServiceSalesFound'|get_plugin_lang('BuyCoursesPlugin') }}
                                     </p>
                                 </div>
@@ -345,7 +345,7 @@
 
 <div
     id="service-sale-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-overlay p-4"
     onclick="if (event.target === this) { closeServiceSaleModal() }"
 >
     <div class="w-full max-w-3xl rounded-2xl bg-white shadow-xl">
@@ -355,7 +355,7 @@
             </h3>
             <button
                 type="button"
-                class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 onclick="closeServiceSaleModal()"
             >
                 {{ 'Close'|get_lang }}
@@ -394,7 +394,7 @@
             <dl class="mt-3 grid gap-2 sm:grid-cols-2">
                 ${details.map((detail) => `
                     <div class="rounded-lg border border-gray-25 bg-white px-3 py-2.5">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                             ${escapeHtml(detail.label)}
                         </dt>
                         <dd class="mt-1 break-words text-sm text-gray-90">
@@ -411,7 +411,7 @@
 
         if (Array.isArray(row.details) && row.details.length) {
             const metaHtml = row.meta
-                ? `<span class="text-xs font-medium text-gray-50">${escapeHtml(row.meta)}</span>`
+                ? `<span class="text-xs font-medium text-gray-90">${escapeHtml(row.meta)}</span>`
                 : ''
 
             return `
@@ -446,7 +446,7 @@
 
         return `
             <section class="space-y-3">
-                <h4 class="text-sm font-semibold uppercase tracking-wide text-gray-50">
+                <h4 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
                     ${escapeHtml(section.title)}
                 </h4>
                 <dl class="space-y-3">
@@ -491,7 +491,7 @@
             return `
                 <button
                     type="button"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                     onclick="cancelServiceRenewalFromReport(${index})"
                 >
                     <em class="mdi mdi-cancel"></em>
@@ -508,7 +508,7 @@
                     ${actionButtons}
                     <button
                         type="button"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         onclick="closeServiceSaleModal()"
                     >
                         ${buyCoursesCloseLabel}

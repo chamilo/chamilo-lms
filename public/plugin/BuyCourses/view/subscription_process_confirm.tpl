@@ -115,14 +115,14 @@
                     <h1 class="text-3xl font-semibold text-gray-90">
                         {{ title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'SubscriptionProcessConfirmIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-primary/15 bg-support-2 px-5 py-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+            <div class="rounded-2xl border border-primary-border bg-support-2 px-5 py-4">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Total'|get_lang }}
                 </div>
                 <div class="mt-1 text-2xl font-semibold text-gray-90">
@@ -217,7 +217,7 @@
                             </h2>
 
                             {% if session.dates is defined and session.dates.display %}
-                            <p class="text-sm text-gray-50">
+                            <p class="text-sm text-gray-90">
                                 <em class="mdi mdi-calendar text-primary"></em>
                                 {{ session.dates.display }}
                             </p>
@@ -235,7 +235,7 @@
                                 {% if itemCourse.coaches|length %}
                                 <ul class="mt-2 space-y-1">
                                     {% for coach in itemCourse.coaches %}
-                                    <li class="flex items-center gap-2 text-sm text-gray-50">
+                                    <li class="flex items-center gap-2 text-sm text-gray-90">
                                         <em class="mdi mdi-account text-primary" aria-hidden="true"></em>
                                         <span>{{ coach }}</span>
                                     </li>
@@ -341,7 +341,7 @@
                         </table>
                     </div>
 
-                    <p class="text-sm leading-6 text-gray-50">
+                    <p class="text-sm leading-6 text-gray-90">
                         {{ 'OnceItIsConfirmedYouWillReceiveAnEmailWithTheBankInformationAndAnOrderReference'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -357,7 +357,7 @@
 
                 <dl class="mt-5 grid gap-4">
                     <div class="rounded-2xl bg-support-2 px-4 py-3">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Name'|get_lang }}
                         </dt>
                         <dd class="mt-1 text-sm font-medium text-gray-90">
@@ -366,7 +366,7 @@
                     </div>
 
                     <div class="rounded-2xl bg-support-2 px-4 py-3">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Username'|get_lang }}
                         </dt>
                         <dd class="mt-1 text-sm font-medium text-gray-90">
@@ -375,7 +375,7 @@
                     </div>
 
                     <div class="rounded-2xl bg-support-2 px-4 py-3">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'EmailAddress'|get_lang }}
                         </dt>
                         <dd class="mt-1 break-all text-sm font-medium text-gray-90">
@@ -389,12 +389,12 @@
                 <h3 class="text-xl font-semibold text-gray-90">
                     {{ 'ConfirmOrder'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h3>
-                <p class="mt-2 text-sm leading-6 text-gray-50">
+                <p class="mt-2 text-sm leading-6 text-gray-90">
                     {{ 'SubscriptionConfirmOrderHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
 
-                <div class="mt-5 rounded-2xl border border-primary/15 bg-support-2 px-4 py-4">
-                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="mt-5 rounded-2xl border border-primary-border bg-support-2 px-4 py-4">
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Total'|get_lang }}
                     </div>
                     <div class="mt-1 text-2xl font-semibold text-gray-90">

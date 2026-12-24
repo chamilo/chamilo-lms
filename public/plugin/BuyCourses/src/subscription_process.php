@@ -202,7 +202,7 @@ if (0 === $count) {
 $form->addHtml(
     '<div class="mt-6 rounded-2xl border border-gray-20 bg-white p-4 shadow-sm">'.
     '<h3 class="mb-2 text-body-1 font-semibold text-gray-90">'.$plugin->get_lang('VATBuyerInformation').'</h3>'.
-    '<p class="mb-4 text-body-2 text-gray-60">'.$plugin->get_lang('VATBuyerInformationHelp').'</p>'.
+    '<p class="mb-4 text-body-2 text-gray-90">'.$plugin->get_lang('VATBuyerInformationHelp').'</p>'.
     '</div>'
 );
 

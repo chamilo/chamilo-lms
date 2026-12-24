@@ -45,7 +45,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title|default('CourseListOnSale'|get_plugin_lang('BuyCoursesPlugin')) }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {% if showing_courses %}
                             {{ 'CatalogCoursesIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                         {% elseif showing_sessions %}
@@ -61,7 +61,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <a
                         href="{{ back_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                         {{ 'Back'|get_lang }}
@@ -110,7 +110,7 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                     {{ 'SearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm leading-6 text-gray-50">
+                <p class="text-sm leading-6 text-gray-90">
                     {% if showing_courses %}
                         {{ 'CatalogCoursesFilterHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                     {% elseif showing_sessions %}
@@ -203,7 +203,7 @@
                 <div class="flex flex-col gap-3 pt-2">
                     <button
                         type="submit"
-                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-filter"></em>
                         {{ 'Search'|get_lang }}
@@ -211,7 +211,7 @@
 
                     <a
                         href="{{ service_catalog_reset_url|default(pagination_base_path|default('course_catalog.php')) }}"
-                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-eraser"></em>
                         {{ 'Reset'|get_lang }}
@@ -257,7 +257,7 @@
                                         {% endif %}
                                     </div>
 
-                                    <div class="space-y-2 text-sm text-gray-50">
+                                    <div class="space-y-2 text-sm text-gray-90">
                                         {% if course.teachers is defined and course.teachers %}
                                             {% for teacher in course.teachers %}
                                                 <div class="flex items-center gap-2">
@@ -280,18 +280,18 @@
                                     </div>
 
                                     {% if course.enrolled == 'YES' %}
-                                        <div class="rounded-2xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-gray-90">
+                                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
                                             <em class="mdi mdi-checkbox-marked-outline"></em>
                                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% elseif course.enrolled == 'TMP' %}
-                                        <div class="rounded-2xl border border-info/20 bg-support-2 px-4 py-3 text-sm text-gray-90">
+                                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
                                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% else %}
                                         <div class="flex flex-col gap-3">
                                             <a
-                                                class="ajax inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                                class="ajax inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                                 href="{{ course_description_url }}"
                                                 data-title="{{ course.title }}"
                                             >
@@ -300,7 +300,7 @@
                                             </a>
 
                                             <a
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/process.php?' ~ {'i': course.id, 't': 1}|url_encode }}"
                                             >
                                                 <em class="mdi mdi-cart-outline"></em>
@@ -320,14 +320,14 @@
                         <h3 class="mt-4 text-lg font-semibold text-gray-90">
                             {{ 'NoCoursesFound'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-50">
+                        <p class="mt-2 text-sm text-gray-90">
                             {{ 'TryChangingSearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                         {% if admin_empty_catalog_action_url is defined and admin_empty_catalog_action_url and admin_empty_catalog_action_label is defined and admin_empty_catalog_action_label %}
                             <div class="mt-6">
                                 <a
                                     href="{{ admin_empty_catalog_action_url }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                 >
                                     <em class="mdi mdi-plus"></em>
                                     {{ admin_empty_catalog_action_label }}
@@ -363,7 +363,7 @@
                                         </h3>
                                     </div>
 
-                                    <div class="space-y-2 text-sm text-gray-50">
+                                    <div class="space-y-2 text-sm text-gray-90">
                                         {% if 'show_session_coach'|api_get_setting == 'true' %}
                                             <div class="flex items-center gap-2">
                                                 <em class="mdi mdi-account text-primary"></em>
@@ -392,18 +392,18 @@
                                     {% endif %}
 
                                     {% if session.enrolled == 'YES' %}
-                                        <div class="rounded-2xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-gray-90">
+                                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
                                             <em class="mdi mdi-checkbox-marked-outline"></em>
                                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% elseif session.enrolled == 'TMP' %}
-                                        <div class="rounded-2xl border border-info/20 bg-support-2 px-4 py-3 text-sm text-gray-90">
+                                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
                                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                                         </div>
                                     {% else %}
                                         <div class="flex flex-col gap-3">
                                             <a
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                                 href="{{ url('index') ~ 'session/' ~ session.id ~ '/about/' }}"
                                             >
                                                 <em class="mdi mdi-file-document-outline"></em>
@@ -411,7 +411,7 @@
                                             </a>
 
                                             <a
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/process.php?' ~ {'i': session.id, 't': 2}|url_encode }}"
                                             >
                                                 <em class="mdi mdi-cart-outline"></em>
@@ -431,14 +431,14 @@
                         <h3 class="mt-4 text-lg font-semibold text-gray-90">
                             {{ 'NoSessionsFound'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-50">
+                        <p class="mt-2 text-sm text-gray-90">
                             {{ 'TryChangingSearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                         {% if admin_empty_catalog_action_url is defined and admin_empty_catalog_action_url and admin_empty_catalog_action_label is defined and admin_empty_catalog_action_label %}
                             <div class="mt-6">
                                 <a
                                     href="{{ admin_empty_catalog_action_url }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                 >
                                     <em class="mdi mdi-plus"></em>
                                     {{ admin_empty_catalog_action_label }}
@@ -495,20 +495,20 @@
                                     </div>
 
                                     <div
-                                        class="bc-translated-html text-sm text-gray-50"
+                                        class="bc-translated-html text-sm text-gray-90"
                                         dir="auto"
                                     >
                                         {{ service.description|raw }}
                                     </div>
 
-                                    <div class="rounded-2xl border border-primary/10 bg-support-1 px-4 py-3">
+                                    <div class="rounded-2xl border border-primary-border bg-support-1 px-4 py-3">
                                         <div class="text-xs font-semibold uppercase tracking-wide text-primary">
                                             {{ 'Price'|get_lang }}
                                         </div>
                                         <div class="mt-1 text-base font-semibold text-gray-90">
                                             {{ service.display_price|default(service.total_price|default('')) }}
                                         </div>
-                                        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-gray-50">
+                                        <div class="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-gray-90">
                                             <span class="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1">
                                                 <em class="mdi mdi-calendar text-primary"></em>
                                                 {{ service.billing_cycle_label|default('') }}
@@ -522,12 +522,12 @@
                                     </div>
 
                                     {% if service.is_upgrade|default(false) and service.upgrade_offer %}
-                                        <div class="rounded-2xl border border-info/20 bg-support-2 px-4 py-3 text-sm text-gray-90">
+                                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
                                             <div class="flex items-center gap-2 font-semibold text-primary">
                                                 <em class="mdi mdi-arrow-up-bold-circle-outline"></em>
                                                 {{ 'UpgradeFromService'|get_plugin_lang('BuyCoursesPlugin')|format(service.upgrade_offer.source_service_name|e) }}
                                             </div>
-                                            <div class="mt-2 grid gap-1 text-xs text-gray-50">
+                                            <div class="mt-2 grid gap-1 text-xs text-gray-90">
                                                 <span>{{ 'UpgradeRemainingDays'|get_plugin_lang('BuyCoursesPlugin')|format(service.upgrade_offer.remaining_days) }}</span>
                                                 <span>{{ 'UpgradeProratedCredit'|get_plugin_lang('BuyCoursesPlugin') }}: - {{ service.upgrade_offer.credit_amount_formatted }}</span>
                                                 <span class="font-semibold text-gray-90">{{ 'UpgradePriceToday'|get_plugin_lang('BuyCoursesPlugin') }}: {{ service.upgrade_total_price_formatted }}</span>
@@ -540,7 +540,7 @@
 
                                     <div class="flex flex-col gap-3">
                                         <a
-                                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                             href="service_information.php?service_id={{ service.id }}"
                                         >
                                             <em class="mdi mdi-file-document-outline"></em>
@@ -550,7 +550,7 @@
                                         {% if service.has_blocking_sale|default(false) %}
                                             <button
                                                 type="button"
-                                                class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-primary/15 px-4 py-2.5 text-sm font-semibold text-primary opacity-80"
+                                                class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-primary-light px-4 py-2.5 text-sm font-semibold text-gray-90 opacity-80"
                                                 disabled
                                             >
                                                 <em class="mdi mdi-check-circle"></em>
@@ -558,7 +558,7 @@
                                             </button>
                                         {% elseif service.has_pending_sale|default(false) %}
                                             <span
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-warning/15 px-4 py-2.5 text-sm font-semibold text-warning"
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-warning-light px-4 py-2.5 text-sm font-semibold text-gray-90"
                                             >
                                                 <em class="mdi mdi-clock-outline"></em>
                                                 {{ 'PayoutStatusPending'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -567,7 +567,7 @@
                                             {% set canBuyThisService = service.can_buy is defined ? service.can_buy : can_buy_services|default(false) %}
                                             {% if canBuyThisService %}
                                                 <a
-                                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                                                     href="service_process.php?i={{ service.id }}&t={{ service.applies_to|default(0) }}"
                                                 >
                                                     <em class="mdi {{ service.is_upgrade|default(false) ? 'mdi-arrow-up-bold-circle-outline' : 'mdi-cart-outline' }}"></em>
@@ -575,7 +575,7 @@
                                                 </a>
                                             {% elseif not service.purchase_blocked_by_active_upsale_chain|default(false) %}
                                             <span
-                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gray-20 px-4 py-2.5 text-sm font-semibold text-gray-50"
+                                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gray-20 px-4 py-2.5 text-sm font-semibold text-gray-90"
                                             >
                                                 <em class="mdi mdi-lock"></em>
                                                 {{ (service.is_upgrade|default(false) ? 'Upgrade' : 'Buy')|get_plugin_lang('BuyCoursesPlugin') }}
@@ -595,7 +595,7 @@
                         <h3 class="mt-4 text-lg font-semibold text-gray-90">
                             {{ 'NoServicesFound'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-50">
+                        <p class="mt-2 text-sm text-gray-90">
                             {{ 'TryChangingSearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                     </div>

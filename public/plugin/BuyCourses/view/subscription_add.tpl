@@ -11,7 +11,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'SubscriptionAddIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -20,7 +20,7 @@
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                         href="{{ back_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -28,7 +28,7 @@
 
                 <a
                         href="{{ frequency_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-calendar-month"></em>
                     {{ 'ConfigureSubscriptionsFrequencies'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -38,7 +38,7 @@
 
         <div class="mt-6 grid gap-4 md:grid-cols-3">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'ProductType'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -47,7 +47,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4 md:col-span-2">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Name'|get_lang }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -56,7 +56,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Currency'|get_lang }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -65,7 +65,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4 md:col-span-2">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Status'|get_lang }}
                 </div>
                 <div class="mt-2 text-sm leading-6 text-gray-90">
@@ -97,7 +97,7 @@
       if ($("#subscription-empty-row").length === 0) {
         $tbody.append(
           '<tr id="subscription-empty-row">' +
-          '<td colspan="3" class="px-4 py-8 text-center text-sm text-gray-50">' +
+          '<td colspan="3" class="px-4 py-8 text-center text-sm text-gray-90">' +
           'No subscription periods added yet.' +
           '</td>' +
           '</tr>'
@@ -158,7 +158,7 @@
       selectedFrequencyPrice + ' ' + currencyIso +
       '</td>' +
       '<td class="px-4 py-4 text-end">' +
-      '<button type="button" class="subscription-delete-frequency inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2">' +
+      '<button type="button" class="subscription-delete-frequency inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2">' +
       '<em class="mdi mdi-close"></em>' +
       '{{ "Delete"|get_lang }}' +
       '</button>' +

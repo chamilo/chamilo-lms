@@ -49,7 +49,7 @@ $renderDialogMessage = static function (
 <div class="pt-2">
     <a
         href="{$safeActionUrl}"
-        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
     >
         {$safeActionLabel}
     </a>
@@ -61,7 +61,7 @@ HTML;
 <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
     <div class="space-y-3">
         <h2 class="text-xl font-semibold text-gray-90">{$safeTitle}</h2>
-        <p class="text-sm leading-6 text-gray-50">{$safeMessage}</p>
+        <p class="text-sm leading-6 text-gray-90">{$safeMessage}</p>
         {$actionHtml}
     </div>
 </div>

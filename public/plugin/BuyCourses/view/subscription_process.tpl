@@ -235,7 +235,7 @@
                     <h1 class="text-3xl font-semibold text-gray-90">
                         {{ 'PurchaseData'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ buying_course ? 'Review the selected subscription, choose the billing frequency, apply a coupon if needed, and then confirm the payment method.' : 'Review the selected session subscription, choose the billing frequency, apply a coupon if needed, and then confirm the payment method.' }}
                     </p>
                 </div>
@@ -244,7 +244,7 @@
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                         href="{{ back_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -258,7 +258,7 @@
             <article class="buycourses-product-card rounded-3xl border border-gray-25 bg-white shadow-sm">
                 <div class="grid gap-0 lg:grid-cols-[360px_minmax(0,1fr)]">
                     <div class="buycourses-product-image bg-support-2 p-5">
-                        <div class="h-full overflow-hidden rounded-3xl bg-white/40">
+                        <div class="h-full overflow-hidden rounded-3xl bg-white">
                             {% if buying_course %}
                             {% if has_course_description %}
                             <a
@@ -330,7 +330,7 @@
 
                         {% if course.teachers %}
                         <div class="space-y-3">
-                            <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-50">
+                            <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Teachers'|get_plugin_lang('BuyCoursesPlugin') }}
                             </h3>
 
@@ -370,7 +370,7 @@
                             {% endif %}
 
                             {% if session.dates is defined and session.dates.display %}
-                            <p class="text-sm text-gray-50">
+                            <p class="text-sm text-gray-90">
                                 <em class="mdi mdi-calendar text-primary"></em>
                                 {{ session.dates.display }}
                             </p>
@@ -385,7 +385,7 @@
 
                         {% if session.courses %}
                         <div class="space-y-3">
-                            <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-50">
+                            <h3 class="text-sm font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Courses'|get_lang }}
                             </h3>
 
@@ -400,7 +400,7 @@
                                     {% if itemCourse.coaches|length %}
                                     <ul class="mt-2 space-y-1">
                                         {% for coach in itemCourse.coaches %}
-                                        <li class="flex items-center gap-2 text-sm text-gray-50">
+                                        <li class="flex items-center gap-2 text-sm text-gray-90">
                                             <em class="mdi mdi-account text-primary" aria-hidden="true"></em>
                                             <a
                                                     href="{{ url('index') ~ 'main/social/profile.php?u=' ~ coach.id }}"
@@ -427,7 +427,7 @@
                     <h3 class="text-xl font-semibold text-gray-90">
                         {{ 'PaymentMethods'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h3>
-                    <p class="mt-2 text-sm leading-6 text-gray-50">
+                    <p class="mt-2 text-sm leading-6 text-gray-90">
                         {{ 'PleaseSelectThePaymentMethodBeforeConfirmYourOrder'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
 
@@ -445,7 +445,7 @@
                         <h3 class="text-lg font-semibold text-gray-90">
                             {{ 'SelecSubscription'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-50">
+                        <p class="mt-2 text-sm text-gray-90">
                             {{ 'SubscriptionFrequencyHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
 
@@ -458,7 +458,7 @@
                         <h3 class="text-lg font-semibold text-gray-90">
                             {{ 'DoYouHaveACoupon'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h3>
-                        <p class="mt-2 text-sm text-gray-50">
+                        <p class="mt-2 text-sm text-gray-90">
                             {{ 'SubscriptionCouponCodeHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
 
@@ -479,7 +479,7 @@
 
                     <div class="buycourses-price-list mt-5">
                         <div class="rounded-2xl border border-gray-25 bg-support-2 px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'SelectedPlan'|get_lang }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -489,7 +489,7 @@
 
                         {% if buying_course %}
                         <div class="rounded-2xl border border-gray-25 bg-support-2 px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Course'|get_lang }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -498,7 +498,7 @@
                         </div>
                         {% elseif buying_session %}
                         <div class="rounded-2xl border border-gray-25 bg-support-2 px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'SessionName'|get_lang }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -509,7 +509,7 @@
 
                         {% if subscription.price_formatted is defined %}
                         <div class="rounded-2xl border border-gray-25 bg-white px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-lg font-semibold text-gray-90">
@@ -520,7 +520,7 @@
 
                         {% if tax_percent is not null and subscription.tax_amount_formatted is defined %}
                         <div class="rounded-2xl border border-gray-25 bg-white px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ buying_course ? course.tax_name|default('Tax') : session.tax_name|default('Tax') }} ({{ tax_percent }}%)
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -530,8 +530,8 @@
                         {% endif %}
 
                         {% if has_coupon and subscription.discount_amount_formatted is defined %}
-                        <div class="rounded-2xl border border-success/20 bg-success/10 px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-4">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'DiscountAmount'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -539,15 +539,15 @@
                             </div>
 
                             {% if subscription.price_without_discount_formatted is defined %}
-                            <div class="mt-2 text-sm text-gray-50">
+                            <div class="mt-2 text-sm text-gray-90">
                                 {{ 'OriginalPrice'|get_lang }}: {{ subscription.price_without_discount_formatted }}
                             </div>
                             {% endif %}
                         </div>
                         {% endif %}
 
-                        <div class="rounded-2xl border border-primary/15 bg-support-2 px-4 py-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <div class="rounded-2xl border border-primary-border bg-support-2 px-4 py-4">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Total'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-2xl font-semibold text-gray-90">

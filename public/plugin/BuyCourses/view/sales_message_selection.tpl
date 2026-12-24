@@ -11,7 +11,7 @@
         <em class="mdi mdi-email-outline" aria-hidden="true"></em>
         {{ 'Send message'|get_lang|e }}
     </button>
-    <span id="buycourses-selected-count" class="text-sm text-gray-50" aria-live="polite">0</span>
+    <span id="buycourses-selected-count" class="text-sm text-gray-90" aria-live="polite">0</span>
 </form>
 <script>
     $(function () {

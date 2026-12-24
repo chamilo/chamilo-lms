@@ -263,6 +263,7 @@ if ($action_todo) {
 
     if ($form->validate()) {
         $values = $form->getSubmitValues();
+        $values['content'] = Security::remove_XSS(isset($values['content']) ? $values['content'] : '', COURSEMANAGER);
         $visibilityResult = [];
         foreach ($visibleList as $key => $value) {
             if (!isset($values[$key])) {

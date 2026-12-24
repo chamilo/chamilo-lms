@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Exception\ScimException;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Serializer\Denormalizer\Scim\UserDenormalizer;
 use Chamilo\CoreBundle\Serializer\Normalizer\Scim\UserNormalizer;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,7 +19,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
-use UserManager;
 
 #[Route(
     '/scim/v2/Users/{uuid}',
@@ -33,6 +33,7 @@ class UserItemController extends AbstractScimController
         EntityManagerInterface $entityManager,
         UserRepository $userRepo,
         SerializerInterface $serializer,
+        UserDeleter $userDeleter,
     ): JsonResponse {
         $this->authenticateRequest($request);
 
@@ -59,7 +60,7 @@ class UserItemController extends AbstractScimController
                 $entityManager,
                 $serializer,
             ),
-            'DELETE' => $this->deleteUser($user),
+            'DELETE' => $this->deleteUser($user, $userDeleter),
             default => throw new MethodNotAllowedHttpException(['GET', 'PUT', 'PATCH', 'DELETE']),
         };
     }
@@ -267,9 +268,9 @@ class UserItemController extends AbstractScimController
         }
     }
 
-    private function deleteUser(User $user): JsonResponse
+    private function deleteUser(User $user, UserDeleter $userDeleter): JsonResponse
     {
-        UserManager::delete_user($user->getId());
+        $userDeleter->delete((int) $user->getId());
 
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }

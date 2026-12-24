@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\User;
-use Display;
+use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -16,7 +18,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UserManager;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use const ENT_QUOTES;
 
 #[IsGranted(new Expression('is_granted("ROLE_ADMIN") or is_granted("ROLE_SESSION_MANAGER")'))]
 class UserListActionController extends AbstractController
@@ -26,6 +30,10 @@ class UserListActionController extends AbstractController
 
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly UserDeleter $userDeleter,
+        private readonly UserWriter $userWriter,
+        private readonly UserAnonymizationHelper $userAnonymization,
+        private readonly TranslatorInterface $translator,
     ) {}
 
     #[Route('/admin/user-list-action', name: 'admin_user_list_action', methods: ['POST'])]
@@ -108,7 +116,7 @@ class UserListActionController extends AbstractController
                     break;
 
                 case 'destroy_users':
-                    if (UserManager::delete_user($userId, true)) {
+                    if ($this->userDeleter->delete($userId, true)) {
                         ++$affected;
                     } else {
                         $failedIds[] = $userId;
@@ -172,7 +180,7 @@ class UserListActionController extends AbstractController
                     return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
                 }
 
-                if (!UserManager::delete_user($userId)) {
+                if (!$this->userDeleter->delete($userId)) {
                     return $this->json(['error' => self::CANNOT_DELETE_MESSAGE], Response::HTTP_CONFLICT);
                 }
 
@@ -183,7 +191,7 @@ class UserListActionController extends AbstractController
                     return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
                 }
 
-                UserManager::change_active_state($userId, User::ACTIVE);
+                $this->userWriter->setActive($userId, User::ACTIVE);
 
                 break;
 
@@ -192,7 +200,7 @@ class UserListActionController extends AbstractController
                     return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
                 }
 
-                if (!UserManager::delete_user($userId, true)) {
+                if (!$this->userDeleter->delete($userId, true)) {
                     return $this->json(['error' => self::CANNOT_DELETE_MESSAGE], Response::HTTP_CONFLICT);
                 }
 
@@ -203,9 +211,16 @@ class UserListActionController extends AbstractController
                     return $this->json(['error' => 'Access denied.'], Response::HTTP_FORBIDDEN);
                 }
 
-                $message = UserManager::anonymizeUserWithVerification($userId);
-
-                Display::addFlash($message);
+                $name = $user->getFullNameWithUsername();
+                $isDone = $this->userAnonymization->anonymize($user);
+                $message = $isDone
+                    ? 'User %s\'s information anonymized.'
+                    : 'We could not anonymize user %s\'s information. Please try again or check the logs.';
+                // The page shows the flash messages as HTML.
+                $this->addFlash(
+                    $isDone ? 'success' : 'error',
+                    htmlspecialchars(\sprintf($this->translator->trans($message), $name), ENT_QUOTES)
+                );
 
                 break;
         }

@@ -16,6 +16,10 @@ use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Connection;
@@ -31,7 +35,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const FILTER_VALIDATE_EMAIL;
 use const UPLOAD_ERR_OK;
@@ -68,6 +71,8 @@ final class UserAddController extends AbstractController
         private readonly Connection $connection,
         private readonly SettingsManager $settingsManager,
         private readonly UsernameHelper $usernameHelper,
+        private readonly UserWriter $userWriter,
+        private readonly UserRoleOptions $userRoleOptions,
     ) {}
 
     #[Route('/admin/user-add-data', name: 'admin_user_add_data', methods: ['GET'])]
@@ -154,7 +159,7 @@ final class UserAddController extends AbstractController
             'api_normalize_role_code',
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
-        if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
+        if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
         $status = api_status_from_roles($roles);
@@ -249,46 +254,35 @@ final class UserAddController extends AbstractController
 
         ['extra' => $extra, 'files' => $extraFiles] = $this->extraFieldForm->collectValues($request, $extraFieldDefinitions);
 
-        $userId = UserManager::create_user(
-            $firstname,
-            $lastname,
-            $status,
-            $email,
-            $username,
-            $password,
-            $officialCode,
-            $locale,
-            $phone,
-            null,
-            $submittedAuthSources,
-            $expirationDate,
-            $active,
-            0,
-            $extra,
-            '',
-            (bool) $sendMail,
-            false,
-            '',
-            false,
-            null,
-            0,
-            $emailTemplate,
-            applyTemporaryPasswordPolicy: true
-        );
-
-        if (!$userId) {
-            return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_INTERNAL_SERVER_ERROR);
+        try {
+            $user = $this->userWriter->create(new NewUser(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                $password,
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                locale: $locale,
+                authSources: $submittedAuthSources,
+                expirationDate: $expirationDate,
+                active: $active,
+                isTemporary: true,
+                extraFields: $extra,
+                sendMail: (bool) $sendMail,
+                mailTemplates: $emailTemplate
+            ));
+        } catch (UserRefusedException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_CONFLICT);
         }
+        $userId = (int) $user->getId();
+        $user->setRoles($roles);
+        $this->userRepository->updateUser($user);
 
-        $userEntity = $this->userRepository->find($userId);
-        if ($userEntity instanceof User) {
-            $userEntity->setRoles($roles);
-            $this->userRepository->updateUser($userEntity);
-
-            $creationUrl = $this->accessUrlHelper->getCurrent();
-            if (null !== $creationUrl) {
-                $this->loginOnlyUrlAccess->grantOnCreation($userEntity, $creationUrl);
-            }
+        $creationUrl = $this->accessUrlHelper->getCurrent();
+        if (null !== $creationUrl) {
+            $this->loginOnlyUrlAccess->grantOnCreation($user, $creationUrl);
         }
 
         $extra['item_id'] = $userId;
@@ -355,7 +349,7 @@ final class UserAddController extends AbstractController
             return $this->json(['error' => 'A valid image file is required.'], Response::HTTP_BAD_REQUEST);
         }
 
-        UserManager::update_user_picture($userId, $file);
+        $this->illustrationRepository->addIllustration($user, $user, $file);
 
         return $this->json([
             'success' => true,
@@ -426,7 +420,7 @@ final class UserAddController extends AbstractController
     private function buildRoleOptions(): array
     {
         $items = [];
-        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $code => $label) {
+        foreach ($this->userRoleOptions->getOptions() as $code => $label) {
             $items[] = ['value' => (string) $code, 'label' => $this->translator->trans((string) $label)];
         }
 

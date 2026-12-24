@@ -20,6 +20,10 @@ use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Service\User\UserChanges;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
@@ -29,7 +33,6 @@ use Psr\Log\LoggerInterface;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const ARRAY_FILTER_USE_BOTH;
 use const ARRAY_FILTER_USE_KEY;
@@ -58,6 +61,8 @@ final readonly class UserUpdateImportService
         private LoggerInterface $logger,
         private UsernameHelper $usernameHelper,
         private CourseMembershipHelper $courseMembershipHelper,
+        private UserWriter $userWriter,
+        private UserRoleOptions $userRoleOptions,
     ) {}
 
     public function enabled(string $setting): bool
@@ -194,7 +199,7 @@ final readonly class UserUpdateImportService
             }
             if ($status !== $user->getStatus()) {
                 $role = User::getRoleFromStatus($status);
-                if (!UserManager::areRolesAllowedInUserForm([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
+                if (!$this->userRoleOptions->areAllowed([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
                     throw new UserImportValidationException('Access denied.');
                 }
                 if (HRM === $status && $this->courseMembershipHelper->isSubscribedToAnyCourse($targetId)) {
@@ -259,14 +264,11 @@ final readonly class UserUpdateImportService
                 throw new UserImportValidationException('One or more fields contain invalid values.');
             }
 
-            // Method 3 preserves explicitly selected authentication sources instead
-            // of replacing them with platform. Issue the policy before the same
-            // repository flush that writes the password, not after sending email.
-            $method = $auth !== $previousAuth || null !== $password ? 3 : 0;
+            $hasNewLogin = $auth !== $previousAuth || null !== $password;
             $hasProfileChange = $first !== $user->getFirstname() || $last !== $user->getLastname() || $email !== $user->getEmail()
                 || $name !== $user->getUsername() || $status !== $user->getStatus() || $active !== $user->getActive()
                 || $officialCode !== $user->getOfficialCode() || $phone !== $user->getPhone() || $language !== $user->getLocale()
-                || $expiration !== $user->getExpirationDate()?->format('c') || 0 !== $method || $sendMail;
+                || $expiration !== $user->getExpirationDate()?->format('c') || $hasNewLogin || $sendMail;
             $hasOtherChange = $forcePassword || isset($row['Courses']) || isset($row['ClassId']) || isset($row['Sessions']) || [] !== array_intersect_key($row, $fields);
             if (!$hasProfileChange && !$hasOtherChange) {
                 $result['status'] = 'partial';
@@ -274,6 +276,7 @@ final readonly class UserUpdateImportService
 
                 return $result;
             }
+            // The policy is issued before the flush that writes the password, not after sending the e-mail.
             if (null !== $password) {
                 $this->passwordPolicy->issue($user);
             }
@@ -281,31 +284,26 @@ final readonly class UserUpdateImportService
                 $user->markTemporaryPassword($user->getPasswordTemporaryExpiresAt());
             }
             if ($hasProfileChange) {
-                $updated = UserManager::update_user(
-                    $targetId,
-                    $first,
-                    $last,
-                    $name,
-                    $password,
-                    $auth,
-                    $email,
-                    $status,
-                    $officialCode,
-                    $phone,
-                    null,
-                    $expiration,
-                    $active,
-                    $user->getCreatorId(),
-                    $user->getHrDeptId() ?? 0,
-                    null,
-                    $language,
-                    '',
-                    $sendMail,
-                    $method,
-                    $user->getAddress(),
-                    applyTemporaryPasswordPolicy: true
-                );
-                if (!$updated) {
+                try {
+                    $this->userWriter->update($user, new UserChanges(
+                        $first,
+                        $last,
+                        $name,
+                        $email,
+                        $status,
+                        $active,
+                        $language,
+                        $officialCode,
+                        $phone,
+                        $user->getAddress(),
+                        expirationDate: $expiration,
+                        hrDeptId: $user->getHrDeptId() ?? 0,
+                        password: $password,
+                        authSources: $hasNewLogin ? $auth : null,
+                        sendMail: $sendMail,
+                        senderId: (int) $user->getCreatorId()
+                    ));
+                } catch (UserRefusedException) {
                     $this->em->refresh($user);
 
                     throw new UserImportValidationException('An error occurred. Please try again.');
@@ -331,7 +329,7 @@ final readonly class UserUpdateImportService
                         break;
                     }
                 }
-                if (false === UserManager::update_extra_field_value($targetId, $variable, $value)) {
+                if (!$this->userWriter->saveExtraField($targetId, $variable, $value)) {
                     $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                 }
             }

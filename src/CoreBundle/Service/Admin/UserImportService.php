@@ -25,6 +25,10 @@ use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\UserCreationEnrollmentService;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelUsergroup;
@@ -69,6 +73,8 @@ final readonly class UserImportService
         private SessionRepository $sessionRepository,
         private SessionSubscriptionWriter $sessionSubscriptions,
         private CourseSubscriptionWriter $courseSubscriptions,
+        private UserWriter $userWriter,
+        private UserRoleOptions $userRoleOptions,
     ) {}
 
     /**
@@ -196,7 +202,7 @@ final readonly class UserImportService
             }
             $status = $this->status($row['Status'] ?? '');
             $role = User::getRoleFromStatus($status);
-            if (!UserManager::areRolesAllowedInUserForm([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
+            if (!$this->userRoleOptions->areAllowed([$role]) || (!$admin && !\in_array($role, ['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_INVITEE'], true))) {
                 throw new UserImportValidationException('Access denied.');
             }
             $auth = array_values(array_unique(array_filter(array_map('trim', explode(',', $row['AuthSource'] ?? '')), static fn (string $v): bool => '' !== $v)));
@@ -236,41 +242,36 @@ final readonly class UserImportService
                     throw new UserImportValidationException('Subscription not allowed');
                 }
             }
-            $id = UserManager::create_user(
+            $user = $this->userWriter->create(new NewUser(
                 $first,
                 $last,
-                $status,
-                $email,
                 $username,
+                $email,
                 $password,
-                $officialCode,
-                $this->locale($row['language'] ?? ''),
-                $phone,
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                locale: $this->locale($row['language'] ?? ''),
                 authSources: $auth,
                 expirationDate: $expiration,
                 active: '1' === $active ? User::ACTIVE : User::INACTIVE,
+                creatorId: (int) $actor->getId(),
+                isTemporary: true,
                 sendMail: $sendMail,
-                creatorId: $actor->getId(),
-                applyTemporaryPasswordPolicy: true,
-            );
-            if (!$id) {
-                $result['messages'][] = $this->translator->trans('The account could not be created. Check user limits and platform notifications.');
-
-                return $result;
-            }
-            $result['userId'] = (int) $id;
+            ));
+            $id = (int) $user->getId();
+            $result['userId'] = $id;
             $result['status'] = 'success';
             $result['messages'][] = $this->translator->trans('The user has been added');
-            $user = $this->users->find((int) $id);
-            if (!$user instanceof User || !$this->urls->isUrlActiveForUser($url, $user)) {
+            if (!$this->urls->isUrlActiveForUser($url, $user)) {
                 throw new RuntimeException('Created account is not registered on the current portal.');
             }
             $this->loginOnlyUrlAccess->grantOnCreation($user, $url);
-            if ('' !== $redirection && !RedirectionPlugin::insert((int) $id, $redirection)) {
+            if ('' !== $redirection && !RedirectionPlugin::insert($id, $redirection)) {
                 $result['messages'][] = $this->translator->trans('Invalid redirection URL');
                 $result['status'] = 'partial';
             }
-            $warnings = $this->enroll($row, $url, $actor, $admin, (int) $id, $status);
+            $warnings = $this->enroll($row, $url, $actor, $admin, $id, $status);
             foreach ($fields as $variable => $field) {
                 if (!isset($row[$variable])) {
                     continue;
@@ -278,7 +279,7 @@ final readonly class UserImportService
                 $value = UserExtraFieldFormService::sanitizePlainText($row[$variable]);
                 if (ExtraField::FIELD_TYPE_TAG === $field->getValueType()) {
                     foreach (array_filter(array_map('trim', explode(',', $value))) as $tag) {
-                        if (mb_strlen($tag) > 255 || !UserManager::add_tag($tag, (int) $id, (int) $field->getId())) {
+                        if (mb_strlen($tag) > 255 || !UserManager::add_tag($tag, $id, (int) $field->getId())) {
                             $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                         }
                     }
@@ -292,7 +293,7 @@ final readonly class UserImportService
                         break;
                     }
                 }
-                if (false === UserManager::update_extra_field_value((int) $id, $variable, $value)) {
+                if (!$this->userWriter->saveExtraField($id, $variable, $value)) {
                     $warnings[] = $this->translator->trans('One or more fields contain invalid values.').': '.$variable;
                 }
             }
@@ -300,6 +301,8 @@ final readonly class UserImportService
                 $result['messages'] = [...$result['messages'], ...$warnings];
                 $result['status'] = 'partial';
             }
+        } catch (UserRefusedException $exception) {
+            $result['messages'][] = $exception->getMessage();
         } catch (UserImportValidationException $exception) {
             // Validation exceptions are raised above with fixed, translatable messages.
             $result['messages'][] = $this->translator->trans($exception->getMessage());

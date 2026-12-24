@@ -23,6 +23,10 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
+use Chamilo\CoreBundle\Service\User\UserChanges;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
@@ -90,6 +94,8 @@ final class UserEditController extends AbstractController
         private readonly UsernameHelper $usernameHelper,
         private readonly CourseMembershipHelper $courseMembershipHelper,
         private readonly StudentBossAssigner $studentBossAssigner,
+        private readonly UserWriter $userWriter,
+        private readonly UserRoleOptions $userRoleOptions,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -232,7 +238,7 @@ final class UserEditController extends AbstractController
             'api_normalize_role_code',
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
-        if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
+        if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
         $newStatus = api_status_from_roles($roles);
@@ -326,14 +332,6 @@ final class UserEditController extends AbstractController
             ExtraFieldEntity::FIELD_TYPE_FILE,
         ];
 
-        // Grouped/geolocation/file values are deliberately kept out of $extra:
-        // UserManager::update_user() applies $extra itself through its own
-        // per-field update_extra_field_value() loop, a narrower code path than
-        // the explicit, well-tested saveFieldValues() call this controller
-        // makes further down. Routing a nested array (grouped selects) or a
-        // raw upload array (file fields) through that narrower path risks a
-        // type error before the explicit call ever runs, for no benefit since
-        // that explicit call re-saves the definitive value anyway.
         $extra = [];
         $extraDeferred = [];
         $removedExtraFiles = [];
@@ -421,44 +419,43 @@ final class UserEditController extends AbstractController
             }
         }
 
-        $pictureUri = null;
         if ('1' === (string) $payload->get('deletePicture', '0')) {
-            UserManager::deleteUserPicture($userId);
+            $this->illustrationRepository->deleteIllustration($user);
         }
 
-        UserManager::update_user(
-            $userId,
-            $firstname,
-            $lastname,
-            $username,
-            $password,
-            $submittedAuthSources,
-            $email,
-            $newStatus,
-            $officialCode,
-            $phone,
-            $pictureUri,
-            $expirationDate,
-            $active,
-            null,
-            0,
-            null,
-            $locale,
-            '',
-            (bool) $sendMail,
-            $resetPassword,
-            $user->getAddress(),
-            $emailTemplate,
-            applyTemporaryPasswordPolicy: true
-        );
+        $newPassword = match ($resetPassword) {
+            1 => api_generate_password(),
+            2 => $password,
+            default => null,
+        };
+
+        try {
+            $this->userWriter->update($user, new UserChanges(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                $newStatus,
+                $active,
+                $locale,
+                $officialCode,
+                $phone,
+                $user->getAddress(),
+                expirationDate: $expirationDate,
+                password: $newPassword,
+                authSources: null === $newPassword ? null : [UserAuthSource::PLATFORM],
+                isTemporary: true,
+                sendMail: (bool) $sendMail,
+                mailTemplates: $emailTemplate
+            ));
+        } catch (UserRefusedException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_CONFLICT);
+        }
 
         $this->studentBossAssigner->assign($userId, array_map('intval', $payload->all('studentBoss')), true);
 
-        $userEntity = $this->userRepository->find($userId);
-        if ($userEntity instanceof User) {
-            $userEntity->setRoles($roles);
-            $this->userRepository->updateUser($userEntity);
-        }
+        $user->setRoles($roles);
+        $this->userRepository->updateUser($user);
 
         $extra['item_id'] = $userId;
         foreach ($extraDeferred as $deferredKey => $deferredValue) {
@@ -472,7 +469,7 @@ final class UserEditController extends AbstractController
             (new ExtraFieldValue('user'))->saveFieldValues($extra);
         } catch (Throwable $exception) {
             // The user's other fields are already saved at this point (see
-            // UserManager::update_user() above) -- only the additional profile
+            // UserWriter::update() above) -- only the additional profile
             // fields failed. Log the real cause (prod hides it from the
             // response) and say so plainly instead of leaking a bare "Error"
             // with no indication of what actually happened.
@@ -508,7 +505,7 @@ final class UserEditController extends AbstractController
             return $this->json(['error' => 'A valid image file is required.'], Response::HTTP_BAD_REQUEST);
         }
 
-        UserManager::update_user_picture($userId, $file, (string) $request->request->get('cropResult', ''));
+        $this->illustrationRepository->addIllustration($user, $user, $file, (string) $request->request->get('cropResult', ''));
 
         return $this->json([
             'success' => true,
@@ -663,7 +660,7 @@ final class UserEditController extends AbstractController
     /**
      * User::getRoles() includes Symfony's implicit base roles (e.g. ROLE_USER), which are not
      * selectable "roleOptions" entries -- feeding them back into the roles[] payload verbatim
-     * would fail UserManager::areRolesAllowedInUserForm() on save. Mirrors the legacy page's
+     * would fail UserRoleOptions::areAllowed() on save. Mirrors the legacy page's
      * own $optionKeyByCanon / $userCanonRoles filtering.
      *
      * @return list<string>
@@ -671,7 +668,7 @@ final class UserEditController extends AbstractController
     private function buildSelectedRoleOptionKeys(User $user): array
     {
         $optionKeyByCanon = [];
-        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $optKey => $label) {
+        foreach ($this->userRoleOptions->getOptions() as $optKey => $label) {
             $optionKeyByCanon[api_normalize_role_code((string) $optKey)] = (string) $optKey;
         }
 
@@ -691,7 +688,7 @@ final class UserEditController extends AbstractController
     private function buildRoleOptions(): array
     {
         $items = [];
-        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $code => $label) {
+        foreach ($this->userRoleOptions->getOptions() as $code => $label) {
             $items[] = ['value' => (string) $code, 'label' => $this->translator->trans((string) $label)];
         }
 

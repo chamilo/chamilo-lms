@@ -331,7 +331,8 @@ function save_data($users, $sendMail = false)
 
                     /** @var ExtraFieldOptions $option */
                     foreach ($optionsByField[$key] as $option) {
-                        if ($option->getDisplayText() === $value) {
+                        // An empty cell must not match an option saved without a label
+                        if ('' !== $value && $option->getDisplayText() === $value) {
                             $value = $option->getValue();
                         }
                     }

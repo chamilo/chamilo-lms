@@ -1,106 +1,79 @@
 <template>
   <section class="space-y-6">
     <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
-
-    <div
       v-if="isLoading"
-      class="rounded-lg border border-gray-20 bg-white p-6 text-center text-gray-600"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading") }}
     </div>
 
+    <BaseMessage
+      v-else-if="hasLoadError"
+      type="danger"
+    >
+      {{ t("An error occurred") }}
+    </BaseMessage>
+
     <template v-else-if="detail">
-      <BaseToolbar>
-        <template #start>
-          <div class="flex flex-wrap items-center gap-2">
-            <BaseButton
-              icon="arrow-left"
-              :label="t('Tickets')"
-              only-icon
-              :route="{ name: 'TicketList', query: listQuery }"
-              size="normal"
-              type="primary"
-            />
+      <SectionHeader :title="detail.ticket.subject || t('Ticket details')">
+        <BaseButton
+          icon="back"
+          :label="t('Tickets')"
+          only-icon
+          :route="{ name: 'TicketList', query: listQuery }"
+          type="tertiary-alternative-text"
+        />
+        <BaseButton
+          :icon="detail.isSubscribed ? 'email-unread' : 'email-plus'"
+          :is-loading="isActionLoading"
+          :label="detail.isSubscribed ? t('Unsubscribe') : t('Subscribe')"
+          only-icon
+          :type="detail.isSubscribed ? 'secondary-text' : 'primary-text'"
+          @click="toggleSubscription"
+        />
+        <BaseButton
+          v-if="detail.canClose && Number(detail.ticket.status?.id) !== 4"
+          icon="close"
+          :label="t('Close')"
+          only-icon
+          type="danger-text"
+          @click="confirmClose"
+        />
+        <BaseButton
+          v-if="detail.isAdmin"
+          icon="tracking"
+          :label="t('Assignment history')"
+          only-icon
+          type="secondary-text"
+          @click="historyVisible = true"
+        />
+      </SectionHeader>
 
-            <BaseButton
-              :icon="detail.isSubscribed ? 'email-unread' : 'email-plus'"
-              :is-loading="isActionLoading"
-              :label="detail.isSubscribed ? t('Unsubscribe') : t('Subscribe')"
-              only-icon
-              size="normal"
-              :type="detail.isSubscribed ? 'secondary' : 'primary'"
-              @click="toggleSubscription"
-            />
-
-            <BaseButton
-              v-if="detail.canClose && Number(detail.ticket.status?.id) !== 4"
-              icon="close"
-              :label="t('Close')"
-              only-icon
-              size="normal"
-              type="danger"
-              @click="confirmClose"
-            />
-
-            <BaseButton
-              v-if="detail.isAdmin"
-              icon="tracking"
-              :label="t('Assignment history')"
-              only-icon
-              size="normal"
-              type="secondary"
-              @click="historyVisible = true"
-            />
-          </div>
-        </template>
-      </BaseToolbar>
-
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 text-sm text-gray-600">
-              <BaseIcon
-                icon="ticket"
-                size="small"
-              />
-              <span>{{ t("Ticket number") }}: {{ detail.ticket.code }}</span>
-            </div>
-            <h1 class="mt-2 break-words text-2xl font-semibold text-gray-90">
-              {{ detail.ticket.subject }}
-            </h1>
-          </div>
-
-          <span
-            class="inline-flex self-start rounded-full px-3 py-1 text-sm font-medium"
-            :class="statusClass(detail.ticket.status?.code)"
-          >
-            {{ detail.ticket.status?.title || "-" }}
-          </span>
+      <article>
+        <div class="flex flex-wrap items-center gap-3">
+          <BaseTag
+            :label="detail.ticket.status?.title || '-'"
+            :type="ticketStatusType(detail.ticket.status?.code)"
+          />
         </div>
 
         <dl class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Project") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">{{ detail.ticket.project?.title || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Project") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">{{ detail.ticket.project?.title || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Category") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">{{ detail.ticket.category?.title || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Category") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">{{ detail.ticket.category?.title || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Priority") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">{{ detail.ticket.priority?.title || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Priority") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">{{ detail.ticket.priority?.title || "-" }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Created by") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Created by") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">
               <a
                 v-if="detail.ticket.creator?.profileUrl"
                 class="text-primary hover:underline"
@@ -112,14 +85,14 @@
             </dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Roles") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Roles") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">
               {{ detail.ticket.creator?.roles?.map(formatCreatorRole).join(", ") || "-" }}
             </dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Assigned to") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Assigned to") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">
               <span v-if="detail.ticket.assignee">
                 {{ detail.ticket.assignee.fullName || detail.ticket.assignee.username }}
               </span>
@@ -127,20 +100,20 @@
             </dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Created") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">{{ formatDate(detail.ticket.createdAt) }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Created") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">{{ formatDate(detail.ticket.createdAt) }}</dd>
           </div>
           <div>
-            <dt class="text-sm font-medium text-gray-600">{{ t("Last update") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">{{ formatDate(detail.ticket.updatedAt) }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Last update") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">{{ formatDate(detail.ticket.updatedAt) }}</dd>
           </div>
           <div v-if="detail.ticket.session">
-            <dt class="text-sm font-medium text-gray-600">{{ t("Session") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">{{ detail.ticket.session.title || "-" }}</dd>
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Session") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">{{ detail.ticket.session.title || "-" }}</dd>
           </div>
           <div v-if="detail.ticket.course">
-            <dt class="text-sm font-medium text-gray-600">{{ t("Course") }}</dt>
-            <dd class="mt-1 text-sm text-gray-90">
+            <dt class="text-body-2 font-semibold text-gray-90">{{ t("Course") }}</dt>
+            <dd class="mt-1 text-body-2 text-gray-90">
               <router-link
                 class="text-primary hover:underline"
                 :to="detail.ticket.course.url"
@@ -157,22 +130,26 @@
         >
           <a
             v-if="detail.ticket.exercise"
-            class="text-sm font-medium text-primary hover:underline"
+            class="text-body-2 font-semibold text-primary hover:underline"
             :href="detail.ticket.exercise.url"
           >
             {{ t("Test") }} #{{ detail.ticket.exercise.id }}
           </a>
           <a
             v-if="detail.ticket.learningPath"
-            class="text-sm font-medium text-primary hover:underline"
+            class="text-body-2 font-semibold text-primary hover:underline"
             :href="detail.ticket.learningPath.url"
           >
             {{ t("Learning path") }} #{{ detail.ticket.learningPath.id }}
           </a>
         </div>
 
-        <div class="mt-6 border-t border-gray-20 pt-6">
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Description") }}</h2>
+        <div class="mt-6">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Description')"
+            size="3"
+          />
           <div
             class="prose mt-3 max-w-none"
             dir="auto"
@@ -182,27 +159,28 @@
       </article>
 
       <section class="space-y-4">
-        <h2 class="text-xl font-semibold text-gray-90">{{ t("Message") }} ({{ detail.messages.length }})</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${t('Message')} (${detail.messages.length})`"
+          size="3"
+        />
 
         <article
           v-for="message in detail.messages"
           :id="`message-${message.number}`"
           :key="message.id"
-          class="rounded-xl border border-gray-20 bg-white p-5 shadow-sm"
         >
-          <header
-            class="flex flex-col gap-2 border-b border-gray-20 pb-3 sm:flex-row sm:items-start sm:justify-between"
-          >
+          <header class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p class="font-semibold text-gray-90">
                 {{ message.author.fullName || message.author.username }}
               </p>
-              <p class="text-sm text-gray-600">
+              <p class="text-body-2 text-gray-90">
                 {{ formatDate(message.createdAt) }}
               </p>
             </div>
             <a
-              class="text-sm font-medium text-primary hover:underline"
+              class="text-body-2 font-semibold text-primary hover:underline"
               :href="`#message-${message.number}`"
             >
               #{{ message.number }}
@@ -211,7 +189,7 @@
 
           <p
             v-if="message.subject"
-            class="mt-4 text-sm font-semibold text-gray-90"
+            class="mt-4 text-body-2 font-semibold text-gray-90"
           >
             {{ t("Subject") }}: {{ message.subject }}
           </p>
@@ -225,16 +203,20 @@
 
           <div
             v-if="message.attachments.length"
-            class="mt-4 border-t border-gray-20 pt-4"
+            class="mt-4"
           >
-            <h3 class="text-sm font-semibold text-gray-90">{{ t("Attachments") }}</h3>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('Attachments')"
+              size="4"
+            />
             <ul class="mt-2 space-y-2">
               <li
                 v-for="attachment in message.attachments"
                 :key="attachment.id"
               >
                 <a
-                  class="inline-flex items-center gap-2 text-sm text-primary hover:underline"
+                  class="inline-flex items-center gap-2 text-body-2 text-primary hover:underline"
                   :href="attachment.url"
                 >
                   <BaseIcon
@@ -249,56 +231,52 @@
         </article>
       </section>
 
-      <section
+      <BaseMessage
         v-if="detail.confirmationPending && detail.canConfirm"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-5"
-        aria-labelledby="ticket-confirmation-title"
+        :title="t('Was this answer satisfactory?')"
+        type="info"
+        variant="card"
       >
-        <h2
-          id="ticket-confirmation-title"
-          class="text-lg font-semibold text-gray-90"
-        >
-          {{ t("Was this answer satisfactory?") }}
-        </h2>
-        <p class="mt-2 text-sm text-gray-700">
-          {{ t("If you are certain, the ticket will be closed.") }}
-        </p>
+        <p>{{ t("If you are certain, the ticket will be closed.") }}</p>
         <div class="mt-3 flex flex-wrap items-center gap-2">
-          <BaseButton
-            icon="check"
-            :disabled="isConfirmationLoading"
-            :is-loading="isConfirmationLoading && pendingConfirmationValue === true"
-            :label="t('Yes')"
-            size="small"
-            type="success-text"
-            @click="respondToConfirmation(true)"
-          />
           <BaseButton
             icon="close"
             :disabled="isConfirmationLoading"
             :is-loading="isConfirmationLoading && pendingConfirmationValue === false"
             :label="t('No')"
             size="small"
-            type="danger-text"
+            type="tertiary-alternative"
             @click="respondToConfirmation(false)"
           />
+          <BaseButton
+            icon="check"
+            :disabled="isConfirmationLoading"
+            :is-loading="isConfirmationLoading && pendingConfirmationValue === true"
+            :label="t('Yes')"
+            size="small"
+            type="tertiary"
+            @click="respondToConfirmation(true)"
+          />
         </div>
-      </section>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="Number(detail.ticket.status?.id) === 4"
-        class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700"
-        role="status"
+        type="info"
       >
         {{ t("Ticket closed") }}
-      </div>
+      </BaseMessage>
 
       <form
         v-if="detail.canReply"
-        class="space-y-6 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+        class="space-y-6"
         @submit.prevent="submitReply"
       >
-        <h2 class="text-xl font-semibold text-gray-90">{{ t("Reply") }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Reply')"
+          size="3"
+        />
 
         <div
           v-if="detail.canManage"
@@ -335,17 +313,13 @@
           />
         </div>
 
-        <div
+        <BaseCheckbox
           v-if="detail.canManage && !detail.confirmationPending"
-          class="rounded-lg border border-gray-20 px-4 py-3"
-        >
-          <BaseCheckbox
-            id="ticket-reply-request-confirmation"
-            v-model="reply.requestConfirmation"
-            :label="t('Request confirmation')"
-            name="request_confirmation"
-          />
-        </div>
+          id="ticket-reply-request-confirmation"
+          v-model="reply.requestConfirmation"
+          :label="t('Request confirmation')"
+          name="request_confirmation"
+        />
 
         <BaseInputText
           id="ticket-reply-subject"
@@ -362,27 +336,29 @@
         />
 
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 class="text-base font-semibold text-gray-90">{{ t("Files attachments") }}</h3>
-              <p class="text-sm text-gray-600">
-                {{ t("Size") }}: {{ formatFileSize(detail.maxUploadSize) }} ({{ t("maximum") }})
-              </p>
-            </div>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Files attachments')"
+            size="3"
+          >
             <BaseButton
               v-if="uploadSlots.length < detail.maxAttachments"
               icon="plus"
+              only-icon
               :label="t('Add one more file')"
               size="small"
-              type="primary-text"
+              type="success-text"
               @click="addUploadSlot"
             />
-          </div>
+          </SectionHeader>
+          <small class="mb-4 block text-gray-90">
+            {{ t("Size") }}: {{ formatFileSize(detail.maxUploadSize) }} ({{ t("maximum") }})
+          </small>
 
           <div
             v-for="(slot, index) in uploadSlots"
             :key="slot.id"
-            class="flex flex-wrap items-center gap-2 rounded-lg border border-gray-20 p-3"
+            class="flex flex-wrap items-center gap-2"
           >
             <div class="min-w-0 flex-1">
               <BaseFileUpload
@@ -403,7 +379,7 @@
           </div>
         </div>
 
-        <div class="flex justify-end border-t border-gray-20 pt-4">
+        <div class="flex justify-end">
           <BaseButton
             icon="send"
             :is-loading="isSubmitting"
@@ -420,7 +396,7 @@
       >
         <div
           v-if="detail.assignmentHistory.length === 0"
-          class="text-sm text-gray-600"
+          class="text-body-2 text-gray-90"
         >
           {{ t("No results found") }}
         </div>
@@ -431,12 +407,11 @@
           <div
             v-for="item in detail.assignmentHistory"
             :key="item.id"
-            class="rounded-lg border border-gray-20 p-3"
           >
-            <p class="font-medium text-gray-90">
+            <p class="font-semibold text-gray-90">
               {{ item.assignee?.fullName || item.assignee?.username || t("Unassigned") }}
             </p>
-            <p class="mt-1 text-sm text-gray-600">
+            <p class="mt-1 text-body-2 text-gray-90">
               {{ formatDate(item.assignedAt) }} ·
               {{ item.actor?.fullName || item.actor?.username || "-" }}
             </p>
@@ -460,11 +435,14 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useNotification } from "../../composables/notification"
 import ticketService from "../../services/ticketService"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
+import { ticketStatusType } from "./ticketStatus"
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -505,13 +483,13 @@ function formatCreatorRole(role) {
     .replace(/\b\w/g, (character) => character.toUpperCase())
 }
 
+const hasLoadError = ref(false)
 const isLoading = ref(false)
 const isSubmitting = ref(false)
 const isActionLoading = ref(false)
 const isConfirmationLoading = ref(false)
 const pendingConfirmationValue = ref(null)
 const statusBeforeConfirmation = ref(null)
-const errorMessage = ref("")
 const historyVisible = ref(false)
 const selectedAssignee = ref(null)
 const uploadSlots = ref([{ id: 1, file: null }])
@@ -563,13 +541,14 @@ onMounted(loadDetail)
 
 async function loadDetail() {
   const ticketId = Number(route.params.id || 0)
+  hasLoadError.value = false
+
   if (!ticketId) {
-    errorMessage.value = t("An error occurred")
+    hasLoadError.value = true
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     detail.value = await ticketService.getDetail(ticketId)
@@ -589,7 +568,7 @@ async function loadDetail() {
     uploadSlots.value = [{ id: nextUploadId++, file: null }]
   } catch (error) {
     console.error("[TicketDetail] Failed to load ticket", error)
-    errorMessage.value = t("An error occurred")
+    hasLoadError.value = true
     detail.value = null
   } finally {
     isLoading.value = false
@@ -758,21 +737,5 @@ function formatFileSize(bytes) {
   const index = Math.min(Math.floor(Math.log(value) / Math.log(1024)), units.length - 1)
   const normalized = value / 1024 ** index
   return `${normalized.toFixed(index === 0 ? 0 : 1)} ${units[index]}`
-}
-
-function statusClass(code) {
-  switch (String(code || "")) {
-    case "1":
-      return "bg-blue-100 text-blue-700"
-    case "2":
-    case "3":
-      return "bg-yellow-100 text-yellow-800"
-    case "4":
-      return "bg-gray-100 text-gray-700"
-    case "5":
-      return "bg-green-100 text-green-700"
-    default:
-      return "bg-gray-100 text-gray-700"
-  }
 }
 </script>

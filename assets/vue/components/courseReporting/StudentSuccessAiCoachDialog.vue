@@ -16,12 +16,14 @@
 
       <div class="rounded-lg border border-gray-25 bg-gray-10 p-4">
         <div class="flex items-start gap-3">
-          <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <span
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-info-light text-primary"
+          >
             <i class="mdi mdi-robot text-xl" />
           </span>
           <div class="min-w-0">
             <div class="font-semibold">{{ learner?.fullName || t("Learner") }}</div>
-            <div class="text-sm text-gray-50">{{ courseTitle }}</div>
+            <div class="text-body-2 text-gray-90">{{ courseTitle }}</div>
           </div>
         </div>
       </div>
@@ -66,7 +68,7 @@
         <div class="space-y-2">
           <label
             for="student-success-teacher-prompt"
-            class="block text-sm font-semibold"
+            class="block text-body-2 font-semibold"
           >
             {{ t("Additional instructions for the AI coach") }}
           </label>
@@ -79,12 +81,12 @@
             :placeholder="t('Example: This learner has difficulty maintaining attention. Suggest shorter activities and more frequent checks for understanding.')"
             rows="5"
           />
-          <div class="text-end text-xs text-gray-50">{{ teacherPrompt.length }} / 6000</div>
+          <div class="text-end text-caption text-gray-90">{{ teacherPrompt.length }} / 6000</div>
         </div>
 
-        <div
+        <BaseMessage
           v-if="isAnalyzing"
-          class="rounded-lg border border-primary/20 bg-primary/5 p-5"
+          type="info"
         >
           <div
             class="flex items-center justify-start gap-4 text-start"
@@ -92,19 +94,19 @@
             aria-live="polite"
           >
             <span
-              class="inline-flex h-9 w-9 shrink-0 items-center justify-center text-primary"
+              class="inline-flex h-9 w-9 shrink-0 items-center justify-center"
               aria-hidden="true"
             >
               <i class="mdi mdi-loading mdi-spin mdi-24px" />
             </span>
             <div class="min-w-0 text-start">
               <div class="font-semibold">{{ statusMessage }}</div>
-              <div class="mt-1 text-sm text-gray-50">
+              <div class="mt-1 text-body-2 text-gray-90">
                 {{ t("Keep this window open while Chamilo prepares the recommendation.") }}
               </div>
             </div>
           </div>
-        </div>
+        </BaseMessage>
 
         <Message
           v-if="analysisCompleted && messageSent"
@@ -131,7 +133,7 @@
               <h3 class="text-lg font-semibold">{{ t("Student success recommendation") }}</h3>
               <p
                 v-if="generatedAt"
-                class="mt-1 text-xs text-gray-50"
+                class="mt-1 text-caption text-gray-90"
               >
                 {{ t("Generated") }}: {{ formatDateTime(generatedAt) }}
               </p>
@@ -170,10 +172,10 @@
               :key="`${section.key}-${index}`"
               class="rounded-lg bg-gray-10 p-4"
             >
-              <p class="font-medium">{{ item.recommendation }}</p>
+              <p class="font-semibold">{{ item.recommendation }}</p>
               <p
                 v-if="item.rationale"
-                class="mt-2 text-sm leading-6 text-gray-70"
+                class="mt-2 text-body-2 leading-6 text-gray-90"
               >
                 {{ item.rationale }}
               </p>
@@ -182,10 +184,10 @@
                 v-if="item.sources?.length"
                 class="mt-3"
               >
-                <div class="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="mb-1 text-caption font-semibold uppercase tracking-wide text-gray-90">
                   {{ t("Evidence") }}
                 </div>
-                <ul class="space-y-1 text-sm">
+                <ul class="space-y-1 text-body-2">
                   <li
                     v-for="source in item.sources"
                     :key="source.id"
@@ -238,6 +240,7 @@ import { computed, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 import studentSuccessService from "../../services/studentSuccessService"
 
 const visible = defineModel("visible", {

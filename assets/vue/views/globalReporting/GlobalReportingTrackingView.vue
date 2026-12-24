@@ -24,8 +24,8 @@
         :to="trackingTabRoute(tab.key)"
         :title="t(tab.label)"
         :class="[
-          'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-sm transition',
-          activeView === tab.key ? 'bg-primary text-white shadow-sm' : 'text-gray-700 hover:bg-gray-15',
+          'inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl px-4 py-2 text-body-2 transition',
+          activeView === tab.key ? 'bg-primary text-white shadow-sm' : 'text-gray-90 hover:bg-gray-15',
         ]"
       >
         <BaseIcon :icon="tab.icon" />
@@ -94,7 +94,7 @@
               v-for="column in report.columns"
               :key="column.key"
               :field="column.key"
-              :body-class="column.type === 'pass-threshold' ? 'bg-yellow-100' : ''"
+              :body-class="column.type === 'pass-threshold' ? 'bg-warning-light' : ''"
             >
               <template #header>
                 <span v-if="column.type === 'pass-threshold'"> {{ t(column.label, [scoreThreshold]) }}% </span>

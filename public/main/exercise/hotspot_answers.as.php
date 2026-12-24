@@ -50,8 +50,7 @@ if (!api_is_allowed_to_edit(null, true)) {
     }
 
     // The question must be one of those the learner got in this attempt.
-    $attemptQuestionIds = array_map('intval', explode(',', (string) ($trackExerciseInfo['data_tracking'] ?? '')));
-    if (!in_array((int) $questionId, $attemptQuestionIds, true)) {
+    if (!ExerciseLib::questionBelongsToAttempt($questionId, $trackExerciseInfo)) {
         api_not_allowed();
     }
 }

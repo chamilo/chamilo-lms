@@ -6692,6 +6692,28 @@ EOT;
         );
     }
 
+    /**
+     * Tells whether a question is one of those the learner got in an attempt (track_e_exercises row).
+     * Old attempts may have no question list (data_tracking): for them, any question of the test is accepted.
+     */
+    public static function questionBelongsToAttempt(int $questionId, array $attemptInfo): bool
+    {
+        if ($questionId <= 0) {
+            return false;
+        }
+
+        if (!empty($attemptInfo['data_tracking'])) {
+            return in_array($questionId, array_map('intval', explode(',', (string) $attemptInfo['data_tracking'])), true);
+        }
+
+        $found = Database::getManager()->getConnection()->fetchOne(
+            'SELECT 1 FROM c_quiz_rel_question WHERE quiz_id = :quiz AND question_id = :question LIMIT 1',
+            ['quiz' => (int) ($attemptInfo['exe_exo_id'] ?? 0), 'question' => $questionId]
+        );
+
+        return false !== $found;
+    }
+
     public static function scorePassed($score, $total)
     {
         $compareResult = bccomp($score, $total, 3);

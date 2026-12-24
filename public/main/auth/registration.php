@@ -1349,7 +1349,7 @@ if ($form->validate()) {
     $extras = [];
     $extraParams = [];
     foreach ($values as $key => $value) {
-        if ('extra_' === substr($key, 0, 6)) {
+        if ('extra_' === substr($key, 0, 6) && $form->elementExists($key)) {
             $extras[substr($key, 6)] = $value;
             $extraParams[$key] = $value;
         }

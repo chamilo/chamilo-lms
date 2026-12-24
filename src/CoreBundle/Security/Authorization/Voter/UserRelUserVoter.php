@@ -97,6 +97,11 @@ class UserRelUserVoter extends Voter
                 break;
 
             case self::DELETE:
+                // Human resources, boss and similar relations are managed by administrators only.
+                if (!\in_array($userRelUser->getRelationType(), UserRelUser::EDITABLE_SOCIAL_TYPES, true)) {
+                    break;
+                }
+
                 if ($userRelUser->getUser() === $user) {
                     return true;
                 }

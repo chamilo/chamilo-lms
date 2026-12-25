@@ -315,8 +315,8 @@ function getData($from, $numberOfItems, $column, $direction, $params)
     foreach ($students as $student) {
         $user = [];
         $userId = $student['id'];
-        $user[] = $student['firstname'];
-        $user[] = $student['lastname'];
+        $user[] = htmlspecialchars($student['firstname'], ENT_QUOTES, 'UTF-8');
+        $user[] = htmlspecialchars($student['lastname'], ENT_QUOTES, 'UTF-8');
         $user[] = $student['username'];
 
         $lpTimeList = [];

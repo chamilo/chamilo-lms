@@ -251,6 +251,14 @@ class CourseChatUtils
                         );
                     }
 
+                    foreach ($fileNode->getResourceLinks() as $link) {
+                        if (ResourceLink::VISIBILITY_DRAFT !== $link->getVisibility()) {
+                            $link->setVisibility(ResourceLink::VISIBILITY_DRAFT);
+                            $em->persist($link);
+                        }
+                    }
+
+
                     if ($rf) {
                         $fs = $nodeRepo->getFileSystem();
                         $fname = $nodeRepo->getFilename($rf);
@@ -265,7 +273,7 @@ class CourseChatUtils
 
                         $docRepo->createFileInFolder(
                             $course, $top, $uploaded, 'Daily chat copy',
-                            ResourceLink::VISIBILITY_PUBLISHED, $session
+                            ResourceLink::VISIBILITY_DRAFT, $session
                         );
                         $em->flush();
                     }
@@ -277,7 +285,7 @@ class CourseChatUtils
 
                     $docRepo->createFileInFolder(
                         $course, $top, $uploaded, 'Daily chat copy',
-                        ResourceLink::VISIBILITY_PUBLISHED, $session
+                        ResourceLink::VISIBILITY_DRAFT, $session
                     );
                     $em->flush();
                 }

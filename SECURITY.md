@@ -6,7 +6,7 @@ The following versions are currently being supported with security updates.
 | Version | Supported          |
 | ------- | ------------------ |
 | 3.0.*   | :white_check_mark: |
-| 2.0.*   | :x: |
+| 2.0.*   | :white_check_mark: |
 | 1.11.44 | (to be released) |
 | 1.11.42 | :white_check_mark: |
 | 1.11.40 | :white_check_mark: |
@@ -91,4 +91,29 @@ resource policy to make a feature work. See the Chamilo 3 administration documen
 
 ## Reporting a Vulnerability
 
-Please follow the instructions at https://github.com/chamilo/chamilo-lms/wiki/security-issues to report vulnerabilities.
+Report it confidentially through the [Security tab](https://github.com/chamilo/chamilo-lms/security/advisories/new)
+("Report a vulnerability"). A proof of concept is welcome: we remove it before we publish the advisory. We
+usually answer within 72 hours. If you get no answer, ping us by opening an issue that only asks us to look
+at your report, without any detail of the vulnerability.
+
+Do not publish details of the vulnerability until a fixed version has been released, and then wait 60 days:
+many portals take a long time to upgrade. Our track record and the rest of the policy are on the
+[security issues](https://github.com/chamilo/chamilo-lms/wiki/security-issues) page of the wiki.
+
+### Members of the team
+
+- **Make the team see it.** An advisory that a member of the team creates is a draft from the start: it
+  skips the triage of private reports, and nobody else may notice it. Add the `chamilo-lms-developers` team
+  to its collaborators.
+- **Keep related work private too.** Until the fix is merged, open no public issue or pull request about the
+  same code, or about another symptom of the same cause, even one that does not mention the vulnerability:
+  a reader who looks at that code can find it. Include such a change in the security fix, or wait. A draft
+  pull request is public too.
+- **Advisory.** Package `chamilo/chamilo-lms` (Composer), CWE and CVSS. Check every supported branch
+  (`1.11.x`, `2.0`, `3.0`, `master`), and give one affected range per affected branch, with its first fixed
+  version, e.g. `>= 2.0.0, <= 2.0.4` fixed in `2.0.5`. End the title with those versions, e.g.
+  `(< 1.11.44, < 2.0.5, < 3.0.3, < 3.1.0)`, `master` being the next minor version.
+- **Fix.** One pull request per affected branch, based on that branch, from a branch named
+  `sec/ghsa-<first 4 characters of the ID>-<branch>` (e.g. `sec/ghsa-9ffg-3.0`), and titled
+  `Security: <short description> (GHSA-xxxx-xxxx-xxxx)`. The title, description and commit messages name
+  the flaw, but contain no exploit detail. Then ask the reporter, in the advisory, to confirm the fix.

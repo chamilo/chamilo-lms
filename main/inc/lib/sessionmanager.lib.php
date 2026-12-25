@@ -5725,7 +5725,7 @@ class SessionManager
                                         }
                                         $savedCoaches[] = $coach_id;
                                     } else {
-                                        $error_message .= get_lang('UserDoesNotExist').' : '.$course_coach.$eol;
+                                        $error_message .= get_lang('UserDoesNotExist').' : '.Security::remove_XSS($course_coach).$eol;
                                     }
                                 }
                             }
@@ -6009,7 +6009,7 @@ class SessionManager
                                             }
                                             $savedCoaches[] = $coach_id;
                                         } else {
-                                            $error_message .= get_lang('UserDoesNotExist').' : '.$course_coach.$eol;
+                                            $error_message .= get_lang('UserDoesNotExist').' : '.Security::remove_XSS($course_coach).$eol;
                                         }
                                     }
                                 }
@@ -6032,7 +6032,7 @@ class SessionManager
                                         $logger->addInfo("Adding student: user #$user_id ($user) to course: '$course_code' and session #$session_id");
                                     }
                                 } else {
-                                    $error_message .= get_lang('UserDoesNotExist').': '.$user.$eol;
+                                    $error_message .= get_lang('UserDoesNotExist').': '.Security::remove_XSS($user).$eol;
                                 }
                             }
                         }
@@ -10316,7 +10316,7 @@ class SessionManager
             $classIdByName = $usergroup->getIdByName($className);
 
             if (empty($classIdByName)) {
-                $error_message .= sprintf(get_lang('ClassNameXDoesntExists'), $className).'<br>';
+                $error_message .= sprintf(get_lang('ClassNameXDoesntExists'), Security::remove_XSS($className)).'<br>';
                 continue;
             }
 

@@ -80,7 +80,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                                     break;
                                 default:
                                     $status = 5;
-                                    $error_message .= get_lang('StudentStatusWasGivenTo').' : '.$username.'<br />';
+                                    $error_message .= get_lang('StudentStatusWasGivenTo').' : '.Security::remove_XSS($username).'<br />';
                             }
 
                             $result = UserManager::create_user(
@@ -119,7 +119,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                                     break;
                                 default:
                                     $status = 5;
-                                    $error_message .= get_lang('StudentStatusWasGivenTo').' : '.$username.'<br />';
+                                    $error_message .= get_lang('StudentStatusWasGivenTo').' : '.Security::remove_XSS($username).'<br />';
                             }
 
                             $userId = UserManager::get_user_id_from_username($username);
@@ -197,7 +197,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                         if (!empty($coach)) {
                             $coach_id = UserManager::get_user_id_from_username($coach);
                             if ($coach_id === false) {
-                                $error_message .= get_lang('UserDoesNotExist').' : '.$coach.'<br />';
+                                $error_message .= get_lang('UserDoesNotExist').' : '.Security::remove_XSS($coach).'<br />';
                                 // Forcing the coach id if user does not exist.
                                 $coach_id = api_get_user_id();
                             }
@@ -212,7 +212,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                         if (!empty($date_start)) {
                             list($year_start, $month_start, $day_start) = explode('/', $date_start);
                             if (empty($year_start) || empty($month_start) || empty($day_start)) {
-                                $error_message .= get_lang('WrongDate').' : '.$date_start.'<br />';
+                                $error_message .= get_lang('WrongDate').' : '.Security::remove_XSS($date_start).'<br />';
                                 break;
                             } else {
                                 $time_start = mktime(0, 0, 0, $month_start, $day_start, $year_start);
@@ -222,14 +222,14 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                             if (!empty($date_start)) {
                                 list($year_end, $month_end, $day_end) = explode('/', $date_end);
                                 if (empty($year_end) || empty($month_end) || empty($day_end)) {
-                                    $error_message .= get_lang('Error').' : '.$date_end.'<br />';
+                                    $error_message .= get_lang('Error').' : '.Security::remove_XSS($date_end).'<br />';
                                     break;
                                 } else {
                                     $time_end = mktime(0, 0, 0, $month_end, $day_end, $year_end);
                                 }
                             }
                             if ($time_end - $time_start < 0) {
-                                $error_message .= get_lang('StartDateShouldBeBeforeEndDate').' : '.$date_end.'<br />';
+                                $error_message .= get_lang('StartDateShouldBeBeforeEndDate').' : '.Security::remove_XSS($date_end).'<br />';
                             }
                         }
 
@@ -377,7 +377,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                                                 status = 2 ";
                                         $rs_coachs = Database::query($sql);
                                     } else {
-                                        $error_message .= get_lang('UserDoesNotExist').' : '.$course_coach.'<br />';
+                                        $error_message .= get_lang('UserDoesNotExist').' : '.Security::remove_XSS($course_coach).'<br />';
                                     }
                                 }
 
@@ -403,7 +403,7 @@ if (isset($_POST['formSent']) && $_POST['formSent']) {
                                         $rs_users = Database::query($sql);
                                         $users_in_course_counter++;
                                     } else {
-                                        $error_message .= get_lang('UserDoesNotExist').' : '.$username.'<br />';
+                                        $error_message .= get_lang('UserDoesNotExist').' : '.Security::remove_XSS($username).'<br />';
                                     }
                                 }
                                 $sql = "UPDATE $tbl_session_course SET nbr_users='$users_in_course_counter' WHERE c_id='$courseId'";

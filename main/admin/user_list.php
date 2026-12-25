@@ -496,10 +496,10 @@ function get_user_data($from, $number_of_items, $column, $direction)
             $users[] = [
                 $user[0], // id
                 $photo,
-                $user[1],
+                Security::remove_XSS($user[1]),
                 $user[2],
                 $user[3],
-                $user[4], // username
+                Security::remove_XSS($user[4]), // username
                 $user[5], // email
                 $user[6],
                 $user[7], // active
@@ -513,10 +513,10 @@ function get_user_data($from, $number_of_items, $column, $direction)
             $users[] = [
                 $user[0], // id
                 $photo,
-                $user[1],
+                Security::remove_XSS($user[1]),
                 $user[2],
                 $user[3],
-                $user[4], // username
+                Security::remove_XSS($user[4]), // username
                 $user[5], // email
                 $user[6],
                 $user[7], // active
@@ -555,7 +555,7 @@ function user_filter($name, $params, $row)
 {
     $name = cut($name, 26);
 
-    return '<a href="'.api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$row[0].'">'.$name.'</a>';
+    return '<a href="'.api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$row[0].'">'.Security::remove_XSS($name).'</a>';
 }
 
 /**

@@ -11,10 +11,13 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CForum;
+use Chamilo\CourseBundle\Entity\CForumAttachment;
 use Chamilo\CourseBundle\Entity\CForumPost;
 use Chamilo\CourseBundle\Entity\CForumThread;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
+use Chamilo\CourseBundle\Repository\CForumAttachmentRepository;
 use Chamilo\CourseBundle\Repository\CForumPostRepository;
 use Chamilo\CourseBundle\Repository\CForumRepository;
 use Chamilo\CourseBundle\Repository\CForumThreadRepository;
@@ -187,6 +190,130 @@ final class ForumGroupPrivacyApiSecurityTest extends AbstractApiTest
     }
 
     /**
+     * The application links a group forum to its course only, and a thread written from the general
+     * forum tool has no group link either: the group is only in the forum. Leaving the gid out, or
+     * sending the gid of another group, must not open the forum.
+     */
+    public function testNonMemberCannotReachPrivateGroupForumWithoutItsGroup(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PRIVATE, false);
+        $otherGroup = $this->createGroupWithMember($ctx['course'], $ctx['teacher'], $ctx['outsider'], CGroup::TOOL_PRIVATE);
+
+        foreach (['', '&gid='.$otherGroup->getIid()] as $group) {
+            $answers = $this->reachForum($ctx, $ctx['outsider'], $group);
+            self::assertSame(
+                array_fill_keys(array_keys($answers), 'denied'),
+                $answers,
+                'With the group parameter "'.$group.'"'
+            );
+        }
+    }
+
+    public function testTutorOfAnotherGroupCannotReachPrivateGroupForum(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PRIVATE, false);
+        $otherGroup = $this->createGroupWithMember($ctx['course'], $ctx['teacher'], $ctx['member'], CGroup::TOOL_PRIVATE);
+        $this->addTutor($otherGroup, $ctx['course'], $ctx['outsider']);
+
+        $answers = $this->reachForum($ctx, $ctx['outsider'], '&gid='.$otherGroup->getIid());
+        self::assertSame(array_fill_keys(array_keys($answers), 'denied'), $answers);
+    }
+
+    public function testMemberTutorAndTeacherReachPrivateGroupForumWithoutItsGroup(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PRIVATE, false);
+        $tutor = $this->createUser('fgp_tutor_'.uniqid());
+        $ctx['course']->addUserAsStudent($tutor);
+        $this->addTutor($ctx['group'], $ctx['course'], $tutor);
+
+        foreach (['member' => $ctx['member'], 'tutor' => $tutor, 'teacher' => $ctx['teacher']] as $role => $user) {
+            $answers = $this->reachForum($ctx, $user, '');
+            self::assertSame(array_fill_keys(array_keys($answers), 'open'), $answers, 'As '.$role);
+        }
+    }
+
+    public function testNonMemberReachesPublicGroupForumWithoutItsGroup(): void
+    {
+        $ctx = $this->bootstrapGroupForum(CGroup::TOOL_PUBLIC, false);
+
+        $answers = $this->reachForum($ctx, $ctx['outsider'], '');
+        self::assertSame(array_fill_keys(array_keys($answers), 'open'), $answers);
+    }
+
+    /**
+     * Tries every way to read a group forum, or to receive its messages, without the group.
+     *
+     * @param array<string, mixed> $ctx
+     *
+     * @return array<string, string> 'open' or 'denied' per endpoint
+     */
+    private function reachForum(array $ctx, User $user, string $group): array
+    {
+        $token = $this->getUserTokenFromUser($user);
+        $query = '?cid='.$ctx['course']->getId().$group;
+        $forumId = $ctx['forum']->getIid();
+        $threadId = $ctx['thread']->getIid();
+        $title = $ctx['forum']->getTitle();
+        $parentNodeId = $ctx['forum']->getResourceNode()?->getParent()?->getId();
+
+        $reads = [
+            'forums' => ['/api/forums'.$query.'&resourceNode_parent='.$parentNodeId, $title],
+            'forum' => ['/api/forums/'.$forumId.$query, $title],
+            'threads' => ['/api/forum_threads'.$query.'&forum=/api/forums/'.$forumId, 'Group thread'],
+            'thread' => ['/api/forum_threads/'.$threadId.$query, 'Group thread'],
+            'thread posts' => ['/api/forum_threads/'.$threadId.'/posts'.$query.'&forumId='.$forumId, 'CONFIDENTIAL'],
+            'posts' => ['/api/forum_posts'.$query.'&thread=/api/forum_threads/'.$threadId, 'CONFIDENTIAL'],
+            'post' => ['/api/forum_posts/'.$ctx['post']->getIid().$query, 'CONFIDENTIAL'],
+            'attachments' => ['/api/forum_attachments'.$query, 'confidential.txt'],
+            'attachment' => ['/api/forum_attachments/'.$ctx['attachment']->getIid().$query, 'confidential.txt'],
+            'search' => ['/api/forum/search'.$query.'&q=CONFIDENTIAL', 'CONFIDENTIAL'],
+        ];
+
+        $answers = [];
+        foreach ($reads as $name => [$url, $content]) {
+            $response = $this->createClientWithCredentials($token)->request('GET', $url);
+            $status = $response->getStatusCode();
+            self::assertContains($status, [200, 403], $name.' answered '.$status.' '.$response->getContent(false));
+            $body = $response->getContent(false);
+            if ('search' === $name && 200 === $status) {
+                $answers[$name] = 0 === $response->toArray()['totalItems'] ? 'denied' : 'open';
+
+                continue;
+            }
+            $answers[$name] = 200 === $status && str_contains($body, $content) ? 'open' : 'denied';
+        }
+
+        $writes = [
+            'reply' => ['POST', '/api/forum_posts/reply', ['forumId' => $forumId, 'threadId' => $threadId, 'title' => 'Reply', 'text' => 'Reply']],
+            'forum subscription' => ['PATCH', '/api/forums/'.$forumId.'/toggle-subscription', ['subscribed' => true]],
+            'thread subscription' => ['PATCH', '/api/forum_threads/'.$threadId.'/toggle-subscription', ['subscribed' => true]],
+        ];
+        foreach ($writes as $name => [$method, $url, $json]) {
+            $response = $this->createClientWithCredentials($token)->request($method, $url.$query, [
+                'headers' => ['Content-Type' => 'PATCH' === $method ? 'application/merge-patch+json' : 'application/json'],
+                'json' => $json,
+            ]);
+            $status = $response->getStatusCode();
+            self::assertContains($status, [200, 201, 403], $name.' answered '.$status.' '.$response->getContent(false));
+            $answers[$name] = 403 === $status ? 'denied' : 'open';
+        }
+
+        return $answers;
+    }
+
+    private function addTutor(CGroup $group, Course $course, User $tutor): void
+    {
+        $relation = (new CGroupRelTutor())
+            ->setUser($tutor)
+            ->setGroup($group)
+            ->setCId((int) $course->getId())
+        ;
+        $group->getTutors()->add($relation);
+        $this->getEntityManager()->persist($relation);
+        $this->getEntityManager()->flush();
+    }
+
+    /**
      * Reads the three endpoints the Vue client uses to render a group forum: the forum list, the
      * thread list and the posts of a thread.
      *
@@ -231,10 +358,9 @@ final class ForumGroupPrivacyApiSecurityTest extends AbstractApiTest
      *
      * @return array<string, mixed>
      */
-    private function bootstrapGroupForum(int $forumState): array
+    private function bootstrapGroupForum(int $forumState, bool $linkToGroup = true): array
     {
         $suffix = uniqid();
-        $em = $this->getEntityManager();
         $courseRepo = self::getContainer()->get(CourseRepository::class);
         $forumRepo = self::getContainer()->get(CForumRepository::class);
         $threadRepo = self::getContainer()->get(CForumThreadRepository::class);
@@ -251,8 +377,75 @@ final class ForumGroupPrivacyApiSecurityTest extends AbstractApiTest
         $course->addUserAsStudent($outsider);
         $courseRepo->update($course);
 
+        $group = $this->createGroupWithMember($course, $teacher, $member, $forumState);
+        $linkGroup = $linkToGroup ? $group : null;
+
+        $forum = (new CForum())
+            ->setTitle('Group forum '.$suffix)
+            ->setForumOfGroup((string) $group->getIid())
+            ->setForumGroupPublicPrivate(CGroup::TOOL_PUBLIC === $forumState ? 'public' : 'private')
+            ->setParent($course)
+            ->setCreator($teacher)
+            ->addCourseLink($course, null, $linkGroup)
+        ;
+        $forumRepo->create($forum);
+
+        $thread = (new CForumThread())
+            ->setTitle('Group thread '.$suffix)
+            ->setForum($forum)
+            ->setThreadDate(new DateTime())
+            ->setUser($teacher)
+            ->setParent($forum)
+            ->setCreator($teacher)
+            ->addCourseLink($course, null, $linkGroup)
+        ;
+        $threadRepo->create($thread);
+
+        $post = (new CForumPost())
+            ->setTitle('Group post '.$suffix)
+            ->setPostText('CONFIDENTIAL group content')
+            ->setThread($thread)
+            ->setForum($forum)
+            ->setUser($teacher)
+            ->setPostDate(new DateTime())
+            ->setVisible(true)
+            ->setStatus(CForumPost::STATUS_VALIDATED)
+            ->setParent($thread)
+            ->setCreator($teacher)
+            ->addCourseLink($course, null, $linkGroup)
+        ;
+        $postRepo->create($post);
+
+        $attachment = (new CForumAttachment())
+            ->setCId((int) $course->getId())
+            ->setPath('confidential.txt')
+            ->setFilename('confidential.txt')
+            ->setSize(1)
+            ->setPost($post)
+            ->setParent($post)
+            ->setCreator($teacher)
+            ->addCourseLink($course, null, $linkGroup)
+        ;
+        self::getContainer()->get(CForumAttachmentRepository::class)->create($attachment);
+
+        return [
+            'course' => $course,
+            'group' => $group,
+            'forum' => $forum,
+            'thread' => $thread,
+            'post' => $post,
+            'attachment' => $attachment,
+            'teacher' => $teacher,
+            'member' => $member,
+            'outsider' => $outsider,
+        ];
+    }
+
+    private function createGroupWithMember(Course $course, User $teacher, User $member, int $forumState): CGroup
+    {
+        $em = $this->getEntityManager();
         $group = (new CGroup())
-            ->setTitle('Forum group '.$suffix)
+            ->setTitle('Forum group '.uniqid())
             ->setParent($course)
             ->setCreator($teacher)
             ->setMaxStudent(100)
@@ -270,50 +463,6 @@ final class ForumGroupPrivacyApiSecurityTest extends AbstractApiTest
         );
         $em->flush();
 
-        $forum = (new CForum())
-            ->setTitle('Group forum '.$suffix)
-            ->setForumOfGroup((string) $group->getIid())
-            ->setForumGroupPublicPrivate(CGroup::TOOL_PUBLIC === $forumState ? 'public' : 'private')
-            ->setParent($course)
-            ->setCreator($teacher)
-            ->addCourseLink($course, null, $group)
-        ;
-        $forumRepo->create($forum);
-
-        $thread = (new CForumThread())
-            ->setTitle('Group thread '.$suffix)
-            ->setForum($forum)
-            ->setThreadDate(new DateTime())
-            ->setUser($teacher)
-            ->setParent($forum)
-            ->setCreator($teacher)
-            ->addCourseLink($course, null, $group)
-        ;
-        $threadRepo->create($thread);
-
-        $post = (new CForumPost())
-            ->setTitle('Group post '.$suffix)
-            ->setPostText('CONFIDENTIAL group content')
-            ->setThread($thread)
-            ->setForum($forum)
-            ->setUser($teacher)
-            ->setPostDate(new DateTime())
-            ->setVisible(true)
-            ->setStatus(CForumPost::STATUS_VALIDATED)
-            ->setParent($thread)
-            ->setCreator($teacher)
-            ->addCourseLink($course, null, $group)
-        ;
-        $postRepo->create($post);
-
-        return [
-            'course' => $course,
-            'group' => $group,
-            'forum' => $forum,
-            'thread' => $thread,
-            'teacher' => $teacher,
-            'member' => $member,
-            'outsider' => $outsider,
-        ];
+        return $group;
     }
 }

@@ -35,11 +35,11 @@ class MessageRepositoryTest extends AbstractApiTest
 
         $this->createUser('to');
         $receiverUserIri = $this->findIriBy(User::class, ['username' => 'to']);
-        $receiverUserToken = $this->getUserToken(['username' => 'to', 'password' => 'to']);
+        $receiverUserToken = $this->getUserToken(['username' => 'to', 'password' => 'to'], true);
 
         $this->createUser('cc');
         $receiverCopyUserIri = $this->findIriBy(User::class, ['username' => 'cc']);
-        $receiverCopyUserToken = $this->getUserToken(['username' => 'cc', 'password' => 'cc']);
+        $receiverCopyUserToken = $this->getUserToken(['username' => 'cc', 'password' => 'cc'], true);
 
         $response = $this
             ->createClientWithCredentials($fromUserToken)

@@ -4202,7 +4202,7 @@ class Exercise
                                         }
                                     }
                                 }
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                 $listCorrectAnswers['student_score'][$i] = $isAnswerCorrect;
                             }
                         } else {
@@ -4263,7 +4263,7 @@ class Exercise
                                         }
                                     }
                                 }
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                 $listCorrectAnswers['student_score'][$i] = $found ? 1 : 0;
                             }
                         }

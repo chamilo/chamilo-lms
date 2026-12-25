@@ -814,7 +814,7 @@ final readonly class ExerciseAttemptScoringService
         for ($index = 0; $index < $count; ++$index) {
             $result .= (string) ($commonWords[$index] ?? '');
             $result .= (string) ($teacherInfo['words_with_bracket'][$index] ?? '');
-            $result .= $start.(string) ($studentAnswers[$index] ?? '').$end;
+            $result .= $start.\FillBlanks::encodeStudentAnswerSeparators((string) ($studentAnswers[$index] ?? '')).$end;
             $result .= $start.(string) ($studentScores[$index] ?? '0').$end;
         }
 

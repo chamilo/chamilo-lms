@@ -34,6 +34,7 @@ $pictureSize = getimagesize($picturePath.'/'.$pictureName);
 $pictureWidth = $pictureSize[0];
 $pictureHeight = $pictureSize[1];
 $course_id = api_get_course_int_id();
+$isAllowedToEdit = api_is_allowed_to_edit(null, true);
 
 // Query db for answers
 if ($answer_type == HOT_SPOT_DELINEATION) {
@@ -113,12 +114,13 @@ while ($hotspot = Database::fetch_assoc($result)) {
         $nmbrTries++;
     }
 
-    $hotSpot['coord'] = $hotspot['hotspot_coordinates'];
+    // Learners only need the number, the name and the type of the zones, never their position.
+    $hotSpot['coord'] = $isAllowedToEdit ? $hotspot['hotspot_coordinates'] : '0;0|0|0';
     $data['hotspots'][] = $hotSpot;
 }
 
 $attemptInfo = Database::select(
-    'exe_id',
+    'exe_id, data_tracking',
     Database::get_main_table(TABLE_STATISTIC_TRACK_E_EXERCISES),
     [
         'where' => [
@@ -137,6 +139,16 @@ $attemptInfo = Database::select(
 
 if (empty($attemptInfo)) {
     exit(0);
+}
+
+if (!$isAllowedToEdit) {
+    // The question must be one of the attempt or of its test.
+    $attemptQuestions = array_map('intval', explode(',', (string) $attemptInfo['data_tracking']));
+    $sql = 'SELECT 1 FROM '.Database::get_course_table(TABLE_QUIZ_TEST_QUESTION)."
+            WHERE c_id = $course_id AND exercice_id = $exerciseId AND question_id = $questionId";
+    if (!in_array($questionId, $attemptQuestions, true) && Database::num_rows(Database::query($sql)) < 1) {
+        api_not_allowed();
+    }
 }
 
 $attemptList = Event::getAllExerciseEventByExeId($attemptInfo['exe_id']);

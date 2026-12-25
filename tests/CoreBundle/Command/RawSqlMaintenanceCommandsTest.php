@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Command;
 
 use Chamilo\Tests\ChamiloTestTrait;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -96,6 +97,9 @@ final class RawSqlMaintenanceCommandsTest extends KernelTestCase
 
     public function testQuizRelationRepairIsReadOnlyByDefaultAndRefusesApplyWithoutLegacyDatabase(): void
     {
+        if (!self::getContainer()->get('doctrine')->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            $this->markTestSkipped('Repairs a platform upgraded from 1.11, from MySQL metadata: upgrades are MySQL/MariaDB only.');
+        }
         $relations = (int) $this->scalar('SELECT COUNT(*) FROM c_quiz_rel_question');
 
         $audit = $this->tester('chamilo:migration:repair-quiz-relations-from-legacy');

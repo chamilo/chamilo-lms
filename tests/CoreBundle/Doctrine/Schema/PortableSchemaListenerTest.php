@@ -323,7 +323,9 @@ final class PortableSchemaListenerTest extends KernelTestCase
     {
         self::bootKernel();
         $em = self::getContainer()->get('doctrine.orm.entity_manager');
-        self::assertInstanceOf(MySQLPlatform::class, $em->getConnection()->getDatabasePlatform());
+        if (!$em->getConnection()->getDatabasePlatform() instanceof MySQLPlatform) {
+            self::markTestSkipped('Compares against the schema of the MySQL/MariaDB platform of the run.');
+        }
 
         $events = $em->getEventManager();
         foreach ($events->getListeners(ToolEvents::postGenerateSchema) as $listener) {

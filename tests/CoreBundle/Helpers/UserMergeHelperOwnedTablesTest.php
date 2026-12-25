@@ -120,7 +120,12 @@ final class UserMergeHelperOwnedTablesTest extends KernelTestCase
             $first = $rule['matchColumns'][0];
             $keep = $this->rawUser('keep', 5, 1, null);
             $merge = $this->rawUser('merge', 5, 1, null);
-            $pk = (string) $this->conn()->fetchOne("SELECT column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_key = 'PRI' AND extra LIKE '%auto_increment%'", [$t]);
+            $pk = '';
+            foreach ($this->conn()->createSchemaManager()->introspectTable($t)->getColumns() as $column) {
+                if ($column->getAutoincrement()) {
+                    $pk = strtolower($column->getName());
+                }
+            }
             $this->assertNotSame('', $pk, $t);
 
             $zeros = array_fill_keys($rule['matchColumns'], 0);

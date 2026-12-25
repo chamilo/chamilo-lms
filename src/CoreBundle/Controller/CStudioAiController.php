@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Service\Ai\AiRequestQuotaGuard;
+use Chamilo\CoreBundle\Service\PersonalDataExport\DnsHostResolver;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
@@ -57,6 +58,7 @@ final class CStudioAiController extends AbstractController
         #[Autowire(service: 'oneup_flysystem.plugins_filesystem')]
         private readonly FilesystemOperator $pluginsFileSystem,
         private readonly AccessUrlHelper $accessUrlHelper,
+        private readonly DnsHostResolver $dnsHostResolver,
     ) {}
 
     #[Route('/ai/cstudio', name: 'chamilo_core_ai_cstudio', methods: ['POST'])]
@@ -538,8 +540,12 @@ final class CStudioAiController extends AbstractController
             throw new RuntimeException('The AI provider returned an invalid image URL.');
         }
 
-        $host = (string) $parts['host'];
-        $addresses = gethostbynamel($host) ?: [];
+        // parse_url() keeps the brackets of an IPv6 literal. gethostbynamel() only knows IPv4,
+        // and refused IPv6-only hosts: resolve both.
+        $host = trim((string) $parts['host'], '[]');
+        $addresses = false !== filter_var($host, FILTER_VALIDATE_IP)
+            ? [$host]
+            : $this->dnsHostResolver->resolve($host);
 
         if ([] === $addresses) {
             throw new RuntimeException('The AI image host could not be resolved.');

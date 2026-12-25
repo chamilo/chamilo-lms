@@ -482,6 +482,30 @@ switch ($action) {
             exit;
         }
 
+        // Attempt must match current course, session, and exercise, be incomplete, and not expired.
+        if ((int) $exercise_stat_info['c_id'] !== (int) $course_id
+            || (int) ($exercise_stat_info['session_id'] ?? 0) !== (int) $session_id
+            || (int) $exercise_stat_info['exe_exo_id'] !== (int) $objExercise->iId
+            || 'incomplete' !== (string) ($exercise_stat_info['status'] ?? '')
+        ) {
+            echo json_encode(['error' => true]);
+            exit;
+        }
+
+        $expiredTimeControl = $exercise_stat_info['expired_time_control'] ?? null;
+        if ($expiredTimeControl instanceof \DateTimeInterface) {
+            if (time() > $expiredTimeControl->getTimestamp()) {
+                echo json_encode(['error' => true]);
+                exit;
+            }
+        } elseif (!empty($expiredTimeControl) && '0000-00-00 00:00:00' !== (string) $expiredTimeControl) {
+            $expiredTs = api_strtotime((string) $expiredTimeControl, 'UTC');
+            if ($expiredTs > 0 && time() > $expiredTs) {
+                echo json_encode(['error' => true]);
+                exit;
+            }
+        }
+
         $exercise_id = $exercise_stat_info['exe_exo_id'];
         $attemptList = [];
 

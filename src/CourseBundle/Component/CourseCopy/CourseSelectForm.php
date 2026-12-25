@@ -38,24 +38,9 @@ class CourseSelectForm
         return 'flex items-center justify-between gap-3 rounded-md border border-gray-30 bg-gray-10 px-3 py-2 hover:bg-gray-15 cursor-pointer select-none';
     }
 
-    private static function twBtnNeutral(): string
-    {
-        return 'inline-flex items-center gap-2 rounded-md border border-gray-30 bg-white px-3 py-1.5 text-sm font-medium text-gray-90 shadow-sm hover:bg-gray-10 focus:outline-none focus:ring-2 focus:ring-primary/20';
-    }
-
-    private static function twBtnPrimary(): string
-    {
-        return 'inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold shadow-sm hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/20';
-    }
-
-    private static function twBtnPrimaryStyle(): string
-    {
-        return 'background: rgb(var(--color-primary-base, 37 99 235)); color: rgb(var(--color-primary-button-text, 255 255 255));';
-    }
-
     private static function twCheckbox(): string
     {
-        return 'h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary/20';
+        return 'h-4 w-4 rounded border-gray-30 text-primary focus:ring-primary-border';
     }
 
     private static function twItemRow(): string
@@ -891,8 +876,7 @@ class CourseSelectForm
             if (!empty($hidden_fields['destination_session'])) {
                 echo '<button
                         type="submit"
-                        class="'.self::twBtnPrimary().'"
-                        style="'.self::twBtnPrimaryStyle().'"
+                        class="btn btn--primary"
                         onclick="javascript:if(!confirm(\''.$confirm.'\')) return false;">'
                     .Container::getTranslator()->trans('Validate')
                     .'</button>';
@@ -900,15 +884,13 @@ class CourseSelectForm
                 if ($recycleOption) {
                     echo '<button
                             type="submit"
-                            class="'.self::twBtnPrimary().'"
-                            style="'.self::twBtnPrimaryStyle().'">'
+                            class="btn btn--primary">'
                         .Container::getTranslator()->trans('Validate')
                         .'</button>';
                 } else {
                     echo '<button
                             type="submit"
-                            class="'.self::twBtnPrimary().'"
-                            style="'.self::twBtnPrimaryStyle().'"
+                            class="btn btn--primary"
                             onclick="checkLearnPath(\''.addslashes(Container::getTranslator()->trans('Documents will be added too')).'\')">'
                         .Container::getTranslator()->trans('Validate')
                         .'</button>';
@@ -1043,8 +1025,8 @@ class CourseSelectForm
 
                     if ($showItems) {
                         echo '<div class="mb-3 flex items-center justify-end gap-2">';
-                        echo '  <button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$type.'\',true);">'.Container::getTranslator()->trans('All').'</button>';
-                        echo '  <button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$type.'\',false);">'.Container::getTranslator()->trans('None').'</button>';
+                        echo '  <button type="button" class="btn btn--plain-outline btn--sm" onclick="javascript:setCheckbox(\''.$type.'\',true);">'.Container::getTranslator()->trans('All').'</button>';
+                        echo '  <button type="button" class="btn btn--plain-outline btn--sm" onclick="javascript:setCheckbox(\''.$type.'\',false);">'.Container::getTranslator()->trans('None').'</button>';
                         echo '</div>';
 
                         echo '<ul class="space-y-2">';
@@ -1365,8 +1347,8 @@ class CourseSelectForm
 
                     echo '<div class="p-4" id="div_'.$code.'">';
                     echo '<div class="mb-3 flex items-center justify-end gap-2">';
-                    echo '<button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$code.'\',true);">'.Container::getTranslator()->trans('All').'</button>';
-                    echo '<button type="button" class="'.self::twBtnNeutral().'" onclick="javascript:setCheckbox(\''.$code.'\',false);">'.Container::getTranslator()->trans('none').'</button>';
+                    echo '<button type="button" class="btn btn--plain-outline btn--sm" onclick="javascript:setCheckbox(\''.$code.'\',true);">'.Container::getTranslator()->trans('All').'</button>';
+                    echo '<button type="button" class="btn btn--plain-outline btn--sm" onclick="javascript:setCheckbox(\''.$code.'\',false);">'.Container::getTranslator()->trans('none').'</button>';
                     echo '</div>';
 
                     echo '<div class="space-y-2">';
@@ -1414,11 +1396,8 @@ class CourseSelectForm
             }
         }
 
-        $btnStyle = 'background: rgb(var(--color-primary-base)); color: rgb(var(--color-primary-button-text));';
-
         echo '<div class="mt-4 flex items-center justify-end">';
-        echo '<button class="inline-flex items-center gap-2 text-white rounded-md px-4 py-2 text-sm font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20"
-                style="'.$btnStyle.'"
+        echo '<button class="btn btn--primary"
                 type="submit"
                 onclick="checkLearnPath(\''.addslashes(Container::getTranslator()->trans('Documents will be added too')).'\')">'
             .Container::getTranslator()->trans('Validate')

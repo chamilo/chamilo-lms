@@ -490,10 +490,7 @@ switch ($action) {
                     }
                 }
 
-                $courseList = SessionManager::getAllCoursesFollowedByUser(
-                    api_get_user_id(),
-                    null
-                );
+                $courseList = SessionManager::getAllCoursesFollowedByDrh(api_get_user_id());
                 if (!empty($courseList)) {
                     foreach ($courseList as $course) {
                         $courseCodeList[] = $course['code'];

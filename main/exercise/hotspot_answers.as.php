@@ -28,14 +28,20 @@ if ($debug) {
 }
 
 $trackExerciseInfo = $objExercise->get_stat_track_exercise_info_by_exe_id($exeId);
+$isAllowedToEdit = api_is_allowed_to_edit(null, true);
 
 // Check if student has access to the hotspot answers
-if (!api_is_allowed_to_edit(null, true)) {
+if (!$isAllowedToEdit) {
     if (empty($exeId)) {
         api_not_allowed();
     }
 
     if (empty($trackExerciseInfo)) {
+        api_not_allowed();
+    }
+
+    // Different course
+    if ($courseId != $trackExerciseInfo['c_id']) {
         api_not_allowed();
     }
 
@@ -163,6 +169,14 @@ if (in_array(
 )
 ) {
     $hideExpectedAnswer = false;
+}
+
+// Without feedback after each question, learners only see the zones once the attempt is finished.
+if (!$isAllowedToEdit &&
+    !in_array($objExercise->getFeedbackType(), [EXERCISE_FEEDBACK_TYPE_DIRECT, EXERCISE_FEEDBACK_TYPE_POPUP]) &&
+    ('incomplete' === $trackExerciseInfo['status'] || RESULT_DISABLE_NO_SCORE_AND_EXPECTED_ANSWERS == $resultDisable)
+) {
+    $hideExpectedAnswer = true;
 }
 
 $hotSpotWithAnswer = [];

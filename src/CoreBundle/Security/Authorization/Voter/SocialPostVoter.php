@@ -138,7 +138,12 @@ class SocialPostVoter extends Voter
     {
         foreach ($group->getUsers() as $relUser) {
             if ($relUser->getUser() === $user) {
-                return true;
+                return \in_array((int) $relUser->getRelationType(), [
+                    Usergroup::GROUP_USER_PERMISSION_ADMIN,
+                    Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+                    Usergroup::GROUP_USER_PERMISSION_READER,
+                    Usergroup::GROUP_USER_PERMISSION_HRM,
+                ], true);
             }
         }
 

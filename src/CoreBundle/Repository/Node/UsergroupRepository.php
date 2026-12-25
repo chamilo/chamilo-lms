@@ -347,7 +347,9 @@ class UsergroupRepository extends ResourceRepository
             throw new Exception('Group or User not found');
         }
 
-        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()) {
+        if (Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+            && Usergroup::GROUP_USER_PERMISSION_READER === $relationType
+        ) {
             $relationType = Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION;
         }
 

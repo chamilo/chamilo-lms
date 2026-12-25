@@ -1133,20 +1133,27 @@ class SocialController extends AbstractController
             switch ($action) {
                 case 'accept':
                     $userRole = $usergroupRepository->getUserGroupRole($groupId, $userId);
-                    if (\in_array(
-                        $userRole,
-                        [
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER,
-                            Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION,
-                        ]
-                    )) {
+                    // Only an invitation sent by a group admin or moderator can be accepted by the user.
+                    if (Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION === $userRole) {
                         $usergroupRepository->updateUserRole($userId, $groupId, Usergroup::GROUP_USER_PERMISSION_READER);
                     }
 
                     break;
 
                 case 'join':
-                    $usergroupRepository->addUserToGroup($userId, $groupId);
+                    if (Usergroup::SOCIAL_CLASS !== $group->getGroupType()) {
+                        return $this->json(['error' => 'Not allowed'], Response::HTTP_FORBIDDEN);
+                    }
+
+                    if (null === $usergroupRepository->getUserGroupRole($groupId, $userId)) {
+                        $usergroupRepository->addUserToGroup(
+                            $userId,
+                            $groupId,
+                            Usergroup::GROUP_PERMISSION_CLOSED === (int) $group->getVisibility()
+                                ? Usergroup::GROUP_USER_PERMISSION_PENDING_INVITATION_SENT_BY_USER
+                                : Usergroup::GROUP_USER_PERMISSION_READER
+                        );
+                    }
 
                     break;
 

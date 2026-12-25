@@ -102,6 +102,15 @@ switch ($action) {
             $userId = api_get_user_id();
             $groupId = api_get_group_id();
 
+            $isCourseMember = CourseManager::is_user_subscribed_in_real_or_linked_course(
+                $userId,
+                api_get_course_int_id(),
+                $sessionId
+            );
+            if (!($isCourseMember || api_is_platform_admin()) || api_is_invitee()) {
+                api_not_allowed(true);
+            }
+
             $onlyOnePublication = api_get_configuration_value('allow_only_one_student_publication_per_user');
             if ($onlyOnePublication) {
                 $count = get_work_count_by_student($userId, $workId);

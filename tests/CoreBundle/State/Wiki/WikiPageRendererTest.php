@@ -55,7 +55,7 @@ final class WikiPageRendererTest extends TestCase
             '/resources/wiki/42/?cid=7&amp;title=existing_page&amp;sid=8&amp;gid=9',
             $content,
         );
-        self::assertStringContainsString('text-red-500', $content);
+        self::assertStringContainsString('text-danger', $content);
     }
 
     public function testSerializesInternalReflinksForLegacyStorage(): void

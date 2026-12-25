@@ -2,7 +2,7 @@
   <section class="flex flex-col gap-4">
     <div>
       <h2>{{ t("Antivirus scan report") }}</h2>
-      <p class="mt-1 text-sm text-gray-50">
+      <p class="mt-1 text-sm text-gray-90">
         {{ t("Each row represents a scan, not necessarily a separate upload.") }}
       </p>
     </div>
@@ -58,7 +58,7 @@
           :to-url="exportUrl"
         />
       </div>
-      <p class="text-sm text-gray-50">{{ t("Export includes up to 10000 matching scans. Dates are in UTC.") }}</p>
+      <p class="text-sm text-gray-90">{{ t("Export includes up to 10000 matching scans. Dates are in UTC.") }}</p>
       <p
         v-if="error"
         class="text-sm text-danger"

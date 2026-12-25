@@ -120,7 +120,7 @@
           <template #body="{ data }">
             <span
               v-if="data.value === null"
-              class="text-gray-50"
+              class="text-gray-90"
               >{{ t("Hidden") }}</span
             >
             <span

@@ -17,14 +17,14 @@
 
     <div
       v-if="isLoadingMore"
-      class="py-4 text-center text-gray-50"
+      class="py-4 text-center text-gray-90"
     >
       {{ $t("Loading") }}
     </div>
 
     <div
       v-if="!isLoading && !postList.length"
-      class="py-6 text-center text-gray-50"
+      class="py-6 text-center text-gray-90"
     >
       {{ $t("No messages yet") }}
     </div>

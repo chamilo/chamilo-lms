@@ -4838,5 +4838,11 @@
     "to a pro plan to get help from an AI to generate quality questions for you.": "to a pro plan to get help from an AI to generate quality questions for you.",
     "Slack": "Slack",
     "Slack channel": "Slack channel",
-    "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.": "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+    "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.": "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first.",
+    "My tickets": "\u0f44\u0f60\u0f72\u0f0b\u0f66\u0fb3\u0f7c\u0f56\u0f0b\u0f5a\u0f53\u0f0d",
+    "Compose message": "\u0f61\u0f72\u0f42\u0f0b\u0f60\u0f56\u0fb2\u0f74\u0f0b\u0f62\u0fa9\u0f7c\u0f58\u0f0b\u0f54\u0f0d",
+    "Ticket details": "\u0f66\u0fb3\u0f7c\u0f56\u0f0b\u0f5a\u0f53\u0f0b\u0f42\u0fb1\u0f72\u0f0b\u0f42\u0fb3\u0f7a\u0f44\u0f0b\u0f42\u0f5e\u0f72",
+    "Create new group(s)": "\u0f5a\u0f7c\u0f42\u0f66\u0f0b\u0f66\u0fa1\u0f7a\u0f0b\u0f42\u0f66\u0f62\u0f0b\u0f54\u0f0b\u0f42\u0f66\u0f62\u0f0b\u0f56\u0f5f\u0f7c\u0f0b\u0f56\u0fb1\u0f7a\u0f51\u0f0d",
+    "Groups overview": "\u0f66\u0fa1\u0f7a\u0f0b\u0f5a\u0f53\u0f0b\u0f42\u0fb1\u0f72\u0f0b\u0f66\u0f90\u0f7c\u0f62\u0f0b\u0f56\u0f5e\u0f42",
+    "Changes": "\u0f56\u0f62\u0f97\u0f7a\u0f51\u0f0b\u0f56\u0fb1\u0f58\u0f66"
 }

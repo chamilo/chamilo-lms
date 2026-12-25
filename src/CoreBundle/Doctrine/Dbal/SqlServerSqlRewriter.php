@@ -394,10 +394,20 @@ final class SqlServerSqlRewriter
             }
 
             array_splice($out, $refStart);
-            $text = implode('', array_column($reference, 1));
-            $operator = implode('', array_column(\array_slice($tokens, $i, $operatorEnd - $i + 1), 1));
-            $rhs = implode('', array_column(\array_slice($tokens, $right, $rightEnd - $right + 1), 1));
-            $out[] = ['word', '('.$text.' IS NULL OR '.$text.' '.trim(str_replace(["\n", "\t"], ' ', $operator)).' '.$rhs.')'];
+            // Token by token, not one block of text: a CLOB column of the comparison has still to be rewritten.
+            $space = ['space', ' '];
+            array_push(
+                $out,
+                ['punct', '('],
+                ...$reference,
+                ...[$space, ['word', 'IS'], $space, ['word', 'NULL'], $space, ['word', 'OR'], $space],
+                ...$reference,
+                ...[$space],
+                ...\array_slice($tokens, $i, $operatorEnd - $i + 1),
+                ...[$space],
+                ...\array_slice($tokens, $right, $rightEnd - $right + 1),
+                ...[['punct', ')']],
+            );
             $i = $rightEnd;
         }
 

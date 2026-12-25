@@ -19,6 +19,7 @@ use Doctrine\DBAL\Driver\Statement;
 use Doctrine\DBAL\ParameterType;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 /**
  * The raw SQL of the legacy code is written for MySQL/MariaDB: SQL Server (beta) has no LIMIT, no backticks and
@@ -26,6 +27,39 @@ use PHPUnit\Framework\TestCase;
  */
 final class SqlServerSqlRewriterTest extends TestCase
 {
+    private const SCHEMA_STATE = [
+        'oracleClobColumns' => [],
+        'oracleTableColumns' => [],
+        'oracleClobPattern' => null,
+        'oracleEmptyAsNull' => [],
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    private array $schemaState = [];
+
+    /**
+     * The rewriter keeps what it knows of the Oracle schema in static properties, filled when the connection opens. A
+     * test starts without it, and puts it back for the tests that run later on the live connection.
+     */
+    protected function setUp(): void
+    {
+        $rewriter = new ReflectionClass(SqlServerSqlRewriter::class);
+        foreach (self::SCHEMA_STATE as $property => $empty) {
+            $this->schemaState[$property] = $rewriter->getStaticPropertyValue($property);
+            $rewriter->setStaticPropertyValue($property, $empty);
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        $rewriter = new ReflectionClass(SqlServerSqlRewriter::class);
+        foreach ($this->schemaState as $property => $value) {
+            $rewriter->setStaticPropertyValue($property, $value);
+        }
+    }
+
     #[DataProvider('rewrittenProvider')]
     public function testRewritesWhatSqlServerRefuses(string $sql, string $expected): void
     {
@@ -453,6 +487,17 @@ final class SqlServerSqlRewriterTest extends TestCase
         self::assertSame("SELECT TO_CHAR(created_at, 'YYYY-MM-DD HH24:MI:SS') AS d FROM t", SqlServerSqlRewriter::rewriteForOracleWithSwaps($sql)[0]);
         self::assertSame("SELECT FORMAT(created_at, 'yyyy-MM-dd HH:mm:ss') AS d FROM t", SqlServerSqlRewriter::rewrite($sql));
         self::assertSame("SELECT DATE_FORMAT(x, '%Q') FROM t", SqlServerSqlRewriter::rewrite("SELECT DATE_FORMAT(x, '%Q') FROM t"), 'A code that is not known leaves the call alone.');
+    }
+
+    public function testOracleRewritesALongTextColumnInsideTheNullTest(): void
+    {
+        SqlServerSqlRewriter::setOracleTableColumns(['track_e_default' => [['DEFAULT_ID', false], ['DEFAULT_VALUE', true]]]);
+        SqlServerSqlRewriter::setOracleEmptyAsNullColumns(['track_e_default' => ['default_value']]);
+
+        self::assertSame(
+            "SELECT COUNT(*) FROM track_e_default WHERE (default_value IS NULL OR DBMS_LOB.COMPARE(UPPER(default_value), UPPER('a')) <> 0)",
+            SqlServerSqlRewriter::rewriteForOracleWithSwaps("SELECT COUNT(*) FROM track_e_default WHERE default_value <> 'a'")[0],
+        );
     }
 
     public function testOracleCountsTheNullOfAColumnThatHoldsAnEmptyStringInANotEqualComparison(): void

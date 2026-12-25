@@ -89,6 +89,20 @@ This is defense in depth, not comprehensive strict-CSP compatibility: raw files,
 pages and other rendering paths require independent review. Never replace an existing restrictive
 resource policy to make a feature work. See the Chamilo 3 administration documentation for setup.
 
+### Portfolio entries shared outside their course
+
+Portfolios are also shared on the social network, so **a portfolio entry whose visibility is public
+("visible") can be read by any logged-in user**, including users of other courses who are not
+subscribed to the course it was written in. The same applies to the visible comments on it.
+
+A report that only shows that such an entry or comment can be read from outside its course is
+therefore **not a vulnerability**. The following still are:
+
+- reading an entry that is hidden, restricted to teachers, or shared with selected users only, without
+  being one of the people it is meant for (the same applies to restricted comments);
+- anonymous visitors reading entries;
+- editing, deleting or commenting on an entry without the right to do so.
+
 ## Reporting a Vulnerability
 
 Please follow the instructions at https://github.com/chamilo/chamilo-lms/wiki/security-issues to report vulnerabilities.

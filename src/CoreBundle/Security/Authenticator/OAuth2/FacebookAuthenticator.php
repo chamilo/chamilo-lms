@@ -114,7 +114,8 @@ class FacebookAuthenticator extends AbstractAuthenticator
 
     /**
      * The e-mail is not unique in Chamilo and Facebook may not return it. Among several
-     * accounts with the e-mail, only the one enrolled in Facebook may be linked.
+     * accounts with the e-mail, only the one enrolled in Facebook may be linked. A deleted
+     * account does not count when another one has the e-mail.
      */
     private function findClaimMatch(?string $email): ?User
     {
@@ -123,6 +124,11 @@ class FacebookAuthenticator extends AbstractAuthenticator
         }
 
         $users = $this->userRepository->findBy(['email' => $email]);
+        $notDeleted = array_values(array_filter(
+            $users,
+            static fn (User $user): bool => User::SOFT_DELETED !== $user->getActive()
+        ));
+        $users = $notDeleted ?: $users;
 
         if (\count($users) <= 1) {
             return $users[0] ?? null;

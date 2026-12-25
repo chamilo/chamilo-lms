@@ -76,12 +76,15 @@ class GenericAuthenticator extends AbstractAuthenticator
         $user = $this->federatedIdentityHelper->findBoundUser(self::EXTRA_FIELD_OAUTH2_ID, $resourceOwnerId);
 
         if (null !== $user) {
+            // The provider may give back an access URL that it removed before.
+            if ($providerParams['allow_update_user_info']) {
+                $this->updateUrls($user, $resourceOwnerData, $providerParams);
+            }
+
             $this->federatedIdentityHelper->assertMayLogIn($user, UserAuthSource::OAUTH2);
 
             if ($providerParams['allow_update_user_info']) {
                 $this->saveUserInfo($user, $resourceOwnerData, $providerParams, false);
-
-                $this->updateUrls($user, $resourceOwnerData, $providerParams);
             }
 
             return $user;
@@ -290,6 +293,13 @@ class GenericAuthenticator extends AbstractAuthenticator
             /** @var AccessUrl $missingUrl */
             $missingUrl = $this->accessUrlRepository->find($missingUrlId);
             $missingUrl->addUser($user);
+        }
+
+        // The login also needs the method on each URL that the provider gives.
+        foreach ($urls as $existingUrl) {
+            if (\in_array($existingUrl->getId(), $allowedUrlIds, true)) {
+                $user->addAuthSourceByAuthentication(UserAuthSource::OAUTH2, $existingUrl);
+            }
         }
 
         $this->entityManager->flush();

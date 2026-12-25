@@ -159,6 +159,7 @@ final class AzureRegisterUserAccessUrlTest extends TestCase
 
         $userRepo = $this->createStub(UserRepository::class);
         $userRepo->method('findOneBy')->willReturn($existingUser);
+        $userRepo->method('find')->willReturnCallback(static fn (): User => new User());
 
         $configHelper = new AuthenticationConfigHelper(
             new ParameterBag([

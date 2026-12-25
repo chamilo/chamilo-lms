@@ -90,6 +90,9 @@ switch ($action) {
         exit;
         break;
     case 'delete':
+        if (!$allowEdit || !Security::check_token('get', null, 'usergroup')) {
+            api_not_allowed(true);
+        }
         $res = $usergroup->delete_user_rel_group($_GET['user_id'], $_GET['id']);
         Display::addFlash(Display::return_message(get_lang('Deleted'), 'confirmation'));
         header('Location: '.api_get_self().'?id='.$id);
@@ -215,8 +218,9 @@ if ($calendarPlugin) {
 }
 
 $deleteButton = '';
+$tokenParam = '&usergroup_sec_token='.Security::get_existing_token('usergroup');
 if ($allowEdit) {
-    $deleteButton = '<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang('ConfirmYourChoice'), ENT_QUOTES))."\'".')) return false;" href="?id='.$id.'&action=delete&user_id=\'+options.rowId+\'">'.$deleteIcon.'</a>';
+    $deleteButton = '<a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang('ConfirmYourChoice'), ENT_QUOTES))."\'".')) return false;" href="?id='.$id.'&action=delete'.$tokenParam.'&user_id=\'+options.rowId+\'">'.$deleteIcon.'</a>';
 }
 //return \'<a href="session_edit.php?page=resume_session.php&id=\'+options.rowId+\'">'.Display::return_icon('edit.png', get_lang('Edit'), '', ICON_SIZE_SMALL).'</a>'.
 // With this function we can add actions to the jgrid
@@ -245,10 +249,10 @@ function extra_formatter(cellvalue, options, rowObject) {
 
     return \''.
     '&nbsp;<a href="'.$urlStats.'mySpace/myStudents.php?student=\'+options.rowId+\'">'.Display::return_icon('statistics.png', get_lang('Reporting'), '', ICON_SIZE_SMALL).'</a>'.
-    ' <a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang("ConfirmYourChoice"), ENT_QUOTES))."\'".')) return false;"  href="?id='.$id.'&action=delete&user_id=\'+options.rowId+\'">'.$deleteIcon.'</a>\';
+    ' <a onclick="javascript:if(!confirm('."\'".addslashes(api_htmlentities(get_lang("ConfirmYourChoice"), ENT_QUOTES))."\'".')) return false;"  href="?id='.$id.'&action=delete'.$tokenParam.'&user_id=\'+options.rowId+\'">'.$deleteIcon.'</a>\';
 }';
 
-$deleteUrl = api_get_path(WEB_AJAX_PATH).'usergroup.ajax.php?a=delete_user_in_usergroup&group_id='.$id;
+$deleteUrl = api_get_path(WEB_AJAX_PATH).'usergroup.ajax.php?a=delete_user_in_usergroup&group_id='.$id.$tokenParam;
 
 if ($calendarPlugin) {
     $form = new FormValidator(
@@ -326,13 +330,6 @@ $(function() {
 <?php
 
 $usergroup->showGroupTypeSetting = true;
-// Action handling: Adding a note
-if ($allowEdit && $action === 'delete' && is_numeric($_GET['id'])) {
-    $res = $usergroup->delete_user_rel_group($_GET['user_id'], $_GET['id']);
-    Display::addFlash(Display::return_message(get_lang('Deleted'), 'confirmation'));
-    header('Location: '.api_get_self().'?id='.$id);
-    exit;
-}
 
 $usergroup->displayToolBarUserGroupUsers();
 

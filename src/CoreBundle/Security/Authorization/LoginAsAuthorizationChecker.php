@@ -64,7 +64,7 @@ final class LoginAsAuthorizationChecker
 
         // Rule 4: session administrator path.
         if ($impersonator->isSessionAdmin()) {
-            return $this->canSessionAdminLoginAs($target);
+            return $this->canSessionAdminLoginAs($impersonator, $target);
         }
 
         // Rule 5: HR manager (DRH) path.
@@ -125,7 +125,7 @@ final class LoginAsAuthorizationChecker
      * Session admin (ROLE_SESSION_MANAGER) may login as users with status STUDENT,
      * extended to COURSEMANAGER (teacher) when the platform setting allows it.
      */
-    private function canSessionAdminLoginAs(User $target): bool
+    private function canSessionAdminLoginAs(User $impersonator, User $target): bool
     {
         $allowed = [STUDENT];
 
@@ -133,7 +133,16 @@ final class LoginAsAuthorizationChecker
             $allowed[] = COURSEMANAGER;
         }
 
-        return \in_array((int) $target->getStatus(), $allowed, true);
+        if (!\in_array((int) $target->getStatus(), $allowed, true)) {
+            return false;
+        }
+
+        // The setting accepts the teacher role itself, but no other role that the session admin lacks.
+        return !$this->targetHasHigherPrivileges(
+            $impersonator,
+            $target,
+            \in_array(COURSEMANAGER, $allowed, true) ? ['ROLE_TEACHER'] : [],
+        );
     }
 
     /**
@@ -159,10 +168,12 @@ final class LoginAsAuthorizationChecker
     /**
      * Whether $target holds at least one (hierarchy-expanded) role that $impersonator does
      * not have. Used as a privilege-escalation guard for non-admin impersonators.
+     *
+     * @param string[] $acceptedRoles roles that $target may hold even when $impersonator does not
      */
-    private function targetHasHigherPrivileges(User $impersonator, User $target): bool
+    private function targetHasHigherPrivileges(User $impersonator, User $target, array $acceptedRoles = []): bool
     {
-        $impersonatorRoles = $this->roleHierarchy->getReachableRoleNames($impersonator->getRoles());
+        $impersonatorRoles = $this->roleHierarchy->getReachableRoleNames([...$impersonator->getRoles(), ...$acceptedRoles]);
         $targetRoles = $this->roleHierarchy->getReachableRoleNames($target->getRoles());
 
         return [] !== array_diff($targetRoles, $impersonatorRoles);

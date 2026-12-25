@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Chamilo\CoreBundle\Helpers\NamedLock;
 use Stripe\Checkout\Session;
 use Stripe\Stripe;
 
@@ -615,7 +616,7 @@ switch ($sale['payment_type']) {
             $locked = false;
 
             try {
-                $locked = '1' === (string) $connection->fetchOne('SELECT GET_LOCK(?, 5)', [$lockName]);
+                $locked = NamedLock::acquire($connection, $lockName, 5);
                 if (!$locked) {
                     throw new RuntimeException('BTCPay checkout is already starting for this sale.');
                 }
@@ -650,7 +651,7 @@ switch ($sale['payment_type']) {
                 }
             } finally {
                 if ($locked) {
-                    $connection->fetchOne('SELECT RELEASE_LOCK(?)', [$lockName]);
+                    NamedLock::release($connection, $lockName);
                 }
             }
 

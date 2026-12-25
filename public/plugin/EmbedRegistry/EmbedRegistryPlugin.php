@@ -6,6 +6,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEAccess;
 use Chamilo\CourseBundle\Entity\CShortcut;
 use Chamilo\PluginBundle\EmbedRegistry\Entity\Embed;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Types\Types;
 use Chamilo\CoreBundle\Helpers\PluginSchemaHelper;
@@ -173,8 +174,11 @@ class EmbedRegistryPlugin extends Plugin
         $table->addColumn('shortcut_id', Types::INTEGER);
         $table->addUniqueIndex(['course_id'], 'UNIQ_EMBED_REGISTRY_SHORTCUT_COURSE');
         $table->addUniqueIndex(['shortcut_id'], 'UNIQ_EMBED_REGISTRY_SHORTCUT_SHORTCUT');
-        $table->addIndex(['course_id'], 'IDX_EMBED_REGISTRY_SHORTCUT_COURSE');
-        $table->addIndex(['shortcut_id'], 'IDX_EMBED_REGISTRY_SHORTCUT_SHORTCUT');
+        // The unique keys already index both columns, and Oracle refuses a second index on the same column.
+        if (!$connection->getDatabasePlatform() instanceof OraclePlatform) {
+            $table->addIndex(['course_id'], 'IDX_EMBED_REGISTRY_SHORTCUT_COURSE');
+            $table->addIndex(['shortcut_id'], 'IDX_EMBED_REGISTRY_SHORTCUT_SHORTCUT');
+        }
         $table->setPrimaryKey(['id']);
         $table->addOption('engine', 'InnoDB');
         $table->addOption('charset', 'utf8mb4');

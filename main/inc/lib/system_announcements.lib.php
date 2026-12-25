@@ -130,7 +130,7 @@ class SystemAnnouncementManager
                         <div class="system_announcement_date">'.$display_date.'</div>
                         <br />
                         <div class="system_announcement_content">'
-                            .$announcement->content.'
+                            .Security::remove_XSS($announcement->content, COURSEMANAGER).'
                         </div>
                       </div><br />';
                 $content .= '</tr></td>';
@@ -981,7 +981,7 @@ class SystemAnnouncementManager
                 $announcementData = [
                     'id' => $announcement->id,
                     'title' => $announcement->title,
-                    'content' => $announcement->content,
+                    'content' => Security::remove_XSS($announcement->content, COURSEMANAGER),
                     'readMore' => null,
                 ];
 
@@ -1004,7 +1004,7 @@ class SystemAnnouncementManager
             $announcementData = [
                 'id' => $announcement['id'],
                 'title' => $announcement['title'],
-                'content' => $announcement['content'],
+                'content' => Security::remove_XSS($announcement['content'], COURSEMANAGER),
                 'readMore' => null,
             ];
             $content = $announcement['content'];
@@ -1063,6 +1063,10 @@ class SystemAnnouncementManager
             ],
             'first'
         );
+
+        if (!empty($announcement['content'])) {
+            $announcement['content'] = Security::remove_XSS($announcement['content'], COURSEMANAGER);
+        }
 
         $template = new Template(null, false, false);
         $template->assign('announcement', $announcement);

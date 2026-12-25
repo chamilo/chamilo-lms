@@ -764,8 +764,11 @@ class CourseRestorer
                 }
             }
 
+            // Scan the backups folder only for a course that came from an archive (it has a backup path). A course
+            // built in this very process (a copy) has none: any CourseArchiver_* folder left there by an earlier
+            // import is not its source, and taking it made the copy restore no file at all.
             $scanBase = $this->getCourseBackupsBase();
-            if (is_dir($scanBase)) {
+            if ('' !== $bp && is_dir($scanBase)) {
                 $cands = glob($scanBase.'/CourseArchiver_*', GLOB_ONLYDIR) ?: [];
                 if (empty($cands)) {
                     $tmp = array_diff(scandir($scanBase) ?: [], ['.', '..']);

@@ -40,7 +40,7 @@
         <div class="min-w-0 flex-1">
           <h3 class="text-body-2 font-semibold text-gray-90">{{ t("Time spent in courses last week") }}</h3>
           <p class="mt-1 text-2xl font-semibold text-primary">{{ formatDuration(synthesis.lastWeek.timeSeconds) }}</p>
-          <p class="text-caption text-gray-50">{{ synthesis.lastWeek.start }} - {{ synthesis.lastWeek.end }}</p>
+          <p class="text-caption text-gray-90">{{ synthesis.lastWeek.start }} - {{ synthesis.lastWeek.end }}</p>
         </div>
         <div class="flex shrink-0 flex-wrap justify-end gap-2">
           <BaseButton
@@ -81,7 +81,7 @@
         <template #sessions>
           <p
             v-if="!synthesis.sessions.length"
-            class="text-body-2 text-gray-50"
+            class="text-body-2 text-gray-90"
           >
             {{ t("No results found") }}
           </p>
@@ -92,7 +92,7 @@
           >
             <div class="flex justify-between gap-2 text-body-2">
               <span class="text-gray-90">{{ session.title }}</span>
-              <span class="text-gray-50">{{ formatPercent(session.progress) }}</span>
+              <span class="text-gray-90">{{ formatPercent(session.progress) }}</span>
             </div>
             <ProgressBar
               :value="Number(session.progress || 0)"
@@ -110,7 +110,7 @@
               class="w-full text-body-2"
             >
               <thead>
-                <tr class="border-b border-gray-25 text-left text-caption text-gray-50">
+                <tr class="border-b border-gray-25 text-left text-caption text-gray-90">
                   <th class="py-2 font-semibold">{{ t("Week") }}</th>
                   <th class="py-2 text-right font-semibold">{{ t("Time spent") }}</th>
                 </tr>
@@ -139,7 +139,7 @@
     >
       <p
         v-if="!synthesis.lastWeek.connections.length"
-        class="text-body-2 text-gray-50"
+        class="text-body-2 text-gray-90"
       >
         {{ t("No results found") }}
       </p>
@@ -152,7 +152,7 @@
           data-testid="learner-time-report"
         >
           <thead>
-            <tr class="border-b border-gray-25 text-left text-caption text-gray-50">
+            <tr class="border-b border-gray-25 text-left text-caption text-gray-90">
               <th class="p-2">{{ t("Session name") }}</th>
               <th class="p-2">{{ t("Course name") }}</th>
               <th class="p-2">{{ t("Starting access date") }}</th>

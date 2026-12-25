@@ -193,7 +193,7 @@ onMounted(loadData)
             <div class="text-sm text-gray-90">
               {{ user.email || t("No email") }}
             </div>
-            <div class="text-sm text-gray-50 md:text-end">
+            <div class="text-sm text-gray-90 md:text-end">
               {{ user.username }}
             </div>
           </div>
@@ -231,7 +231,7 @@ onMounted(loadData)
             </div>
             <div
               v-if="course.code && course.visualCode && course.code !== course.visualCode"
-              class="mt-1 text-sm text-gray-50"
+              class="mt-1 text-sm text-gray-90"
             >
               {{ course.code }}
             </div>

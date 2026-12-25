@@ -59,7 +59,7 @@
           >
           <span
             v-if="attachment.comment"
-            class="text-gray-50"
+            class="text-gray-90"
             >{{ attachment.comment }}</span
           >
         </li>

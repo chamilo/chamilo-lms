@@ -22,7 +22,7 @@ export default {
   </div>
 
   <div v-else>
-    <!--    <div class="bg-gradient-to-r from-gray-100 to-gray-50 flex flex-col rounded-md text-center p-2">-->
+    <!--    <div class="bg-gray-10 flex flex-col rounded-md text-center p-2">-->
     <!--      <div class="p-10 text-center">-->
     <!--        <div>-->
     <!--          <v-icon-->

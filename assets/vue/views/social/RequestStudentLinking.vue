@@ -105,7 +105,7 @@ onMounted(load)
             :disabled="loading || saving"
           />
         </div>
-        <p class="text-sm text-gray-50">{{ t('Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request.') }}</p>
+        <p class="text-sm text-gray-90">{{ t('Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request.') }}</p>
         <div class="flex">
           <BaseButton :label="t('Request linking with student')" icon="confirm" type="success" is-submit :disabled="loading || !selected.length || selected.length > 100" :is-loading="saving" />
         </div>

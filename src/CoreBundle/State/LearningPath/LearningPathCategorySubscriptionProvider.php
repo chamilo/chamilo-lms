@@ -17,6 +17,7 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
+use Chamilo\CoreBundle\Entity\UsergroupRelCourse;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -264,11 +265,12 @@ final readonly class LearningPathCategorySubscriptionProvider implements Provide
     private function getUserGroupOptions(Course $course): array
     {
         /** @var array<int, Usergroup> $groups */
+        // The groups are found by id, in a subquery: a DISTINCT on the group would compare its text, which Oracle refuses.
         $groups = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT usergroup')
+            ->select('usergroup')
             ->from(Usergroup::class, 'usergroup')
-            ->innerJoin('usergroup.courses', 'courseRelation')
-            ->andWhere('IDENTITY(courseRelation.course) = :courseId')
+            ->andWhere('usergroup.id IN (SELECT IDENTITY(courseRelation.usergroup) FROM '.UsergroupRelCourse::class
+                .' courseRelation WHERE IDENTITY(courseRelation.course) = :courseId)')
             ->setParameter('courseId', (int) $course->getId(), Types::INTEGER)
             ->orderBy('usergroup.title', 'ASC')
             ->getQuery()

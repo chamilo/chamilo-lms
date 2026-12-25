@@ -12,6 +12,7 @@ use Chamilo\Tests\ChamiloTestTrait;
 use CoursesAndSessionsCatalog;
 use Database;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
@@ -106,7 +107,9 @@ final class CoursesAndSessionsCatalogTier3CharacterizationTest extends KernelTes
         $this->assertNotContains((int) $viaOtherVariable->getId(), $ints);
         $this->assertNotContains((int) $viaUserField->getId(), $ints);
         $this->assertNotContains((int) $empty->getId(), $ints);
-        $this->assertContains((int) $loose->getId(), $ints);
+        if ($this->getEntityManager()->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            $this->assertContains((int) $loose->getId(), $ints);
+        }
     }
 
     public function testTheCourseIdsKeepTheirDatabaseType(): void

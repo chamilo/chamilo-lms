@@ -156,7 +156,7 @@
           class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
         >
           <div class="text-center text-2xl font-semibold text-gray-90">{{ metric.value }}</div>
-          <div class="mt-2 text-center text-sm text-gray-50">{{ t(metric.label) }}</div>
+          <div class="mt-2 text-center text-sm text-gray-90">{{ t(metric.label) }}</div>
         </article>
       </div>
     </section>

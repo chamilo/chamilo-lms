@@ -405,7 +405,7 @@
                   name="users_online_auto_refresh"
                   :label="t('Auto-refresh every 5 seconds')"
                 />
-                <div class="text-sm text-gray-50">{{ report.meta.generatedAt }}</div>
+                <div class="text-sm text-gray-90">{{ report.meta.generatedAt }}</div>
               </div>
             </div>
 
@@ -423,7 +423,7 @@
                     />
                   </div>
                   <div class="min-w-0">
-                    <div class="text-sm text-gray-50">{{ card.label }}</div>
+                    <div class="text-sm text-gray-90">{{ card.label }}</div>
                     <div class="text-2xl font-semibold text-gray-90">{{ legacyInteger(card.value) }}</div>
                   </div>
                 </div>
@@ -446,7 +446,7 @@
                     />
                   </div>
                   <div class="min-w-0">
-                    <div class="text-sm text-gray-50">{{ card.label }}</div>
+                    <div class="text-sm text-gray-90">{{ card.label }}</div>
                     <div class="text-2xl font-semibold text-gray-90">{{ legacyInteger(card.value) }}</div>
                   </div>
                 </div>
@@ -750,7 +750,7 @@
                         <span>{{ item.label }}</span>
                         <span
                           v-if="item.detail"
-                          class="me-[5px] text-sm text-gray-50"
+                          class="me-[5px] text-sm text-gray-90"
                         >
                           {{ item.detail }}
                         </span>

@@ -1036,7 +1036,7 @@ final class SearchController extends AbstractController
                 continue;
             }
             $pattern = '/('.preg_quote(htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '/').')/iu';
-            $escaped = preg_replace($pattern, '<mark class="rounded bg-yellow-200">$1</mark>', $escaped) ?? $escaped;
+            $escaped = preg_replace($pattern, '<mark class="rounded bg-warning-light text-gray-90">$1</mark>', $escaped) ?? $escaped;
         }
 
         if ($start > 0) {
@@ -1367,7 +1367,7 @@ final class SearchController extends AbstractController
                 continue;
             }
             $pattern = '/('.preg_quote(htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'), '/').')/iu';
-            $escaped = preg_replace($pattern, '<mark class="rounded bg-yellow-200">$1</mark>', $escaped) ?? $escaped;
+            $escaped = preg_replace($pattern, '<mark class="rounded bg-warning-light text-gray-90">$1</mark>', $escaped) ?? $escaped;
         }
 
         if ($start > 0) {

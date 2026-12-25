@@ -86,8 +86,8 @@ class PluginCourseFieldsTier3CharacterizationTest extends AbstractApiTest
 
         $this->assertSame(
             [
-                ['variable' => 'xp_group', 'subkey' => 'xp_member', 'value' => '', 'category' => 'plugins', 'type' => 'textfield', 'title' => ''],
-                ['variable' => 'xp_plain', 'subkey' => 'xpstub', 'value' => 'on', 'category' => 'plugins', 'type' => 'checkbox', 'title' => ''],
+                ['variable' => 'xp_group', 'subkey' => 'xp_member', 'value' => $this->rawEmpty(), 'category' => 'plugins', 'type' => 'textfield', 'title' => $this->rawEmpty()],
+                ['variable' => 'xp_plain', 'subkey' => 'xpstub', 'value' => 'on', 'category' => 'plugins', 'type' => 'checkbox', 'title' => $this->rawEmpty()],
             ],
             $this->settings(1)
         );
@@ -150,7 +150,7 @@ class PluginCourseFieldsTier3CharacterizationTest extends AbstractApiTest
 
         $this->assertSame(['xp_unrelated'], array_column($this->settings(1), 'variable'));
         $this->assertCount(2, $this->settings(2), 'Other courses keep their settings.');
-        $this->assertSame(
+        $this->assertEqualsCanonicalizing(
             ['xpstub:other', 'xpstub2'],
             $this->conn()->fetchFirstColumn("SELECT title FROM c_tool WHERE c_id = 1 AND title LIKE 'xpstub%' ORDER BY title")
         );

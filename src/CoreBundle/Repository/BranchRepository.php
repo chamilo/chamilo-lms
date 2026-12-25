@@ -34,8 +34,8 @@ class BranchRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('a');
 
-        // Selecting user info
-        $qb->select('DISTINCT b');
+        // No join: a row cannot come back twice (and a DISTINCT would compare the text columns, which Oracle refuses).
+        $qb->select('b');
 
         $qb->from(Branch::class, 'b');
 
@@ -58,8 +58,8 @@ class BranchRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('a');
 
-        // Selecting user info
-        $qb->select('DISTINCT b');
+        // No join: a row cannot come back twice (and a DISTINCT would compare the text columns, which Oracle refuses).
+        $qb->select('b');
 
         $qb->from(Branch::class, 'b');
         $qb->where('b.parent IS NULL');

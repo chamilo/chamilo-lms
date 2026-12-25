@@ -114,9 +114,12 @@ final readonly class ExerciseQuestionBankMutationGuard
 
     public static function matchesContext(array $row, int $courseId, ?int $sessionId): bool
     {
+        // Oracle has no empty string: the NULL of an IDENTITY() that the ORM reads as a string comes back as ''.
+        $isNull = static fn (mixed $value): bool => null === $value || '' === $value;
+
         return null !== $row['linkId'] && (int) $row['courseId'] === $courseId
-            && (null === $row['sessionId'] ? null : (int) $row['sessionId']) === $sessionId
-            && null === $row['groupId'] && null === $row['userGroupId'] && null === $row['userId'];
+            && ($isNull($row['sessionId']) ? null : (int) $row['sessionId']) === $sessionId
+            && $isNull($row['groupId']) && $isNull($row['userGroupId']) && $isNull($row['userId']);
     }
 
     public static function validateScores(?float $correct, ?float $incorrect): void

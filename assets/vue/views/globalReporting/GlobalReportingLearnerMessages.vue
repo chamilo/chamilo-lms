@@ -37,7 +37,7 @@
           class="text-body-2 text-gray-90"
           v-html="sanitizeHtml(message.content)"
         />
-        <p class="mt-3 text-caption text-gray-50">{{ t("Author") }}: {{ message.sender.username }}</p>
+        <p class="mt-3 text-caption text-gray-90">{{ t("Author") }}: {{ message.sender.username }}</p>
       </Panel>
 
       <BaseButton

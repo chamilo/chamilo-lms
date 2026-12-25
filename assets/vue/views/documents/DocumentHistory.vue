@@ -9,7 +9,7 @@
     />
   </SectionHeader>
 
-  <p class="mb-4 text-body-2 text-gray-50">
+  <p class="mb-4 text-body-2 text-gray-90">
     {{ t("Only HTML documents keep versions, from their first change on.") }}
   </p>
 

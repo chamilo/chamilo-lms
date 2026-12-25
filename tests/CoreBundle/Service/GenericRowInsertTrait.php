@@ -29,7 +29,8 @@ trait GenericRowInsertTrait
         $names = [];
         $params = [];
         foreach ($columns as $column) {
-            $n = $column->getName();
+            // Oracle lists the names in upper case, the values are given by the lower case name.
+            $n = strtolower($column->getName());
             if (\array_key_exists($n, $values)) {
                 $names[] = $this->conn()->quoteIdentifier($n);
                 $params[] = $values[$n];

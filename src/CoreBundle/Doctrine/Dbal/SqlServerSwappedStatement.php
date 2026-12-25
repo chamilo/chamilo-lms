@@ -50,7 +50,7 @@ final class SqlServerSwappedStatement extends AbstractStatementMiddleware
             }
         }
 
-        return parent::execute($params);
+        return new BufferedRowCountResult(parent::execute($params));
     }
 
     private function swapped(int|string $param): int|string

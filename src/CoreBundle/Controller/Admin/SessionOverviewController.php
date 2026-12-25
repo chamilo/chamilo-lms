@@ -42,7 +42,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -587,7 +586,7 @@ final class SessionOverviewController extends AbstractController
                 ->setParameter('statuses', [Session::STUDENT, Session::COURSE_COACH])
             ;
             $total = (int) $qb->getQuery()->getSingleScalarResult();
-            $items = SessionManager::getCourseSessionUsersPage($id, $courseId, (int) $url->getId(), $sort, 'desc' === $request->query->getString('direction'), $limit, $offset);
+            $items = $this->sessionCourseUserRepository->getPageByUrl($id, $courseId, (int) $url->getId(), $sort, 'desc' === $request->query->getString('direction'), $limit, $offset);
             foreach ($items as &$item) {
                 $user = $this->em->find(User::class, $item['user_id']);
                 $item['id'] = $item['user_id'];

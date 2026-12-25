@@ -796,4 +796,28 @@ class SessionRepository extends ServiceEntityRepository
 
         return array_map('intval', $ids);
     }
+
+    /**
+     * @param list<int> $sessionIds
+     *
+     * @return list<int> the ones that are in the URL
+     */
+    public function filterIdsByUrl(array $sessionIds, int $accessUrlId): array
+    {
+        if ([] === $sessionIds) {
+            return [];
+        }
+        $ids = $this->createQueryBuilder('s')
+            ->select('DISTINCT s.id')
+            ->innerJoin('s.urls', 'su')
+            ->where('su.url = :url')
+            ->andWhere('s.id IN (:ids)')
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('ids', $sessionIds)
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
 }

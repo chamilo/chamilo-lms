@@ -156,4 +156,58 @@ class SessionRelCourseRelUserRepository extends ServiceEntityRepository
             ->getSingleScalarResult()
         ;
     }
+
+    /**
+     * One page of the students and coaches of a course of the session who are in the URL.
+     *
+     * @param string $sort firstname, lastname, username or status
+     *
+     * @return list<array{user_id: int, firstname: string, lastname: string, username: string, course_status: int}>
+     */
+    public function getPageByUrl(
+        int $sessionId,
+        int $courseId,
+        int $accessUrlId,
+        string $sort,
+        bool $descending,
+        int $limit,
+        int $offset
+    ): array {
+        $columns = match ($sort) {
+            'firstname' => ['u.firstname', 'u.lastname'],
+            'username' => ['u.username'],
+            'status' => ['MAX(r.status)', 'u.lastname', 'u.firstname'],
+            default => ['u.lastname', 'u.firstname'],
+        };
+        $qb = $this->createQueryBuilder('r')
+            ->select('u.id AS user_id', 'u.firstname', 'u.lastname', 'u.username', 'MAX(r.status) AS course_status')
+            ->innerJoin('r.user', 'u')
+            ->innerJoin(AccessUrlRelUser::class, 'a', Join::WITH, 'a.user = u')
+            ->where('r.session = :session')
+            ->andWhere('r.course = :course')
+            ->andWhere('r.status IN (:statuses)')
+            ->andWhere('a.url = :url')
+            ->groupBy('u.id, u.firstname, u.lastname, u.username')
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->setParameter('statuses', [Session::STUDENT, Session::COURSE_COACH])
+            ->setParameter('url', $accessUrlId)
+            ->setFirstResult($offset)
+            ->setMaxResults($limit)
+        ;
+        foreach ($columns as $column) {
+            $qb->addOrderBy($column, $descending ? 'DESC' : 'ASC');
+        }
+
+        return array_map(
+            static fn (array $row): array => [
+                'user_id' => (int) $row['user_id'],
+                'firstname' => (string) $row['firstname'],
+                'lastname' => (string) $row['lastname'],
+                'username' => (string) $row['username'],
+                'course_status' => (int) $row['course_status'],
+            ],
+            $qb->getQuery()->getArrayResult()
+        );
+    }
 }

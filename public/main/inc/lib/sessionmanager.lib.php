@@ -5182,51 +5182,8 @@ class SessionManager
         int $limit,
         int $from
     ): array {
-        $direction = $descending ? 'DESC' : 'ASC';
-        $orderings = match ($sort) {
-            'firstname' => ['u.firstname' => $direction, 'u.lastname' => $direction],
-            'username' => ['u.username' => $direction],
-            'status' => ['MAX(scru.status)' => $direction, 'u.lastname' => $direction, 'u.firstname' => $direction],
-            default => ['u.lastname' => $direction, 'u.firstname' => $direction],
-        };
-
-        $qb = Database::getManager()->createQueryBuilder()
-            ->select(
-                'u.id AS user_id',
-                'u.firstname AS firstname',
-                'u.lastname AS lastname',
-                'u.username AS username',
-                'MAX(scru.status) AS course_status'
-            )
-            ->from(SessionRelCourseRelUser::class, 'scru')
-            ->innerJoin('scru.user', 'u')
-            ->innerJoin(AccessUrlRelUser::class, 'url', 'WITH', 'url.user = u')
-            ->where('IDENTITY(scru.session) = :sessionId')
-            ->andWhere('IDENTITY(scru.course) = :courseId')
-            ->andWhere('scru.status IN (:statuses)')
-            ->andWhere('IDENTITY(url.url) = :accessUrlId')
-            ->groupBy('u.id, u.firstname, u.lastname, u.username')
-            ->setParameter('sessionId', $sessionId)
-            ->setParameter('courseId', $courseId)
-            ->setParameter('statuses', [Session::STUDENT, Session::COURSE_COACH])
-            ->setParameter('accessUrlId', $accessUrlId)
-            ->setFirstResult($from)
-            ->setMaxResults($limit);
-
-        foreach ($orderings as $expression => $dir) {
-            $qb->addOrderBy($expression, $dir);
-        }
-
-        return array_map(
-            static fn (array $row): array => [
-                'user_id' => (int) $row['user_id'],
-                'firstname' => (string) $row['firstname'],
-                'lastname' => (string) $row['lastname'],
-                'username' => (string) $row['username'],
-                'course_status' => (int) $row['course_status'],
-            ],
-            $qb->getQuery()->getArrayResult()
-        );
+        return Container::$container->get(SessionRelCourseRelUserRepository::class)
+            ->getPageByUrl($sessionId, $courseId, $accessUrlId, $sort, $descending, $limit, $from);
     }
 
     /**

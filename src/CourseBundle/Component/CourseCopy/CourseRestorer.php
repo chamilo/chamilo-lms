@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\AssetRepository;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Tool\User;
@@ -77,7 +78,6 @@ use Chamilo\CourseBundle\Repository\CLinkCategoryRepository;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CWikiCategoryRepository;
 use Chamilo\CourseBundle\Repository\CWikiRepository;
-use CourseManager;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -329,14 +329,9 @@ class CourseRestorer
 
         // Resolve teacher for forum/thread/post ownership
         $this->first_teacher_id = api_get_user_id();
-        $teacher_list = CourseManager::get_teacher_list_from_course_code($course_info['code']);
-        if (!empty($teacher_list)) {
-            foreach ($teacher_list as $t) {
-                $this->first_teacher_id = (int) $t['user_id'];
-
-                break;
-            }
-        }
+        $this->first_teacher_id = Container::$container->get(CourseRelUserRepository::class)
+            ->getTeacherIds($this->destination_course_id)[0] ?? $this->first_teacher_id
+        ;
 
         if (empty($this->course)) {
             $this->dlog('No source course found');

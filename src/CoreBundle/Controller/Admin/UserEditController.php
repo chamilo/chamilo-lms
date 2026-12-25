@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
 use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
@@ -96,6 +97,7 @@ final class UserEditController extends AbstractController
         private readonly StudentBossAssigner $studentBossAssigner,
         private readonly UserWriter $userWriter,
         private readonly UserRoleOptions $userRoleOptions,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -1055,17 +1057,18 @@ final class UserEditController extends AbstractController
      */
     private function buildStudentBossOptions(): array
     {
-        $rows = UserManager::get_user_list(['status' => STUDENT_BOSS]);
-        $items = [];
-        foreach ($rows ?: [] as $row) {
-            $bossInfo = api_get_user_info((int) $row['user_id']);
-            if (!$bossInfo) {
-                continue;
-            }
-            $items[] = ['value' => (int) $bossInfo['user_id'], 'label' => $bossInfo['complete_name_with_username']];
-        }
+        $bosses = $this->userRepository->findByStatus(
+            STUDENT_BOSS,
+            $this->accessUrlHelper->isMultiple() ? $this->accessUrlHelper->getCurrentId() : null
+        );
 
-        return $items;
+        return array_map(
+            fn (User $boss): array => [
+                'value' => (int) $boss->getId(),
+                'label' => $this->nameConventionHelper->getCompleteName($boss, true),
+            ],
+            $bosses
+        );
     }
 
     /**

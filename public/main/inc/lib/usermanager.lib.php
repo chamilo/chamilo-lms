@@ -3622,35 +3622,12 @@ class UserManager
         bool $orderByOfficialCode,
         int $accessUrlId = -1
     ): array {
-        $qb = Database::getManager()->createQueryBuilder()
-            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.officialCode AS official_code')
-            ->from(User::class, 'u')
-            ->where('u.id <> 2')
-            ->andWhere('u.lastname LIKE :letter')
-            ->andWhere('u.active <> :softDeleted')
-            ->setParameter('softDeleted', User::SOFT_DELETED)
-            ->setParameter('letter', addcslashes($firstLetter, '%_\\').'%');
-
-        if (-1 !== $accessUrlId) {
-            $qb->innerJoin(AccessUrlRelUser::class, 'rel', 'WITH', 'rel.user = u')
-                ->andWhere('IDENTITY(rel.url) = :urlId')
-                ->setParameter('urlId', $accessUrlId);
-        }
-        if (null !== $onlyIds) {
-            if ([] === $onlyIds) {
-                $qb->andWhere('1 = 0');
-            } else {
-                $qb->andWhere('u.id IN (:onlyIds)')->setParameter('onlyIds', array_map('intval', $onlyIds));
-            }
-        }
-        if ($orderByOfficialCode) {
-            $qb->orderBy('u.officialCode')->addOrderBy('u.lastname')->addOrderBy('u.firstname');
-        } else {
-            $qb->orderBy('u.lastname');
-        }
-        $qb->addOrderBy('u.id');
-
-        $rows = $qb->getQuery()->getArrayResult();
+        $rows = Container::getUserRepository()->getPickerRows(
+            $firstLetter,
+            null === $onlyIds ? null : array_values(array_map('intval', $onlyIds)),
+            $orderByOfficialCode,
+            -1 === $accessUrlId ? null : $accessUrlId
+        );
         if ([] === $selectedIds) {
             return $rows;
         }

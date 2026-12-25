@@ -16,9 +16,10 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -47,6 +48,8 @@ final class CourseEnrollmentController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly CourseUserLimitHelper $courseUserLimitHelper,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly UserRepository $userRepository,
+        private readonly CourseRepository $courseRepository,
     ) {}
 
     #[Route('/admin/course-enrollment-data', name: 'admin_course_enrollment_data', methods: ['GET'], priority: 10)]
@@ -94,14 +97,14 @@ final class CourseEnrollmentController extends AbstractController
             $fields[] = ['key' => $key, 'label' => (string) $field[3], 'options' => $options];
         }
         $official = 'true' === $this->settingsManager->getSetting('display.order_user_list_by_official_code', true);
-        $users = UserManager::getSubscribePickerUsers($userLetter, UserManager::getPickerExtraFieldUserIds($filters), [], $official, $portalId);
+        $users = $this->userRepository->getPickerRows($userLetter, UserManager::getPickerExtraFieldUserIds($filters), $official, $portalId);
         $systemIds = $this->em->createQueryBuilder()->select('u.id')->from(User::class, 'u')
             ->where('u.status IN (:statuses)')->setParameter('statuses', [User::ANONYMOUS, User::ROLE_FALLBACK])
             ->getQuery()->getSingleColumnResult()
         ;
         $systemIds = array_fill_keys(array_map('intval', $systemIds), true);
         $users = array_values(array_filter($users, static fn (array $row): bool => !isset($systemIds[(int) $row['user_id']])));
-        $courses = CourseManager::getSubscribePickerCourses($courseLetter, [], $portalId);
+        $courses = $this->courseRepository->getPickerRows($courseLetter, $portalId);
 
         return $this->response([
             'userLetter' => $userLetter,

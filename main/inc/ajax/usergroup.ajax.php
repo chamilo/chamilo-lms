@@ -41,10 +41,11 @@ switch ($action) {
             ? $httpRequest->query->getInt('group_id')
             : $httpRequest->request->getInt('group_id');
         $groupInfo = $userGroup->get($groupId);
-        // Same rule as usergroup_users.php: the platform admin or the author of the class.
+        // Same rules as usergroup_users.php: the platform admin or the teacher who is the author of the class.
+        $userGroup->protectScript($groupInfo);
         $allowEdit = api_is_platform_admin()
             || (isset($groupInfo['author_id']) && $groupInfo['author_id'] == api_get_user_id());
-        if (!$allowEdit) {
+        if (!$allowEdit || !Security::check_token('get', null, 'usergroup')) {
             api_not_allowed(true);
         }
         if (!empty($groupInfo)) {

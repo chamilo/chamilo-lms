@@ -103,15 +103,31 @@ if ($origin != 'learnpath') {
     $htmlHeadXtra[] = $jscript2run;
     Display::display_reduced_header();
     if (!empty($course_id) && !empty($learnpath_item_id) && !empty($lpViewId)) {
-        $sql = "UPDATE $TABLE_LP_ITEM_VIEW SET
-                    status = 'completed'
+        // Only a HotPotatoes item, in a learning path view of the current user.
+        $sql = "SELECT i.iid
+                FROM ".Database::get_course_table(TABLE_LP_VIEW)." v
+                INNER JOIN ".Database::get_course_table(TABLE_LP_ITEM)." i
+                ON (i.c_id = v.c_id AND i.lp_id = v.lp_id)
                 WHERE
-                    c_id = $course_id AND
-                    lp_item_id= $learnpath_item_id AND
-                    lp_view_id = $lpViewId
-                ";
-        Database::query($sql);
-        echo Display::return_message(get_lang('HotPotatoesFinished'), 'confirm');
+                    v.c_id = $course_id AND
+                    (v.id = $lpViewId OR v.iid = $lpViewId) AND
+                    v.user_id = ".api_get_user_id()." AND
+                    v.session_id = ".api_get_session_id()." AND
+                    i.iid = $learnpath_item_id AND
+                    i.item_type = '".TOOL_HOTPOTATOES."'";
+        if (Database::num_rows(Database::query($sql)) > 0) {
+            $sql = "UPDATE $TABLE_LP_ITEM_VIEW SET
+                        status = 'completed'
+                    WHERE
+                        c_id = $course_id AND
+                        lp_item_id = $learnpath_item_id AND
+                        lp_view_id = $lpViewId
+                    ";
+            Database::query($sql);
+            echo Display::return_message(get_lang('HotPotatoesFinished'), 'confirm');
+        } else {
+            echo Display::return_message(get_lang('Error'), 'error');
+        }
     } else {
         echo Display::return_message(get_lang('Error'), 'error');
     }

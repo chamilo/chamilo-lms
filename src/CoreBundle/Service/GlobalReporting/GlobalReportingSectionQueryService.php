@@ -15,6 +15,7 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Message;
 use Chamilo\CoreBundle\Entity\MessageRelUser;
 use Chamilo\CoreBundle\Entity\Session;
+use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
@@ -6973,9 +6974,17 @@ final readonly class GlobalReportingSectionQueryService
             }
         }
 
+        // The course breaks a tie of positions: without it each database returns equal positions in its own order.
+        $sessionCourses = $session->getCourses()->toArray();
+        usort(
+            $sessionCourses,
+            static fn (SessionRelCourse $a, SessionRelCourse $b): int => [$a->getPosition(), $a->getCourse()->getId()]
+                <=> [$b->getPosition(), $b->getCourse()->getId()],
+        );
+
         /** @var array<int, Course> $courses */
         $courses = [];
-        foreach ($session->getCourses() as $sessionRelCourse) {
+        foreach ($sessionCourses as $sessionRelCourse) {
             $course = $sessionRelCourse->getCourse();
             $courseId = (int) $course->getId();
             if (null !== $coachedCourseIds && !\in_array($courseId, $coachedCourseIds, true)) {

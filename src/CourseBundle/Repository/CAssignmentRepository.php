@@ -67,18 +67,18 @@ final class CAssignmentRepository extends ResourceRepository
             return false;
         }
 
-        $copy = $this->createQueryBuilder('copy')
+        // Not limited to one row: Oracle refuses to lock a limited query.
+        $copies = $this->createQueryBuilder('copy')
             ->select('copy.iid')
             ->where('copy.publicationParent = :id')
             ->andWhere("copy.filetype = 'folder'")
             ->setParameter('id', $publicationId)
-            ->setMaxResults(1)
             ->getQuery()
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->getOneOrNullResult()
+            ->getSingleColumnResult()
         ;
 
-        return null === $copy;
+        return [] === $copies;
     }
 
     public function delete(ResourceInterface $resource): void

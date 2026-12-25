@@ -11,6 +11,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use Doctrine\DBAL\Platforms\SQLServerPlatform;
@@ -50,6 +51,15 @@ final class RowLockTest extends TestCase
     public function testAnUnsafeAliasIsNeverSpliced(): void
     {
         $this->assertSame(' FOR UPDATE', RowLock::forUpdate($this->connection(new PostgreSQLPlatform()), 'a; DROP TABLE x'));
+    }
+
+    public function testOracleDoesNotLimitALockedRead(): void
+    {
+        $oracle = $this->connection(new OraclePlatform());
+
+        $this->assertSame(' FOR UPDATE', RowLock::limit($oracle, 5, RowLock::forUpdate($oracle)));
+        $this->assertSame(' LIMIT 5', RowLock::limit($oracle, 5, ''), 'A read without lock keeps its limit.');
+        $this->assertSame(' LIMIT 5 FOR UPDATE', RowLock::limit($this->connection(new MySQLPlatform()), 5, ' FOR UPDATE'));
     }
 
     public function testPlatformsWithoutRowLocksGetNoClause(): void

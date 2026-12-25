@@ -164,7 +164,7 @@ final readonly class OpenBadge3OperationService
             if ($issuer->getStatusValidUntil() <= (new DateTimeImmutable('now', new DateTimeZone('UTC')))->modify('+2 hours')) {
                 $this->issuerService->refresh($portalId, $key);
             }
-            $id = $connection->fetchOne('SELECT id FROM open_badge3_operation WHERE portal_id = ? AND state = ? ORDER BY requested_at ASC, id ASC LIMIT 1'.RowLock::forUpdate($connection), [$portalId, 'pending']);
+            $id = $connection->fetchOne('SELECT id FROM open_badge3_operation WHERE portal_id = ? AND state = ? ORDER BY requested_at ASC, id ASC'.RowLock::limit($connection, 1, RowLock::forUpdate($connection)), [$portalId, 'pending']);
             if (false === $id) {
                 $connection->commit();
 

@@ -20,12 +20,23 @@ if (!api_is_platform_admin(true) && !api_is_teacher()) {
 $toolName = get_lang('Teachers time report by session');
 
 $em = Database::getManager();
-if (api_is_platform_admin()) {
+$managesAllSessions = api_is_platform_admin()
+    || (api_is_session_admin()
+        && 'true' === api_get_setting('session.allow_session_admins_to_manage_all_sessions'));
+if ($managesAllSessions) {
     $sessionsInfo = SessionManager::get_sessions_list();
-} elseif (api_is_session_admin()) {
-    $sessionsInfo = SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN);
 } else {
     $sessionsInfo = Tracking::get_sessions_coached_by_user(api_get_user_id());
+    if (api_is_session_admin()) {
+        $sessionsInfo = array_column(
+            array_merge(
+                SessionManager::getSessionsFollowedByUser(api_get_user_id(), SESSIONADMIN),
+                $sessionsInfo
+            ),
+            null,
+            'id'
+        );
+    }
 }
 $session = null;
 

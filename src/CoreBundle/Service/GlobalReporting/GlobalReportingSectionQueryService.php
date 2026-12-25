@@ -3937,15 +3937,16 @@ final readonly class GlobalReportingSectionQueryService
 
         $rows = $this->connection->fetchAllAssociative(
             "SELECT thematic_metrics.c_id,
-                    ROUND(SUM(thematic_metrics.thematicAverage) / COUNT(*)) AS progress
+                    ROUND(SUM(thematic_metrics.thematicAverage) / COUNT(*), 0) AS progress
                FROM (
                     SELECT resource_link.c_id,
                            thematic.iid,
                            CASE
                                WHEN COUNT(advance.iid) = 0 THEN 0
                                ELSE ROUND(
-                                   SUM(CASE WHEN advance.done_advance = 1 THEN 1 ELSE 0 END) * 100
-                                   / COUNT(advance.iid)
+                                   SUM(CASE WHEN advance.done_advance = 1 THEN 1 ELSE 0 END) * 100.0
+                                   / COUNT(advance.iid),
+                                   0
                                )
                            END AS thematicAverage
                       FROM c_thematic thematic
@@ -6264,11 +6265,12 @@ final readonly class GlobalReportingSectionQueryService
            GROUP BY survey.iid, course.title, survey.title
            ORDER BY course.title ASC, survey.title ASC',
             [
-                'userId' => (int) $filters['userId'],
+                // c_survey_answer.user is a text column (anonymous answers hold a token): compare it with a text.
+                'userId' => (string) (int) $filters['userId'],
                 'courseIds' => $courseIds,
             ],
             [
-                'userId' => Types::INTEGER,
+                'userId' => Types::STRING,
                 'courseIds' => ArrayParameterType::INTEGER,
             ],
         );
@@ -6589,6 +6591,7 @@ final readonly class GlobalReportingSectionQueryService
         foreach ($rows as &$row) {
             $row['id'] = (int) $row['id'];
             $row['items'] = (int) $row['items'];
+            $row['courses'] = $this->dialect()->distinctList($row['courses']);
         }
         unset($row);
 

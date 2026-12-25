@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\LearningPath;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\IdentityInsert;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
@@ -279,7 +280,7 @@ final readonly class LearningPathTrackingRecycleBin
 
             foreach (self::SNAPSHOT_TABLES as $table) {
                 foreach ($tables[$table] ?? [] as $record) {
-                    $connection->insert($table, $record);
+                    IdentityInsert::insert($connection, $table, $record);
                 }
             }
 

@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Exercise;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\IdentityInsert;
 use Chamilo\CoreBundle\Entity\TrackEExercise;
 use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Service\RecycleBin\RecycleBinRetentionService;
@@ -184,7 +185,7 @@ final readonly class ExerciseAttemptRecycleBin
                     if ([] !== array_diff(array_keys($record), $columns[$table])) {
                         throw new ConflictHttpException('The recycle archive schema no longer matches the database.');
                     }
-                    $connection->insert($table, $record);
+                    IdentityInsert::insert($connection, $table, $record);
                 }
             }
 

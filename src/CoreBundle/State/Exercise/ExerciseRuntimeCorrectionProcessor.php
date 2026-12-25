@@ -38,6 +38,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
 use MessageManager;
+use QuestionOptionsEvaluationPlugin;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -622,6 +623,17 @@ final readonly class ExerciseRuntimeCorrectionProcessor implements ProcessorInte
 
             $score += $marks;
             $seenQuestions[$questionId] = true;
+        }
+
+        $this->entityManager->flush();
+
+        if (class_exists(QuestionOptionsEvaluationPlugin::class)) {
+            $score = QuestionOptionsEvaluationPlugin::create()->applyFormulaToNativeScore(
+                (int) $quiz->getIid(),
+                (int) $attempt->getExeId(),
+                $score,
+                (float) $attempt->getMaxScore(),
+            );
         }
 
         $attempt->setScore($score);

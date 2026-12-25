@@ -947,6 +947,7 @@ class ResourceNodeVoter extends Voter
                 && 0 === (int) $course->getShowScore()
                 && $link->isPublished()
                 && $this->belongsToLink($link, $user)
+                && $this->isGroupToolOfLinkOpenTo($link, $submission->getResourceNode(), $user)
             ) {
                 return true;
             }

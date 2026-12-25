@@ -97,7 +97,7 @@ final readonly class ForumGroupAccess
     /**
      * The teachers of the course of the forum, and the coaches who read it from their session.
      */
-    private function isTeacher(CForum $forum, User $user): bool
+    public function isTeacher(CForum $forum, User $user): bool
     {
         $roles = $user->getRoles();
         if (\in_array(ResourceNodeVoter::ROLE_CURRENT_COURSE_TEACHER, $roles, true)

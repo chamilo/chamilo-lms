@@ -12,7 +12,6 @@ use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CQuiz;
 use Chamilo\CourseBundle\Repository\CLpRepository;
 use Chamilo\Tests\ChamiloTestTrait;
-use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -27,9 +26,6 @@ final class SessionResultsMoveControllerTest extends WebTestCase
     public function testComparisonAndCheckedMovePreserveTrackingRows(): void
     {
         $client = self::createClient();
-        if (!self::getContainer()->get('doctrine')->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
-            $this->markTestSkipped('Moving session results is refused on anything but MySQL/MariaDB.');
-        }
         $client->disableReboot();
         $portal = $this->getAccessUrl();
         $em = $this->getEntityManager();

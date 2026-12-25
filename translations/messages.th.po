@@ -41571,3 +41571,6 @@ msgstr "บันทึกประวัติการโยกย้ายแ
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "พบ %s ที่รากโปรเจกต์: ลบออกเพื่อปิดจุดสิ้นสุดการอัปเกรด"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "การแก้ไขจำกัดเฉพาะผู้ใช้ที่ลงทะเบียนแล้ว โปรดตรวจสอบให้แน่ใจว่าคุณได้ลงทะเบียนอย่างเป็นทางการในหลักสูตรนี้ก่อนจากแคตตาล็อกหลักสูตร คุณกำลังใช้งานในฐานะแขกอยู่ในขณะนี้"

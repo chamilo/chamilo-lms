@@ -41571,3 +41571,6 @@ msgstr "L'historial de migraciones ta rexistráu"
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s ta presente na raigañu del proyeutu: desanícialu pa zarrar los puntos d'anovación"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "La edición ta llendada a los usuarios rexistrados. Por favor, asegúrate de soscribite oficialmente a esti cursu primero dende'l catálogu de cursos. Estás usándolo anguaño como convidáu."

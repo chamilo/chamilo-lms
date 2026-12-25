@@ -4254,5 +4254,6 @@
     "Number of messages sent": "Saadetud s\u00f5numite arv",
     "Contacts count": "Kontaktide arv",
     "Sessions by date": "Sessioonid kuup\u00e4eva j\u00e4rgi",
-    "This marks every migration shipped by this version as already executed. Only do this on a platform that is up to date and has never recorded its history.": "See m\u00e4rgib k\u00f5ik selle versiooniga kaasas olevad migratsioonid juba t\u00e4idetuks. Tehke seda ainult platvormil, mis on ajakohane ja pole kunagi oma ajalugu salvestanud."
+    "This marks every migration shipped by this version as already executed. Only do this on a platform that is up to date and has never recorded its history.": "See m\u00e4rgib k\u00f5ik selle versiooniga kaasas olevad migratsioonid juba t\u00e4idetuks. Tehke seda ainult platvormil, mis on ajakohane ja pole kunagi oma ajalugu salvestanud.",
+    "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest.": "Redigeerimine on piiratud registreeritud kasutajatega. Palun veendu, et oled esmalt ametlikult selle kursusega liitunud kursuste kataloogist. Praegu kasutad seda külalisena."
 }

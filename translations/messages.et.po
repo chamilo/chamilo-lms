@@ -41570,3 +41570,6 @@ msgstr "Migratsiooniajalugu on salvestatud"
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s on projekti juurkaustas: kustutage see, et sulgeda uuendamise otspunktid"
 
+
+msgid "Editing is limited to registered users. Please make sure you officially subscribe to this course first from the courses catalogue. You are currently using it as a guest."
+msgstr "Redigeerimine on piiratud registreeritud kasutajatega. Palun veendu, et oled esmalt ametlikult selle kursusega liitunud kursuste kataloogist. Praegu kasutad seda külalisena."

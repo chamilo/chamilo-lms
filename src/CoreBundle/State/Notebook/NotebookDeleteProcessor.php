@@ -65,7 +65,7 @@ final readonly class NotebookDeleteProcessor implements ProcessorInterface
             $session,
             $studentView,
         )) {
-            throw new AccessDeniedHttpException('Notebook is read-only in this context.');
+            throw new AccessDeniedHttpException($this->getNotebookWriteDeniedMessage($this->userHelper, $course, $session));
         }
 
         $noteId = isset($uriVariables['iid']) ? (int) $uriVariables['iid'] : 0;

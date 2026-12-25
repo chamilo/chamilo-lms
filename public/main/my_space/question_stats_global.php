@@ -34,9 +34,23 @@ $groupList = [];
 $allGroups = [];
 $allUsers = [];
 
+$isPlatformAdmin = api_is_platform_admin(true, true);
+$currentUser = api_get_user_entity();
+$currentUserId = api_get_user_id();
+
 if (!empty($courseIdList)) {
     foreach ($courseIdList as $courseId) {
         $course = api_get_course_entity($courseId);
+        if (null === $course) {
+            continue;
+        }
+
+        if (!$isPlatformAdmin
+            && (null === $currentUser || !$course->hasUserAsTeacher($currentUser))
+            && 1 != CourseManager::get_tutor_in_course_status($currentUserId, $course->getId())
+        ) {
+            continue;
+        }
 
         $qb = Container::getQuizRepository()->findAllByCourse($course, null, null, 2, false);
         /** @var CQuiz[] $courseExerciseList */

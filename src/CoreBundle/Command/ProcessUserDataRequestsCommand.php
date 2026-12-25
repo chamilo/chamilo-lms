@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFlagSql;
 use Chamilo\CoreBundle\Helpers\MailHelper;
+use Chamilo\CoreBundle\Service\User\PrivacyRequestFields;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Database;
 use DateInterval;
@@ -28,7 +29,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -48,6 +48,7 @@ class ProcessUserDataRequestsCommand extends Command
         private readonly TranslatorInterface $translator,
         private readonly MailHelper $mailHelper,
         private readonly KernelInterface $kernel,
+        private readonly PrivacyRequestFields $privacyRequestFields,
     ) {
         parent::__construct();
     }
@@ -115,10 +116,10 @@ class ProcessUserDataRequestsCommand extends Command
                         AND rel.access_url_id = :accessUrlId)';
         }
 
-        $extraFields = UserManager::createDataPrivacyExtraFields();
+        $extraFields = $this->privacyRequestFields->getIds();
         $params = [
-            'deleteLegal' => $extraFields['delete_legal'],
-            'deleteAccount' => $extraFields['delete_account_extra_field'],
+            'deleteLegal' => $extraFields[PrivacyRequestFields::DELETE_LEGAL],
+            'deleteAccount' => $extraFields[PrivacyRequestFields::DELETE_ACCOUNT],
             'userSoftDeleted' => User::SOFT_DELETED,
             'dateToString' => $dateToString,
             'accessUrlId' => $accessUrlId,

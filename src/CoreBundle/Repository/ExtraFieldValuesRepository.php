@@ -10,6 +10,8 @@ use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldItemInterface;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CourseBundle\Entity\CLp;
+use DateTime;
+use DateTimeZone;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\NonUniqueResultException;
 use Doctrine\ORM\Query\Expr\Join;
@@ -286,5 +288,48 @@ class ExtraFieldValuesRepository extends ServiceEntityRepository
         $decoded = json_decode($raw, true);
 
         return \is_array($decoded) ? $decoded : null;
+    }
+
+    /**
+     * Saves the only value that the item has in the field, and its date even if the value is the same.
+     *
+     * @return bool false when there is no such field
+     */
+    public function saveValue(int $itemType, string $variable, int $itemId, ?string $value): bool
+    {
+        $em = $this->getEntityManager();
+        $field = $em->getRepository(ExtraField::class)->findOneBy(['itemType' => $itemType, 'variable' => $variable]);
+        if (null === $field) {
+            return false;
+        }
+        $row = $this->findOneBy(['field' => $field, 'itemId' => $itemId], ['id' => 'ASC'])
+            ?? (new ExtraFieldValues())->setField($field)->setItemId($itemId);
+        $row->setFieldValue($value)->setUpdatedAt(new DateTime('now', new DateTimeZone('UTC')));
+        $em->persist($row);
+        $em->flush();
+
+        return true;
+    }
+
+    /**
+     * @return list<int> items that have exactly the value in the field
+     */
+    public function getItemIdsByValue(int $itemType, string $variable, string $value): array
+    {
+        $ids = $this->createQueryBuilder('v')
+            ->select('DISTINCT v.itemId')
+            ->innerJoin('v.field', 'f')
+            ->where('f.itemType = :itemType')
+            ->andWhere('f.variable = :variable')
+            ->andWhere('v.fieldValue = :value')
+            ->setParameter('itemType', $itemType)
+            ->setParameter('variable', $variable)
+            ->setParameter('value', $value)
+            ->orderBy('v.itemId')
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
     }
 }

@@ -8,7 +8,9 @@ namespace Chamilo\CoreBundle\Helpers;
 
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Asset;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\ResourceRepository;
 use ChamiloSession as Session;
 use DateInterval;
@@ -24,7 +26,6 @@ use LegalManager;
 use MessageManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Throwable;
-use UserManager;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
@@ -614,7 +615,9 @@ class ChamiloHelper
         $toSave = (int) $version.':'.(int) $languageId.':'.$timestamp;
 
         // Save in extra-field
-        UserManager::update_extra_field_value($userId, 'legal_accept', $toSave);
+        Container::$container->get(ExtraFieldValuesRepository::class)
+            ->saveValue(ExtraField::USER_FIELD_TYPE, 'legal_accept', $userId, $toSave)
+        ;
 
         // Log event (UTC datetime for DB/log consistency)
         Event::addEvent(

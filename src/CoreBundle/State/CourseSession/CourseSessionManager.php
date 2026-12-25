@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\State\CourseSession;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
@@ -16,7 +17,9 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
@@ -32,7 +35,6 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use UrlManager;
-use UserManager;
 
 use const ANONYMOUS;
 use const HRM;
@@ -52,6 +54,8 @@ final readonly class CourseSessionManager
         private SessionLabelHelper $sessionLabelHelper,
         private CourseUserLimitHelper $courseUserLimitHelper,
         private SessionSubscriptionWriter $sessionSubscriptions,
+        private ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private UserExtraFieldFilterHelper $userExtraFieldFilter,
     ) {}
 
     public function assertFeatureEnabled(): void
@@ -782,11 +786,7 @@ final readonly class CourseSessionManager
 
         $matchingIds = null;
         foreach ($extraFilters as $variable => $value) {
-            $fieldIds = UserManager::get_extra_user_data_by_value($variable, $value);
-            $fieldIds = array_values(array_unique(array_filter(array_map(
-                'intval',
-                \is_array($fieldIds) ? $fieldIds : [],
-            ))));
+            $fieldIds = $this->extraFieldValuesRepository->getItemIdsByValue(ExtraField::USER_FIELD_TYPE, $variable, $value);
             $matchingIds = null === $matchingIds
                 ? $fieldIds
                 : array_values(array_intersect($matchingIds, $fieldIds));
@@ -908,38 +908,20 @@ final readonly class CourseSessionManager
      */
     private function getProfilingFields(): array
     {
-        $fields = UserManager::get_extra_fields();
         $result = [];
-
-        foreach (\is_array($fields) ? $fields : [] as $field) {
-            if (!\is_array($field) || 1 !== (int) ($field[8] ?? 0) || 4 !== (int) ($field[2] ?? 0)) {
-                continue;
-            }
-
-            $fieldId = (int) ($field[0] ?? 0);
-            $variable = (string) ($field[1] ?? '');
-            if ($fieldId <= 0 || '' === $variable) {
-                continue;
-            }
-
-            $options = [];
-            foreach ((array) ($field[9] ?? []) as $option) {
-                $value = (string) ($option[1] ?? '');
-                if ('' === $value) {
-                    continue;
-                }
-
-                $options[] = [
-                    'value' => $value,
-                    'label' => $value,
-                ];
-            }
-
+        foreach ($this->userExtraFieldFilter->getFields([ExtraField::FIELD_TYPE_SELECT]) as $field) {
+            $values = array_filter(
+                array_column($this->userExtraFieldFilter->getOptions($field, $this->accessUrlHelper->getCurrentId()), 'value'),
+                static fn (string $value): bool => '' !== $value
+            );
             $result[] = [
-                'id' => $fieldId,
-                'variable' => $variable,
-                'label' => (string) ($field[3] ?? $variable),
-                'options' => $options,
+                'id' => $field['id'],
+                'variable' => $field['variable'],
+                'label' => $field['label'],
+                'options' => array_map(
+                    static fn (string $value): array => ['value' => $value, 'label' => $value],
+                    array_values($values)
+                ),
             ];
         }
 

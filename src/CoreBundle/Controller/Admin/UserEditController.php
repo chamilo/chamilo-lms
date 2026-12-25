@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
 use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
@@ -46,7 +47,6 @@ use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const ENT_HTML5;
 use const ENT_QUOTES;
@@ -98,6 +98,7 @@ final class UserEditController extends AbstractController
         private readonly UserWriter $userWriter,
         private readonly UserRoleOptions $userRoleOptions,
         private readonly NameConventionHelper $nameConventionHelper,
+        private readonly TagRepository $tagRepository,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -953,10 +954,7 @@ final class UserEditController extends AbstractController
             // tags live in their own tag/user_rel_tag tables instead, exactly like the
             // legacy page's own get_handler_extra_data() special-cases this same type.
             if (ExtraFieldEntity::FIELD_TYPE_TAG === $valueType) {
-                $values[$variable] = array_values(array_map(
-                    static fn (array $tag): string => $tag['tag'],
-                    UserManager::get_user_tags($userId, (int) $field['id']) ?: []
-                ));
+                $values[$variable] = array_column($this->tagRepository->getRowsByUser($userId, (int) $field['id']), 'tag');
 
                 continue;
             }

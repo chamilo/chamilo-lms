@@ -25,7 +25,9 @@ use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserExtraFieldFilterHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
@@ -36,7 +38,6 @@ use Chamilo\CoreBundle\Service\Admin\UserExportService;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
@@ -55,7 +56,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
-use UserManager;
 
 use const DRH;
 use const JSON_THROW_ON_ERROR;
@@ -83,6 +83,8 @@ final class SessionOverviewController extends AbstractController
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly SessionWriter $sessionWriter,
         private readonly CourseUsersUrlHelper $courseUsersUrlHelper,
+        private readonly ExtraFieldValuesRepository $extraFieldValuesRepository,
+        private readonly UserExtraFieldFilterHelper $userExtraFieldFilter,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -103,7 +105,6 @@ final class SessionOverviewController extends AbstractController
                 continue;
             }
             $courseId = (int) $course->getId();
-            $code = $course->getCode();
             $coaches = [];
             foreach ($session->getSessionRelCourseRelUsersByStatus($course, Session::COURSE_COACH) as $subscription) {
                 if ($this->userInPortal($subscription->getUser(), $url)) {
@@ -114,7 +115,10 @@ final class SessionOverviewController extends AbstractController
             $roomLabel = null === $room || $room->getBranch()?->getUrl()?->getId() !== $url->getId() ? '' : trim(($room->getBranch()?->getTitle() ? $room->getBranch()->getTitle().' — ' : '').$room->getTitle());
             $minutes = 0;
             if ($theoreticalEnabled) {
-                $value = CourseManager::get_course_extra_field_value('theoretical_time', $code);
+                $value = $this->extraFieldValuesRepository
+                    ->getValueByVariableAndItem('theoretical_time', $courseId, ExtraFieldEntity::COURSE_FIELD_TYPE)
+                    ?->getFieldValue()
+                ;
                 $minutes = is_numeric($value) ? (int) $value : 0;
                 $totalMinutes += $minutes;
             }
@@ -637,7 +641,7 @@ final class SessionOverviewController extends AbstractController
         if ($request->query->getBoolean('withoutSession')) {
             $qb->andWhere('NOT EXISTS (SELECT ns.id FROM '.SessionRelUser::class.' ns WHERE ns.user = u)');
         }
-        $filtered = UserManager::getPickerExtraFieldUserIds($request->query->all());
+        $filtered = $this->userExtraFieldFilter->getUserIds($request->query->all());
         if (null !== $filtered) {
             $qb->andWhere('u.id IN (:filtered)')->setParameter('filtered', $filtered ?: [0]);
         }
@@ -651,7 +655,7 @@ final class SessionOverviewController extends AbstractController
             $items[] = ['id' => (int) $user->getId(), 'label' => $this->pickerLabel($user, $official)];
         }
 
-        return $this->response($base + ['items' => $items, 'total' => $total, 'assigned' => $assigned, 'revision' => $this->revision($current), 'limited' => $limited, 'filters' => $this->courseUserFilters()]);
+        return $this->response($base + ['items' => $items, 'total' => $total, 'assigned' => $assigned, 'revision' => $this->revision($current), 'limited' => $limited, 'filters' => $this->courseUserFilters((int) $url->getId())]);
     }
 
     #[Route('/admin/session-course-export/{id}/{courseId}', name: 'admin_session_course_export', requirements: ['id' => '\d+', 'courseId' => '\d+'], methods: ['GET'], priority: 10)]
@@ -725,27 +729,19 @@ final class SessionOverviewController extends AbstractController
         return ($official ? ($user->getOfficialCode() ?: '?').' - ' : '').$user->getLastname().' '.$user->getFirstname().' ('.$user->getUsername().')';
     }
 
-    private function courseUserFilters(): array
+    /**
+     * @return list<array{name: string, label: string, options: list<array{value: string, label: string}>}>
+     */
+    private function courseUserFilters(int $accessUrlId): array
     {
-        $filters = [];
-        foreach (UserManager::get_extra_fields() ?: [] as $field) {
-            if (1 != $field[8] || !\in_array((int) $field[2], [ExtraFieldEntity::FIELD_TYPE_SELECT, ExtraFieldEntity::FIELD_TYPE_TAG], true)) {
-                continue;
-            }
-            $options = [];
-            if (ExtraFieldEntity::FIELD_TYPE_TAG === (int) $field[2]) {
-                foreach (UserManager::get_extra_user_data_for_tags($field[1])['options'] ?? [] as $option) {
-                    $options[] = ['value' => (string) $option['tag'], 'label' => (string) $option['tag']];
-                }
-            } else {
-                foreach ($field[9] as $option) {
-                    $options[] = ['value' => (string) $option[1], 'label' => (string) $option[2]];
-                }
-            }
-            $filters[] = ['name' => 'field_'.$field[1], 'label' => $field[3], 'options' => $options];
-        }
-
-        return $filters;
+        return array_map(
+            fn (array $field): array => [
+                'name' => 'field_'.$field['variable'],
+                'label' => $field['label'],
+                'options' => $this->userExtraFieldFilter->getOptions($field, $accessUrlId),
+            ],
+            $this->userExtraFieldFilter->getFields()
+        );
     }
 
     private function revision(array $ids): string

@@ -93,13 +93,15 @@ resource policy to make a feature work. See the Chamilo 3 administration documen
 
 Portfolios are also shared on the social network, so **a portfolio entry whose visibility is public
 ("visible") can be read by any logged-in user**, including users of other courses who are not
-subscribed to the course it was written in. The same applies to the visible comments on it.
+subscribed to the course it was written in. Comments follow the
+visibility of their entry, so the visible comments on a public entry can be read by the same users.
 
 A report that only shows that such an entry or comment can be read from outside its course is
 therefore **not a vulnerability**. The following still are:
 
 - reading an entry that is hidden, restricted to teachers, or shared with selected users only, without
-  being one of the people it is meant for (the same applies to restricted comments);
+  being one of the people it is meant for, or reading any comment on such an entry;
+- reading a comment restricted to selected users without being one of them;
 - anonymous visitors reading entries;
 - editing, deleting or commenting on an entry without the right to do so.
 

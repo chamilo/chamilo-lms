@@ -57,7 +57,7 @@ final class AnnouncementTier3CharacterizationTest extends KernelTestCase
 
         $row = AnnouncementManager::get_attachment((string) $announcementId);
 
-        $this->assertSame($this->mappedNull(), $row['comment']);
+        $this->assertNull($row['comment']);
         $this->assertSame('null.txt', $row['filename']);
     }
 

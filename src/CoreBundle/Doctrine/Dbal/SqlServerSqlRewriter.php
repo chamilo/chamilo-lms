@@ -148,7 +148,7 @@ final class SqlServerSqlRewriter
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
+        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like|avg\s*\(|length\s*\(|update\s+\w+\s+(?!set\b)\w)/i', $sql)) {
             return [$sql, []];
         }
         if ($oracle && 1 !== preg_match('/`|"|<>|!=|\'\'|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|timestampdiff|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
@@ -165,7 +165,8 @@ final class SqlServerSqlRewriter
             $tokens = self::truncateCastToDate($tokens);
         }
         if (!$oracle) {
-            $tokens = self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG');
+            $tokens = self::averageAsDecimal(self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG'));
+            $tokens = self::updateThroughAlias(self::renameFunction($tokens, 'LENGTH', 'LEN'));
         } else {
             $tokens = self::rewriteTimestampDiffSeconds($tokens);
         }
@@ -2006,6 +2007,126 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * SQL Server averages integers as an integer (the average of 100 and 51 is 75), the other database platforms keep
+     * the decimals: AVG(x) becomes AVG(1.0 * (x)).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function averageAsDecimal(array $tokens): array
+    {
+        $before = [];
+        $after = [];
+        foreach ($tokens as $i => $token) {
+            if ('word' !== $token[0] || 'AVG' !== strtoupper($token[1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+            $start = $open;
+            $first = self::significantAfter($tokens, $open);
+            if (null !== $first && 'DISTINCT' === strtoupper($tokens[$first][1])) {
+                $start = $first;
+            }
+            $depth = 0;
+            for ($k = $open, $count = \count($tokens); $k < $count; ++$k) {
+                if ('(' === $tokens[$k][1]) {
+                    ++$depth;
+                } elseif (')' === $tokens[$k][1] && 0 === --$depth) {
+                    $after[$start] = true;
+                    $before[$k] = ($before[$k] ?? 0) + 1;
+
+                    break;
+                }
+            }
+        }
+        if ([] === $before) {
+            return $tokens;
+        }
+
+        $out = [];
+        foreach ($tokens as $i => $token) {
+            for ($n = $before[$i] ?? 0; $n > 0; --$n) {
+                $out[] = ['punct', ')'];
+            }
+            $out[] = $token;
+            if (isset($after[$i])) {
+                array_push($out, ['space', ' '], ['number', '1.0'], ['space', ' '], ['punct', '*'], ['space', ' '], ['punct', '(']);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * "UPDATE table a SET a.x = ... WHERE ..." is written "UPDATE a SET a.x = ... FROM table a WHERE ..." on SQL Server.
+     * The FROM clause holds no placeholder, so the values keep their order.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function updateThroughAlias(array $tokens): array
+    {
+        $update = self::firstWordFrom($tokens, -1);
+        if (null === $update || 'UPDATE' !== strtoupper($tokens[$update][1])) {
+            return $tokens;
+        }
+        $table = self::firstWordFrom($tokens, $update);
+        $alias = null === $table ? null : self::firstWordFrom($tokens, $table);
+        if (null !== $alias && 'AS' === strtoupper($tokens[$alias][1])) {
+            $alias = self::firstWordFrom($tokens, $alias);
+        }
+        $set = null === $alias ? null : self::firstWordFrom($tokens, $alias);
+        if (null === $set || 'SET' !== strtoupper($tokens[$set][1]) || 'SET' === strtoupper($tokens[$alias][1])) {
+            return $tokens;
+        }
+
+        $where = \count($tokens);
+        $depth = 0;
+        for ($k = $set + 1, $count = \count($tokens); $k < $count; ++$k) {
+            if ('(' === $tokens[$k][1]) {
+                ++$depth;
+            } elseif (')' === $tokens[$k][1]) {
+                --$depth;
+            } elseif (0 === $depth && 'WHERE' === strtoupper($tokens[$k][1])) {
+                $where = $k;
+
+                break;
+            }
+        }
+
+        $from = [['word', ' FROM'], ['space', ' '], $tokens[$table], ['space', ' '], $tokens[$alias], ['space', ' ']];
+
+        return array_merge(
+            \array_slice($tokens, 0, $table),
+            [$tokens[$alias], ['space', ' ']],
+            \array_slice($tokens, $set, $where - $set),
+            $from,
+            \array_slice($tokens, $where),
+        );
+    }
+
+    /**
+     * The position of the first token after $position that is neither a space nor a comment.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function firstWordFrom(array $tokens, int $position): ?int
+    {
+        for ($k = $position + 1, $count = \count($tokens); $k < $count; ++$k) {
+            if (!\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                return $k;
+            }
+        }
+
+        return null;
     }
 
     /**

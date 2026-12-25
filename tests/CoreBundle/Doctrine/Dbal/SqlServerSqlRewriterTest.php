@@ -838,4 +838,28 @@ final class SqlServerSqlRewriterTest extends TestCase
         [$days] = SqlServerSqlRewriter::rewriteForOracleWithSwaps('SELECT TIMESTAMPDIFF(DAY, a, b) FROM t');
         self::assertStringContainsString('TIMESTAMPDIFF(DAY, a, b)', $days, 'Only the unit of seconds is translated.');
     }
+    public function testAnAverageKeepsItsDecimals(): void
+    {
+        $this->assertSame('SELECT AVG( 1.0 * (progress)) FROM t', SqlServerSqlRewriter::rewrite('SELECT AVG(progress) FROM t'));
+        $this->assertSame(
+            'SELECT ROUND(AVG(DISTINCT 1.0 * ( COALESCE(a, 0))), 2) FROM t',
+            SqlServerSqlRewriter::rewrite('SELECT ROUND(AVG(DISTINCT COALESCE(a, 0)), 2) FROM t')
+        );
+        $this->assertSame('SELECT \'avg(x)\' FROM t', SqlServerSqlRewriter::rewrite('SELECT \'avg(x)\' FROM t'));
+    }
+
+    public function testLengthHasAnotherName(): void
+    {
+        $this->assertSame('SELECT LEN(a), CHAR_LENGTH FROM t', SqlServerSqlRewriter::rewrite('SELECT LENGTH(a), CHAR_LENGTH FROM t'));
+    }
+
+    public function testAnUpdateThroughAnAliasNamesItsTableInAFromClause(): void
+    {
+        $this->assertSame(
+            'UPDATE t SET t.count = (SELECT COUNT(*) FROM r WHERE r.tag_id = t.id)  FROM tag t WHERE t.count <> ?',
+            SqlServerSqlRewriter::rewrite('UPDATE tag t SET t.count = (SELECT COUNT(*) FROM r WHERE r.tag_id = t.id) WHERE t.count <> ?')
+        );
+        $this->assertSame('UPDATE u SET u.active = ? FROM [user] u ', SqlServerSqlRewriter::rewrite('UPDATE user AS u SET u.active = ?'));
+        $this->assertSame('UPDATE tag SET count = 0', SqlServerSqlRewriter::rewrite('UPDATE tag SET count = 0'));
+    }
 }

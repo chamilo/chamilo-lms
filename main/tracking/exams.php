@@ -599,7 +599,7 @@ function processStudentList($filter_score, $global, $exercise, $courseInfo, $ses
 
             // User
             $userRow = '<td>';
-            $userRow .= $userInfo['complete_name'];
+            $userRow .= htmlspecialchars($userInfo['complete_name'], ENT_QUOTES, 'UTF-8');
             $userRow .= '</td>';
             $userRow .= '<td>'.$userInfo['username'].'</td>';
 

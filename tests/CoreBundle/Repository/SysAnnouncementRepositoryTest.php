@@ -9,6 +9,7 @@ namespace Chamilo\Tests\CoreBundle\Repository;
 use Chamilo\CoreBundle\Entity\Career;
 use Chamilo\CoreBundle\Entity\Promotion;
 use Chamilo\CoreBundle\Entity\SysAnnouncement;
+use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
 use Chamilo\Tests\ChamiloTestTrait;
 use DateTime;
@@ -73,9 +74,42 @@ class SysAnnouncementRepositoryTest extends WebTestCase
         $this->assertIsArray($repo->getVisibilityList());
     }
 
+    /**
+     * The home page prints the content as HTML to every visitor, so an announcement stored
+     * before the form filtered it must not run a script there.
+     */
+    public function testGetAnnouncementsRemovesScripts(): void
+    {
+        self::bootKernel();
+        Container::setContainer(self::getContainer());
+
+        $em = $this->getEntityManager();
+        $em->persist(
+            (new SysAnnouncement())
+                ->setTitle('News')
+                ->setContent('<p>Read <a href="https://example.org">this</a><img src="x.png" onerror="alert(1)" alt="x" /></p><script>alert(2)</script>')
+                ->setUrl($this->getAccessUrl())
+                ->setDateStart(new DateTime('-1 day'))
+                ->setDateEnd(new DateTime('+30 days'))
+                ->addRole('ROLE_ANONYMOUS')
+                ->addRole('ROLE_USER')
+        );
+        $em->flush();
+
+        $items = self::getContainer()->get(SysAnnouncementRepository::class)
+            ->getAnnouncements($this->getUser('admin'), $this->getAccessUrl(), '')
+        ;
+        $content = implode('', array_column($items, 'content'));
+
+        $this->assertStringContainsString('<a href="https://example.org">this</a>', $content);
+        $this->assertStringNotContainsString('onerror', $content);
+        $this->assertStringNotContainsString('<script', $content);
+    }
+
     public function testGetAnnouncements(): void
     {
         self::bootKernel();
+        Container::setContainer(self::getContainer());
 
         $em = $this->getEntityManager();
         $repo = self::getContainer()->get(SysAnnouncementRepository::class);

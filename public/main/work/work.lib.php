@@ -5819,6 +5819,30 @@ function getWorkCreatedByUser($userId, $courseId, $sessionId)
 }
 
 /**
+ * Tells whether the user may use an assignment as far as its group is concerned: one of its links in the course
+ * has no group, or has a group whose assignment tool is open to the user. The gid of the request does not count.
+ * The coaches of the session read the assignments of every group.
+ */
+function workGroupIsOpenToUser(int $workId, int $courseId, int $sessionId, int $userId): bool
+{
+    $links = Container::getAssignmentRepository()->find($workId)?->getResourceNode()?->getResourceLinks() ?? [];
+    $isCoach = $sessionId > 0 && api_is_coach($sessionId, $courseId, false, $userId);
+    foreach ($links as $link) {
+        $linkSessionId = (int) $link->getSession()?->getId();
+        if ($link->getCourse()?->getId() !== $courseId || (0 !== $linkSessionId && $linkSessionId !== $sessionId)) {
+            continue;
+        }
+
+        $group = $link->getGroup();
+        if (null === $group || $isCoach || GroupManager::userHasAccess($userId, $group, GroupManager::GROUP_TOOL_WORK)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
  * @param array $courseInfo
  * @param int   $workId
  *
@@ -5857,6 +5881,9 @@ function protectWork($courseInfo, $workId)
 
     $isAllow = allowOnlySubscribedUser($userId, $workId, $courseInfo['real_id']);
     if (empty($isAllow)) {
+        api_not_allowed(true);
+    }
+    if (!workGroupIsOpenToUser((int) $workId, (int) $courseInfo['real_id'], $sessionId, $userId)) {
         api_not_allowed(true);
     }
     if (!empty($groupId)) {

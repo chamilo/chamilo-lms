@@ -86,7 +86,10 @@ if (isset($_GET['id'])) {
     // role check inside `!is_anonymous()`, which let anonymous callers fall
     // through to the CSRF check (where cotk=-2 used to pass) and reach the
     // template-lang require sink. Teachers only — checked before anything else.
-    if ($VDB->w_api_is_anonymous() || !$VDB->w_api_is_allowed_to_edit()) {
+    // The links of the editor do not carry the course, so the course of the project decides too.
+    if ($VDB->w_api_is_anonymous()
+        || (!$VDB->w_api_is_allowed_to_edit() && !oel_can_edit_page_project($idPage))
+    ) {
         echo 'Context token is not valid or has expired. User rejected !</br>';
         echo "<a href='javascript:history.back();' >Return</a></br></head></html>";
 

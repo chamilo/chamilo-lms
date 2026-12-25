@@ -719,3 +719,18 @@ function oel_ctr_rights_project($idPage): bool
 
     return false;
 }
+
+/**
+ * The course, session and group of the request, to add to a URL of the plugin.
+ */
+function oel_course_context_query(): string
+{
+    $query = '';
+    foreach (['cid', 'sid', 'gid'] as $name) {
+        if (!empty($_GET[$name])) {
+            $query .= '&'.$name.'='.(int) $_GET[$name];
+        }
+    }
+
+    return $query;
+}

@@ -9,7 +9,7 @@ $(document).ready(function($){
 
 	if (teachdocLstIds!="no") {
 
-    var h = '<a href="/plugin/CStudio/oel_tools_teachdoc_link.php?action=add&' + window.chamiloCidReq.queryParams + '" ';
+    var h = '<a href="/plugin/CStudio/oel_tools_teachdoc_link.php?action=add' + getCourseContextForOelTools() + '" ';
     h += ' class="btn btn--plain-outline" ';
 		h += ' alt="Studio Tools" title="Studio Tools">';
 		h += '<img id="studioeltools" class="h-6" src="'+ ludiiconplus + '" ';
@@ -49,7 +49,7 @@ function installExtrasToolsOelTools(teachdocLstIds) {
 			$('#doc_form').html('<center><img style="width:50%;" src="/plugin/CStudio/img/base/oel_tools.jpg" /><br><br><img style="width:128px;margin-top:20px;" src="/plugin/CStudio/img/loadsaveline.gif" /></center>');
 			$('#lp_sidebar').html('<center></center>');
 			setTimeout(function(){
-				window.location.href = "/plugin/CStudio/oel_tools_teachdoc_link.php?action=redir&idLudiLP=" + parseInt(lpId);
+				window.location.href = "/plugin/CStudio/oel_tools_teachdoc_link.php?action=redir&idLudiLP=" + parseInt(lpId) + getCourseContextForOelTools();
 			},2000);
 		}
 
@@ -170,10 +170,22 @@ function getParamValueForOelTools(param) {
 	return vari;
 }
 
+// The page URL has the course before the Vue application loads it.
+function getCourseContextForOelTools() {
+	var context = '';
+	['cid', 'sid', 'gid'].forEach(function (name) {
+		var value = parseInt(getParamValueForOelTools(name));
+		if (value > 0) {
+			context += '&' + name + '=' + value;
+		}
+	});
+	return context;
+}
+
 function getOelToolsId(){
 
 	$.ajax({
-		url : '/plugin/CStudio/ajax/oel_tools_teachdoc_getids.php',
+		url : '/plugin/CStudio/ajax/oel_tools_teachdoc_getids.php?' + getCourseContextForOelTools().substring(1),
 		type: "GET",
 		success: function(data,textStatus,jqXHR){
 

@@ -393,6 +393,7 @@ class Security
                 'nntp' => true,
                 'news' => true,
                 'data' => true,
+                'tel' => true,
             ]);
 
             // Allow <video> tag

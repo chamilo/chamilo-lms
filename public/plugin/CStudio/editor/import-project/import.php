@@ -35,13 +35,14 @@ require_once __DIR__.'/../../0_dal/dal.getpaths.php';
 
 require_once __DIR__.'/../../inc/csrf_token.php';
 
-$version = '3209';
+$version = '3210';
 $idPage = 0;
 $action = isset($_GET['action']) ? $VDB->remove_XSS($_GET['action']) : 'step1';
 $log = isset($_GET['log']) ? $VDB->remove_XSS($_GET['log']) : 0;
 $cid = isset($_GET['cid']) ? $VDB->remove_XSS($_GET['cid']) : '';
 $oel_token = isset($_GET['cotk']) ? $_GET['cotk'] : '';
 $cotk = $oel_token;
+$courseContext = oel_course_context_query();
 $iduser = $VDB->w_api_get_user_id();
 
 if (1 == $log) {
@@ -118,7 +119,7 @@ if (isset($_GET['id'])) {
     <?php if ('step1' == $action) { ?>
       <h2>Import project</h2>
       <div id="run" >
-        <form action="inc/big-upload.php?action=post-unsupported&uploadKind=zip&cotk=<?php echo htmlspecialchars($cotk, ENT_QUOTES, 'UTF-8'); ?>" method="post" enctype="multipart/form-data" id="bigUploadForm">
+        <form action="inc/big-upload.php?action=post-unsupported&uploadKind=zip<?php echo $courseContext; ?>&cotk=<?php echo htmlspecialchars($cotk, ENT_QUOTES, 'UTF-8'); ?>" method="post" enctype="multipart/form-data" id="bigUploadForm">
             <input type="file" id="bigUploadFile" name="bigUploadFile" accept=".zip" />
             <button class=" btn btn-primary " name="button" type="button" onclick="upload();" id="bigUploadSubmit" ><em class="fa fa-upload"></em> Upload</button>
             <input type="button" class="bigUploadButton bigUploadAbort" style="display:none;" value="Annuler" onclick="abort();" />
@@ -129,6 +130,7 @@ if (isset($_GET['id'])) {
         <script>
             window.cstudioCotk = <?php echo json_encode($cotk); ?>;
             window.cstudioUploadKind = 'zip';
+            window.cstudioContext = <?php echo json_encode($courseContext); ?>;
         </script>
         <div id="bigUploadProgressBarContainer" >
             <div id="bigUploadProgressBarFilled"></div>
@@ -140,7 +142,7 @@ if (isset($_GET['id'])) {
       <div id="finalNameSrc"></div>
       
       <?php
-    $lk = $VDB->w_get_path(WEB_PLUGIN_PATH).'CStudio/editor/import-project/import.php?cid='.$cid.'&cotk='.$cotk.'&id='.$idPage;
+    $lk = $VDB->w_get_path(WEB_PLUGIN_PATH).'CStudio/editor/import-project/import.php?id='.$idPage.$courseContext.'&cotk='.$cotk;
         ?>
       
       <div id="linkact" style="display:none;" ><?php echo $lk; ?></div>
@@ -227,7 +229,7 @@ if (isset($_GET['id'])) {
                 echo "<p style='color:green;' >$nbPages pages detected</p>";
 
                 echo '</br>';
-                echo "<a href='import.php?cid=".$cid.'&id='.$idPage.'&action=create&namesrc='.$namFileZip.'&fold='.$tmpFolderW.'&cotk='.$cotk."' ";
+                echo "<a href='import.php?id=".$idPage.$courseContext.'&action=create&namesrc='.$namFileZip.'&fold='.$tmpFolderW.'&cotk='.$cotk."' ";
                 echo "style='border:solid 1px gray;padding:7px;cursor:pointer;color:white;' ";
                 echo "class='gjs-one-bg ludiButtonSave' >Import</a>";
 
@@ -346,7 +348,7 @@ if (isset($_GET['id'])) {
 
             echo '<script>';
             echo 'setTimeout(function(){';
-            echo "window.location = 'import.php?cid=".$cid.'&id='.$idPage.'&action=create2&objectIdTop='.$objectIdTop.'&fold='.$tmpFolderW.'&tmpFolderWork='.urlencode($tmpFolderWork).'&objectIdlpid='.$objectIdlpid.'&cotk='.$cotk."';";
+            echo "window.location = 'import.php?id=".$idPage.$courseContext.'&action=create2&objectIdTop='.$objectIdTop.'&fold='.$tmpFolderW.'&tmpFolderWork='.urlencode($tmpFolderWork).'&objectIdlpid='.$objectIdlpid.'&cotk='.$cotk."';";
             echo '},1500);';
             echo '</script>';
         }
@@ -420,7 +422,7 @@ if ('create2' == $action) {
 
     echo '<br>';
 
-    $urlM = '../../oel_tools_teachdoc_link.php?idLudiLP='.$objectIdlpid.'&cotk='.$cotk;
+    $urlM = '../../oel_tools_teachdoc_link.php?idLudiLP='.$objectIdlpid.'&cotk='.$cotk.$courseContext;
     echo '<a href="'.$urlM.'" >See new project</a><br>';
     echo '<br>';
 

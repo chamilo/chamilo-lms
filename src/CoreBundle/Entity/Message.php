@@ -56,7 +56,10 @@ use Symfony\Component\Validator\Constraints as Assert;
             name: 'get_messages_by_social_group',
             provider: MessageByGroupStateProvider::class
         ),
-        new Post(securityPostDenormalize: "is_granted('CREATE', object)"),
+        new Post(
+            denormalizationContext: ['groups' => ['message:write', 'message:create']],
+            securityPostDenormalize: "is_granted('CREATE', object)"
+        ),
     ],
     normalizationContext: [
         'groups' => ['message:read'],
@@ -109,10 +112,12 @@ class Message
     protected ?User $sender = null;
 
     /**
+     * Only writable on creation: afterwards each row belongs to its receiver (see MessageRelUserVoter).
+     *
      * @var Collection<int, MessageRelUser>
      */
     #[ORM\OneToMany(mappedBy: 'message', targetEntity: MessageRelUser::class, cascade: ['persist', 'remove'])]
-    #[Groups(['message:write'])]
+    #[Groups(['message:create'])]
     protected Collection $receivers;
 
     #[Assert\NotBlank]

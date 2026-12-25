@@ -1078,15 +1078,57 @@ class ResourceNodeVoter extends Voter
             return true;
         }
 
+        // As in GroupVoter, the teachers and coaches of the course use every tool of its groups.
+        if ($user instanceof User && $this->teachesCourseOfLink($link, $user)) {
+            return true;
+        }
+
         $tool = CourseGroupTool::tryFrom($resourceNode->getResourceType()->getTool()->getTitle());
 
         return $this->groupToolAccess->isToolOpenTo($user, $group, $tool);
     }
 
+    /**
+     * Whether the user is a teacher of the link's course, or a coach of the link's session. A link
+     * of the base course is shared with every session, so the coaches of all of them count.
+     */
+    private function teachesCourseOfLink(ResourceLink $link, User $user): bool
+    {
+        $course = $link->getCourse();
+        if (!$course instanceof Course) {
+            return false;
+        }
+
+        if ($course->hasUserAsTeacher($user)) {
+            return true;
+        }
+
+        $session = $link->getSession();
+        if ($session instanceof Session) {
+            return $session->hasUserAsGeneralCoach($user) || $session->hasCourseCoachInCourse($user, $course);
+        }
+
+        $coached = $this->entityManager
+            ->getRepository(SessionRelCourseRelUser::class)
+            ->count(['user' => $user, 'course' => $course, 'status' => Session::COURSE_COACH])
+        ;
+        if ($coached > 0) {
+            return true;
+        }
+
+        foreach ($user->getSessionsAsGeneralCoach() as $coachedSession) {
+            if ($coachedSession->hasCourse($course)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private function belongsToResourceCourseAndGroup(ResourceNode $resourceNode, User $user): bool
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
-            if ($this->belongsToResourceCourse($resourceNode, $user)
+            if ($this->belongsToLink($link, $user)
                 && $this->isGroupToolOfLinkOpenTo($link, $resourceNode, $user)
             ) {
                 return true;

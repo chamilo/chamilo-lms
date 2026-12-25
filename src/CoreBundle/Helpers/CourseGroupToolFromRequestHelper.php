@@ -56,13 +56,37 @@ final class CourseGroupToolFromRequestHelper
             return CourseGroupTool::tryFrom($routeTool);
         }
 
-        $path = $request->getBaseUrl().$request->getPathInfo();
-        foreach (self::PATH_PREFIXES as $prefix => $tool) {
-            if (str_starts_with($path, $prefix)) {
-                return $tool;
+        foreach ($this->getPagePaths($request) as $path) {
+            foreach (self::PATH_PREFIXES as $prefix => $tool) {
+                if (str_starts_with($path, $prefix)) {
+                    return $tool;
+                }
             }
         }
 
         return null;
+    }
+
+    /**
+     * The paths of the page inside the installation: the legacy script, then the route. The server
+     * sets the name of the script, so neither the way the URL is written nor an installation in a
+     * sub-directory changes it.
+     *
+     * @return array<int, string>
+     */
+    private function getPagePaths(Request $request): array
+    {
+        $script = $this->mergeSlashes($request->getScriptName());
+
+        return [
+            substr($script, (int) strrpos($script, '/main/')),
+            // The router also matches the decoded path.
+            $this->mergeSlashes(rawurldecode($request->getPathInfo())),
+        ];
+    }
+
+    private function mergeSlashes(string $path): string
+    {
+        return (string) preg_replace('#/{2,}#', '/', $path);
     }
 }

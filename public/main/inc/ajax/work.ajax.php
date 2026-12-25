@@ -76,6 +76,15 @@ switch ($action) {
         $sessionId = api_get_session_id();
         $userId = api_get_user_id();
         $groupId = api_get_group_id();
+        $courseCode = $courseInfo['code'] ?? '';
+        if (empty($sessionId)) {
+            $isCourseMember = CourseManager::is_user_subscribed_in_course($userId, $courseCode);
+        } else {
+            $isCourseMember = CourseManager::is_user_subscribed_in_course($userId, $courseCode, true, $sessionId);
+        }
+        if (!($isCourseMember || api_is_platform_admin()) || api_is_invitee()) {
+            api_not_allowed(true);
+        }
         // Close the session as we don't need it any further
         session_write_close();
 

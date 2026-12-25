@@ -8,9 +8,9 @@ namespace Chamilo\CoreBundle\Controller\Api;
 
 use ApiPlatform\Metadata\Get;
 use Chamilo\CoreBundle\ApiResource\LearningPath\LearningPathReporting;
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\State\LearningPath\LearningPathReportingProvider;
-use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;

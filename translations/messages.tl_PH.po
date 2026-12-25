@@ -15150,9 +15150,6 @@ msgstr "I-konpigure ang mga extension"
 msgid "There are not questions for this survey"
 msgstr "Walang mga tanong para sa survey na ito"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Payagan ang mga mag-aaral na tanggalin ang kanilang sariing mga lathalain"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Mangyaring kumpirmahin ang iyong pagpili. Ito ay magbibigay ng pagbura ng lahat ng mga file nang walang posibilidad ng pagbawi"
 
@@ -39954,8 +39951,8 @@ msgstr "I-activate ang legal notice"
 msgid "Agreement content"
 msgstr "Nilalaman ng kasunduan"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Payagan ang mga mag-aaral na tanggalin ang kanilang sariling publikasyon"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Payagan ang mga mag-aaral na i-edit o tanggalin ang kanilang sariling publikasyon (hanggang hindi pa ito binibigyan ng grado)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Payagan ang mga mag-aaral na i-edit ang agenda"

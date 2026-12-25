@@ -15155,9 +15155,6 @@ msgstr "設定延伸模組"
 msgid "There are not questions for this survey"
 msgstr "此調查沒有問題"
 
-msgid "Allow learners to delete their own publications"
-msgstr "允許學習者刪除自己的發佈內容"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "請確認您的選擇。此動作將刪除所有檔案，且無法復原"
 
@@ -39960,8 +39957,8 @@ msgstr "啟用法律聲明"
 msgid "Agreement content"
 msgstr "同意書內容"
 
-msgid "Allow learners to delete their own publication"
-msgstr "允許學習者刪除自己的發表"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "允許學習者編輯或刪除自己的發表（直到評分前）"
 
 msgid "Allow learners to edit agenda"
 msgstr "允許學習者編輯行程"

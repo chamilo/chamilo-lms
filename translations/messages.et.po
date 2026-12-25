@@ -15155,9 +15155,6 @@ msgstr "Seadista laiendused"
 msgid "There are not questions for this survey"
 msgstr "Selle küsitluse jaoks pole küsimusi"
 
-msgid "Allow learners to delete their own publications"
-msgstr "Luba õppijatel kustutada oma väljaandeid"
-
 msgid "Please confirm your choice. This will delete all files without possibility of recovery"
 msgstr "Palun kinnitage oma valik. See kustutab kõik failid ilma taastamisvõimaluseta"
 
@@ -39959,8 +39956,8 @@ msgstr "Aktiveeri õigusteade"
 msgid "Agreement content"
 msgstr "Lepingu sisu"
 
-msgid "Allow learners to delete their own publication"
-msgstr "Luba õppijatel oma publikatsioon kustutada"
+msgid "Allow learners to edit or delete their own submissions (until graded)"
+msgstr "Luba õppijatel oma publikatsiooni redigeerida või kustutada (kuni hinnatud)"
 
 msgid "Allow learners to edit agenda"
 msgstr "Luba õppijatel päevakava muuta"

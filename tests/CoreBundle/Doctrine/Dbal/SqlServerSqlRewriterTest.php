@@ -478,6 +478,16 @@ final class SqlServerSqlRewriterTest extends TestCase
                 "SELECT COUNT(*) FROM track_e_exercises te WHERE (te.status IS NULL OR te.status NOT IN ('a', 'b')) OR te.score <> 3",
                 $oracle("SELECT COUNT(*) FROM track_e_exercises te WHERE te.status NOT IN ('a', 'b') OR te.score <> 3"),
             );
+            // A bound '' is NULL too: an equal status has to find it, and an assignment stays an assignment.
+            self::assertSame(
+                'SELECT COUNT(*) FROM track_e_exercises t0_ WHERE NVL(t0_.status, CHR(1)) = NVL(?, CHR(1))',
+                $oracle('SELECT COUNT(*) FROM track_e_exercises t0_ WHERE t0_.status = ?'),
+            );
+            self::assertSame(
+                'UPDATE track_e_exercises SET status = ? WHERE exe_id = ?',
+                $oracle('UPDATE track_e_exercises SET status = ? WHERE exe_id = ?'),
+            );
+
             // The column of another table that is called the same, a number, and a column on the right are left alone.
             self::assertSame("SELECT COUNT(*) FROM \"USER\" u WHERE u.status <> 'x'", $oracle("SELECT COUNT(*) FROM user u WHERE u.status <> 'x'"));
             self::assertSame('SELECT COUNT(*) FROM track_e_exercises te WHERE te.score <> 3', $oracle('SELECT COUNT(*) FROM track_e_exercises te WHERE te.score <> 3'));

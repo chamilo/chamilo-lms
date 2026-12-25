@@ -158,7 +158,7 @@ final class SqlServerSqlRewriter
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))))))));
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptEqualToStatus(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))))))));
         }
         $tokens = self::rewriteDateFormat(self::rewriteDateFunction($tokens, $oracle), $oracle);
         if ($oracle) {
@@ -399,6 +399,64 @@ final class SqlServerSqlRewriter
             $rhs = implode('', array_column(\array_slice($tokens, $right, $rightEnd - $right + 1), 1));
             $out[] = ['word', '('.$text.' IS NULL OR '.$text.' '.trim(str_replace(["\n", "\t"], ' ', $operator)).' '.$rhs.')'];
             $i = $rightEnd;
+        }
+
+        return $out;
+    }
+
+    /**
+     * "status = ?" on a status that was NOT NULL: '' is one of its values (a finished attempt), stored as NULL on Oracle,
+     * and a bound '' is NULL as well. The comparison is written so that the two NULLs match. Only for this column name:
+     * the form gives up the index, which the lookups by name or code need.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptEqualToStatus(array $tokens): array
+    {
+        if ([] === self::$oracleEmptyAsNull) {
+            return $tokens;
+        }
+
+        $tables = self::statementTables($tokens);
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            $right = '=' === $tokens[$i][1] ? self::significantAfter($tokens, $i) : null;
+            if (null === $right || 'param' !== $tokens[$right][0]) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            $end = \count($out);
+            while ($end > 0 && \in_array($out[$end - 1][0], ['space', 'comment'], true)) {
+                --$end;
+            }
+            $left = \array_slice($out, 0, $end);
+            $refStart = self::referenceStart($left);
+            $reference = null === $refStart ? [] : \array_slice($left, $refStart);
+            $before = null === $refStart ? [] : \array_slice($left, 0, $refStart);
+            while ([] !== $before && \in_array($before[array_key_last($before)][0], ['space', 'comment'], true)) {
+                array_pop($before);
+            }
+            // A condition only: "UPDATE ... SET status = ?" assigns.
+            $opener = [] === $before ? '' : strtoupper($before[array_key_last($before)][1]);
+            if (!\in_array($opener, ['WHERE', 'AND', 'OR', 'ON', '('], true)
+                || [] === $reference
+                || 'status' !== strtolower(trim($reference[array_key_last($reference)][1], '[]"`'))
+                || !self::referenceIsEmptyAsNull($reference, $tables)
+            ) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            array_splice($out, $refStart);
+            $text = implode('', array_column($reference, 1));
+            $out[] = ['word', 'NVL('.$text.', CHR(1)) = NVL('.$tokens[$right][1].', CHR(1))'];
+            $i = $right;
         }
 
         return $out;

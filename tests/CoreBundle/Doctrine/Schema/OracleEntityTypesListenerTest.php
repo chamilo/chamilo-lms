@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Doctrine\Type\OracleTextType;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CourseBundle\Entity\CAttendanceSheet;
+use Chamilo\CourseBundle\Entity\CForum;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -83,6 +84,16 @@ final class OracleEntityTypesListenerTest extends TestCase
         (new OracleEntityTypesListener())->loadClassMetadata($this->args($metadata, new OraclePlatform()));
 
         self::assertSame(Types::TEXT, $metadata->getTypeOfField('signature'));
+    }
+
+    public function testANullableFieldWhoseGetterPromisesAStringKeepsTheConversion(): void
+    {
+        $metadata = new ClassMetadata(CForum::class);
+        $metadata->mapField(['fieldName' => 'forumGroupPublicPrivate', 'type' => Types::STRING, 'nullable' => true]);
+
+        (new OracleEntityTypesListener())->loadClassMetadata($this->args($metadata, new OraclePlatform()));
+
+        self::assertSame(OracleStringType::NAME, $metadata->getTypeOfField('forumGroupPublicPrivate'));
     }
 
     public function testNothingChangesOnAnotherPlatform(): void

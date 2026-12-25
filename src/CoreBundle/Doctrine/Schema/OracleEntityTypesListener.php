@@ -16,6 +16,7 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Mapping\FieldMapping;
 use ReflectionException;
+use ReflectionMethod;
 use ReflectionProperty;
 
 /**
@@ -64,7 +65,8 @@ final class OracleEntityTypesListener
     }
 
     /**
-     * A field that is nullable in the mapping and in the class keeps its NULL, as on the other databases.
+     * A field that is nullable in the mapping and in the class keeps its NULL, as on the other databases. Not when its
+     * getter promises a string: an '' the code saved comes back as NULL on Oracle, and the getter would fail on it.
      */
     private function canHoldNull(ClassMetadata $metadata, FieldMapping $mapping): bool
     {
@@ -72,13 +74,20 @@ final class OracleEntityTypesListener
             return false;
         }
 
+        $class = $mapping->declared ?? $metadata->getName();
+
         try {
-            $type = (new ReflectionProperty($mapping->declared ?? $metadata->getName(), $mapping->fieldName))->getType();
+            $type = (new ReflectionProperty($class, $mapping->fieldName))->getType();
         } catch (ReflectionException) {
             return false;
         }
 
-        return null !== $type && $type->allowsNull();
+        $getter = 'get'.ucfirst($mapping->fieldName);
+        $returned = method_exists($metadata->getName(), $getter)
+            ? (new ReflectionMethod($metadata->getName(), $getter))->getReturnType()
+            : null;
+
+        return null !== $type && $type->allowsNull() && (null === $returned || $returned->allowsNull());
     }
 
     /**

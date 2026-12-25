@@ -85,20 +85,16 @@ switch ($action) {
         }
         break;
     case 'delete_user_in_usergroup':
-        $userGroup = new UserGroupModel();
-        $groupId = (int) ($_REQUEST['group_id'] ?? 0);
-        $groupInfo = $userGroup->get($groupId);
-        // Same rule as usergroup_users.php: the platform admin or the author of the class.
-        $allowEdit = api_is_platform_admin()
-            || (isset($groupInfo['author_id']) && (int) $groupInfo['author_id'] === api_get_user_id());
-        if (!$allowEdit) {
+        if (!api_is_platform_admin()) {
             api_not_allowed(true);
         }
-        if (!empty($groupInfo)) {
+        if (api_is_platform_admin()) {
             // Close the session as we don't need it any further
             session_write_close();
+            $userGroup = new UserGroupModel();
             $userId = isset($_REQUEST['id']) ? $_REQUEST['id'] : 0;
             $userIdList = explode(',', $userId);
+            $groupId = isset($_REQUEST['group_id']) ? $_REQUEST['group_id'] : 0;
             foreach ($userIdList as $userId) {
                 $userGroup->delete_user_rel_group($userId, $groupId);
             }

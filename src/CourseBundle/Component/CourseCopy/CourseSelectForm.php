@@ -1017,7 +1017,7 @@ class CourseSelectForm
                         echo '    <div class="flex items-center gap-2">';
                         echo '      <em id="img_'.$typeDom.'" class="fa fa-plus-square-o fa-lg"></em>';
                         echo '      <span class="text-sm font-semibold text-gray-90">'.$title.'</span>';
-                        echo '      <span class="ml-2 inline-flex items-center rounded-full bg-gray-20 px-2 py-0.5 text-xs font-semibold text-gray-70">'.$count.'</span>';
+                        echo '      <span class="ml-2 inline-flex items-center rounded-full bg-gray-20 px-2 py-0.5 text-xs font-semibold text-gray-90">'.$count.'</span>';
                         echo '    </div>';
                         echo '  </div>';
                         echo '  <div class="p-4" id="div_'.$typeDom.'" style="display:none;">';

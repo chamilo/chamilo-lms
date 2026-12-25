@@ -674,9 +674,9 @@ final class AiTutorChatService
 
     private function renderEmptyState(): string
     {
-        return '<div class="py-10 text-center text-sm text-gray-500">'
+        return '<div class="py-10 text-center text-sm text-gray-90">'
             .'<div class="mb-2 text-lg">🤖</div>'
-            .'<div class="font-medium text-gray-700">AI Tutor</div>'
+            .'<div class="font-medium text-gray-90">AI Tutor</div>'
             .'<div class="mt-1">Ask a question to start the conversation.</div>'
             .'</div>';
     }
@@ -697,8 +697,8 @@ final class AiTutorChatService
 
             $wrapCls = $isUser ? 'justify-end' : 'justify-start';
             $bubbleCls = $isUser
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-900';
+                ? 'bg-primary text-white'
+                : 'bg-gray-15 text-gray-90';
 
             $label = $isUser ? 'You' : 'AI Tutor';
 

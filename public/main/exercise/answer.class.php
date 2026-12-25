@@ -19,6 +19,7 @@ class Answer
     public $questionId;
 
     // these are arrays
+    public $id;
     public $answer;
     public $correct;
     public $comment;

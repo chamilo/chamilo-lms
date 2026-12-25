@@ -200,48 +200,59 @@ if ($learnpath_id > 0 || $learnpath_item_id > 0 || $learnpath_item_view_id > 0) 
     $cid = (int) api_get_course_int_id();
     if ($learnpath_id > 0 && $learnpath_item_id > 0 && $resolvedExerciseId > 0 && $currentUid > 0) {
         $tblLpItem = Database::get_course_table(TABLE_LP_ITEM);
-        $tblLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);
-        $tblLpView = Database::get_course_table(TABLE_LP_VIEW);
-        // Links built from the entity send the id column, which differs from iid in old rows.
-        $viewCondition = $learnpath_item_view_id > 0
-            ? "(iv.iid = $learnpath_item_view_id OR iv.id = $learnpath_item_view_id)"
-            : '1 = 1';
-        $sqlLpCheck = "SELECT iv.iid
-            FROM $tblLpItemView iv
-            INNER JOIN $tblLpView v ON (v.iid = iv.lp_view_id AND v.c_id = iv.c_id)
-            INNER JOIN $tblLpItem i ON (i.iid = iv.lp_item_id AND i.c_id = iv.c_id)
-            WHERE $viewCondition
-              AND iv.c_id = $cid
-              AND iv.lp_item_id = ".(int) $learnpath_item_id."
-              AND v.lp_id = ".(int) $learnpath_id."
-              AND v.user_id = $currentUid
-              AND i.lp_id = ".(int) $learnpath_id."
-              AND i.item_type = 'quiz'
-              AND i.path = '$resolvedExerciseId'
-            ORDER BY iv.view_count DESC
-            LIMIT 1";
+        $itemCondition = "i.iid = $learnpath_item_id
+              AND i.c_id = $cid
+              AND i.lp_id = $learnpath_id
+              AND i.item_type = '".TOOL_QUIZ."'
+              AND i.path = '$resolvedExerciseId'";
+        if (api_is_invitee()) {
+            // The learning path never records views for invitees.
+            $learnpath_item_view_id = 0;
+            $sqlLpCheck = "SELECT i.iid FROM $tblLpItem i WHERE $itemCondition";
+        } else {
+            $tblLpItemView = Database::get_course_table(TABLE_LP_ITEM_VIEW);
+            $tblLpView = Database::get_course_table(TABLE_LP_VIEW);
+            // Links built from the entity send the id column, which differs from iid in old rows.
+            $viewCondition = $learnpath_item_view_id > 0
+                ? "AND (iv.iid = $learnpath_item_view_id OR iv.id = $learnpath_item_view_id)"
+                : '';
+            // In rows from before 1.11, lp_view_id holds the id column of the view.
+            $sqlLpCheck = "SELECT iv.iid
+                FROM $tblLpItemView iv
+                INNER JOIN $tblLpView v
+                ON (v.c_id = iv.c_id AND (v.id = iv.lp_view_id OR v.iid = iv.lp_view_id))
+                INNER JOIN $tblLpItem i
+                ON (i.iid = iv.lp_item_id AND i.c_id = iv.c_id)
+                WHERE $itemCondition
+                  AND v.lp_id = $learnpath_id
+                  AND v.user_id = $currentUid
+                  AND v.session_id = ".(int) $sessionId."
+                  $viewCondition
+                ORDER BY v.view_count DESC, iv.view_count DESC
+                LIMIT 1";
+        }
         $resLpCheck = Database::query($sqlLpCheck);
         if ($resLpCheck && Database::num_rows($resLpCheck) > 0) {
             $validLpTriple = true;
-            // The feedback modal comes back without the item view.
-            if ($learnpath_item_view_id <= 0) {
+            // Some links come back without the item view.
+            if ($learnpath_item_view_id <= 0 && !api_is_invitee()) {
                 $learnpath_item_view_id = (int) Database::result($resLpCheck, 0, 'iid');
             }
         }
     }
     if (!$validLpTriple) {
-        $learnpath_id = 0;
-        $learnpath_item_id = 0;
-        $learnpath_item_view_id = 0;
         Session::erase('learnpath_id');
         Session::erase('lp_id');
         Session::erase('learnpath_item_id');
         Session::erase('lp_item_id');
         Session::erase('learnpath_item_view_id');
         Session::erase('lp_item_view_id');
+        // Session::erase() also unsets the global variable with the same name.
+        $learnpath_id = 0;
+        $learnpath_item_id = 0;
+        $learnpath_item_view_id = 0;
     }
 }
-
 
 if ('true' === api_get_plugin_setting('positioning', 'tool_enable')) {
     $plugin = Positioning::create();

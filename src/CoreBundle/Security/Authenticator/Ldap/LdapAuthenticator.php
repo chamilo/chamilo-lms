@@ -206,6 +206,7 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
         $currentAccessUrl = $this->accessUrlHelper->getCurrent();
 
         $user = $this->userRepo->findOneBy(['username' => $ldapUser->getUserIdentifier()]);
+        $isNew = null === $user;
 
         if (!$user) {
             $user = (new User())
@@ -250,7 +251,10 @@ class LdapAuthenticator extends AbstractAuthenticator implements InteractiveAuth
 
         $this->userRepo->updateUser($user);
 
-        $currentAccessUrl->addUser($user);
+        // access_url_rel_user decides where an existing account may log in.
+        if ($isNew) {
+            $currentAccessUrl->addUser($user);
+        }
 
         $this->entityManager->flush();
 

@@ -629,6 +629,151 @@ class MessageRepositoryTest extends AbstractApiTest
     }
 
     /**
+     * Once the message is sent, its rows are the mailbox of each receiver: the sender may
+     * still edit the message, but not the rows nested in it.
+     */
+    public function testReceiversAreOnlyWritableOnCreation(): void
+    {
+        $sender = $this->createUser('rowsender');
+        $receiver = $this->createUser('rowreceiver');
+        $other = $this->createUser('rowother');
+        $row = $this->createReceivedMessage($sender, $receiver);
+        $rowId = $row->getId();
+
+        $data = $this->createClientWithCredentials($this->getUserTokenFromUser($sender))->request(
+            'PATCH',
+            '/api/messages/'.$row->getMessage()->getId(),
+            [
+                'headers' => ['content-type' => 'application/merge-patch+json'],
+                'json' => [
+                    'title' => 'edited',
+                    'receivers' => [
+                        ['id' => '/api/message_rel_users/'.$rowId, 'read' => true, 'starred' => true],
+                        ['receiver' => $other->getIri(), 'receiverType' => MessageRelUser::TYPE_TO],
+                    ],
+                ],
+            ]
+        )->toArray();
+        $this->assertResponseIsSuccessful();
+        $this->assertSame('edited', $data['title']);
+        $this->assertSame(
+            [$receiver->getIri()],
+            array_map(static fn (array $item) => $item['receiver']['@id'], $data['receiversTo'])
+        );
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $row = $em->find(MessageRelUser::class, $rowId);
+        $this->assertFalse($row->isRead());
+        $this->assertFalse($row->isStarred());
+    }
+
+    /**
+     * Whether a receiver read, starred or tagged the message is private to that receiver.
+     */
+    public function testMailboxStateIsOnlyReturnedToItsReceiver(): void
+    {
+        $sender = $this->createUser('statesender');
+        $receiver = $this->createUser('statereceiver');
+        $copyReceiver = $this->createUser('statecopy');
+        $row = $this->createReceivedMessage($sender, $receiver, $copyReceiver);
+        $messageIri = '/api/messages/'.$row->getMessage()->getId();
+
+        $em = $this->getEntityManager();
+        $row
+            ->setRead(true)
+            ->addTag((new MessageTag())->setTag('private')->setUser($receiver))
+        ;
+        $em->flush();
+
+        foreach ([$sender, $copyReceiver] as $otherUser) {
+            $data = $this->createClientWithCredentials($this->getUserTokenFromUser($otherUser))
+                ->request('GET', $messageIri)
+                ->toArray()
+            ;
+
+            // The recipients themselves stay visible.
+            $this->assertSame($receiver->getIri(), $data['receiversTo'][0]['receiver']['@id']);
+            foreach (['read', 'starred', 'tags'] as $field) {
+                $this->assertArrayNotHasKey($field, $data['receiversTo'][0]);
+            }
+        }
+
+        // The last user of the loop is the copy receiver, who still gets their own state.
+        $this->assertFalse($data['receiversCc'][0]['read']);
+
+        $data = $this->createClientWithCredentials($this->getUserTokenFromUser($receiver))
+            ->request('GET', $messageIri)
+            ->toArray()
+        ;
+        $this->assertTrue($data['receiversTo'][0]['read']);
+        $this->assertSame('private', $data['receiversTo'][0]['tags'][0]['tag']);
+        $this->assertArrayNotHasKey('read', $data['receiversCc'][0]);
+    }
+
+    /**
+     * Tags are personal: a user can neither put the tag of someone else on their own row,
+     * where they would read it, nor create one in the name of someone else.
+     */
+    public function testReceiverOnlyUsesOwnTags(): void
+    {
+        $owner = $this->createUser('tagowner');
+        $receiver = $this->createUser('tagreceiver');
+        $rowId = $this->createReceivedMessage($owner, $receiver)->getId();
+
+        $em = $this->getEntityManager();
+        $foreignTag = (new MessageTag())->setTag('foreign')->setUser($owner);
+        $em->persist($foreignTag);
+        $em->flush();
+
+        $client = $this->createClientWithCredentials($this->getUserTokenFromUser($receiver));
+        $patchTags = static fn (array $tags) => $client->request(
+            'PATCH',
+            '/api/message_rel_users/'.$rowId,
+            [
+                'headers' => ['content-type' => 'application/merge-patch+json'],
+                'json' => ['tags' => $tags],
+            ]
+        );
+
+        $patchTags(['/api/message_tags/'.$foreignTag->getId()]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
+
+        $em = $this->getEntityManager();
+        $em->clear();
+        $this->assertCount(0, $em->find(MessageRelUser::class, $rowId)->getTags());
+
+        $data = $patchTags([['tag' => 'mine', 'user' => $owner->getIri()]])->toArray();
+        $this->assertSame('mine', $data['tags'][0]['tag']);
+
+        $newTag = $this->getEntityManager()->getRepository(MessageTag::class)->findOneBy(['tag' => 'mine']);
+        $this->assertSame($receiver->getId(), $newTag->getUser()->getId());
+
+        // The own tags are still accepted by reference.
+        $patchTags(['/api/message_tags/'.$newTag->getId(), ['tag' => 'second']]);
+        $this->assertResponseIsSuccessful();
+    }
+
+    private function createReceivedMessage(User $sender, User $receiver, ?User $copyReceiver = null): MessageRelUser
+    {
+        $message = (new Message())
+            ->setTitle('hello')
+            ->setContent('content')
+            ->setMsgType(Message::MESSAGE_TYPE_INBOX)
+            ->setSender($sender)
+            ->addReceiverTo($receiver)
+        ;
+
+        if (null !== $copyReceiver) {
+            $message->addReceiverCc($copyReceiver);
+        }
+
+        self::getContainer()->get(MessageRepository::class)->update($message);
+
+        return $message->getReceiversTo()[0];
+    }
+
+    /**
      * MailHelper gives up without a sender address, and the fixtures leave it
      * empty because a real install takes it from the installer.
      */

@@ -65,7 +65,7 @@ class MessageTag
     protected ?int $id = null;
 
     #[Assert\NotBlank]
-    #[Groups(['message_tag:read', 'message_tag:write', 'message_rel_user:write'])]
+    #[Groups(['message_tag:read', 'message_tag:write'])]
     #[Gedmo\SortableGroup]
     #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'messageTags')]
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'cascade')]

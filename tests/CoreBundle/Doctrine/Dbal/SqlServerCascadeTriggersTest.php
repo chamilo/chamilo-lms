@@ -161,12 +161,32 @@ final class SqlServerCascadeTriggersTest extends TestCase
         $child->addColumn('id', Types::INTEGER);
         $child->addColumn('parent_id', Types::INTEGER);
         $child->setPrimaryKey(['id']);
-        $child->addForeignKeyConstraint('elsewhere', ['parent_id'], ['id'], [SqlServerCascadeTriggers::OPTION => 'CASCADE'], 'fk_child_elsewhere');
+        $child->addForeignKeyConstraint('elsewhere', ['parent_id'], ['code'], [SqlServerCascadeTriggers::OPTION => 'CASCADE'], 'fk_child_elsewhere');
 
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('elsewhere');
 
         $this->triggers($schema);
+    }
+
+    public function testAKeyOnATableThatAlreadyExistsExtendsItsTrigger(): void
+    {
+        $schema = new Schema();
+        $child = $schema->createTable('plugin_log');
+        $child->addColumn('id', Types::INTEGER);
+        $child->addColumn('c_id', Types::INTEGER);
+        $child->addColumn('exe_id', Types::INTEGER, ['notnull' => false]);
+        $child->setPrimaryKey(['id']);
+        $child->addForeignKeyConstraint('course', ['c_id'], ['id'], [SqlServerCascadeTriggers::OPTION => 'CASCADE'], 'fk_log_course');
+        $child->addForeignKeyConstraint('attempt', ['exe_id'], ['id'], [SqlServerCascadeTriggers::OPTION => 'SET NULL'], 'fk_log_attempt');
+
+        [$attempt, $course] = $this->triggers($schema);
+
+        $this->assertStringContainsString("OBJECT_ID(N'[chamilo_cascade_course]', N'TR')", $course);
+        // The step is skipped once the plugin table is dropped, and added only once.
+        $this->assertStringContainsString("IF OBJECT_ID(N''plugin_log'', N''U'') IS NOT NULL DELETE c FROM plugin_log AS c", str_replace("N'/* plugin_log.c_id */", '', $course));
+        $this->assertStringContainsString("IF CHARINDEX(N'/* plugin_log.c_id */', @definition) = 0", $course);
+        $this->assertStringContainsString('UPDATE c SET c.exe_id = NULL FROM plugin_log AS c', $attempt);
     }
 
     public function testAReferencedTableWithoutAPrimaryKeyIsRefusedNotSkipped(): void

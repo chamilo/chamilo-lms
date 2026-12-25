@@ -262,8 +262,8 @@ class Exercise
             $this->propagate_neg = $object->propagate_neg;
             $this->saveCorrectAnswers = $object->save_correct_answers;
             $this->randomByCat = $object->random_by_category;
-            $this->text_when_finished = $object->text_when_finished;
-            $this->text_when_finished_failure = $object->text_when_finished_failure;
+            $this->text_when_finished = (string) ($object->text_when_finished ?? '');
+            $this->text_when_finished_failure = (string) ($object->text_when_finished_failure ?? '');
             $this->display_category_name = $object->display_category_name;
             $this->pass_percentage = $object->pass_percentage;
             $this->is_gradebook_locked = api_resource_is_locked_by_gradebook($id, LINK_EXERCISE);
@@ -484,7 +484,7 @@ class Exercise
      */
     public function getTextWhenFinished(): string
     {
-        return $this->text_when_finished;
+        return (string) ($this->text_when_finished ?? '');
     }
 
     /**

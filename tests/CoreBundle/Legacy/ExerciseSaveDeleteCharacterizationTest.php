@@ -294,11 +294,40 @@ final class ExerciseSaveDeleteCharacterizationTest extends KernelTestCase
         );
 
         $again = $this->reread($id);
+        $this->assertSame('', $again->getTextWhenFinished(), 'the edit form reads this getter for its defaults');
         $again->save();
 
         $row = $this->quizRow($id);
         $this->assertSame('x2_null_cols', $row['title']);
         $this->assertSame($id, $again->getId());
+    }
+
+    public function testSaveOfANewQuizWritesEmptyFinishTexts(): void
+    {
+        // Legacy Aiken import does new Exercise(); $exercise->save(); without setting a finish text.
+        $exercise = $this->savedExercise('x2_empty_finish');
+        $row = $this->quizRow($exercise->getId());
+
+        $this->assertSame('', $row['text_when_finished']);
+        $this->assertSame('', $row['text_when_finished_failure']);
+        $this->assertSame('', $this->reread($exercise->getId())->getTextWhenFinished());
+    }
+
+    public function testReadOfAQuizWhoseFinishTextIsNullDoesNotThrow(): void
+    {
+        // API Aiken/Excel/QTI import used to persist CQuiz without the finish-text setters, leaving NULL.
+        // exercise_admin.php then called getTextWhenFinished() and TypeError'd.
+        $exercise = $this->savedExercise('x2_null_finish');
+        $id = $exercise->getId();
+        $this->conn->executeStatement(
+            'UPDATE c_quiz SET text_when_finished = NULL, text_when_finished_failure = NULL WHERE iid = ?',
+            [$id]
+        );
+
+        $again = $this->reread($id, false);
+
+        $this->assertSame('', $again->getTextWhenFinished());
+        $this->assertSame('', $again->getTextWhenFinishedFailure());
     }
 
     public function testSaveUpdatesTheSameRowWithoutNewNodeOrLink(): void

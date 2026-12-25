@@ -804,6 +804,8 @@ final readonly class ExerciseQuestionImportProcessor implements ProcessorInterfa
             ->setSaveCorrectAnswers(0)
             ->setReviewAnswers(0)
             ->setRandomByCategory(0)
+            ->setTextWhenFinished('')
+            ->setTextWhenFinishedFailure('')
             ->setDisplayCategoryName(0)
             ->setPassPercentage(0)
             ->setPreventBackwards(0)

@@ -48,6 +48,29 @@ class CQuizRepositoryTest extends AbstractApiTest
         $this->assertSame($quizCountBefore + 1, $repo->count([]));
     }
 
+    public function testCreateWithoutFinishTextPersistsEmptyStrings(): void
+    {
+        // Import processors persist a new CQuiz without always calling the finish-text setters.
+        $repo = self::getContainer()->get(CQuizRepository::class);
+        $course = $this->createCourse('finish-text');
+        $teacher = $this->createUser('finishteacher');
+
+        $item = (new CQuiz())
+            ->setTitle('imported exercise')
+            ->setParent($course)
+            ->setCreator($teacher)
+        ;
+        $repo->create($item);
+
+        $stored = self::getContainer()->get('doctrine')->getConnection()->fetchAssociative(
+            'SELECT text_when_finished, text_when_finished_failure FROM c_quiz WHERE iid = ?',
+            [$item->getIid()]
+        );
+        $this->assertIsArray($stored);
+        $this->assertSame('', $stored['text_when_finished']);
+        $this->assertSame('', $stored['text_when_finished_failure']);
+    }
+
     public function testFindAllByCourse(): void
     {
         $em = $this->getEntityManager();

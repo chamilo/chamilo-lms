@@ -89,10 +89,10 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
     protected int $randomByCategory;
 
     #[ORM\Column(name: 'text_when_finished', type: 'text', nullable: true)]
-    protected ?string $textWhenFinished = null;
+    protected ?string $textWhenFinished = '';
 
     #[ORM\Column(name: 'text_when_finished_failure', type: 'text', nullable: true)]
-    protected ?string $textWhenFinishedFailure = null;
+    protected ?string $textWhenFinishedFailure = '';
 
     #[ORM\Column(name: 'display_category_name', type: 'integer', nullable: false)]
     protected int $displayCategoryName;
@@ -197,6 +197,8 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
         $this->saveCorrectAnswers = 0;
         $this->reviewAnswers = 0;
         $this->randomByCategory = 0;
+        $this->textWhenFinished = '';
+        $this->textWhenFinishedFailure = '';
         $this->displayCategoryName = 0;
         $this->hideAttemptsTable = false;
         $this->allowQuestionFeedbackReports = false;
@@ -460,7 +462,7 @@ class CQuiz extends AbstractResource implements ResourceInterface, ResourceShowC
      */
     public function getTextWhenFinished(): ?string
     {
-        return $this->textWhenFinished;
+        return $this->textWhenFinished ?? '';
     }
 
     /**

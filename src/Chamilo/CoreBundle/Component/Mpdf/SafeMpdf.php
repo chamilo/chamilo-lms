@@ -4,7 +4,6 @@
 
 namespace Chamilo\CoreBundle\Component\Mpdf;
 
-use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 
 /**
@@ -13,51 +12,29 @@ use Mpdf\Mpdf;
  */
 class SafeMpdf extends Mpdf
 {
-    public static function sanitizeHtml(string $html): string
+    /**
+     * The marker as text, before Mpdf converts the text for a core font.
+     */
+    private const MARKER_TEXT = "\u{BB}\u{A4}\u{AC}";
+
+    /**
+     * Remote images always go through the HTTP client that refuses internal addresses.
+     *
+     * @param mixed $container
+     */
+    public function __construct(array $config = [], $container = null)
     {
-        if ('' === $html) {
-            return '';
-        }
-
-        $b1 = '(?:\xbb|\xc2\xbb|&(?:raquo|#0*187|#x0*bb);?)';
-        $b2 = '(?:\xa4|\xc2\xa4|&(?:curren|#0*164|#x0*a4);?)';
-        $b3 = '(?:\xac|\xc2\xac|&(?:not|#0*172|#x0*ac);?)';
-        $pattern = '/'.$b1.$b2.$b3.'/i';
-
-        do {
-            $prev = $html;
-            $html = str_replace(self::OBJECT_IDENTIFIER, '', $html);
-            $html = (string) preg_replace($pattern, '', $html);
-        } while ($html !== $prev);
-
-        return $html;
+        parent::__construct($config, $container ?? SafeMpdfHttpClient::container());
     }
 
-    public function WriteHTML($html, $mode = HTMLParserMode::DEFAULT_MODE, $init = true, $close = true)
+    /**
+     * Mpdf decodes every text of the document here, so the marker is removed from the final text.
+     *
+     * @param string $html
+     */
+    public function lesser_entity_decode($html)
     {
-        if (\is_string($html) && HTMLParserMode::HEADER_CSS !== $mode) {
-            $html = self::sanitizeHtml($html);
-        }
-
-        return parent::WriteHTML($html, $mode, $init, $close);
-    }
-
-    public function SetHTMLHeader($header = '', $OE = '', $write = false)
-    {
-        if (\is_string($header)) {
-            $header = self::sanitizeHtml($header);
-        }
-
-        return parent::SetHTMLHeader($header, $OE, $write);
-    }
-
-    public function SetHTMLFooter($footer = '', $OE = '')
-    {
-        if (\is_string($footer)) {
-            $footer = self::sanitizeHtml($footer);
-        }
-
-        return parent::SetHTMLFooter($footer, $OE);
+        return str_replace(self::MARKER_TEXT, ' ', parent::lesser_entity_decode($html));
     }
 
     /**
@@ -70,12 +47,12 @@ class SafeMpdf extends Mpdf
         $data = explode(self::OBJECT_IDENTIFIER, $t, 2);
         $values = [];
 
-        foreach (explode(',', $data[1], 2) as $pair) {
+        foreach (explode(',', $data[1] ?? '', 2) as $pair) {
             $pair = explode('=', $pair, 2);
-            $values[$pair[0]] = trim($pair[1], self::OBJECT_IDENTIFIER);
+            $values[$pair[0]] = trim($pair[1] ?? '', self::OBJECT_IDENTIFIER);
         }
 
-        return unserialize($values['objattr'], ['allowed_classes' => false]);
+        return unserialize($values['objattr'] ?? '', ['allowed_classes' => false]);
     }
 
     /**
@@ -95,7 +72,7 @@ class SafeMpdf extends Mpdf
     }
 
     /**
-     * Inside these tags Mpdf builds the text from character codes, after sanitizeHtml() ran.
+     * Inside these tags Mpdf builds the text from character codes, after lesser_entity_decode() ran.
      *
      * @param string $text
      */
@@ -105,10 +82,6 @@ class SafeMpdf extends Mpdf
             return $text;
         }
 
-        while (false !== strpos((string) $text, self::OBJECT_IDENTIFIER)) {
-            $text = str_replace(self::OBJECT_IDENTIFIER, '', $text);
-        }
-
-        return $text;
+        return str_replace(self::OBJECT_IDENTIFIER, ' ', (string) $text);
     }
 }

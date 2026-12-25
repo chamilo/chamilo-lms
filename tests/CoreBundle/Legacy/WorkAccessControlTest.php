@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Session as CourseSession;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
@@ -207,6 +209,15 @@ final class WorkAccessControlTest extends KernelTestCase
         $this->assertTrue(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $tutor->getId()));
         $this->assertFalse(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $outsider->getId()));
         $this->assertTrue(workGroupIsOpenToUser($ofCourse, $courseId, 0, (int) $outsider->getId()));
+
+        $coach = $this->createUser('wa_coach', '', '', 'ROLE_TEACHER');
+        $sessionRepo = self::getContainer()->get(SessionRepository::class);
+        $courseSession = $this->createSession('wa_group_session')->addCourse($course);
+        $sessionRepo->update($courseSession);
+        $sessionRepo->addUserInCourse(CourseSession::COURSE_COACH, $coach, $course, $courseSession);
+        $sessionRepo->update($courseSession);
+        $this->assertTrue(workGroupIsOpenToUser($ofGroup, $courseId, (int) $courseSession->getId(), (int) $coach->getId()));
+        $this->assertFalse(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $coach->getId()));
 
         $group->setWorkState(CGroup::TOOL_PUBLIC);
         $em->flush();

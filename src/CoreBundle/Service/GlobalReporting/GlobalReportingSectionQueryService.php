@@ -662,17 +662,15 @@ final readonly class GlobalReportingSectionQueryService
                 AND boss.active = 1
                 AND access_user.access_url_id = :accessUrlId
                 AND boss.locale IS NOT NULL
-                AND boss.locale <> :emptyLocale
+                AND boss.locale <> \'\'
            ORDER BY boss.locale ASC',
             [
                 'bossStatus' => self::USER_STATUS_STUDENT_BOSS,
                 'accessUrlId' => $context->accessUrlId,
-                'emptyLocale' => '',
             ],
             [
                 'bossStatus' => Types::INTEGER,
                 'accessUrlId' => Types::INTEGER,
-                'emptyLocale' => Types::STRING,
             ],
         );
 
@@ -3850,13 +3848,11 @@ final readonly class GlobalReportingSectionQueryService
             'courseIds' => $courseIds,
             'sessionId' => $sessionId,
             'studentStatus' => $studentStatus,
-            'completedStatuses' => ['', 'completed'],
         ];
         $types = [
             'courseIds' => ArrayParameterType::INTEGER,
             'sessionId' => Types::INTEGER,
             'studentStatus' => Types::INTEGER,
-            'completedStatuses' => ArrayParameterType::STRING,
         ];
         if ($sessionId <= 0) {
             $parameters['managerRelation'] = 1;
@@ -3889,7 +3885,7 @@ final readonly class GlobalReportingSectionQueryService
                             WHERE exercise.c_id IN (:courseIds)
                               AND exercise.orig_lp_id > 0
                               AND exercise.max_score > 0
-                              AND exercise.status IN (:completedStatuses)
+                              AND exercise.status IN ('', 'completed')
                               AND COALESCE(exercise.session_id, 0) = :sessionId
                       ) ranked
                      WHERE ranked.rowNumber = 1
@@ -5569,6 +5565,9 @@ final readonly class GlobalReportingSectionQueryService
             $row['id'] = (int) $row['id'];
             $row['userId'] = (int) $row['userId'];
             $row['fullName'] = trim((string) $row['firstname'].' '.(string) $row['lastname']);
+            // Oracle (beta) gives an empty text as NULL, and a date with its time.
+            $row['session'] = (string) $row['session'];
+            $row['expiryDate'] = null === $row['expiryDate'] ? null : substr((string) $row['expiryDate'], 0, 10);
             $row['certificateUrl'] = '' === $hash
                 ? ''
                 : '/certificates/'.rawurlencode($hash).'.html';

@@ -305,7 +305,7 @@ final readonly class AiCourseSkillMappingService
         if ([] === $selectedIndices || \count($selectedIndices) > self::MAX_SUGGESTIONS) {
             throw new InvalidArgumentException('Select at least one valid suggestion.');
         }
-        if (!$this->canAttachSkills()) {
+        if (!$this->canAttachSkills($course)) {
             throw new RuntimeException('You are not allowed to attach skills to Gradebook.');
         }
         $isAdmin = $this->security->isGranted('ROLE_ADMIN');
@@ -458,20 +458,29 @@ final readonly class AiCourseSkillMappingService
         throw new RuntimeException('The course does not belong to the current access URL.');
     }
 
-    public function canAttachSkills(): bool
+    /**
+     * The mapping page is a course-teacher tool. Attach rights stay separate.
+     */
+    public function canAccessSkillsMapping(): bool
     {
-        if (!$this->isEnabled('skill.allow_skills_tool')) {
+        return $this->isEnabled('skill.allow_skills_tool');
+    }
+
+    public function canAttachSkills(Course $course): bool
+    {
+        if (!$this->canAccessSkillsMapping()) {
             return false;
         }
 
+        // Course teachers may map existing skills onto their own course. The
+        // Gradebook setting still decides whether teachers can attach skills
+        // from the Gradebook UI; creating new catalogue skills stays admin-only.
         return $this->security->isGranted('ROLE_ADMIN')
-            || $this->security->isGranted('ROLE_HR')
-            || $this->isEnabled('skill.skills_teachers_can_assign_skills');
+            || $this->isAllowedToEditHelper->check(course: $course);
     }
 
     private function isEnabled(string $setting): bool
     {
-        // This endpoint has the same skill-management policy as GradebookCategoryActionProcessor.
         $value = $this->settingsManager->getSetting($setting, true);
 
         return true === $value || 'true' === strtolower((string) $value) || '1' === (string) $value;

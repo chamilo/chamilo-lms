@@ -18,6 +18,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
     public function buildSettings(AbstractSettingsBuilder $builder): void
     {
         $builder->setDefaults([
+            'teacher_use_js' => 'true',
             'filter_terms' => '',
             'admins_can_set_users_pass' => 'true',
             'allow_strength_pass_checker' => 'true',
@@ -68,6 +69,7 @@ class SecuritySettingsSchema extends AbstractSettingsSchema
     {
         $builder
             ->add('filter_terms', TextareaType::class)
+            ->add('teacher_use_js', YesNoType::class)
             ->add('admins_can_set_users_pass', YesNoType::class)
             ->add('allow_strength_pass_checker', YesNoType::class)
             ->add('allow_captcha', YesNoType::class)

@@ -890,7 +890,7 @@ class AiController extends AbstractController
             'course' => $course,
             'session' => $session,
             'enabled' => $enabled,
-            'skill_mapping_available' => $skillMapping->canAttachSkills(),
+            'skill_mapping_available' => $skillMapping->canAccessSkillsMapping(),
             'providers' => $providers,
             'selected_provider' => $selectedProvider,
             'prompt' => $prompt,
@@ -927,8 +927,8 @@ class AiController extends AbstractController
             throw $this->createNotFoundException('Course not found.');
         }
         $this->denyAccessUnlessGranted(CourseVoter::EDIT, $course);
-        if (!$skillMapping->canAttachSkills()) {
-            throw new AccessDeniedException('You are not allowed to access the skills referential.');
+        if (!$skillMapping->canAccessSkillsMapping()) {
+            throw new AccessDeniedException('The skills tool is disabled.');
         }
 
         $session = $this->getAiCourseAnalyzerSessionFromRequest($request);
@@ -959,7 +959,7 @@ class AiController extends AbstractController
         $nonce = \is_string($cache['nonce'] ?? null) ? $cache['nonce'] : '';
         $error = null;
         $success = null;
-        $canAttach = $skillMapping->canAttachSkills();
+        $canAttach = $skillMapping->canAttachSkills($course);
 
         if ($request->isMethod('POST')) {
             $submittedToken = (string) $request->request->get('_token', '');

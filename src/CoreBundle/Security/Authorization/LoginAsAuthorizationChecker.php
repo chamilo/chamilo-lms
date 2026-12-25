@@ -137,7 +137,12 @@ final class LoginAsAuthorizationChecker
             return false;
         }
 
-        return !$this->targetHasHigherPrivileges($impersonator, $target);
+        // The setting accepts the teacher role itself, but no other role that the session admin lacks.
+        return !$this->targetHasHigherPrivileges(
+            $impersonator,
+            $target,
+            \in_array(COURSEMANAGER, $allowed, true) ? ['ROLE_TEACHER'] : [],
+        );
     }
 
     /**
@@ -163,10 +168,12 @@ final class LoginAsAuthorizationChecker
     /**
      * Whether $target holds at least one (hierarchy-expanded) role that $impersonator does
      * not have. Used as a privilege-escalation guard for non-admin impersonators.
+     *
+     * @param string[] $acceptedRoles roles that $target may hold even when $impersonator does not
      */
-    private function targetHasHigherPrivileges(User $impersonator, User $target): bool
+    private function targetHasHigherPrivileges(User $impersonator, User $target, array $acceptedRoles = []): bool
     {
-        $impersonatorRoles = $this->roleHierarchy->getReachableRoleNames($impersonator->getRoles());
+        $impersonatorRoles = $this->roleHierarchy->getReachableRoleNames([...$impersonator->getRoles(), ...$acceptedRoles]);
         $targetRoles = $this->roleHierarchy->getReachableRoleNames($target->getRoles());
 
         return [] !== array_diff($targetRoles, $impersonatorRoles);

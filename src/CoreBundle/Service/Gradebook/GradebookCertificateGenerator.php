@@ -554,8 +554,33 @@ final readonly class GradebookCertificateGenerator
         bool $logFailure = true,
     ): ?string {
         $resourceNode = $document->getResourceNode();
-        if (null === $resourceNode) {
+        if (null === $resourceNode || 'certificate' !== $document->getFiletype()) {
             return null;
+        }
+
+        $categoryCourse = $category->getCourse();
+        if (null !== $categoryCourse) {
+            $categoryCourseId = (int) $categoryCourse->getId();
+            $categorySessionId = $category->getSession()?->getId();
+            $inCategoryContext = false;
+            foreach ($resourceNode->getResourceLinks() as $link) {
+                if ((int) $link->getCourse()?->getId() !== $categoryCourseId) {
+                    continue;
+                }
+                $linkSessionId = $link->getSession()?->getId();
+                if (null === $categorySessionId) {
+                    if (null === $linkSessionId) {
+                        $inCategoryContext = true;
+                        break;
+                    }
+                } elseif (null === $linkSessionId || $linkSessionId === $categorySessionId) {
+                    $inCategoryContext = true;
+                    break;
+                }
+            }
+            if (!$inCategoryContext) {
+                return null;
+            }
         }
 
         $editableHtml = trim((string) ($resourceNode->getContent() ?? ''));

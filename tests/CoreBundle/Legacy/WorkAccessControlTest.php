@@ -7,7 +7,12 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CourseBundle\Entity\CAssignment;
+use Chamilo\CourseBundle\Entity\CGroup;
+use Chamilo\CourseBundle\Entity\CGroupRelTutor;
+use Chamilo\CourseBundle\Entity\CGroupRelUser;
 use Chamilo\Tests\ChamiloTestTrait;
+use ChamiloSession;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -156,6 +161,56 @@ final class WorkAccessControlTest extends KernelTestCase
         $this->assertTrue(workIsInCourseSession($inSession, 1, $s1));
         $this->assertFalse(workIsInCourseSession($inSession, 1, $s2));
         $this->assertFalse(workIsInCourseSession($inSession, 1, 0));
+    }
+
+    /**
+     * The gid of a request is chosen by the user, so the group of an assignment comes from its own link.
+     */
+    public function testTheAssignmentOfAPrivateGroupIsOpenToItsMembersAndTutorsOnly(): void
+    {
+        $em = Container::getEntityManager();
+        $course = $this->createCourse('wa_group_course');
+        $member = $this->createUser('wa_member');
+        $tutor = $this->createUser('wa_tutor');
+        $outsider = $this->createUser('wa_outsider');
+        $courseId = (int) $course->getId();
+        $group = (new CGroup())
+            ->setTitle('wa_group')
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->setMaxStudent(10)
+            ->setWorkState(CGroup::TOOL_PRIVATE)
+            ->addCourseLink($course)
+        ;
+        $em->persist($group);
+        $em->persist((new CGroupRelUser())->setStatus(1)->setUser($member)->setGroup($group)->setRole('')->setCId($courseId));
+        $em->persist((new CGroupRelTutor())->setUser($tutor)->setGroup($group)->setCId($courseId));
+
+        $workIds = [];
+        foreach ([$group, null] as $linkGroup) {
+            $work = (new CAssignment())
+                ->setTitle('wa_group_work')
+                ->setFiletype('folder')
+                ->setUser($this->getUser('admin'))
+                ->setParent($course)
+                ->setCreator($this->getUser('admin'))
+                ->addCourseLink($course, null, $linkGroup)
+            ;
+            $em->persist($work);
+            $em->flush();
+            $workIds[] = (int) $work->getIid();
+        }
+        [$ofGroup, $ofCourse] = $workIds;
+        ChamiloSession::write('_real_cid', $courseId);
+
+        $this->assertTrue(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $member->getId()));
+        $this->assertTrue(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $tutor->getId()));
+        $this->assertFalse(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $outsider->getId()));
+        $this->assertTrue(workGroupIsOpenToUser($ofCourse, $courseId, 0, (int) $outsider->getId()));
+
+        $group->setWorkState(CGroup::TOOL_PUBLIC);
+        $em->flush();
+        $this->assertTrue(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $outsider->getId()));
     }
 
     public function testDescendantCheck(): void

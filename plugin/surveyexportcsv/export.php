@@ -1,9 +1,6 @@
 <?php
 /* For licensing terms, see /license.txt */
 
-use Chamilo\CourseBundle\Entity\CSurveyAnswer;
-use Chamilo\CourseBundle\Entity\CSurveyQuestionOption;
-
 require_once __DIR__.'/../../main/inc/global.inc.php';
 
 api_protect_course_script(true);
@@ -23,6 +20,9 @@ $allowBaseInSession = true === api_get_configuration_value('show_surveys_base_in
 if ($surveySessionId !== $currentSessionId && !($currentSessionId > 0 && 0 === $surveySessionId && $allowBaseInSession)) {
     api_not_allowed(true);
 }
+
+// The answers to a base survey filled inside a session belong to that session.
+$answersSessionId = 0 === $surveySessionId ? $currentSessionId : 0;
 
 $plugin = SurveyExportCsvPlugin::create();
 $allowExportIncomplete = 'true' === $plugin->get('export_incomplete');
@@ -55,12 +55,12 @@ usort(
 $content = [];
 $content[] = firstRow($questionsData);
 
-$surveyAnswers = getSurveyAnswers($courseId, $surveyId);
+$surveyAnswers = getSurveyAnswers($courseId, $surveyId, $answersSessionId);
 
 // Process answers
 $i = 1;
 foreach ($surveyAnswers as $answer) {
-    $row = otherRow($questionsData, $answer['user'], $courseId);
+    $row = otherRow($questionsData, $answer['user'], $courseId, $answersSessionId);
 
     if (!$allowExportIncomplete && count($row) < $numberOfQuestions) {
         continue;
@@ -105,56 +105,54 @@ function firstRow($questions)
  *
  * @param int $courseId
  * @param int $surveyId
+ * @param int $sessionId 0 to not filter by session
  *
  * @return array
  */
-function getSurveyAnswers($courseId, $surveyId)
+function getSurveyAnswers($courseId, $surveyId, $sessionId)
 {
-    $surveyAnswers = Database::getManager()
-        ->createQuery(
-            'SELECT sa.user, MIN(sa.iid) AS id FROM ChamiloCourseBundle:CSurveyAnswer sa
-            WHERE sa.cId = :course AND sa.surveyId = :survey
-            GROUP BY sa.user ORDER BY id ASC'
-        )
-        ->setParameters(['course' => $courseId, 'survey' => $surveyId])
-        ->getResult();
+    $sessionCondition = $sessionId > 0 ? api_get_session_condition($sessionId) : '';
+    $sql = 'SELECT user, MIN(iid) AS id
+            FROM '.Database::get_course_table(TABLE_SURVEY_ANSWER).'
+            WHERE c_id = '.(int) $courseId.' AND survey_id = '.(int) $surveyId." $sessionCondition
+            GROUP BY user
+            ORDER BY id ASC";
 
-    return $surveyAnswers;
+    return Database::store_result(Database::query($sql), 'ASSOC');
 }
 
 /**
+ * The session_id column is optional and not mapped by default, so it cannot be used in DQL.
+ *
  * @param string $user
  * @param int    $courseId
  * @param int    $surveyId
  * @param int    $questionId
+ * @param int    $sessionId  0 to not filter by session
  *
  * @return array
  */
-function getQuestionOptions($user, $courseId, $surveyId, $questionId)
+function getQuestionOptions($user, $courseId, $surveyId, $questionId, $sessionId)
 {
-    $options = Database::getManager()
-        ->createQuery(
-            'SELECT sqo FROM ChamiloCourseBundle:CSurveyQuestionOption sqo
-            INNER JOIN ChamiloCourseBundle:CSurveyAnswer sa
-                WITH
-                    sqo.cId = sa.cId
-                    AND sqo.questionId = sa.questionId
-                    AND sqo.surveyId = sa.surveyId
-                    AND sqo.iid = sa.optionId
-            WHERE sa.user = :user AND sa.cId = :course AND sa.surveyId = :survey AND sa.questionId = :question'
-        )
-        ->setMaxResults(1)
-        ->setParameters(
-            [
-                'user' => $user,
-                'course' => $courseId,
-                'survey' => $surveyId,
-                'question' => $questionId,
-            ]
-        )
-        ->getResult();
+    $sessionCondition = $sessionId > 0 ? api_get_session_condition($sessionId, true, false, 'sa.session_id') : '';
+    $sql = 'SELECT sqo.sort
+            FROM '.Database::get_course_table(TABLE_SURVEY_QUESTION_OPTION).' sqo
+            INNER JOIN '.Database::get_course_table(TABLE_SURVEY_ANSWER)." sa
+            ON (
+                sqo.c_id = sa.c_id
+                AND sqo.question_id = sa.question_id
+                AND sqo.survey_id = sa.survey_id
+                AND sqo.iid = sa.option_id
+            )
+            WHERE
+                sa.user = '".Database::escape_string($user)."'
+                AND sa.c_id = ".(int) $courseId.'
+                AND sa.survey_id = '.(int) $surveyId.'
+                AND sa.question_id = '.(int) $questionId."
+                $sessionCondition
+            LIMIT 1";
 
-    return $options;
+    return Database::store_result(Database::query($sql), 'ASSOC');
 }
 
 /**
@@ -162,22 +160,25 @@ function getQuestionOptions($user, $courseId, $surveyId, $questionId)
  * @param int    $surveyId
  * @param int    $courseId
  * @param string $user
+ * @param int    $sessionId  0 to not filter by session
  *
- * @throws \Doctrine\ORM\NonUniqueResultException
- *
- * @return CSurveyAnswer|null
+ * @return string|null
  */
-function getOpenAnswer($questionId, $surveyId, $courseId, $user)
+function getOpenAnswer($questionId, $surveyId, $courseId, $user, $sessionId)
 {
-    $answer = Database::getManager()
-        ->createQuery(
-            'SELECT sa FROM ChamiloCourseBundle:CSurveyAnswer sa
-            WHERE sa.cId = :course AND sa.surveyId = :survey AND sa.questionId = :question AND sa.user = :user'
-        )
-        ->setParameters(['course' => $courseId, 'survey' => $surveyId, 'question' => $questionId, 'user' => $user])
-        ->getOneOrNullResult();
+    $sessionCondition = $sessionId > 0 ? api_get_session_condition($sessionId) : '';
+    $sql = 'SELECT option_id
+            FROM '.Database::get_course_table(TABLE_SURVEY_ANSWER).'
+            WHERE
+                c_id = '.(int) $courseId.'
+                AND survey_id = '.(int) $surveyId.'
+                AND question_id = '.(int) $questionId."
+                AND user = '".Database::escape_string($user)."'
+                $sessionCondition
+            LIMIT 1";
+    $answer = Database::fetch_assoc(Database::query($sql));
 
-    return $answer;
+    return $answer ? $answer['option_id'] : null;
 }
 
 /**
@@ -186,34 +187,33 @@ function getOpenAnswer($questionId, $surveyId, $courseId, $user)
  * @param array  $questions
  * @param string $user
  * @param int    $courseId
- *
- * @throws \Doctrine\ORM\NonUniqueResultException
+ * @param int    $sessionId 0 to not filter by session
  *
  * @return array
  */
-function otherRow($questions, $user, $courseId)
+function otherRow($questions, $user, $courseId, $sessionId)
 {
     $row = [];
 
     foreach ($questions as $question) {
         if ('open' === $question['type']) {
-            $answer = getOpenAnswer($question['question_id'], $question['survey_id'], $courseId, $user);
+            $answer = getOpenAnswer($question['question_id'], $question['survey_id'], $courseId, $user, $sessionId);
 
-            if ($answer) {
-                $row[] = Security::remove_XSS($answer->getOptionId());
+            if (null !== $answer) {
+                $row[] = Security::remove_XSS($answer);
             }
         } else {
             $options = getQuestionOptions(
                 $user,
                 $courseId,
                 $question['survey_id'],
-                $question['question_id']
+                $question['question_id'],
+                $sessionId
             );
-            /** @var CSurveyQuestionOption|null $option */
             $option = end($options);
 
             if ($option) {
-                $value = $option->getSort();
+                $value = $option['sort'];
                 $row[] = '"'.$value.'"';
             }
         }

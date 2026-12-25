@@ -30,10 +30,12 @@ use Chamilo\CoreBundle\Helpers\GridReportOptionsApplier;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
-use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
 use Chamilo\CoreBundle\Service\Session\NewSession;
 use Chamilo\CoreBundle\Service\Session\SessionCategoryWriter;
+use Chamilo\CoreBundle\Service\Session\SessionCourseAdder;
+use Chamilo\CoreBundle\Service\Session\SessionDuplicator;
 use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionReportExporter;
 use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CAssignment;
@@ -2475,281 +2477,26 @@ class SessionManager
         $importAssignments = false
     ) {
         $sessionId = (int) $sessionId;
-
-        if (empty($sessionId) || empty($courseList)) {
+        if (empty($sessionId) || empty($courseList) || !api_get_session_entity($sessionId)) {
             return false;
         }
 
-        $session = api_get_session_entity($sessionId);
-
-        if (!$session) {
-            return false;
-        }
-        $sessionVisibility = $session->getVisibility();
-
-        $connection = Container::getEntityManager()->getConnection();
-
-        // Get list of courses subscribed to this session
-        $existingCourses = $connection->createQueryBuilder()
-            ->select('c_id')
-            ->from('session_rel_course')
-            ->where('session_id = :sessionId')
-            ->setParameter('sessionId', $sessionId)
-            ->executeQuery()
-            ->fetchAllAssociative();
-        $nbr_courses = count($existingCourses);
-
-        // Get list of users subscribed to this session
-        $user_list = $connection->createQueryBuilder()
-            ->select('user_id')
-            ->from('session_rel_user')
-            ->where('session_id = :sessionId')
-            ->andWhere('relation_type = :relationType')
-            ->setParameter('sessionId', $sessionId)
-            ->setParameter('relationType', Session::STUDENT)
-            ->executeQuery()
-            ->fetchAllAssociative();
-
-        // Remove existing courses from the session.
-        if (true === $removeExistingCoursesWithUsers && !empty($existingCourses)) {
-            foreach ($existingCourses as $existingCourse) {
-                if (!in_array($existingCourse['c_id'], $courseList)) {
-                    foreach (['session_rel_course', 'session_rel_course_rel_user'] as $relationTable) {
-                        $connection->createQueryBuilder()
-                            ->delete($relationTable)
-                            ->where('c_id = :courseId')
-                            ->andWhere('session_id = :sessionId')
-                            ->setParameter('courseId', (int) $existingCourse['c_id'])
-                            ->setParameter('sessionId', $sessionId)
-                            ->executeStatement();
-                    }
-
-                    Event::addEvent(
-                        LOG_SESSION_DELETE_COURSE,
-                        LOG_COURSE_ID,
-                        $existingCourse['c_id'],
-                        api_get_utc_datetime(),
-                        api_get_user_id(),
-                        $existingCourse['c_id'],
-                        $sessionId
-                    );
-
-                    CourseManager::remove_course_ranking($existingCourse['c_id']);
-                    $nbr_courses--;
-                }
+        if (true === $removeExistingCoursesWithUsers) {
+            $currentCourseIds = array_map('intval', array_keys(self::get_course_list_by_session_id($sessionId)));
+            foreach (array_diff($currentCourseIds, array_map('intval', $courseList)) as $courseId) {
+                self::subscriptions()->removeCourse($sessionId, $courseId);
+                CourseManager::remove_course_ranking($courseId);
             }
+            Container::getEntityManager()->refresh(api_get_session_entity($sessionId));
         }
 
-        // Pass through the courses list we want to add to the session
-        foreach ($courseList as $courseId) {
-            $courseInfo = api_get_course_info_by_id($courseId);
-
-            // If course doesn't exist continue!
-            if (empty($courseInfo)) {
-                continue;
-            }
-
-            $exists = false;
-            // check if the course we want to add is already subscribed
-            foreach ($existingCourses as $existingCourse) {
-                if ($courseId == $existingCourse['c_id']) {
-                    $exists = true;
-                }
-            }
-
-            if (!$exists) {
-                $generateCertificate = false;
-                if ($copyEvaluation || $importAssignments) {
-                    $em = Container::getEntityManager();
-                    $course = api_get_course_entity($courseId);
-                    $duplicator = Container::$container->get(AssignmentSessionDuplicator::class);
-                    $duplicator->assertAdministrativeCourseScope($course);
-
-                    // Establish the course subscription before copying resources. A failed copy must
-                    // not leave a partially imported course or gradebook in the session.
-                    $em->wrapInTransaction(function () use ($em, $course, $session, $courseId, $sessionId, $courseInfo, $copyEvaluation, $importAssignments, $duplicator, $nbr_courses, &$generateCertificate) {
-                        $relation = (new SessionRelCourse())->setCourse($course);
-                        $session->addCourses($relation);
-                        $em->persist($relation);
-                        $em->flush();
-
-                        if ($importAssignments) {
-                            $duplicator->duplicateCourseAssignments($course, $session);
-                        }
-
-                        // Copy gradebook categories and links (from base course)
-                        // to the new course session
-                        if ($copyEvaluation) {
-                            $cats = Category::load(null, null, $courseId, null, null, 0);
-                            if (!empty($cats)) {
-                                $sessionCategory = Category:: load(
-                                    null,
-                                    null,
-                                    $courseId,
-                                    null,
-                                    null,
-                                    $sessionId,
-                                    null
-                                );
-
-                                // @todo remove commented code
-                                if (empty($sessionCategory)) {
-                                    // There is no category for this course+session, so create one
-                                    $cat = new Category();
-                                    $sessionName = $session->getTitle();
-                                    $cat->set_name($courseInfo['code'].' - '.get_lang('Session').' '.$sessionName);
-                                    $cat->set_session_id($sessionId);
-                                    $cat->setCourseId($courseId);
-                                    $cat->set_description(null);
-                                    //$cat->set_user_id($stud_id);
-                                    $cat->set_parent_id(0);
-                                    $cat->set_weight(100);
-                                    $cat->set_visible(0);
-                                    $cat->set_certificate_min_score(75);
-                                    $cat->setGenerateCertificates(1);
-                                    $cat->setIsRequirement(1);
-                                    $cat->add();
-                                    $sessionGradeBookCategoryId = $cat->get_id();
-                                } else {
-                                    if (!empty($sessionCategory[0])) {
-                                        $sessionGradeBookCategoryId = $sessionCategory[0]->get_id();
-                                    }
-                                }
-
-                                $categoryIdList = [];
-                                /** @var Category $cat */
-                                foreach ($cats as $cat) {
-                                    $categoryIdList[$cat->get_id()] = $cat->get_id();
-                                }
-
-                                $newCategoryIdList = [];
-                                foreach ($cats as $cat) {
-                                    $links = $cat->get_links(
-                                        null,
-                                        false,
-                                        $courseId,
-                                        $sessionId
-                                    );
-
-                                    //$cat->set_session_id($sessionId);
-                                    //$oldCategoryId = $cat->get_id();
-                                    //$newId = $cat->add();
-                                    //$newCategoryIdList[$oldCategoryId] = $newId;
-                                    //$parentId = $cat->get_parent_id();
-
-                                    /*if (!empty($parentId)) {
-                                        $newParentId = $newCategoryIdList[$parentId];
-                                        $cat->set_parent_id($newParentId);
-                                        $cat->save();
-                                    }*/
-
-                                    if (!empty($links)) {
-                                        /** @var AbstractLink $link */
-                                        foreach ($links as $link) {
-                                            //$newCategoryId = $newCategoryIdList[$link->get_category_id()];
-                                            if (LINK_ASSIGNMENT === (int) $link->get_type()) {
-                                                $originalAssignment = Container::getAssignmentRepository()->find($link->get_ref_id());
-                                                if (!$originalAssignment instanceof CAssignment) {
-                                                    throw new InvalidArgumentException('The gradebook assignment could not be found.');
-                                                }
-                                                $copy = $duplicator->getOrCreate($originalAssignment, $course, $session);
-                                                $link->set_ref_id($copy->getIid());
-                                            }
-                                            $link->set_category_id($sessionGradeBookCategoryId);
-                                            $link->add();
-                                        }
-                                    }
-
-                                    $evaluationList = $cat->get_evaluations(
-                                        null,
-                                        false,
-                                        $courseId,
-                                        $sessionId
-                                    );
-
-                                    if (!empty($evaluationList)) {
-                                        /** @var Evaluation $evaluation */
-                                        foreach ($evaluationList as $evaluation) {
-                                            //$evaluationId = $newCategoryIdList[$evaluation->get_category_id()];
-                                            $evaluation->set_category_id($sessionGradeBookCategoryId);
-                                            $evaluation->add();
-                                        }
-                                    }
-                                }
-
-                                $generateCertificate = true;
-                            }
-                        }
-                        $session->setNbrCourses($nbr_courses + 1);
-                    });
-                } else {
-                    // If the course isn't subscribed yet
-                    $connection->createQueryBuilder()
-                        ->insert('session_rel_course')
-                        ->values([
-                            'session_id' => ':sessionId',
-                            'c_id' => ':courseId',
-                            'nbr_users' => '0',
-                            'position' => '0',
-                        ])
-                        ->setParameter('sessionId', $sessionId)
-                        ->setParameter('courseId', (int) $courseId)
-                        ->executeStatement();
-                }
-
-                Event::addEvent(
-                    LOG_SESSION_ADD_COURSE,
-                    LOG_COURSE_ID,
-                    $courseId,
-                    api_get_utc_datetime(),
-                    api_get_user_id(),
-                    $courseId,
-                    $sessionId
-                );
-
-                // We add the current course in the existing courses array,
-                // to avoid adding another time the current course
-                $existingCourses[] = ['c_id' => $courseId];
-                $nbr_courses++;
-
-                // Subscribe all the users from the session to this course inside the session
-                self::insertUsersInCourse(
-                    array_column($user_list, 'user_id'),
-                    $courseId,
-                    $sessionId,
-                    ['visibility' => $sessionVisibility],
-                    false
-                );
-
-                if ($generateCertificate) {
-                    DocumentManager::generateDefaultCertificate($courseInfo, true, $sessionId);
-                }
-            }
-
-            if ($copyCourseTeachersAsCoach) {
-                $teachers = CourseManager::get_teacher_list_from_course_code($courseInfo['code']);
-                if (!empty($teachers)) {
-                    foreach ($teachers as $teacher) {
-                        self::updateCoaches(
-                            $sessionId,
-                            $courseId,
-                            [$teacher['user_id']],
-                            false
-                        );
-                    }
-                }
-            }
-        }
-
-        $connection->createQueryBuilder()
-            ->update('session')
-            ->set('nbr_courses', ':nbrCourses')
-            ->where('id = :sessionId')
-            ->setParameter('nbrCourses', $nbr_courses)
-            ->setParameter('sessionId', $sessionId)
-            ->executeStatement();
-
-        return true;
+        return Container::$container->get(SessionCourseAdder::class)->add(
+            $sessionId,
+            $courseList,
+            (bool) $copyEvaluation,
+            (bool) $copyCourseTeachersAsCoach,
+            (bool) $importAssignments
+        );
     }
 
     /**
@@ -4420,215 +4167,69 @@ class SessionManager
         bool $set_exercises_lp_invisible = false,
         bool $copyWithSessionContent = false,
     ) {
-        $id = (int) $id;
-        $s = self::fetch($id);
-
-        if (empty($s)) {
+        $session = api_get_session_entity($id);
+        if (!$session) {
             return false;
         }
 
-        // Check all dates before copying
-        // Get timestamp for now in UTC - see http://php.net/manual/es/function.time.php#117251
-        $now = time() - date('Z');
-        // Timestamp in one month
-        $inOneMonth = $now + (30 * 24 * 3600);
-        $inOneMonth = api_get_local_time($inOneMonth);
-        if (api_strtotime($s['access_start_date']) < $now) {
-            $s['access_start_date'] = api_get_local_time($now);
-        } else {
-            $s['access_start_date'] = api_get_local_time($s['access_start_date']);
-        }
-        if (api_strtotime($s['display_start_date']) < $now) {
-            $s['display_start_date'] = api_get_local_time($now);
-        } else {
-            $s['display_start_date'] = api_get_local_time($s['display_start_date']);
-        }
-        if (api_strtotime($s['coach_access_start_date']) < $now) {
-            $s['coach_access_start_date'] = api_get_local_time($now);
-        } else {
-            $s['coach_access_start_date'] = api_get_local_time($s['coach_access_start_date']);
-        }
-        if (api_strtotime($s['access_end_date']) < $now) {
-            $s['access_end_date'] = $inOneMonth;
-        } else {
-            $s['access_end_date'] = api_get_local_time($s['access_end_date']);
-        }
-        if (api_strtotime($s['display_end_date']) < $now) {
-            $s['display_end_date'] = $inOneMonth;
-        } else {
-            $s['display_end_date'] = api_get_local_time($s['display_end_date']);
-        }
-        if (api_strtotime($s['coach_access_end_date']) < $now) {
-            $s['coach_access_end_date'] = $inOneMonth;
-        } else {
-            $s['coach_access_end_date'] = api_get_local_time($s['coach_access_end_date']);
-        }
-
-        $extraFieldValue = new ExtraFieldValue('session');
-        $extraFieldsValues = $extraFieldValue->getAllValuesByItem($id);
-        $extraFieldsValuesToCopy = [];
-        if (!empty($extraFieldsValues)) {
-            foreach ($extraFieldsValues as $extraFieldValue) {
-                //$extraFieldsValuesToCopy['extra_'.$extraFieldValue['variable']] = $extraFieldValue['value'];
-                $extraFieldsValuesToCopy['extra_'.$extraFieldValue['variable']]['extra_'.$extraFieldValue['variable']] = $extraFieldValue['value'];
+        $duplicator = Container::$container->get(SessionDuplicator::class);
+        try {
+            if ($copy_courses && !$create_new_courses) {
+                return $duplicator->duplicate($session, $copyTeachersAndDrh, $copyWithSessionContent);
             }
-        }
-
-        // @todo fix session image url copy.
-        /*if (isset($extraFieldsValuesToCopy['extra_image']) &&
-            isset($extraFieldsValuesToCopy['extra_image']['extra_image'])
-        ) {
-            $extraFieldsValuesToCopy['extra_image'] = [
-                'tmp_name' => api_get_path(SYS_UPLOAD_PATH).$extraFieldsValuesToCopy['extra_image']['extra_image'],
-                'error' => 0,
-            ];
-        }*/
-
-        $generalCoaches = self::getGeneralCoachesIdForSession($id);
-
-        // Now try to create the session
-        $sid = self::create_session(
-            $s['title'].' '.get_lang('Copy'),
-            $s['access_start_date'],
-            $s['access_end_date'],
-            $s['display_start_date'],
-            $s['display_end_date'],
-            $s['coach_access_start_date'],
-            $s['coach_access_end_date'],
-            $generalCoaches,
-            $s['session_category_id'],
-            (int) $s['visibility'],
-            true,
-            $s['duration'],
-            $s['description'],
-            $s['show_description'],
-            $extraFieldsValuesToCopy
-        );
-
-        if (!is_numeric($sid) || empty($sid)) {
+            $sid = (int) $duplicator->createEmptyCopy($session)->getId();
+        } catch (SessionRefusedException) {
             return false;
         }
 
         if ($copy_courses) {
-            // Register courses from the original session to the new session
-            $courses = self::get_course_list_by_session_id($id);
-            $short_courses = $new_short_courses = [];
-            if (is_array($courses) && count($courses) > 0) {
-                foreach ($courses as $course) {
-                    $short_courses[] = $course;
-                }
-            }
+            // The courses of the session are copied to new courses.
+            $new_short_courses = [];
+            api_set_more_memory_and_time_limits();
+            $params = [];
+            $params['skip_lp_dates'] = true;
 
-            // We will copy the current courses of the session to new courses
-            if (!empty($short_courses)) {
-                if ($create_new_courses) {
-                    api_set_more_memory_and_time_limits();
-                    $params = [];
-                    $params['skip_lp_dates'] = true;
+            foreach (self::get_course_list_by_session_id($id) as $course_data) {
+                $course = CourseManager::copy_course_simple(
+                    $course_data['title'].' '.get_lang('Copy'),
+                    $course_data['course_code'],
+                    $id,
+                    $sid,
+                    $params
+                );
 
-                    foreach ($short_courses as $course_data) {
-                        $course = CourseManager::copy_course_simple(
-                            $course_data['title'].' '.get_lang('Copy'),
-                            $course_data['course_code'],
-                            $id,
-                            $sid,
-                            $params
-                        );
-
-                        if (null !== $course) {
-                            $course_info = api_get_course_info($course->getCode());
-                            //By default new elements are invisible
-                            if ($set_exercises_lp_invisible) {
-                                $list = new LearnpathList('', $course_info, $sid);
-                                $flat_list = $list->get_flat_list();
-                                if (!empty($flat_list)) {
-                                    foreach ($flat_list as $lp_id => $data) {
-                                        // @todo fix
-                                        /*api_item_property_update(
-                                            $course_info,
-                                            TOOL_LEARNPATH,
-                                            $lp_id,
-                                            'invisible',
-                                            api_get_user_id(),
-                                            0,
-                                            0,
-                                            0,
-                                            0,
-                                            $sid
-                                        );*/
-                                    }
-                                }
-                                self::setSessionExercisesInvisible((int) $course_info['real_id'], (int) $sid);
+                if (null !== $course) {
+                    $course_info = api_get_course_info($course->getCode());
+                    //By default new elements are invisible
+                    if ($set_exercises_lp_invisible) {
+                        $list = new LearnpathList('', $course_info, $sid);
+                        $flat_list = $list->get_flat_list();
+                        if (!empty($flat_list)) {
+                            foreach ($flat_list as $lp_id => $data) {
+                                // @todo fix
+                                /*api_item_property_update(
+                                    $course_info,
+                                    TOOL_LEARNPATH,
+                                    $lp_id,
+                                    'invisible',
+                                    api_get_user_id(),
+                                    0,
+                                    0,
+                                    0,
+                                    0,
+                                    $sid
+                                );*/
                             }
-                            $new_short_courses[] = $course_info['real_id'];
                         }
+                        self::setSessionExercisesInvisible((int) $course_info['real_id'], (int) $sid);
                     }
-                } else {
-                    foreach ($short_courses as $course_data) {
-                        $new_short_courses[] = $course_data['id'];
-                    }
-                }
-
-                $short_courses = $new_short_courses;
-                self::add_courses_to_session($sid, $short_courses, true);
-
-                if ($copyWithSessionContent) {
-                    foreach ($courses as $course) {
-                        CourseManager::copy_course(
-                            $course['code'],
-                            $id,
-                            $course['code'],
-                            $sid,
-                            [],
-                            false,
-                            true
-                        );
-                    }
-                }
-
-                if (false === $create_new_courses && $copyTeachersAndDrh) {
-                    foreach ($short_courses as $courseItemId) {
-                        $coachList = self::getCoachesByCourseSession($id, $courseItemId);
-                        foreach ($coachList as $userId) {
-                            self::set_coach_to_course_session($userId, $sid, $courseItemId);
-                        }
-                    }
+                    $new_short_courses[] = $course_info['real_id'];
                 }
             }
+            self::add_courses_to_session($sid, $new_short_courses, false);
         }
-
         if ($copyTeachersAndDrh) {
-            // Register users from the original session to the new session
-            $users = self::get_users_by_session($id);
-            if (!empty($users)) {
-                $userListByStatus = [];
-                foreach ($users as $userData) {
-                    $userData['relation_type'] = (int) $userData['relation_type'];
-                    $userListByStatus[$userData['relation_type']][] = $userData;
-                }
-
-                foreach ($userListByStatus as $status => $userList) {
-                    $userList = array_column($userList, 'user_id');
-                    switch ($status) {
-                        case 0:
-                            /*self::subscribeUsersToSession(
-                                $sid,
-                                $userList,
-                                SESSION_VISIBLE_READ_ONLY,
-                                false,
-                                true
-                            );*/
-                            break;
-                        case 1:
-                            // drh users
-                            foreach ($userList as $drhId) {
-                                $userInfo = api_get_user_info($drhId);
-                                self::subscribeSessionsToDrh($userInfo, [$sid], false, false);
-                            }
-                            break;
-                    }
-                }
-            }
+            $duplicator->copyHumanResourcesManagers($id, $sid);
         }
 
         return $sid;
@@ -9743,43 +9344,12 @@ class SessionManager
      */
     public static function exportSessionsAsCSV(array $selectedSessions): void
     {
-        $csvData = [];
-        $headersGenerated = false;
-        $csvHeaders = [];
-
-        foreach ($selectedSessions as $sessionId) {
-            $courses = SessionManager::get_course_list_by_session_id($sessionId);
-
-            if (!empty($courses)) {
-                foreach ($courses as $course) {
-                    $courseCode = $course['course_code'];
-                    $courseId = $course['id'];
-                    $studentList = CourseManager::get_student_list_from_course_code(
-                        $courseCode,
-                        true,
-                        $sessionId
-                    );
-
-                    $userIds = array_keys($studentList);
-
-                    [$generatedHeaders, $csvContent] = self::generateSessionCourseReportData($sessionId, $courseId, $userIds);
-
-                    if (!$headersGenerated) {
-                        $csvHeaders = $generatedHeaders;
-                        $headersGenerated = true;
-                    }
-
-                    foreach ($csvContent as $row) {
-                        $csvData[] = $row;
-                    }
-                }
-            }
-        }
-
-        if (!empty($csvData)) {
-            array_unshift($csvData, $csvHeaders);
-            $filename = 'export_session_courses_reports_complete_' . date('Y-m-d_H-i-s') . '.csv';
-            Export::arrayToCsvSimple($csvData, $filename);
+        $csv = Container::$container->get(SessionReportExporter::class)->getCsv($selectedSessions);
+        if (null !== $csv) {
+            $filename = 'export_session_courses_reports_complete_'.date('Y-m-d_H-i-s').'.csv';
+            header('Content-Type: text/csv; charset=UTF-8');
+            header('Content-Disposition: attachment; filename='.$filename);
+            echo $csv;
             exit;
         }
     }
@@ -9789,165 +9359,7 @@ class SessionManager
      */
     public static function exportSessionsAsZip(array $sessionList): string
     {
-        $archivePath = api_get_path(SYS_ARCHIVE_PATH);
-        $tempZipFile = $archivePath.api_get_unique_id().'.zip';
-
-        if (!is_dir($archivePath) || !is_writable($archivePath)) {
-            throw new \RuntimeException("Archive directory is not writable: $archivePath");
-        }
-
-        $zip = new \ZipArchive();
-        if (true !== $zip->open($tempZipFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE)) {
-            throw new \RuntimeException("Unable to open ZIP for writing: $tempZipFile");
-        }
-
-        $tempCsvFiles = [];
-
-        foreach ($sessionList as $sessionItemId) {
-            $courses = SessionManager::get_course_list_by_session_id($sessionItemId);
-
-            if (empty($courses)) {
-                continue;
-            }
-
-            $sessionInfo = api_get_session_info($sessionItemId);
-
-            foreach ($courses as $course) {
-                $courseCode = $course['course_code'];
-                $courseId = $course['id'];
-                $courseInfo = api_get_course_info_by_id($courseId);
-
-                $studentList = CourseManager::get_student_list_from_course_code($courseCode, true, $sessionItemId);
-                $userIds = array_keys($studentList);
-
-                [$csvHeaders, $csvContent] = self::generateSessionCourseReportData($sessionItemId, $courseId, $userIds);
-                array_unshift($csvContent, $csvHeaders);
-
-                // Use a unique temp path to avoid collisions from special characters in names
-                $tempCsvPath = $archivePath.api_get_unique_id().'.csv';
-                $handle = fopen($tempCsvPath, 'w');
-                if (false === $handle) {
-                    continue;
-                }
-                foreach ($csvContent as $row) {
-                    fputcsv($handle, \Chamilo\CoreBundle\Helpers\CsvFormulaEscaper::escapeRow((array) $row), ',');
-                }
-                fclose($handle);
-
-                // Build a safe internal ZIP filename from the human-readable names
-                $safeName = preg_replace('/[\/\\\:\*\?"<>\|]/', '_', $sessionInfo['name'].'_'.$courseInfo['name']);
-                $internalName = $safeName.'.csv';
-
-                if ($zip->addFile($tempCsvPath, $internalName)) {
-                    $tempCsvFiles[] = $tempCsvPath;
-                } else {
-                    unlink($tempCsvPath);
-                }
-            }
-        }
-
-        if (!$zip->close()) {
-            foreach ($tempCsvFiles as $f) {
-                @unlink($f);
-            }
-            throw new \RuntimeException('Could not close the ZIP archive.');
-        }
-
-        foreach ($tempCsvFiles as $f) {
-            @unlink($f);
-        }
-
-        if (!file_exists($tempZipFile)) {
-            throw new \RuntimeException('ZIP file was not created. The selected sessions may have no courses.');
-        }
-
-        return $tempZipFile;
-    }
-
-    private static function generateSessionCourseReportData($sessionId, $courseId, $userIds): array
-    {
-        $em = Database::getManager();
-        $sessionRepository = $em->getRepository(Session::class);
-        $session = $sessionRepository->find($sessionId);
-
-        if (!$session instanceof Session) {
-            throw new \InvalidArgumentException("Invalid session object for session ID $sessionId");
-        }
-
-        $courseInfo = api_get_course_info_by_id($courseId);
-        $courseCode = $courseInfo['code'];
-
-        $csvHeaders = [
-            get_lang('Session name'),
-            get_lang('Session access dates'),
-            get_lang('Session display dates'),
-            get_lang('Course name'),
-            get_lang('Official code'),
-            get_lang('First name'),
-            get_lang('Last name'),
-            get_lang('Login'),
-            get_lang('Time'),
-            get_lang('Progress'),
-            get_lang('Exercise progress'),
-            get_lang('Exercise average'),
-            get_lang('Score'),
-            get_lang('Score') . ' - ' . get_lang('Best attempt'),
-            get_lang('Assignments'),
-            get_lang('Messages'),
-            get_lang('Classes'),
-            get_lang('Registration date'),
-            get_lang('First access to course'),
-            get_lang('Latest access in course'),
-        ];
-
-        $csvData = TrackingCourseLog::getUserData(
-            null,
-            count($userIds),
-            null,
-            null,
-            [],
-            true,
-            true,
-            $courseCode,
-            $sessionId,
-            true,
-            $userIds
-        );
-
-        $rawCsvContent = ChamiloSession::read('csv_content');
-
-        if (empty($rawCsvContent)) {
-            return [$csvHeaders, []];
-        }
-
-        $csvContent = [];
-        foreach ($rawCsvContent as $row) {
-            $alignedRow = [
-                $row['session_name'] ?? '',
-                $row['session_startdate'] ?? '',
-                $row['session_enddate'] ?? '',
-                $row['course_name'] ?? '',
-                $row['official_code'] ?? '',
-                $row['firstname'] ?? '',
-                $row['lastname'] ?? '',
-                $row['username'] ?? '',
-                $row['time'] ?? '',
-                $row['average_progress'] ?? '',
-                $row['exercise_progress'] ?? '',
-                $row['exercise_average'] ?? '',
-                $row['student_score'] ?? '',
-                $row['student_score_best'] ?? '',
-                $row['count_assignments'] ?? '',
-                $row['count_messages'] ?? '',
-                $row['classes'] ?? '',
-                $row['registered_at'] ?? '',
-                $row['first_connection'] ?? '',
-                $row['last_connection'] ?? '',
-            ];
-            $csvContent[] = $alignedRow;
-        }
-
-        return [$csvHeaders, $csvContent];
+        return Container::$container->get(SessionReportExporter::class)->createZip($sessionList);
     }
 
     public static function isCourseUserSubscriptionLimitedToSessionUsers(): bool

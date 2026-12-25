@@ -13,6 +13,9 @@ use Chamilo\CoreBundle\Event\AbstractEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionDeletedEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Service\Session\SessionDuplicator;
+use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionReportExporter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
@@ -22,10 +25,10 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 use RuntimeException;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -297,8 +300,11 @@ class SessionListController extends AbstractController
     }
 
     #[Route('-action', name: 'admin_session_list_action', methods: ['POST'])]
-    public function action(Request $request): Response
-    {
+    public function action(
+        Request $request,
+        SessionDuplicator $sessionDuplicator,
+        SessionReportExporter $sessionReportExporter
+    ): Response {
         $action = (string) $request->request->get('action', '');
         $sessionIds = $request->request->all('sessionIds');
         $isPlatformAdmin = $this->isGranted('ROLE_ADMIN');
@@ -377,10 +383,16 @@ class SessionListController extends AbstractController
                 $copied = [];
                 $errors = [];
                 foreach ($sessionIds as $id) {
-                    $newId = SessionManager::copy($id, true, true, false, false, $copyWithContent);
-                    if ($newId) {
-                        $copied[] = $newId;
-                    } else {
+                    try {
+                        // Loaded for each copy: the entity manager can have been cleared by the previous one.
+                        $session = $this->em->find(Session::class, $id);
+                        if (null === $session) {
+                            $errors[] = $id;
+
+                            continue;
+                        }
+                        $copied[] = $sessionDuplicator->duplicate($session, true, $copyWithContent);
+                    } catch (SessionRefusedException) {
                         $errors[] = $id;
                     }
                 }
@@ -400,16 +412,18 @@ class SessionListController extends AbstractController
                     return $this->json(['error' => 'No sessions to export.'], 400);
                 }
 
-                try {
-                    // This method sends headers and calls exit() on success,
-                    // or returns with no output if there is no data.
-                    SessionManager::exportSessionsAsCSV($sessionIds);
-                } catch (RuntimeException) {
+                $csv = $sessionReportExporter->getCsv($sessionIds);
+                if (null === $csv) {
                     return $this->json(['error' => 'No data to export.'], 400);
                 }
 
-                // Reached when no data was found (method returned without output)
-                return $this->json(['error' => 'No data to export.'], 400);
+                return new Response($csv, Response::HTTP_OK, [
+                    'Content-Type' => 'text/csv; charset=UTF-8',
+                    'Content-Disposition' => HeaderUtils::makeDisposition(
+                        ResponseHeaderBag::DISPOSITION_ATTACHMENT,
+                        'export_session_courses_reports_complete_'.date('Y-m-d_H-i-s').'.csv'
+                    ),
+                ]);
 
             case 'export_zip':
                 if (!$isPlatformAdmin) {
@@ -421,7 +435,7 @@ class SessionListController extends AbstractController
                 }
 
                 try {
-                    $zipPath = SessionManager::exportSessionsAsZip($sessionIds);
+                    $zipPath = $sessionReportExporter->createZip($sessionIds);
                 } catch (RuntimeException $e) {
                     return $this->json(['error' => $e->getMessage()], 400);
                 }

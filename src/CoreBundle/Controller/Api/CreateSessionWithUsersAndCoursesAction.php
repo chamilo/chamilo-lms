@@ -8,26 +8,19 @@ namespace Chamilo\CoreBundle\Controller\Api;
 
 use ApiPlatform\Validator\ValidatorInterface;
 use Chamilo\CoreBundle\Dto\CreateSessionWithUsersAndCoursesInput;
-use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\GradebookCategory;
-use Chamilo\CoreBundle\Entity\GradebookLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
-use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Assignment\AssignmentSessionDuplicator;
-use Chamilo\CoreBundle\Service\Gradebook\GradebookCertificateGenerator;
-use Chamilo\CoreBundle\State\Gradebook\GradebookLinkResourceResolver;
+use Chamilo\CoreBundle\Service\Gradebook\SessionGradebookCopier;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\HttpKernel\Attribute\AsController;
-use Throwable;
 
 #[AsController]
 class CreateSessionWithUsersAndCoursesAction
@@ -37,10 +30,8 @@ class CreateSessionWithUsersAndCoursesAction
         private ValidatorInterface $validator,
         private UserRepository $userRepo,
         private CourseRepository $courseRepo,
-        private GradebookCertificateGenerator $certificateGenerator,
-        private UserHelper $userHelper,
-        private LoggerInterface $logger,
         private AssignmentSessionDuplicator $assignmentDuplicator,
+        private SessionGradebookCopier $gradebookCopier,
     ) {}
 
     public function __invoke(CreateSessionWithUsersAndCoursesInput $data): Session
@@ -52,17 +43,7 @@ class CreateSessionWithUsersAndCoursesAction
         );
 
         foreach ($copiedGradebooks as $courseId => $categories) {
-            // The session is already saved: a failed certificate copy must not turn it into an
-            // error the caller retries, which would create the same session twice.
-            try {
-                $this->copyCertificateFromBaseCourse($courses[$courseId], $session, $categories);
-            } catch (Throwable $exception) {
-                $this->logger->error('Unable to copy the base course certificate into the new session.', [
-                    'sessionId' => $session->getId(),
-                    'courseId' => $courseId,
-                    'exception' => $exception,
-                ]);
-            }
+            $this->gradebookCopier->copyCertificate($courses[$courseId], $session, $categories);
         }
 
         return $session;
@@ -193,124 +174,12 @@ class CreateSessionWithUsersAndCoursesAction
 
         if ($data->getCopyEvaluation()) {
             foreach ($courses as $courseId => $course) {
-                $copiedGradebooks[$courseId] = $this->copyGradebookFromBaseCourse($course, $session);
+                $copiedGradebooks[$courseId] = $this->gradebookCopier->copy($course, $session);
             }
         }
 
         $this->em->flush();
 
         return [$session, $courses, $copiedGradebooks];
-    }
-
-    /**
-     * Duplicates the base course's gradebook (categories, links and evaluations)
-     * into the given session, mirroring the "Import gradebook from base course"
-     * checkbox in add_courses_to_session.php.
-     */
-    /**
-     * @return array<int, array{base: GradebookCategory, copy: GradebookCategory}>
-     */
-    private function copyGradebookFromBaseCourse(Course $course, Session $session): array
-    {
-        $categories = $this->em->getRepository(GradebookCategory::class)
-            ->findBy(['course' => $course->getId(), 'session' => null])
-        ;
-
-        $newCategories = [];
-        $copies = [];
-        foreach ($categories as $category) {
-            $newCategory = new GradebookCategory();
-            $newCategory
-                ->setTitle($category->getTitle())
-                ->setDescription($category->getDescription())
-                ->setWeight($category->getWeight())
-                ->setVisible($category->getVisible())
-                ->setCertifMinScore($category->getCertifMinScore())
-                ->setGenerateCertificates($category->getGenerateCertificates())
-                ->setIsRequirement($category->getIsRequirement())
-                ->setCourse($course)
-                ->setSession($session)
-            ;
-            $this->em->persist($newCategory);
-            $newCategories[$category->getId()] = $newCategory;
-            $copies[] = ['base' => $category, 'copy' => $newCategory];
-
-            foreach ($category->getLinks() as $link) {
-                if (GradebookLinkResourceResolver::LINK_ASSIGNMENT === $link->getType()) {
-                    $assignment = $this->assignmentDuplicator->duplicateGradebookAssignment($link->getResourceNode(), $course, $session);
-                    $newLink = (new GradebookLink())
-                        ->setType($link->getType())
-                        ->setCourse($course)
-                        ->setResourceNode($assignment->getResourceNode())
-                        ->setWeight($link->getWeight())
-                        ->setVisible($link->getVisible())
-                        ->setLocked($link->getLocked())
-                        ->setMinScore($link->getMinScore())
-                    ;
-                } else {
-                    $newLink = clone $link;
-                }
-                $newLink->setCategory($newCategory);
-                $this->em->persist($newLink);
-            }
-
-            foreach ($category->getEvaluations() as $evaluation) {
-                $newEvaluation = clone $evaluation;
-                $newEvaluation->setCategory($newCategory);
-                $this->em->persist($newEvaluation);
-            }
-        }
-
-        // Attach each copy to the copy of its parent, not to the base course's category.
-        foreach ($categories as $category) {
-            $parentId = $category->getParent()?->getId();
-            if (null !== $parentId && isset($newCategories[$parentId])) {
-                $newCategories[$category->getId()]->setParent($newCategories[$parentId]);
-            }
-        }
-
-        return $copies;
-    }
-
-    /**
-     * The session's gradebook gets its own copy of the base course's certificate, as the
-     * legacy "Import gradebook from base course" did through
-     * DocumentManager::generateDefaultCertificate($courseInfo, true, $sessionId): the copy is
-     * attached to every gradebook category of the course in the session.
-     *
-     * @param array<int, array{base: GradebookCategory, copy: GradebookCategory}> $categories
-     */
-    private function copyCertificateFromBaseCourse(Course $course, Session $session, array $categories): void
-    {
-        if ([] === $categories) {
-            return;
-        }
-
-        $creator = $this->userHelper->getCurrent();
-        if (null === $creator) {
-            return;
-        }
-
-        $root = $categories[0];
-        foreach ($categories as $category) {
-            if (null === $category['base']->getParent()) {
-                $root = $category;
-
-                break;
-            }
-        }
-
-        $document = $this->certificateGenerator->createDefaultCertificateDocument(
-            $root['copy'],
-            $course,
-            $session,
-            $creator,
-            $root['base']->getDocument(),
-        );
-
-        foreach ($categories as $category) {
-            $category['copy']->setDocument($document);
-        }
-        $this->em->flush();
     }
 }

@@ -148,6 +148,12 @@ class CourseRestorer
 
     public array $skip_content;
 
+    /**
+     * True when the content comes from a course of this platform and not from a backup: its files are not searched
+     * in the backups that an unfinished import can have left.
+     */
+    public bool $isCopy = false;
+
     // Track if documents were already restored during this restore run.
     private bool $documentsRestored = false;
 
@@ -718,6 +724,10 @@ class CourseRestorer
 
         // Resolve the import root deterministically:
         $resolveImportRoot = function (): string {
+            if ($this->isCopy) {
+                return '';
+            }
+
             $metaRoot = (string) ($this->course->resources['__meta']['archiver_root'] ?? '');
             if ('' !== $metaRoot && is_dir($metaRoot) && (is_file($metaRoot.'/course_info.dat') || is_dir($metaRoot.'/document'))) {
                 $this->dlog('resolveImportRoot: using meta.archiver_root', ['dir' => $metaRoot]);

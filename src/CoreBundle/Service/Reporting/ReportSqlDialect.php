@@ -247,6 +247,16 @@ final readonly class ReportSqlDialect
     }
 
     /**
+     * A long text column as a value that can be grouped and compared: Oracle refuses both on a CLOB.
+     */
+    public function comparableText(string $column): string
+    {
+        $this->assertColumn($column);
+
+        return $this->platform instanceof OraclePlatform ? "DBMS_LOB.SUBSTR($column, 1000, 1)" : $column;
+    }
+
+    /**
      * The list a groupConcatDistinct() column is meant to hold. Only SQL Server needs work: the other database
      * platforms already return it.
      */

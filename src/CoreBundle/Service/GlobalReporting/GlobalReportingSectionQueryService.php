@@ -6547,13 +6547,15 @@ final readonly class GlobalReportingSectionQueryService
             return $this->emptyResult($filters, $items ? 'LP item by author' : 'Learning path by author', []);
         }
 
+        $itemAuthor = $this->dialect()->comparableText('field_values.field_value');
+        $pathAuthor = $this->dialect()->comparableText('lp.author');
         if ($items) {
             if (!$this->hasTables(['c_lp_item', 'extra_field', 'extra_field_values'])) {
                 return $this->emptyResult($filters, 'LP item by author', []);
             }
             $rows = $this->connection->fetchAllAssociative(
                 "SELECT MIN(item.iid) AS id,
-                        COALESCE(NULLIF(TRIM(field_values.field_value), ''), 'Unknown') AS author,
+                        COALESCE(NULLIF(TRIM({$itemAuthor}), ''), 'Unknown') AS author,
                         COUNT(DISTINCT item.iid) AS items,
                         {$this->dialect()->groupConcatDistinct('course.title')} AS courses
                    FROM c_lp_item item
@@ -6565,7 +6567,7 @@ final readonly class GlobalReportingSectionQueryService
                        ON field_values.field_id = field.id AND field_values.item_id = item.iid
                   WHERE resource_link.c_id IN (:courseIds)
                     AND resource_link.deleted_at IS NULL
-               GROUP BY COALESCE(NULLIF(TRIM(field_values.field_value), ''), 'Unknown')
+               GROUP BY COALESCE(NULLIF(TRIM({$itemAuthor}), ''), 'Unknown')
                ORDER BY author ASC",
                 ['courseIds' => $courseIds],
                 ['courseIds' => ArrayParameterType::INTEGER],
@@ -6573,7 +6575,7 @@ final readonly class GlobalReportingSectionQueryService
         } else {
             $rows = $this->connection->fetchAllAssociative(
                 "SELECT MIN(lp.iid) AS id,
-                        COALESCE(NULLIF(TRIM(lp.author), ''), 'Unknown') AS author,
+                        COALESCE(NULLIF(TRIM({$pathAuthor}), ''), 'Unknown') AS author,
                         COUNT(DISTINCT lp.iid) AS items,
                         {$this->dialect()->groupConcatDistinct('course.title')} AS courses
                    FROM c_lp lp
@@ -6581,7 +6583,7 @@ final readonly class GlobalReportingSectionQueryService
                    INNER JOIN course ON course.id = resource_link.c_id
                   WHERE resource_link.c_id IN (:courseIds)
                     AND resource_link.deleted_at IS NULL
-               GROUP BY COALESCE(NULLIF(TRIM(lp.author), ''), 'Unknown')
+               GROUP BY COALESCE(NULLIF(TRIM({$pathAuthor}), ''), 'Unknown')
                ORDER BY author ASC",
                 ['courseIds' => $courseIds],
                 ['courseIds' => ArrayParameterType::INTEGER],

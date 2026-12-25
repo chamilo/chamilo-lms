@@ -379,7 +379,7 @@ final readonly class LearningPathTrackingRecycleBin
                 if (!\in_array($referenced, ['c_lp_view', 'c_lp_item_view'], true)) {
                     continue;
                 }
-                if ('c_lp_view' === $referenced && 'c_lp_item_view' === $table->getName()) {
+                if ('c_lp_view' === $referenced && 'c_lp_item_view' === strtolower($table->getName())) {
                     continue;
                 }
 

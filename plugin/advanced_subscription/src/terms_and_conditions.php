@@ -24,7 +24,7 @@ $data['termsRejected'] = isset($_REQUEST['r']) ? intval($_REQUEST['r']) : 0;
 
 // Only links signed by the plugin can be displayed (and signed again)
 $hash = isset($_REQUEST['v']) ? (string) $_REQUEST['v'] : '';
-if ('' === $hash || !hash_equals($plugin->generateHash($data), $hash)) {
+if (!$plugin->checkHash($data, $hash)) {
     api_not_allowed(true);
 }
 

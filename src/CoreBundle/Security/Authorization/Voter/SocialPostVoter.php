@@ -89,6 +89,14 @@ class SocialPostVoter extends Voter
                     return false;
                 }
 
+                $groupReceiver = $post->getGroupReceiver();
+                if (
+                    (SocialPost::TYPE_GROUP_MESSAGE === $post->getType() || null !== $groupReceiver)
+                    && (!$groupReceiver instanceof Usergroup || !$this->isMemberOfGroup($currentUser, $groupReceiver))
+                ) {
+                    return false;
+                }
+
                 return true;
 
             case self::EDIT:
@@ -136,8 +144,19 @@ class SocialPostVoter extends Voter
 
     private function isMemberOfGroup(User $user, Usergroup $group): bool
     {
+        if ($user->isSuperAdmin() || $user->isAdmin()) {
+            return true;
+        }
+
+        $allowedRoles = [
+            Usergroup::GROUP_USER_PERMISSION_ADMIN,
+            Usergroup::GROUP_USER_PERMISSION_MODERATOR,
+            Usergroup::GROUP_USER_PERMISSION_READER,
+            Usergroup::GROUP_USER_PERMISSION_HRM,
+        ];
+
         foreach ($group->getUsers() as $relUser) {
-            if ($relUser->getUser() === $user) {
+            if ($relUser->getUser() === $user && \in_array((int) $relUser->getRelationType(), $allowedRoles, true)) {
                 return true;
             }
         }

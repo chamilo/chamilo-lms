@@ -86,6 +86,11 @@ class UserRelUser
     public const int USER_RELATION_TYPE_HRM_REQUEST = 9;
     public const int USER_RELATION_TYPE_FRIEND_REQUEST = 10;
 
+    public const array FRIENDSHIP_TYPES = [
+        self::USER_RELATION_TYPE_FRIEND,
+        self::USER_RELATION_TYPE_GOODFRIEND,
+    ];
+
     /**
      * Types that the users of a relation can set themselves.
      */

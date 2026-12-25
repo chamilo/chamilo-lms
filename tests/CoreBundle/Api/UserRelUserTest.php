@@ -278,4 +278,113 @@ class UserRelUserTest extends AbstractApiTest
         );
         $this->assertResponseIsSuccessful();
     }
+
+    /**
+     * The row of the other user is the proof of consent: without it, a kept row must not bring the friendship back.
+     */
+    public function testAnEndedFriendshipCannotBeRestoredByOneUser(): void
+    {
+        foreach ([UserRelUser::USER_RELATION_TYPE_GOODFRIEND, UserRelUser::USER_RELATION_TYPE_DELETED] as $keptType) {
+            [$user, $friend] = $this->createTwoUsers();
+            $kept = $this->createRelation($user, $friend, $keptType);
+
+            $this->patchRelationType($user, $kept, UserRelUser::USER_RELATION_TYPE_FRIEND);
+
+            $this->assertResponseStatusCodeSame(403);
+            $this->assertSame([$keptType], $this->relationTypes($user, $friend));
+            $this->assertSame([], $this->relationTypes($friend, $user));
+
+            $this->getEntityManager()->clear();
+        }
+    }
+
+    public function testAGoodFriendCanBecomeAFriendAgainWhileTheOtherUserKeepsTheFriendship(): void
+    {
+        [$user, $friend] = $this->createTwoUsers();
+        $own = $this->createRelation($user, $friend, UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+        $this->createRelation($friend, $user, UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+
+        $this->patchRelationType($user, $own, UserRelUser::USER_RELATION_TYPE_FRIEND);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([UserRelUser::USER_RELATION_TYPE_GOODFRIEND], $this->relationTypes($friend, $user));
+    }
+
+    public function testAcceptingOneOfTwoCrossedRequestsAcceptsBoth(): void
+    {
+        [$user, $friend] = $this->createTwoUsers();
+        $request = $this->createRelation($user, $friend, UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST);
+        $this->createRelation($friend, $user, UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST);
+
+        $this->patchRelationType($friend, $request, UserRelUser::USER_RELATION_TYPE_FRIEND);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([UserRelUser::USER_RELATION_TYPE_FRIEND], $this->relationTypes($user, $friend));
+        $this->assertSame([UserRelUser::USER_RELATION_TYPE_FRIEND], $this->relationTypes($friend, $user));
+    }
+
+    public function testEndingAFriendshipRemovesBothSidesWhateverTheirType(): void
+    {
+        [$user, $friend] = $this->createTwoUsers();
+        $own = $this->createRelation($user, $friend, UserRelUser::USER_RELATION_TYPE_GOODFRIEND);
+        $this->createRelation($friend, $user, UserRelUser::USER_RELATION_TYPE_FRIEND);
+        $this->createRelation($friend, $user, UserRelUser::USER_RELATION_TYPE_BOSS);
+
+        $this->createClientWithCredentials($this->getUserTokenFromUser($user))
+            ->request('DELETE', '/api/user_rel_users/'.$own)
+        ;
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame([], $this->relationTypes($user, $friend));
+        $this->assertSame([UserRelUser::USER_RELATION_TYPE_BOSS], $this->relationTypes($friend, $user));
+    }
+
+    /**
+     * @return array{User, User}
+     */
+    private function createTwoUsers(): array
+    {
+        $suffix = uniqid();
+
+        return [$this->createUser('rel_a_'.$suffix), $this->createUser('rel_b_'.$suffix)];
+    }
+
+    private function createRelation(User $user, User $friend, int $type): int
+    {
+        $em = $this->getEntityManager();
+        $relation = (new UserRelUser())
+            ->setUser($em->getReference(User::class, $user->getId()))
+            ->setFriend($em->getReference(User::class, $friend->getId()))
+            ->setRelationType($type)
+        ;
+        $em->persist($relation);
+        $em->flush();
+
+        return (int) $relation->getId();
+    }
+
+    private function patchRelationType(User $actor, int $relationId, int $type): void
+    {
+        $this->createClientWithCredentials($this->getUserTokenFromUser($actor))->request(
+            'PATCH',
+            '/api/user_rel_users/'.$relationId,
+            [
+                'headers' => ['Content-Type' => 'application/merge-patch+json'],
+                'json' => ['relationType' => $type],
+            ]
+        );
+    }
+
+    /**
+     * @return int[]
+     */
+    private function relationTypes(User $user, User $friend): array
+    {
+        $types = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            'SELECT relation_type FROM user_rel_user WHERE user_id = ? AND friend_user_id = ? ORDER BY relation_type',
+            [$user->getId(), $friend->getId()]
+        );
+
+        return array_map('intval', $types);
+    }
 }

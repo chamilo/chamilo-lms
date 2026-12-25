@@ -224,7 +224,59 @@ trait PortfolioAccessHelperTrait
         }
 
         if (!$course instanceof Course) {
-            return Portfolio::VISIBILITY_VISIBLE === $item->getVisibility();
+            if (Portfolio::VISIBILITY_VISIBLE !== $item->getVisibility()) {
+                return false;
+            }
+
+            $courseLinks = [];
+            foreach ($item->getResourceNode()->getResourceLinks() as $link) {
+                if ($link->getCourse() instanceof Course) {
+                    $courseLinks[] = $link;
+                }
+            }
+
+            if (empty($courseLinks)) {
+                return true;
+            }
+
+            if ($currentUser->isAdmin() || $currentUser->isSuperAdmin()) {
+                return true;
+            }
+
+            foreach ($courseLinks as $link) {
+                $linkCourse = $link->getCourse();
+                if (!$linkCourse instanceof Course) {
+                    continue;
+                }
+
+                $linkSession = $link->getSession();
+                if ($linkCourse->hasUserAsTeacher($currentUser)) {
+                    return true;
+                }
+
+                if ($linkSession instanceof Session) {
+                    if ($linkSession->hasUserAsGeneralCoach($currentUser)
+                        || $linkSession->hasCourseCoachInCourse($currentUser, $linkCourse)
+                        || $linkSession->hasUserInCourse($currentUser, $linkCourse)
+                    ) {
+                        return true;
+                    }
+                    continue;
+                }
+
+                if ($linkCourse->isHidden() || $linkCourse->isClosed()) {
+                    continue;
+                }
+
+                if ($linkCourse->isPublic()
+                    || Course::OPEN_PLATFORM === $linkCourse->getVisibility()
+                    || $linkCourse->hasSubscriptionByUser($currentUser)
+                ) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         return match ($item->getVisibility()) {

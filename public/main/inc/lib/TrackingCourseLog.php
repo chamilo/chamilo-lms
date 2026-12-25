@@ -1215,11 +1215,11 @@ class TrackingCourseLog
             $userRow = [];
             $userRow['official_code'] = $user['official_code']; // 0
             if ($sortByFirstName) {
-                $userRow['firstname'] = $user['firstname'];
-                $userRow['lastname'] = $user['lastname'];
+                $userRow['firstname'] = $export_csv ? $user['firstname'] : htmlspecialchars((string) $user['firstname'], ENT_QUOTES, 'UTF-8');
+                $userRow['lastname'] = $export_csv ? $user['lastname'] : htmlspecialchars((string) $user['lastname'], ENT_QUOTES, 'UTF-8');
             } else {
-                $userRow['lastname'] = $user['lastname'];
-                $userRow['firstname'] = $user['firstname'];
+                $userRow['lastname'] = $export_csv ? $user['lastname'] : htmlspecialchars((string) $user['lastname'], ENT_QUOTES, 'UTF-8');
+                $userRow['firstname'] = $export_csv ? $user['firstname'] : htmlspecialchars((string) $user['firstname'], ENT_QUOTES, 'UTF-8');
             }
             $userRow['username'] = $user['username'];
             $userRow['time'] = $user['time'];

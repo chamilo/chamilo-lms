@@ -99,11 +99,11 @@ function get_users($from, $number_of_items, $column, $direction)
         $urlDetails = $url."?student=$studentId&details=true&course=$courseCode&id_session=$sessionId";
         $row = [];
         if ($is_western_name_order) {
-            $first = Display::url($studentData['firstname'], $urlDetails);
-            $last = Display::url($studentData['lastname'], $urlDetails);
+            $first = Display::url(htmlspecialchars($studentData['firstname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
+            $last = Display::url(htmlspecialchars($studentData['lastname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
         } else {
-            $first = Display::url($studentData['lastname'], $urlDetails);
-            $last = Display::url($studentData['firstname'], $urlDetails);
+            $first = Display::url(htmlspecialchars($studentData['lastname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
+            $last = Display::url(htmlspecialchars($studentData['firstname'], ENT_QUOTES, 'UTF-8'), $urlDetails);
         }
 
         $row[] = $first;

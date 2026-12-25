@@ -97,6 +97,35 @@ function parse_csv_data($file)
     return $skills;
 }
 
+/**
+ * The upload form. It carries the session token: the import is a state-changing POST, so a request that does not
+ * come from this form is refused before anything is read from the file.
+ */
+function skills_import_form($toolName)
+{
+    $form = new FormValidator('user_import', 'post', 'skills_import.php');
+    $form->protect();
+    $form->addElement('header', '', $toolName);
+    $form->addElement('hidden', 'formSent');
+    $form->addElement('file', 'import_file', get_lang('ImportFileLocation'));
+    $group = [];
+    $group[] = $form->createElement(
+        'radio',
+        'file_type',
+        '',
+        'CSV (<a href="skill_example.csv" target="_blank" download>'.get_lang('ExampleCSVFile').'</a>)',
+        'csv'
+    );
+    $form->addGroup($group, '', get_lang('FileType'));
+    $form->addButtonImport(get_lang('Import'));
+    $defaults['formSent'] = 1;
+    $defaults['sendMail'] = 0;
+    $defaults['file_type'] = 'csv';
+    $form->setDefaults($defaults);
+
+    return $form;
+}
+
 $this_section = SECTION_PLATFORM_ADMIN;
 api_protect_admin_script(true);
 
@@ -108,10 +137,17 @@ $extra_fields = UserManager::get_extra_fields(0, 0, 5, 'ASC', true);
 $user_id_error = [];
 $error_message = '';
 
-if (!empty($_POST['formSent']) && $_FILES['import_file']['size'] !== 0) {
+$form = skills_import_form($tool_name);
+$importSent = !empty($_POST['formSent']) && $form->isSubmitted();
+// The token of the session is checked, not consumed: the form is displayed again after the import with the same
+// token, so a second file can be imported right away. A request without it imports nothing.
+if ($importSent && !Security::check_token('form', $form)) {
+    $error_message = get_lang('NotValidated');
+    $importSent = false;
+}
+
+if ($importSent && 0 !== $_FILES['import_file']['size']) {
     $file_type = $_POST['file_type'];
-    Security::clear_token();
-    $tok = Security::get_token();
     $allowed_file_mimetype = ['csv'];
     $error_kind_file = false;
     $error_message = '';
@@ -186,24 +222,6 @@ if (!empty($see_message_import)) {
 $objSkill = new Skill();
 echo $objSkill->getToolBar();
 
-$form = new FormValidator('user_import', 'post', 'skills_import.php');
-$form->addElement('header', '', $tool_name);
-$form->addElement('hidden', 'formSent');
-$form->addElement('file', 'import_file', get_lang('ImportFileLocation'));
-$group = [];
-$group[] = $form->createElement(
-    'radio',
-    'file_type',
-    '',
-    'CSV (<a href="skill_example.csv" target="_blank" download>'.get_lang('ExampleCSVFile').'</a>)',
-    'csv'
-);
-$form->addGroup($group, '', get_lang('FileType'));
-$form->addButtonImport(get_lang('Import'));
-$defaults['formSent'] = 1;
-$defaults['sendMail'] = 0;
-$defaults['file_type'] = 'csv';
-$form->setDefaults($defaults);
 $form->display();
 
 ?>

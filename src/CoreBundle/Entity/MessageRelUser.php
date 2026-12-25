@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Entity;
 use ApiPlatform\Doctrine\Orm\Filter\ExistsFilter;
 use ApiPlatform\Doctrine\Orm\Filter\SearchFilter;
 use ApiPlatform\Metadata\ApiFilter;
+use ApiPlatform\Metadata\ApiProperty;
 use ApiPlatform\Metadata\ApiResource;
 use ApiPlatform\Metadata\Delete;
 use ApiPlatform\Metadata\Get;
@@ -22,6 +23,7 @@ use Gedmo\SoftDeleteable\Traits\SoftDeleteableEntity;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ApiResource(
     operations: [
@@ -82,6 +84,12 @@ class MessageRelUser
     // Type indicating the message is sent by the sender and should appear in the sender's outbox
     public const int TYPE_SENDER = 8;
 
+    /**
+     * Read, starred and tags are the receiver's own mailbox state, also when the row is
+     * embedded in a message. There is no object yet while a new row is denormalized.
+     */
+    private const string MAILBOX_STATE_SECURITY = "object === null or is_granted('VIEW', object)";
+
     #[Groups(['message_rel_user:read'])]
     #[ORM\Column(name: 'id', type: 'integer')]
     #[ORM\Id]
@@ -99,6 +107,7 @@ class MessageRelUser
     #[ORM\JoinColumn(name: 'user_id', referencedColumnName: 'id', nullable: false, onDelete: 'CASCADE')]
     protected User $receiver;
 
+    #[ApiProperty(security: self::MAILBOX_STATE_SECURITY)]
     #[Groups(['message:read', 'message:write', 'message_rel_user:read', 'message_rel_user:write'])]
     #[ORM\Column(name: 'msg_read', type: 'boolean', nullable: false)]
     protected bool $read;
@@ -107,6 +116,7 @@ class MessageRelUser
     #[ORM\Column(name: 'receiver_type', type: 'smallint', nullable: false)]
     protected int $receiverType;
 
+    #[ApiProperty(security: self::MAILBOX_STATE_SECURITY)]
     #[Groups(['message:read', 'message:write', 'message_rel_user:read', 'message_rel_user:write'])]
     #[ORM\Column(name: 'starred', type: 'boolean', nullable: false)]
     protected bool $starred;
@@ -114,6 +124,7 @@ class MessageRelUser
     /**
      * @var Collection<int, MessageTag>
      */
+    #[ApiProperty(security: self::MAILBOX_STATE_SECURITY)]
     #[Assert\Valid]
     #[Groups(['message:read', 'message_rel_user:read', 'message_rel_user:write'])]
     #[ORM\JoinTable(name: 'message_rel_user_rel_tags')]
@@ -144,6 +155,11 @@ class MessageRelUser
     public function addTag(MessageTag $tag): self
     {
         if (!$this->tags->contains($tag)) {
+            // A new tag always belongs to the owner of the row.
+            if (null === $tag->getId() && isset($this->receiver)) {
+                $tag->setUser($this->receiver);
+            }
+
             $this->tags->add($tag);
         }
 
@@ -157,6 +173,29 @@ class MessageRelUser
         }
 
         return $this;
+    }
+
+    /**
+     * Nested tags are written without going through MessageTagVoter.
+     */
+    #[Assert\Callback]
+    public function validateTagOwners(ExecutionContextInterface $context): void
+    {
+        if (!isset($this->receiver)) {
+            return;
+        }
+
+        foreach ($this->tags as $tag) {
+            if ($tag->getUser()->getId() !== $this->receiver->getId()) {
+                $context
+                    ->buildViolation('This tag does not belong to the receiver of the message.')
+                    ->atPath('tags')
+                    ->addViolation()
+                ;
+
+                return;
+            }
+        }
     }
 
     public function isRead(): bool

@@ -2,6 +2,10 @@
 
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\SessionCategoryRepository;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\SessionDurationHelper;
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
@@ -7547,31 +7551,11 @@ class SessionManager
      */
     public static function getDayLeftInSession(array $sessionInfo, $userId)
     {
-        $sessionId = $sessionInfo['id'];
-        $subscription = self::getUserSession($userId, $sessionId);
-        $duration = empty($subscription['duration'])
-            ? $sessionInfo['duration']
-            : $sessionInfo['duration'] + $subscription['duration'];
-
-        // Get an array with the details of the first access of the student to
-        // this session
-        $courseAccess = CourseManager::getFirstCourseAccessPerSessionAndUser(
-            $sessionId,
-            $userId
+        return Container::$container->get(SessionDurationHelper::class)->getDaysLeft(
+            (int) $sessionInfo['id'],
+            (int) $sessionInfo['duration'],
+            (int) $userId
         );
-
-        $currentTime = time();
-
-        // If no previous access, return false
-        if (0 == count($courseAccess)) {
-            return $duration;
-        }
-
-        $firstAccess = api_strtotime($courseAccess['login_course_date'], 'UTC');
-        $endDateInSeconds = $firstAccess + $duration * 24 * 60 * 60;
-        $leftDays = round(($endDateInSeconds - $currentTime) / 60 / 60 / 24);
-
-        return $leftDays;
     }
 
     /**
@@ -8140,31 +8124,7 @@ class SessionManager
      */
     public static function parseSessionDates(Session $session, bool $showTime = false)
     {
-        $displayDates = self::convertSessionDateToString(
-            $session->getDisplayStartDate(),
-            $session->getDisplayEndDate(),
-            $showTime,
-            true
-        );
-        $accessDates = self::convertSessionDateToString(
-            $session->getAccessStartDate(),
-            $session->getAccessEndDate(),
-            $showTime,
-            true
-        );
-
-        $coachDates = self::convertSessionDateToString(
-            $session->getCoachAccessStartDate(),
-            $session->getCoachAccessEndDate(),
-            $showTime,
-            true
-        );
-
-        return [
-            'access' => $accessDates,
-            'display' => $displayDates,
-            'coach' => $coachDates,
-        ];
+        return Container::$container->get(SessionLabelHelper::class)->getDates($session, $showTime);
     }
 
     /**
@@ -9297,30 +9257,11 @@ class SessionManager
      */
     public static function getCountUsersInCourseSession(Course $course, Session $session)
     {
-        $url = api_get_url_entity(api_get_current_access_url_id());
-
-        return Database::getManager()
-            ->createQuery("
-                SELECT COUNT(DISTINCT IDENTITY(scu.user))
-                FROM ".SessionRelCourseRelUser::class." scu
-                INNER JOIN ".SessionRelUser::class." su
-                    WITH scu.user = su.user
-                    AND scu.session = su.session
-                INNER JOIN ".AccessUrlRelUser::class." a
-                    WITH a.user = su.user
-                WHERE
-                    scu.course = :course AND
-                    su.relationType <> :relationType AND
-                    scu.session = :session AND
-                    a.url = :url
-            ")
-            ->setParameters([
-                'course' => $course->getId(),
-                'relationType' => Session::DRH,
-                'session' => $session->getId(),
-                'url' => $url,
-            ])
-            ->getSingleScalarResult();
+        return Container::$container->get(SessionRelCourseRelUserRepository::class)->countUsersInUrl(
+            (int) $session->getId(),
+            (int) $course->getId(),
+            (int) api_get_current_access_url_id()
+        );
     }
 
     /**
@@ -10561,53 +10502,15 @@ class SessionManager
      */
     public static function getSessionCategoryPage(?string $keyword, string $sort, string $order, int $limit, int $from): array
     {
-        $em = Container::getEntityManager();
-        $urlId = (int) api_get_current_access_url_id();
-
-        $qb = self::sessionCategoryRowsQueryBuilder(false)
-            ->where('IDENTITY(sc.url) = :urlId')
-            ->setParameter('urlId', $urlId);
-        $keyword = trim((string) $keyword);
-        if ('' !== $keyword) {
-            $qb->andWhere('sc.title LIKE :keyword')
-                ->setParameter('keyword', '%'.addcslashes($keyword, '%_\\').'%');
-        }
-        $categories = array_map([self::class, 'toLegacySessionCategoryRow'], $qb->getQuery()->getArrayResult());
-
-        $counts = [];
-        if ([] !== $categories) {
-            $countRows = $em->createQueryBuilder()
-                ->select('IDENTITY(s.category) AS category_id', 'COUNT(DISTINCT s.id) AS nb')
-                ->from(Session::class, 's')
-                ->innerJoin(AccessUrlRelSession::class, 'us', 'WITH', 'us.session = s')
-                ->where('IDENTITY(us.url) = :urlId')
-                ->andWhere('IDENTITY(s.category) IN (:ids)')
-                ->groupBy('s.category')
-                ->setParameter('urlId', $urlId)
-                ->setParameter('ids', array_column($categories, 'id'))
-                ->getQuery()
-                ->getArrayResult();
-            foreach ($countRows as $countRow) {
-                $counts[(int) $countRow['category_id']] = (int) $countRow['nb'];
-            }
-        }
-        foreach ($categories as &$category) {
-            $category['id'] = (int) $category['id'];
-            $category['nbr_session'] = $counts[$category['id']] ?? 0;
-        }
-        unset($category);
-
-        $key = in_array($sort, ['nbr_session', 'date_start', 'date_end'], true) ? $sort : 'title';
-        $sign = 'DESC' === strtoupper($order) ? -1 : 1;
-        usort(
-            $categories,
-            static fn (array $a, array $b): int => $sign * ($a[$key] <=> $b[$key]) ?: $a['id'] <=> $b['id']
+        return Container::$container->get(SessionCategoryRepository::class)->getPageByUrl(
+            (int) api_get_current_access_url_id(),
+            (string) $keyword,
+            $sort,
+            'DESC' === strtoupper($order),
+            // One more than asked, to know if there is another page.
+            $limit + 1,
+            $from
         );
-
-        return [
-            'total' => count($categories),
-            'rows' => array_slice($categories, max(0, $from), $limit + 1),
-        ];
     }
 
     /**

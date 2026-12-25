@@ -23,6 +23,7 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TicketRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -70,6 +71,7 @@ final readonly class TicketWorkflowService
         private UploadFilenamePolicy $uploadFilenamePolicy,
         private TranslatorInterface $translator,
         private UserRepository $userRepository,
+        private SessionRepository $sessionRepository,
     ) {}
 
     public function assertCanCreate(): void
@@ -711,15 +713,7 @@ final readonly class TicketWorkflowService
                 return;
             }
 
-            $courseIds = [];
-            foreach (SessionManager::get_course_list_by_session_id($sessionId) as $courseRow) {
-                $allowedCourseId = (int) ($courseRow['real_id'] ?? $courseRow['course_id'] ?? $courseRow['id'] ?? 0);
-                if ($allowedCourseId > 0) {
-                    $courseIds[$allowedCourseId] = true;
-                }
-            }
-
-            if (!isset($courseIds[$courseId])) {
+            if (!$this->sessionRepository->hasCourse($sessionId, $courseId)) {
                 throw new BadRequestHttpException('The selected course does not belong to the selected session.');
             }
 

@@ -20,6 +20,7 @@ use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
@@ -28,6 +29,7 @@ use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRelCourseRelUserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
 use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
@@ -83,6 +85,8 @@ final class SessionEnrollmentController extends AbstractController
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly CourseSubscriptionWriter $courseSubscriptions,
+        private readonly SessionRepository $sessionRepository,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('/admin/session-enrollment-data/{id}/{kind}', name: 'admin_session_enrollment_data', requirements: ['id' => '\d+', 'kind' => 'courses|users|classes'], methods: ['GET'], priority: 10)]
@@ -504,7 +508,7 @@ final class SessionEnrollmentController extends AbstractController
                 }
                 $memberIds = 'teachers' === $kind
                     ? $this->sessionCourseUserRepository->getUserIds($sourceId, null, Session::COURSE_COACH)
-                    : array_column(SessionManager::get_users_by_session($sourceId, Session::STUDENT), 'user_id');
+                    : $this->sessionRepository->getStudentIdsInUrl($sourceId, (int) $url->getId(), $this->nameConventionHelper->isSortedByFirstName());
                 $memberIds = array_values(array_unique(array_map('intval', $memberIds)));
                 if (!$this->allUsersInPortal($memberIds, $url) || !$this->copyUsersAllowed($actor, $memberIds)) {
                     return $this->response(['error' => 'Invalid user or course selection.'], 403);

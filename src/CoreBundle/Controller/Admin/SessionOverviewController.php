@@ -21,6 +21,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
@@ -82,6 +83,7 @@ final class SessionOverviewController extends AbstractController
         private readonly SessionRelCourseRelUserRepository $sessionCourseUserRepository,
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly SessionWriter $sessionWriter,
+        private readonly CourseUsersUrlHelper $courseUsersUrlHelper,
     ) {}
 
     #[Route('/admin/session-overview-data/{id}', name: 'admin_session_overview_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -124,13 +126,13 @@ final class SessionOverviewController extends AbstractController
                 'position' => $relation->getPosition(),
                 'room' => $roomLabel,
                 'coaches' => $coaches,
-                'nbrUsers' => (int) SessionManager::getCountUsersInCourseSession($course, $session),
+                'nbrUsers' => $this->sessionCourseUserRepository->countUsersInUrl($id, $courseId, (int) $url->getId()),
                 'theoreticalTime' => $this->formatMinutes($minutes),
                 'homeUrl' => api_get_course_url($courseId, $id),
                 'skillsUrl' => $allowSkills ? '/admin/session-course-skills?'.$courseQuery : null,
                 'addUsersUrl' => '/admin/session-course-enroll?'.$courseQuery,
                 'usersUrl' => '/admin/session-course-users?'.$courseQuery,
-                'importUrl' => CourseManager::getCourseUsersUrl($courseId, $id, 'import'),
+                'importUrl' => $this->courseUsersUrlHelper->getUrl($course, $id, 'import'),
                 'exportUrl' => '/admin/session-course-export/'.$id.'/'.$courseId,
                 'reportingUrl' => '/resources/course-reporting/?'.http_build_query(['cid' => $courseId, 'sid' => $id, 'gid' => 0, 'returnTo' => 'admin-session-overview']),
                 'editUrl' => '/admin/session-course-edit?'.http_build_query(['id_session' => $id, 'course_id' => $courseId]),
@@ -187,7 +189,7 @@ final class SessionOverviewController extends AbstractController
             'canManageCareers' => $this->isGranted('ROLE_ADMIN'),
             'category' => $session->getCategory()?->getTitle(),
             'duration' => $session->getDuration(),
-            'dates' => SessionManager::parseSessionDates($session, true),
+            'dates' => $this->sessionLabelHelper->getDates($session, true),
             'visibility' => $this->sessionLabelHelper->getVisibility($session),
             'description' => $session->getDescription(),
             'career' => null === $career ? null : ['id' => $career->getId(), 'label' => $career->getTitle()],

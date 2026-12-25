@@ -13,6 +13,7 @@ use ApiPlatform\Metadata\GetCollection;
 use ApiPlatform\Metadata\Patch;
 use ApiPlatform\Metadata\Post;
 use ApiPlatform\Metadata\Put;
+use Chamilo\CoreBundle\Repository\SessionCategoryRepository;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -35,7 +36,7 @@ use Symfony\Component\Validator\Constraints as Assert;
     normalizationContext: ['groups' => ['session_category:read']],
 )]
 #[ORM\Table(name: 'session_category')]
-#[ORM\Entity]
+#[ORM\Entity(repositoryClass: SessionCategoryRepository::class)]
 class SessionCategory implements Stringable
 {
     #[Groups(['session_category:read', 'session_rel_user:read', 'user_subscriptions:sessions'])]

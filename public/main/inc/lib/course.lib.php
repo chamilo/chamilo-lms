@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt*/
 
+use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
@@ -522,18 +523,13 @@ class CourseManager
      */
     public static function getCourseUsersUrl(int $courseId, int $sessionId = 0, string $subPage = '', array $extraQuery = []): string
     {
-        $query = ['cid' => $courseId];
-        if ($sessionId > 0) {
-            $query['sid'] = $sessionId;
-        }
-        $query = http_build_query($query + $extraQuery);
-
         $course = Container::getEntityManager()->getRepository(Course::class)->find($courseId);
-        if ($course instanceof Course && $course->hasResourceNode()) {
-            return api_get_path(WEB_PATH).'resources/course-users/'.$course->getResourceNode()->getId().'/'.$subPage.'?'.$query;
+        if ($course instanceof Course) {
+            return Container::$container->get(CourseUsersUrlHelper::class)->getUrl($course, $sessionId, $subPage, $extraQuery);
         }
 
-        return api_get_path(WEB_PATH).'course/'.$courseId.'/home?'.$query;
+        return api_get_path(WEB_PATH).'course/'.$courseId.'/home?'
+            .http_build_query(['cid' => $courseId] + ($sessionId > 0 ? ['sid' => $sessionId] : []) + $extraQuery);
     }
 
     /**

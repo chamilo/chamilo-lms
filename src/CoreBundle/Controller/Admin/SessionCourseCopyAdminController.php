@@ -13,8 +13,10 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\Course as LegacyCourse;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
@@ -24,7 +26,6 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SessionManager;
 use SplObjectStorage;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -53,6 +54,8 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         private readonly SettingsManager $settingsManager,
         private readonly TranslatorInterface $translator,
         private readonly UserHelper $userHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly SessionAccessHelper $sessionAccessHelper,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -60,7 +63,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
     {
         $url = $this->scope($request);
         $sessions = [];
-        foreach (SessionManager::getSessionTitlesForSelect((int) $url->getId()) as $row) {
+        foreach ($this->sessionRepository->getTitlesByUrl((int) $url->getId()) as $row) {
             $session = $this->em->find(Session::class, (int) $row['id']);
             if (!$session instanceof Session || !$this->manageable($session, $url)) {
                 continue;
@@ -251,7 +254,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
 
     private function manageable(Session $session, AccessUrl $url): bool
     {
-        return $this->inPortal($session->getUrls(), $url) && SessionManager::canManageSessionId((int) $session->getId());
+        return $this->inPortal($session->getUrls(), $url) && $this->sessionAccessHelper->canManageId((int) $session->getId());
     }
 
     private function session(int $id, AccessUrl $url): Session

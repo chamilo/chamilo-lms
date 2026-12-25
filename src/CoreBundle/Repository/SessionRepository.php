@@ -658,6 +658,44 @@ class SessionRepository extends ServiceEntityRepository
     }
 
     /**
+     * Learners of the session who are in the URL, or in none, without those deleted.
+     *
+     * @return list<int> by name
+     */
+    public function getStudentIdsInUrl(int $sessionId, int $accessUrlId, bool $byFirstName): array
+    {
+        $names = $byFirstName ? ['u.firstname', 'u.lastname'] : ['u.lastname', 'u.firstname'];
+        $ids = $this->getEntityManager()->createQueryBuilder()
+            ->select('u.id')
+            ->from(SessionRelUser::class, 'sru')
+            ->innerJoin('sru.user', 'u')
+            ->leftJoin('u.portals', 'p')
+            ->where('sru.session = :session')
+            ->andWhere('sru.relationType = :relationType')
+            ->andWhere('p.url = :url OR p.url IS NULL')
+            ->andWhere('u.active <> :deleted')
+            ->setParameter('session', $sessionId)
+            ->setParameter('relationType', Session::STUDENT)
+            ->setParameter('url', $accessUrlId)
+            ->setParameter('deleted', User::SOFT_DELETED)
+            ->orderBy($names[0])
+            ->addOrderBy($names[1])
+            ->getQuery()
+            ->getSingleColumnResult()
+        ;
+
+        return array_map('intval', $ids);
+    }
+
+    public function hasCourse(int $sessionId, int $courseId): bool
+    {
+        return $this->getEntityManager()->getRepository(SessionRelCourse::class)->count([
+            'session' => $sessionId,
+            'course' => $courseId,
+        ]) > 0;
+    }
+
+    /**
      * @return list<int>
      */
     public function getStudentIds(int $sessionId): array

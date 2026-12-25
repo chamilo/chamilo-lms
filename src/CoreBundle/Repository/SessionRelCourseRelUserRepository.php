@@ -6,8 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Repository;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
+use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CourseBundle\Entity\CLp;
 use Chamilo\CourseBundle\Entity\CLpView;
@@ -131,5 +133,27 @@ class SessionRelCourseRelUserRepository extends ServiceEntityRepository
         ;
 
         return array_map('intval', $statuses);
+    }
+
+    /**
+     * Users of a course of the session who are in the session and in the URL. Those who only manage it do not count.
+     */
+    public function countUsersInUrl(int $sessionId, int $courseId, int $accessUrlId): int
+    {
+        return (int) $this->createQueryBuilder('r')
+            ->select('COUNT(DISTINCT r.user)')
+            ->innerJoin(SessionRelUser::class, 'su', Join::WITH, 'su.user = r.user AND su.session = r.session')
+            ->innerJoin(AccessUrlRelUser::class, 'a', Join::WITH, 'a.user = r.user')
+            ->where('r.session = :session')
+            ->andWhere('r.course = :course')
+            ->andWhere('su.relationType <> :relationType')
+            ->andWhere('a.url = :url')
+            ->setParameter('session', $sessionId)
+            ->setParameter('course', $courseId)
+            ->setParameter('relationType', Session::DRH)
+            ->setParameter('url', $accessUrlId)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
     }
 }

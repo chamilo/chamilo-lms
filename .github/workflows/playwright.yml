@@ -51,7 +51,15 @@ name: Playwright tests 🎭
 # convention followed, THIS FILE NEEDS NO FURTHER CHANGES for a new
 # SpecialCase: the "specialcases" job's existing single step already picks
 # it up.
-on: [ push, pull_request ]
+
+# Branches with a pull request are tested by the pull request: also running on
+# their pushes would test the same commit twice. For a branch without one, start
+# the workflow by hand.
+on:
+    push:
+        branches: [ master, '[0-9]+.*' ]
+    pull_request:
+    workflow_dispatch:
 
 # Cancel a still-running job when a newer commit lands on the same branch.
 # Pushes to master are exempt, so every commit there keeps its own result.
@@ -59,6 +67,10 @@ concurrency:
     group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
     cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
+# TIME LIMITS (2026-12-22). A stuck step otherwise holds a runner for GitHub's 6h, and the free plan gives the whole
+# organisation 20 of them. Setup normally takes ~10 min (21 at most in 188 runs). Tests take 1 to 3h, but up to 4.5h when
+# many scenarios fail and are retried, and that run still gives a useful report: their limit only leaves time to upload
+# it before the 6h cap.
 jobs:
     build:
         name: PHP ${{ matrix.php-versions }} Test (${{ matrix.partition }}) on ${{ matrix.operating-system }}
@@ -123,7 +135,14 @@ jobs:
             -   name: Checkout
                 uses: actions/checkout@v7
 
+            # First, as it takes seconds and the setup ~10 min: the script refuses
+            # to run if a feature file uses the TEMP course and is not listed in
+            # ci-partitions.json. It only needs the runner's own Node.
+            -   name: Check the partition lists
+                run: node tests/playwright/scripts/run-partition.mjs ${{ matrix.partition }} --files
+
             -   name: Setup Chamilo for Playwright
+                timeout-minutes: 45
                 uses: ./.github/actions/setup-chamilo-playwright
                 with:
                     php-version: ${{ matrix.php-versions }}
@@ -145,6 +164,7 @@ jobs:
             # which is the loophole a naive `|| true` would leave open. Non-test
             # errors are printed as warnings so they stay visible and fixable.
             -   name: Playwright tests
+                timeout-minutes: 300
                 env:
                     BASE_URL: http://localhost
                 run: |
@@ -209,6 +229,7 @@ jobs:
                 uses: actions/checkout@v7
 
             -   name: Setup Chamilo for Playwright
+                timeout-minutes: 45
                 uses: ./.github/actions/setup-chamilo-playwright
                 with:
                     php-version: ${{ matrix.php-versions }}
@@ -248,6 +269,7 @@ jobs:
             # live for SpecialCase1 on 2026-08-26, and the same hazard
             # applies to SpecialCase2's own account/course creation.
             -   name: Playwright SpecialCases tests
+                timeout-minutes: 300
                 env:
                     BASE_URL: http://localhost
                 run: |

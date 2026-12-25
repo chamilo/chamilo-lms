@@ -1393,11 +1393,12 @@ class SocialController extends AbstractController
     public function getOnlineStatus(Request $request, TrackEOnlineRepository $trackOnlineRepository): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $userIds = $data['userIds'] ?? [];
+        $userIds = \is_array($data['userIds'] ?? null) ? array_map('intval', $data['userIds']) : [];
+        $visibleIds = array_flip(whoIsOnlineFilterUserIds($userIds));
 
         $onlineStatuses = [];
         foreach ($userIds as $userId) {
-            $onlineStatuses[$userId] = $trackOnlineRepository->isUserOnline($userId);
+            $onlineStatuses[$userId] = isset($visibleIds[$userId]) && $trackOnlineRepository->isUserOnline($userId);
         }
 
         return $this->json($onlineStatuses);

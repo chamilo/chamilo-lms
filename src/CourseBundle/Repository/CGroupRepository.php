@@ -23,6 +23,9 @@ final class CGroupRepository extends ResourceRepository
         parent::__construct($registry, CGroup::class);
     }
 
+    /**
+     * @param int|null $categoryId null for the groups of every category and those without category
+     */
     public function findAllByCourse(
         Course $course,
         ?Session $session = null,
@@ -76,11 +79,7 @@ final class CGroupRepository extends ResourceRepository
     {
         $qb = $this->getOrCreateQueryBuilder($qb);
 
-        if (null === $categoryId) {
-            $qb
-                ->andWhere('resource.category is NULL')
-            ;
-        } else {
+        if (null !== $categoryId) {
             $qb
                 ->andWhere('resource.category = :category')
                 ->setParameter('category', $categoryId)

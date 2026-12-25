@@ -16,8 +16,8 @@ if (!$isAllowedToEdit) {
 }
 
 $exerciseId = isset($_REQUEST['id']) ? (int) $_REQUEST['id'] : 0;
-$groups = $_REQUEST['groups'] ?? [];
-$users = $_REQUEST['users'] ?? [];
+$groups = (array) ($_REQUEST['groups'] ?? []);
+$users = (array) ($_REQUEST['users'] ?? []);
 
 if (empty($exerciseId)) {
     api_not_allowed(true);
@@ -58,7 +58,7 @@ $form->addHidden('id', $exerciseId);
 $courseGroups = GroupManager::get_group_list(null, $course);
 
 if (!empty($courseGroups)) {
-    $courseGroups = array_column($courseGroups, 'name', 'iid');
+    $courseGroups = array_column($courseGroups, 'title', 'iid');
     $form->addSelect(
         'groups',
         get_lang('Groups'),
@@ -105,34 +105,18 @@ $scoreDisplay = new ScoreDisplay();
  * ---------------------------------------------------------------------------*/
 
 /** Build user filter list from users and (optionally) groups. */
-function qp_build_user_filter(array $users, array $groups, $course): array
+function qp_build_user_filter(array $users, array $groups): array
 {
     $ids = array_map('intval', $users ?? []);
 
-    // Best-effort group → users expansion. If GroupManager API differs, adapt here.
-    if (!empty($groups)) {
-        foreach ($groups as $gid) {
-            $gid = (int) $gid;
-            if ($gid <= 0) {
-                continue;
-            }
-            // Try common helper names used in Chamilo code base.
-            if (method_exists('GroupManager', 'get_users')) {
-                $gUsers = GroupManager::get_users($gid, $course) ?: [];
-                foreach ($gUsers as $uid => $_) {
-                    $ids[] = (int) $uid;
-                }
-            } elseif (method_exists('GroupManager', 'get_subscribed_users')) {
-                $gUsers = GroupManager::get_subscribed_users($gid) ?: [];
-                foreach ($gUsers as $u) {
-                    $ids[] = (int) ($u['user_id'] ?? 0);
-                }
-            }
-        }
+    foreach ($groups as $groupId) {
+        array_push($ids, ...array_map('intval', GroupManager::get_users((int) $groupId)));
     }
 
     $ids = array_values(array_unique(array_filter($ids)));
-    return $ids;
+
+    // No user has the id 0: a group without users has no attempts, instead of those of everybody.
+    return [] === $ids && !empty($groups) ? [0] : $ids;
 }
 
 /** Count DISTINCT exe_id that answered the question (total attempts). */
@@ -159,14 +143,10 @@ function qp_incorrect_attempts_for_question(
 
 
 /** Fetch candidate questions to list (keeps previous behavior for compatibility). */
-function qp_fetch_questions(int $courseId, int $exerciseId, int $sessionId, array $groups = [], array $users = []): array
+function qp_fetch_questions(int $courseId, int $exerciseId, int $sessionId): array
 {
     // Reuse existing helper to get question labels; we will ignore its "count" and recompute
     // with the new attempt-based logic to avoid changing other parts of the code.
-    if (!empty($groups) || !empty($users)) {
-        return ExerciseLib::getWrongQuestionResults($courseId, $exerciseId, $sessionId, $groups, $users);
-    }
-
     return ExerciseLib::getWrongQuestionResults($courseId, $exerciseId, $sessionId);
 }
 
@@ -174,13 +154,9 @@ function qp_fetch_questions(int $courseId, int $exerciseId, int $sessionId, arra
  * Build table rows
  * ---------------------------------------------------------------------------*/
 $orderedData = [];
-$userFilterIds = qp_build_user_filter($users, $groups, $course);
+$userFilterIds = qp_build_user_filter($users, $groups);
 
-if ($form->validate()) {
-    $questions = qp_fetch_questions($courseId, $exerciseId, $sessionId, $groups, $users);
-} else {
-    $questions = qp_fetch_questions($courseId, $exerciseId, $sessionId);
-}
+$questions = qp_fetch_questions($courseId, $exerciseId, $sessionId);
 
 // If for some reason there are no "wrong" records (all perfect), we still want to
 // show the questions of the exercise; we can fall back to the exercise structure.

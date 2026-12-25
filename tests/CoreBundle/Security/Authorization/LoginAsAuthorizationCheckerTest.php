@@ -12,6 +12,7 @@ use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
 
@@ -52,6 +53,41 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         $target = $this->createUser('login_as_global_admin_target', '', '', 'ROLE_GLOBAL_ADMIN');
 
         $this->assertFalse($this->decide($impersonator, $target));
+    }
+
+    // --- Session administrator paths ---------------------------------------------------
+
+    public function testSessionAdminCanImpersonateLearnersOnlyByDefault(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('false');
+        $sessionAdmin = $this->createUser('login_as_sa', '', '', 'ROLE_SESSION_MANAGER');
+
+        $this->assertTrue($this->decide($sessionAdmin, $this->createUserWithStatus('login_as_sa_learner', STUDENT, 'ROLE_STUDENT')));
+        $this->assertFalse($this->decide($sessionAdmin, $this->createUserWithStatus('login_as_sa_teacher', COURSEMANAGER, 'ROLE_TEACHER')));
+    }
+
+    public function testSessionAdminCanImpersonateTeachersWhenTheSettingAllowsIt(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('true');
+        $sessionAdmin = $this->createUser('login_as_sa_2', '', '', 'ROLE_SESSION_MANAGER');
+
+        $this->assertTrue($this->decide($sessionAdmin, $this->createUserWithStatus('login_as_sa_teacher_2', COURSEMANAGER, 'ROLE_TEACHER')));
+    }
+
+    /**
+     * The status of an account does not tell its roles: a learner or a teacher can also be an HR manager.
+     */
+    public function testSessionAdminCannotImpersonateAnAccountWithARoleTheyLack(): void
+    {
+        $this->allowSessionAdminLoginAsTeacher('true');
+        $sessionAdmin = $this->createUser('login_as_sa_3', '', '', 'ROLE_SESSION_MANAGER');
+
+        foreach ([STUDENT, COURSEMANAGER] as $status) {
+            foreach (['ROLE_HR', 'ROLE_QUESTION_MANAGER'] as $role) {
+                $target = $this->createUserWithStatus('login_as_sa_'.$status.strtolower($role), $status, $role);
+                $this->assertFalse($this->decide($sessionAdmin, $target), $status.' '.$role);
+            }
+        }
     }
 
     // --- HR manager (DRH) paths -------------------------------------------------------
@@ -141,6 +177,19 @@ class LoginAsAuthorizationCheckerTest extends AbstractApiTest
         } finally {
             Container::$container = $previous;
         }
+    }
+
+    private function allowSessionAdminLoginAsTeacher(string $value): void
+    {
+        self::getContainer()->get(SettingsManager::class)->updateSetting('session.allow_session_admin_login_as_teacher', $value);
+    }
+
+    private function createUserWithStatus(string $username, int $status, string $role): User
+    {
+        $user = $this->createUser($username, '', '', $role)->setStatus($status);
+        $this->getEntityManager()->flush();
+
+        return $user;
     }
 
     private function linkRrhh(User $student, User $drh): void

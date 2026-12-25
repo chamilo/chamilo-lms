@@ -6484,6 +6484,16 @@ function protectWork($courseInfo, $workId)
         api_not_allowed(true);
     }
 
+    // A group work is only open to the users who have access to the work tool of the group it belongs to,
+    // whatever group (if any) the current request is about, and to the coaches of the session.
+    $workGroupId = (int) ($workData['post_group_id'] ?? 0);
+    $isCoach = $sessionId > 0 && api_is_coach($sessionId, $courseInfo['real_id'], false);
+    if ($workGroupId > 0 && !$isCoach
+        && !GroupManager::user_has_access($userId, $workGroupId, GroupManager::GROUP_TOOL_WORK)
+    ) {
+        api_not_allowed(true);
+    }
+
     $groupInfo = GroupManager::get_group_properties($groupId);
 
     if (!empty($groupId)) {

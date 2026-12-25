@@ -95,10 +95,21 @@ switch ($action) {
             exit;
         } else {
             $workId = isset($_REQUEST['id']) ? $_REQUEST['id'] : '';
+            // Same access as upload.php.
+            protectWork($courseInfo, $workId);
             $workInfo = get_work_data_by_id($workId);
             $sessionId = api_get_session_id();
             $userId = api_get_user_id();
             $groupId = api_get_group_id();
+
+            $isCourseMember = CourseManager::is_user_subscribed_in_real_or_linked_course(
+                $userId,
+                api_get_course_int_id(),
+                $sessionId
+            );
+            if (!($isCourseMember || api_is_platform_admin()) || api_is_invitee()) {
+                api_not_allowed(true);
+            }
 
             $onlyOnePublication = api_get_configuration_value('allow_only_one_student_publication_per_user');
             if ($onlyOnePublication) {

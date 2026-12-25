@@ -31,7 +31,6 @@ $selectedExercises = [];
 
 $isPlatformAdmin = api_is_platform_admin(true, true);
 $currentUser = api_get_user_entity();
-$currentUserId = api_get_user_id();
 
 if (!empty($courseIdList)) {
     foreach ($courseIdList as $courseId) {
@@ -40,10 +39,7 @@ if (!empty($courseIdList)) {
             continue;
         }
 
-        if (!$isPlatformAdmin
-            && (null === $currentUser || !$course->hasUserAsTeacher($currentUser))
-            && 1 != CourseManager::get_tutor_in_course_status($currentUserId, $course->getId())
-        ) {
+        if (!$isPlatformAdmin && (null === $currentUser || !MySpace::isCourseManagedByUser($course, $currentUser))) {
             continue;
         }
 

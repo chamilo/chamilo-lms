@@ -1,6 +1,8 @@
 <?php
 /* For licensing terms, see /license.txt */
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as SessionEntity;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
@@ -8,12 +10,44 @@ use ChamiloSession as Session;
 use CpChart\Cache as pCache;
 use CpChart\Data as pData;
 use CpChart\Image as pImage;
+use Doctrine\Common\Collections\Criteria;
 
 /**
  * Class MySpace.
  */
 class MySpace
 {
+    /**
+     * Whether the user teaches or tutors the course, or coaches it in one of its sessions.
+     */
+    public static function isCourseManagedByUser(Course $course, User $user): bool
+    {
+        $subscription = $course->getUsers()
+            ->matching(Criteria::create()->where(Criteria::expr()->eq('user', $user)))
+            ->first();
+        if ($subscription instanceof CourseRelUser
+            && (CourseRelUser::TEACHER === $subscription->getStatus() || $subscription->isTutor())
+        ) {
+            return true;
+        }
+
+        foreach ($user->getSessionRelCourseRelUsers() as $sessionSubscription) {
+            if (SessionEntity::COURSE_COACH === $sessionSubscription->getStatus()
+                && $sessionSubscription->getCourse()->getId() === $course->getId()
+            ) {
+                return true;
+            }
+        }
+
+        foreach ($user->getSessionsAsGeneralCoach() as $session) {
+            if ($session->hasCourse($course)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /**
      * Generate the list of admin actions to be shown
      * @return array

@@ -91,13 +91,15 @@ readonly class AzureAuthenticatorHelper
 
         $existingUser = $this->getUserByVerificationOrder($azureUserInfo);
 
-        // One object id belongs to one account.
+        // One object id belongs to one account, and an e-mail or a mailNickname can be given
+        // to a new person: they do not reach an account that holds another object id.
         $otherHolders = array_diff(
-            $this->getAzureUidHolderIds((string) $azureUserInfo['id']),
+            $this->getActiveAzureUidHolderIds((string) $azureUserInfo['id']),
             [(int) $existingUser?->getId()]
         );
+        $storedUid = null === $existingUser ? null : $this->getStoredAzureUid($existingUser);
 
-        if ([] !== $otherHolders) {
+        if ([] !== $otherHolders || (null !== $storedUid && (string) $azureUserInfo['id'] !== $storedUid)) {
             throw new CustomUserMessageAuthenticationException(self::NOT_LINKED_MESSAGE);
         }
 
@@ -246,10 +248,13 @@ readonly class AzureAuthenticatorHelper
 
     public function getStoredAzureUid(User $user): ?string
     {
-        return $this->extraFieldValuesRepo
+        $value = $this->extraFieldValuesRepo
             ->getValueByVariableAndItem(self::EXTRA_FIELD_AZURE_UID, (int) $user->getId(), ExtraField::USER_FIELD_TYPE)
             ?->getFieldValue()
         ;
+
+        // The administration forms store an empty string when the field has no value.
+        return null === $value || '' === $value ? null : $value;
     }
 
     /**
@@ -268,6 +273,21 @@ readonly class AzureAuthenticatorHelper
     public function bindAzureUid(User $user, string $azureUid): void
     {
         $this->extraFieldValuesRepo->updateItemData($this->getAzureUidField(), $user, $azureUid);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function getActiveAzureUidHolderIds(string $azureUid): array
+    {
+        return array_filter(
+            $this->getAzureUidHolderIds($azureUid),
+            function (int $userId): bool {
+                $user = $this->userRepository->find($userId);
+
+                return null !== $user && User::SOFT_DELETED !== $user->getActive();
+            }
+        );
     }
 
     /**

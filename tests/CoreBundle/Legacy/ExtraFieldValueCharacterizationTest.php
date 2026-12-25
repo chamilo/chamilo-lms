@@ -393,7 +393,7 @@ class ExtraFieldValueCharacterizationTest extends AbstractApiTest
 
         (new ExtraFieldValue('course'))->saveFieldValues(['item_id' => self::ITEM]);
 
-        $this->assertSame('', $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ?', [$f]));
+        $this->assertSame($this->rawEmpty(), $this->conn()->fetchOne('SELECT field_value FROM extra_field_values WHERE field_id = ?', [$f]));
     }
 
     public function testSaveFieldValuesHonoursAvoidAndSaveOnlyLists(): void

@@ -46263,6 +46263,38 @@ msgstr ""
 msgid "This level is in use."
 msgstr ""
 
+msgid "Support for SQLite, PostgreSQL, SQL Server and Oracle is experimental: do not use it in production, and note that the plugins are not supported on them."
+msgstr ""
+
+msgid "The owner of the schema: this user must already exist."
+msgstr ""
+
+msgid "Trust the server certificate (needed when the server signs its own)"
+msgstr ""
+
+msgid "The service name of the Oracle database (ex. FREEPDB1). It must already exist and be empty."
+msgstr ""
+
+msgid "Service name"
+msgstr ""
+
+msgid "SQL Server (beta)"
+msgstr ""
+
+msgid "Oracle (beta)"
+msgstr ""
+
+msgid "The database must be empty: the installation stops if it already contains tables."
+msgstr ""
+
+msgid "PHP extensions for the database (at least one is required)"
+msgstr ""
+
+msgid "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page."
+msgstr ""
+
+msgid "The installation stops if the database already contains tables: nothing is erased."
+
 msgid "Disabling a skill also disables its direct child skills."
 msgstr ""
 

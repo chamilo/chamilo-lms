@@ -1322,6 +1322,9 @@ final class CDocumentRepository extends ResourceRepository
         $files = [];
         $published = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
+            // Oracle reads the NULL of IDENTITY() as an empty string.
+            $row['parentId'] = '' === (string) ($row['parentId'] ?? '') ? null : $row['parentId'];
+            $row['fileUrlId'] = '' === (string) ($row['fileUrlId'] ?? '') ? null : $row['fileUrlId'];
             $metadata = $row['fileMetadata'] ?? [];
             if (\is_array($metadata) && isset($metadata['chamilo_document_format']['source_id'])) {
                 continue;
@@ -1406,7 +1409,7 @@ final class CDocumentRepository extends ResourceRepository
             $pending = [];
             foreach ($rows as $row) {
                 $id = (int) $row['id'];
-                $parentId = null === $row['parentId'] ? null : (int) $row['parentId'];
+                $parentId = '' === (string) ($row['parentId'] ?? '') ? null : (int) $row['parentId'];
                 $folders[$id] = [
                     'title' => null === $row['documentId'] ? null : (string) $row['title'],
                     'parentId' => $parentId,

@@ -982,6 +982,9 @@ class ApiLibCharacterizationTest extends AbstractApiTest
 
     public function testRegisterCampusFlagsTheRegisteredSettingAndOptionallyDonotlistcampus(): void
     {
+        // The settings installed with the platform are already there: Oracle's unique index refuses a second row without
+        // a subkey, which MySQL's lets through.
+        $this->conn()->executeStatement("DELETE FROM settings WHERE variable IN ('registered', 'donotlistcampus') AND access_url = 1 AND subkey IS NULL");
         $this->conn()->executeStatement(
             "INSERT INTO settings (access_url, variable, subkey, type, category, selected_value, title, access_url_changeable)
              VALUES (1, 'registered', NULL, 'textfield', 'ap', 'false', 'ap', 0), (1, 'donotlistcampus', NULL, 'textfield', 'ap', 'false', 'ap', 0)"

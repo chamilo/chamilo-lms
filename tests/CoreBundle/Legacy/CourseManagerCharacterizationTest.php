@@ -1219,14 +1219,16 @@ final class CourseManagerCharacterizationTest extends KernelTestCase
             );
         }
         $cid = (int) $course->getId();
+        // The day: Oracle gives a DATE with the time 00:00:00.
+        $days = fn (array $rows): array => array_map(static fn ($day): string => substr((string) $day, 0, 10), $this->col($rows, 'login_course_date'));
 
         $all = CourseManager::getAccessCourse($cid, 2, (int) $user->getId());
         // Fixed: session_id was not selected, so SELECT DISTINCT merged the 12th with and without a session.
-        $this->assertSame(['2031-01-10', '2031-01-12', '2031-01-12'], $this->col($all, 'login_course_date'));
+        $this->assertSame(['2031-01-10', '2031-01-12', '2031-01-12'], $days($all));
         $this->assertSame([0, 0, 5], array_map('intval', $this->col($all, 'session_id')));
 
         $noSession = CourseManager::getAccessCourse($cid, 0, (int) $user->getId());
-        $this->assertSame(['2031-01-10', '2031-01-12'], $this->col($noSession, 'login_course_date'), 'two logins the same day collapse to one row');
+        $this->assertSame(['2031-01-10', '2031-01-12'], $days($noSession), 'two logins the same day collapse to one row');
 
         $onlySession = CourseManager::getAccessCourse($cid, 1, (int) $user->getId());
         $this->assertCount(1, $onlySession);

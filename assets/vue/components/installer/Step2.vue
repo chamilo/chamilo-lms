@@ -94,6 +94,55 @@
       </p>
     </div>
 
+    <div
+      class="flex items-center gap-3 my-4"
+      role="separator"
+    >
+      <hr class="grow" />
+      <span
+        class="text-body-2 font-semibold"
+        v-text="t('PHP extensions for the database (at least one is required)')"
+      />
+      <hr class="grow" />
+    </div>
+
+    <div
+      id="database_extensions"
+      class="grid grid-flow-row-dense grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-3 gap-y-4 place-items-center mb-4"
+    >
+      <p
+        v-for="extension in installerData.stepData.databaseExtensions"
+        :key="extension.type"
+        :data-database-type="extension.type"
+        class="text-center"
+      >
+        <a
+          :href="extension.url"
+          class="block"
+          v-text="extension.title"
+        />
+        <BaseTag
+          :icon="SEVERITY_ICONS[extension.status.severity]"
+          :label="extension.status.message"
+          :type="extension.status.severity"
+        />
+      </p>
+    </div>
+
+    <Message
+      v-if="installerData.stepData.databaseDriverMissing"
+      id="database_driver_missing"
+      :closable="false"
+      class="mb-4"
+      severity="error"
+    >
+      {{
+        t(
+          "None of the PHP extensions of a supported database system is available. Install at least one of them, restart the web server and reload this page.",
+        )
+      }}
+    </Message>
+
     <h3
       class="install-subtitle mt-8 mb-4"
       v-text="t('Recommended settings')"

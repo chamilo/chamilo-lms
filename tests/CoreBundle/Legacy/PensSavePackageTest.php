@@ -24,6 +24,7 @@ final class PensSavePackageTest extends KernelTestCase
 
     public static function setUpBeforeClass(): void
     {
+        PluginTestDatabase::skipUnlessMySql();
         parent::setUpBeforeClass();
         // The plugin installer creates the table; DDL cannot run inside the DAMA transaction, so it is done here, before it.
         $pdo = new PDO(

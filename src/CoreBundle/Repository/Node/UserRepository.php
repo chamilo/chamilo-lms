@@ -1992,11 +1992,13 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
               AND ef_filter.id = :extraFieldId
               AND ef_filter.itemType = :filterItemType
               AND ef_filter.filter = true
-              AND efv_filter.fieldValue = :extraFieldValue
+              AND efv_filter.fieldValue LIKE :extraFieldValue ESCAPE \'!\'
         )')
             ->setParameter('extraFieldId', $extraFieldId)
             ->setParameter('filterItemType', ExtraField::USER_FIELD_TYPE)
-            ->setParameter('extraFieldValue', $extraFieldValue, Types::STRING)
+            // LIKE with nothing to match but the value itself: an equality on the text of a field cannot be asked of
+            // Oracle, which stores it as a CLOB.
+            ->setParameter('extraFieldValue', preg_replace('/([!%_])/', '!$1', $extraFieldValue), Types::STRING)
         ;
     }
 }

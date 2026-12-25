@@ -277,7 +277,8 @@ class ExtraFieldFilterApplierTest extends AbstractApiTest
             $this->old('session', [['text', 'eq', 'red'], ['text2', 'eq', 'two']]);
             $this->fail('The old SQL is expected to fail: "fv1.field_value2" does not exist');
         } catch (InvalidFieldNameException $e) {
-            $this->assertStringContainsString('fv1.field_value2', $e->getMessage());
+            // MySQL names the table in the message, SQL Server and Oracle only the column.
+            $this->assertStringContainsString('field_value2', strtolower($e->getMessage()));
         }
     }
 

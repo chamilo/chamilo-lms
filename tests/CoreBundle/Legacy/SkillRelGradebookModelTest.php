@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Skill;
 use Chamilo\CoreBundle\Framework\Container;
 use Database;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use SkillRelGradebookModel;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -22,6 +23,9 @@ final class SkillRelGradebookModelTest extends KernelTestCase
         Container::setContainer(self::getContainer());
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $connection = $em->getConnection();
+        if (!$connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('The strict mode of the session is a MySQL setting.');
+        }
         Database::setManager($em);
         Database::setConnection($connection);
 

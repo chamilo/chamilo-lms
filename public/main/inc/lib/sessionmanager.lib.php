@@ -4515,6 +4515,21 @@ class SessionManager
     }
 
     /**
+     * Gets the courses of the sessions that an HR manager follows, plus the courses assigned directly to them.
+     *
+     * @return array<int, array> course rows indexed by course id
+     */
+    public static function getAllCoursesFollowedByDrh(int $userId, ?string $keyword = null): array
+    {
+        return self::getAllCoursesFollowedByUser($userId, null, keyword: $keyword)
+            + array_column(
+                CourseManager::getCoursesFollowedByUser($userId, DRH, keyword: $keyword),
+                null,
+                'id'
+            );
+    }
+
+    /**
      * Gets the list of courses by session filtered by access_url.
      *
      * @param $userId
@@ -4557,7 +4572,7 @@ class SessionManager
         if ($getCount) {
             $select = "SELECT COUNT(DISTINCT(c.code)) as count ";
         } else {
-            $select = "SELECT DISTINCT c.* ";
+            $select = "SELECT DISTINCT c.*, c.id as real_id ";
         }
 
         $keywordCondition = null;

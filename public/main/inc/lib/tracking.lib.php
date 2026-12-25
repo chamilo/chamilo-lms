@@ -1519,18 +1519,10 @@ class Tracking
                 }
             }
 
-            $platformCourses = SessionManager::getAllCoursesFollowedByUser(
-                $userId,
-                null,
-                null,
-                null,
-                null,
-                null,
-                $getCount
-            );
+            $platformCourses = SessionManager::getAllCoursesFollowedByDrh((int) $userId);
 
             if ($getCount) {
-                $courseCount = $platformCourses;
+                $courseCount = count($platformCourses);
             } else {
                 foreach ($platformCourses as $course) {
                     $courses[$course['code']] = $course['code'];

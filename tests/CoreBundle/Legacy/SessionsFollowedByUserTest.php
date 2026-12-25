@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
 use Chamilo\CoreBundle\Entity\AccessUrlRelSession;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\AbstractApiTest;
 use Chamilo\Tests\ChamiloTestTrait;
@@ -52,6 +53,28 @@ final class SessionsFollowedByUserTest extends AbstractApiTest
 
         $this->assertSame([$session->getId()], array_keys($sessions));
         $this->assertSame($session->getId(), (int) $sessions[$session->getId()]['id']);
+    }
+
+    public function testAnHrManagerWithoutSessionsKeepsTheCoursesAssignedDirectly(): void
+    {
+        $this->startLegacyServices();
+        $em = $this->getEntityManager();
+        $manager = $this->createUser('followed_hr_'.uniqid(), '', '', 'ROLE_HR');
+        $assigned = $this->createCourse('Followed assigned '.uniqid());
+        $this->createCourse('Followed unrelated '.uniqid());
+        $em->persist(
+            (new CourseRelUser())
+                ->setUser($manager)
+                ->setCourse($assigned)
+                ->setStatus(DRH)
+                ->setRelationType(COURSE_RELATION_TYPE_RRHH)
+        );
+        $em->flush();
+
+        $courses = SessionManager::getAllCoursesFollowedByDrh($manager->getId());
+
+        $this->assertSame([$assigned->getId()], array_keys($courses));
+        $this->assertSame($assigned->getId(), (int) $courses[$assigned->getId()]['real_id']);
     }
 
     private function startLegacyServices(): void

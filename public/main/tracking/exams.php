@@ -682,7 +682,7 @@ function processStudentList(
         if (!$global) {
             $userInfo = api_get_user_info($studentId);
 
-            $userRow = '<td>'.$userInfo['complete_name'].'</td>';
+            $userRow = '<td>'.htmlspecialchars($userInfo['complete_name'], ENT_QUOTES, 'UTF-8').'</td>';
             $userRow .= '<td>'.$userInfo['username'].'</td>';
 
             if (!empty($attempts['count'])) {

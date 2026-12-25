@@ -249,13 +249,13 @@ const ReportingDetailSection = defineComponent({
       h("section", { class: "overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm" }, [
         h("header", { class: "border-b border-gray-25 p-4" }, [
           h("h2", { class: "text-lg font-semibold" }, props.title),
-          props.description ? h("p", { class: "mt-1 text-sm text-gray-50" }, props.description) : null,
+          props.description ? h("p", { class: "mt-1 text-sm text-gray-90" }, props.description) : null,
         ]),
         h(
           "div",
           { class: "overflow-x-auto p-4" },
           props.isEmpty
-            ? h("p", { class: "py-5 text-center text-sm text-gray-50" }, t("No data available"))
+            ? h("p", { class: "py-5 text-center text-sm text-gray-90" }, t("No data available"))
             : slots.default?.(),
         ),
       ])

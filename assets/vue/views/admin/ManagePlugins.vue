@@ -197,7 +197,7 @@ onMounted(load)
         :route="{ name: 'AdminPluginRegions' }"
       />
     </SectionHeader>
-    <p class="text-body-1 text-gray-50">{{ t("Install, activate or deactivate plugins easily.") }}</p>
+    <p class="text-body-1 text-gray-90">{{ t("Install, activate or deactivate plugins easily.") }}</p>
     <Message
       v-if="error"
       severity="error"
@@ -250,7 +250,7 @@ onMounted(load)
       </div>
     </Message>
     <div class="rounded-lg border border-gray-25 p-4">
-      <p class="mb-3 text-sm text-gray-50">
+      <p class="mb-3 text-sm text-gray-90">
         {{
           t(
             "Official and free plugins are listed separately from plugins that may depend on commercial services or paid offers.",
@@ -317,7 +317,7 @@ onMounted(load)
           :options="modelOptions"
         />
       </div>
-      <div class="flex flex-wrap justify-between text-sm text-gray-50">
+      <div class="flex flex-wrap justify-between text-sm text-gray-90">
         <span>{{ filtered.length }} / {{ visibleRows.filter((row) => matchesTab(row, tab)).length }}</span>
         <span>{{ t("Installed plugins are shown first") }}</span>
       </div>
@@ -347,12 +347,12 @@ onMounted(load)
               </div>
               <p
                 v-if="data.comment"
-                class="text-sm text-gray-50"
+                class="text-sm text-gray-90"
                 :title="data.comment"
               >
                 {{ data.comment }}
               </p>
-              <span class="text-caption text-gray-50">{{ data.name }}</span>
+              <span class="text-caption text-gray-90">{{ data.name }}</span>
             </div>
           </template>
         </Column>
@@ -467,7 +467,7 @@ onMounted(load)
     </div>
     <p
       v-else-if="loading"
-      class="text-gray-50"
+      class="text-gray-90"
       role="status"
     >
       {{ t("Loading") }}…

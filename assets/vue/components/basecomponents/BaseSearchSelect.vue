@@ -24,7 +24,7 @@
             <span class="text-sm text-gray-90">{{ slotProps.option.label }}</span>
             <span
               v-if="slotProps.option.sublabel"
-              class="text-xs text-gray-50"
+              class="text-xs text-gray-90"
             >
               {{ slotProps.option.sublabel }}
             </span>
@@ -36,7 +36,7 @@
 
     <small
       v-if="hint"
-      class="mt-1 block text-xs text-gray-50"
+      class="mt-1 block text-xs text-gray-90"
       >{{ hint }}</small
     >
     <small

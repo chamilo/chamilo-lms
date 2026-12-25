@@ -6,7 +6,7 @@
       icon="calendar-plus"
     />
 
-    <p class="text-body-2 text-gray-50">
+    <p class="text-body-2 text-gray-90">
       <span v-if="attendanceTitle">
         {{ t("You are adding calendar events for attendance") }}:
         <strong class="text-gray-90">{{ attendanceTitle }}</strong

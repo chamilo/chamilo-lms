@@ -4078,7 +4078,7 @@ class Exercise
                                         }
                                     }
                                 }
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                 $listCorrectAnswers['student_score'][$i] = $isAnswerCorrect;
                             }
                         } else {
@@ -4139,7 +4139,7 @@ class Exercise
                                         }
                                     }
                                 }
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                 $listCorrectAnswers['student_score'][$i] = $found ? 1 : 0;
                             }
                         }
@@ -4864,7 +4864,7 @@ class Exercise
                                 }
 
                                 $ok = FillBlanks::isStudentAnswerGood($studentAnswer, $correctAnswer, $from_database, $fillBlanksCaseInsensitive);
-                                $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                 $listCorrectAnswers['student_score'][$i]  = $ok ? 1 : 0;
                             }
                         } else {
@@ -4907,7 +4907,7 @@ class Exercise
                                         }
                                     }
 
-                                    $listCorrectAnswers['student_answer'][$i] = $studentAnswerToShow;
+                                    $listCorrectAnswers['student_answer'][$i] = $from_database ? $studentAnswerToShow : FillBlanks::encodeStudentAnswerSeparators($studentAnswerToShow);
                                     $listCorrectAnswers['student_score'][$i]  = $found ? 1 : 0;
                                 } else {
                                     $listCorrectAnswers['student_answer'][$i] = '';

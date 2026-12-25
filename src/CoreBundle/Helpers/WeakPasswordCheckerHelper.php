@@ -263,13 +263,13 @@ final class WeakPasswordCheckerHelper
             ->andWhere('u.active = :active')
             ->andWhere('u.status NOT IN (:excludedStatuses)')
             ->andWhere('u.email IS NOT NULL')
-            ->andWhere('u.email <> :emptyEmail')
+            // A literal, not a parameter: Oracle has no empty string, and the rewriter reads this one as IS NOT NULL.
+            ->andWhere("u.email <> ''")
             ->setParameter('active', User::ACTIVE)
             ->setParameter('excludedStatuses', [
                 User::ANONYMOUS,
                 User::ROLE_FALLBACK,
             ])
-            ->setParameter('emptyEmail', '')
         ;
 
         $urlIds = $this->getVisibleAccessUrlIds($actor);

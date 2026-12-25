@@ -517,7 +517,7 @@ final class GradebookCertificateApiTest extends AbstractApiTest
         $this->assertResponseIsSuccessful();
         $this->assertArrayNotHasKey('approvedAt', $withdrawn, 'Null fields are omitted: nothing is approved any more.');
         $this->assertNotNull($withdrawn['revokedAt']);
-        $this->assertNull($this->freshCertificate($id)->getUserPublicationConsentScope());
+        $this->assertSame($this->emptyStringIsNull() ? '' : null, $this->freshCertificate($id)->getUserPublicationConsentScope());
     }
 
     public function testNobodyElseCanGiveConsentForACertificate(): void

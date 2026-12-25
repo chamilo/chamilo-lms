@@ -20,6 +20,8 @@ use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\SQLServerPlatform;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Parameter;
@@ -79,7 +81,7 @@ class CourseRepository extends ResourceRepository
         try {
             $em->remove($course);
             $em->flush();
-            $connection->insert('course', $row);
+            $this->insertWithItsId($connection, 'course', $row);
             $connection->commit();
         } catch (Throwable $exception) {
             if ($connection->isTransactionActive()) {
@@ -239,37 +241,7 @@ class CourseRepository extends ResourceRepository
      */
     public function getSubscribedUsers(Course $course)
     {
-        // Course builder
-        $queryBuilder = $this->createQueryBuilder('c');
-
-        // Selecting user info.
-        $queryBuilder->select('DISTINCT user');
-
-        // Selecting courses for users.
-        $queryBuilder->innerJoin('c.users', 'subscriptions');
-        $queryBuilder->innerJoin(
-            User::class,
-            'user',
-            Join::ON,
-            'subscriptions.user = user.id'
-        );
-
-        if (api_is_western_name_order()) {
-            $queryBuilder->orderBy('user.firstname', Criteria::ASC);
-        } else {
-            $queryBuilder->orderBy('user.lastname', Criteria::ASC);
-        }
-
-        $wherePart = $queryBuilder->expr()->andx();
-
-        // Get only users subscribed to this course
-        $wherePart->add($queryBuilder->expr()->eq('c.id', $course->getId()));
-
-        // $wherePart->add($queryBuilder->expr()->eq('c.status', $status));
-
-        $queryBuilder->where($wherePart);
-
-        return $queryBuilder;
+        return $this->subscribedUsersQuery($course, null);
     }
 
     /**
@@ -309,14 +281,7 @@ class CourseRepository extends ResourceRepository
      */
     public function getSubscribedUsersByStatus(Course $course, int $status)
     {
-        $queryBuilder = $this->getSubscribedUsers($course);
-        $queryBuilder
-            ->andWhere(
-                $queryBuilder->expr()->eq('subscriptions.status', $status)
-            )
-        ;
-
-        return $queryBuilder;
+        return $this->subscribedUsersQuery($course, $status);
     }
 
     public function courseCodeExists(string $code): bool
@@ -663,5 +628,59 @@ class CourseRepository extends ResourceRepository
         }
 
         return $courses;
+    }
+
+    /**
+     * Writes a row with the value of its identity column: SQL Server refuses it unless IDENTITY_INSERT is on for the
+     * table, and allows it for one table at a time.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function insertWithItsId(Connection $connection, string $table, array $row): void
+    {
+        if (!$connection->getDatabasePlatform() instanceof SQLServerPlatform) {
+            $connection->insert($table, $row);
+
+            return;
+        }
+
+        $connection->executeStatement('SET IDENTITY_INSERT '.$table.' ON');
+
+        try {
+            $connection->insert($table, $row);
+        } finally {
+            $connection->executeStatement('SET IDENTITY_INSERT '.$table.' OFF');
+        }
+    }
+
+    /**
+     * The users subscribed to the course (with this status, when given), selected by "id in the subscriptions" and
+     * not by a DISTINCT join: a user subscribed twice shows once, and Oracle cannot take the DISTINCT of an entity
+     * that has CLOB columns.
+     */
+    private function subscribedUsersQuery(Course $course, ?int $status): QueryBuilder
+    {
+        $subscriptions = $this->getEntityManager()->createQueryBuilder()
+            ->select('IDENTITY(subscription.user)')
+            ->from(CourseRelUser::class, 'subscription')
+            ->where('subscription.course = :course')
+        ;
+        if (null !== $status) {
+            $subscriptions->andWhere('subscription.status = :status');
+        }
+
+        $queryBuilder = $this->getEntityManager()->createQueryBuilder()
+            ->select('user')
+            ->from(User::class, 'user')
+            ->where('user.id IN ('.$subscriptions->getDQL().')')
+            ->setParameter('course', (int) $course->getId())
+        ;
+        if (null !== $status) {
+            $queryBuilder->setParameter('status', $status);
+        }
+
+        $queryBuilder->orderBy(api_is_western_name_order() ? 'user.firstname' : 'user.lastname', Criteria::ASC);
+
+        return $queryBuilder;
     }
 }

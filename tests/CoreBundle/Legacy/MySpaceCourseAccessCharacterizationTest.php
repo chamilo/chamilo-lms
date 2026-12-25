@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
 use Database;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use MySpace;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -321,6 +322,10 @@ final class MySpaceCourseAccessCharacterizationTest extends KernelTestCase
 
     public function testQuotesInTheDatesAreBoundNotSpliced(): void
     {
+        if (!Container::getEntityManager()->getConnection()->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            self::markTestSkipped('Only MySQL reads a junk date as a zero date; the other databases refuse it.');
+        }
+
         $this->access('2001-03-01 10:00:00', '2001-03-01 10:00:10');
         $this->access('2001-03-01 10:00:00', '2001-03-01 10:00:10', 0, $this->otherUser);
 

@@ -807,7 +807,7 @@ class UserManagerSessionsCharacterizationTest extends AbstractApiTest
 
         $row = UserManager::getUserCareer($u, $c);
         $this->assertSame([$u, $c], [(int) $row['user_id'], (int) $row['career_id']]);
-        $this->assertNull($row['extra_data']);
+        $this->assertSame($this->mappedNull(), $row['extra_data']);
         $this->assertNotNull($row['created_at']);
 
         $this->assertTrue(UserManager::updateUserCareer($row['id'], 'a:1:{s:1:"k";s:1:"v";}'));

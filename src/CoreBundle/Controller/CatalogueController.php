@@ -135,7 +135,7 @@ class CatalogueController extends AbstractController
                 ->select('efv.itemId')
                 ->from(ExtraFieldValues::class, 'efv')
                 ->where('efv.field = :field')
-                ->andWhere("efv.fieldValue = '1'")
+                ->andWhere("efv.fieldValue LIKE '1'")
                 ->setParameter('field', (int) $hideFromCatalogField->getId())
                 ->getQuery()
                 ->getSingleColumnResult()

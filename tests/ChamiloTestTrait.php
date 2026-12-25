@@ -14,6 +14,7 @@ use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Helpers\ContainerHelper;
 use Chamilo\CourseBundle\Entity\CGroup;
+use Doctrine\DBAL\Platforms\OraclePlatform;
 use Doctrine\ORM\EntityManager;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -230,6 +231,40 @@ trait ChamiloTestTrait
     public function getEntityManager(): EntityManager
     {
         return static::getContainer()->get('doctrine')->getManager();
+    }
+
+    /**
+     * Oracle stores the empty string as NULL: a nullable text column that was cleared reads back as '' through the
+     * mapped types (and as NULL through a raw query), not as NULL as on the other database systems.
+     */
+    protected function emptyStringIsNull(): bool
+    {
+        return $this->isOracle();
+    }
+
+    /**
+     * Oracle (beta) differs from the other platforms in the types it gives back (whole numbers as integers, decimals as
+     * floats, a DATE with its time) as well as in the empty string.
+     */
+    protected function isOracle(): bool
+    {
+        return $this->getEntityManager()->getConnection()->getDatabasePlatform() instanceof OraclePlatform;
+    }
+
+    /**
+     * What a raw query reads from a column that was written as the empty string: NULL on Oracle, '' elsewhere.
+     */
+    protected function rawEmpty(): ?string
+    {
+        return $this->emptyStringIsNull() ? null : '';
+    }
+
+    /**
+     * What a mapped type reads from a NULL text column: '' on Oracle (it cannot tell the two apart), NULL elsewhere.
+     */
+    protected function mappedNull(): ?string
+    {
+        return $this->emptyStringIsNull() ? '' : null;
     }
 
     /**

@@ -2064,7 +2064,7 @@ final readonly class ExerciseQuestionEditorProcessor implements ProcessorInterfa
             ->andWhere('attempt.status = :status')
             ->andWhere('IDENTITY(attempt.quiz) IN (SELECT IDENTITY(relation.quiz) FROM '.CQuizRelQuestion::class.' relation WHERE IDENTITY(relation.question) = :questionId)')
             ->setParameter('questionId', (int) $question->getIid(), Types::INTEGER)
-            ->andWhere('attempt.dataTracking = :id OR attempt.dataTracking LIKE :start OR attempt.dataTracking LIKE :middle OR attempt.dataTracking LIKE :end')
+            ->andWhere('attempt.dataTracking LIKE :id OR attempt.dataTracking LIKE :start OR attempt.dataTracking LIKE :middle OR attempt.dataTracking LIKE :end')
             ->setParameter('status', 'incomplete')
             ->setParameter('id', $id)
             ->setParameter('start', $id.',%')

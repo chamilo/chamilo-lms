@@ -37,6 +37,30 @@ final class OracleMiddlewarePlatformTest extends TestCase
         self::assertInstanceOf(Oracle12cPlatform::class, $driver->createDatabasePlatformForVersion('23.6.0.0.0'));
     }
 
+    public function testTheTriggerThatFollowsAnIdInsertedByHandStopsAfterAThousandSteps(): void
+    {
+        $trigger = implode("\n", (new Oracle12cPlatform())->getCreateAutoincrementSql('id', 'a_table', 1));
+        $dbal = implode("\n", (new OraclePlatform())->getCreateAutoincrementSql('id', 'a_table', 1));
+
+        // DBAL's own trigger loops until the sequence reaches the id: a row with an id of a billion ran for hours.
+        self::assertStringContainsString('WHILE (last_InsertID > last_Sequence) LOOP', $dbal);
+        self::assertStringContainsString('WHILE (last_InsertID > last_Sequence AND last_Steps < 1000) LOOP', $trigger);
+        self::assertStringContainsString('last_Steps := last_Steps + 1;', $trigger);
+        self::assertStringContainsString('A_TABLE_SEQ.NEXTVAL INTO :NEW.ID', $trigger, 'The id that is not given still comes from the sequence.');
+    }
+
+    public function testAFragmentThatIsNotASelectGetsTheRowLimitingClauseInsteadOfLosingTheLimit(): void
+    {
+        $platform = new Oracle12cPlatform();
+
+        // Database::addLimit('', 2, 1): the fragment that the legacy code appends to its own statement.
+        self::assertSame(' OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY', $platform->modifyLimitQuery('', 2, 1));
+        self::assertSame(' OFFSET 0 ROWS FETCH NEXT 2 ROWS ONLY', $platform->modifyLimitQuery('', 2));
+        self::assertSame('', $platform->modifyLimitQuery('', null, 0));
+        // DBAL still wraps a whole SELECT, which the ORM builds.
+        self::assertStringStartsWith('SELECT a.* FROM (SELECT id FROM t) a WHERE ROWNUM <= 2', $platform->modifyLimitQuery('SELECT id FROM t', 2));
+    }
+
     public function testMySqlKeepsItsOwnPlatform(): void
     {
         $driver = (new OracleMiddleware())->wrap(new MySqlDriver());

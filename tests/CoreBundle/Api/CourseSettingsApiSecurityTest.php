@@ -93,11 +93,11 @@ final class CourseSettingsApiSecurityTest extends AbstractApiTest
 
         $client->request('POST', $url, ['json' => ['values' => ['department_name' => 'Training']]]);
         $this->assertResponseIsSuccessful();
-        $this->assertSame('', $this->getEntityManager()->getConnection()->fetchOne('SELECT department_url FROM course WHERE id = ?', [$courseId]));
+        $this->assertSame($this->emptyStringIsNull() ? null : '', $this->getEntityManager()->getConnection()->fetchOne('SELECT department_url FROM course WHERE id = ?', [$courseId]));
 
         $client->request('POST', $url, ['json' => ['values' => ['department_url' => ' HTTPS:// ']]]);
         $this->assertResponseIsSuccessful();
-        $this->assertSame('', $this->getEntityManager()->getConnection()->fetchOne('SELECT department_url FROM course WHERE id = ?', [$courseId]));
+        $this->assertSame($this->emptyStringIsNull() ? null : '', $this->getEntityManager()->getConnection()->fetchOne('SELECT department_url FROM course WHERE id = ?', [$courseId]));
 
         $client->request('POST', $url, ['json' => ['values' => ['department_url' => 'https://example.org/training']]]);
         $this->assertResponseIsSuccessful();

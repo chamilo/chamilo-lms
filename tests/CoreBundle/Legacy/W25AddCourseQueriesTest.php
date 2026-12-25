@@ -115,7 +115,7 @@ final class W25AddCourseQueriesTest extends AbstractApiTest
         self::assertSame([], $this->settingRows($other));
         foreach ($rows as $variable => $list) {
             self::assertCount(1, $list, $variable);
-            self::assertSame('', $list[0]['title']);
+            self::assertSame($this->rawEmpty(), $list[0]['title']);
             self::assertNull($list[0]['subkey']);
             self::assertNull($list[0]['type']);
             self::assertNull($list[0]['comment']);
@@ -123,13 +123,13 @@ final class W25AddCourseQueriesTest extends AbstractApiTest
         }
         self::assertSame(['1', 'forum'], [$rows['allow_user_image_forum'][0]['value'], $rows['allow_user_image_forum'][0]['category']]);
         self::assertSame(['0', 'work'], [$rows['email_alert_manager_on_new_doc'][0]['value'], $rows['email_alert_manager_on_new_doc'][0]['category']]);
-        self::assertSame(['', 'theme'], [$rows['course_theme'][0]['value'], $rows['course_theme'][0]['category']]);
+        self::assertSame([$this->rawEmpty(), 'theme'], [$rows['course_theme'][0]['value'], $rows['course_theme'][0]['category']]);
         // A NULL category is stored as the empty string.
-        self::assertSame(['2', ''], [$rows['show_course_in_user_language'][0]['value'], $rows['show_course_in_user_language'][0]['category']]);
+        self::assertSame(['2', $this->rawEmpty()], [$rows['show_course_in_user_language'][0]['value'], $rows['show_course_in_user_language'][0]['category']]);
         self::assertSame(['above', 'course_homepage'], [$rows['introduction_position'][0]['value'], $rows['introduction_position'][0]['category']]);
         self::assertSame(['true' === api_get_setting('email_alert_manager_on_new_quiz') ? '1' : '0', 'quiz'], [$rows['email_alert_manager_on_new_quiz'][0]['value'], $rows['email_alert_manager_on_new_quiz'][0]['category']]);
-        self::assertSame('', $rows['pdf_export_watermark_text'][0]['value']);
-        self::assertSame(['true' === api_get_setting('certificate.allow_public_certificates') ? '1' : '', 'certificates'], [$rows['allow_public_certificates'][0]['value'], $rows['allow_public_certificates'][0]['category']]);
+        self::assertSame($this->rawEmpty(), $rows['pdf_export_watermark_text'][0]['value']);
+        self::assertSame(['true' === api_get_setting('certificate.allow_public_certificates') ? '1' : $this->rawEmpty(), 'certificates'], [$rows['allow_public_certificates'][0]['value'], $rows['allow_public_certificates'][0]['category']]);
     }
 
     public function testPlatformDefaultsInsertOnlyTheMissingEnabledHelpersOfThatCourse(): void
@@ -154,7 +154,7 @@ final class W25AddCourseQueriesTest extends AbstractApiTest
         self::assertCount(1, $rows['tutor_chatbot']);
         self::assertSame(['false', 'custom', 'kept'], [$rows['tutor_chatbot'][0]['value'], $rows['tutor_chatbot'][0]['category'], $rows['tutor_chatbot'][0]['title']]);
         self::assertCount(1, $rows['exercise_generator']);
-        self::assertSame(['true', 'ai_helpers', ''], [$rows['exercise_generator'][0]['value'], $rows['exercise_generator'][0]['category'], $rows['exercise_generator'][0]['title']]);
+        self::assertSame(['true', 'ai_helpers', $this->rawEmpty()], [$rows['exercise_generator'][0]['value'], $rows['exercise_generator'][0]['category'], $rows['exercise_generator'][0]['title']]);
         self::assertSame([], $this->settingRows($other));
 
         $this->call('applyPlatformDefaultsToCourseSettings', $other);

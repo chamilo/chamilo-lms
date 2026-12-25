@@ -581,7 +581,7 @@ final class TicketManagerCharacterizationTest extends KernelTestCase
         $d = TicketManager::get_ticket_detail_by_id($t);
 
         $this->assertSame($t, (int) $d['ticket']['id']);
-        $this->assertNull($d['ticket']['title'], 'no category: cat.title is NULL, the ticket is still returned');
+        $this->assertSame($this->mappedNull(), $d['ticket']['title'], 'no category: cat.title is NULL, the ticket is still returned');
         $this->assertSame('New', $d['ticket']['status']);
     }
 

@@ -439,7 +439,8 @@ function connectToDatabase(
     $databaseName,
     $port = 3306,
     string $databaseType = InstallerDatabase::MYSQL,
-    string $sqlitePath = ''
+    string $sqlitePath = '',
+    bool $trustServerCertificate = false
 ): void
 {
     $databaseType = InstallerDatabase::normalizeType($databaseType);
@@ -467,6 +468,42 @@ function connectToDatabase(
                 // PostgreSQL always connects to a database: "postgres" is the maintenance one,
                 // used to list and create the others.
                 'dbname' => $databaseName ?? 'postgres',
+            ]
+        );
+
+        return;
+    }
+
+    if (InstallerDatabase::SQLSERVER === $databaseType) {
+        Database::connect(
+            [
+                'driver' => 'pdo_sqlsrv',
+                'host' => $host,
+                'port' => $port,
+                'user' => $username,
+                'password' => $password,
+                // Without a database name SQL Server connects to "master", used to list and create the others.
+                'dbname' => $databaseName,
+                // A string key is a connection string option for pdo_sqlsrv (see SqlServerMiddleware).
+                'driverOptions' => $trustServerCertificate ? ['TrustServerCertificate' => 'yes'] : [],
+            ]
+        );
+
+        return;
+    }
+
+    if (InstallerDatabase::ORACLE === $databaseType) {
+        // There is no server-level connection on Oracle: the name is the service, the user owns the schema.
+        Database::connect(
+            [
+                'driver' => 'oci8',
+                'host' => $host,
+                'port' => $port,
+                'user' => $username,
+                'password' => $password,
+                'dbname' => $databaseName,
+                'service' => true,
+                'charset' => 'AL32UTF8',
             ]
         );
 
@@ -508,6 +545,12 @@ function getInstallerDatabaseServerVersion(Connection $connection, string $datab
         $version = InstallerDatabase::majorVersion($version);
 
         return '' === $version ? null : $version;
+    }
+
+    // The SQL Server and Oracle drivers do not pick their platform by version (the middlewares give it), and
+    // DATABASE_SERVER_VERSION is the MySQL/MariaDB setting.
+    if (\in_array(InstallerDatabase::normalizeType($databaseType), [InstallerDatabase::SQLSERVER, InstallerDatabase::ORACLE], true)) {
+        return null;
     }
 
     return trim($version);
@@ -623,36 +666,32 @@ function display_requirements(
             sprintf(get_lang('%s extension not available'), 'Sessions')
         ),
     ];
-    $extensions[] = [
-        'title' => sprintf(get_lang('%s support'), 'MySQL'),
-        'url' => 'https://php.net/manual/en/book.mysql.php',
-        'status' => checkExtension(
-            'pdo_mysql',
-            get_lang('Yes'),
-            sprintf(get_lang('%s extension not available'), 'MySQL')
-        ),
-    ];
-    // SQLite and PostgreSQL are beta: only their own selection in the database step requires them.
-    $extensions[] = [
-        'title' => sprintf(get_lang('%s support'), 'SQLite (beta)'),
-        'url' => 'https://php.net/manual/en/ref.pdo-sqlite.php',
-        'status' => checkExtension(
-            'pdo_sqlite',
-            get_lang('Yes'),
-            sprintf(get_lang('%s extension not available'), 'SQLite'),
-            true
-        ),
-    ];
-    $extensions[] = [
-        'title' => sprintf(get_lang('%s support'), 'PostgreSQL (beta)'),
-        'url' => 'https://php.net/manual/en/ref.pdo-pgsql.php',
-        'status' => checkExtension(
-            'pdo_pgsql',
-            get_lang('Yes'),
-            sprintf(get_lang('%s extension not available'), 'PostgreSQL'),
-            true
-        ),
-    ];
+    // The database drivers have their own group: any one of them is enough, and the database step only offers
+    // the systems whose driver is loaded. MySQL/MariaDB is the supported one, the others are beta.
+    $databaseExtensions = [];
+    foreach ([
+        InstallerDatabase::MYSQL => ['MySQL / MariaDB', 'https://php.net/manual/en/ref.pdo-mysql.php'],
+        InstallerDatabase::POSTGRESQL => ['PostgreSQL (beta)', 'https://php.net/manual/en/ref.pdo-pgsql.php'],
+        InstallerDatabase::SQLSERVER => ['SQL Server (beta)', 'https://php.net/manual/en/ref.pdo-sqlsrv.php'],
+        InstallerDatabase::ORACLE => ['Oracle (beta)', 'https://php.net/manual/en/book.oci8.php'],
+        InstallerDatabase::SQLITE => ['SQLite (beta)', 'https://php.net/manual/en/ref.pdo-sqlite.php'],
+    ] as $databaseType => [$databaseTitle, $databaseUrl]) {
+        $databaseExtensions[] = [
+            'type' => $databaseType,
+            'title' => sprintf(get_lang('%s support'), $databaseTitle),
+            'extension' => InstallerDatabase::requiredExtension($databaseType),
+            'url' => $databaseUrl,
+            // Never "danger" for a single system: it is the absence of all of them that blocks the installation.
+            'status' => checkExtension(
+                InstallerDatabase::requiredExtension($databaseType),
+                get_lang('Yes'),
+                get_lang('Not available'),
+                true
+            ),
+        ];
+    }
+    $databaseSystemsAvailable = InstallerDatabase::availableTypes();
+
     $extensions[] = [
         'title' => sprintf(get_lang('%s support'), 'Zip'),
         'url' => 'https://php.net/manual/en/book.zip.php',
@@ -895,6 +934,13 @@ function display_requirements(
 
     $error = false;
 
+    // An upgrade is only for MySQL/MariaDB; a new installation needs the driver of at least one system.
+    $databaseDriverMissing = InstallerDatabase::isDriverMissing($installType, $databaseSystemsAvailable);
+    if ($databaseDriverMissing) {
+        error_log('Installer: no PHP extension for any supported database system is loaded.');
+        $error = true;
+    }
+
     if ('update' !== $installType || !empty($updatePath) && !$badUpdatePath) {
         // First, attempt to set writing permissions if we don't have them yet
         //$perm = api_get_permissions_for_new_directories();
@@ -940,6 +986,9 @@ function display_requirements(
         'isVersionPassed' => $isVersionPassed,
         'phpVersion' => $phpVersion,
         'extensions' => $extensions,
+        'databaseExtensions' => $databaseExtensions,
+        'databaseSystemsAvailable' => $databaseSystemsAvailable,
+        'databaseDriverMissing' => $databaseDriverMissing,
         'phpIni' => $phpIni,
         'pathPermissions' => $pathPermissions,
         'step2_update_6' => isset($_POST['step2_update_6']),
@@ -1136,7 +1185,8 @@ function display_database_settings_form(
     string $dbNameForm,
     int $dbPortForm = 3306,
     string $dbDriverForm = InstallerDatabase::MYSQL,
-    string $dbSqlitePathForm = ''
+    string $dbSqlitePathForm = '',
+    bool $dbTrustServerCertificateForm = false
 ): array {
     if ('update' === $installType) {
         $dbHostForm = get_config_param('db_host');
@@ -1206,6 +1256,21 @@ function display_database_settings_form(
                 $connection->executeQuery($sql);
                 $schemaManager->dropTable($table);
             }
+        } elseif (InstallerDatabase::ORACLE === $dbDriverForm) {
+            // Oracle has no database to list or create: the name is the service, the user owns the schema. Both
+            // must already exist, so the connection to the service says it all.
+            connectToDatabase(
+                $dbHostForm,
+                $dbUsernameForm,
+                $dbPassForm,
+                InstallerDatabase::sanitizeName($dbDriverForm, $dbNameForm),
+                $dbPortForm,
+                $dbDriverForm
+            );
+
+            $manager = Database::getManager();
+            $manager->getConnection()->executeQuery('SELECT 1 FROM DUAL');
+            $databaseExists = true;
         } else {
             connectToDatabase(
                 $dbHostForm,
@@ -1213,7 +1278,9 @@ function display_database_settings_form(
                 $dbPassForm,
                 null,
                 $dbPortForm,
-                $dbDriverForm
+                $dbDriverForm,
+                '',
+                $dbTrustServerCertificateForm
             );
 
             $manager = Database::getManager();
@@ -1242,6 +1309,8 @@ function display_database_settings_form(
         'dbNameForm' => $dbNameForm,
         'dbDriverForm' => $dbDriverForm,
         'dbSqlitePathForm' => $dbSqlitePathForm,
+        'dbTrustServerCertificateForm' => $dbTrustServerCertificateForm ? '1' : '',
+        'availableDatabaseTypes' => InstallerDatabase::availableTypes(),
         'dbSqliteResolvedPath' => $resolvedSqlitePath,
         'examplePassword' => api_generate_password(8, false),
         'dbExists' => $databaseExists,

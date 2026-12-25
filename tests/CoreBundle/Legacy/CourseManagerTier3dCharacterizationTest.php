@@ -502,7 +502,8 @@ final class CourseManagerTier3dCharacterizationTest extends KernelTestCase
         }
         $cid = (int) $course->getId();
         $uid = (int) $user->getId();
-        $days = fn (array $rows) => array_column($rows, 'login_course_date');
+        // Oracle's DATE keeps the time (DATE(x) is TRUNC(x), '2031-03-14 00:00:00'): the days are what is compared.
+        $days = static fn (array $rows): array => array_map(static fn ($date): string => substr((string) $date, 0, 10), array_column($rows, 'login_course_date'));
 
         $this->assertSame([$edge, '2031-06-01'], $days(CourseManager::getAccessCourse($cid, 2, $uid, '2031-03-15')), 'start is inclusive');
         $this->assertSame(['2031-01-01', $edge], $days(CourseManager::getAccessCourse($cid, 2, $uid, null, '2031-03-15')), 'end is inclusive');

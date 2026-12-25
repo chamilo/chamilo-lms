@@ -1015,7 +1015,7 @@ class ExerciseLib
                         $studentAnswerList = [];
                         if (isset($user_choice[0]['answer'])) {
                             $arrayStudentAnswer = FillBlanks::getAnswerInfo(
-                                $user_choice[0]['answer'],
+                                FillBlanks::escapeBrokenOutStudentText($user_choice[0]['answer']),
                                 true
                             );
                             $studentAnswerList = $arrayStudentAnswer['student_answer'];

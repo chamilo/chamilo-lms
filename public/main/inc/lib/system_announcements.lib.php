@@ -134,7 +134,7 @@ class SystemAnnouncementManager
                     $date_end,
                     false,
                     $title,
-                    $original_content
+                    Security::remove_XSS($original_content, COURSEMANAGER)
                 );
             }
 
@@ -153,7 +153,7 @@ class SystemAnnouncementManager
     public static function send_system_announcement_by_email(SysAnnouncement $announcement, bool $sendEmailTest = false)
     {
         $title = $announcement->getTitle();
-        $content = $announcement->getContent();
+        $content = Security::remove_XSS($announcement->getContent(), COURSEMANAGER);
         $language = $announcement->getLang();
 
         $content = str_replace(['\r\n', '\n', '\r'], '', $content);

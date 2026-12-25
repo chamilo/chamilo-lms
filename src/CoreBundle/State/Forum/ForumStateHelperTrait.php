@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Session;
-use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CourseBundle\Entity\CForum;
 use Chamilo\CourseBundle\Entity\CForumThread;
@@ -77,36 +76,6 @@ trait ForumStateHelperTrait
     private function getGroup(EntityManagerInterface $entityManager, CidReqHelper $cidReqHelper): ?CGroup
     {
         return $cidReqHelper->getDoctrineGroupEntity();
-    }
-
-    private function assertGroupForumAccess(Security $security, ?CGroup $group): void
-    {
-        if (!$group instanceof CGroup) {
-            return;
-        }
-
-        $user = $security->getUser();
-
-        if ($security->isGranted('ROLE_ADMIN')
-            || $security->isGranted('ROLE_CURRENT_COURSE_TEACHER')
-            || $security->isGranted('ROLE_CURRENT_COURSE_SESSION_TEACHER')
-            || $security->isGranted('ROLE_CURRENT_COURSE_GROUP_TEACHER')
-            || ($user instanceof User && $group->hasTutor($user))
-        ) {
-            return;
-        }
-
-        $allowed = match ($group->getForumState()) {
-            CGroup::TOOL_NOT_AVAILABLE => false,
-            CGroup::TOOL_PUBLIC => true,
-            CGroup::TOOL_PRIVATE,
-            CGroup::TOOL_PRIVATE_BETWEEN_USERS => $user instanceof User && $group->hasMember($user),
-            default => false,
-        };
-
-        if (!$allowed) {
-            throw new AccessDeniedHttpException('You are not allowed to access this group forum.');
-        }
     }
 
     private function getParentNode(EntityManagerInterface $entityManager, Request $request): ResourceNode

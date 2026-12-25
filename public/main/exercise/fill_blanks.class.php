@@ -638,7 +638,7 @@ class FillBlanks extends Question
                 $result = Display::input(
                     'text',
                     "choice[$questionId][]",
-                    $correctItem,
+                    htmlspecialchars((string) $correctItem, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false),
                     $attributes
                 );
 
@@ -1215,6 +1215,7 @@ class FillBlanks extends Question
         $showTotalScoreAndUserChoices = false
     ) {
         $result = '';
+        $answer = self::escapeBrokenOutStudentText($answer);
         $listStudentAnswerInfo = self::getAnswerInfo($answer, true);
 
         // rebuild the answer with good HTML style
@@ -1347,7 +1348,7 @@ class FillBlanks extends Question
 
         $result = "<span class='feedback-question'>";
         if (false === $hideUserSelection) {
-            $result .= $iconAnswer."<span class='$style'>".$answer.'</span>';
+            $result .= $iconAnswer."<span class='$style'>".htmlspecialchars((string) $answer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false).'</span>';
         }
         $result .= "<span class='feedback-separator'>|</span>";
         $result .= $correctAnswerHtml;
@@ -1436,6 +1437,61 @@ class FillBlanks extends Question
         }
 
         return $isCorrect;
+    }
+
+    public static function encodeStudentAnswerSeparators($answer)
+    {
+        $map = [];
+        foreach (self::getAllowedSeparator() as $separators) {
+            foreach ($separators as $separator) {
+                $map[$separator] = '&#'.ord($separator).';';
+            }
+        }
+
+        $answer = (string) $answer;
+        $answer = strtr($answer, array_flip($map));
+
+        return strtr($answer, $map);
+    }
+
+    public static function escapeBrokenOutStudentText($answer)
+    {
+        $answer = (string) $answer;
+        $info = self::getAnswerInfo($answer, true);
+        $text = (string) $info['text'];
+        $start = self::escapeForRegexp($info['blank_separator_start']);
+        $end = self::escapeForRegexp($info['blank_separator_end']);
+        $matches = [];
+        $count = api_preg_match_all(
+            '/'.$start.'[^'.$end.']*'.$end.'/',
+            $text,
+            $matches,
+            PREG_OFFSET_CAPTURE
+        );
+        if (!$count) {
+            return $answer;
+        }
+
+        $escape = static function ($fragment) {
+            return htmlspecialchars((string) $fragment, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', false);
+        };
+
+        $expected = 3 * count($info['weighting']);
+        $wellFormed = $count === $expected;
+
+        $rebuilt = '';
+        $position = 0;
+        foreach ($matches[0] as $index => $match) {
+            $gap = substr($text, $position, $match[1] - $position);
+            $learnerGap = !$wellFormed || 0 !== $index % 3;
+            $rebuilt .= $learnerGap ? $escape($gap) : $gap;
+            $rebuilt .= $match[0];
+            $position = $match[1] + strlen($match[0]);
+        }
+        $tail = substr($text, $position);
+        $rebuilt .= $wellFormed ? $tail : $escape($tail);
+
+        return $rebuilt.substr($answer, strlen($text));
     }
 
     /**

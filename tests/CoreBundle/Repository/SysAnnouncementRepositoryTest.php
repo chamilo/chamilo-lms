@@ -87,7 +87,7 @@ class SysAnnouncementRepositoryTest extends WebTestCase
         $em->persist(
             (new SysAnnouncement())
                 ->setTitle('News')
-                ->setContent('<p>Read <a href="https://example.org">this</a><img src="x.png" onerror="alert(1)" alt="x" /></p><script>alert(2)</script>')
+                ->setContent('<p>Read <a href="https://example.org">this</a> or <a href="tel:+3212345678">call us</a><img src="x.png" onerror="alert(1)" alt="x" /></p><script>alert(2)</script>')
                 ->setUrl($this->getAccessUrl())
                 ->setDateStart(new DateTime('-1 day'))
                 ->setDateEnd(new DateTime('+30 days'))
@@ -102,6 +102,7 @@ class SysAnnouncementRepositoryTest extends WebTestCase
         $content = implode('', array_column($items, 'content'));
 
         $this->assertStringContainsString('<a href="https://example.org">this</a>', $content);
+        $this->assertStringContainsString('<a href="tel:+3212345678">call us</a>', $content);
         $this->assertStringNotContainsString('onerror', $content);
         $this->assertStringNotContainsString('<script', $content);
     }

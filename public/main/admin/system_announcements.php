@@ -164,7 +164,8 @@ switch ($action) {
         $announcement = $repo->find($_GET['id']);
         $values['id'] = $announcement->getId();
         $values['title'] = $announcement->getTitle();
-        $values['content'] = $announcement->getContent();
+        // The editor shows the same filtered content as the home page.
+        $values['content'] = Security::remove_XSS($announcement->getContent(), COURSEMANAGER);
         $values['start'] = api_get_local_time($announcement->getDateStart());
         $values['end'] = api_get_local_time($announcement->getDateEnd());
         $values['range'] = substr(api_get_local_time($announcement->getDateStart()), 0, 16).' / '.
@@ -318,7 +319,19 @@ if ($action_todo) {
 
     if ($form->validate()) {
         $values = $form->getSubmitValues();
-        $values['content'] = Security::remove_XSS($values['content'] ?? '', COURSEMANAGER);
+        // The content is filtered on output. When it did not change, keep the stored one, which may
+        // hold an iframe that the platform settings hide and the editor does not show.
+        $storedContent = 'edit' === $values['action'] ? $repo->find($values['id'])?->getContent() : null;
+        $normalizeContent = static fn (?string $html): string => (string) preg_replace(
+            '/\s+/',
+            '',
+            Security::remove_XSS($html ?? '', COURSEMANAGER)
+        );
+        if (null !== $storedContent
+            && $normalizeContent($storedContent) === $normalizeContent($values['content'] ?? '')
+        ) {
+            $values['content'] = $storedContent;
+        }
         if ('all' === $values['lang']) {
             $values['lang'] = null;
         }

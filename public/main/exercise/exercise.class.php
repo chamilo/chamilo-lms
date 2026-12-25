@@ -6541,7 +6541,7 @@ class Exercise
         $ip = isset($trackExerciseInfo['user_ip']) ? $trackExerciseInfo['user_ip'] : null;
 
         if (!empty($user_data)) {
-            $userFullName = $user_data['complete_name'];
+            $userFullName = htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8');
             if (api_is_teacher() || api_is_platform_admin(true, true)) {
                 $userFullName = '<a href="'.$user_data['profile_url'].'" title="'.get_lang('Go to learner details').'">'.
                     $user_data['complete_name'].'</a>';
@@ -6549,7 +6549,7 @@ class Exercise
 
             $data = [
                 'name_url' => $userFullName,
-                'complete_name' => $user_data['complete_name'],
+                'complete_name' => htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8'),
                 'username' => $user_data['username'],
                 'avatar' => $user_data['avatar_medium'],
                 'url' => $user_data['profile_url'],

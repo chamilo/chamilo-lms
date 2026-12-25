@@ -297,10 +297,7 @@ use Symfony\Component\Validator\Constraints as Assert;
             ],
             processor: ForumPostProcessor::class,
         ),
-        new Get(
-            security: "is_granted('VIEW', object.resourceNode)",
-            provider: ForumPostActionProvider::class,
-        ),
+        new Get(security: "is_granted('VIEW', object.resourceNode)"),
         new GetCollection(
             openapi: new Operation(
                 parameters: [
@@ -348,7 +345,7 @@ use Symfony\Component\Validator\Constraints as Assert;
                     ),
                 ],
             ),
-            security: "is_granted('ROLE_ADMIN') or is_granted('ROLE_CURRENT_COURSE_TEACHER') or is_granted('ROLE_CURRENT_COURSE_SESSION_TEACHER')",
+            security: "is_granted('ROLE_CURRENT_COURSE_STUDENT') or is_granted('ROLE_CURRENT_COURSE_SESSION_STUDENT')",
         ),
     ],
     normalizationContext: [

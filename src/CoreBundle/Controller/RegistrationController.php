@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller;
 
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
 use Chamilo\CoreBundle\Service\Registration\RegistrationIntroPageService;
 use Chamilo\CoreBundle\Service\Registration\RegistrationRedirectService;
@@ -14,6 +15,7 @@ use Chamilo\CoreBundle\Service\Registration\RegistrationRules;
 use Chamilo\CoreBundle\Service\Registration\RegistrationRulesProvider;
 use Chamilo\CoreBundle\Service\Registration\RegistrationService;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Security;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -41,12 +43,14 @@ final class RegistrationController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly RateLimiterFactoryInterface $registrationAttemptLimiter,
         private readonly RateLimiterFactoryInterface $registrationSuccessLimiter,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/register-data', name: 'registration_data', methods: ['GET'])]
     public function data(Request $request): JsonResponse
     {
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             $redirectUrl = $this->redirects->redirectForLoggedInVisitor($request);
             if (null !== $redirectUrl) {
                 return $this->json(['redirectUrl' => $redirectUrl]);
@@ -78,7 +82,7 @@ final class RegistrationController extends AbstractController
         }
 
         $legalTerms = $this->purifyLegalTerms($this->registration->getLegalTerms());
-        $mode = (string) api_get_setting('allow_registration');
+        $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
 
         return $this->json([
             'canCreateIntroPage' => $canCreateIntroPage,
@@ -107,7 +111,7 @@ final class RegistrationController extends AbstractController
                 'policy' => $rules->strengthChecker ? Security::getPasswordRequirements()['min'] : null,
             ],
             'legal' => $legalTerms,
-            'captcha' => 'true' === api_get_setting('allow_captcha'),
+            'captcha' => 'true' === $this->settingsManager->getSetting('allow_captcha', true),
             'doubleValidation' => $rules->doubleValidation,
             'invitation' => null === $invitation ? null : (string) $request->query->get('invitation', $request->request->get('invitation', '')),
             'defaults' => $this->buildDefaults($request, $invitation),
@@ -248,7 +252,7 @@ final class RegistrationController extends AbstractController
         $session = $request->getSession();
         $language = (string) $session->get('user_language_choice', '');
         if ('' === $language) {
-            $language = (string) api_get_setting('platformLanguage');
+            $language = (string) $this->settingsManager->getSetting('platformLanguage', true);
         }
 
         return [

@@ -123,14 +123,14 @@ echo '<div class="q-card mb-6 p-6">';
 echo '<div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">';
 echo '<div class="max-w-4xl">';
 echo '<h2 class="m-0 text-xl font-semibold text-gray-90">'.htmlspecialchars($plugin->get_lang('ScanSummary'), ENT_QUOTES).'</h2>';
-echo '<p class="mt-2 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('StorageNoticeShort'), ENT_QUOTES).'</p>';
-echo '<p class="mt-2 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('SafeNoticeShort'), ENT_QUOTES).'</p>';
+echo '<p class="mt-2 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('StorageNoticeShort'), ENT_QUOTES).'</p>';
+echo '<p class="mt-2 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('SafeNoticeShort'), ENT_QUOTES).'</p>';
 echo '<form class="mt-4 flex flex-col gap-2 md:flex-row md:items-end" method="get" action="'.htmlspecialchars(api_get_self(), ENT_QUOTES).'">';
 echo '<input type="hidden" name="scan" value="1">';
 echo '<div class="flex-1">';
 echo '<label class="block text-body-2 font-semibold text-gray-90" for="path_filter">'.htmlspecialchars($plugin->get_lang('PathFilter'), ENT_QUOTES).'</label>';
 echo '<input class="form-control w-full rounded-lg border border-gray-25 px-3 py-2" type="text" id="path_filter" name="path_filter" value="'.htmlspecialchars($pathFilter, ENT_QUOTES).'" placeholder="clean-deleted-files-test">';
-echo '<p class="m-0 mt-1 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('PathFilterHelp'), ENT_QUOTES).'</p>';
+echo '<p class="m-0 mt-1 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('PathFilterHelp'), ENT_QUOTES).'</p>';
 echo '</div>';
 echo '<button class="btn btn--primary" type="submit">'.htmlspecialchars($plugin->get_lang('RunLimitedScan'), ENT_QUOTES).'</button>';
 echo '</form>';
@@ -168,10 +168,10 @@ if ([] === $candidates) {
     echo '<div>';
     if ($scanRequested) {
         echo '<h3 class="m-0 text-lg font-semibold text-gray-90">'.htmlspecialchars($plugin->get_lang('NoCleanableFilesFound'), ENT_QUOTES).'</h3>';
-        echo '<p class="m-0 mt-2 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('NoCleanableFilesFoundHelp'), ENT_QUOTES).'</p>';
+        echo '<p class="m-0 mt-2 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('NoCleanableFilesFoundHelp'), ENT_QUOTES).'</p>';
     } else {
         echo '<h3 class="m-0 text-lg font-semibold text-gray-90">'.htmlspecialchars($plugin->get_lang('ScanNotRun'), ENT_QUOTES).'</h3>';
-        echo '<p class="m-0 mt-2 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('ScanNotRunHelp'), ENT_QUOTES).'</p>';
+        echo '<p class="m-0 mt-2 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('ScanNotRunHelp'), ENT_QUOTES).'</p>';
     }
     echo '</div>';
     echo '</div>';
@@ -229,10 +229,10 @@ foreach ($roots as $root) {
     echo '<div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">';
     echo '<div>';
     echo '<h3 class="m-0 text-lg font-semibold text-gray-90">'.htmlspecialchars($root['label'], ENT_QUOTES).'</h3>';
-    echo '<p class="m-0 mt-1 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('path_dir'), ENT_QUOTES).': '.htmlspecialchars($root['path'], ENT_QUOTES).'</p>';
-    echo '<p class="m-0 mt-1 text-body-2 text-gray-50">'.htmlspecialchars($root['description'], ENT_QUOTES).'</p>';
+    echo '<p class="m-0 mt-1 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('path_dir'), ENT_QUOTES).': '.htmlspecialchars($root['path'], ENT_QUOTES).'</p>';
+    echo '<p class="m-0 mt-1 text-body-2 text-gray-90">'.htmlspecialchars($root['description'], ENT_QUOTES).'</p>';
     echo '</div>';
-    echo '<div class="text-body-2 text-gray-50">';
+    echo '<div class="text-body-2 text-gray-90">';
     echo htmlspecialchars($plugin->get_lang('CleanableFiles'), ENT_QUOTES).': <strong>'.count($rootCandidates).'</strong> · ';
     echo htmlspecialchars($plugin->get_lang('FileDirSize'), ENT_QUOTES).': <strong>'.$plugin->formatBytes((int) $rootSize).'</strong>';
     echo '</div>';
@@ -276,7 +276,7 @@ foreach ($roots as $root) {
 
 echo '<div class="q-card mb-6 p-4">';
 echo '<div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">';
-echo '<p class="m-0 text-body-2 text-gray-50">'.htmlspecialchars($plugin->get_lang('ReferencedFileWarning'), ENT_QUOTES).'</p>';
+echo '<p class="m-0 text-body-2 text-gray-90">'.htmlspecialchars($plugin->get_lang('ReferencedFileWarning'), ENT_QUOTES).'</p>';
 echo '<button type="submit" id="delete-selected-files" class="btn btn--danger">'.
     htmlspecialchars($plugin->get_lang('DeleteSelectedFiles'), ENT_QUOTES).
     '</button>';

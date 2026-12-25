@@ -1166,7 +1166,7 @@ class MySpace
 
         $html .= '<section class="bg-white rounded-xl shadow-sm border border-gray-50 reporting-admin-list w-full">';
         $html .= '  <div class="p-4 md:p-5 space-y-4">';
-        $html .= '    <h2 class="text-base md:text-lg font-semibold text-gray-800">'.get_lang('Available reports').'</h2>';
+        $html .= '    <h2 class="text-base md:text-lg font-semibold text-gray-90">'.get_lang('Available reports').'</h2>';
         $html .= '    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">';
 
         foreach ($actions as $action) {
@@ -1238,7 +1238,7 @@ class MySpace
             }
 
             $cardClass = 'admin-report-card block rounded-xl border border-gray-50 bg-gray-20 '.
-                'hover:bg-white hover:border-sky-400 shadow-sm hover:shadow-md transition';
+                'hover:bg-white hover:border-primary shadow-sm hover:shadow-md transition';
             if ($isActive) {
                 $cardClass .= ' admin-report-card-active';
             }
@@ -1254,7 +1254,7 @@ class MySpace
                 $labelText
             );
             $html .= '          </div>';
-            $html .= '          <div class="text-sm md:text-base text-gray-800">';
+            $html .= '          <div class="text-sm md:text-base text-gray-90">';
             $html .=                $labelHtml;
             $html .= '          </div>';
             $html .= '        </div>';
@@ -1267,8 +1267,8 @@ class MySpace
 
         if ($includeNote && !empty($currentReportLabel)) {
             $html .= '<div class="mt-2">';
-            $html .= '  <p class="text-sm text-gray-600">'.
-                get_lang('Current report').': <span class="font-semibold text-gray-900">'.
+            $html .= '  <p class="text-sm text-gray-90">'.
+                get_lang('Current report').': <span class="font-semibold text-gray-90">'.
                 $currentReportLabel.
                 '</span></p>';
             $html .= '</div>';

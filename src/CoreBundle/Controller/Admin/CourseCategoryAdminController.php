@@ -11,10 +11,10 @@ use Chamilo\CoreBundle\Entity\Asset;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -133,7 +133,7 @@ final class CourseCategoryAdminController extends AbstractController
             throw new BadRequestHttpException('Invalid format');
         }
         $parentId = (int) $parentValue;
-        $code = $id && $payload['code'] === $category->getCode() ? $category->getCode() : CourseManager::generate_course_code(trim($payload['code']));
+        $code = $id && $payload['code'] === $category->getCode() ? $category->getCode() : CourseCodeHelper::normalize(trim($payload['code']));
         $title = trim($payload['title']);
         $description = $payload['description'];
         $htmlTitle = 'true' === $this->settings->getSetting('editor.save_titles_as_html');

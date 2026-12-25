@@ -1,83 +1,77 @@
 <template>
-  <h2
-    v-text="t('Search users for friends')"
-    class="me-auto"
-  />
-  <hr />
-  <div class="user-rel-user-search">
-    <BaseToolbar>
-      <BaseButton
-        :label="t('Go to friends list')"
-        icon="back"
-        type="tertiary-alternative"
-        @click="goToBack"
-      />
-    </BaseToolbar>
-    <div class="search-area mb-4">
-      <input
+  <SectionHeader :title="t('Search users for friends')">
+    <BaseButton
+      :label="t('Go to friends list')"
+      icon="back"
+      only-icon
+      type="tertiary-alternative-text"
+      @click="goToBack"
+    />
+  </SectionHeader>
+  <form
+    class="flex items-start gap-4"
+    @submit.prevent="executeSearch"
+  >
+    <div class="flex-1">
+      <BaseInputText
+        id="friend-search"
         v-model="searchQuery"
-        :placeholder="t('Search')"
-        class="search-input me-3"
-        type="text"
-      />
-      <BaseButton
         :label="t('Search')"
-        class="search-button"
-        icon="search"
-        type="button"
-        @click="executeSearch"
+        name="search"
       />
     </div>
-    <div
-      v-if="!loadingResults"
-      class="results-list"
+    <BaseButton
+      :is-loading="isLoadingSelect"
+      :label="t('Search')"
+      icon="search"
+      is-submit
+      type="primary"
+    />
+  </form>
+  <ul class="divide-y divide-gray-25">
+    <li
+      v-for="user in foundUsers"
+      :key="user.id"
+      class="flex flex-wrap items-center gap-4 py-3"
     >
-      <div
-        v-for="(user, index) in foundUsers"
-        :key="index"
-        class="user-card"
+      <BaseUserAvatar
+        :alt="user.username"
+        :image-url="user.illustrationUrl"
+      />
+      <span class="flex-1 font-semibold text-gray-90">{{ user.username }}</span>
+      <BaseButton
+        :label="t('Send invitation')"
+        icon="user-add"
+        size="small"
+        type="success"
+        @click="addFriend(user)"
+      />
+      <a
+        :data-title="t('Send message')"
+        :href="`/main/inc/ajax/user_manager.ajax.php?a=get_user_popup&user_id=${user.id}`"
+        :title="t('Send message')"
+        class="ajax inline-flex items-center gap-2 text-primary hover:underline"
       >
-        <div class="user-avatar">
-          <img
-            :alt="`${user.username}'s avatar`"
-            :src="user.illustrationUrl || defaultAvatar"
-            class="avatar-image"
-          />
-        </div>
-        <div class="user-details">
-          <div class="username">{{ user.username }}</div>
-          <div class="user-actions">
-            <button
-              class="action-button invite-button"
-              @click="addFriend(user)"
-            >
-              Send invitation
-            </button>
-            <a
-              :href="`/main/inc/ajax/user_manager.ajax.php?a=get_user_popup&user_id=${user.id}`"
-              class="action-button message-button ajax"
-              data-title="Send message"
-              title="Send message"
-            >
-              <i
-                aria-hidden="true"
-                class="fa fa-envelope"
-              ></i>
-              Send message
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+        <BaseIcon
+          icon="email-outline"
+          size="small"
+        />
+        {{ t("Send message") }}
+      </a>
+    </li>
+  </ul>
 </template>
+
 <script setup>
 import { onMounted, ref } from "vue"
 import { useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import userRelUserService from "../../services/userRelUserService"
 import userService from "../../services/userService"
 import { useSecurityStore } from "../../store/securityStore"
@@ -87,7 +81,6 @@ const router = useRouter()
 const { t } = useI18n()
 const { showSuccessNotification, showErrorNotification } = useNotification()
 const isLoadingSelect = ref(false)
-const loadingResults = ref(false)
 const foundUsers = ref([])
 const friendsList = ref([])
 const searchQuery = ref("")

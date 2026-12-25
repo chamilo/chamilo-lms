@@ -168,7 +168,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'h-4',
                     'w-4',
                     'rounded',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);
@@ -194,7 +194,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'hover:opacity-90',
                     'focus:outline-none',
                     'focus:ring-2',
-                    'focus:ring-primary/30',
+                    'focus:ring-primary-border',
                     'focus:ring-offset-2',
                 ]);
 
@@ -263,7 +263,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'hover:opacity-90',
                 'focus:outline-none',
                 'focus:ring-2',
-                'focus:ring-primary/30',
+                'focus:ring-primary-border',
                 'focus:ring-offset-2',
             ]);
         }
@@ -284,7 +284,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'mt-2',
                 'block',
                 'text-sm',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }

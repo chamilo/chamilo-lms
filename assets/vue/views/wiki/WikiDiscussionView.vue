@@ -1,103 +1,68 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Wiki')" />
-
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            icon="home"
-            :label="t('Home')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getWikiRoute('index')"
-          />
-          <BaseButton
-            icon="back"
-            :label="t('Back')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getWikiRoute(discussion.reflink)"
-          />
-          <BaseButton
-            icon="list"
-            :label="t('All pages')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('all')"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            v-if="discussion.canManage"
-            :icon="discussion.commentsOpen ? 'lock' : 'unlock'"
-            :is-loading="isManaging"
-            :label="
-              discussion.commentsOpen
-                ? t('Block comments')
-                : t('Allow comments')
-            "
-            only-icon
-            size="large"
-            :type="discussion.commentsOpen ? 'danger-text' : 'success-text'"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeCommenting"
-          />
-          <BaseButton
-            v-if="discussion.canManage"
-            :icon="discussion.visible ? 'eye-on' : 'eye-off'"
-            :is-loading="isManaging"
-            :label="
-              discussion.visible ? t('Hide discussion') : t('Show discussion')
-            "
-            only-icon
-            size="large"
-            type="secondary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeVisibility"
-          />
-          <BaseButton
-            v-if="discussion.canManage"
-            icon="tracking"
-            :is-loading="isManaging"
-            :label="
-              discussion.ratingsOpen ? t('Block ratings') : t('Allow ratings')
-            "
-            only-icon
-            size="large"
-            :type="discussion.ratingsOpen ? 'danger-text' : 'success-text'"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeRating"
-          />
-          <BaseButton
-            v-if="discussion.canSubscribe"
-            icon="notification"
-            :is-loading="isManaging"
-            :label="
-              discussion.subscribed ? t('Stop notifying me') : t('Notify me')
-            "
-            only-icon
-            size="large"
-            :type="discussion.subscribed ? 'danger-text' : 'primary-text'"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeSubscription"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Wiki')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        type="tertiary-alternative-text"
+        :route="getWikiRoute(discussion.reflink)"
+      />
+      <BaseButton
+        icon="home"
+        :label="t('Home')"
+        only-icon
+        type="primary-text"
+        :route="getWikiRoute('index')"
+      />
+      <BaseButton
+        icon="list"
+        :label="t('All pages')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('all')"
+      />
+      <BaseButton
+        v-if="discussion.canManage"
+        :icon="discussion.commentsOpen ? 'lock' : 'unlock'"
+        :is-loading="isManaging"
+        :label="discussion.commentsOpen ? t('Block comments') : t('Allow comments')"
+        only-icon
+        :type="discussion.commentsOpen ? 'danger-text' : 'success-text'"
+        @click="changeCommenting"
+      />
+      <BaseButton
+        v-if="discussion.canManage"
+        :icon="discussion.visible ? 'eye-on' : 'eye-off'"
+        :is-loading="isManaging"
+        :label="discussion.visible ? t('Hide discussion') : t('Show discussion')"
+        only-icon
+        type="secondary-text"
+        @click="changeVisibility"
+      />
+      <BaseButton
+        v-if="discussion.canManage"
+        icon="tracking"
+        :is-loading="isManaging"
+        :label="discussion.ratingsOpen ? t('Block ratings') : t('Allow ratings')"
+        only-icon
+        :type="discussion.ratingsOpen ? 'danger-text' : 'success-text'"
+        @click="changeRating"
+      />
+      <BaseButton
+        v-if="discussion.canSubscribe"
+        icon="notification"
+        :is-loading="isManaging"
+        :label="discussion.subscribed ? t('Stop notifying me') : t('Notify me')"
+        only-icon
+        :type="discussion.subscribed ? 'danger-text' : 'primary-text'"
+        @click="changeSubscription"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
@@ -120,33 +85,31 @@
         />
 
         <div class="grid gap-4 md:grid-cols-3">
-          <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-90">
+          <div>
+            <div class="text-body-2 text-gray-90">
               {{ t("Comments on this page") }}
             </div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
               {{ discussion.commentCount }}
             </div>
           </div>
-          <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-90">
+          <div>
+            <div class="text-body-2 text-gray-90">
               {{ t("Number of comments scored") }}
             </div>
             <div class="mt-1 text-2xl font-semibold text-gray-90">
               {{ discussion.scoredCommentCount }}
             </div>
           </div>
-          <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-            <div class="text-sm text-gray-90">{{ t("Average rating") }}</div>
-            <div class="mt-1 text-2xl font-semibold text-gray-90">
-              {{ formattedAverage }} / 10
-            </div>
+          <div>
+            <div class="text-body-2 text-gray-90">{{ t("Average rating") }}</div>
+            <div class="mt-1 text-2xl font-semibold text-gray-90">{{ formattedAverage }} / 10</div>
           </div>
         </div>
 
         <div
           v-if="discussion.latestAuthorName || formattedLatestUpdatedAt"
-          class="mt-4 text-sm text-gray-90"
+          class="mt-4 text-body-2 text-gray-90"
         >
           <span v-if="discussion.latestAuthorName">
             {{ t("The latest version was edited by") }}:
@@ -191,7 +154,7 @@
             />
             <p
               v-if="!discussion.canRate"
-              class="-mt-4 text-xs text-gray-90"
+              class="-mt-4 text-caption text-gray-90"
             >
               {{ t("Ratings are blocked in this discussion") }}
             </p>
@@ -225,37 +188,34 @@
           <article
             v-for="comment in discussion.comments"
             :key="comment.iid"
-            class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
           >
-            <div
-              class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-gray-90"
-            >
-              <span class="font-semibold text-gray-90">{{
-                comment.authorName
-              }}</span>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-body-2 text-gray-90">
+              <span class="font-semibold text-gray-90">{{ comment.authorName }}</span>
               <span>·</span>
               <span>{{ t(comment.authorRole) }}</span>
               <span>·</span>
               <span>{{ formatDate(comment.createdAt) }}</span>
               <template v-if="comment.rating !== null">
                 <span>·</span>
-                <span
-                  class="inline-flex items-center gap-1 font-medium text-warning"
-                >
-                  <BaseIcon icon="tracking" size="small" />
+                <span class="inline-flex items-center gap-1 font-semibold text-warning">
+                  <BaseIcon
+                    icon="tracking"
+                    size="small"
+                  />
                   {{ t("Rating") }}: {{ comment.rating }} / 10
                 </span>
               </template>
             </div>
-            <p
-              class="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-gray-90"
-            >
+            <p class="mt-3 whitespace-pre-wrap break-words text-body-2 leading-6 text-gray-90">
               {{ comment.comment }}
             </p>
           </article>
         </div>
 
-        <div v-else class="py-8 text-center text-sm italic text-gray-90">
+        <div
+          v-else
+          class="py-8 text-center text-body-2 italic text-gray-90"
+        >
           {{ t("No comments yet.") }}
         </div>
       </section>
@@ -264,18 +224,17 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue";
-import useVuelidate from "@vuelidate/core";
-import { helpers, required } from "@vuelidate/validators";
-import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import wikiService from "../../services/wikiService";
+import { computed, onMounted, reactive, ref, watch } from "vue"
+import useVuelidate from "@vuelidate/core"
+import { helpers, required } from "@vuelidate/validators"
+import { useI18n } from "vue-i18n"
+import { useRoute } from "vue-router"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTextAreaWithVuelidate from "../../components/basecomponents/BaseTextAreaWithVuelidate.vue"
+import wikiService from "../../services/wikiService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

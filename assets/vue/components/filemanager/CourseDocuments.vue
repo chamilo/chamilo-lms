@@ -6,47 +6,48 @@
     >
       <div class="p-4 flex flex-row gap-1 mb-2">
         <div class="flex flex-row gap-2">
-          <Button
+          <BaseButton
             :label="t('New folder')"
-            class="btn btn--success"
-            icon="fa fa-folder-plus"
+            icon="folder-plus"
+            type="success"
             @click="openNewDialog"
           />
-          <Button
+          <BaseButton
             :label="t('Upload')"
-            class="btn btn--primary"
-            icon="fa fa-file-upload"
+            icon="file-upload"
+            type="success"
             @click="uploadDocumentHandler"
           />
-          <Button
+          <BaseButton
             v-if="selectedFiles.length"
             :label="t('Delete')"
-            class="btn btn--danger"
-            icon="mdi mdi-delete"
+            icon="delete"
+            type="danger"
             @click="confirmDeleteMultiple"
           />
-          <Button
-            :icon="viewModeIcon"
-            class="btn btn--primary"
+          <BaseButton
+            :icon="viewMode === 'list' ? 'view-gallery' : 'list'"
+            :label="t('View')"
+            only-icon
+            type="primary-text"
             @click="toggleViewMode"
           />
-          <Button
+          <BaseButton
             v-if="previousFolders.length"
             :label="t('Back')"
-            class="btn btn--primary"
-            icon="mdi mdi-arrow-left rtl:rotate-180"
+            icon="back"
+            type="tertiary-alternative"
             @click="goBack"
           />
         </div>
       </div>
       <div class="breadcrumbs">
-        <button
-          type="button"
-          class="text-primary hover:underline"
+        <BaseButton
+          label="Root"
+          size="small"
+          type="primary-text"
           @click="resetToRoot"
-        >
-          Root
-        </button>
+        />
         <template v-if="currentFolderTitle !== 'Root'">
           <span
             v-for="(folder, index) in previousFolders.slice(1)"
@@ -119,10 +120,13 @@
         <Column :exportable="false">
           <template #body="slotProps">
             <div class="flex flex-row gap-2">
-              <Button
+              <BaseButton
                 v-if="isAuthenticated"
-                class="btn btn--danger"
-                icon="mdi mdi-delete"
+                :label="t('Delete')"
+                icon="delete"
+                only-icon
+                size="small"
+                type="danger-text"
                 @click="confirmDeleteItem(slotProps.data)"
               />
             </div>
@@ -132,10 +136,12 @@
         <Column :exportable="false">
           <template #body="slotProps">
             <div class="flex flex-row gap-2">
-              <Button
+              <BaseButton
                 v-if="slotProps.data.resourceNode.firstResourceFile"
                 :label="t('Select')"
-                class="p-button-sm p-button p-mr-2"
+                icon="confirm"
+                size="small"
+                type="primary"
                 @click="returnToEditor(slotProps.data)"
               />
             </div>
@@ -174,25 +180,21 @@
       </div>
       <div
         v-if="totalPages > 1"
-        class="flex justify-center mt-4 space-x-4"
+        class="mt-4 flex items-center justify-center gap-4"
       >
-        <button
+        <BaseButton
           :disabled="filters.page === 1"
-          class="btn btn--plain px-4 py-2 rounded-md hover:bg-blue-600 disabled:bg-gray-300"
+          :label="t('Previous')"
+          type="tertiary-alternative"
           @click="previousPage"
-        >
-          {{ t("Previous") }}
-        </button>
-        <span class="text-gray-700 font-semibold"
-          >{{ t("Page") }} {{ filters.page }} {{ t("of") }} {{ totalPages }}</span
-        >
-        <button
+        />
+        <span class="font-semibold">{{ t("Page") }} {{ filters.page }} {{ t("of") }} {{ totalPages }}</span>
+        <BaseButton
           :disabled="filters.page === totalPages"
-          class="btn btn--plain px-4 py-2 rounded-md hover:bg-blue-600 disabled:bg-gray-300"
+          :label="t('Next')"
+          type="tertiary-alternative"
           @click="nextPage"
-        >
-          {{ t("Next") }}
-        </button>
+        />
       </div>
       <BaseContextMenu
         :position="contextMenuPosition"
@@ -351,6 +353,7 @@ import { useRoute } from "vue-router"
 import { useFileManager } from "../../composables/useFileManager"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
+import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseContextMenu from "../basecomponents/BaseContextMenu.vue"
 import prettyBytes from "pretty-bytes"
 import BaseTable from "../basecomponents/BaseTable.vue"
@@ -387,7 +390,6 @@ const {
   resetToRoot,
   returnToEditor: baseReturnToEditor,
   toggleViewMode,
-  viewModeIcon,
   isImage,
   getFileUrl,
   getIcon,

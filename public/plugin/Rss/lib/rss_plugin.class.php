@@ -151,7 +151,7 @@ class RssPlugin extends Plugin
 
         return '
             <div class="mb-4">
-                <p class="text-xs font-semibold uppercase tracking-wide text-blue-700">'
+                <p class="text-xs font-semibold uppercase tracking-wide text-primary">'
                     .$this->escape($this->get_lang('Feed')).'
                 </p>
                 <h2 class="mt-1 text-xl font-bold text-gray-90">'
@@ -163,8 +163,8 @@ class RssPlugin extends Plugin
     private function renderMessage(string $message, string $type): string
     {
         $classes = 'warning' === $type
-            ? 'bg-yellow-50 text-yellow-800 border-yellow-200'
-            : 'bg-blue-50 text-blue-800 border-blue-200';
+            ? 'bg-warning-light text-gray-90 border-warning-border'
+            : 'bg-info-light text-gray-90 border-info-border';
 
         return '<div class="rounded-lg border p-3 text-sm '.$classes.'">'.$this->escape($message).'</div>';
     }
@@ -180,20 +180,20 @@ class RssPlugin extends Plugin
 
         if ('' !== $link) {
             $titleHtml = '
-                <a class="font-semibold text-blue-700 hover:underline" href="'.$this->escape($link).'" target="_blank" rel="noopener noreferrer nofollow">
+                <a class="font-semibold text-primary hover:underline" href="'.$this->escape($link).'" target="_blank" rel="noopener noreferrer nofollow">
                     '.$title.'
                 </a>';
         }
 
         $dateHtml = '' !== $date
-            ? '<p class="mt-1 text-xs text-gray-50">'.$date.'</p>'
+            ? '<p class="mt-1 text-xs text-gray-90">'.$date.'</p>'
             : '';
 
         return '
             <article class="rounded-xl border border-gray-20 bg-gray-10 p-4">
                 <h3 class="text-base font-semibold text-gray-90">'.$titleHtml.'</h3>
                 '.$dateHtml.'
-                <div class="mt-2 text-sm text-gray-70">'.$description.'</div>
+                <div class="mt-2 text-sm text-gray-90">'.$description.'</div>
             </article>';
     }
 

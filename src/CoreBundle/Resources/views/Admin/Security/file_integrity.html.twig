@@ -7,7 +7,7 @@
                 {{ 'File integrity'|trans }}
             </h1>
 
-            <p class="mt-2 text-body-2 text-gray-50">
+            <p class="mt-2 text-body-2 text-gray-90">
                 {{ 'This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions.'|trans }}
             </p>
         </div>
@@ -42,7 +42,7 @@
                 {% endif %}
 
                 {% if run_status.items|length %}
-                    <p class="m-0 mt-2 text-caption text-gray-50">
+                    <p class="m-0 mt-2 text-caption text-gray-90">
                         {{ 'Progress'|trans }}: {{ run_status.completed|length }} / {{ run_status.items|length }}
                     </p>
 
@@ -66,11 +66,11 @@
 
         <div class="rounded-2xl border border-gray-25 bg-white p-4 shadow-sm">
             {% if report is null %}
-                <p class="m-0 text-body-2 text-gray-50">
+                <p class="m-0 text-body-2 text-gray-90">
                     {{ 'No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan.'|trans }}
                 </p>
             {% else %}
-                <p class="m-0 text-body-2 text-gray-50">
+                <p class="m-0 text-body-2 text-gray-90">
                     {{ 'Last scan'|trans }}: <strong>{{ report.at|api_get_local_time }}</strong>
                     &middot; {{ 'Files scanned'|trans }}: <strong>{{ report.scannedCount }}</strong>
                 </p>
@@ -113,9 +113,9 @@
                 {% endif %}
 
                 {% set fileCategories = [
-                    {'key': 'added', 'label': 'Added'|trans, 'badge': 'bg-blue-100 text-blue-700'},
-                    {'key': 'modified', 'label': 'Modified'|trans, 'badge': 'bg-red-100 text-red-700'},
-                    {'key': 'deleted', 'label': 'Deleted'|trans, 'badge': 'bg-gray-100 text-gray-700'},
+                    {'key': 'added', 'label': 'Added'|trans, 'badge': 'bg-info-light text-gray-90'},
+                    {'key': 'modified', 'label': 'Modified'|trans, 'badge': 'bg-danger-light text-gray-90'},
+                    {'key': 'deleted', 'label': 'Deleted'|trans, 'badge': 'bg-gray-15 text-gray-90'},
                 ] %}
                 {% for category in fileCategories %}
                     {% set items = attribute(report, category.key) %}
@@ -156,7 +156,7 @@
             <h2 class="m-0 mb-1 text-body-1 font-semibold text-gray-90">
                 {{ 'Alert history'|trans }}
             </h2>
-            <p class="m-0 mb-3 text-caption text-gray-50">
+            <p class="m-0 mb-3 text-caption text-gray-90">
                 {{ 'Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this.'|trans }}
             </p>
 
@@ -177,7 +177,7 @@
 
                             <div class="mt-2 text-caption text-gray-90">
                                 {% if entry.truncated %}
-                                    <p class="m-0 mb-2 text-gray-50">
+                                    <p class="m-0 mb-2 text-gray-90">
                                         {{ 'This entry was truncated at capture time; see the CEF log for the complete list.'|trans }}
                                     </p>
                                 {% endif %}
@@ -216,7 +216,7 @@
                     {% endfor %}
                 </div>
             {% else %}
-                <p class="m-0 text-body-2 text-gray-50">
+                <p class="m-0 text-body-2 text-gray-90">
                     {{ 'No alert has been recorded yet.'|trans }}
                 </p>
             {% endif %}
@@ -250,7 +250,7 @@
                             <input type="hidden" name="_token" value="{{ csrf_token }}">
                             <input type="hidden" name="action" value="pause">
                             <div>
-                                <label for="file-integrity-pause-password" class="mb-1 block text-caption text-gray-50">
+                                <label for="file-integrity-pause-password" class="mb-1 block text-caption text-gray-90">
                                     {{ 'Password to confirm pausing alerts'|trans }}
                                 </label>
                                 <input
@@ -278,7 +278,7 @@
                             <input type="hidden" name="_token" value="{{ csrf_token }}">
                             <input type="hidden" name="action" value="rebaseline">
                             <div>
-                                <label for="file-integrity-rebaseline-password" class="mb-1 block text-caption text-gray-50">
+                                <label for="file-integrity-rebaseline-password" class="mb-1 block text-caption text-gray-90">
                                     {{ 'Password to confirm the new baseline'|trans }}
                                 </label>
                                 <input
@@ -306,7 +306,7 @@
             </div>
         {% endif %}
 
-        <p class="text-caption text-gray-50">
+        <p class="text-caption text-gray-90">
             {{ 'Schedule the scan from a system crontab, for example'|trans }}:
             <code class="rounded bg-support-2 px-1 py-0.5">0 3 * * *  cd {{ project_dir|default('/var/www/chamilo') }} && php bin/console app:file-integrity:scan</code>
             &middot;

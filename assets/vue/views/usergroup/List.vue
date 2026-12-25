@@ -1,15 +1,13 @@
 <template>
   <div class="p-4 social-groups">
-    <div class="flex justify-between items-center mb-4">
-      <h1 class="text-2xl font-semibold">{{ t("Social groups") }}</h1>
+    <SectionHeader :title="t('Social groups')">
       <BaseButton
-        class="self-end"
         type="success"
         icon="plus"
         :label="$t('Create group')"
         @click="showCreateGroupDialog = true"
       />
-    </div>
+    </SectionHeader>
     <div
       class="tabs mb-4"
       role="tablist"
@@ -85,7 +83,7 @@
           />
           <i
             v-else
-            class="mdi mdi-account-group-outline text-4xl text-gray-500 me-4"
+            class="mdi mdi-account-group-outline text-4xl text-gray-90 me-4"
           ></i>
           <div class="group-details">
             <BaseAppLink
@@ -94,7 +92,7 @@
             >
               {{ group.title }}
             </BaseAppLink>
-            <div class="group-info text-gray-500">
+            <div class="group-info text-gray-90">
               <span class="group-member-count">{{ group.memberCount }} {{ t("Members") }}</span>
               <span class="group-description">{{ group.description }}</span>
             </div>
@@ -123,7 +121,7 @@
           />
           <i
             v-else
-            class="mdi mdi-account-group-outline text-4xl text-gray-500 me-4"
+            class="mdi mdi-account-group-outline text-4xl text-gray-90 me-4"
           ></i>
           <div class="group-details">
             <BaseAppLink
@@ -132,7 +130,7 @@
             >
               {{ group.title }}
             </BaseAppLink>
-            <div class="group-info text-gray-500">
+            <div class="group-info text-gray-90">
               <span class="group-member-count">{{ group.memberCount }} {{ t("Members") }}</span>
               <span class="group-description">{{ group.description }}</span>
             </div>
@@ -161,7 +159,7 @@
           />
           <i
             v-else
-            class="mdi mdi-account-group-outline text-4xl text-gray-500 me-4"
+            class="mdi mdi-account-group-outline text-4xl text-gray-90 me-4"
           ></i>
           <div class="group-details">
             <BaseAppLink
@@ -170,7 +168,7 @@
             >
               {{ group.title }}
             </BaseAppLink>
-            <div class="group-info text-gray-500">
+            <div class="group-info text-gray-90">
               <span class="group-member-count">{{ group.memberCount }} {{ t("Members") }}</span>
               <span class="group-description">{{ group.description }}</span>
             </div>
@@ -231,7 +229,7 @@
             {{ t("Group permissions") }}
             <span
               aria-hidden="true"
-              class="text-red-500"
+              class="text-danger"
             >
               *
             </span>
@@ -280,7 +278,7 @@
       <BaseButton
         class="self-end"
         type="secondary"
-        icon="cross"
+        icon="close"
         :label="$t('Close')"
         @click="showCreateGroupDialog = false"
       />
@@ -292,6 +290,7 @@
 import { onMounted, ref } from "vue"
 import useVuelidate from "@vuelidate/core"
 import { required } from "@vuelidate/validators"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseInputTextWithVuelidate from "../../components/basecomponents/BaseInputTextWithVuelidate.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"

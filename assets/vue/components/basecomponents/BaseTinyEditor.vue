@@ -7,7 +7,11 @@
       <div
         :class="[
           'html-editor-container',
-          { 'html-editor-container--filled': hasContent, 'html-editor-container--focused': isFocused },
+          {
+            'html-editor-container--filled': hasContent,
+            'html-editor-container--focused': isFocused,
+            'p-invalid': isInvalid,
+          },
         ]"
       >
         <TinyEditor

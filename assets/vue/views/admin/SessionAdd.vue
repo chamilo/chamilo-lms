@@ -129,133 +129,129 @@
               />
             </div>
           </div>
-          <Fieldset :legend="t('Settings')">
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <BaseSelect
-                id="session_category"
-                v-model="form.session_category"
-                name="session_category"
-                :label="t('Sessions categories')"
-                :options="data.categories"
-                filter
-              />
-              <BaseSelect
-                id="status"
-                v-model="form.status"
-                name="status"
-                :label="t('Session status')"
-                :options="statusOptions"
-              />
-              <BaseSelect
-                id="session_visibility"
-                v-model="form.session_visibility"
-                name="session_visibility"
-                :label="t('Visibility after end date')"
-                :options="visibilityOptions"
-              />
-              <BaseAutocomplete
-                id="parent_id"
-                v-model="form.parent"
-                :label="t('Parent session')"
-                :search="searchParents"
-                option-label="label"
-                :disabled="Boolean(data.parentReadOnly)"
-              />
-              <div class="md:col-span-2">
-                <BaseTinyEditor
-                  editor-id="description"
-                  v-model="form.description"
-                  :title="t('Description')"
-                  compact-toolbar
-                  :full-page="false"
-                />
-              </div>
-              <BaseCheckbox
-                id="show_description"
-                v-model="form.show_description"
-                name="show_description"
-                :label="t('Show description')"
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <BaseSelect
+              id="session_category"
+              v-model="form.session_category"
+              name="session_category"
+              :label="t('Sessions categories')"
+              :options="data.categories"
+              filter
+            />
+            <BaseSelect
+              id="status"
+              v-model="form.status"
+              name="status"
+              :label="t('Session status')"
+              :options="statusOptions"
+            />
+            <BaseSelect
+              id="session_visibility"
+              v-model="form.session_visibility"
+              name="session_visibility"
+              :label="t('Visibility after end date')"
+              :options="visibilityOptions"
+            />
+            <BaseAutocomplete
+              id="parent_id"
+              v-model="form.parent"
+              :label="t('Parent session')"
+              :search="searchParents"
+              option-label="label"
+              :disabled="Boolean(data.parentReadOnly)"
+            />
+            <div class="md:col-span-2">
+              <BaseTinyEditor
+                editor-id="description"
+                v-model="form.description"
+                :title="t('Description')"
+                compact-toolbar
+                :full-page="false"
               />
             </div>
-          </Fieldset>
-          <Fieldset :legend="t('Access')">
-            <div class="flex flex-col gap-4">
-              <BaseRadioButtons
-                v-model="form.access_mode"
-                name="access"
-                :title="t('Access')"
-                :options="accessOptions"
+            <BaseCheckbox
+              id="show_description"
+              v-model="form.show_description"
+              name="show_description"
+              :label="t('Show description')"
+            />
+          </div>
+          <div class="flex flex-col gap-4">
+            <BaseRadioButtons
+              v-model="form.access_mode"
+              name="access"
+              :title="t('Access')"
+              :options="accessOptions"
+            />
+            <template v-if="form.access_mode === 'duration'">
+              <BaseInputText
+                id="duration"
+                v-model="form.duration"
+                name="duration"
+                type="number"
+                min="1"
+                max="2147483647"
+                step="1"
+                :label="t('Session duration')"
+                required
               />
-              <template v-if="form.access_mode === 'duration'">
-                <BaseInputText
-                  id="duration"
-                  v-model="form.duration"
-                  name="duration"
-                  type="number"
-                  min="1"
-                  max="2147483647"
-                  step="1"
-                  :label="t('Session duration')"
-                  required
-                />
-                <p class="text-sm text-gray-90">
-                  {{
-                    t(
-                      "The session duration allows you to set a number of days of access starting from the first access date of the user to the session. This way, you can set a session to 'last for 15 days' instead of starting at a fixed date for all students.",
-                    )
-                  }}
-                </p>
-              </template>
+              <p class="text-sm text-gray-90">
+                {{
+                  t(
+                    "The session duration allows you to set a number of days of access starting from the first access date of the user to the session. This way, you can set a session to 'last for 15 days' instead of starting at a fixed date for all students.",
+                  )
+                }}
+              </p>
+            </template>
+            <div
+              v-else
+              class="grid grid-cols-1 gap-4 md:grid-cols-2"
+            >
               <div
-                v-else
-                class="grid grid-cols-1 gap-4 md:grid-cols-2"
+                v-for="date in dateFields"
+                :key="date.name"
+                class="min-w-0"
               >
-                <div
-                  v-for="date in dateFields"
-                  :key="date.name"
-                  class="min-w-0"
-                >
-                  <div class="flex items-start gap-2">
-                    <div class="min-w-0 flex-1">
-                      <BaseInputText
-                        v-if="requiresNativeDate(date.name)"
-                        :id="date.name"
-                        v-model="form[date.name]"
-                        :name="date.name"
-                        type="datetime-local"
-                        :label="t(date.label)"
-                        :disabled="saving || templateLoading"
-                        :is-invalid="Boolean(dateErrors[date.name])"
-                        :error-text="dateErrors[date.name] || ''"
-                        form-submitted
-                      />
-                      <BaseCalendar
-                        v-else
-                        :id="date.name"
-                        :model-value="calendarDates[date.name]"
-                        :label="t(date.label)"
-                        :disabled="saving || templateLoading"
-                        :is-invalid="Boolean(dateErrors[date.name])"
-                        :error-text="dateErrors[date.name] || ''"
-                        show-time
-                        @update:model-value="setCalendarDate(date.name, $event)"
-                      />
-                    </div>
-                    <BaseButton
-                      :id="`clear_${date.name}`"
-                      :label="`${t('Clear')}: ${t(date.label)}`"
-                      icon="close"
-                      only-icon
-                      type="tertiary-alternative"
-                      :disabled="saving || templateLoading || !form[date.name]"
-                      @click="form[date.name] = ''"
+                <div class="flex items-start gap-2">
+                  <div class="min-w-0 flex-1">
+                    <BaseInputText
+                      v-if="requiresNativeDate(date.name)"
+                      :id="date.name"
+                      v-model="form[date.name]"
+                      :name="date.name"
+                      type="datetime-local"
+                      :label="t(date.label)"
+                      :disabled="saving || templateLoading"
+                      :is-invalid="Boolean(dateErrors[date.name])"
+                      :error-text="dateErrors[date.name] || ''"
+                      form-submitted
+                    />
+                    <BaseCalendar
+                      v-else
+                      :id="date.name"
+                      :model-value="calendarDates[date.name]"
+                      :label="t(date.label)"
+                      :disabled="saving || templateLoading"
+                      :is-invalid="Boolean(dateErrors[date.name])"
+                      :error-text="dateErrors[date.name] || ''"
+                      show-time
+                      @update:model-value="setCalendarDate(date.name, $event)"
                     />
                   </div>
-                  <p class="text-sm text-gray-90">{{ t(date.help) }}</p>
+                  <BaseButton
+                    :id="`clear_${date.name}`"
+                    :label="`${t('Clear')}: ${t(date.label)}`"
+                    icon="close"
+                    only-icon
+                    type="tertiary-alternative"
+                    :disabled="saving || templateLoading || !form[date.name]"
+                    @click="form[date.name] = ''"
+                  />
                 </div>
+                <p class="text-sm text-gray-90">{{ t(date.help) }}</p>
               </div>
             </div>
-          </Fieldset>
+          </div>
           <Fieldset :legend="t('Notifications')">
             <div class="flex flex-col gap-3">
               <BaseCheckbox

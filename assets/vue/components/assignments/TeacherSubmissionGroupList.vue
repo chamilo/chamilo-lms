@@ -50,13 +50,14 @@
       <!-- Right under the learner's row: at the bottom of a long list, it was out of sight -->
       <template #expansion>
         <section
-          class="rounded-lg border border-gray-25 p-4"
+          class="p-4"
           data-testid="assignment-student-submission-details"
         >
-          <div class="mb-4 flex items-center justify-between gap-3">
-            <h3 class="text-body-1 font-semibold">
-              {{ t("Submissions") }} — {{ selectedStudent.firstname }} {{ selectedStudent.lastname }}
-            </h3>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="`${t('Submissions')} — ${selectedStudent.firstname} ${selectedStudent.lastname}`"
+            size="3"
+          >
             <BaseButton
               :label="t('Close')"
               icon="close"
@@ -65,7 +66,7 @@
               type="tertiary-alternative"
               @click="selectedStudent = null"
             />
-          </div>
+          </SectionHeader>
           <TeacherSubmissionList
             :key="`${assignmentId}-${selectedStudent.userId}`"
             :assignment-id="assignmentId"
@@ -84,6 +85,7 @@ import { useI18n } from "vue-i18n"
 import Column from "primevue/column"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseTable from "../basecomponents/BaseTable.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import TeacherSubmissionList from "./TeacherSubmissionList.vue"
 import assignmentService from "../../services/assignmentService"
 import { useNotification } from "../../composables/notification"

@@ -2,7 +2,7 @@
   <div
     v-if="showLoginForm"
     :class="{ 'login-section--embedded': embedded }"
-    class="login-section"
+    class="login-section filled-fields"
   >
     <h2
       v-if="!embedded"
@@ -62,7 +62,7 @@
             v-if="captcha.imageUrl"
             :src="captcha.imageUrl"
             alt="Login captcha"
-            class="block w-full max-w-[220px] rounded border border-gray-200 bg-white"
+            class="block w-full max-w-[220px] rounded border border-gray-25 bg-white"
           />
         </div>
         <InputText
@@ -72,7 +72,7 @@
           variant="filled"
         />
         <button
-          class="mt-2 text-sm text-primary hover:underline"
+          class="mt-2 text-body-2 text-primary hover:underline"
           type="button"
           @click="refreshCaptcha"
         >
@@ -80,7 +80,7 @@
         </button>
         <p
           v-if="captcha.blocked && captcha.blockedSeconds > 0"
-          class="mt-2 text-sm text-danger"
+          class="mt-2 text-body-2 text-danger"
         >
           {{ t("Captcha is temporarily blocked. Please try again later.") }}
         </p>

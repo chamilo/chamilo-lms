@@ -20,12 +20,15 @@ use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\MessageHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\SequenceRepository;
 use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CCourseDescription;
 use CourseDescription;
 use DateTime;
@@ -46,7 +49,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 use const ANONYMOUS;
 use const STUDENT;
@@ -57,7 +59,10 @@ class SessionController extends AbstractController
     public function __construct(
         private readonly UserHelper $userHelper,
         private readonly TranslatorInterface $translator,
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly SettingsManager $settingsManager,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly SessionRepository $sessionRepository,
     ) {}
 
     #[Route(path: '/{session}/about', name: 'chamilo_core_session_about')]
@@ -111,7 +116,7 @@ class SessionController extends AbstractController
             /** @var User $courseCoach */
             foreach ($courseCoaches as $courseCoach) {
                 $coachData = [
-                    'complete_name' => UserManager::formatUserFullName($courseCoach),
+                    'complete_name' => $this->nameConventionHelper->getCompleteName($courseCoach),
                     'image' => $illustrationRepo->getIllustrationUrl($courseCoach),
                     'diploma' => $courseCoach->getDiplomas(),
                     'openarea' => LegacySecurity::remove_XSS((string) $courseCoach->getOpenarea(), $readerHtmlProfile),
@@ -265,19 +270,19 @@ class SessionController extends AbstractController
             'has_requirements' => $hasRequirements,
             // 'sequences' => $sessionRequirements,
             'is_premium' => $sessionIsPremium,
-            'show_tutor' => 'true' === api_get_setting('show_session_coach'),
+            'show_tutor' => 'true' === $this->settingsManager->getSetting('show_session_coach', true),
             'page_url' => api_get_path(WEB_PATH).\sprintf('sessions/%s/about/', $session->getId()),
             'session_date' => $sessionDates,
-            'is_subscribed' => SessionManager::isUserSubscribedAsStudent(
+            'is_subscribed' => $this->sessionRepository->isStudentInSession(
                 $session->getId(),
-                api_get_user_id()
+                $this->userHelper->getCurrentId()
             ),
             'user_session_time' => SessionManager::getDayLeftInSession(
                 [
                     'id' => $session->getId(),
                     'duration' => $session->getDuration(),
                 ],
-                api_get_user_id()
+                $this->userHelper->getCurrentId()
             ),
             'base_url' => $request->getSchemeAndHttpHost(),
         ];

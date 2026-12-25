@@ -23,13 +23,13 @@
 
                     {# Created by #}
                     <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                        <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Created by'|trans }}</dt>
+                        <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Created by'|trans }}</dt>
                         <dd class="prose prose-sm max-w-none text-gray-90 mt-1">
                             {% autoescape false %}
                                 {% for session_admin in session.sessionAdmins %}
                                     {{ session_admin | user_complete_name_with_link }}<br>
                                 {% else %}
-                                    <span class="text-gray-50">{{ 'None'|trans }}</span>
+                                    <span class="text-gray-90">{{ 'None'|trans }}</span>
                                 {% endfor %}
                             {% endautoescape %}
                         </dd>
@@ -37,13 +37,13 @@
 
                     {# General tutor #}
                     <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                        <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'General tutor'|trans }}</dt>
+                        <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'General tutor'|trans }}</dt>
                         <dd class="prose prose-sm max-w-none text-gray-90 mt-1">
                             {% autoescape false %}
                                 {% for coach in session.generalCoaches %}
                                     {{ coach | user_complete_name_with_link }}<br>
                                 {% else %}
-                                    <span class="text-gray-50">{{ 'None'|trans }}</span>
+                                    <span class="text-gray-90">{{ 'None'|trans }}</span>
                                 {% endfor %}
                             {% endautoescape %}
                         </dd>
@@ -52,7 +52,7 @@
                     {# Session category #}
                     {% if session.category %}
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Session category'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Session category'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">{{ session.category.title }}</dd>
                         </div>
                     {% endif %}
@@ -60,29 +60,29 @@
                     {# Duration / Dates #}
                     {% if session.duration > 0 %}
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Duration'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Duration'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">{{ session.duration }} {{ 'Days'|trans }}</dd>
                         </div>
                     {% else %}
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Dates shown'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Dates shown'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">{{ session_dates.display }}</dd>
                         </div>
 
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Access dates for students'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Access dates for students'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">{{ session_dates.access }}</dd>
                         </div>
 
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Access dates for tutors'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Access dates for tutors'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">{{ session_dates.coach }}</dd>
                         </div>
                     {% endif %}
 
                     {# Visibility #}
                     <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                        <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Visibility after end date'|trans }}</dt>
+                        <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Visibility after end date'|trans }}</dt>
                         <dd class="text-gray-90 text-body-2 mt-1">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full border border-gray-25 bg-white">
                                 {{ session_visibility }}
@@ -93,7 +93,7 @@
                     {# Career / Promotion #}
                     {% if session.promotion %}
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Career'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Career'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">
                                 <a
                                         class="text-primary hover:underline"
@@ -105,7 +105,7 @@
                         </div>
 
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide">{{ 'Promotion'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide">{{ 'Promotion'|trans }}</dt>
                             <dd class="text-gray-90 text-body-2 mt-1">
                                 <a
                                         class="text-primary hover:underline"
@@ -120,7 +120,7 @@
                     {# URLs #}
                     {% if url_list %}
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25 md:col-span-2">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide mb-2">URL</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide mb-2">URL</dt>
                             <dd class="flex flex-wrap gap-2">
                                 {% for url in url_list %}
                                     <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-white border border-gray-25 text-gray-90 text-caption">
@@ -134,11 +134,11 @@
                     {# Extra fields #}
                     {% if extra_fields is not empty %}
                         <div class="p-4 rounded-xl bg-support-2 border border-gray-25 md:col-span-2">
-                            <dt class="text-gray-50 text-tiny uppercase tracking-wide mb-3">{{ 'Extra fields'|trans }}</dt>
+                            <dt class="text-gray-90 text-tiny uppercase tracking-wide mb-3">{{ 'Extra fields'|trans }}</dt>
                             <dd class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 {% for extra_field in extra_fields %}
                                     <div class="border border-gray-25 rounded-xl p-3 bg-white">
-                                        <div class="text-gray-50 text-tiny uppercase tracking-wide">
+                                        <div class="text-gray-90 text-tiny uppercase tracking-wide">
                                             {{ extra_field.text }}
                                         </div>
 

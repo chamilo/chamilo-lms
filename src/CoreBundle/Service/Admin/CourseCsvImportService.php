@@ -11,12 +11,17 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
+use Chamilo\CoreBundle\Helpers\CourseHelper;
 use Chamilo\CoreBundle\Repository\CourseCategoryRepository;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory as LegacyCourseCategory;
-use CourseManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
@@ -30,6 +35,12 @@ final readonly class CourseCsvImportService
         private AccessUrlRepository $urls,
         private CourseCsvImportValidator $validator,
         private LoggerInterface $logger,
+        private SettingsManager $settingsManager,
+        private CourseRepository $courseRepository,
+        private CourseRelUserRepository $courseUserRepository,
+        private CourseSubscriptionWriter $courseSubscriptions,
+        private AdministrativeCourseCreator $courseCreator,
+        private CourseHelper $courseHelper,
     ) {}
 
     /**
@@ -48,14 +59,14 @@ final readonly class CourseCsvImportService
         $defaultLanguage = api_get_platform_default_isocode() ?: array_key_first(api_get_languages_with_platform_default());
         foreach ($rows as $index => $row) {
             $line = $lines[$index];
-            $code = CourseManager::generate_course_code($row['Code']);
+            $code = CourseCodeHelper::normalize($row['Code']);
             $title = UserExtraFieldFormService::sanitizePlainText($row['Title']);
             $messages = [];
             if ('' === $code || '0' === $code) {
                 $messages[] = 'The course code is invalid.';
             } elseif (isset($seen[$code])) {
                 $messages[] = 'A code has been used twice in the file. This is not authorized. Courses codes should be unique.';
-            } elseif (CourseManager::course_code_exists($code)) {
+            } elseif ($this->courseRepository->courseCodeExists($code)) {
                 $messages[] = 'This code exists';
             }
             $seen[$code] = true;
@@ -66,7 +77,7 @@ final readonly class CourseCsvImportService
             $categoryName = UserExtraFieldFormService::sanitizePlainText($row['CourseCategoryName'] ?: $categoryCode);
             $category = null;
             if ('' !== $categoryCode) {
-                $normalized = CourseManager::generate_course_code($categoryCode);
+                $normalized = CourseCodeHelper::normalize($categoryCode);
                 $category = $this->findCategory($categoryCode, $normalized);
                 if ($category instanceof CourseCategory) {
                     if (!\in_array((int) $category->getId(), $categoryIds, true)) {
@@ -124,11 +135,10 @@ final readonly class CourseCsvImportService
 
                 continue;
             }
-            $course = null;
             $localCourseId = null;
 
             try {
-                if (CourseManager::course_code_exists($code)) {
+                if ($this->courseRepository->courseCodeExists($code)) {
                     $results[] = $this->result($line, $code, $title, 'error', ['This code exists']);
 
                     continue;
@@ -139,10 +149,6 @@ final readonly class CourseCsvImportService
                     if (!$teacher instanceof User || !$this->eligible($teacher, $url)) {
                         throw new RuntimeException('Trainer is no longer available in the current portal.');
                     }
-                }
-                // The legacy subscription helper falls back to the active session when passed zero.
-                if (0 !== api_get_session_id()) {
-                    throw new RuntimeException('A course session is active.');
                 }
                 $ids = [];
                 if ('' !== $row['categoryCode']) {
@@ -156,28 +162,19 @@ final readonly class CourseCsvImportService
                     }
                     $ids[] = (int) $category->getId();
                 }
-                $course = CourseManager::create_course([
-                    'title' => $title,
-                    'wanted_code' => $code,
-                    'tutor_name' => null,
-                    'course_categories' => $ids,
-                    'course_language' => $row['language'],
-                    'user_id' => (int) $actor->getId(),
-                    'add_user_as_teacher' => $addMe,
-                ], (int) $actor->getId(), (int) $url->getId());
-                if (!$course instanceof Course || null === $course->getId()) {
-                    throw new RuntimeException('Course creation returned no course.');
-                }
+                $data = $this->courseData($code, $title, $row['language'], $ids);
+                $course = $this->courseCreator->register($actor, $url, $data, null, null, $addMe);
+                $this->courseCreator->initialize($course, $actor, $data);
                 if (!$course->getUrls()->exists(static fn ($key, $relation): bool => $url->getId() === $relation->getUrl()?->getId())) {
                     throw new RuntimeException('Created course is outside the current portal.');
                 }
                 $localCourseId = (int) $course->getId();
                 $messages = [];
                 foreach ($row['teachers'] as $teacherId) {
-                    if (CourseRelUser::TEACHER === (int) CourseManager::getUserInCourseStatus($teacherId, $course->getId())) {
+                    if (\in_array((int) $teacherId, $this->courseUserRepository->getTeacherIds((int) $course->getId()), true)) {
                         continue;
                     }
-                    if (0 !== api_get_session_id() || !CourseManager::subscribeUser($teacherId, $course->getId(), CourseRelUser::TEACHER, 0, 0, true, ['flash' => false])) {
+                    if (!$this->courseSubscriptions->subscribe((int) $teacherId, $localCourseId, CourseRelUser::TEACHER)->done) {
                         $messages[] = 'Could not subscribe teacher: '.$teacherId;
                     }
                 }
@@ -209,12 +206,42 @@ final readonly class CourseCsvImportService
      */
     private function categoryIds(AccessUrl $url): array
     {
-        return $this->categories->findIdsInAccessUrlTree('true' === api_get_setting('course.allow_base_course_category') ? [(int) $url->getId(), 1] : [(int) $url->getId()]);
+        return $this->categories->findIdsInAccessUrlTree('true' === $this->settingsManager->getSetting('course.allow_base_course_category', true) ? [(int) $url->getId(), 1] : [(int) $url->getId()]);
     }
 
     private function findCategory(string $code, string $normalized): ?CourseCategory
     {
         return $this->categories->findOneBy(['code' => $code]) ?? ('' === $normalized ? null : $this->categories->findOneBy(['code' => $normalized]));
+    }
+
+    /**
+     * @param list<int> $categoryIds
+     *
+     * @return array<string, mixed> what the course creator needs, with the default options of the platform
+     */
+    private function courseData(string $code, string $title, string $language, array $categoryIds): array
+    {
+        $visibility = $this->settingsManager->getSetting('course.courses_default_creation_visibility', true);
+        $visibility = is_numeric($visibility) ? (int) $visibility : Course::OPEN_PLATFORM;
+
+        return [
+            'title' => $title,
+            'code' => $code,
+            'course_language' => $language,
+            'course_categories' => $categoryIds,
+            'teachers' => [],
+            'visibility' => $visibility,
+            'subscribe' => (int) (Course::OPEN_PLATFORM === $visibility),
+            'unsubscribe' => 0,
+            'disk_quota' => 0,
+            'department_name' => '',
+            'department_url' => '',
+            'video_url' => '',
+            'sticky' => 0,
+            'gradebook_model_id' => 0,
+            'course_template' => $this->courseHelper->getDefaultTemplateId(),
+            'exemplary_content' => false,
+        ];
     }
 
     /**

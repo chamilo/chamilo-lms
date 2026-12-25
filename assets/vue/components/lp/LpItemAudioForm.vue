@@ -1,11 +1,11 @@
 <template>
-  <div class="space-y-4">
-    <section class="space-y-3 rounded-lg border border-gray-20 bg-white p-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h3 class="text-body-1 font-semibold text-gray-90">
-          {{ t("Audio") }}
-        </h3>
-
+  <div class="space-y-6">
+    <section class="space-y-3">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Audio')"
+        size="3"
+      >
         <BaseButton
           v-if="item.hasAudio"
           id="lp-item-audio-remove"
@@ -16,7 +16,7 @@
           type="danger-text"
           @click="removeAudio"
         />
-      </div>
+      </SectionHeader>
 
       <audio
         v-if="item.audioUrl"
@@ -50,18 +50,15 @@
         />
       </div>
 
-      <div
-        v-if="audioOptions.length === 0"
-        class="rounded-md bg-gray-10 px-3 py-2 text-body-2 text-gray-50"
-      >
-        {{ t("No data available") }}
-      </div>
+      <p v-if="audioOptions.length === 0">{{ t("No data available") }}</p>
     </section>
 
-    <section class="space-y-3 rounded-lg border border-gray-20 bg-white p-4">
-      <h3 class="text-body-1 font-semibold text-gray-90">
-        {{ t("Audio file") }}
-      </h3>
+    <section class="space-y-3">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Audio file')"
+        size="3"
+      />
 
       <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <BaseFileUpload
@@ -83,10 +80,12 @@
       </div>
     </section>
 
-    <section class="space-y-3 rounded-lg border border-gray-20 bg-white p-4">
-      <h3 class="text-body-1 font-semibold text-gray-90">
-        {{ t("Record audio") }}
-      </h3>
+    <section class="space-y-3">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Record audio')"
+        size="3"
+      />
 
       <DocumentAudioRecorder
         v-if="documentsRootNodeId > 0"
@@ -104,6 +103,7 @@ import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import DocumentAudioRecorder from "../documents/DocumentAudioRecorder.vue"
 import { RESOURCE_LINK_PUBLISHED } from "../../constants/entity/resourcelink"
 import { useNotification } from "../../composables/notification"

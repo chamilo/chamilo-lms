@@ -13,6 +13,7 @@ import SkillProfileDialog from "../../components/skill/SkillProfileDialog.vue"
 import SkillProfileMatches from "../../components/skill/SkillProfileMatches.vue"
 import SkillWheelGraph from "../../components/skill/SkillWheelGraph.vue"
 import SkillWheelProfileList from "../../components/skill/SkillWheelProfileList.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 
 import { useNotification } from "../../composables/notification"
 import { sanitizeHtml } from "../../utils/sanitizeHtml"
@@ -287,13 +288,13 @@ onBeforeUnmount(() => {
     <aside
       v-if="showSkillDetail && skillDetail"
       data-testid="skill-wheel-inspector"
-      class="absolute right-16 top-24 z-40 max-h-[calc(100%-7rem)] w-[min(24rem,calc(100%-5rem))] overflow-auto rounded-2xl border border-gray-20 bg-white/95 shadow-xl backdrop-blur md:right-20 md:top-24"
+      class="absolute right-16 top-24 z-40 max-h-[calc(100%-7rem)] w-[min(24rem,calc(100%-5rem))] overflow-auto rounded-2xl border border-gray-25 bg-white shadow-xl backdrop-blur md:right-20 md:top-24"
     >
       <div
-        class="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-20 bg-white/95 p-4 backdrop-blur"
+        class="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-gray-25 bg-white p-4 backdrop-blur"
       >
         <div class="min-w-0">
-          <div class="text-[10px] font-semibold uppercase tracking-wide text-gray-50">
+          <div class="text-[10px] font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Skills") }}
           </div>
           <h3 class="truncate text-lg font-semibold text-gray-90">
@@ -311,18 +312,18 @@ onBeforeUnmount(() => {
         />
       </div>
 
-      <div class="flex flex-col gap-4 p-4 text-sm text-gray-70">
-        <div
+      <div class="flex flex-col gap-4 p-4 text-body-2 text-gray-90">
+        <BaseMessage
           v-if="skillDetail.parentPath"
-          class="rounded-xl border border-blue-20 bg-blue-10/70 p-3"
+          type="info"
         >
-          <div class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-50">
+          <div class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Parent") }}
           </div>
-          <div class="font-medium text-gray-90">
+          <div class="font-semibold text-gray-90">
             {{ skillDetail.parentPath }}
           </div>
-        </div>
+        </BaseMessage>
 
         <div v-if="skillDetail.shortCode">
           <span class="font-semibold text-gray-90">{{ t("Code") }}:</span>
@@ -340,13 +341,13 @@ onBeforeUnmount(() => {
           />
         </div>
 
-        <div class="border-t border-gray-20 pt-4">
+        <div class="border-t border-gray-25 pt-4">
           <h4 class="mb-2 font-semibold text-gray-90">
             {{ t("This skill can be obtained through:") }}
           </h4>
           <div
             v-if="isLoadingDetail"
-            class="text-gray-500"
+            class="text-gray-90"
           >
             {{ t("Loading") }}...
           </div>
@@ -369,7 +370,7 @@ onBeforeUnmount(() => {
           </ul>
           <p
             v-else
-            class="text-gray-500"
+            class="text-gray-90"
           >
             {{ t("No course currently allows you to obtain this skill.") }}
           </p>
@@ -377,7 +378,7 @@ onBeforeUnmount(() => {
 
         <div
           v-if="canUseProfiles"
-          class="flex flex-wrap gap-2 border-t border-gray-20 pt-4"
+          class="flex flex-wrap gap-2 border-t border-gray-25 pt-4"
         >
           <a
             :href="`/main/skills/skill_edit.php?id=${skillDetail.id}&origin=skill-wheel&return_skill=${skillDetail.id}`"
@@ -393,7 +394,7 @@ onBeforeUnmount(() => {
           >
             <BaseButton
               :label="t('Create child skill')"
-              icon="add"
+              icon="plus"
               type="success"
             />
           </a>
@@ -417,7 +418,7 @@ onBeforeUnmount(() => {
     <div
       v-if="canUseProfiles"
       v-show="showProfileMatches"
-      class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
+      class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
     >
       <div class="mb-4 flex justify-end">
         <BaseButton
@@ -504,7 +505,7 @@ onBeforeUnmount(() => {
         @search-profile="onSearchProfile"
       />
 
-      <div class="flex justify-end border-t border-gray-20 pt-4">
+      <div class="flex justify-end border-t border-gray-25 pt-4">
         <BaseButton
           :label="t('What skills are you looking for?')"
           icon="search"
@@ -521,25 +522,25 @@ onBeforeUnmount(() => {
     modal
     class="w-full max-w-lg"
   >
-    <div class="flex flex-col gap-3 text-sm text-gray-70">
-      <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
+    <div class="flex flex-col gap-3 text-body-2 text-gray-90">
+      <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
         <div class="font-semibold text-gray-90">Click</div>
         <div>Explore a branch or open the selected skill.</div>
       </div>
-      <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
+      <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
         <div class="font-semibold text-gray-90">Center</div>
         <div>Use the center of the wheel to return to the parent branch.</div>
       </div>
-      <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
+      <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
         <div class="font-semibold text-gray-90">Ctrl + K / Cmd + K /</div>
         <div>Open the skill search from anywhere in the explorer.</div>
       </div>
-      <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
+      <div class="rounded-xl border border-gray-25 bg-gray-10 p-3">
         <div class="font-semibold text-gray-90">3D</div>
         <div>Move the pointer across the wheel to inspect depth and hierarchy.</div>
       </div>
 
-      <div class="border-t border-gray-20 pt-4">
+      <div class="border-t border-gray-25 pt-4">
         <div class="mb-3 font-semibold text-gray-90">
           {{ t("Legend") }}
         </div>

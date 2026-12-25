@@ -12,14 +12,18 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\SessionUserImportUsernameHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionMembershipImportFile;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -42,6 +46,11 @@ final class SessionHrmController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
     ) {}
 
     #[Route('/admin/session-hrm-data/{id}', name: 'admin_session_hrm_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -205,8 +214,8 @@ final class SessionHrmController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || (!api_is_platform_admin() && !api_is_session_admin())
-            || ($bulk && api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || (!$this->userHelper->isPlatformAdmin() && !$this->userHelper->hasRole('ROLE_SESSION_MANAGER'))
+            || ($bulk && $this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -220,8 +229,8 @@ final class SessionHrmController extends AbstractController
             && (int) $this->em->createQueryBuilder()->select('COUNT(u.id)')->from(User::class, 'u')
                 ->innerJoin('u.portals', 'portal')->where('u.id = :user AND portal.url = :url')
                 ->setParameter('user', $user->getId())->setParameter('url', $url->getId())->getQuery()->getSingleScalarResult() > 0
-            && (api_is_platform_admin() || (!$user->isAdmin() && !$user->isSuperAdmin()
-                && ('true' !== api_get_setting('session.prevent_session_admins_to_manage_all_users') || $user->getCreatorId() === $actor->getId())))
+            && ($this->userHelper->isPlatformAdmin() || (!$user->isAdmin() && !$user->isSuperAdmin()
+                && ('true' !== $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) || $user->getCreatorId() === $actor->getId())))
         ;
     }
 
@@ -240,16 +249,16 @@ final class SessionHrmController extends AbstractController
         $portalIds = array_map('intval', $this->em->createQueryBuilder()->select('IDENTITY(p.url)')->from(AccessUrlRelSession::class, 'p')
             ->where('p.session = :session')->setParameter('session', $session->getId())->getQuery()->getSingleColumnResult());
 
-        return [(int) $url->getId()] === $portalIds && SessionManager::canManageSessionId((int) $session->getId());
+        return [(int) $url->getId()] === $portalIds && $this->sessionAccessHelper->canManageId((int) $session->getId());
     }
 
     private function snapshot(int $id, AccessUrl $url): array
     {
         $items = [];
         $editable = [];
-        foreach (SessionManager::getDrhSessionIds($id, (int) $url->getId()) as $sessionId) {
+        foreach ($this->sessionRepository->getIdsAssignedToHrm($id, (int) $url->getId()) as $sessionId) {
             $session = $this->em->find(Session::class, $sessionId);
-            if (!$session instanceof Session || !SessionManager::canManageSessionId($sessionId)) {
+            if (!$session instanceof Session || !$this->sessionAccessHelper->canManageId($sessionId)) {
                 continue;
             }
             $canEdit = $this->editable($session, $url);
@@ -347,13 +356,13 @@ final class SessionHrmController extends AbstractController
         $connection = $this->em->getConnection();
 
         try {
-            $connection->transactional(static function () use ($connection, $plan, $touched): void {
+            $connection->transactional(function () use ($connection, $plan, $touched): void {
                 foreach ($plan as $id => $change) {
-                    SessionManager::unsubscribeDrhFromSessions($id, $change['remove']);
-                    SessionManager::subscribeDrhToSessions($id, $change['add']);
+                    $this->sessionSubscriptions->unassignHrm($id, $change['remove']);
+                    $this->sessionSubscriptions->assignHrm($id, $change['add']);
                 }
                 foreach ($touched as $id) {
-                    // Same counter definition as SessionManager::subscribeUsersToSession().
+                    // Same counter definition as SessionSubscriptionWriter::subscribeStudents().
                     $connection->executeStatement('UPDATE session SET nbr_users = (SELECT COUNT(*) FROM session_rel_user WHERE session_id = ?) WHERE id = ?', [$id, $id]);
                 }
             });

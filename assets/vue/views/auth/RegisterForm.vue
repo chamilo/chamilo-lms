@@ -5,7 +5,7 @@
   >
     <div
       v-if="isLoading"
-      class="text-center text-gray-50"
+      class="text-center text-gray-90"
     >
       {{ t("Loading") }}
     </div>
@@ -32,13 +32,12 @@
     />
 
     <!-- The form data could not be loaded: say so instead of leaving a blank page -->
-    <div
+    <BaseMessage
       v-else-if="!data"
-      class="rounded-lg bg-red-100 p-4 text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ generalError || t("Error") }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else-if="data"
@@ -67,20 +66,21 @@
         />
       </div>
 
-      <div
+      <BaseMessage
         v-if="data.approvalNotice"
-        class="mb-4 rounded-lg bg-blue-100 p-3 text-blue-700"
+        class="mb-4"
+        type="info"
       >
         {{ data.approvalNotice }}
-      </div>
+      </BaseMessage>
 
-      <div
+      <BaseMessage
         v-if="generalError"
-        class="mb-4 rounded-lg bg-red-100 p-3 text-red-700"
-        role="alert"
+        class="mb-4"
+        type="danger"
       >
         {{ generalError }}
-      </div>
+      </BaseMessage>
 
       <div class="flex flex-col gap-4">
         <!-- Role selector: only when teacher self-registration is allowed -->
@@ -93,7 +93,7 @@
               class="flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 p-4 text-center font-semibold transition focus-within:ring-2 focus-within:ring-primary"
               :class="
                 form.status === role.value
-                  ? 'border-primary bg-primary/10 text-primary'
+                  ? 'border-primary bg-info-light text-gray-90'
                   : 'border-gray-25 bg-white text-gray-90 hover:border-primary'
               "
             >
@@ -115,7 +115,7 @@
 
         <div
           v-if="data.twoNamesHelp"
-          class="text-sm text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ t("Insert your two names") }}
         </div>
@@ -203,12 +203,12 @@
           >
           <ul
             v-if="data.password.strengthChecker && data.password.rules.length"
-            class="mt-2 text-sm"
+            class="mt-2 text-body-2"
           >
             <li
               v-for="rule in data.password.rules"
               :key="rule.helpText"
-              :class="passwordRuleMet(rule) ? 'text-green-700' : 'text-gray-50'"
+              :class="passwordRuleMet(rule) ? 'text-success' : 'text-gray-90'"
             >
               <BaseIcon :icon="passwordRuleMet(rule) ? 'check' : 'alert-circle'" />
               {{ rule.helpText }}
@@ -347,7 +347,7 @@
         >
           <div
             v-if="condition.textArea"
-            class="mb-2 max-h-40 overflow-y-auto rounded-lg border border-gray-25 p-2 text-sm"
+            class="mb-2 max-h-40 overflow-y-auto rounded-lg border border-gray-25 p-2 text-body-2"
           >
             {{ condition.textArea }}
           </div>
@@ -370,7 +370,7 @@
           class="rounded-lg border border-gray-25 p-3"
         >
           <h2 class="mb-2 font-semibold">{{ t("Terms and Conditions") }}</h2>
-          <div class="mb-2 max-h-60 overflow-y-auto text-sm">
+          <div class="mb-2 max-h-60 overflow-y-auto text-body-2">
             <div
               v-for="section in data.legal.sections"
               :key="section.title"
@@ -424,12 +424,12 @@
         </div>
 
         <!-- Double validation: the first click reveals the confirmation message -->
-        <div
+        <BaseMessage
           v-if="data.doubleValidation && validated"
-          class="rounded-lg bg-blue-100 p-3 text-blue-700"
+          type="info"
         >
           {{ t("You confirm that you really want to subscribe to this platform.") }}
-        </div>
+        </BaseMessage>
 
         <div class="flex gap-2">
           <BaseButton
@@ -469,6 +469,7 @@ import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useRegistrationExtraFields } from "../../composables/auth/registrationExtraFields"
 
 const { t } = useI18n()

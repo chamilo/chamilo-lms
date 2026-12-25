@@ -1,127 +1,100 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar class="mb-4 border-b border-gray-25 bg-white">
-      <template #start>
-        <BaseButton
-          icon="back"
-          :label="t('Back')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="backRoute"
-        />
-        <BaseButton
-          v-if="result.canComment"
-          icon="comment"
-          :label="t('Add a new comment')"
-          only-icon
-          size="large"
-          type="success"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="openCommentDialog()"
-        />
-      </template>
-
-      <template #end>
-        <BaseButton
-          v-if="result.item.canEdit"
-          icon="pencil"
-          :label="t('Edit')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          :route="editRoute"
-        />
-        <BaseButton
-          v-if="result.item.canChangeVisibility"
-          icon="eye-on"
-          :label="t('Visibility')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="openVisibilityDialog('item', result.item)"
-        />
-        <BaseButton
-          v-if="result.item.canHighlight"
-          icon="trophy"
-          :label="t('Highlighted')"
-          only-icon
-          size="large"
-          :type="result.item.isHighlighted ? 'primary' : 'primary-text'"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="performItemAction('toggle_highlight')"
-        />
-        <BaseButton
-          v-if="result.item.canQualify"
-          icon="gradebook"
-          :label="t('Score')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="openScoreDialog('item', result.item)"
-        />
-        <BaseButton
-          v-if="result.item.canCopyToOwn"
-          icon="copy"
-          :label="t('Copy to my portfolio')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="performItemAction('copy_to_own')"
-        />
-        <BaseButton
-          v-if="result.item.canCopyToStudent"
-          icon="assign-users"
-          :label="t('Copy to students')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="openCopyDialog('item', result.item)"
-        />
-        <BaseButton
-          v-if="result.item.canUseAsTemplate"
-          icon="copy"
-          :label="t('Template')"
-          only-icon
-          size="large"
-          type="primary-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="performItemAction('toggle_template')"
-        />
-        <BaseButton
-          v-if="result.item.canDelete"
-          icon="delete"
-          :label="t('Delete')"
-          only-icon
-          size="large"
-          type="danger-text"
-          class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-          @click="confirmDeleteItem"
-        />
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="result.item.title || t('Portfolio')">
+      <BaseButton
+        icon="back"
+        :label="t('Back')"
+        only-icon
+        type="tertiary-alternative-text"
+        :route="backRoute"
+      />
+      <BaseButton
+        v-if="result.canComment"
+        icon="comment"
+        :label="t('Add a new comment')"
+        type="success"
+        @click="openCommentDialog()"
+      />
+      <BaseButton
+        v-if="result.item.canEdit"
+        icon="pencil"
+        :label="t('Edit')"
+        only-icon
+        type="secondary-text"
+        :route="editRoute"
+      />
+      <BaseButton
+        v-if="result.item.canChangeVisibility"
+        icon="eye-on"
+        :label="t('Visibility')"
+        only-icon
+        type="primary-text"
+        @click="openVisibilityDialog('item', result.item)"
+      />
+      <BaseButton
+        v-if="result.item.canHighlight"
+        icon="trophy"
+        :label="t('Highlighted')"
+        only-icon
+        :type="result.item.isHighlighted ? 'success-text' : 'primary-text'"
+        @click="performItemAction('toggle_highlight')"
+      />
+      <BaseButton
+        v-if="result.item.canQualify"
+        icon="gradebook"
+        :label="t('Score')"
+        only-icon
+        type="primary-text"
+        @click="openScoreDialog('item', result.item)"
+      />
+      <BaseButton
+        v-if="result.item.canCopyToOwn"
+        icon="copy"
+        :label="t('Copy to my portfolio')"
+        only-icon
+        type="primary-text"
+        @click="performItemAction('copy_to_own')"
+      />
+      <BaseButton
+        v-if="result.item.canCopyToStudent"
+        icon="assign-users"
+        :label="t('Copy to students')"
+        only-icon
+        type="primary-text"
+        @click="openCopyDialog('item', result.item)"
+      />
+      <BaseButton
+        v-if="result.item.canUseAsTemplate"
+        icon="copy"
+        :label="t('Template')"
+        only-icon
+        type="primary-text"
+        @click="performItemAction('toggle_template')"
+      />
+      <BaseButton
+        v-if="result.item.canDelete"
+        icon="delete"
+        :label="t('Delete')"
+        only-icon
+        type="danger-text"
+        @click="confirmDeleteItem"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
     <template v-else>
       <BaseCard>
@@ -133,24 +106,19 @@
               size="large"
             />
             <div class="min-w-0 flex-1">
-              <h1 class="break-words text-xl font-semibold text-gray-90">
-                {{ result.item.title }}
-              </h1>
-              <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500">
+              <div class="mt-1 flex flex-wrap items-center gap-2 text-body-2 text-gray-90">
                 <span>{{ result.item.author?.fullName }}</span>
                 <span>·</span>
                 <span>{{ formatDate(result.item.createdAt) }}</span>
-                <span
+                <BaseTag
                   v-if="result.item.category"
-                  class="rounded-full bg-gray-15 px-2 py-0.5 text-xs"
-                >
-                  {{ result.item.category.label }}
-                </span>
+                  :label="result.item.category.label"
+                  type="neutral"
+                />
                 <BaseIcon
                   v-if="result.item.isHighlighted"
                   icon="trophy"
                   size="small"
-                  :tooltip="t('Highlighted')"
                 />
               </div>
             </div>
@@ -167,23 +135,24 @@
           v-if="result.item.tags?.length"
           class="mt-4 flex flex-wrap gap-2"
         >
-          <span
+          <BaseTag
             v-for="tag in result.item.tags"
             :key="tag.id"
-            class="inline-flex items-center gap-1 rounded-full bg-gray-15 px-2.5 py-1 text-xs text-gray-700"
-          >
-            <BaseIcon icon="tag-outline" size="small" />
-            {{ tag.label }}
-          </span>
+            :label="tag.label"
+            icon="tag-outline"
+            type="neutral"
+          />
         </div>
 
         <div
           v-if="result.item.attachments?.length"
-          class="mt-4 border-t border-gray-20 pt-4"
+          class="mt-4"
         >
-          <h2 class="mb-2 text-sm font-semibold text-gray-90">
-            {{ t("Attachments") }}
-          </h2>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Attachments')"
+            size="3"
+          />
           <div class="space-y-2">
             <div
               v-for="attachment in result.item.attachments"
@@ -192,7 +161,7 @@
             >
               <a
                 :href="attachment.downloadUrl"
-                class="inline-flex min-w-0 items-center gap-1 truncate text-sm text-primary hover:underline"
+                class="inline-flex min-w-0 items-center gap-1 truncate text-body-2 text-primary hover:underline"
               >
                 <BaseIcon icon="attachment" size="small" />
                 {{ attachment.filename }}
@@ -210,10 +179,8 @@
           </div>
         </div>
 
-        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-gray-20 pt-3 text-xs text-gray-500">
-          <span v-if="result.item.updatedAt">
-            {{ t("Updated at") }}: {{ formatDate(result.item.updatedAt) }}
-          </span>
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-caption text-gray-90">
+          <span v-if="result.item.updatedAt"> {{ t("Updated at") }}: {{ formatDate(result.item.updatedAt) }} </span>
           <span>{{ result.item.commentsCount }} {{ t("Comments") }}</span>
           <span v-if="result.item.score !== null && result.item.score !== undefined">
             {{ t("Score") }}: {{ result.item.score }}<template v-if="result.maxScore > 0"> / {{ result.maxScore }}</template>
@@ -226,22 +193,15 @@
       </BaseCard>
 
       <section class="space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ t("Comments") }}
-          </h2>
-          <BaseButton
-            v-if="result.canComment"
-            icon="comment"
-            :label="t('Add a new comment')"
-            type="primary"
-            @click="openCommentDialog()"
-          />
-        </div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Comments')"
+          size="3"
+        />
 
         <div
           v-if="result.comments.length === 0"
-          class="rounded-xl border border-gray-20 bg-white px-6 py-8 text-center text-sm italic text-gray-500 shadow-sm"
+          class="py-6 text-center italic text-gray-90"
         >
           {{ t("No data available") }}
         </div>
@@ -437,9 +397,11 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseUserAvatar from "../../components/basecomponents/BaseUserAvatar.vue"
 import PortfolioCommentTree from "../../components/portfolio/PortfolioCommentTree.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
 import portfolioService from "../../services/portfolioService"

@@ -11,8 +11,14 @@ use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Enums\CourseGroupTool;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseGroupMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseGroupToolAccessHelper;
 use Chamilo\CoreBundle\Helpers\IsAllowedToEditHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupExchange;
+use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupSettings;
+use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
@@ -23,17 +29,17 @@ use Chamilo\CourseBundle\Repository\CGroupRepository;
 use CourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use GroupManager;
+use InvalidArgumentException;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use UserGroupModel;
 
 use const INVITEE;
-use const PHP_INT_MAX;
 
 final readonly class CourseGroupManager
 {
@@ -48,6 +54,12 @@ final readonly class CourseGroupManager
         private CForumRepository $forumRepository,
         private CourseGroupToolAccessHelper $groupToolAccess,
         private IsAllowedToEditHelper $editAccess,
+        private TranslatorInterface $translator,
+        private UserHelper $userHelper,
+        private NameConventionHelper $nameConventionHelper,
+        private CourseGroupMembershipHelper $groupMembership,
+        private CourseGroupWriter $groupWriter,
+        private CourseGroupExchange $groupExchange,
     ) {}
 
     /**
@@ -185,39 +197,28 @@ final readonly class CourseGroupManager
         /** @var CGroup[] $groups */
         $groups = $groupQueryBuilder->getQuery()->getResult();
 
-        $categoryQueryBuilder = $this->categoryRepository->getResourcesByCourse($course, $session);
-
-        /** @var CGroupCategory[] $categories */
-        $categories = $categoryQueryBuilder->getQuery()->getResult();
+        $categories = $this->getCategories($course, $session);
         if ([] === $categories && $allowCategories && $canManage) {
-            GroupManager::create_category(
-                get_lang('Default groups'),
+            $this->groupWriter->createCategory(
+                $this->translator->trans('Default groups'),
                 '',
-                CGroup::TOOL_NOT_AVAILABLE,
-                CGroup::TOOL_NOT_AVAILABLE,
-                CGroup::TOOL_NOT_AVAILABLE,
-                CGroup::TOOL_NOT_AVAILABLE,
-                CGroup::TOOL_NOT_AVAILABLE,
-                CGroup::TOOL_NOT_AVAILABLE,
-                CGroup::TOOL_NOT_AVAILABLE,
-                false,
-                false,
+                new CourseGroupSettings(
+                    docState: CGroup::TOOL_NOT_AVAILABLE,
+                    workState: CGroup::TOOL_NOT_AVAILABLE,
+                    calendarState: CGroup::TOOL_NOT_AVAILABLE,
+                    announcementsState: CGroup::TOOL_NOT_AVAILABLE,
+                    forumState: CGroup::TOOL_NOT_AVAILABLE,
+                    wikiState: CGroup::TOOL_NOT_AVAILABLE,
+                    chatState: CGroup::TOOL_NOT_AVAILABLE,
+                    maxStudent: 1,
+                ),
                 1,
+                $course,
+                $session,
             );
-
-            /** @var CGroupCategory[] $categories */
-            $categories = $this->categoryRepository->getResourcesByCourse($course, $session)->getQuery()->getResult();
+            $categories = $this->getCategories($course, $session);
         }
         $categoryCount = \count($categories);
-        $categoryOrder = [];
-        foreach (GroupManager::get_categories($course) as $position => $categoryData) {
-            $categoryOrder[(int) ($categoryData['iid'] ?? 0)] = $position;
-        }
-        usort(
-            $categories,
-            static fn (CGroupCategory $first, CGroupCategory $second): int => ($categoryOrder[(int) $first->getIid()] ?? PHP_INT_MAX)
-            <=> ($categoryOrder[(int) $second->getIid()] ?? PHP_INT_MAX)
-        );
 
         $categoryItems = [];
         $categoryMap = [];
@@ -248,10 +249,11 @@ final readonly class CourseGroupManager
         ];
 
         foreach ($groups as $group) {
-            $canBrowse = $canManage || ($currentUser instanceof User && GroupManager::userHasAccessToBrowse(
-                $currentUserId,
+            $canBrowse = $canManage || ($currentUser instanceof User && $this->canBrowse(
+                $currentUser,
                 $group,
-                $session?->getId() ?? 0,
+                $course,
+                $session,
             ));
             if (!$canBrowse && $hideGroupsWithoutAvailableTools) {
                 continue;
@@ -330,7 +332,7 @@ final readonly class CourseGroupManager
                 continue;
             }
             $members = $this->getSubscribedUsers($group, $course);
-            $tutors = GroupManager::getTutors(['iid' => (int) $group->getIid()]);
+            $tutors = $this->getTutors($group);
             $searchText = $group->getTitle().' '.implode(' ', array_map(
                 static fn (array $user): string => (string) ($user['complete_name'] ?? $user['username'] ?? ''),
                 array_merge($tutors, $members),
@@ -383,15 +385,15 @@ final readonly class CourseGroupManager
         $allowDocumentAccess = $this->isEnabled(
             $this->settingsManager->getSetting('document.group_document_access', true),
         );
-        $linkedClass = $group instanceof CGroup ? GroupManager::get_usergroup_link($group) : null;
+        $linkedClass = $group instanceof CGroup ? $this->groupMembership->getLinkedClass($group) : null;
         $canManage = $this->canManage($course, $session);
 
         $categories = [];
         if ($allowCategories) {
-            foreach (GroupManager::get_categories($course) as $category) {
+            foreach ($this->getCategories($course, $session) as $category) {
                 $categories[] = [
-                    'id' => (int) $category['iid'],
-                    'label' => (string) $category['title'],
+                    'id' => (int) $category->getIid(),
+                    'label' => $category->getTitle(),
                 ];
             }
             if ($selectedCategoryId <= 0 && [] !== $categories) {
@@ -473,37 +475,16 @@ final readonly class CourseGroupManager
         $categoryId = (int) $data->categoryId;
         $allowCategories = $this->isEnabled($this->settingsManager->getSetting('allow_group_categories', true));
         if ($allowCategories && $categoryId <= 0) {
-            $categoryData = GroupManager::get_categories($course);
-            $categoryId = (int) ($categoryData[0]['iid'] ?? 0);
+            $categoryId = (int) ($this->getCategories($course, $session)[0] ?? null)?->getIid();
         }
         if ($categoryId > 0) {
             $this->findCategory($categoryId, $course, $session);
         }
         if ($groupId <= 0) {
-            $createdId = (int) GroupManager::create_group($title, $categoryId, 0, $maxStudent);
-            if ($createdId <= 0) {
-                throw new BadRequestHttpException('The group could not be created.');
-            }
-            $groupId = $createdId;
+            $groupId = (int) $this->groupWriter->createGroup($title, $categoryId, $maxStudent, $course, $session)->getIid();
         }
 
-        GroupManager::set_group_properties(
-            $groupId,
-            $title,
-            (string) $data->description,
-            $maxStudent,
-            $this->normalizeToolState((int) $data->docState),
-            $this->normalizeToolState((int) $data->workState),
-            $this->normalizeToolState((int) $data->calendarState),
-            $this->normalizeToolState((int) $data->announcementsState, true),
-            $this->normalizeToolState((int) $data->forumState),
-            $this->normalizeToolState((int) $data->wikiState),
-            $this->normalizeToolState((int) $data->chatState),
-            (bool) $data->selfRegistrationAllowed,
-            (bool) $data->selfUnregistrationAllowed,
-            $categoryId,
-            max(0, min(2, (int) $data->documentAccess)),
-        );
+        $this->groupWriter->updateGroup($groupId, $title, (string) $data->description, $this->readSettings($data), $categoryId);
 
         return $groupId;
     }
@@ -523,28 +504,24 @@ final readonly class CourseGroupManager
             throw new AccessDeniedHttpException('Creating group categories is disabled.');
         }
 
-        $categoryData = [];
-        if ($categoryId > 0) {
-            $this->findCategory($categoryId, $course, $session);
-            $categoryData = GroupManager::get_category($categoryId, $course->getCode());
-        }
+        $category = $categoryId > 0 ? $this->findCategory($categoryId, $course, $session) : null;
 
         return [
             'categoryId' => $categoryId,
-            'title' => (string) ($categoryData['title'] ?? ''),
-            'description' => (string) ($categoryData['description'] ?? ''),
-            'groupsPerUser' => (int) ($categoryData['groups_per_user'] ?? 1),
-            'maxStudent' => (int) ($categoryData['max_student'] ?? 0),
-            'selfRegistrationAllowed' => 1 === (int) ($categoryData['self_reg_allowed'] ?? 0),
-            'selfUnregistrationAllowed' => 1 === (int) ($categoryData['self_unreg_allowed'] ?? 0),
-            'docState' => (int) ($categoryData['doc_state'] ?? CGroup::TOOL_PRIVATE),
-            'workState' => (int) ($categoryData['work_state'] ?? CGroup::TOOL_PRIVATE),
-            'calendarState' => (int) ($categoryData['calendar_state'] ?? CGroup::TOOL_PRIVATE),
-            'announcementsState' => (int) ($categoryData['announcements_state'] ?? CGroup::TOOL_PRIVATE),
-            'forumState' => (int) ($categoryData['forum_state'] ?? CGroup::TOOL_PRIVATE),
-            'wikiState' => (int) ($categoryData['wiki_state'] ?? CGroup::TOOL_PRIVATE),
-            'chatState' => (int) ($categoryData['chat_state'] ?? CGroup::TOOL_PRIVATE),
-            'documentAccess' => (int) ($categoryData['document_access'] ?? 0),
+            'title' => (string) $category?->getTitle(),
+            'description' => (string) $category?->getDescription(),
+            'groupsPerUser' => (int) ($category?->getGroupsPerUser() ?? 1),
+            'maxStudent' => (int) $category?->getMaxStudent(),
+            'selfRegistrationAllowed' => (bool) $category?->getSelfRegAllowed(),
+            'selfUnregistrationAllowed' => (bool) $category?->getSelfUnregAllowed(),
+            'docState' => $category?->getDocState() ?? CGroup::TOOL_PRIVATE,
+            'workState' => $category?->getWorkState() ?? CGroup::TOOL_PRIVATE,
+            'calendarState' => $category?->getCalendarState() ?? CGroup::TOOL_PRIVATE,
+            'announcementsState' => $category?->getAnnouncementsState() ?? CGroup::TOOL_PRIVATE,
+            'forumState' => $category?->getForumState() ?? CGroup::TOOL_PRIVATE,
+            'wikiState' => $category?->getWikiState() ?? CGroup::TOOL_PRIVATE,
+            'chatState' => $category?->getChatState() ?? CGroup::TOOL_PRIVATE,
+            'documentAccess' => (int) $category?->getDocumentAccess(),
             'allowDocumentAccess' => $this->isEnabled(
                 $this->settingsManager->getSetting('document.group_category_document_access', true),
             ),
@@ -574,40 +551,22 @@ final readonly class CourseGroupManager
             throw new BadRequestHttpException('The maximum number of groups per user must be between 1 and 10, or All.');
         }
         if ($categoryId > 0
-            && GroupManager::GROUP_PER_MEMBER_NO_LIMIT !== $groupsPerUser
-            && GroupManager::get_current_max_groups_per_user($categoryId, $course->getCode()) > $groupsPerUser
+            && CourseGroupMembershipHelper::NO_LIMIT !== $groupsPerUser
+            && $this->groupMembership->getMaxGroupsOfOneUser($categoryId) > $groupsPerUser
         ) {
             throw new BadRequestHttpException('The proposed group limit is lower than the number of groups currently assigned to a user.');
         }
 
-        $arguments = [
-            $title,
-            (string) $data->description,
-            $this->normalizeToolState((int) $data->docState),
-            $this->normalizeToolState((int) $data->workState),
-            $this->normalizeToolState((int) $data->calendarState),
-            $this->normalizeToolState((int) $data->announcementsState, true),
-            $this->normalizeToolState((int) $data->forumState),
-            $this->normalizeToolState((int) $data->wikiState),
-            $this->normalizeToolState((int) $data->chatState),
-            (bool) $data->selfRegistrationAllowed,
-            (bool) $data->selfUnregistrationAllowed,
-            max(0, (int) $data->maxStudent),
-            $groupsPerUser,
-            max(0, min(2, (int) $data->documentAccess)),
-        ];
-
+        $settings = $this->readSettings($data);
         if ($categoryId <= 0) {
-            $createdId = (int) GroupManager::create_category(...$arguments);
-            if ($createdId <= 0) {
-                throw new BadRequestHttpException('The category could not be created.');
-            }
-
-            return $createdId;
+            return (int) $this->groupWriter
+                ->createCategory($title, (string) $data->description, $settings, $groupsPerUser, $course, $session)
+                ->getIid()
+            ;
         }
 
         $this->findCategory($categoryId, $course, $session);
-        GroupManager::update_category($categoryId, ...$arguments);
+        $this->groupWriter->updateCategory($categoryId, $title, (string) $data->description, $settings, $groupsPerUser, $course, $session);
 
         return $categoryId;
     }
@@ -622,13 +581,13 @@ final readonly class CourseGroupManager
         $this->assertCanManageGroup($group, $course, $session);
 
         $isTutorMode = 'tutors' === $mode;
-        $linkedClass = GroupManager::get_usergroup_link($group);
+        $linkedClass = $this->groupMembership->getLinkedClass($group);
         $selectedIds = array_values($isTutorMode
-            ? array_map(static fn (array $item): int => (int) $item['user_id'], GroupManager::getTutors(['iid' => (int) $group->getIid()]))
+            ? array_map(static fn (array $item): int => (int) $item['user_id'], $this->getTutors($group))
             : array_map(static fn (array $item): int => (int) $item['user_id'], $this->getSubscribedUsers($group, $course)));
         $excludedIds = array_values($isTutorMode
             ? array_map(static fn (array $item): int => (int) $item['user_id'], $this->getSubscribedUsers($group, $course))
-            : array_map(static fn (array $item): int => (int) $item['user_id'], GroupManager::getTutors(['iid' => (int) $group->getIid()])));
+            : array_map(static fn (array $item): int => (int) $item['user_id'], $this->getTutors($group)));
 
         $users = CourseManager::get_user_list_from_course_code(
             $course->getCode(),
@@ -717,7 +676,7 @@ final readonly class CourseGroupManager
         if ([] !== array_diff($selectedIds, $allowedIds)) {
             throw new AccessDeniedHttpException('One or more selected users are not available in this course context.');
         }
-        if ('members' === $mode && GroupManager::isGroupLinkedToUsergroup($group)) {
+        if ('members' === $mode && null !== $this->groupMembership->getLinkedClass($group)) {
             throw new AccessDeniedHttpException('Members of a class-linked group cannot be changed manually.');
         }
         if ('members' === $mode && $group->getMaxStudent() > 0 && \count($selectedIds) > $group->getMaxStudent()) {
@@ -729,11 +688,11 @@ final readonly class CourseGroupManager
                 static fn (array $item): int => (int) $item['user_id'],
                 $this->getSubscribedUsers($group, $course),
             );
-            $category = GroupManager::get_category_from_group((int) $group->getIid(), $course->getCode());
-            $groupsPerUser = (int) ($category['groups_per_user'] ?? GroupManager::GROUP_PER_MEMBER_NO_LIMIT);
-            if (GroupManager::GROUP_PER_MEMBER_NO_LIMIT !== $groupsPerUser) {
+            $category = $group->getCategory();
+            $groupsPerUser = (int) $category?->getGroupsPerUser();
+            if (CourseGroupMembershipHelper::NO_LIMIT !== $groupsPerUser) {
                 foreach (array_diff($selectedIds, $currentMemberIds) as $userId) {
-                    if (GroupManager::user_in_number_of_groups($userId, (int) ($category['iid'] ?? 0)) >= $groupsPerUser) {
+                    if ($this->groupMembership->countGroupsOfUser($userId, (int) $category?->getIid()) >= $groupsPerUser) {
                         throw new BadRequestHttpException('One or more selected users already reached the maximum number of groups allowed in this category.');
                     }
                 }
@@ -741,18 +700,14 @@ final readonly class CourseGroupManager
         }
 
         if ('tutors' === $mode) {
-            GroupManager::unsubscribe_all_tutors($groupId);
-            if ([] !== $selectedIds) {
-                GroupManager::subscribeTutors($selectedIds, $group, (int) $course->getId());
-            }
+            $this->groupMembership->removeAllTutors($groupId);
+            $this->groupMembership->addTutors($selectedIds, $group, (int) $course->getId());
 
             return;
         }
 
-        GroupManager::unsubscribeAllUsers($groupId);
-        if ([] !== $selectedIds) {
-            GroupManager::subscribeUsers($selectedIds, $group, (int) $course->getId());
-        }
+        $this->groupMembership->removeAllMembers($groupId);
+        $this->groupMembership->addMembers($selectedIds, $group, (int) $course->getId());
 
         $savedIds = array_map(
             static fn (array $item): int => (int) $item['user_id'],
@@ -781,7 +736,7 @@ final readonly class CourseGroupManager
 
         $userId = (int) $user->getId();
         $canManage = $this->canManage($course, $session) || $group->hasTutor($user);
-        if (!$canManage && !GroupManager::userHasAccessToBrowse($userId, $group, $session?->getId() ?? 0)) {
+        if (!$canManage && !$this->canBrowse($user, $group, $course, $session)) {
             throw new AccessDeniedHttpException('You are not allowed to browse this group.');
         }
 
@@ -869,12 +824,12 @@ final readonly class CourseGroupManager
             'title' => $group->getTitle(),
             'description' => (string) $group->getDescription(),
             'canManage' => $canManage,
-            'canSelfRegister' => GroupManager::is_self_registration_allowed($userId, $group),
-            'canSelfUnregister' => GroupManager::is_self_unregistration_allowed($userId, $group),
+            'canSelfRegister' => $this->groupMembership->canSelfRegister($userId, $group, (int) $course->getId()),
+            'canSelfUnregister' => $this->groupMembership->canSelfUnregister($userId, $group, (int) $course->getId()),
             'tools' => $tools,
             'tutors' => array_values(array_map(
                 fn (array $item): array => $this->normalizeLegacyUser($item),
-                GroupManager::getTutors(['iid' => (int) $group->getIid()]),
+                $this->getTutors($group),
             )),
             'members' => array_values(array_map(
                 fn (array $item): array => $this->normalizeLegacyUser($item)
@@ -899,15 +854,8 @@ final readonly class CourseGroupManager
             if ($categoryId > 0) {
                 $this->findCategory($categoryId, $course, $session);
             }
-            $groupId = (int) GroupManager::create_group(
-                $title,
-                $categoryId,
-                0,
-                max(0, (int) ($groupData['maxStudent'] ?? 0)),
-            );
-            if ($groupId > 0) {
-                $ids[] = $groupId;
-            }
+            $places = max(0, (int) ($groupData['maxStudent'] ?? 0));
+            $ids[] = (int) $this->groupWriter->createGroup($title, $categoryId, $places, $course, $session)->getIid();
         }
 
         return $ids;
@@ -921,7 +869,7 @@ final readonly class CourseGroupManager
         if ($numberOfGroups <= 0) {
             throw new BadRequestHttpException('The number of groups must be greater than zero.');
         }
-        GroupManager::create_subgroups($baseGroupId, $numberOfGroups);
+        $this->groupWriter->createSubgroups($baseGroupId, $numberOfGroups, $course, $session);
     }
 
     public function createClassGroups(int $categoryId, array $classIds, bool $consistentLink): array
@@ -945,8 +893,8 @@ final readonly class CourseGroupManager
         }
 
         return $consistentLink
-            ? array_values(array_map('intval', GroupManager::create_usergroup_consistent_groups($categoryId, $classIds)))
-            : array_values(array_map('intval', GroupManager::create_class_groups($categoryId, $classIds)));
+            ? $this->groupWriter->createGroupsLinkedToClasses($categoryId, $classIds, $course, $session)
+            : $this->groupWriter->createGroupsFromClasses($categoryId, $classIds, $course, $session);
     }
 
     public function deleteGroups(array $groupIds): array
@@ -956,7 +904,7 @@ final readonly class CourseGroupManager
         $affected = [];
         foreach ($this->normalizeIds($groupIds) as $groupId) {
             $group = $this->findGroup($groupId, $course, $session);
-            GroupManager::deleteGroup($group);
+            $this->groupWriter->deleteGroup($group);
             $affected[] = $groupId;
         }
 
@@ -970,7 +918,7 @@ final readonly class CourseGroupManager
         $affected = [];
         foreach ($this->normalizeIds($groupIds) as $groupId) {
             $this->findGroup($groupId, $course, $session);
-            GroupManager::unsubscribeAllUsers($groupId);
+            $this->groupMembership->removeAllMembers($groupId);
             $affected[] = $groupId;
         }
 
@@ -984,7 +932,7 @@ final readonly class CourseGroupManager
         $affected = [];
         foreach ($this->normalizeIds($groupIds) as $groupId) {
             $group = $this->findGroup($groupId, $course, $session);
-            GroupManager::fillGroupWithUsers($group);
+            $this->groupWriter->fillGroup($group, $course, $session);
             $affected[] = $groupId;
         }
 
@@ -996,7 +944,7 @@ final readonly class CourseGroupManager
         [$course, $session] = $this->resolveContext();
         $this->assertCanManage($course, $session);
         $group = $this->findGroup($groupId, $course, $session);
-        $visible ? GroupManager::setVisible($group) : GroupManager::setInvisible($group);
+        $this->groupWriter->setVisible($group, $visible);
     }
 
     public function selfRegister(int $groupId): void
@@ -1005,10 +953,10 @@ final readonly class CourseGroupManager
         $this->assertCanRead($course, $session);
         $group = $this->findGroup($groupId, $course, $session);
         $user = $this->security->getUser();
-        if (!$user instanceof User || !GroupManager::is_self_registration_allowed((int) $user->getId(), $group)) {
+        if (!$user instanceof User || !$this->groupMembership->canSelfRegister((int) $user->getId(), $group, (int) $course->getId())) {
             throw new AccessDeniedHttpException('Self-registration is not allowed for this group.');
         }
-        GroupManager::subscribeUsers((int) $user->getId(), $group, (int) $course->getId());
+        $this->groupMembership->addMembers([(int) $user->getId()], $group, (int) $course->getId());
     }
 
     public function selfUnregister(int $groupId): void
@@ -1017,10 +965,10 @@ final readonly class CourseGroupManager
         $this->assertCanRead($course, $session);
         $group = $this->findGroup($groupId, $course, $session);
         $user = $this->security->getUser();
-        if (!$user instanceof User || !GroupManager::is_self_unregistration_allowed((int) $user->getId(), $group)) {
+        if (!$user instanceof User || !$this->groupMembership->canSelfUnregister((int) $user->getId(), $group, (int) $course->getId())) {
             throw new AccessDeniedHttpException('Self-unregistration is not allowed for this group.');
         }
-        GroupManager::unsubscribeUsers((int) $user->getId(), $group, (int) $course->getId());
+        $this->groupMembership->removeMembers([(int) $user->getId()], $group, (int) $course->getId());
     }
 
     public function deleteCategory(int $categoryId): void
@@ -1033,11 +981,11 @@ final readonly class CourseGroupManager
         if (!$this->isEnabled($this->settingsManager->getSetting('allow_group_categories', true))) {
             throw new AccessDeniedHttpException('Group categories are disabled.');
         }
-        $this->findCategory($categoryId, $course, $session);
-        if (\count(GroupManager::get_categories($course)) <= 1) {
+        $category = $this->findCategory($categoryId, $course, $session);
+        if (\count($this->getCategories($course, $session)) <= 1) {
             throw new BadRequestHttpException('You cannot delete the last category.');
         }
-        GroupManager::delete_category($categoryId, $course->getCode());
+        $this->groupWriter->deleteCategory($category);
     }
 
     public function moveCategory(int $categoryId, int $otherCategoryId): void
@@ -1050,9 +998,12 @@ final readonly class CourseGroupManager
         if (!$this->isEnabled($this->settingsManager->getSetting('allow_group_categories', true))) {
             throw new AccessDeniedHttpException('Group categories are disabled.');
         }
-        $this->findCategory($categoryId, $course, $session);
-        $this->findCategory($otherCategoryId, $course, $session);
-        GroupManager::swap_category_order($categoryId, $otherCategoryId);
+        $this->groupWriter->swapCategories(
+            $this->findCategory($categoryId, $course, $session),
+            $this->findCategory($otherCategoryId, $course, $session),
+            $course,
+            $session,
+        );
     }
 
     public function removeClassLink(int $groupId): void
@@ -1060,7 +1011,7 @@ final readonly class CourseGroupManager
         [$course, $session] = $this->resolveContext();
         $this->assertCanManage($course, $session);
         $group = $this->findGroup($groupId, $course, $session);
-        if (!GroupManager::remove_group_consistent_link($group)) {
+        if (!$this->groupMembership->removeClassLink($group)) {
             throw new BadRequestHttpException('The class link could not be removed.');
         }
     }
@@ -1072,11 +1023,12 @@ final readonly class CourseGroupManager
     {
         [$course, $session] = $this->resolveContext();
         $this->assertCanManage($course, $session);
-        if ([] === $rows) {
-            throw new BadRequestHttpException('The CSV file is empty or invalid.');
-        }
 
-        return $this->sanitizeImportResult(GroupManager::importCategoriesAndGroupsFromArray($rows, $deleteMissing));
+        try {
+            return $this->groupExchange->import($rows, $deleteMissing, $course, $session);
+        } catch (InvalidArgumentException $exception) {
+            throw new BadRequestHttpException($exception->getMessage(), $exception);
+        }
     }
 
     /**
@@ -1086,11 +1038,50 @@ final readonly class CourseGroupManager
     {
         [$course, $session] = $this->resolveContext();
         $this->assertCanManage($course, $session);
-        if (null !== $groupId && $groupId > 0) {
-            $this->findGroup($groupId, $course, $session);
-        }
+        $group = null !== $groupId && $groupId > 0 ? $this->findGroup($groupId, $course, $session) : null;
 
-        return GroupManager::exportCategoriesAndGroupsToArray($groupId, $loadUsers);
+        return $this->groupExchange->export($course, $session, $group, $loadUsers);
+    }
+
+    /**
+     * @return CGroupCategory[] in the order set by the teacher
+     */
+    private function getCategories(Course $course, ?Session $session): array
+    {
+        return $this->categoryRepository
+            ->getResourcesByCourse($course, $session, null, null, true, true)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
+    /**
+     * Whether the user may enter the space of the group.
+     */
+    private function canBrowse(User $user, CGroup $group, Course $course, ?Session $session): bool
+    {
+        return $this->userHelper->isPlatformAdmin()
+            || $this->editAccess->check(coach: true, sessionCoach: true, course: $course, session: $session)
+            || $this->groupToolAccess->isCoachInSession($user, $course, $session)
+            || (null !== $session && $user->isHRM() && $session->hasUserInSession($user, Session::HRM))
+            || $this->groupToolAccess->canBrowse($user, $group);
+    }
+
+    private function readSettings(object $data): CourseGroupSettings
+    {
+        return new CourseGroupSettings(
+            docState: $this->normalizeToolState((int) $data->docState),
+            workState: $this->normalizeToolState((int) $data->workState),
+            calendarState: $this->normalizeToolState((int) $data->calendarState),
+            announcementsState: $this->normalizeToolState((int) $data->announcementsState, true),
+            forumState: $this->normalizeToolState((int) $data->forumState),
+            wikiState: $this->normalizeToolState((int) $data->wikiState),
+            chatState: $this->normalizeToolState((int) $data->chatState),
+            selfRegistrationAllowed: (bool) $data->selfRegistrationAllowed,
+            selfUnregistrationAllowed: (bool) $data->selfUnregistrationAllowed,
+            maxStudent: max(0, (int) $data->maxStudent),
+            documentAccess: max(0, min(2, (int) $data->documentAccess)),
+        );
     }
 
     private function assertCanManageGroup(CGroup $group, Course $course, ?Session $session): void
@@ -1119,8 +1110,8 @@ final readonly class CourseGroupManager
         int $currentUserId,
     ): array {
         $members = $this->getSubscribedUsers($group, $course);
-        $tutors = GroupManager::getTutors(['iid' => (int) $group->getIid()]);
-        $linkedClass = GroupManager::get_usergroup_link($group);
+        $tutors = $this->getTutors($group);
+        $linkedClass = $this->groupMembership->getLinkedClass($group);
         $isTutor = $this->legacyUserListContains($tutors, $currentUserId);
 
         return [
@@ -1155,8 +1146,8 @@ final readonly class CourseGroupManager
             'isTutor' => $isTutor,
             'canManage' => $canManage || $isTutor,
             'canBrowse' => $canBrowse,
-            'canSelfRegister' => GroupManager::is_self_registration_allowed($currentUserId, $group),
-            'canSelfUnregister' => GroupManager::is_self_unregistration_allowed($currentUserId, $group),
+            'canSelfRegister' => $this->groupMembership->canSelfRegister($currentUserId, $group, (int) $course->getId()),
+            'canSelfUnregister' => $this->groupMembership->canSelfUnregister($currentUserId, $group, (int) $course->getId()),
             'linkedToClass' => null !== $linkedClass,
             'linkedClassTitle' => null !== $linkedClass ? $linkedClass->getTitle() : '',
             'spaceUrl' => $this->buildGroupSpaceUrl($course, $session, (int) $group->getIid()),
@@ -1189,6 +1180,31 @@ final readonly class CourseGroupManager
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    private function normalizeUser(User $user): array
+    {
+        return [
+            'user_id' => (int) $user->getId(),
+            'firstname' => $user->getFirstname(),
+            'lastname' => $user->getLastname(),
+            'complete_name' => $this->nameConventionHelper->getCompleteName($user),
+            'active' => $user->isActive(),
+            'email' => $user->getEmail(),
+            'username' => $user->getUsername(),
+            'official_code' => (string) $user->getOfficialCode(),
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function getTutors(CGroup $group): array
+    {
+        return array_map($this->normalizeUser(...), $this->groupMembership->getTutors($group));
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     private function getSubscribedUsers(CGroup $group, Course $course): array
@@ -1202,19 +1218,10 @@ final readonly class CourseGroupManager
         foreach ($relations as $relation) {
             $user = $relation->getUser();
             $userId = (int) $user->getId();
-            $users[$userId] = [
-                'user_id' => $userId,
-                'firstname' => $user->getFirstname(),
-                'lastname' => $user->getLastname(),
-                'complete_name' => api_get_person_name($user->getFirstname(), $user->getLastname()),
-                'active' => $user->isActive(),
-                'email' => $user->getEmail(),
-                'username' => $user->getUsername(),
-                'official_code' => (string) $user->getOfficialCode(),
-            ];
+            $users[$userId] = $this->normalizeUser($user);
         }
 
-        $sortByFirstName = api_sort_by_first_name();
+        $sortByFirstName = $this->nameConventionHelper->isSortedByFirstName();
         uasort($users, static function (array $first, array $second) use ($sortByFirstName): int {
             if ($sortByFirstName) {
                 $comparison = strcasecmp((string) $first['firstname'], (string) $second['firstname']);
@@ -1248,31 +1255,6 @@ final readonly class CourseGroupManager
             'username' => (string) ($item['username'] ?? $userInfo['username'] ?? ''),
             'pictureUrl' => (string) ($userInfo['avatar'] ?? ''),
         ];
-    }
-
-    private function sanitizeImportResult(mixed $value): mixed
-    {
-        if ($value instanceof CGroup) {
-            return [
-                'id' => (int) $value->getIid(),
-                'title' => $value->getTitle(),
-            ];
-        }
-
-        if (\is_array($value)) {
-            $result = [];
-            foreach ($value as $key => $item) {
-                $result[$key] = $this->sanitizeImportResult($item);
-            }
-
-            return $result;
-        }
-
-        if (\is_object($value)) {
-            return method_exists($value, '__toString') ? (string) $value : $value::class;
-        }
-
-        return $value;
     }
 
     /**

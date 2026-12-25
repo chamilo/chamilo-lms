@@ -15,8 +15,10 @@ use Chamilo\CoreBundle\Entity\SettingsCurrent;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\SettingsManagerHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\LanguageRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Translation\SubLanguageCatalogue;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
@@ -34,7 +36,6 @@ use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
-use UserManager;
 
 use const LOG_PLATFORM_LANGUAGE;
 use const LOG_PLATFORM_LANGUAGE_CHANGE;
@@ -54,6 +55,8 @@ final class LanguageAdministrationController extends AbstractController
         private readonly SettingsManagerHelper $settingOverrides,
         private readonly SubLanguageCatalogue $catalogues,
         private readonly LoggerInterface $logger,
+        private readonly UserHelper $userHelper,
+        private readonly UserWriter $userWriter,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -124,7 +127,7 @@ final class LanguageAdministrationController extends AbstractController
                     $language->setAvailable($available);
                     if ($fallback) {
                         // User and course languages are global. This is only allowed after explicit confirmation.
-                        UserManager::update_all_user_languages($language->getIsocode(), $fallback->getIsocode());
+                        $this->userWriter->replaceLocale($language->getIsocode(), $fallback->getIsocode());
                         $this->em->createQueryBuilder()->update(Course::class, 'c')
                             ->set('c.courseLanguageEntity', ':fallback')
                             ->where('IDENTITY(c.courseLanguageEntity) = :language')
@@ -343,8 +346,8 @@ final class LanguageAdministrationController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settings->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
             throw $this->createAccessDeniedException();
         }

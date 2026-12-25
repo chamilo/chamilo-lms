@@ -131,7 +131,7 @@ class SessionCategory implements Stringable
         return $this->dateEnd;
     }
 
-    public function setDateEnd(DateTime $dateEnd): self
+    public function setDateEnd(?DateTime $dateEnd): self
     {
         $this->dateEnd = $dateEnd;
 

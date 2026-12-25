@@ -1,50 +1,19 @@
 <template>
-  <div class="blog-layout">
-    <SectionHeader :title="blog?.title || t('Blogs')">
-      <div
-        class="text-h6"
-        v-text="blog?.subtitle"
-      />
-    </SectionHeader>
+  <div>
+    <SectionHeader :title="blog?.title || t('Blogs')" />
 
-    <BaseToolbar>
-      <template #start>
-        <!-- Primary nav -->
-        <BaseButton
-          :label="t('Posts')"
-          :route="{ name: 'BlogPosts', params: route.params, query: route.query }"
-          :type="route.name === 'BlogPosts' ? 'primary' : 'primary-alternative'"
-          icon=""
-        />
+    <p
+      v-if="blog?.subtitle"
+      class="mb-4 text-gray-90"
+    >
+      {{ blog.subtitle }}
+    </p>
 
-        <BaseButton
-          :label="t('Tasks')"
-          :route="{ name: 'BlogTasks', params: route.params, query: route.query }"
-          :type="route.name === 'BlogTasks' ? 'primary' : 'primary-alternative'"
-          icon=""
-        />
-
-        <BaseButton
-          :label="t('Members')"
-          :route="{ name: 'BlogMembers', params: route.params, query: route.query }"
-          :type="route.name === 'BlogMembers' ? 'primary' : 'primary-alternative'"
-          icon=""
-        />
-
-        <!-- Visible to course admins/teachers only -->
-        <BaseButton
-          v-if="isAdminOrTeacher"
-          :label="t('Projects')"
-          :route="{
-            name: 'BlogsAdmin',
-            params: { ...route.params, node: route.params.node ?? 'course' },
-            query: route.query,
-          }"
-          :type="route.name === 'BlogsAdmin' ? 'primary' : 'primary-alternative'"
-          icon=""
-        />
-      </template>
-    </BaseToolbar>
+    <BaseRouteTabs
+      :selected-tab="selectedTab"
+      :tabs="tabs"
+      class="mb-4"
+    />
 
     <section>
       <RouterView />
@@ -57,10 +26,9 @@ import { onMounted, watch, ref, computed } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import SectionHeader from "../layout/SectionHeader.vue"
-import BaseToolbar from "../basecomponents/BaseToolbar.vue"
+import BaseRouteTabs from "../basecomponents/BaseRouteTabs.vue"
 import service from "../../services/blogs"
 import { useSecurityStore } from "../../store/securityStore"
-import BaseButton from "../basecomponents/BaseButton.vue"
 
 const { t } = useI18n()
 const route = useRoute()
@@ -68,6 +36,30 @@ const route = useRoute()
 // Access control (admin/teacher only)
 const securityStore = useSecurityStore()
 const isAdminOrTeacher = computed(() => securityStore.isAdmin || securityStore.isTeacher)
+
+const tabs = computed(() => {
+  const items = [
+    { name: "BlogPosts", title: t("Posts") },
+    { name: "BlogTasks", title: t("Tasks") },
+    { name: "BlogMembers", title: t("Members") },
+  ]
+
+  if (isAdminOrTeacher.value) {
+    items.push({ name: "BlogsAdmin", title: t("Projects") })
+  }
+
+  return items.map(({ name, title }) => ({
+    name,
+    title,
+    to: { name, params: { ...route.params, node: route.params.node ?? "course" }, query: route.query },
+  }))
+})
+
+const selectedTab = computed(() => {
+  const name = "BlogPostDetail" === route.name ? "BlogPosts" : route.name
+
+  return tabs.value.findIndex((tab) => tab.name === name)
+})
 
 // Blog meta (title/subtitle)
 const blog = ref(null)

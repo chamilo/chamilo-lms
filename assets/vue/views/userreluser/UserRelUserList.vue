@@ -1,26 +1,23 @@
 <template>
-  <h2
-    v-text="t('Friends')"
-    class="me-auto"
-  />
-  <hr />
-  <BaseToolbar v-if="isCurrentUser">
-    <BaseButton
-      :disabled="loadingFriends"
-      :label="t('Add friend')"
-      icon="user-add"
-      type="success"
-      @click="goToAdd"
-    />
-
-    <BaseButton
-      :disabled="loadingFriends"
-      :label="t('Refresh')"
-      icon="refresh"
-      type="tertiary-alternative"
-      @click="refreshHandler"
-    />
-  </BaseToolbar>
+  <SectionHeader :title="t('Friends')">
+    <template v-if="isCurrentUser">
+      <BaseButton
+        :disabled="loadingFriends"
+        :label="t('Add friend')"
+        icon="user-add"
+        type="success"
+        @click="goToAdd"
+      />
+      <BaseButton
+        :disabled="loadingFriends"
+        :label="t('Refresh')"
+        icon="refresh"
+        only-icon
+        type="primary-text"
+        @click="refreshHandler"
+      />
+    </template>
+  </SectionHeader>
 
   <div class="flex flex-col gap-4">
     <div class="w-full">
@@ -62,7 +59,7 @@
                     v-text="item.friend.username"
                   />
                   <div
-                    class="text-sm text-gray-500"
+                    class="text-body-2 text-gray-90"
                     v-text="item.friend.fullName"
                   />
                 </div>
@@ -82,7 +79,7 @@
                     v-text="item.user.username"
                   />
                   <div
-                    class="text-sm text-gray-500"
+                    class="text-body-2 text-gray-90"
                     v-text="item.user.fullName"
                   />
                 </div>
@@ -96,9 +93,11 @@
                   v-text="relativeDatetime(item.createdAt)"
                 />
                 <BaseButton
+                  :label="t('Delete')"
                   icon="user-delete"
                   only-icon
-                  type="danger"
+                  size="small"
+                  type="danger-text"
                   @click="onClickDeleteFriend(item)"
                 />
               </div>
@@ -112,8 +111,8 @@
 
 <script setup>
 import { onMounted, ref, watch } from "vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import Skeleton from "primevue/skeleton"
 import DataView from "primevue/dataview"
 import { useI18n } from "vue-i18n"

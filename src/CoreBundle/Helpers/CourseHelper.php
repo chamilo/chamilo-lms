@@ -45,18 +45,19 @@ use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Search\Xapian\XapianIndexService;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Service\Course\CourseExampleCreator;
+use Chamilo\CoreBundle\Service\CourseGroup\CourseGroupWriter;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
 use Chamilo\CourseBundle\Entity\CCourseSetting;
 use Chamilo\CourseBundle\Entity\CGroupCategory;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
+use Chamilo\CourseBundle\Repository\CGroupCategoryRepository;
 use DateTime;
 use Doctrine\ORM\EntityManager;
 use Event;
 use Exception;
 use ExtraFieldValue;
-use GroupManager;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
@@ -103,6 +104,10 @@ class CourseHelper
         private readonly PermissionHelper $permissionHelper,
         private readonly CourseExampleCreator $examples,
         private readonly PluginAdministrationCatalogHelper $pluginCatalog,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly UserHelper $userHelper,
+        private readonly CGroupCategoryRepository $groupCategoryRepository,
+        private readonly CourseGroupWriter $courseGroupWriter,
     ) {}
 
     public function createCourse(array $params): ?Course
@@ -614,7 +619,7 @@ class CourseHelper
 
     public function useTemplateAsBasisIfRequired($courseCode, $courseTemplate, bool $complete = false): void
     {
-        $templateSetting = $this->settingsManager->getSetting('course.course_creation_use_template', true);
+        $defaultTemplateId = $this->getDefaultTemplateId();
         $teacherCanSelectCourseTemplate = 'true' === $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true);
         $courseTemplate = isset($courseTemplate) ? (int) $courseTemplate : 0;
 
@@ -623,9 +628,9 @@ class CourseHelper
             $this->assertCanUseSelectedTemplate($courseTemplate);
             $useTemplate = true;
             $originCourse = $this->courseRepository->findCourseAsArray((int) $courseTemplate);
-        } elseif (!empty($templateSetting)) {
+        } elseif ($defaultTemplateId > 0) {
             $useTemplate = true;
-            $originCourse = $this->courseRepository->findCourseAsArray((int) $templateSetting);
+            $originCourse = $this->courseRepository->findCourseAsArray($defaultTemplateId);
         }
 
         if ($useTemplate && !empty($originCourse)) {
@@ -649,6 +654,20 @@ class CourseHelper
     }
 
     /**
+     * Id of the course that the administrator set as the template of all the new ones, 0 without it.
+     */
+    public function getDefaultTemplateId(): int
+    {
+        // The setting is read as the course itself, or as its id when it comes from the settings loaded together.
+        $template = $this->settingsManager->getSetting('course.course_creation_use_template', true);
+        if ($template instanceof Course) {
+            return (int) $template->getId();
+        }
+
+        return is_numeric($template) ? max(0, (int) $template) : 0;
+    }
+
+    /**
      * A template picked at course creation copies the whole course into the new one, so the user must be
      * allowed to copy that course. The template set by the administrator (course.course_creation_use_template)
      * needs no check.
@@ -659,7 +678,7 @@ class CourseHelper
     {
         if ($templateId <= 0
             || 'true' !== $this->settingsManager->getSetting('workflows.teacher_can_select_course_template', true)
-            || $templateId === (int) $this->settingsManager->getSetting('course.course_creation_use_template', true)
+            || $templateId === $this->getDefaultTemplateId()
         ) {
             return;
         }
@@ -949,7 +968,7 @@ class CourseHelper
         $request = $this->requestStack->getCurrentRequest();
 
         if (null === $request) {
-            return api_get_group_id() > 0;
+            return (int) $this->cidReqHelper->getGroupId() > 0;
         }
 
         $groupId = $request->query->getInt('gid');
@@ -958,7 +977,7 @@ class CourseHelper
             $groupId = $request->request->getInt('gid');
         }
 
-        return $groupId > 0 || api_get_group_id() > 0;
+        return $groupId > 0 || (int) $this->cidReqHelper->getGroupId() > 0;
     }
 
     /**
@@ -1292,11 +1311,8 @@ class CourseHelper
             return false;
         }
 
-        $groupCategories = GroupManager::get_categories($course);
-        if (!empty($groupCategories)) {
-            foreach ($groupCategories as $category) {
-                GroupManager::delete_category($category['iid'], $course->getCode());
-            }
+        foreach ($this->groupCategoryRepository->getResourcesByCourse($course)->getQuery()->getResult() as $category) {
+            $this->courseGroupWriter->deleteCategory($category);
         }
 
         $resourceLink = $course->getFirstResourceLink();
@@ -1423,7 +1439,7 @@ class CourseHelper
             LOG_COURSE_CODE,
             $courseCode,
             api_get_utc_datetime(),
-            api_get_user_id(),
+            $this->userHelper->getCurrentId(),
             $courseId
         );
 

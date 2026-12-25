@@ -1197,7 +1197,7 @@ if ('student_progress' == $origin) {
     }
 ?>
 <?php if ($enableAi && $openAnsGrader) { ?>
-    <div id="aiSuggestionOverlay" class="hidden fixed inset-0 bg-black/50 z-50"></div>
+    <div id="aiSuggestionOverlay" class="hidden fixed inset-0 bg-overlay z-50"></div>
     <div id="aiSuggestionModal" class="hidden fixed inset-0 flex items-center justify-center z-50">
         <div class="bg-white p-6 rounded-2xl shadow-lg w-full max-w-md">
             <h2 class="text-xl font-semibold mb-4"><?php echo  get_lang('AI suggestion') ?></h2>
@@ -1207,11 +1207,11 @@ if ('student_progress' == $origin) {
                 <label for="aiProviderSelect" class="font-semibold"><?php echo  get_lang('AI provider') ?>:</label>
                 <select
                     id="aiProviderSelect"
-                    class="ms-2 border border-gray-200 rounded-md px-2 py-1"
+                    class="ms-2 border border-gray-25 rounded-md px-2 py-1"
                 >
                     <option value=""><?php echo  get_lang('Default') ?></option>
                 </select>
-                <div id="aiProviderHint" class="text-body-3 text-gray-70 mt-2 hidden"></div>
+                <div id="aiProviderHint" class="text-body-3 text-gray-90 mt-2 hidden"></div>
             </div>
 
             <p class="mb-2">
@@ -1222,7 +1222,7 @@ if ('student_progress' == $origin) {
 
             <div
                 id="aiFeedbackPreview"
-                class="border border-gray-200 p-4 rounded-md mb-6 max-h-60 overflow-y-auto text-body-2"
+                class="border border-gray-25 p-4 rounded-md mb-6 max-h-60 overflow-y-auto text-body-2"
                 style="white-space: pre-wrap;"
             ></div>
 
@@ -1235,7 +1235,7 @@ if ('student_progress' == $origin) {
                 </button>
                 <button
                     id="aiApplyBtn"
-                    class="px-4 py-2 rounded-md bg-primary hover:bg-primary/90 text-white"
+                    class="px-4 py-2 rounded-md bg-primary hover:opacity-90 text-white"
                 >
                     <?php echo get_lang('Apply suggestion') ?>
                 </button>

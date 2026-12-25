@@ -158,7 +158,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'h-4',
                     'w-4',
                     'rounded',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);
@@ -247,7 +247,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'mt-2',
                 'block',
                 'text-sm',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -265,7 +265,7 @@ function styleBuyCoursesFormHtml(string $html): string
             addTailwindClassesToElement($alert, [
                 'rounded-2xl',
                 'border',
-                'border-info/20',
+                'border-info-border',
                 'bg-support-2',
                 'px-4',
                 'py-3',
@@ -326,14 +326,14 @@ function styleBuyCoursesFormHtml(string $html): string
                     'bg-success',
                     'text-white',
                     'hover:opacity-90',
-                    'focus:ring-success/30',
+                    'focus:ring-success-border',
                 ]);
             } else {
                 $buttonClasses = array_merge($buttonClasses, [
                     'bg-warning',
                     'text-white',
                     'hover:opacity-90',
-                    'focus:ring-warning/30',
+                    'focus:ring-warning-border',
                 ]);
             }
 
@@ -553,7 +553,7 @@ if ('true' === $commissionsEnable) {
             $(function() {
                 if ($('[name=\"commissions\"]').val() === '') {
                     $('#panelSliders').html(
-                        '<button id=\"setCommissionsButton\" type=\"button\" class=\"inline-flex items-center justify-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-warning/30 focus:ring-offset-2\">'
+                        '<button id=\"setCommissionsButton\" type=\"button\" class=\"inline-flex items-center justify-center gap-2 rounded-xl bg-warning px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-warning-border focus:ring-offset-2\">'
                             + '".get_plugin_lang('SetCommissions', 'BuyCoursesPlugin')."'
                             + '</button>'
                     );
@@ -759,7 +759,7 @@ $content = '
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         '.htmlspecialchars($templateName, ENT_QUOTES, 'UTF-8').'
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         '.$pageDescription.'
                     </p>
                 </div>
@@ -768,7 +768,7 @@ $content = '
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                     href="'.htmlspecialchars($backUrl, ENT_QUOTES, 'UTF-8').'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="fa fa-arrow-left fa-fw"></em>
                     '.htmlspecialchars(get_lang('Back'), ENT_QUOTES, 'UTF-8').'
@@ -776,7 +776,7 @@ $content = '
 
                 <a
                     href="'.htmlspecialchars($paymentSetupUrl, ENT_QUOTES, 'UTF-8').'"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="fa fa-credit-card fa-fw"></em>
                     '.htmlspecialchars($plugin->get_lang('PaymentsConfiguration'), ENT_QUOTES, 'UTF-8').'
@@ -786,7 +786,7 @@ $content = '
 
         <div class="mt-6 grid gap-4 md:grid-cols-3">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50 mb-4">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90 mb-4">
                     '.htmlspecialchars($plugin->get_lang('ProductType'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-4 text-base font-semibold text-gray-90">
@@ -795,7 +795,7 @@ $content = '
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4 md:col-span-2">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Name'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -804,7 +804,7 @@ $content = '
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Currency'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -813,7 +813,7 @@ $content = '
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4 md:col-span-2">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Information'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2 text-sm leading-6 text-gray-90">

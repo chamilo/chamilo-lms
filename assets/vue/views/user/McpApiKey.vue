@@ -21,17 +21,17 @@
           }}
         </p>
 
-        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <BaseMessage type="warning">
           {{
             t(
               "The complete key is displayed only once. Store it securely. Generating a new key immediately invalidates the previous one.",
             )
           }}
-        </div>
+        </BaseMessage>
 
         <div
           v-if="isLoading"
-          class="text-sm text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ t("Loading...") }}
         </div>
@@ -40,26 +40,18 @@
           <dl class="grid grid-cols-1 gap-3 md:grid-cols-[12rem_1fr]">
             <dt class="font-semibold">{{ t("Status") }}</dt>
             <dd>
-              <span
-                v-if="apiKey.active"
-                class="inline-flex rounded-full bg-success px-3 py-1 text-sm text-success-button-text"
-              >
-                {{ t("Active") }}
-              </span>
-              <span
-                v-else
-                class="inline-flex rounded-full bg-gray-20 px-3 py-1 text-sm text-gray-90"
-              >
-                {{ t("Inactive") }}
-              </span>
+              <BaseTag
+                :label="apiKey.active ? t('Active') : t('Inactive')"
+                :type="apiKey.active ? 'success' : 'neutral'"
+              />
             </dd>
 
             <dt class="font-semibold">{{ t("MCP endpoint") }}</dt>
-            <dd class="break-all font-mono text-sm">{{ apiKey.endpoint || "-" }}</dd>
+            <dd class="break-all font-mono text-body-2">{{ apiKey.endpoint || "-" }}</dd>
 
             <template v-if="apiKey.maskedKey">
               <dt class="font-semibold">{{ t("API key") }}</dt>
-              <dd class="break-all font-mono text-sm">{{ apiKey.maskedKey }}</dd>
+              <dd class="break-all font-mono text-body-2">{{ apiKey.maskedKey }}</dd>
             </template>
 
             <template v-if="apiKey.createdAt">
@@ -84,7 +76,7 @@
             <div class="flex flex-col gap-2 md:flex-row">
               <input
                 name="mcp_api_key"
-                class="min-w-0 flex-1 rounded-lg border border-gray-25 bg-white px-3 py-2 font-mono text-sm"
+                class="min-w-0 flex-1 rounded-lg border border-gray-25 bg-white px-3 py-2 font-mono text-body-2"
                 :value="plainKey"
                 readonly
                 type="text"
@@ -133,7 +125,7 @@
 
       <hr class="-mt-2 mb-4 -mx-4" />
 
-      <div class="space-y-3 text-sm">
+      <div class="space-y-3 text-body-2">
         <p>{{ t("Configure your MCP client with the following values:") }}</p>
         <pre class="overflow-x-auto rounded-xl bg-gray-90 p-4 text-white">URL: {{ apiKey.endpoint || "https://your-chamilo.example/mcp" }}
 Authorization: Bearer &lt;your MCP API key&gt;</pre>
@@ -154,6 +146,8 @@ import { onMounted, reactive, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"

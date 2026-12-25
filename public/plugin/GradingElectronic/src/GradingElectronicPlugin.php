@@ -232,7 +232,7 @@ class GradingElectronicPlugin extends Plugin
                             <h3 class="m-0 text-xl font-semibold text-gray-90">
                                 <?php echo Security::remove_XSS($this->getPluginText('plugin_title', 'Grading Electronic')); ?>
                             </h3>
-                            <p class="m-0 mt-1 text-body-2 text-gray-50">
+                            <p class="m-0 mt-1 text-body-2 text-gray-90">
                                 <?php echo Security::remove_XSS($this->getPluginText('GenerateFile', 'Generate file')); ?>
                             </p>
                         </div>
@@ -702,7 +702,7 @@ class GradingElectronicPlugin extends Plugin
         $rowsHtml = '';
 
         foreach ($previewRows as $row) {
-            $statusClass = 'PASS' === $row['status'] ? 'text-success' : 'text-gray-50';
+            $statusClass = 'PASS' === $row['status'] ? 'text-success' : 'text-gray-90';
             $rowsHtml .= sprintf(
                 '<tr><td>%d</td><td>%s</td><td>%s</td><td>%s</td><td class="%s">%s</td></tr>',
                 (int) $row['user_id'],

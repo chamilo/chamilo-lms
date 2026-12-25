@@ -11,7 +11,6 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CourseBundle\Entity\CDocument;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
-use Database;
 use Doctrine\ORM\EntityManagerInterface;
 use DOMDocument;
 use DOMElement;
@@ -115,7 +114,7 @@ class Cc13Export
         $this->debug = $debug;
 
         // Resolve services safely (throw if missing)
-        $this->em = Database::getManager();
+        $this->em = Container::getEntityManager();
 
         $docRepo = Container::getDocumentRepository();
         if (!$docRepo instanceof CDocumentRepository) {

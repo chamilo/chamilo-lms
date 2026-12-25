@@ -20,7 +20,7 @@
                                         </a>
                                     {% endif %}
                                     {% if is_granted('DELETE', description.resourceNode) %}
-                                        <a href="/main/course_description/index.php?action=delete&id={{ description.iid }}&{{ course_url_params }}" onclick="javascript:return confirmation('{{ description.title | e('js')}}');" title="{{ 'Delete'|get_lang }}" class="text-danger hover:text-danger-dark">
+                                        <a href="/main/course_description/index.php?action=delete&id={{ description.iid }}&{{ course_url_params }}" onclick="javascript:return confirmation('{{ description.title | e('js')}}');" title="{{ 'Delete'|get_lang }}" class="text-danger hover:text-danger">
                                             {{ 'ActionIcon::DELETE'|mdi_icon }}
                                         </a>
                                     {% endif %}
@@ -34,7 +34,7 @@
                 {% endif %}
             {% endfor %}
         {% else %}
-            <div class="text-center text-gray-500 italic py-8">
+            <div class="text-center text-gray-90 italic py-8">
                 {{ 'No descriptions available yet.'|get_lang }}
             </div>
         {% endif %}

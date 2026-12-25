@@ -171,7 +171,7 @@
         :key="card.key"
         class="rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
       >
-        <div class="text-sm text-gray-50">{{ t(card.label) }}</div>
+        <div class="text-body-2 text-gray-90">{{ t(card.label) }}</div>
         <div class="mt-2 text-2xl font-semibold text-gray-90">{{ formatSummary(card) }}</div>
       </article>
     </section>
@@ -227,11 +227,11 @@
       >
         <p
           v-if="report.meta.user"
-          class="text-sm text-gray-50"
+          class="text-body-2 text-gray-90"
         >
           {{ report.meta.user.firstname }} {{ report.meta.user.lastname }} · {{ report.meta.user.username }}
         </p>
-        <span class="ms-auto text-sm text-gray-50"> {{ report.total }} {{ t("Results") }} </span>
+        <span class="ms-auto text-body-2 text-gray-90"> {{ report.total }} {{ t("Results") }} </span>
       </header>
 
       <div
@@ -454,20 +454,16 @@
                 :type="isSelectedCourse(data) ? 'primary' : 'primary-alternative'"
                 @click="selectCourse(data)"
               />
-              <span
+              <BaseTag
                 v-else-if="column.type === 'certificate'"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-                :class="data.certificatePath ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'"
-              >
-                {{ data.certificatePath ? t("Available") : t("Not available") }}
-              </span>
-              <span
+                :label="data.certificatePath ? t('Available') : t('Not available')"
+                :type="data.certificatePath ? 'success' : 'neutral'"
+              />
+              <BaseTag
                 v-else-if="column.type === 'status'"
-                class="inline-flex rounded-full px-2 py-1 text-xs font-medium"
-                :class="statusClass(data[column.key])"
-              >
-                {{ t(String(data[column.key] || "")) }}
-              </span>
+                :label="t(String(data[column.key] || ''))"
+                :type="statusType(data[column.key])"
+              />
               <div
                 v-else-if="column.type === 'last-access-status'"
                 class="inline-flex items-center gap-2"
@@ -480,23 +476,20 @@
                 >
                   <BaseIcon
                     icon="alert"
-                    class="text-yellow-600"
+                    class="text-warning"
                   />
                 </BaseAppLink>
                 <BaseIcon
                   v-else-if="data.lastAccessIsStale"
                   icon="alert"
-                  class="text-yellow-600"
+                  class="text-warning"
                 />
-                <span
-                  v-if="data[column.key]"
-                  class="inline-flex text-xs font-semibold"
-                  :class="
-                    data.lastAccessIsStale ? 'rounded-full bg-yellow-100 px-3 py-1 text-yellow-800' : 'text-gray-90'
-                  "
-                >
-                  {{ formatValue(data[column.key], "date") }}
-                </span>
+                <BaseTag
+                  v-if="data[column.key] && data.lastAccessIsStale"
+                  :label="formatValue(data[column.key], 'date')"
+                  type="warning"
+                />
+                <span v-else-if="data[column.key]">{{ formatValue(data[column.key], "date") }}</span>
                 <span v-else>-</span>
               </div>
               <div
@@ -598,6 +591,7 @@ import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import { useNotification } from "../../composables/notification"
 import globalReportingService from "../../services/globalReportingService"
 import GlobalReportingToolbar from "./GlobalReportingToolbar.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 
 const props = defineProps({
   section: {
@@ -993,7 +987,7 @@ function isSelectedCourse(data) {
 }
 
 function reportRowClass(data) {
-  return isSelectedCourse(data) ? "!bg-yellow-50" : ""
+  return isSelectedCourse(data) ? "!bg-warning-light" : ""
 }
 
 async function selectCourse(data) {
@@ -1068,15 +1062,15 @@ function formatDuration(value) {
     .join(":")
 }
 
-function statusClass(value) {
+function statusType(value) {
   const normalized = String(value || "").toLowerCase()
   if (["active", "yes", "pass", "teacher", "learner"].includes(normalized)) {
-    return "bg-green-100 text-green-700"
+    return "success"
   }
   if (["inactive", "no", "fail"].includes(normalized)) {
-    return "bg-red-100 text-red-700"
+    return "danger"
   }
-  return "bg-gray-100 text-gray-700"
+  return "neutral"
 }
 
 function parseDate(value) {

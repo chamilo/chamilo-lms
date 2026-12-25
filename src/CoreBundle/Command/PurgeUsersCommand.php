@@ -8,6 +8,7 @@ namespace Chamilo\CoreBundle\Command;
 
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
 use Database;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception as DbalException;
@@ -20,7 +21,6 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Throwable;
-use UserManager;
 
 #[AsCommand(
     name: 'chamilo:purge-users',
@@ -38,6 +38,7 @@ final class PurgeUsersCommand extends Command
         private readonly Connection $connection,
         private readonly EntityManager $em,
         private readonly KernelInterface $kernel,
+        private readonly UserDeleter $userDeleter,
     ) {
         parent::__construct();
     }
@@ -46,7 +47,7 @@ final class PurgeUsersCommand extends Command
     {
         $this->setHelp(
             'Only accounts that are ALREADY soft-deleted (see chamilo:soft-delete-users) are considered, so the '
-            .'removal is always a second, deliberate step. Each account goes through UserManager::delete_user($id, true), '
+            .'removal is always a second, deliberate step. Each account goes through UserDeleter::delete($id, true), '
             .'the same path as "Delete permanently" in the admin "Deleted users" tab: accounts that cannot be '
             .'removed (e.g. the only teacher of a course) are reported and skipped. This cannot be undone.'
         );
@@ -106,7 +107,7 @@ final class PurgeUsersCommand extends Command
             $progress = $io->createProgressBar(\count($ids));
             foreach ($ids as $i => $id) {
                 try {
-                    if (UserManager::delete_user($id, true)) {
+                    if ($this->userDeleter->delete($id, true)) {
                         ++$deleted;
                     } else {
                         $failed[] = $id;

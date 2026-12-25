@@ -12,7 +12,7 @@
                         <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                             {{ page_title }}
                         </h1>
-                        <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                        <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                             {{ 'ExportReportIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                     </div>
@@ -21,7 +21,7 @@
                 <div class="flex flex-col gap-3 sm:flex-row">
                     <a
                         href="{{ back_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                         {{ 'Back'|get_lang }}
@@ -29,7 +29,7 @@
 
                     <a
                         href="{{ sales_report_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-chart-bar"></em>
                         {{ 'SalesReport'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -40,7 +40,7 @@
 
         <div class="grid gap-4 border-t border-gray-25 p-6 md:grid-cols-4">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'SaleSource'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -49,7 +49,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'OrderStatus'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -58,7 +58,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Date'|get_lang }}
                 </div>
                 <div class="mt-2 text-sm font-semibold text-gray-90">
@@ -67,7 +67,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Results'|get_lang }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -115,7 +115,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'Search'|get_lang }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'ExportReportFormHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -132,7 +132,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'Preview'|get_lang }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'ExportReportPreviewHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                     {% if sales_count > preview_limit %}
                         {{ 'ExportReportPreviewLimited'|get_plugin_lang('BuyCoursesPlugin')|format(preview_limit) }}
@@ -141,7 +141,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-white px-4 py-3 text-end shadow-sm">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'ExportReportTotalAmount'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="text-lg font-semibold text-gray-90">
@@ -155,16 +155,16 @@
                 <table class="min-w-full divide-y divide-gray-25">
                     <thead class="bg-gray-15">
                         <tr>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'SaleSource'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'OrderReference'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'OrderStatus'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'OrderDate'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'PaymentMethod'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'SalePrice'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'CouponDiscount'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'ProductName'|get_plugin_lang('BuyCoursesPlugin') }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'UserName'|get_lang }}</th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'Email'|get_lang }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'SaleSource'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'OrderReference'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'OrderStatus'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'OrderDate'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'PaymentMethod'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'SalePrice'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'CouponDiscount'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'ProductName'|get_plugin_lang('BuyCoursesPlugin') }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'UserName'|get_lang }}</th>
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'Email'|get_lang }}</th>
                         </tr>
                     </thead>
 
@@ -204,7 +204,7 @@
                 <h3 class="mt-4 text-base font-semibold text-gray-90">
                     {{ 'NoSalesFoundForExport'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h3>
-                <p class="mt-2 text-sm text-gray-50">
+                <p class="mt-2 text-sm text-gray-90">
                     {{ 'TryChangingSearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>

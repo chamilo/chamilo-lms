@@ -1,42 +1,25 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          :label="t('Back to group list')"
-          :route="listRoute"
-          icon="back"
-          only-icon
-          type="tertiary-alternative"
-        />
-      </template>
-      <template #end>
-        <BaseButton
-          v-if="isEditing && form.linkedToClass && form.canRemoveClassLink"
-          :label="t('Remove class link')"
-          icon="link"
-          type="danger"
-          @click="confirmRemoveClassLink"
-        />
-      </template>
-    </BaseToolbar>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-    <div
-      v-if="successMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ successMessage }}
-    </div>
+    <SectionHeader :title="isEditing ? t('Edit this group') : t('Create new group(s)')">
+      <BaseButton
+        :label="t('Back to group list')"
+        :route="listRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+      <BaseButton
+        v-if="isEditing && form.linkedToClass && form.canRemoveClassLink"
+        :label="t('Remove class link')"
+        icon="link"
+        type="danger"
+        @click="confirmRemoveClassLink"
+      />
+    </SectionHeader>
 
     <div
       v-if="loading"
-      class="rounded-xl border border-gray-20 bg-white p-8 text-center text-gray-50"
+      class="py-6 text-center text-gray-90"
     >
       {{ t("Loading") }}
     </div>
@@ -46,8 +29,12 @@
       class="space-y-6"
       @submit.prevent="saveGroup"
     >
-      <div class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Group settings") }}</h2>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Group settings')"
+          size="3"
+        />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <BaseInputText
             id="course-group-title"
@@ -64,7 +51,7 @@
             name="categoryId"
             :options="categoryOptions"
           />
-          <div class="space-y-3 rounded-lg border border-gray-20 bg-gray-10 p-4">
+          <div class="space-y-3">
             <BaseRadioButtons
               v-model="memberLimitMode"
               name="max_member_no_limit"
@@ -76,11 +63,13 @@
               id="course-group-max-student"
               v-model="form.maxStudent"
               :label="t('Maximum number of members')"
+              :error-text="t('Please enter a valid number for the maximum number of members.')"
+              :is-invalid="submitted && !(form.maxStudent > 0)"
               :min="1"
               name="maxStudent"
             />
           </div>
-          <div class="flex flex-col gap-3 rounded-lg border border-gray-20 bg-gray-10 p-4">
+          <div class="flex flex-col gap-3">
             <BaseCheckbox
               id="group-self-registration"
               v-model="form.selfRegistrationAllowed"
@@ -94,18 +83,24 @@
               name="selfUnregistrationAllowed"
             />
           </div>
-          <BaseTextArea
-            id="course-group-description"
-            v-model="form.description"
-            class="min-h-28 md:col-span-2"
-            :label="t('Description')"
-            name="description"
-          />
+          <div class="md:col-span-2">
+            <BaseTextArea
+              id="course-group-description"
+              v-model="form.description"
+              class="min-h-28"
+              :label="t('Description')"
+              name="description"
+            />
+          </div>
         </div>
       </div>
 
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Tools") }}</h2>
+      <article>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Tools')"
+          size="3"
+        />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <BaseSelect
             v-for="field in toolFields"
@@ -127,12 +122,12 @@
         </div>
       </article>
 
-      <div
+      <BaseMessage
         v-if="form.linkedToClass"
-        class="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-800"
+        type="info"
       >
         {{ t("This group is linked to the class") }}: <strong>{{ form.linkedClassTitle }}</strong>
-      </div>
+      </BaseMessage>
 
       <div class="flex justify-end">
         <BaseButton
@@ -149,24 +144,26 @@
       v-else-if="!loading"
       class="space-y-6"
     >
-      <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg font-semibold text-gray-90">{{ t("Create manual groups") }}</h2>
-            <p class="text-sm text-gray-50">{{ t("Create one or more empty course groups") }}</p>
-          </div>
+      <article>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Create manual groups')"
+          size="3"
+        />
+        <p class="mb-4">{{ t("Create one or more empty course groups") }}</p>
+        <div class="mb-5 max-w-xs">
           <BaseInputNumber
             id="number-of-groups"
             v-model="manualGroupCount"
             :label="t('Number of groups to create')"
-            :min="1"
             :max="50"
+            :min="1"
           />
         </div>
 
         <div
           v-if="manualGroupCount > 1"
-          class="mb-5 grid grid-cols-1 gap-3 rounded-lg border border-gray-20 bg-gray-10 p-4 md:grid-cols-2"
+          class="mb-5 grid grid-cols-1 gap-3 md:grid-cols-2"
         >
           <BaseCheckbox
             v-if="form.allowCategories"
@@ -187,11 +184,14 @@
           <div
             v-for="(group, index) in manualGroups"
             :key="index"
-            class="grid grid-cols-1 gap-3 rounded-lg border border-gray-20 bg-gray-10 p-4 md:grid-cols-3"
+            class="grid grid-cols-1 gap-3 md:grid-cols-3"
           >
             <BaseInputText
               :id="`manual-group-${index}-name`"
               v-model="group.name"
+              :error-text="t('The group title is required.')"
+              :form-submitted="submitted"
+              :is-invalid="submitted && manualGroups.every((item) => '' === item.name.trim())"
               :label="t('Group name')"
               :name="`group_${index}_name`"
             />
@@ -225,11 +225,12 @@
         </div>
       </article>
 
-      <article
-        v-if="form.baseGroups.length > 0"
-        class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Create subgroups") }}</h2>
+      <article v-if="form.baseGroups.length > 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Create subgroups')"
+          size="3"
+        />
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <BaseSelect
             id="base-group"
@@ -256,16 +257,16 @@
         </div>
       </article>
 
-      <article
-        v-if="form.classes.length > 0"
-        class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
-      >
-        <h2 class="mb-5 text-lg font-semibold text-gray-90">{{ t("Create groups from subscribed classes") }}</h2>
+      <article v-if="form.classes.length > 0">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Create groups from subscribed classes')"
+          size="3"
+        />
         <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
           <div
             v-for="item in form.classes"
             :key="item.id"
-            class="rounded-lg border border-gray-20 bg-gray-10 p-4"
           >
             <BaseCheckbox
               :id="`class-${item.id}`"
@@ -285,7 +286,7 @@
             name="classCategoryId"
             :options="categoryOptions"
           />
-          <div class="rounded-lg border border-gray-20 bg-gray-10 p-4 text-sm">
+          <div>
             <BaseCheckbox
               id="consistent-class-link"
               v-model="consistentLink"
@@ -320,12 +321,15 @@ import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseRadioButtons from "../../components/basecomponents/BaseRadioButtons.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import courseGroupService from "../../services/courseGroupService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const router = useRouter()
 const { requireConfirmation } = useConfirmation()
@@ -333,8 +337,6 @@ const { cid, sid, contextQuery } = useRouteCourseContext()
 
 const loading = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
-const successMessage = ref("")
 const manualGroupCount = ref(1)
 const sameCategory = ref(false)
 const samePlaces = ref(false)
@@ -344,6 +346,7 @@ const subgroupCount = ref(2)
 const selectedClassIds = ref([])
 const classCategoryId = ref(0)
 const consistentLink = ref(false)
+const submitted = ref(false)
 const memberLimitMode = ref("unlimited")
 const form = reactive({
   groupId: 0,
@@ -459,7 +462,6 @@ function applySharedValues() {
 
 async function loadForm() {
   loading.value = true
-  errorMessage.value = ""
   try {
     const response = await courseGroupService.getForm(groupId.value, requestParams.value)
     Object.assign(form, response)
@@ -468,7 +470,7 @@ async function loadForm() {
     syncManualGroups()
   } catch (error) {
     console.error("[CourseGroup] Failed to load group form", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     loading.value = false
   }
@@ -477,15 +479,13 @@ async function loadForm() {
 async function execute(callback, successText) {
   if (saving.value) return
   saving.value = true
-  errorMessage.value = ""
-  successMessage.value = ""
   try {
     await callback()
-    successMessage.value = t(successText)
+    showSuccessNotification(t(successText))
     await router.push(listRoute.value)
   } catch (error) {
     console.error("[CourseGroup] Save failed", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   } finally {
     saving.value = false
   }
@@ -510,7 +510,7 @@ function saveGroup() {
     documentAccess: Number(form.documentAccess),
   }
   if (memberLimitMode.value === "limited" && payload.maxStudent <= 0) {
-    errorMessage.value = t("Please enter a valid number for the maximum number of members.")
+    submitted.value = true
     return
   }
   execute(() => courseGroupService.saveForm(payload, groupId.value, requestParams.value), "Saved")
@@ -519,7 +519,7 @@ function saveGroup() {
 function createManualGroups() {
   const groups = manualGroups.value.filter((item) => item.name.trim() !== "")
   if (groups.length === 0) {
-    errorMessage.value = t("The group title is required.")
+    submitted.value = true
     return
   }
   execute(() => courseGroupService.action("create-groups", { groups }, requestParams.value), "Groups created")

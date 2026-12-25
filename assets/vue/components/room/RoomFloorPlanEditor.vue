@@ -4,9 +4,19 @@
     <p v-if="!branchId">{{ t("Select a branch first") }}</p>
     <p v-else-if="!hasPlan">{{ t("The branch has no attached floor plan") }}</p>
     <template v-else>
-      <p class="mb-2 text-sm">{{ t("Use the polygon tool to outline the room; use Edit to move corners") }}</p>
-      <div ref="mapElement" class="h-96 w-full overflow-hidden rounded border" :aria-label="t('Room on floor plan')" />
-      <p v-if="mapError" role="alert" class="mt-2 text-sm text-red-600">{{ mapError }}</p>
+      <p class="mb-2 text-body-2">{{ t("Use the polygon tool to outline the room; use Edit to move corners") }}</p>
+      <div
+        ref="mapElement"
+        class="h-96 w-full overflow-hidden rounded border"
+        :aria-label="t('Room on floor plan')"
+      />
+      <p
+        v-if="mapError"
+        role="alert"
+        class="mt-2 text-body-2 text-danger"
+      >
+        {{ mapError }}
+      </p>
       <div class="mt-3 flex flex-wrap gap-2">
         <BaseButton
           :label="t('Save room area')"
@@ -23,7 +33,11 @@
           @click="confirmClear"
         />
       </div>
-      <p v-if="changed" role="status" class="mt-2 text-sm">
+      <p
+        v-if="changed"
+        role="status"
+        class="mt-2 text-body-2"
+      >
         {{ t("Save the room form to persist the area") }}
       </p>
     </template>

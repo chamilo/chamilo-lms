@@ -27,7 +27,7 @@
                             </h3>
                         </div>
 
-                        <div class="ms-9 text-gray-80 text-body-2 leading-relaxed">
+                        <div class="ms-9 text-gray-90 text-body-2 leading-relaxed">
                             {{ "Under the EU Artificial Intelligence Act (Regulation (EU) 2024/1689), AI systems used in education are generally classified as “high-risk”.
 This software itself is <strong>not</strong> an AI system, but it can integrate optional internal or external AI systems—depending on your configuration—to enhance user task performance.
 These systems could access personal data <em>only if</em> users include such data in their prompts. By design, this software does not share personal data with AI systems without the user's active input.
@@ -38,7 +38,7 @@ By default, all AI features are disabled."|trans|raw }}
                             <h4 class="text-gray-90 text-body-2 font-semibold mb-2">
                                 {{ "Admin responsibility & disclosures"|trans }}
                             </h4>
-                            <p class="text-gray-80 text-body-2 leading-relaxed mb-0">
+                            <p class="text-gray-90 text-body-2 leading-relaxed mb-0">
                                 {{ "This configuration page details each AI feature and its purpose. As a deployer, you should review them carefully and update your GDPR-compliant data privacy policies to reflect the options you enable.
 While most AI features do not directly share personal data with external systems, user prompts sent to AI may inadvertently include personal information. As a deployer, <strong>you are responsible</strong> for informing users of this risk.
 For transparency, future releases may show non-intrusive end-user tags indicating that certain content or feedback was generated with the help of AI."|trans|raw }}
@@ -106,7 +106,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                     <div class="flex items-center gap-2">
                                         {% if template_map[fieldName] is defined %}
                                             <a href="#"
-                                               class="text-info hover:text-info-dark show-template flex items-center gap-2"
+                                               class="text-info hover:text-info show-template flex items-center gap-2"
                                                data-template-id="{{ template_map[fieldName] }}"
                                                title="{{ 'Show JSON Template'|trans }}">
                                                 <i class="mdi mdi-information-outline text-info text-lg"></i>
@@ -118,7 +118,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         {% set serverType = platform.server_type ?? (settings.platform.server_type ?? null) %}
                                         {% if serverType == 'test' %}
                                             <span
-                                                    class="ms-1 text-gray-60 text-lg flex items-center cursor-default debug-setting-icon"
+                                                    class="ms-1 text-gray-90 text-lg flex items-center cursor-default debug-setting-icon"
                                                     title="{{ namespace ~ '.' ~ fieldName }}"
                                                     role="img"
                                                     aria-hidden="true"
@@ -207,7 +207,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                     {% endif %}
 
                                     {% if field.vars.help is not empty %}
-                                        <p class="text-gray-50 text-body-2 italic">{{ field.vars.help|raw }}</p>
+                                        <p class="text-gray-90 text-body-2 italic">{{ field.vars.help|raw }}</p>
                                     {% endif %}
 
                                     {% if isUnsupported %}
@@ -248,7 +248,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                             <button
                                     type="button"
                                     id="openXapianHelp"
-                                    class="inline-flex items-center gap-1 text-info hover:text-info-dark text-body-2"
+                                    class="inline-flex items-center gap-1 text-info hover:text-info text-body-2"
                             >
                                 <i class="mdi mdi-information-outline text-lg"></i>
                                 <span>{{ 'How to install Xapian bindings'|trans }}</span>
@@ -268,12 +268,12 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                     <td class="px-3 py-2">{{ row.label|raw }}</td>
                                     <td class="px-3 py-2">
                                         {% if row.ok %}
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-success-10 text-success">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-success-light text-gray-90">
                                                 <i class="mdi mdi-check-circle-outline me-1"></i>
                                                 {{ 'OK'|trans }}
                                             </span>
                                         {% else %}
-                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-danger-10 text-danger">
+                                            <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-danger-light text-gray-90">
                                                 <i class="mdi mdi-close-circle-outline me-1"></i>
                                                 {{ 'Missing'|trans }}
                                             </span>
@@ -286,7 +286,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                     </div>
 
                     {% if search_diagnostics.tools_warning %}
-                        <p class="text-body-2 text-gray-60 mt-4 mb-4">
+                        <p class="text-body-2 text-gray-90 mt-4 mb-4">
                             {{ search_diagnostics.tools_warning|raw }}
                         </p>
                     {% endif %}
@@ -312,12 +312,12 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2">{{ tool.path }}</td>
                                         <td class="px-3 py-2">
                                             {% if tool.ok %}
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-success-10 text-success">
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-success-light text-gray-90">
                                                     <i class="mdi mdi-check-circle-outline me-1"></i>
                                                     {{ 'Installed'|trans }}
                                                 </span>
                                             {% else %}
-                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-danger-10 text-danger">
+                                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-semibold bg-danger-light text-gray-90">
                                                     <i class="mdi mdi-alert-circle-outline me-1"></i>
                                                     {{ 'Not installed'|trans }}
                                                 </span>
@@ -334,7 +334,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                     {{ 'Supported file formats and required programs'|trans }}
                                 </h4>
 
-                                <p class="text-body-2 text-gray-70 mb-3">
+                                <p class="text-body-2 text-gray-90 mb-3">
                                     {{ 'Xapian indexes plain text only. For binary/external formats, Chamilo must first extract text using the programs below.'|trans }}
                                 </p>
 
@@ -352,7 +352,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.pdf</code></td>
                                         <td class="px-3 py-2"><code>pdftotext</code></td>
                                         <td class="px-3 py-2">{{ 'PDF documents'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Works on text-based PDFs. Scanned/image-only PDFs may return empty output unless OCR is used.'|trans }}
                                         </td>
                                     </tr>
@@ -361,7 +361,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.ps</code></td>
                                         <td class="px-3 py-2"><code>ps2pdf</code></td>
                                         <td class="px-3 py-2">{{ 'PostScript files'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Used for PostScript-to-PDF conversion when needed by the extraction pipeline.'|trans }}
                                         </td>
                                     </tr>
@@ -370,7 +370,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.doc</code></td>
                                         <td class="px-3 py-2"><code>catdoc</code></td>
                                         <td class="px-3 py-2">{{ 'Legacy Microsoft Word (binary)'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Applies to older .doc files.'|trans }}
                                         </td>
                                     </tr>
@@ -379,7 +379,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.docx</code>, <code>.xlsx</code>, <code>.pptx</code></td>
                                         <td class="px-3 py-2">{{ 'None (ZIP/XML parser)'|trans }}</td>
                                         <td class="px-3 py-2">{{ 'Modern Microsoft Office documents'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Extracted directly from the XML content inside the Office archive. Macro-enabled and template variants are also supported.'|trans }}
                                         </td>
                                     </tr>
@@ -388,7 +388,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.odt</code>, <code>.ods</code>, <code>.odp</code></td>
                                         <td class="px-3 py-2">{{ 'None (ZIP/XML parser)'|trans }}</td>
                                         <td class="px-3 py-2">{{ 'OpenDocument files'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Extracted directly from content.xml inside the OpenDocument archive.'|trans }}
                                         </td>
                                     </tr>
@@ -397,7 +397,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.rtf</code></td>
                                         <td class="px-3 py-2"><code>unrtf</code></td>
                                         <td class="px-3 py-2">{{ 'Rich Text Format'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Extracts text content from RTF documents.'|trans }}
                                         </td>
                                     </tr>
@@ -406,7 +406,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.ppt</code></td>
                                         <td class="px-3 py-2"><code>catppt</code></td>
                                         <td class="px-3 py-2">{{ 'Legacy Microsoft PowerPoint (binary)'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Applies to older .ppt files (not .pptx).'|trans }}
                                         </td>
                                     </tr>
@@ -415,7 +415,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.xls</code></td>
                                         <td class="px-3 py-2"><code>xls2csv</code></td>
                                         <td class="px-3 py-2">{{ 'Legacy Microsoft Excel (binary)'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Converts spreadsheets to CSV so text can be indexed.'|trans }}
                                         </td>
                                     </tr>
@@ -424,7 +424,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.html</code>, <code>.htm</code></td>
                                         <td class="px-3 py-2"><code>html2text</code></td>
                                         <td class="px-3 py-2">{{ 'HTML documents'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'Converts HTML to plain text (tags removed) before indexing.'|trans }}
                                         </td>
                                     </tr>
@@ -433,14 +433,14 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
                                         <td class="px-3 py-2"><code>.txt</code>, <code>.md</code>, <code>.csv</code></td>
                                         <td class="px-3 py-2">{{ 'None (direct read)'|trans }}</td>
                                         <td class="px-3 py-2">{{ 'Plain text formats'|trans }}</td>
-                                        <td class="px-3 py-2 text-gray-70">
+                                        <td class="px-3 py-2 text-gray-90">
                                             {{ 'These formats are already plain text and do not require external converters.'|trans }}
                                         </td>
                                     </tr>
                                     </tbody>
                                 </table>
 
-                                <p class="text-body-2 text-gray-60 mt-3 mb-0">
+                                <p class="text-body-2 text-gray-90 mt-3 mb-0">
                                     {{ 'Note: modern Office and OpenDocument formats are extracted with the PHP ZIP extension and XML parsing, without requiring LibreOffice by default.'|trans }}
                                 </p>
                             </div>
@@ -456,7 +456,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
 
     {# MODAL overlay #}
     <div id="jsonTemplateOverlay"
-         class="fixed inset-0 bg-gray-90/50 hidden z-40"></div>
+         class="fixed inset-0 bg-overlay hidden z-40"></div>
 
     <div id="jsonTemplateModal"
          class="fixed inset-0 hidden z-50 flex items-center justify-center">
@@ -479,7 +479,7 @@ For transparency, future releases may show non-intrusive end-user tags indicatin
 
     {# MODAL overlay for Xapian installation help #}
     <div id="xapianHelpOverlay"
-         class="fixed inset-0 bg-gray-90/50 hidden z-40"></div>
+         class="fixed inset-0 bg-overlay hidden z-40"></div>
 
     <div id="xapianHelpModal"
          class="fixed inset-0 hidden z-50 flex items-center justify-center">
@@ -526,7 +526,7 @@ sudo ln -s /etc/php/8.3/mods-available/xapian.ini 26-xapian.ini
 sudo systemctl restart apache2
                 </pre>
 
-                <p class="text-gray-60">
+                <p class="text-gray-90">
                     {{ 'Once the extension is correctly loaded for both CLI and the web server, the search diagnostics above should report that the Xapian module is installed.'|trans }}
                 </p>
             </div>

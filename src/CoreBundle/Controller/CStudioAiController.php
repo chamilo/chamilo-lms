@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\AiProvider\AiImageProviderInterface;
 use Chamilo\CoreBundle\AiProvider\AiProviderFactory;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AiDisclosureHelper;
 use Chamilo\CoreBundle\Helpers\AiFeatureAccessHelper;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
@@ -55,6 +56,7 @@ final class CStudioAiController extends AbstractController
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         #[Autowire(service: 'oneup_flysystem.plugins_filesystem')]
         private readonly FilesystemOperator $pluginsFileSystem,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     #[Route('/ai/cstudio', name: 'chamilo_core_ai_cstudio', methods: ['POST'])]
@@ -181,7 +183,7 @@ final class CStudioAiController extends AbstractController
     private function resolveContext(int $pageId): array
     {
         $connection = $this->entityManager->getConnection();
-        $accessUrlId = (int) api_get_current_access_url_id();
+        $accessUrlId = $this->accessUrlHelper->getCurrentId();
         $currentId = $pageId;
         $page = null;
 

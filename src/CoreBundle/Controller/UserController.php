@@ -18,6 +18,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use UserGroupModel;
 
 /**
@@ -31,6 +32,7 @@ class UserController extends AbstractController
         Request $request,
         EntityManagerInterface $em,
         CourseClassManager $courseClassManager,
+        TranslatorInterface $translator,
     ): Response {
         $this->denyAccessUnlessGranted('IS_AUTHENTICATED_FULLY');
 
@@ -90,12 +92,12 @@ class UserController extends AbstractController
         $courseClassesUrl = CourseManager::getCourseUsersUrl($courseId, $sessionId, 'classes');
 
         $breadcrumb = json_encode([
-            ['name' => get_lang('My courses'), 'url' => '/courses'],
+            ['name' => $translator->trans('My courses'), 'url' => '/courses'],
             ['name' => $courseName, 'url' => '/course/'.$courseId.'/home'],
-            ['name' => get_lang('Users'), 'url' => $courseUsersUrl],
-            ['name' => get_lang('Classes'), 'url' => $courseClassesUrl],
+            ['name' => $translator->trans('Users'), 'url' => $courseUsersUrl],
+            ['name' => $translator->trans('Classes'), 'url' => $courseClassesUrl],
             ['name' => $usergroup['title'], 'url' => '#'],
-            ['name' => get_lang('Overview'), 'url' => ''],
+            ['name' => $translator->trans('Overview'), 'url' => ''],
         ]);
 
         return $this->render('@ChamiloCore/User/usergroup_overview.html.twig', [

@@ -7,15 +7,63 @@ declare(strict_types=1);
 namespace Chamilo\Tests\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Entity\UserAuthSource;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\Tests\ChamiloTestTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 class UserEditControllerTest extends WebTestCase
 {
     use ChamiloTestTrait;
+
+    #[DataProvider('requiredProfileFields')]
+    public function testEmailIsRequiredOnlyWhenTheSettingListsIt(array $fields, bool $required): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        static::getContainer()->get(SettingsManager::class)->updateSetting('registration.required_profile_fields', $fields);
+        $target = $this->createUser('user_edit_no_email');
+
+        $client->request('GET', '/admin/user-edit-data', ['user_id' => $target->getId()], [], ['HTTP_ACCEPT' => 'application/json']);
+        $this->assertResponseIsSuccessful();
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertSame($required, $data['emailRequired']);
+
+        $client->request(
+            'POST',
+            '/admin/user-edit-action',
+            [
+                'user_id' => $target->getId(),
+                'firstname' => 'No',
+                'lastname' => 'Email',
+                'email' => '',
+                'username' => 'user_edit_no_email',
+                'authSource' => ['platform'],
+                'roles' => ['ROLE_STUDENT'],
+                'locale' => 'en_US',
+                'sendMail' => '0',
+                'active' => '1',
+                'resetPassword' => '0',
+            ],
+            [],
+            ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+        );
+        $this->assertResponseStatusCodeSame($required ? 400 : 200);
+    }
+
+    public static function requiredProfileFields(): iterable
+    {
+        yield 'email listed' => [['officialcode', 'email'], true];
+
+        yield 'email not listed' => [['officialcode'], false];
+
+        yield 'nothing listed' => [[], false];
+    }
 
     public function testDataEndpointAsAdmin(): void
     {
@@ -87,6 +135,41 @@ class UserEditControllerTest extends WebTestCase
         $this->assertTrue($data['success']);
     }
 
+    public function testTheAuthenticationMethodsAreSavedWithoutANewPassword(): void
+    {
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        $target = $this->createUser('user_edit_auth_sources');
+        $url = static::getContainer()->get(AccessUrlHelper::class)->getCurrent();
+        $target->removeAuthSources()->addAuthSourceByAuthentication(UserAuthSource::LDAP, $url);
+        $this->getEntityManager()->flush();
+        $password = $target->getPassword();
+        $payload = [
+            'user_id' => $target->getId(),
+            'firstname' => 'Auth',
+            'lastname' => 'Source',
+            'email' => $target->getEmail(),
+            'username' => 'user_edit_auth_sources',
+            'authSource' => ['platform'],
+            'roles' => ['ROLE_STUDENT'],
+            'locale' => 'en_US',
+            'sendMail' => '0',
+            'active' => '1',
+            'resetPassword' => '0',
+        ];
+
+        $client->request('POST', '/admin/user-edit-action', $payload, [], ['HTTP_SEC_FETCH_SITE' => 'same-origin']);
+
+        $this->assertResponseIsSuccessful();
+        $saved = $this->getEntityManager()->getConnection();
+        // LDAP is not enabled here: the form does not show it, so nobody has removed it.
+        $this->assertEqualsCanonicalizing([UserAuthSource::LDAP, UserAuthSource::PLATFORM], $saved->fetchFirstColumn(
+            'SELECT authentication FROM user_auth_source WHERE user_id = ?',
+            [$target->getId()]
+        ));
+        $this->assertSame($password, $saved->fetchOne('SELECT password FROM user WHERE id = ?', [$target->getId()]));
+    }
+
     public function testUpdateAsAdminSucceeds(): void
     {
         $client = static::createClient();
@@ -120,6 +203,55 @@ class UserEditControllerTest extends WebTestCase
         $refreshed = $em->getRepository(User::class)->find($target->getId());
         $this->assertSame('UpdatedFirst', $refreshed->getFirstname());
         $this->assertSame('UpdatedLast', $refreshed->getLastname());
+    }
+
+    public function testSingleCheckboxExtraFieldIsShownAndKept(): void
+    {
+        // A checkbox without options is a switch: the form posts "1" or "0". Reading it as an array threw a 400,
+        // and a stored 1 was shown as unchecked and lost on the next save.
+        $client = static::createClient();
+        $client->loginUser($this->getUser('admin'));
+        $target = $this->createUser('user_edit_ctrl_switch');
+        $em = $this->getEntityManager();
+        $em->persist(
+            (new ExtraField())
+                ->setItemType(ExtraField::USER_FIELD_TYPE)
+                ->setValueType(ExtraField::FIELD_TYPE_CHECKBOX)
+                ->setVariable('edit_switch_x')
+                ->setDisplayText('Edit switch X')
+                ->setVisibleToSelf(true)
+                ->setChangeable(true)
+                ->setFilter(false)
+        );
+        $em->flush();
+
+        foreach (['1', '0', '1'] as $value) {
+            $client->request(
+                'POST',
+                '/admin/user-edit-action',
+                [
+                    'user_id' => $target->getId(),
+                    'firstname' => 'Switch',
+                    'lastname' => 'User',
+                    'email' => $target->getEmail(),
+                    'username' => $target->getUsername(),
+                    'authSource' => ['platform'],
+                    'roles' => ['ROLE_STUDENT'],
+                    'locale' => 'en_US',
+                    'sendMail' => '0',
+                    'active' => '1',
+                    'resetPassword' => '0',
+                    'extra_edit_switch_x' => $value,
+                ],
+                [],
+                ['HTTP_SEC_FETCH_SITE' => 'same-origin']
+            );
+            $this->assertResponseIsSuccessful();
+
+            $client->request('GET', '/admin/user-edit-data?user_id='.$target->getId());
+            $data = json_decode((string) $client->getResponse()->getContent(), true);
+            $this->assertSame($value, $data['extraValues']['edit_switch_x']);
+        }
     }
 
     public function testUpdateSanitizesPlainTextFieldsAgainstXss(): void

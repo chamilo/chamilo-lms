@@ -198,7 +198,7 @@ function course_request_admin_list(int $status): void
         </form>
         <section class="overflow-hidden rounded-xl border border-gray-25 bg-white shadow-sm">
             <?php if (!$rows) { ?>
-                <div class="flex flex-col items-center gap-2 px-4 py-12 text-center text-gray-50">
+                <div class="flex flex-col items-center gap-2 px-4 py-12 text-center text-gray-90">
                     <span class="mdi mdi-notebook-outline text-4xl" aria-hidden="true"></span>
                     <p class="m-0 text-body-1 font-semibold"><?php echo $escape(get_lang('No results found')); ?></p>
                 </div>
@@ -252,7 +252,7 @@ function course_request_admin_list(int $status): void
                     <?php if ($canDelete) { ?><div class="border-t border-gray-20 p-3"><button class="btn btn--plain" type="submit" name="operation" value="bulk_delete"><?php echo $escape($labels['bulk_delete']); ?></button></div><?php } ?>
                 </form>
             <?php } ?>
-            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-20 px-4 py-3 text-body-2 text-gray-50">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-gray-20 px-4 py-3 text-body-2 text-gray-90">
                 <span><?php echo $total ? $offset + 1 : 0; ?>–<?php echo min($offset + $pageSize, $total); ?> / <?php echo $total; ?></span>
                 <div class="flex items-center gap-2">
                     <?php if ($page > 1) { ?><a class="btn btn--plain" href="<?php echo $escape($url(['page' => $page - 1])); ?>"><?php echo $escape(get_lang('Previous')); ?></a><?php } ?>

@@ -12,8 +12,11 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AdminPageQueryHelper;
 use Chamilo\CoreBundle\Helpers\UserAnonymizationHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\GdprAdministrationVoter;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use DateTimeImmutable;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,7 +28,6 @@ use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use UserManager;
 
 #[IsGranted(GdprAdministrationVoter::VIEW)]
 #[Route('/admin/gdpr/requests-data', name: 'admin_gdpr_requests_')]
@@ -42,6 +44,9 @@ final class GdprRequestController extends AbstractController
         private readonly UserRepository $users,
         private readonly UserAnonymizationHelper $anonymization,
         private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
+        private readonly UserDeleter $userDeleter,
+        private readonly UserWriter $userWriter,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -157,7 +162,7 @@ final class GdprRequestController extends AbstractController
         $userId = (int) $user->getId();
         $actor = $this->getUser();
         if (!$actor instanceof User || (int) api_get_user_id() !== $actor->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
             || !api_global_admin_can_edit_admin($userId)
             || ($this->accessUrls->isMultiple() && api_get_current_access_url_id() !== $this->portalId())) {
             throw $this->createAccessDeniedException();
@@ -195,7 +200,7 @@ final class GdprRequestController extends AbstractController
                 break;
 
             case 'delete':
-                if (!UserManager::delete_user($userId)) {
+                if (!$this->userDeleter->delete($userId)) {
                     throw new ConflictHttpException('You cannot delete this user');
                 }
 
@@ -206,9 +211,7 @@ final class GdprRequestController extends AbstractController
                 if (!\in_array($user->getActive(), [User::ACTIVE, User::INACTIVE], true) || $this->isExpired($user)) {
                     throw new ConflictHttpException('Invalid action.');
                 }
-                if (!UserManager::change_active_state($userId, 'enable' === $action ? User::ACTIVE : User::INACTIVE)) {
-                    throw new ConflictHttpException('An error occurred. Please try again.');
-                }
+                $this->userWriter->setActive($userId, 'enable' === $action ? User::ACTIVE : User::INACTIVE);
 
                 break;
         }

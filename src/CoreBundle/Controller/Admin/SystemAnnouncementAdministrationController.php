@@ -14,8 +14,10 @@ use Chamilo\CoreBundle\Entity\SysAnnouncement;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\SysAnnouncementRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use DateTimeZone;
 use Doctrine\DBAL\ArrayParameterType;
@@ -29,6 +31,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use SystemAnnouncementManager;
 use Throwable;
 
@@ -44,6 +47,9 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'admin_system_announcement_list', methods: ['GET'], priority: 10)]
@@ -60,7 +66,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
                 'start' => api_get_local_time($announcement->getDateStart()),
                 'end' => api_get_local_time($announcement->getDateEnd()),
                 'active' => $announcement->isVisible(),
-                'language' => $announcement->getLang() ? ($languages[$announcement->getLang()] ?? $announcement->getLang()) : get_lang('All'),
+                'language' => $announcement->getLang() ? ($languages[$announcement->getLang()] ?? $announcement->getLang()) : $this->translator->trans('All'),
                 'roles' => implode(', ', array_map(static fn (string $role): string => $roles[$role] ?? $role, $announcement->getRoles())),
             ];
         }
@@ -74,7 +80,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         $portal = $this->scope($request);
         $announcement = $id ? $this->find($id, $portal) : null;
         $roles = $this->roles();
-        $languages = ['' => get_lang('All')] + api_get_languages_with_platform_default();
+        $languages = ['' => $this->translator->trans('All')] + api_get_languages_with_platform_default();
         $language = $announcement?->getLang() ?? '';
         if (!isset($languages[$language])) {
             $languages[$language] = $language;
@@ -263,7 +269,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
         if (!$actor instanceof User || !$actor->isActive() || !$portal instanceof AccessUrl || !$portal->getId()
             || 1 !== $portal->getActive() || $portal->isLoginOnly() || !$this->urls->isUrlActiveForUser($portal, $actor)
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $portal->getId()
-            || !api_is_platform_admin(true) || api_is_student_view_active()
+            || !$this->userHelper->isPlatformAdmin(true) || api_is_student_view_active()
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
             throw $this->createAccessDeniedException();
         }
@@ -285,7 +291,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
 
     private function allowCareers(): bool
     {
-        return 'true' === api_get_setting('announcement.allow_careers_in_global_announcements');
+        return 'true' === $this->settingsManager->getSetting('announcement.allow_careers_in_global_announcements', true);
     }
 
     /**
@@ -293,7 +299,7 @@ final class SystemAnnouncementAdministrationController extends AbstractControlle
      */
     private function roles(): array
     {
-        $roles = ['ROLE_ANONYMOUS' => get_lang('Anonymous')];
+        $roles = ['ROLE_ANONYMOUS' => $this->translator->trans('Anonymous')];
         foreach (api_get_roles() as $key => $label) {
             $roles[api_normalize_role_code((string) $key)] = $label;
         }

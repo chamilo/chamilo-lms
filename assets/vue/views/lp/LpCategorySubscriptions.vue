@@ -2,8 +2,9 @@
 import { computed, onMounted, ref } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
-import MultiSelect from "primevue/multiselect"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import lpService from "../../services/lpService"
@@ -160,24 +161,19 @@ onMounted(loadSubscriptions)
       />
     </SectionHeader>
 
-    <div
-      v-if="isLoading"
-      class="rounded-2xl border border-gray-25 bg-white p-6 text-gray-60 shadow-sm"
-    >
-      {{ t("Loading") }}…
-    </div>
+    <p v-if="isLoading">{{ t("Loading") }}…</p>
 
     <template v-else-if="subscriptionData">
-      <div class="rounded-xl border border-support-3/30 bg-support-1/20 px-4 py-3 text-sm text-gray-90">
+      <BaseMessage type="info">
         {{
           t(
             "Note that the inscription of users in a category will override the inscription of users in the Learning Path",
           )
         }}
-      </div>
+      </BaseMessage>
 
-      <section class="rounded-2xl border border-gray-25 bg-white shadow-sm">
-        <div class="flex flex-wrap gap-2 border-b border-gray-25 p-4">
+      <section class="flex flex-col gap-6">
+        <div class="flex flex-wrap gap-2">
           <BaseButton
             v-for="section in sections"
             :key="section.id"
@@ -189,37 +185,19 @@ onMounted(loadSubscriptions)
 
         <form
           v-if="currentSection"
-          class="flex flex-col gap-6 p-6"
           @submit.prevent="saveSubscriptions"
         >
-          <div class="flex flex-col gap-2">
-            <label
-              :for="`lp-category-${currentSection.inputName}`"
-              class="text-sm font-semibold text-gray-90"
-            >
-              {{ currentSection.fieldLabel }}
-            </label>
-
-            <MultiSelect
-              :input-id="`lp-category-${currentSection.inputName}`"
-              v-model="currentSelectedIds"
-              :name="currentSection.inputName"
-              :options="currentSection.options"
-              :placeholder="t('Select')"
-              display="chip"
-              fluid
-              filter
-              option-label="title"
-              option-value="id"
-            >
-              <template #empty>
-                {{ t("No results found") }}
-              </template>
-              <template #emptyfilter>
-                {{ t("No results found") }}
-              </template>
-            </MultiSelect>
-          </div>
+          <BaseMultiSelect
+            :key="currentSection.id"
+            v-model="currentSelectedIds"
+            :input-id="`lp-category-${currentSection.inputName}`"
+            :label="currentSection.fieldLabel"
+            :name="currentSection.inputName"
+            :options="currentSection.options"
+            filter
+            option-label="title"
+            option-value="id"
+          />
 
           <div class="flex justify-end gap-2">
             <BaseButton
@@ -230,7 +208,7 @@ onMounted(loadSubscriptions)
             <BaseButton
               :disabled="isSaving"
               :label="t('Save')"
-              icon="content-save"
+              icon="save"
               is-submit
               type="success"
             />

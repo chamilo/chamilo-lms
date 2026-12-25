@@ -10,6 +10,7 @@ use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
 use Chamilo\CoreBundle\ApiResource\CourseGroup\CourseGroupImport;
 use Import;
+use League\Csv\Exception as CsvException;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
@@ -33,9 +34,13 @@ final readonly class CourseGroupImportProcessor implements ProcessorInterface
         if (null === $file || !$file->isValid()) {
             throw new BadRequestHttpException('A valid CSV file is required.');
         }
-        $rows = Import::csv_reader($file->getPathname());
-        if (!\is_array($rows)) {
-            throw new BadRequestHttpException('The CSV file is invalid.');
+        $header = (string) strtok($file->getContent(), "\r\n");
+
+        try {
+            // The spreadsheets separate the columns with semicolons in many languages.
+            $rows = Import::csvToArray($file->getPathname(), str_contains($header, ',') ? ',' : ';');
+        } catch (CsvException $exception) {
+            throw new BadRequestHttpException('The CSV file is empty or invalid.', $exception);
         }
         $result = $this->manager->import($rows, $request->request->getBoolean('deleteMissing'));
         $resource = new CourseGroupImport();

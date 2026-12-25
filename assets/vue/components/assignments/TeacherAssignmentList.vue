@@ -54,12 +54,9 @@
       field="title"
     >
       <template #body="slotProps">
-        <div
-          v-if="slotProps.data.isBaseCourseAssignment"
-          class="text-gray-500"
-        >
+        <div v-if="slotProps.data.isBaseCourseAssignment">
           <div>{{ slotProps.data.title }}</div>
-          <span class="text-xs">{{ t("Original assignment") }}</span>
+          <span class="text-caption">{{ t("Original assignment") }}</span>
         </div>
         <BaseAppLink
           v-else
@@ -77,19 +74,11 @@
       field="assignment.expiresOn"
     >
       <template #body="slotProps">
-        <span
-          v-if="slotProps.data.isBaseCourseAssignment"
-          class="text-gray-400"
-          >—</span
-        >
+        <span v-if="slotProps.data.isBaseCourseAssignment">—</span>
         <span v-else-if="slotProps.data.assignment?.expiresOn">
           {{ formatStored(slotProps.data.assignment.expiresOn) }}
         </span>
-        <span
-          v-else
-          class="text-gray-400 italic"
-          >No deadline</span
-        >
+        <span v-else>No deadline</span>
       </template>
     </Column>
 
@@ -102,21 +91,13 @@
         <span v-if="slotProps.data.assignment?.endsOn">
           {{ formatStored(slotProps.data.assignment.endsOn) }}
         </span>
-        <span
-          v-else
-          class="text-gray-400 italic"
-          >—</span
-        >
+        <span v-else>—</span>
       </template>
     </Column>
 
     <Column :header="t('Number submitted')">
       <template #body="slotProps">
-        <span
-          v-if="slotProps.data.isBaseCourseAssignment"
-          class="text-gray-400"
-          >—</span
-        >
+        <span v-if="slotProps.data.isBaseCourseAssignment">—</span>
         <BaseTag
           v-else
           :label="`${slotProps.data.uniqueStudentAttemptsTotal || 0} / ${slotProps.data.studentSubscribedToWork || 0}`"
@@ -182,7 +163,7 @@
             icon="edit"
             only-icon
             size="small"
-            type="tertiary-text"
+            type="secondary-text"
             @click="onClickEdit(slotProps.data)"
           />
         </div>

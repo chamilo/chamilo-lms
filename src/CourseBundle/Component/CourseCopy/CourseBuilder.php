@@ -64,7 +64,6 @@ use Chamilo\CourseBundle\Entity\CWikiDiscuss;
 use Chamilo\CourseBundle\Repository\CDocumentRepository;
 use Closure;
 use Countable;
-use Database;
 use DateTimeInterface;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
@@ -195,7 +194,7 @@ class CourseBuilder
         $this->course->info = $_course;
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $this->em = $em;
 
         /** @var CDocumentRepository $docRepo */
@@ -705,7 +704,7 @@ class CourseBuilder
                 if ('quizzes' === $toolKey || 'quiz' === $toolKey) {
                     $ids = $this->specific_id_list['quizzes'] ?? $this->specific_id_list['quiz'] ?? [];
 
-                    $discardOrphanQuestions = 'true' === api_get_setting('exercise.quiz_discard_orphan_in_course_export');
+                    $discardOrphanQuestions = 'true' === Container::getSettingsManager()->getSetting('exercise.quiz_discard_orphan_in_course_export', true);
 
                     $neededQuestionIds = $this->build_quizzes(
                         $legacyCourse,
@@ -1205,7 +1204,7 @@ class CourseBuilder
         }
 
         /** @var EntityManagerInterface $em */
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
         $catRepo = $em->getRepository(GradebookCategory::class);
 
         $qb = $catRepo->createQueryBuilder('cat')
@@ -1258,7 +1257,7 @@ class CourseBuilder
      */
     private function serializeGradebookCategory(GradebookCategory $cat): array
     {
-        $em = Database::getManager();
+        $em = Container::getEntityManager();
 
         $evalRepo = $em->getRepository(GradebookEvaluation::class);
         $linkRepo = $em->getRepository(GradebookLink::class);
@@ -1323,7 +1322,7 @@ class CourseBuilder
             return 0;
         }
 
-        $resource = Database::getManager()->getRepository($resourceClass)->findOneBy([
+        $resource = Container::getEntityManager()->getRepository($resourceClass)->findOneBy([
             'resourceNode' => $link->getResourceNode(),
         ]);
 

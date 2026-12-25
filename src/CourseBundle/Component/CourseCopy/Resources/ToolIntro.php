@@ -6,6 +6,8 @@ declare(strict_types=1);
 
 namespace Chamilo\CourseBundle\Component\CourseCopy\Resources;
 
+use Chamilo\CoreBundle\Framework\Container;
+
 /**
  * A WWW-link from the Links-module in a Chamilo-course.
  *
@@ -119,7 +121,7 @@ class ToolIntro extends Resource
             default:
                 $lang_id = ucfirst($this->id); // This is a wild guess.
         }
-        echo '<strong>'.get_lang($lang_id).':</strong><br />';
+        echo '<strong>'.Container::getTranslator()->trans($lang_id).':</strong><br />';
         echo $this->intro_text;
     }
 }

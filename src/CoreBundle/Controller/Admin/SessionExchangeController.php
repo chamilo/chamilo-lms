@@ -18,14 +18,23 @@ use Chamilo\CoreBundle\Event\CourseUserSubscriptionCheckEvent;
 use Chamilo\CoreBundle\Event\Events;
 use Chamilo\CoreBundle\Event\SessionResubscriptionEvent;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\CourseCodeHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Admin\CourseCsvImportService;
 use Chamilo\CoreBundle\Service\Admin\SessionExchangeFile;
 use Chamilo\CoreBundle\Service\Admin\UserImportService;
+use Chamilo\CoreBundle\Service\Session\NewSession;
+use Chamilo\CoreBundle\Service\Session\SessionRefusedException;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use CourseCategory;
-use CourseManager;
 use DateTimeInterface;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -35,7 +44,6 @@ use Resubscription;
 use RuntimeException;
 use Security;
 use SensitiveParameter;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -51,7 +59,6 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
 use UserGroupModel;
-use UserManager;
 
 use const COURSEMANAGER;
 use const FILTER_VALIDATE_EMAIL;
@@ -69,6 +76,13 @@ final class SessionExchangeController extends AbstractController
         private readonly LoggerInterface $logger,
         private readonly UserImportService $userImport,
         private readonly CourseCsvImportService $courseImport,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly SessionWriter $sessionWriter,
     ) {}
 
     #[Route('/admin/session-export-data', name: 'admin_session_export_data', methods: ['GET'], priority: 10)]
@@ -147,7 +161,7 @@ final class SessionExchangeController extends AbstractController
     {
         $this->scope($request, true);
 
-        $settings = api_get_setting('session.session_import_settings', true);
+        $settings = $this->settingsManager->getDecodedSetting('session.session_import_settings');
         $options = \is_array($settings) && \is_array($settings['options'] ?? null) ? $settings['options'] : [];
 
         return $this->response([
@@ -157,8 +171,8 @@ final class SessionExchangeController extends AbstractController
                 'overwrite' => \in_array($options['session_exists_default_option'] ?? false, [true, 1, '1', 'true'], true),
                 'sendMail' => \in_array($options['send_mail_default_option'] ?? true, [true, 1, '1', 'true'], true),
             ],
-            'canAssignClasses' => api_is_platform_admin(),
-            'canCreateResources' => api_is_platform_admin(),
+            'canAssignClasses' => $this->userHelper->isPlatformAdmin(),
+            'canCreateResources' => $this->userHelper->isPlatformAdmin(),
         ]);
     }
 
@@ -186,7 +200,7 @@ final class SessionExchangeController extends AbstractController
         }
         if ((!$options['overwrite'] && ($options['delete_users_not_in_list'] || $options['update_course_coaches']))
             || ($options['overwrite'] && '1' === $update)
-            || ($options['create_resources'] && ('xml' !== $format || !api_is_platform_admin()))
+            || ($options['create_resources'] && ('xml' !== $format || !$this->userHelper->isPlatformAdmin()))
             || ($options['sendMail'] && !$options['create_resources'])) {
             return $this->response(['error' => 'Invalid selection.'], 422);
         }
@@ -272,31 +286,27 @@ final class SessionExchangeController extends AbstractController
                     $session = $row['session'];
                     if (null === $session) {
                         $f = $row['fields'];
-                        $id = SessionManager::create_session(
-                            $f['SessionName'],
-                            $f['DateStart'],
-                            $f['DateEnd'],
-                            $f['DisplayStartDate'],
-                            $f['DisplayEndDate'],
-                            $f['TutorStartDate'],
-                            $f['TutorEndDate'],
-                            array_keys($row['coaches']),
-                            $f['SessionCategory'],
-                            $f['Visibility'],
-                            false,
-                            $f['Duration'],
-                            Security::remove_XSS($f['SessionDescription'] ?? '', COURSEMANAGER),
-                            0,
-                            [],
-                            $actor->getId(),
-                            false,
-                            $url->getId()
-                        );
-                        if (!\is_int($id) || $id <= 0) {
+
+                        try {
+                            $session = $this->sessionWriter->create(new NewSession(
+                                $f['SessionName'],
+                                $f['DateStart'],
+                                $f['DateEnd'],
+                                $f['DisplayStartDate'],
+                                $f['DisplayEndDate'],
+                                $f['TutorStartDate'],
+                                $f['TutorEndDate'],
+                                duration: (int) $f['Duration'],
+                                coachIds: array_keys($row['coaches']),
+                                adminId: (int) $actor->getId(),
+                                categoryId: (int) $f['SessionCategory'],
+                                visibility: (int) $f['Visibility'],
+                                description: Security::remove_XSS($f['SessionDescription'] ?? '', COURSEMANAGER)
+                            ));
+                        } catch (SessionRefusedException) {
                             throw new InvalidArgumentException('The session could not be created. Check the name, dates and hosting limits.');
                         }
-                        $session = $this->em->find(Session::class, $id);
-                        if (!$session instanceof Session || !$this->inPortal($session->getUrls(), $url)) {
+                        if (!$this->inPortal($session->getUrls(), $url)) {
                             throw new RuntimeException('The created session is not in the current portal.');
                         }
                         ++$created;
@@ -346,8 +356,8 @@ final class SessionExchangeController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin(true)
-            || ($import && (!SessionManager::cantEditSession(null, false) || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))))) {
+            || !$this->userHelper->isPlatformAdmin(true)
+            || ($import && (!$this->sessionAccessHelper->canManageSessions() || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))))) {
             throw $this->createAccessDeniedException();
         }
 
@@ -357,8 +367,8 @@ final class SessionExchangeController extends AbstractController
     private function sessionOptions(AccessUrl $url): array
     {
         $options = [];
-        foreach (SessionManager::getSessionTitlesForSelect((int) $url->getId()) as $row) {
-            if (SessionManager::canManageSessionId((int) $row['id'])) {
+        foreach ($this->sessionRepository->getTitlesByUrl((int) $url->getId()) as $row) {
+            if ($this->sessionAccessHelper->canManageId((int) $row['id'])) {
                 $options[] = ['id' => (int) $row['id'], 'title' => $row['title']];
             }
         }
@@ -379,7 +389,7 @@ final class SessionExchangeController extends AbstractController
 
     private function editable(Session $session, AccessUrl $url): bool
     {
-        return 1 === $session->getUrls()->count() && $this->inPortal($session->getUrls(), $url) && SessionManager::canManageSessionId((int) $session->getId());
+        return 1 === $session->getUrls()->count() && $this->inPortal($session->getUrls(), $url) && $this->sessionAccessHelper->canManageId((int) $session->getId());
     }
 
     private function date(?DateTimeInterface $date): string
@@ -391,7 +401,7 @@ final class SessionExchangeController extends AbstractController
     {
         foreach ($ids as $id) {
             $session = $this->em->find(Session::class, $id);
-            if (!$session instanceof Session || !$this->inPortal($session->getUrls(), $url) || !SessionManager::canManageSessionId($id)) {
+            if (!$session instanceof Session || !$this->inPortal($session->getUrls(), $url) || !$this->sessionAccessHelper->canManageId($id)) {
                 throw $this->createAccessDeniedException();
             }
             $category = $session->getCategory();
@@ -496,7 +506,7 @@ final class SessionExchangeController extends AbstractController
             }
             $email = $definition['Email'] ?? '';
             $emailLogin = $this->userImport->enabled('profile.login_is_email');
-            if (($emailLogin && $name !== $email) || (!$emailLogin && (!UserManager::is_username_valid($name) || \strlen($name) > User::USERNAME_MAX_LENGTH))
+            if (($emailLogin && $name !== $email) || (!$emailLogin && (!$this->usernameHelper->isValid($name) || \strlen($name) > User::USERNAME_MAX_LENGTH))
                 || '' === ($definition['Lastname'] ?? '')
                 || ('' === $email && $this->userImport->emailRequired())
                 || ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL))) {
@@ -522,10 +532,10 @@ final class SessionExchangeController extends AbstractController
         };
         foreach ($document['courses'] as $definition) {
             $code = $definition['CourseCode'];
-            if (CourseManager::generate_course_code($code) !== $code || '0' === $code) {
+            if (CourseCodeHelper::normalize($code) !== $code || '0' === $code) {
                 throw new InvalidArgumentException('Invalid or duplicate XML resource definition.');
             }
-            if (CourseManager::course_code_exists($code)) {
+            if ($this->courses->courseCodeExists($code)) {
                 $this->resolveCourse($code, $actor, $url);
 
                 continue;
@@ -607,7 +617,7 @@ final class SessionExchangeController extends AbstractController
 
     private function resolveClass(string $name, AccessUrl $url): Usergroup
     {
-        if (!api_is_platform_admin()) {
+        if (!$this->userHelper->isPlatformAdmin()) {
             throw new InvalidArgumentException('Invalid selection.');
         }
         $matches = $this->em->createQueryBuilder()->select('DISTINCT g')->from(Usergroup::class, 'g')
@@ -693,10 +703,10 @@ final class SessionExchangeController extends AbstractController
             $plan[] = [...compact('fields', 'session', 'coaches', 'students', 'courses', 'groups'),
                 'provided' => $record['provided'], 'hasCoaches' => $record['hasCoaches'] && [] !== $record['coaches']];
         }
-        if (!api_is_platform_admin()) {
+        if (!$this->userHelper->isPlatformAdmin()) {
             foreach ($courseUsers as $courseId => $ids) {
-                if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, array_keys($ids))) {
-                    throw new InvalidArgumentException(CourseManager::getUsersPerCourseLimitCancelMessage($courseId));
+                if ($this->courseUserLimitHelper->wouldExceed($courseId, array_keys($ids))) {
+                    throw new InvalidArgumentException($this->courseUserLimitHelper->getExceededMessage($courseId));
                 }
             }
         }
@@ -725,13 +735,13 @@ final class SessionExchangeController extends AbstractController
             if ((!$self || $courseCoach) && !$user->isTeacher()) {
                 throw new InvalidArgumentException('Invalid user or course selection.');
             }
-            if (!$self && !api_is_platform_admin() && api_is_teacher()) {
+            if (!$self && !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER')) {
                 throw new InvalidArgumentException('Invalid user or course selection.');
             }
         } elseif (!array_intersect(['ROLE_STUDENT', 'ROLE_TEACHER', 'ROLE_ADMIN', 'ROLE_GLOBAL_ADMIN'], $user->getRoles()) || User::ROLE_FALLBACK === $user->getStatus()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
-        if (!$self && !api_is_platform_admin() && api_is_session_admin() && 'true' === api_get_setting('session.prevent_session_admins_to_manage_all_users') && $user->getCreatorId() !== $actor->getId()) {
+        if (!$self && !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) && $user->getCreatorId() !== $actor->getId()) {
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
 
@@ -748,9 +758,9 @@ final class SessionExchangeController extends AbstractController
             throw new InvalidArgumentException('Invalid user or course selection.');
         }
         $course = $matches[0];
-        if (!api_is_platform_admin() && api_is_teacher()) {
+        if (!$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER')) {
             $allowed = array_map('intval', array_column($this->courses->getCoursesInfoByUser($actor, $url, COURSEMANAGER), 'id'));
-            $category = api_get_setting('course.course_category_code_to_use_as_model');
+            $category = $this->settingsManager->getSetting('course.course_category_code_to_use_as_model', true);
             if (\is_string($category) && '' !== $category) {
                 foreach (CourseCategory::getCoursesInCategory($category) as $item) {
                     $allowed[] = (int) $item->getId();
@@ -817,8 +827,8 @@ final class SessionExchangeController extends AbstractController
     private function assertManagedRelation(User $user, User $actor, AccessUrl $url): void
     {
         if (!$this->inPortal($user->getPortals(), $url)
-            || (!api_is_platform_admin() && ($user->isAdmin() || $user->isSuperAdmin()
-                || ('true' === api_get_setting('session.prevent_session_admins_to_manage_all_users') && $user->getCreatorId() !== $actor->getId())))) {
+            || (!$this->userHelper->isPlatformAdmin() && ($user->isAdmin() || $user->isSuperAdmin()
+                || ('true' === $this->settingsManager->getSetting('session.prevent_session_admins_to_manage_all_users', true) && $user->getCreatorId() !== $actor->getId())))) {
             throw new InvalidArgumentException('Invalid selection.');
         }
     }

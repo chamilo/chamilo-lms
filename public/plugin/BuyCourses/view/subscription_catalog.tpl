@@ -11,7 +11,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'SubscriptionCatalogIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -20,7 +20,7 @@
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                         href="{{ back_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -55,7 +55,7 @@
                 <h2 class="text-xl font-semibold text-gray-90">
                     {{ 'SearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm leading-6 text-gray-50">
+                <p class="text-sm leading-6 text-gray-90">
                     {{ 'SubscriptionCatalogSearchHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -78,7 +78,7 @@
                 <div class="flex flex-col gap-3">
                     <button
                             type="submit"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-filter"></em>
                         {{ 'Search'|get_lang }}
@@ -86,7 +86,7 @@
 
                     <a
                             href="{{ pagination_base_path|default('subscription_course_catalog.php') }}"
-                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                            class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-eraser"></em>
                         {{ 'Reset'|get_lang }}
@@ -101,7 +101,7 @@
                     <h2 class="text-lg font-semibold text-gray-90">
                         {{ showing_courses ? 'Courses'|get_lang : 'Sessions'|get_lang }}
                     </h2>
-                    <p class="mt-1 text-sm text-gray-50">
+                    <p class="mt-1 text-sm text-gray-90">
                         {{ pagination_total_items }} result{{ pagination_total_items == 1 ? '' : 's' }}
                     </p>
                 </div>
@@ -150,7 +150,7 @@
                             {% endif %}
                         </div>
 
-                        <div class="space-y-2 text-sm text-gray-50">
+                        <div class="space-y-2 text-sm text-gray-90">
                             {% if course.teachers is defined and course.teachers %}
                             {% for teacher in course.teachers %}
                             <div class="flex items-center gap-2">
@@ -175,19 +175,19 @@
                         {% endif %}
 
                         {% if course.enrolled == 'YES' %}
-                        <div class="rounded-2xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-gray-90">
+                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
                             <em class="mdi mdi-checkbox-marked-outline"></em>
                             {{ 'TheUserIsAlreadyRegisteredInTheCourse'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% elseif course.enrolled == 'TMP' %}
-                        <div class="rounded-2xl border border-info/20 bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% else %}
                         <div class="flex flex-col gap-3">
                             {% if has_course_description %}
                             <a
-                                    class="ajax inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                    class="ajax inline-flex w-full items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                     href="{{ course_description_url }}"
                                     data-title="{{ course.title }}"
                             >
@@ -197,7 +197,7 @@
                             {% endif %}
 
                             <a
-                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                                     href="{{ url('index') ~ 'plugin/BuyCourses/src/subscription_process.php?' ~ {'i': course.id, 't': 1}|url_encode() }}"
                             >
                                 <em class="mdi mdi-cart-outline"></em>
@@ -217,14 +217,14 @@
                 <h3 class="mt-4 text-lg font-semibold text-gray-90">
                     {{ 'NoSubscriptionsFound'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h3>
-                <p class="mt-2 text-sm text-gray-50">
+                <p class="mt-2 text-sm text-gray-90">
                     {{ 'TryChangingSearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
                 {% if admin_empty_catalog_action_url is defined and admin_empty_catalog_action_url and admin_empty_catalog_action_label is defined and admin_empty_catalog_action_label %}
                     <div class="mt-6">
                         <a
                             href="{{ admin_empty_catalog_action_url }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-plus"></em>
                             {{ admin_empty_catalog_action_label }}
@@ -257,7 +257,7 @@
                             </h3>
                         </div>
 
-                        <div class="space-y-2 text-sm text-gray-50">
+                        <div class="space-y-2 text-sm text-gray-90">
                             {% if 'show_session_coach'|api_get_setting == 'true' %}
                             <div class="flex items-center gap-2">
                                 <em class="mdi mdi-account text-primary"></em>
@@ -286,17 +286,17 @@
                         {% endif %}
 
                         {% if session.enrolled == 'YES' %}
-                        <div class="rounded-2xl border border-success/20 bg-success/10 px-4 py-3 text-sm text-gray-90">
+                        <div class="rounded-2xl border border-success-border bg-success-light px-4 py-3 text-sm text-gray-90">
                             <em class="mdi mdi-checkbox-marked-outline"></em>
                             {{ 'TheUserIsAlreadyRegisteredInTheSession'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% elseif session.enrolled == 'TMP' %}
-                        <div class="rounded-2xl border border-info/20 bg-support-2 px-4 py-3 text-sm text-gray-90">
+                        <div class="rounded-2xl border border-info-border bg-support-2 px-4 py-3 text-sm text-gray-90">
                             {{ 'WaitingToReceiveThePayment'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                         {% else %}
                         <a
-                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                                class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/subscription_process.php?' ~ {'i': session.id, 't': 2}|url_encode }}"
                         >
                             <em class="mdi mdi-cart-outline"></em>
@@ -315,14 +315,14 @@
                 <h3 class="mt-4 text-lg font-semibold text-gray-90">
                     {{ 'NoSubscriptionsFound'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h3>
-                <p class="mt-2 text-sm text-gray-50">
+                <p class="mt-2 text-sm text-gray-90">
                     {{ 'TryChangingSearchFilter'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
                 {% if admin_empty_catalog_action_url is defined and admin_empty_catalog_action_url and admin_empty_catalog_action_label is defined and admin_empty_catalog_action_label %}
                     <div class="mt-6">
                         <a
                             href="{{ admin_empty_catalog_action_url }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-plus"></em>
                             {{ admin_empty_catalog_action_label }}
@@ -353,7 +353,7 @@
 
             <div class="rounded-3xl border border-gray-25 bg-white px-6 py-4 shadow-sm">
                 <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-sm text-gray-50">
+                    <p class="text-sm text-gray-90">
                         {{ 'Page'|get_lang }} {{ pagination_current_page }} / {{ pagination_pages_count }}
                     </p>
 
@@ -361,7 +361,7 @@
                         {% set previousPage = pagination_current_page - 1 %}
                         <a
                                 href="{{ (pagination_base_path|default('subscription_course_catalog.php')) ~ '?' ~ {'page': previousPage, 'name': name_filter_value|default('')}|url_encode }}"
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary {{ pagination_current_page <= 1 ? 'pointer-events-none opacity-50' : '' }}"
+                                class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary {{ pagination_current_page <= 1 ? 'pointer-events-none opacity-50' : '' }}"
                         >
                             {{ 'Previous'|get_lang }}
                         </a>
@@ -369,13 +369,13 @@
                         {% if startPage > 1 %}
                         <a
                                 href="{{ (pagination_base_path|default('subscription_course_catalog.php')) ~ '?' ~ {'page': 1, 'name': name_filter_value|default('')}|url_encode }}"
-                                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary"
+                                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary"
                         >
                             1
                         </a>
 
                         {% if startPage > 2 %}
-                        <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-50">
+                        <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-90">
                                         …
                                     </span>
                         {% endif %}
@@ -384,7 +384,7 @@
                         {% for pageNumber in startPage..endPage %}
                         <a
                                 href="{{ (pagination_base_path|default('subscription_course_catalog.php')) ~ '?' ~ {'page': pageNumber, 'name': name_filter_value|default('')}|url_encode }}"
-                                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold no-underline transition {{ pageNumber == pagination_current_page ? 'border-primary bg-primary text-white' : 'border-gray-25 bg-white text-gray-90 hover:border-primary/30 hover:text-primary' }}"
+                                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold no-underline transition {{ pageNumber == pagination_current_page ? 'border-primary bg-primary text-white' : 'border-gray-25 bg-white text-gray-90 hover:border-primary-border hover:text-primary' }}"
                         >
                             {{ pageNumber }}
                         </a>
@@ -392,14 +392,14 @@
 
                         {% if endPage < pagination_pages_count %}
                         {% if endPage < pagination_pages_count - 1 %}
-                        <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-50">
+                        <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-90">
                                         …
                                     </span>
                         {% endif %}
 
                         <a
                                 href="{{ (pagination_base_path|default('subscription_course_catalog.php')) ~ '?' ~ {'page': pagination_pages_count, 'name': name_filter_value|default('')}|url_encode }}"
-                                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary"
+                                class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary"
                         >
                             {{ pagination_pages_count }}
                         </a>
@@ -408,7 +408,7 @@
                         {% set nextPage = pagination_current_page + 1 %}
                         <a
                                 href="{{ (pagination_base_path|default('subscription_course_catalog.php')) ~ '?' ~ {'page': nextPage, 'name': name_filter_value|default('')}|url_encode }}"
-                                class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary {{ pagination_current_page >= pagination_pages_count ? 'pointer-events-none opacity-50' : '' }}"
+                                class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary {{ pagination_current_page >= pagination_pages_count ? 'pointer-events-none opacity-50' : '' }}"
                         >
                             {{ 'Next'|get_lang }}
                         </a>

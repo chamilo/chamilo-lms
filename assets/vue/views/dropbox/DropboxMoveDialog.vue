@@ -3,32 +3,22 @@
     v-model:isVisible="visibleProxy"
     :title="`${t('Move {0}', [fileTitle])}`"
     header-icon="file-swap"
-    :width="'520px'"
+    :style="{ width: '520px' }"
   >
-    <div class="space-y-4">
-      <div class="text-sm text-gray-600">
-        <span class="me-1">{{ t('File') }}:</span>
-        <strong>{{ fileTitle }}</strong>
-      </div>
-
-      <div>
-        <label class="block text-sm mb-1">{{ t('Destination folder') }}</label>
-        <BaseSelect
-          v-model="targetCatId"
-          :options="folderOptions"
-          optionLabel="title"
-          optionValue="id"
-          label=""
-        />
-        <p class="text-xs text-gray-500 mt-2">
-          {{ t("Only non-root folders are shown to avoid leaving items in root.") }}
-        </p>
-      </div>
-    </div>
+    <BaseSelect
+      id="dropbox-move-target"
+      v-model="targetCatId"
+      :label="t('Destination folder')"
+      :message-text="t('Only non-root folders are shown to avoid leaving items in root.')"
+      :options="folderOptions"
+      name="target_category"
+      option-label="title"
+      option-value="id"
+    />
     <template #footer>
       <BaseButton
-        type="primary"
-        icon="check"
+        type="secondary"
+        icon="file-swap"
         :label="t('Move')"
         :disabled="saving || targetCatId === null"
         :isLoading="saving"

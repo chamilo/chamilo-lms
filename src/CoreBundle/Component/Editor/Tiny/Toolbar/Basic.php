@@ -32,36 +32,36 @@ class Basic extends Toolbar
         // IMPORTANT: 'youtube' removed to avoid 404; use TinyMCE 'media' for YouTube/Vimeo
         // $candidates[] = 'youtube';
 
-        if ('true' === api_get_setting('enabled_googlemaps')) {
+        if ('true' === $this->getSetting('enabled_googlemaps')) {
             $candidates[] = 'leaflet';
         }
 
-        if ('true' === api_get_setting('math_asciimathML')) {
+        if ('true' === $this->getSetting('math_asciimathML')) {
             $candidates[] = 'asciimath';
         }
 
-        if ('true' === api_get_setting('enabled_mathjax')) {
+        if ('true' === $this->getSetting('enabled_mathjax')) {
             $candidates[] = 'mathjax';
         }
 
-        if ('true' === api_get_setting('enabled_asciisvg')) {
+        if ('true' === $this->getSetting('enabled_asciisvg')) {
             $candidates[] = 'asciisvg';
         }
 
-        if ('true' === api_get_setting('enabled_wiris')) {
+        if ('true' === $this->getSetting('enabled_wiris')) {
             // Commercial/external plugin name used by your integration
             $candidates[] = 'ckeditor_wiris';
         }
 
-        if ('true' === api_get_setting('enabled_imgmap')) {
+        if ('true' === $this->getSetting('enabled_imgmap')) {
             $candidates[] = 'mapping';
         }
 
-        if ('true' === api_get_setting('more_buttons_maximized_mode')) {
+        if ('true' === $this->getSetting('more_buttons_maximized_mode')) {
             $candidates[] = 'toolbarswitch';
         }
 
-        if ('true' === api_get_setting('allow_spellcheck')) {
+        if ('true' === $this->getSetting('allow_spellcheck')) {
             $candidates[] = 'scayt';
         }
 
@@ -69,12 +69,12 @@ class Basic extends Toolbar
             $candidates[] = 'ckeditor_vimeo_embed';
         }
 
-        if ('true' === api_get_setting('editor.editor_block_image_copy_paste')) {
+        if ('true' === $this->getSetting('editor.editor_block_image_copy_paste')) {
             $candidates[] = 'blockimagepaste';
         }
 
         // Optionally add translatehtml if enabled (will be mapped as external if present)
-        if ('true' === api_get_setting('editor.translate_html')) {
+        if ('true' === $this->getSetting('editor.translate_html')) {
             $candidates[] = 'translatehtml';
         }
 

@@ -25,7 +25,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ pageDescription }}
                     </p>
                 </div>
@@ -34,7 +34,7 @@
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                     href="{{ back_url }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -44,7 +44,7 @@
 
         <div class="mt-6 grid gap-4 xl:grid-cols-3">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'CouponDiscountType'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-sm leading-6 text-gray-90">
@@ -53,7 +53,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Date'|get_lang }}
                 </div>
                 <div class="mt-2 text-sm leading-6 text-gray-90">
@@ -62,7 +62,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Scope'|get_lang }}
                 </div>
                 <div class="mt-2 text-sm leading-6 text-gray-90">
@@ -86,7 +86,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ formTitle }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ formHelp }}
                 </p>
             </div>
@@ -111,7 +111,7 @@
                             name="code"
                             type="text"
                             value="{{ data.code|default('')|e('html_attr') }}"
-                            class="block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary {{ readOnlyCode ? 'bg-gray-15 text-gray-50' : '' }}"
+                            class="block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary {{ readOnlyCode ? 'bg-gray-15 text-gray-90' : '' }}"
                             {{ readOnlyCode ? 'readonly' : '' }}
                         >
                     </div>
@@ -126,7 +126,7 @@
                                 <input
                                     type="text"
                                     value="{{ data.discount_type_label|default('')|e('html_attr') }}"
-                                    class="block w-full rounded-xl border-gray-25 bg-gray-15 text-sm text-gray-50 shadow-sm focus:border-primary focus:ring-primary"
+                                    class="block w-full rounded-xl border-gray-25 bg-gray-15 text-sm text-gray-90 shadow-sm focus:border-primary focus:ring-primary"
                                     readonly
                                 >
                             </div>
@@ -138,7 +138,7 @@
                                             type="radio"
                                             name="discount_type"
                                             value="{{ discountTypeId }}"
-                                            class="h-4 w-4 border-gray-25 text-primary focus:ring-primary"
+                                            class="h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                                             {{ data.discount_type|default('') == discountTypeId ? 'checked' : '' }}
                                         >
                                         <span class="text-sm font-medium text-gray-90">{{ discountTypeLabel }}</span>
@@ -159,11 +159,11 @@
                             min="0"
                             step="1"
                             value="{{ data.discount_amount|default('0')|e('html_attr') }}"
-                            class="block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary {{ readOnlyDiscountAmount ? 'bg-gray-15 text-gray-50' : '' }}"
+                            class="block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary {{ readOnlyDiscountAmount ? 'bg-gray-15 text-gray-90' : '' }}"
                             {{ readOnlyDiscountAmount ? 'readonly' : '' }}
                         >
                         {% if currency_iso %}
-                            <div class="text-sm text-gray-50">{{ currency_iso }}</div>
+                            <div class="text-sm text-gray-90">{{ currency_iso }}</div>
                         {% endif %}
                     </div>
 
@@ -180,7 +180,7 @@
                             value="{{ data.times_applied|default('0')|e('html_attr') }}"
                             class="block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary"
                         >
-                        <div class="text-sm text-gray-50">
+                        <div class="text-sm text-gray-90">
                             {{ 'CouponTimesAppliedHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                         </div>
                     </div>
@@ -218,7 +218,7 @@
                             type="checkbox"
                             name="active"
                             value="1"
-                            class="h-4 w-4 border-gray-25 text-primary focus:ring-primary"
+                            class="h-4 w-4 border-gray-50 text-primary focus:ring-primary"
                             {{ data.active|default(false) ? 'checked' : '' }}
                         >
                         <span class="text-sm font-medium text-gray-90">{{ 'Active'|get_lang }}</span>
@@ -256,12 +256,12 @@
                                     <button
                                         type="button"
                                         id="courses_add"
-                                        class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                        class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                     >›</button>
                                     <button
                                         type="button"
                                         id="courses_remove"
-                                        class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                        class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                     >‹</button>
                                 </div>
 
@@ -321,12 +321,12 @@
                                         <button
                                             type="button"
                                             id="sessions_add"
-                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                         >›</button>
                                         <button
                                             type="button"
                                             id="sessions_remove"
-                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                         >‹</button>
                                     </div>
 
@@ -387,12 +387,12 @@
                                         <button
                                             type="button"
                                             id="services_add"
-                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                         >›</button>
                                         <button
                                             type="button"
                                             id="services_remove"
-                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                            class="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                         >‹</button>
                                     </div>
 
@@ -426,7 +426,7 @@
                 <div class="pt-2">
                     <button
                         type="submit"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2 {{ submit_disabled ? 'opacity-50 cursor-not-allowed' : '' }}"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2 {{ submit_disabled ? 'opacity-50 cursor-not-allowed' : '' }}"
                         {{ submit_disabled ? 'disabled' : '' }}
                     >
                         <em class="mdi mdi-check"></em>

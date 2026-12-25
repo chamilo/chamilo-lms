@@ -1,116 +1,80 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Wiki')" />
-
-    <BaseToolbar class="border-b border-gray-25 bg-white">
-      <template #start>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            icon="home"
-            :label="t('Home')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getPageRoute('index')"
-          />
-          <BaseButton
-            v-if="reportData.canCreate"
-            icon="plus"
-            :label="t('Add new page')"
-            only-icon
-            size="large"
-            type="success-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getCreateRoute()"
-          />
-          <BaseButton
-            icon="list"
-            :label="t('All pages')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('all')"
-          />
-          <BaseButton
-            icon="refresh"
-            :label="t('Latest changes')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('recent')"
-          />
-          <BaseButton
-            icon="search"
-            :label="t('Search')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('search')"
-          />
-          <BaseButton
-            v-if="reportData.canManage"
-            icon="information"
-            :label="t('Statistics')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getReportRoute('statistics')"
-          />
-          <BaseButton
-            v-if="reportData.canManageCategories"
-            icon="folder-generic"
-            :label="t('Manage categories')"
-            only-icon
-            size="large"
-            type="primary-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            :route="getCategoryRoute()"
-          />
-        </div>
-      </template>
-
-      <template #end>
-        <div class="flex items-center gap-2">
-          <BaseButton
-            v-if="reportData.canSubscribeAll && 'recent' === reportData.report"
-            icon="notification"
-            :is-loading="isManaging"
-            :label="
-              reportData.allChangesSubscribed
-                ? t('Stop notifying me')
-                : t('Notify me')
-            "
-            only-icon
-            size="large"
-            :type="
-              reportData.allChangesSubscribed ? 'danger-text' : 'primary-text'
-            "
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="changeContextSubscription"
-          />
-          <BaseButton
-            v-if="reportData.canDeleteWiki"
-            icon="delete"
-            :is-loading="isManaging"
-            :label="t('Delete Wiki')"
-            only-icon
-            size="large"
-            type="danger-text"
-            class="!flex !h-12 !w-12 !items-center !justify-center !rounded-xl !p-0 [&_.p-button-icon]:!text-2xl"
-            @click="confirmDeleteWiki"
-          />
-        </div>
-      </template>
-    </BaseToolbar>
+    <SectionHeader :title="t('Wiki')">
+      <BaseButton
+        icon="home"
+        :label="t('Home')"
+        only-icon
+        type="primary-text"
+        :route="getPageRoute('index')"
+      />
+      <BaseButton
+        v-if="reportData.canCreate"
+        icon="plus"
+        :label="t('Add new page')"
+        type="success"
+        :route="getCreateRoute()"
+      />
+      <BaseButton
+        icon="list"
+        :label="t('All pages')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('all')"
+      />
+      <BaseButton
+        icon="refresh"
+        :label="t('Latest changes')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('recent')"
+      />
+      <BaseButton
+        icon="search"
+        :label="t('Search')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('search')"
+      />
+      <BaseButton
+        v-if="reportData.canManage"
+        icon="information"
+        :label="t('Statistics')"
+        only-icon
+        type="primary-text"
+        :route="getReportRoute('statistics')"
+      />
+      <BaseButton
+        v-if="reportData.canManageCategories"
+        icon="folder-generic"
+        :label="t('Manage categories')"
+        only-icon
+        type="primary-text"
+        :route="getCategoryRoute()"
+      />
+      <BaseButton
+        v-if="reportData.canSubscribeAll && 'recent' === reportData.report"
+        icon="notification"
+        :is-loading="isManaging"
+        :label="reportData.allChangesSubscribed ? t('Stop notifying me') : t('Notify me')"
+        only-icon
+        :type="reportData.allChangesSubscribed ? 'danger-text' : 'primary-text'"
+        @click="changeContextSubscription"
+      />
+      <BaseButton
+        v-if="reportData.canDeleteWiki"
+        icon="delete"
+        :is-loading="isManaging"
+        :label="t('Delete Wiki')"
+        only-icon
+        type="danger-text"
+        @click="confirmDeleteWiki"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-90 shadow-sm"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading...") }}
@@ -202,17 +166,23 @@
             </div>
           </form>
 
-          <p v-if="isBacklinkReport" class="text-sm text-gray-90">
+          <p
+            v-if="isBacklinkReport"
+            class="text-body-2 text-gray-90"
+          >
             {{ t("Pages that link to this page") }}:
             <router-link
-              class="font-medium text-primary hover:underline"
+              class="font-semibold text-primary hover:underline"
               :to="getPageRoute(reportData.targetReflink)"
             >
               {{ reportData.targetTitle }}
             </router-link>
           </p>
 
-          <p v-if="isUserContributionReport" class="text-sm text-gray-90">
+          <p
+            v-if="isUserContributionReport"
+            class="text-body-2 text-gray-90"
+          >
             {{ t("User contributions") }}:
             <strong>{{ reportData.userName }}</strong>
           </p>
@@ -235,14 +205,14 @@
             :title="t('General')"
             size="3"
           />
-          <dl class="divide-y divide-gray-20">
+          <dl class="divide-y divide-gray-25">
             <div
               v-for="row in generalStatistics"
               :key="row.label"
               class="grid gap-2 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(8rem,1fr)]"
             >
-              <dt class="text-sm text-gray-90">{{ t(row.label) }}</dt>
-              <dd class="text-sm font-semibold text-gray-90 sm:text-end">
+              <dt class="text-body-2 text-gray-90">{{ t(row.label) }}</dt>
+              <dd class="text-body-2 font-semibold text-gray-90 sm:text-end">
                 {{ row.value }}
               </dd>
             </div>
@@ -255,14 +225,14 @@
             :title="`${t('Pages')} / ${t('Versions')}`"
             size="3"
           />
-          <dl class="divide-y divide-gray-20">
+          <dl class="divide-y divide-gray-25">
             <div
               v-for="row in pageStatistics"
               :key="row.label"
               class="grid gap-2 py-3 sm:grid-cols-[minmax(0,2fr)_minmax(8rem,1fr)]"
             >
-              <dt class="text-sm text-gray-90">{{ t(row.label) }}</dt>
-              <dd class="text-sm font-semibold text-gray-90 sm:text-end">
+              <dt class="text-body-2 text-gray-90">{{ t(row.label) }}</dt>
+              <dd class="text-body-2 font-semibold text-gray-90 sm:text-end">
                 {{ row.value }}
               </dd>
             </div>
@@ -276,9 +246,9 @@
             size="3"
           />
           <div class="overflow-x-auto">
-            <table class="w-full border-collapse text-sm">
+            <table class="w-full border-collapse text-body-2">
               <thead>
-                <tr class="border-b border-gray-30 text-start">
+                <tr class="border-b border-gray-25 text-start">
                   <th class="px-3 py-2 font-semibold text-gray-90">
                     {{ t("Metric") }}
                   </th>
@@ -294,13 +264,13 @@
                 <tr
                   v-for="row in contentStatistics"
                   :key="row.label"
-                  class="border-b border-gray-20"
+                  class="border-b border-gray-25"
                 >
                   <td class="px-3 py-2 text-gray-90">{{ t(row.label) }}</td>
-                  <td class="px-3 py-2 text-end font-medium text-gray-90">
+                  <td class="px-3 py-2 text-end font-semibold text-gray-90">
                     {{ row.latest }}
                   </td>
-                  <td class="px-3 py-2 text-end font-medium text-gray-90">
+                  <td class="px-3 py-2 text-end font-semibold text-gray-90">
                     {{ row.allVersions }}
                   </td>
                 </tr>
@@ -331,19 +301,16 @@
                 v-if="Number(slotProps.data.assignment) === 1"
                 icon="human-male-board"
                 size="small"
-                :tooltip="t('Assignment')"
               />
               <BaseIcon
                 v-else-if="Number(slotProps.data.assignment) === 2"
                 icon="account"
                 size="small"
-                :tooltip="t('Learner')"
               />
               <BaseIcon
                 v-if="slotProps.data.hasTask"
                 icon="file-text"
                 size="small"
-                :tooltip="t('Task')"
               />
             </div>
           </template>
@@ -368,7 +335,7 @@
                 <BaseAppLink
                   v-for="category in slotProps.data.categories"
                   :key="category.id"
-                  class="rounded-full border border-primary-border px-2 py-0.5 text-xs font-medium text-primary hover:underline"
+                  class="rounded-full border border-primary-border px-2 py-0.5 text-caption font-semibold text-primary hover:underline"
                   :title="category.pathTitle || category.title"
                   :to="getCategorySearchRoute(category.id)"
                 >
@@ -537,19 +504,16 @@
                 v-if="Number(slotProps.data.assignment) === 1"
                 icon="human-male-board"
                 size="small"
-                :tooltip="t('Assignment')"
               />
               <BaseIcon
                 v-else-if="Number(slotProps.data.assignment) === 2"
                 icon="account"
                 size="small"
-                :tooltip="t('Learner')"
               />
               <BaseIcon
                 v-if="slotProps.data.hasTask"
                 icon="file-text"
                 size="small"
-                :tooltip="t('Task')"
               />
             </div>
           </template>
@@ -607,20 +571,19 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
-import { useConfirmation } from "../../composables/useConfirmation";
-import BaseButton from "../../components/basecomponents/BaseButton.vue";
-import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue";
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue";
-import BaseInputText from "../../components/basecomponents/BaseInputText.vue";
-import BaseMessage from "../../components/basecomponents/BaseMessage.vue";
-import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue";
-import BaseSelect from "../../components/basecomponents/BaseSelect.vue";
-import BaseTable from "../../components/basecomponents/BaseTable.vue";
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue";
-import wikiService from "../../services/wikiService";
+import { computed, onMounted, reactive, ref, watch } from "vue"
+import { useI18n } from "vue-i18n"
+import { useRoute, useRouter } from "vue-router"
+import { useConfirmation } from "../../composables/useConfirmation"
+import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
+import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
+import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import wikiService from "../../services/wikiService"
 import { useStudentViewRefresh } from "../../composables/useStudentViewRefresh"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"

@@ -1,5 +1,5 @@
 <template>
-  <div class="grid gap-4 md:grid-cols-[280px,1fr] blog-posts">
+  <div class="grid gap-4 md:grid-cols-[280px,1fr]">
     <!-- LEFT SIDEBAR -->
     <aside class="space-y-4">
       <BaseCalendar
@@ -9,205 +9,179 @@
         show-inline
       />
 
-      <div class="rounded-lg border bg-white shadow-sm">
-        <div class="p-3 border-b text-sm font-semibold">{{ t("Search") }}</div>
-        <div class="p-3 space-y-2">
-          <BaseInputText
-            id="blog-q"
-            v-model="q"
-            :placeholder="t('Search')"
-            class="w-full"
-            label=""
-          />
-          <BaseButton
-            :label="t('Search')"
-            class="w-full"
-            icon="search"
-            type="tertiary-alternative"
-            @click="reload()"
-          />
-        </div>
+      <div>
+        <BaseInputText
+          id="blog-q"
+          v-model="q"
+          :label="t('Search')"
+          name="search"
+        />
+        <BaseButton
+          :label="t('Search')"
+          class="w-full"
+          icon="search"
+          type="primary"
+          @click="reload()"
+        />
       </div>
 
-      <div class="rounded-lg border bg-white shadow-sm">
-        <div class="p-3 border-b text-sm font-semibold">{{ t("My tasks") }}</div>
-        <div class="p-3">
-          <MyTasksPanel
-            :assignments="assignments"
-            :tasks="tasks"
-          />
-        </div>
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('My tasks')"
+          size="4"
+        />
+        <MyTasksPanel
+          :assignments="assignments"
+          :tasks="tasks"
+        />
       </div>
     </aside>
 
     <!-- MAIN PANEL -->
-    <section class="space-y-4">
-      <BaseToolbar :showTopBorder="true">
-        <template #start>
-          <div class="flex items-center gap-3">
-            <h3 class="font-semibold text-lg m-0">
-              {{ t(viewMode === "posts" ? "Posts" : "Tasks") }}
-            </h3>
-            <span class="text-gray-400">·</span>
-            <span
-              v-if="viewMode === 'posts'"
-              class="text-sm text-gray-500"
-            >
-              {{ t("Browse and publish new posts") }}
-            </span>
-            <span
-              v-else
-              class="text-sm text-gray-500"
-            >
-              {{ t("Create and assign tasks") }}
-            </span>
-          </div>
-        </template>
-        <template #end>
-          <div class="flex items-center gap-2">
-            <div class="segmented">
-              <button
-                :class="['seg-btn', viewMode === 'posts' && 'active']"
-                :title="t('Posts')"
-                @click="setMode('posts')"
-              >
-                {{ t("Posts") }}
-              </button>
-              <button
-                :class="['seg-btn', viewMode === 'tasks' && 'active']"
-                :title="t('Tasks')"
-                @click="setMode('tasks')"
-              >
-                {{ t("Tasks") }}
-              </button>
-            </div>
+    <section>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t(viewMode === 'posts' ? 'Posts' : 'Tasks')"
+        size="3"
+      >
+        <BaseButton
+          :label="t('Posts')"
+          :type="viewMode === 'posts' ? 'primary' : 'tertiary-alternative'"
+          icon="comment"
+          @click="setMode('posts')"
+        />
+        <BaseButton
+          :label="t('Tasks')"
+          :type="viewMode === 'tasks' ? 'primary' : 'tertiary-alternative'"
+          icon="clipboard-check"
+          @click="setMode('tasks')"
+        />
+        <BaseButton
+          v-if="viewMode === 'posts'"
+          :label="t('New post')"
+          icon="plus"
+          type="success"
+          @click="openCreate"
+        />
+        <BaseButton
+          v-else
+          :label="t('New task')"
+          icon="plus"
+          type="success"
+          @click="showCreateTask = true"
+        />
+      </SectionHeader>
 
-            <BaseSelect
-              v-if="viewMode === 'posts'"
-              v-model="sort"
-              :options="sortOptions"
-              label=""
-              optionLabel="label"
-              optionValue="value"
-            />
-            <BaseSelect
-              v-else
-              v-model="taskSort"
-              :options="taskSortOptions"
-              label=""
-              optionLabel="label"
-              optionValue="value"
-            />
+      <div class="grid gap-x-4 md:grid-cols-2">
+        <BaseSelect
+          v-if="viewMode === 'posts'"
+          id="blog-post-sort"
+          v-model="sort"
+          :label="t('Sort by')"
+          :options="sortOptions"
+          name="sort"
+        />
+        <BaseSelect
+          v-else
+          id="blog-task-sort"
+          v-model="taskSort"
+          :label="t('Sort by')"
+          :options="taskSortOptions"
+          name="task_sort"
+        />
+        <BaseSelect
+          v-if="viewMode === 'posts'"
+          id="blog-page-size"
+          v-model="pageSize"
+          :label="t('Results per page')"
+          :options="pageSizeOptions"
+          name="page_size"
+        />
+      </div>
 
-            <BaseButton
-              v-if="viewMode === 'posts'"
-              :label="t('New post')"
-              icon="plus"
-              type="success"
-              @click="openCreate"
-            />
-            <BaseButton
-              v-else
-              :label="t('New task')"
-              icon="plus"
-              type="success"
-              @click="showCreateTask = true"
-            />
-          </div>
-        </template>
-      </BaseToolbar>
-
-      <div class="rounded-lg border bg-white shadow-sm">
-        <div class="p-3 border-b flex items-center justify-between">
-          <div class="text-sm text-gray-600">
-            <template v-if="loading">{{ t("Loading...") }}</template>
-            <template v-else>
-              <span v-if="viewMode === 'posts'">
-                {{ t("Showing {0} posts", [total]) }}
-                <span
-                  v-if="dateFilter"
-                  class="text-gray-400"
-                >
-                  — {{ t("Filtered by {0}", [abbreviatedDate(dateFilter)]) }}
-                </span>
-              </span>
-              <span v-else>
-                {{ t("Showing {0} tasks", [tasksFiltered.length]) }}
-              </span>
-            </template>
-          </div>
-          <BaseSelect
-            v-if="viewMode === 'posts'"
-            v-model="pageSize"
-            :options="pageSizeOptions"
-            label=""
-            optionLabel="label"
-            optionValue="value"
-          />
+      <div>
+        <div
+          class="mb-2 text-caption text-gray-90"
+          aria-live="polite"
+        >
+          <template v-if="loading">{{ t("Loading...") }}</template>
+          <template v-else-if="viewMode === 'posts'">
+            {{ t("Showing {0} posts", [total]) }}
+            <template v-if="dateFilter">— {{ t("Filtered by {0}", [abbreviatedDate(dateFilter)]) }}</template>
+          </template>
+          <template v-else>{{ t("Showing {0} tasks", [tasksFiltered.length]) }}</template>
         </div>
 
         <!-- POSTS MODE -->
         <template v-if="viewMode === 'posts'">
           <div
             v-if="loading"
-            class="p-4 space-y-3"
+            class="space-y-3"
           >
-            <div
+            <Skeleton
               v-for="i in 3"
               :key="i"
-              class="animate-pulse space-y-2"
-            >
-              <div class="h-4 w-56 bg-gray-20 rounded"></div>
-              <div class="h-3 w-80 bg-gray-10 rounded"></div>
-            </div>
+              height="3rem"
+            />
           </div>
 
           <div
             v-else-if="!rows.length"
-            class="p-6 text-center text-gray-500"
+            class="py-6 text-center text-gray-90"
           >
             {{ t("No posts") }}
           </div>
 
           <ul
             v-else
-            class="divide-y"
+            class="divide-y divide-gray-25"
           >
             <li
               v-for="row in rows"
               :key="row.id"
-              class="p-4 hover:bg-gray-20 cursor-pointer"
+              class="cursor-pointer p-4 hover:bg-gray-10"
               @click="go(row)"
             >
               <div class="flex items-start justify-between">
                 <div>
-                  <div class="text-base font-semibold text-blue-700 hover:underline">
+                  <BaseAppLink
+                    :to="{
+                      name: 'BlogPostDetail',
+                      params: { ...route.params, postId: row.id },
+                      query: route.query,
+                    }"
+                    class="font-semibold"
+                    @click.stop
+                  >
                     {{ row.title }}
-                  </div>
-                  <div class="text-sm text-gray-500 mt-0.5 flex items-center gap-3">
-                    <span
-                      v-if="row.tags?.length"
-                      class="text-xs text-gray-400"
-                    >
-                      — {{ row.tags.join(", ") }}
-                    </span>
+                  </BaseAppLink>
+                  <div class="mt-1 flex items-center gap-3 text-caption text-gray-90">
+                    <span v-if="row.tags?.length"> — {{ row.tags.join(", ") }} </span>
                     <span>{{ t("By") }} {{ row.author }} · {{ abbreviatedDatetime(row.date) }}</span>
 
                     <!-- Attachments indicator -->
                     <span
                       v-if="(attachCount[row.id] ?? row.attachmentsCount ?? 0) > 0"
-                      class="text-xs text-gray-500 flex items-center gap-1"
+                      class="flex items-center gap-1"
                     >
-                      <i class="mdi mdi-paperclip"></i>
+                      <BaseIcon
+                        icon="attachment"
+                        size="small"
+                      />
                       {{ attachCount[row.id] ?? row.attachmentsCount }}
                     </span>
                   </div>
-                  <div class="text-sm mt-2 text-gray-700">{{ row.excerpt }}</div>
+                  <div class="mt-2 text-body-2 text-gray-90">{{ row.excerpt }}</div>
                 </div>
-                <div class="text-xs text-gray-500 text-end">
+                <div class="shrink-0 text-end text-caption text-gray-90">
                   <div>{{ t("{0} comment(s)", [row.comments]) }}</div>
                   <div class="mt-1 flex items-center gap-1 justify-end">
-                    <i class="mdi mdi-star text-amber-500"></i>
+                    <BaseIcon
+                      class="text-warning"
+                      icon="star"
+                      size="small"
+                    />
                     <span>{{ (ratings[row.id]?.average ?? 0).toFixed(1) }}</span>
                   </div>
                 </div>
@@ -215,8 +189,8 @@
             </li>
           </ul>
 
-          <div class="p-3 border-t flex items-center justify-between">
-            <div class="text-xs text-gray-500">
+          <div class="mt-4 flex items-center justify-between">
+            <div class="text-caption text-gray-90">
               {{ t("Page {0} of {1}", [page, pages]) }}
             </div>
             <div class="flex gap-2">
@@ -242,28 +216,28 @@
         <template v-else>
           <div
             v-if="!tasksFiltered.length"
-            class="p-6 text-center text-gray-500"
+            class="py-6 text-center text-gray-90"
           >
             {{ t("No tasks") }}
           </div>
           <div
             v-else
-            class="p-4 space-y-3"
+            class="divide-y divide-gray-25"
           >
             <div
               v-for="task in tasksFiltered"
               :key="task.id"
-              class="p-4 border rounded-lg bg-gray-20 flex items-start justify-between"
+              class="flex items-start justify-between gap-4 py-3"
             >
               <div>
                 <div class="font-semibold">{{ task.title }}</div>
-                <div class="text-sm text-gray-600">{{ task.description }}</div>
+                <div class="text-body-2 text-gray-90">{{ task.description }}</div>
               </div>
               <span
                 :style="{ background: task.color }"
-                class="px-2 py-1 text-white text-xs rounded"
+                class="rounded px-2 py-1 text-caption text-white"
               >
-                {{ task.status }}
+                {{ task.system ? t("System") : t("Task") }}
               </span>
             </div>
           </div>
@@ -286,13 +260,13 @@
 </template>
 
 <script setup>
+import Skeleton from "primevue/skeleton"
 import { computed, onMounted, ref, watch } from "vue"
 import { useI18n } from "vue-i18n"
 import { useRoute, useRouter } from "vue-router"
 import { storeToRefs } from "pinia"
 import { DateTime } from "luxon"
 
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
@@ -300,6 +274,8 @@ import MyTasksPanel from "../../components/blog/MyTasksPanel.vue"
 import PostCreateDialog from "../../components/blog/PostCreateDialog.vue"
 import BaseCalendar from "../../components/basecomponents/BaseCalendar.vue"
 import TaskCreateDialog from "../../components/blog/TaskCreateDialog.vue"
+import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 
 import service from "../../services/blogs"
 import { useSecurityStore } from "../../store/securityStore"
@@ -387,9 +363,9 @@ const taskSortOptions = computed(() => [
   { label: t("Title Z–A"), value: "title:desc" },
 ])
 const pageSizeOptions = [
-  { label: "10 / page", value: 10 },
-  { label: "20 / page", value: 20 },
-  { label: "50 / page", value: 50 },
+  { label: "10", value: 10 },
+  { label: "20", value: 20 },
+  { label: "50", value: 50 },
 ]
 
 // Load posts from API

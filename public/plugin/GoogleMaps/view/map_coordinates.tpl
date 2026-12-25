@@ -3,7 +3,7 @@
         <div>
             <div class="text-sm font-semibold uppercase text-primary">{{ plugin_title }}</div>
             <h1 class="text-2xl font-bold">{{ users_coordinates_map }}</h1>
-            <p class="text-gray-500">{{ users_coordinates_map_help }}</p>
+            <p class="text-gray-90">{{ users_coordinates_map_help }}</p>
         </div>
         <a class="btn btn--secondary" href="{{ admin_url }}">
             <em class="mdi mdi-arrow-left rtl:rotate-180"></em> {{ 'Back'|get_lang }}
@@ -12,7 +12,7 @@
 </section>
 
 {% if warnings is not empty %}
-    <section class="bg-yellow-50 border border-yellow-200 text-yellow-900 rounded-2xl p-4 mb-6">
+    <section class="bg-warning-light border border-warning-border text-gray-90 rounded-2xl p-4 mb-6">
         <ul class="list-disc ms-5">
             {% for warning in warnings %}
                 <li>{{ warning|raw }}</li>
@@ -28,12 +28,12 @@
         {% else %}
             <div id="google-maps-users-map" class="w-full rounded-xl border" style="height: 520px;"></div>
         {% endif %}
-        <div id="google-maps-empty-state" class="hidden text-center text-gray-500 py-10">
+        <div id="google-maps-empty-state" class="hidden text-center text-gray-90 py-10">
             {{ no_user_coordinates_found }}
         </div>
         <div id="map-users-list" class="mt-4 space-y-2"></div>
     {% else %}
-        <div class="text-center text-gray-500 py-10">
+        <div class="text-center text-gray-90 py-10">
             {{ configure_google_maps_first }}
         </div>
     {% endif %}

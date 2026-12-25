@@ -54,7 +54,7 @@
 
                 <tbody class="divide-y divide-gray-20 bg-white">
                 {% for skill in skills %}
-                    <tr class="hover:bg-gray-10/60">
+                    <tr class="hover:bg-gray-10">
                         <td class="px-4 py-3">
                             {% if skill.asset %}
                                 <img src="{{ skill.asset }}?w=50"
@@ -67,15 +67,15 @@
                             {{ skill.title|e }}
                         </td>
 
-                        <td class="px-4 py-3 text-center text-body-2 text-gray-70 whitespace-nowrap">
+                        <td class="px-4 py-3 text-center text-body-2 text-gray-90 whitespace-nowrap">
                             {% if skill.short_code is not empty %}
                                 {{ skill.short_code|e }}
                             {% else %}
-                                <span class="text-gray-40">—</span>
+                                <span class="text-gray-90">—</span>
                             {% endif %}
                         </td>
 
-                        <td class="px-4 py-3 text-body-2 text-gray-70">
+                        <td class="px-4 py-3 text-body-2 text-gray-90">
                             {{ skill.description|e }}
                         </td>
 
@@ -118,7 +118,7 @@
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="5" class="px-4 py-10 text-center text-body-2 text-gray-50">
+                        <td colspan="5" class="px-4 py-10 text-center text-body-2 text-gray-90">
                             {{ 'No skills found'|trans }}
                         </td>
                     </tr>

@@ -146,7 +146,7 @@
 
       <p
         v-else
-        class="text-body-2 text-gray-50"
+        class="text-body-2 text-gray-90"
       >
         {{ t("No attendance assigned yet") }}
       </p>
@@ -179,7 +179,7 @@
               <span class="text-body-1 text-gray-90">{{ formatAttendanceDate(date.dateTime) }}</span>
               <span
                 v-if="date.effectiveRoom"
-                class="text-body-2 text-gray-50"
+                class="text-body-2 text-gray-90"
               >
                 {{ t("Room") }}: {{ formatRoom(date.effectiveRoom) }}
               </span>
@@ -237,7 +237,7 @@
         }}
       </Message>
 
-      <p class="text-body-2 text-gray-50">
+      <p class="text-body-2 text-gray-90">
         {{
           t(
             "The attendance calendar allows you to register attendance lists (one per real session the students need to attend)",
@@ -316,7 +316,7 @@
               <tr class="h-28 border-b border-gray-25 bg-gray-15">
                 <template v-if="filteredDates.length === 0 && selectedFilter === 'today'">
                   <th
-                    class="bg-warning/10 py-6 text-center font-normal"
+                    class="bg-warning-light py-6 text-center font-normal"
                     colspan="100"
                   >
                     <div class="flex items-center justify-center gap-4">
@@ -353,14 +353,14 @@
                       </span>
                       <span
                         v-if="date.duration !== undefined && date.duration !== null"
-                        class="text-caption font-normal text-gray-50"
+                        class="text-caption font-normal text-gray-90"
                       >
                         {{ t("{0} min", [date.duration]) }}
                       </span>
 
                       <span
                         v-if="date.effectiveRoom"
-                        class="text-caption font-normal text-gray-50"
+                        class="text-caption font-normal text-gray-90"
                       >
                         {{ t("Room") }}: {{ formatRoom(date.effectiveRoom) }}
                       </span>
@@ -411,7 +411,7 @@
             <tbody>
               <tr v-if="filteredDates.length === 0 && selectedFilter === 'today'">
                 <td
-                  class="py-6 text-center text-gray-50"
+                  class="py-6 text-center text-gray-90"
                   colspan="100"
                 >
                   {{ t("No attendance data for today") }}

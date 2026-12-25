@@ -4,27 +4,47 @@
       <BaseButton
         :label="t('Back')"
         icon="back"
-        type="secondary"
+        only-icon
+        type="tertiary-alternative-text"
         :route="backRoute"
       />
     </SectionHeader>
-    <p v-if="errorMessage" role="alert" class="text-red-700">{{ errorMessage }}</p>
+    <p
+      v-if="errorMessage"
+      role="alert"
+      class="text-danger"
+    >
+      {{ errorMessage }}
+    </p>
     <template v-else-if="activity">
-      <div v-if="!fixedEntrypoint" class="flex flex-wrap items-center gap-3">
-        <label for="hotpotatoes-entry" class="text-sm font-semibold">{{ t('Activity') }}</label>
+      <div
+        v-if="!fixedEntrypoint"
+        class="flex flex-wrap items-center gap-3"
+      >
+        <label
+          for="hotpotatoes-entry"
+          class="text-body-2 font-semibold"
+          >{{ t("Activity") }}</label
+        >
         <select
           id="hotpotatoes-entry"
           v-model="entrypoint"
           name="entrypoint"
-          class="rounded border border-gray-200 px-3 py-2"
+          class="rounded border border-gray-25 px-3 py-2"
         >
           <option v-for="entry in activity.entrypoints" :key="entry" :value="entry">{{ entry }}</option>
         </select>
       </div>
-      <p class="text-xs text-gray-60">
-        This activity runs in an isolated browser frame. Launches and manual completions are tracked; scores are not verified or submitted to Gradebook.
+      <p class="text-caption text-gray-90">
+        This activity runs in an isolated browser frame. Launches and manual completions are tracked; scores are not
+        verified or submitted to Gradebook.
       </p>
-      <p v-if="attemptError" role="alert" class="text-sm text-red-700">{{ attemptError }}</p>
+      <BaseMessage
+        v-if="attemptError"
+        type="danger"
+      >
+        {{ attemptError }}
+      </BaseMessage>
       <div class="flex items-center gap-3">
         <BaseButton
           :disabled="savingCompletion || completed || !attemptId"
@@ -34,8 +54,12 @@
           type="success"
           @click="markComplete"
         />
-        <span v-if="completed" role="status" class="text-sm text-green-700">
-          {{ t('Completed') }} · {{ t('No score') }}
+        <span
+          v-if="completed"
+          role="status"
+          class="text-body-2 text-success"
+        >
+          {{ t("Completed") }} · {{ t("No score") }}
         </span>
       </div>
       <iframe
@@ -46,7 +70,7 @@
         title="Hot Potatoes activity"
         sandbox="allow-scripts"
         referrerpolicy="no-referrer"
-        class="w-full rounded-lg border border-gray-200 bg-white"
+        class="w-full rounded-lg border border-gray-25 bg-white"
         style="height: 75vh; min-height: 520px"
       />
     </template>
@@ -59,6 +83,7 @@ import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import baseService from "../../services/baseService"
 
 const { t } = useI18n()

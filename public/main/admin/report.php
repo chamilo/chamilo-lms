@@ -437,7 +437,7 @@ function displayCourseContextSelector(array $report, array $contexts): void
 
     echo '<div class="w-full px-4 md:px-8 pb-8 space-y-5">';
     echo '<section class="bg-white rounded-xl shadow-sm border border-gray-50 p-4 md:p-5">';
-    echo '<p class="text-sm text-gray-600 mb-4">'
+    echo '<p class="text-sm text-gray-90 mb-4">'
         .Security::remove_XSS((string) ($report['description'] ?? ''))
         .'</p>';
 

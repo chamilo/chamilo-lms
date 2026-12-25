@@ -11,7 +11,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 text-sm leading-6 text-gray-50">
+                    <p class="mt-2 text-sm leading-6 text-gray-90">
                         {{ 'PaypalPayoutCommissions'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -20,7 +20,7 @@
             <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <a
                     href="{{ back_url }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -34,7 +34,7 @@
                     data-backdrop="static"
                     data-keyboard="false"
                     {% if not has_eligible_payouts %}disabled="disabled"{% endif %}
-                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 {% if not has_eligible_payouts %}cursor-not-allowed opacity-50{% endif %}"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2 {% if not has_eligible_payouts %}cursor-not-allowed opacity-50{% endif %}"
                 >
                     <em class="mdi mdi-bank-transfer"></em>
                     {{ 'ContinuePayout'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -44,7 +44,7 @@
 
         <div class="mt-6 grid gap-4 md:grid-cols-3">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Results'|get_lang }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -53,7 +53,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'PayPalAccount'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -62,7 +62,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'NoPayPalAccountDetected'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -78,7 +78,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'PaypalPayoutCommissions'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'OrderReference'|get_plugin_lang('BuyCoursesPlugin') }}, {{ 'OrderDate'|get_plugin_lang('BuyCoursesPlugin') }}, {{ 'Commission'|get_plugin_lang('BuyCoursesPlugin') }}, {{ 'PayPalAccount'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -88,26 +88,26 @@
             <table class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                     <tr>
-                        <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                             <input
                                 type="checkbox"
                                 id="checkAll"
-                                class="h-4 w-4 rounded border-gray-25 text-primary focus:ring-primary"
+                                class="h-4 w-4 rounded border-gray-50 text-primary focus:ring-primary"
                             >
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'OrderReference'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'OrderDate'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Commission'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'PayPalAccount'|get_plugin_lang('BuyCoursesPlugin') }}
                         </th>
-                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                             {{ 'Options'|get_lang }}
                         </th>
                     </tr>
@@ -115,7 +115,7 @@
 
                 <tbody class="divide-y divide-gray-25 bg-white">
                     {% for payout in payout_list %}
-                        <tr class="transition {{ payout.has_paypal_account ? 'hover:bg-support-2' : 'bg-danger/5 hover:bg-danger/10' }}">
+                        <tr class="transition {{ payout.has_paypal_account ? 'hover:bg-support-2' : 'bg-danger-light hover:bg-danger-light' }}">
                             <td class="px-4 py-4 text-center">
                                 {% if payout.has_paypal_account %}
                                     <input
@@ -123,10 +123,10 @@
                                         type="checkbox"
                                         name="data[]"
                                         value="{{ payout.commission }}"
-                                        class="h-4 w-4 rounded border-gray-25 text-primary focus:ring-primary"
+                                        class="h-4 w-4 rounded border-gray-50 text-primary focus:ring-primary"
                                     >
                                 {% else %}
-                                    <span class="inline-flex items-center rounded-full bg-gray-20 px-2 py-1 text-xs font-semibold text-gray-50">
+                                    <span class="inline-flex items-center rounded-full bg-gray-20 px-2 py-1 text-xs font-semibold text-gray-90">
                                         —
                                     </span>
                                 {% endif %}
@@ -158,7 +158,7 @@
                                 <button
                                     id="{{ payout.id }}"
                                     type="button"
-                                    class="cancelPayout inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                                    class="cancelPayout inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                                 >
                                     <em class="mdi mdi-cancel"></em>
                                     {{ 'CancelPayout'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -195,14 +195,14 @@
 
                 <div class="space-y-4 px-6 py-6">
                     <div id="content" class="text-sm text-gray-90"></div>
-                    <div id="spinner" class="text-sm text-gray-50"></div>
+                    <div id="spinner" class="text-sm text-gray-90"></div>
                 </div>
 
                 <div class="flex flex-col gap-3 border-t border-gray-25 px-6 py-4 sm:flex-row sm:justify-end">
                     <button
                         id="proceedPayout"
                         type="button"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-success px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2"
                     >
                         <em class="mdi mdi-bank-transfer"></em>
                         {{ 'ProceedPayout'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -211,7 +211,7 @@
                     <button
                         id="cancelPayout"
                         type="button"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                         data-dismiss="modal"
                     >
                         {{ 'Cancel'|get_lang }}
@@ -220,7 +220,7 @@
                     <button
                         id="responseButton"
                         type="button"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                     >
                         {{ 'Confirm'|get_lang }}
                     </button>

@@ -264,7 +264,7 @@ onMounted(loadConfiguration)
         <BaseButton
           :label="t('Cancel')"
           :route="{ name: 'SurveyTemplateList' }"
-          icon="back"
+          icon="close"
           type="tertiary-alternative"
         />
         <BaseButton

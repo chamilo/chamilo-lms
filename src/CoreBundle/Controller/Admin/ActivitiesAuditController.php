@@ -10,6 +10,7 @@ use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Service\Reporting\ActivitiesAuditQuery;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
@@ -33,6 +34,7 @@ final class ActivitiesAuditController extends AbstractController
         private readonly AccessUrlScopeHelper $scope,
         private readonly ActivitiesAuditQuery $audit,
         private readonly ReportIpVisibility $ipVisibility,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -88,7 +90,7 @@ final class ActivitiesAuditController extends AbstractController
             || !$url instanceof AccessUrl || null === $url->getId() || 1 !== $url->getActive() || $url->isLoginOnly()
             || ($multiple && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || (int) api_get_user_id() !== $actor->getId() || ($multiple && api_get_current_access_url_id() !== $url->getId())
-            || !api_is_platform_admin() || api_is_student_view_active()
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
             || null === $report || !ReportRegistry::currentUserCanAccessReport($report)) {
             throw $this->createAccessDeniedException();
         }

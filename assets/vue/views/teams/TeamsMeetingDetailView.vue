@@ -47,17 +47,17 @@
 
     <div
       v-if="loading"
-      class="rounded-xl border border-gray-20 bg-white p-6 text-center text-sm text-gray-600 shadow-sm"
+      class="rounded-xl border border-gray-25 bg-white p-6 text-center text-body-2 text-gray-90 shadow-sm"
     >
       {{ t("Loading...") }}
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+      type="danger"
     >
       {{ t("An error occurred") }}
-    </div>
+    </BaseMessage>
 
     <BaseCard v-else-if="meeting">
       <template #title>
@@ -65,47 +65,49 @@
           <h2 class="min-w-0 flex-1 break-words text-xl font-semibold text-gray-90">
             {{ meeting.title }}
           </h2>
-          <span :class="statusClass(meeting.status)">
-            {{ statusLabel(meeting.status) }}
-          </span>
+          <BaseTag
+            :label="statusLabel(meeting.status)"
+            :type="statusType(meeting.status)"
+          />
         </div>
       </template>
 
       <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-          <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div class="rounded-xl border border-gray-25 bg-gray-10 p-4">
+          <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Organizer") }}
           </div>
-          <div class="mt-1 text-sm font-medium text-gray-90">
+          <div class="mt-1 text-body-2 font-semibold text-gray-90">
             {{ meeting.organizerName || "—" }}
           </div>
         </div>
 
-        <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-          <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div class="rounded-xl border border-gray-25 bg-gray-10 p-4">
+          <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
             {{ t("Start") }}
           </div>
-          <div class="mt-1 text-sm font-medium text-gray-90">
+          <div class="mt-1 text-body-2 font-semibold text-gray-90">
             {{ formatMeetingDate(meeting.startAt) }}
           </div>
         </div>
 
-        <div class="rounded-xl border border-gray-20 bg-gray-10 p-4">
-          <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+        <div class="rounded-xl border border-gray-25 bg-gray-10 p-4">
+          <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">
             {{ t("End") }}
           </div>
-          <div class="mt-1 text-sm font-medium text-gray-90">
+          <div class="mt-1 text-body-2 font-semibold text-gray-90">
             {{ formatMeetingDate(meeting.endAt) }}
           </div>
         </div>
       </div>
 
-      <div
+      <BaseMessage
         v-if="meeting.calendarId"
-        class="mt-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+        class="mt-5"
+        type="success"
       >
         {{ t("Add to calendar") }} ✓
-      </div>
+      </BaseMessage>
     </BaseCard>
   </div>
 </template>
@@ -118,6 +120,8 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCard from "../../components/basecomponents/BaseCard.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useFormatDate } from "../../composables/formatDate"
 import { useNotification } from "../../composables/notification"
 import teamsService from "../../services/teamsService"
@@ -257,15 +261,14 @@ function statusLabel(status) {
   return labels[status] || status || "—"
 }
 
-function statusClass(status) {
-  const base = "inline-flex rounded-full px-2 py-1 text-xs font-medium"
-  const classes = {
-    upcoming: "bg-blue-100 text-blue-700",
-    in_progress: "bg-green-100 text-green-700",
-    past: "bg-gray-100 text-gray-700",
-    cancelled: "bg-red-100 text-red-700",
+function statusType(status) {
+  const types = {
+    upcoming: "info",
+    in_progress: "success",
+    past: "neutral",
+    cancelled: "danger",
   }
 
-  return `${base} ${classes[status] || "bg-gray-100 text-gray-700"}`
+  return types[status] || "neutral"
 }
 </script>

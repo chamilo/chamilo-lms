@@ -173,7 +173,7 @@ function styleBuyCoursesFormHtml(string $html): string
                     'h-4',
                     'w-4',
                     'rounded',
-                    'border-gray-25',
+                    'border-gray-50',
                     'text-primary',
                     'focus:ring-primary',
                 ]);
@@ -209,14 +209,14 @@ function styleBuyCoursesFormHtml(string $html): string
                         'bg-primary',
                         'text-white',
                         'hover:opacity-90',
-                        'focus:ring-primary/30',
+                        'focus:ring-primary-border',
                     ]);
                 } else {
                     $buttonClasses = array_merge($buttonClasses, [
                         'bg-secondary',
                         'text-white',
                         'hover:opacity-90',
-                        'focus:ring-secondary/30',
+                        'focus:ring-secondary-border',
                     ]);
                 }
 
@@ -321,14 +321,14 @@ function styleBuyCoursesFormHtml(string $html): string
                     'bg-primary',
                     'text-white',
                     'hover:opacity-90',
-                    'focus:ring-primary/30',
+                    'focus:ring-primary-border',
                 ]);
             } else {
                 $buttonClasses = array_merge($buttonClasses, [
                     'bg-secondary',
                     'text-white',
                     'hover:opacity-90',
-                    'focus:ring-secondary/30',
+                    'focus:ring-secondary-border',
                 ]);
             }
 
@@ -351,7 +351,7 @@ function styleBuyCoursesFormHtml(string $html): string
                 'mt-2',
                 'block',
                 'text-sm',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -511,10 +511,10 @@ foreach ($currencies as $currency) {
 
 $escapedSelectedCurrencyLabel = htmlspecialchars($selectedCurrencyLabel, ENT_QUOTES, 'UTF-8');
 $globalSettingForm->addHtml(
-    '<div class="mb-4 rounded-2xl border border-info/20 bg-support-2 p-4 text-sm text-gray-90">'
+    '<div class="mb-4 rounded-2xl border border-info-border bg-support-2 p-4 text-sm text-gray-90">'
     .'<div class="font-semibold">'.$plugin->get_lang('ActiveCurrencyForPayments').'</div>'
     .'<div class="mt-1">'.$escapedSelectedCurrencyLabel.'</div>'
-    .'<p class="mt-2 text-gray-50">'.$plugin->get_lang('ActiveCurrencyVatHelp').'</p>'
+    .'<p class="mt-2 text-gray-90">'.$plugin->get_lang('ActiveCurrencyVatHelp').'</p>'
     .'</div>'
 );
 

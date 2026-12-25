@@ -3,14 +3,14 @@
         <div class="summary">
             <div class="summary-body">
                 <div id="summary-user-{{ item.id }}" class="summary-item">
-                    <article class="rounded-2xl border border-gray-200 bg-white shadow-sm p-4 md:p-6 space-y-4">
+                    <article class="rounded-2xl border border-gray-25 bg-white shadow-sm p-4 md:p-6 space-y-4">
 
                         <header class="flex items-center gap-4">
                             <div class="flex-shrink-0">
                                 <img
                                         src="{{ item.avatar }}"
                                         alt="{{ item.complete_name }}"
-                                        class="h-14 w-14 rounded-full border border-gray-200 object-cover"
+                                        class="h-14 w-14 rounded-full border border-gray-25 object-cover"
                                 >
                             </div>
 
@@ -18,11 +18,11 @@
                                 <a
                                         title="{{ item.complete_name }}"
                                         href="/main/social/profile.php?u={{ item.id }}"
-                                        class="text-sm md:text-base font-semibold text-gray-900 hover:text-sky-600"
+                                        class="text-sm md:text-base font-semibold text-gray-90 hover:text-primary"
                                 >
                                     {{ item.complete_name }}
                                 </a>
-                                <div class="text-xs text-gray-500">@{{ item.username }}</div>
+                                <div class="text-xs text-gray-90">@{{ item.username }}</div>
                             </div>
                         </header>
 
@@ -31,11 +31,11 @@
                                 {% for course in item.course %}
                                     <div
                                             id="course-{{ course.real_id }}"
-                                            class="rounded-xl border border-gray-100 bg-gray-20 p-3 md:p-4 space-y-3"
+                                            class="rounded-xl border border-gray-25 bg-gray-20 p-3 md:p-4 space-y-3"
                                     >
                                         <div class="flex flex-wrap items-baseline justify-between gap-2">
                                             <div class="space-y-0.5">
-                                                <h5 class="text-sm md:text-base font-semibold text-gray-900">
+                                                <h5 class="text-sm md:text-base font-semibold text-gray-90">
                                                     <a
                                                             title="{{ 'Course'|get_lang }} - {{ course.title }}"
                                                             href="{{ '/reporting/learners/'
@@ -44,14 +44,14 @@
                                                             ~ course.real_id
                                                             ~ '?sid=0' }}"
                                                             target="_blank"
-                                                            class="hover:text-sky-600"
+                                                            class="hover:text-primary"
                                                     >
                                                         {{ course.title }}
                                                     </a>
                                                 </h5>
-                                                <span class="text-xs text-gray-500">
+                                                <span class="text-xs text-gray-90">
                                                 {{ 'Wanted course code'|get_lang }}:
-                                                <span class="font-medium text-gray-700">{{ course.code }}</span>
+                                                <span class="font-medium text-gray-90">{{ course.code }}</span>
                                             </span>
                                             </div>
                                         </div>
@@ -59,42 +59,42 @@
                                         <div class="grid gap-3 md:grid-cols-3">
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sky-50 text-sky-500">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light text-primary">
                                                     {{ 'alarm' | mdi_icon }}
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Time spent in the course'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.time_spent }}
                                             </span>
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success-light text-success">
                                                     <i class="mdi mdi-progress-check ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Progress'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.student_progress }} %
                                             </span>
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light text-primary">
                                                     <i class="mdi mdi-star-outline ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Average score in learning paths'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.student_score }}
                                             </span>
                                             </div>
@@ -103,42 +103,42 @@
                                         <div class="grid gap-3 md:grid-cols-3">
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10 text-gray-90">
                                                     <i class="mdi mdi-comment-text-outline ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Total number of messages'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.student_message }}
                                             </span>
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10 text-gray-90">
                                                     <i class="mdi mdi-pencil-outline ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Total number of assignments'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.student_assignments }}
                                             </span>
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10 text-gray-90">
                                                     <i class="mdi mdi-file-document-outline ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Number of tests answered'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.questions_answered }}
                                             </span>
                                             </div>
@@ -147,28 +147,28 @@
                                         <div class="grid gap-3 md:grid-cols-2">
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-purple-50 text-purple-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-info-light text-primary">
                                                     <i class="mdi mdi-chart-bar ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Total score obtained for tests'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.student_assignments }}
                                             </span>
                                             </div>
 
                                             <div class="flex items-center justify-between gap-2 text-xs md:text-sm">
                                                 <div class="flex items-center gap-2">
-                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-50 text-slate-600">
+                                                <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-gray-10 text-gray-90">
                                                     <i class="mdi mdi-calendar-clock ch-tool-icon text-base" aria-hidden="true"></i>
                                                 </span>
-                                                    <span class="text-gray-600">
+                                                    <span class="text-gray-90">
                                                     {{ 'Latest login'|get_lang }}
                                                 </span>
                                                 </div>
-                                                <span class="font-semibold text-gray-900">
+                                                <span class="font-semibold text-gray-90">
                                                 {{ course.last_connection ?: '-' }}
                                             </span>
                                             </div>
@@ -176,7 +176,7 @@
                                     </div>
                                 {% endfor %}
                             {% else %}
-                                <div class="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                                <div class="rounded-xl border border-warning-border bg-warning-light px-3 py-2 text-sm text-gray-90">
                                     {{ 'No course available'|trans }}
                                 </div>
                             {% endif %}

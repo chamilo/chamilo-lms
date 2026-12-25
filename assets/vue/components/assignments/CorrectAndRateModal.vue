@@ -1,468 +1,381 @@
 <template>
-  <Dialog
-    v-model:visible="visible"
-    modal
-    :header="t('Comments')"
+  <BaseDialog
+    v-model:is-visible="visible"
     :style="{ width: '900px', maxWidth: '95vw' }"
+    :title="t('Comments')"
     @hide="onHide"
   >
-    <div class="space-y-5">
-      <!-- Assignment header -->
-      <div class="rounded-lg border bg-gray-10 p-4">
-        <h4 class="text-base font-semibold text-gray-900">
-          {{ props.item.publicationParent?.title || t("Original assignment") }}
-        </h4>
+    <div class="space-y-6">
+      <section>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="props.item.publicationParent?.title || t('Original assignment')"
+          size="3"
+        />
         <div
-          class="prose max-w-none text-sm text-gray-700 mt-2"
+          class="prose max-w-none text-body-2 text-gray-90"
           dir="auto"
           v-html="safeParentDescription"
         />
-      </div>
+      </section>
 
       <!-- Student submission (text) -->
-      <div
-        v-if="(flags.allowText || isHtmlSubmissionFile) && submissionRaw"
-        class="rounded-lg border bg-white p-4"
-      >
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <h5 class="text-sm font-semibold text-gray-900">
-            {{ t("Student's submission") }}
-          </h5>
-
+      <section v-if="(flags.allowText || isHtmlSubmissionFile) && submissionRaw">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Student\'s submission')"
+          size="3"
+        >
           <span
             v-if="submissionHasFile"
-            class="inline-flex items-center gap-2 rounded-full border bg-gray-10 px-3 py-1 text-xs text-gray-700"
             :title="submissionFilename"
+            class="inline-flex items-center gap-2 text-caption text-gray-90"
           >
-            <i class="mdi mdi-paperclip text-gray-600"></i>
-            <span class="truncate max-w-[280px]">{{ submissionFilename }}</span>
+            <BaseIcon
+              icon="attachment"
+              size="small"
+            />
+            <span class="max-w-[280px] truncate">{{ submissionFilename }}</span>
           </span>
-        </div>
+        </SectionHeader>
 
         <iframe
           v-if="isFullHtmlDocument"
-          class="w-full min-h-[260px] border border-gray-200 rounded bg-white"
-          sandbox=""
           :srcdoc="submissionSrcDocSafe"
+          :title="t('Student\'s submission')"
+          class="min-h-[260px] w-full rounded border border-gray-25 bg-white"
+          sandbox=""
         />
 
         <div
           v-else-if="isHtmlFragment"
-          class="prose max-w-none text-sm text-gray-50"
+          class="prose max-w-none text-body-2 text-gray-90"
           dir="auto"
           v-html="submissionHtmlSafe"
         />
 
         <div
           v-else
-          class="text-sm text-gray-50 whitespace-pre-wrap"
+          class="whitespace-pre-wrap text-body-2 text-gray-90"
           v-text="submissionText"
         />
-      </div>
+      </section>
 
       <!-- AI Task Grader -->
-      <div
-        v-if="canUseAiTaskGrader"
-        class="rounded-lg border bg-white"
-      >
-        <!-- Header -->
-        <div class="flex items-center justify-between gap-3 border-b px-4 py-3">
-          <div class="flex items-center gap-2">
-            <i class="mdi mdi-robot-outline text-gray-700 text-lg" />
-            <div class="leading-tight">
-              <div class="text-sm font-semibold text-gray-900">{{ t("AI feedback") }}</div>
-              <div class="text-xs text-gray-500">
-                {{ t("AI can draft feedback and a suggested score before you send it.") }}
-              </div>
-            </div>
-          </div>
-
-          <Button
-            :label="aiBusy ? t('Generate') + '…' : t('Generate')"
+      <section v-if="canUseAiTaskGrader">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('AI feedback')"
+          size="3"
+        >
+          <BaseButton
             :disabled="!aiCanGenerate"
-            icon="mdi mdi-lightning-bolt"
-            class="p-button-sm"
+            :is-loading="aiBusy"
+            :label="t('Generate')"
+            icon="robot"
+            size="small"
+            type="primary"
             @click="runAiTaskGrader"
           />
-        </div>
+        </SectionHeader>
+        <p class="mb-4 text-body-2 text-gray-90">
+          {{ t("AI can draft feedback and a suggested score before you send it.") }}
+        </p>
 
-        <!-- Body -->
-        <div class="p-4 space-y-4">
-          <!-- What will be sent -->
-          <div class="rounded-lg border bg-gray-10 p-3 text-xs text-gray-700">
-            <div class="flex items-center gap-2 font-medium text-gray-800 mb-2">
-              <i class="mdi mdi-information text-gray-600"></i>
-              <span>{{ t("What will be sent to the AI") }}</span>
-            </div>
+        <BaseMessage
+          :title="t('What will be sent to the AI')"
+          class="mb-4"
+          type="info"
+        >
+          <ul class="list-disc ps-5">
+            <li>{{ t("Assignment title + instructions") }}</li>
+            <li v-if="submissionHasText">{{ t("Student submission (text)") }}</li>
+            <li v-else>{{ t("Student submission (text): none") }}</li>
 
-            <ul class="list-disc ps-5 space-y-1">
-              <li>{{ t("Assignment title + instructions") }}</li>
-              <li v-if="submissionHasText">{{ t("Student submission (text)") }}</li>
-              <li v-else>{{ t("Student submission (text): none") }}</li>
+            <li v-if="submissionHasFile">
+              {{ t("Student attachment") }}: <b>{{ submissionFilename }}</b>
+              <span v-if="submissionFileSupportedForAi"> ({{ t("supported") }})</span>
+              <span v-else> ({{ t("not supported for document analysis") }})</span>
+            </li>
+            <li v-else>{{ t("Student attachment: none") }}</li>
+          </ul>
+        </BaseMessage>
 
-              <li v-if="submissionHasFile">
-                {{ t("Student attachment") }}: <b>{{ submissionFilename }}</b>
-                <span v-if="submissionFileSupportedForAi"> ({{ t("supported") }})</span>
-                <span v-else>({{ t("not supported for document analysis") }})</span>
-              </li>
-              <li v-else>{{ t("Student attachment: none") }}</li>
-            </ul>
-          </div>
+        <BaseMessage
+          v-if="aiBlockingReason || aiWarning"
+          :type="aiBlockingReason ? 'danger' : 'warning'"
+          class="mb-4"
+        >
+          {{ aiBlockingReason || aiWarning }}
+        </BaseMessage>
 
-          <!-- Blocking / warning -->
-          <div
-            v-if="aiBlockingReason"
-            class="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800"
-          >
-            {{ aiBlockingReason }}
-          </div>
+        <div class="grid grid-cols-1 gap-x-4 md:grid-cols-3">
+          <BaseSelect
+            id="assignment-ai-provider"
+            v-model="aiProvider"
+            :disabled="aiBusy || providerOptions.length === 0"
+            :is-invalid="providersLoaded && providerOptions.length === 0"
+            :label="t('AI provider')"
+            :message-text="
+              providersLoaded && providerOptions.length === 0 ? t('No text AI providers available.') : null
+            "
+            :options="providerOptions"
+            name="ai_provider"
+            option-value="key"
+          />
 
-          <div
-            v-else-if="aiWarning"
-            class="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-xs text-yellow-900"
-          >
-            {{ aiWarning }}
-          </div>
-
-          <!-- Provider + Prompt -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div class="md:col-span-1">
-              <label class="block text-xs font-semibold text-gray-700 mb-1">{{ t("AI provider") }}</label>
-
-              <select
-                v-model="aiProvider"
-                class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                :disabled="aiBusy || providerOptions.length === 0"
-              >
-                <option
-                  v-for="p in providerOptions"
-                  :key="p.key"
-                  :value="p.key"
-                >
-                  {{ p.label }}
-                </option>
-              </select>
-
-              <p
-                v-if="providerOptions.length === 0"
-                class="text-xs text-red-600 mt-1"
-              >
-                {{ t("No text AI providers available.") }}
-              </p>
-            </div>
-
-            <div class="md:col-span-2">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <label class="block text-xs font-semibold text-gray-700">
-                  {{ t("Prompt") }}
-                </label>
-
-                <span
-                  v-if="aiUsedMode"
-                  class="text-xs text-gray-500"
-                >
-                  {{ t("Mode") }}: <b class="text-gray-700">{{ aiUsedMode }}</b>
-                </span>
-              </div>
-
-              <Textarea
-                v-model="aiPrompt"
-                class="w-full"
-                rows="4"
-                :disabled="aiBusy"
-                @input="aiPromptDirty = true"
-              />
-
-              <div class="mt-1 flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs text-gray-500">
-                  {{ t("Tip") }}: {{ t("You can edit the prompt before asking for feedback.") }}
-                </p>
-
-                <p
-                  v-if="aiLastError"
-                  class="text-xs text-red-700"
-                >
-                  {{ aiLastError }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Result -->
-          <div
-            v-if="aiFeedback"
-            class="rounded-lg border bg-white p-3 space-y-2"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <label class="text-xs font-semibold text-gray-700">
-                {{ t("Result (you can apply it to the comment)") }}
-              </label>
-
-              <span
-                v-if="aiSuggestedScore !== null"
-                class="inline-flex items-center gap-2 rounded-full border bg-gray-10 px-3 py-1 text-xs text-gray-700"
-              >
-                <span>{{ t("Suggested score") }}:</span>
-                <b class="text-gray-900">{{ aiSuggestedScore }}</b>
-              </span>
-            </div>
-
-            <Textarea
-              v-model="aiFeedback"
-              class="w-full resize-none"
-              rows="7"
+          <div class="md:col-span-2">
+            <BaseTextArea
+              id="assignment-ai-prompt"
+              v-model="aiPrompt"
               :disabled="aiBusy"
+              label="Prompt"
+              name="ai_prompt"
+              rows="4"
+              @input="aiPromptDirty = true"
             />
-
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <Button
-                :label="t('Apply to comment')"
-                icon="mdi mdi-arrow-down"
-                class="p-button-sm"
-                :disabled="aiBusy || !aiFeedback.trim()"
-                @click="applyAiFeedbackToComment"
-              />
-
-              <Button
-                :label="t('Clear')"
-                icon="mdi mdi-close"
-                class="p-button-sm p-button-text"
-                :disabled="aiBusy"
-                @click="clearAiFeedback"
-              />
-
-              <Button
-                v-if="aiSuggestedScore !== null && !forceStudentView"
-                :label="t('Apply score')"
-                icon="mdi mdi-check"
-                class="p-button-sm p-button-secondary"
-                type="button"
-                :disabled="aiBusy"
-                @click.stop.prevent="applyAiScore"
-              />
-            </div>
+            <p class="mb-4 text-caption text-gray-90">
+              {{ t("Tip") }}: {{ t("You can edit the prompt before asking for feedback.") }}
+              <template v-if="aiUsedMode">{{ t("Mode") }}: {{ aiUsedMode }}</template>
+            </p>
           </div>
         </div>
-      </div>
 
-      <!-- Teacher comment -->
-      <div class="space-y-2">
-        <Textarea
+        <!-- Result -->
+        <div v-if="aiFeedback">
+          <BaseTextArea
+            id="assignment-ai-feedback"
+            v-model="aiFeedback"
+            :disabled="aiBusy"
+            label="Result (you can apply it to the comment)"
+            name="ai_feedback"
+            rows="7"
+          />
+
+          <div class="flex flex-wrap items-center gap-2">
+            <BaseTag
+              v-if="aiSuggestedScore !== null"
+              :label="`${t('Suggested score')}: ${aiSuggestedScore}`"
+              type="info"
+            />
+            <BaseButton
+              :disabled="aiBusy || !aiFeedback.trim()"
+              :label="t('Apply to comment')"
+              icon="arrow-down"
+              size="small"
+              type="secondary"
+              @click="applyAiFeedbackToComment"
+            />
+            <BaseButton
+              v-if="aiSuggestedScore !== null && !forceStudentView"
+              :disabled="aiBusy"
+              :label="t('Apply score')"
+              icon="confirm"
+              size="small"
+              type="secondary"
+              @click="applyAiScore"
+            />
+            <BaseButton
+              :disabled="aiBusy"
+              :label="t('Clear')"
+              icon="close"
+              size="small"
+              type="tertiary-alternative"
+              @click="clearAiFeedback"
+            />
+          </div>
+        </div>
+      </section>
+
+      <!-- Correction -->
+      <div>
+        <BaseTextArea
           id="assignment-comment"
           v-model="comment"
-          :placeholder="t('Write your comment...')"
-          class="w-full"
+          label="Comment"
+          name="comment"
           rows="5"
         />
 
         <!-- AI-assisted flag for this correction (comment/file) -->
         <div
           v-if="canShowAiAssistedToggle"
-          class="flex flex-wrap items-center gap-2 rounded-lg border bg-gray-10 px-3 py-2"
+          class="mb-4"
         >
           <BaseCheckbox
             id="ai-assisted-flag"
-            :modelValue="aiAssistedRaw"
             :label="t('AI-assisted')"
-            name=""
-            @update:modelValue="onAiAssistedUserToggle"
+            :model-value="aiAssistedRaw"
+            name="ai_assisted"
+            @update:model-value="onAiAssistedUserToggle"
           />
-
-          <span class="text-xs text-gray-600">
+          <small class="text-caption text-gray-90">
             {{ t("This decision is saved with the correction (ExtraField) and cannot be changed later.") }}
-          </span>
+          </small>
         </div>
-      </div>
 
-      <!-- Score -->
-      <div class="flex flex-col gap-2">
-        <label
-          for="qualification"
-          class="text-sm font-medium text-gray-100"
+        <!-- Not BaseInputNumber: the score needs one decimal at most and the locale of the platform -->
+        <div
+          v-if="!forceStudentView"
+          class="field"
         >
-          {{ t("Score") }}
-        </label>
+          <FloatLabel variant="on">
+            <InputNumber
+              v-model="qualification"
+              :locale="primeLocale"
+              :max="maxQualification ?? undefined"
+              :max-fraction-digits="1"
+              :min="0"
+              :min-fraction-digits="0"
+              :step="0.1"
+              :use-grouping="false"
+              fluid
+              input-id="qualification"
+              name="qualification"
+            />
+            <label for="qualification">{{ t("Score") }}</label>
+          </FloatLabel>
+          <small v-if="maxHelpText">{{ maxHelpText }}</small>
+        </div>
+        <p
+          v-else
+          class="mb-5"
+        >
+          {{ t("Score") }}: {{ qualification ?? t("Not graded yet") }}
+        </p>
 
         <template v-if="!forceStudentView">
-          <InputNumber
-            v-model="qualification"
-            inputId="qualification"
-            class="w-full"
-            :min="0"
-            :max="maxQualification ?? undefined"
-            :step="0.1"
-            :minFractionDigits="0"
-            :maxFractionDigits="1"
-            :useGrouping="false"
-            :locale="primeLocale"
+          <BaseFileUpload
+            id="assignment-attach-correction"
+            :field-label="t('Attach file (optional)')"
+            :help-text="t('Optional correction attachment (this is not the student\'s submission).')"
+            :label="t('Upload file')"
+            name="uploadFile"
+            @file-removed="selectedFile = null"
+            @file-selected="selectedFile = $event"
           />
 
+          <BaseCheckbox
+            v-if="props.flags.allowText"
+            id="sendmail"
+            v-model="sendMail"
+            :disabled="teacherOnly"
+            :label="t('Send mail to student')"
+            name="sendMail"
+          />
+
+          <!-- Teacher-only (private) comment -->
+          <BaseCheckbox
+            id="assignment-teacher-only"
+            v-model="teacherOnly"
+            :label="t('Private (teachers only)')"
+            name="teacherOnly"
+          />
           <small
-            v-if="maxHelpText"
-            class="text-xs text-gray-50"
+            v-if="teacherOnly"
+            class="text-caption text-gray-90"
           >
-            {{ maxHelpText }}
+            {{ t("The learner will not see this comment and will not be notified.") }}
           </small>
         </template>
-
-        <template v-else>
-          <span class="border p-2 rounded bg-gray-10 text-sm">
-            {{ qualification ?? t("Not graded yet") }}
-          </span>
-        </template>
       </div>
 
-      <!-- Attach correction file -->
-      <div
-        v-if="!forceStudentView"
-        class="flex flex-col gap-2"
+      <!-- Comments history -->
+      <ul
+        v-if="comments.length"
+        class="divide-y divide-gray-20 border-t border-gray-20"
       >
-        <label class="text-sm font-medium text-gray-900">
-          {{ t("Attach file (optional)") }}
-        </label>
-
-        <input
-          id="assignment-attach-correction"
-          type="file"
-          @change="handleFileUpload"
-        />
-
-        <small class="text-xs text-gray-600">
-          {{ t("Optional correction attachment (this is not the student's submission).") }}
-        </small>
-      </div>
-
-      <!-- Send mail -->
-      <div class="flex items-center gap-2">
-        <BaseCheckbox
-          v-if="!forceStudentView && props.flags.allowText"
-          id="sendmail"
-          v-model="sendMail"
-          :disabled="teacherOnly"
-          :label="t('Send mail to student')"
-          name=""
-        />
-      </div>
-
-      <!-- Teacher-only (private) comment -->
-      <div
-        v-if="!forceStudentView"
-        class="flex flex-col gap-1"
-      >
-        <BaseCheckbox
-          id="assignment-teacher-only"
-          v-model="teacherOnly"
-          :label="t('Private (teachers only)')"
-          name="teacherOnly"
-        />
-        <small
-          v-if="teacherOnly"
-          class="text-xs text-gray-600"
+        <li
+          v-for="commentItem in comments"
+          :key="commentItem['@id']"
+          class="space-y-2 py-4"
         >
-          {{ t("The learner will not see this comment and will not be notified.") }}
-        </small>
-      </div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-body-2 font-semibold">
+                {{ commentItem.user?.fullName || commentItem.user?.fullname || "Unknown User" }}
+              </span>
 
-      <!-- Actions -->
-      <div class="flex justify-end gap-2 pt-1">
-        <Button
-          :label="t('Cancel')"
-          class="p-button-text"
-          id="assignment-cancel"
-          @click="close"
-        />
-        <Button
-          :label="t('Send')"
-          :disabled="submitting"
-          id="assignment-send"
-          @click="submit"
-        />
-      </div>
-    </div>
-
-    <!-- Comments history -->
-    <div
-      v-if="comments.length"
-      class="mt-6 border-t pt-4 space-y-4 max-h-[300px] overflow-auto"
-    >
-      <div
-        v-for="commentItem in comments"
-        :key="commentItem['@id']"
-        class="bg-gray-10 border rounded p-3 space-y-2"
-      >
-        <div class="flex justify-between items-center">
-          <div class="flex items-center gap-2">
-            <span class="font-semibold text-sm">
-              {{ commentItem.user?.fullName || commentItem.user?.fullname || "Unknown User" }}
-            </span>
-
-            <span
-              v-if="commentItem.teacherOnly"
-              class="inline-flex items-center gap-1 rounded-full border border-warning/40 bg-warning/15 px-2 py-0.5 text-xs font-semibold text-gray-90"
-              :title="t('Only the teachers of this course can see this comment')"
-            >
-              <i
-                class="mdi mdi-lock-outline"
-                aria-hidden="true"
+              <BaseTag
+                v-if="commentItem.teacherOnly"
+                :label="t('Private (teachers only)')"
+                :title="t('Only the teachers of this course can see this comment')"
+                icon="mdi mdi-lock-outline"
+                type="warning"
               />
-              <span>{{ t("Private (teachers only)") }}</span>
-            </span>
 
-            <span
-              v-if="commentItem.ai_assisted"
-              class="inline-flex items-center gap-1 rounded-full border border-gray-200 bg-gray-10 px-2 py-0.5 text-xs text-gray-700"
-              :title="t('AI-assisted')"
-            >
-              <span aria-hidden="true">🤖</span>
-              <span>{{ t("AI") }}</span>
-            </span>
+              <BaseTag
+                v-if="commentItem.ai_assisted"
+                :label="t('AI')"
+                :title="t('AI-assisted')"
+                icon="mdi mdi-robot"
+                type="neutral"
+              />
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span class="text-caption text-gray-90">
+                {{ relativeDatetime(commentItem.sentAt) }}
+              </span>
+              <BaseButton
+                v-if="canDeleteComment(commentItem)"
+                :label="t('Delete comment')"
+                icon="delete"
+                only-icon
+                size="small"
+                type="danger-text"
+                @click="deleteComment(commentItem)"
+              />
+            </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <span class="text-gray-500 text-xs">
-              {{ relativeDatetime(commentItem.sentAt) }}
-            </span>
-            <button
-              v-if="canDeleteComment(commentItem)"
-              class="text-red-500 hover:text-red-700 leading-none"
-              :title="t('Delete comment')"
-              @click="deleteComment(commentItem)"
-            >
-              <i class="mdi mdi-delete text-sm" />
-            </button>
-          </div>
-        </div>
-
-        <p class="text-gray-900 whitespace-pre-line text-sm">
-          {{ commentItem.comment }}
-        </p>
-        <div
-          v-if="commentItem.file && commentItem.downloadUrl"
-          class="flex items-center gap-1 text-sm"
-        >
-          <i class="mdi mdi-paperclip text-gray-600"></i>
+          <p class="whitespace-pre-line text-body-2 text-gray-90">{{ commentItem.comment }}</p>
           <a
+            v-if="commentItem.file && commentItem.downloadUrl"
             :href="commentItem.downloadUrl"
+            class="inline-flex items-center gap-1 break-all text-primary hover:underline"
             target="_blank"
-            class="text-blue-600 underline break-all"
           >
+            <BaseIcon
+              icon="attachment"
+              size="small"
+            />
             {{ commentItem.file }}
           </a>
-        </div>
-      </div>
+        </li>
+      </ul>
     </div>
-  </Dialog>
+
+    <template #footer>
+      <BaseButton
+        id="assignment-send"
+        :disabled="submitting"
+        :label="t('Send')"
+        icon="send"
+        type="success"
+        @click="submit"
+      />
+    </template>
+  </BaseDialog>
 </template>
 
 <script setup>
 import { ref, watch, computed } from "vue"
 import { useNotification } from "../../composables/notification"
+import { useConfirmation } from "../../composables/useConfirmation"
 import { useI18n } from "vue-i18n"
 import { useFormatDate } from "../../composables/formatDate"
-import Textarea from "primevue/textarea"
-import Button from "primevue/button"
-import Dialog from "primevue/dialog"
+import FloatLabel from "primevue/floatlabel"
+import BaseButton from "../basecomponents/BaseButton.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
+import BaseFileUpload from "../basecomponents/BaseFileUpload.vue"
+import BaseIcon from "../basecomponents/BaseIcon.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
+import BaseSelect from "../basecomponents/BaseSelect.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import assignmentService from "../../services/assignmentService"
 import { useRoute } from "vue-router"
 import { useSecurityStore } from "../../store/securityStore"
@@ -491,6 +404,7 @@ const emit = defineEmits(["update:modelValue", "commentSent"])
 
 const { t, locale } = useI18n()
 const notification = useNotification()
+const { requireConfirmation } = useConfirmation()
 const visible = ref(false)
 const comment = ref("")
 const sendMail = ref(false)
@@ -519,15 +433,23 @@ function canDeleteComment(commentItem) {
   return authorId !== null && authorId === currentUserId.value
 }
 
-async function deleteComment(commentItem) {
-  if (!confirm(t("Are you sure you want to delete this comment?"))) return
-  try {
-    await assignmentService.deleteComment(commentItem.iid)
-    comments.value = comments.value.filter((c) => c.iid !== commentItem.iid)
-  } catch (e) {
-    console.warn("[Assignments][CorrectAndRateModal] Failed to delete comment", e)
-    notification.showErrorNotification(e)
-  }
+/**
+ * Asks for confirmation, then deletes a comment of the current user.
+ *
+ * @param {Object} commentItem
+ */
+function deleteComment(commentItem) {
+  requireConfirmation({
+    message: t("Are you sure you want to delete this comment?"),
+    accept: async () => {
+      try {
+        await assignmentService.deleteComment(commentItem.iid)
+        comments.value = comments.value.filter((c) => c.iid !== commentItem.iid)
+      } catch (e) {
+        notification.showErrorNotification(e)
+      }
+    },
+  })
 }
 
 const aiAssistedRaw = ref(false)
@@ -655,6 +577,7 @@ const maxHelpText = computed(() => {
 const courseSettingsStore = useCourseSettings()
 
 const providers = ref([])
+const providersLoaded = ref(false)
 const aiProvider = ref("") // provider key
 const aiPrompt = ref("")
 const aiPromptDirty = ref(false)
@@ -663,7 +586,6 @@ const aiSuggestedScore = ref(null)
 const aiBusy = ref(false)
 
 const aiUsedMode = ref("") // "text" | "document" (from backend response)
-const aiLastError = ref("") // last backend/provider error message
 
 const aiHelpersEnabled = computed(() => {
   return String(platform.getSetting("ai_helpers.enable_ai_helpers")) === "true"
@@ -749,9 +671,11 @@ async function loadAiProviders() {
     providers.value = res?.providers || []
     aiProvider.value = providerOptions.value[0]?.key || ""
   } catch (err) {
-    console.warn("[Assignments][AI] Failed to load providers", err)
+    notification.showErrorNotification(err)
     providers.value = []
     aiProvider.value = ""
+  } finally {
+    providersLoaded.value = true
   }
 }
 
@@ -784,7 +708,6 @@ async function runAiTaskGrader() {
 
   aiBusy.value = true
   aiSuggestedScore.value = null
-  aiLastError.value = ""
   aiUsedMode.value = ""
 
   try {
@@ -797,7 +720,6 @@ async function runAiTaskGrader() {
 
     if (!res?.success) {
       const msg = String(res?.message || "AI task grading failed.")
-      aiLastError.value = msg
       notification.showErrorNotification(msg)
       return
     }
@@ -812,7 +734,6 @@ async function runAiTaskGrader() {
     notification.showSuccessNotification(t("Generate"))
   } catch (err) {
     console.warn("[Assignments][AI] Task grader request failed", err)
-    aiLastError.value = "AI task grading failed."
     notification.showErrorNotification("AI task grading failed.")
   } finally {
     aiBusy.value = false
@@ -830,11 +751,6 @@ function applyAiFeedbackToComment() {
 
 function applyAiScore() {
   const v = Number(aiSuggestedScore.value)
-
-  console.log("[Assignments][AI] Apply score clicked", {
-    suggestedScore: aiSuggestedScore.value,
-    parsed: v,
-  })
 
   if (!Number.isFinite(v)) {
     notification.showErrorNotification("Invalid suggested score from AI.")
@@ -859,7 +775,6 @@ function clearAiFeedback() {
   aiFeedback.value = ""
   aiSuggestedScore.value = null
   aiUsedMode.value = ""
-  aiLastError.value = ""
 }
 
 // The file is read through a teacher-authorized JSON endpoint; never render
@@ -903,7 +818,6 @@ watch(
     aiFeedback.value = ""
     aiSuggestedScore.value = null
     aiUsedMode.value = ""
-    aiLastError.value = ""
     aiPromptDirty.value = false
 
     // Reset AI-assisted decision for this new correction.
@@ -915,7 +829,12 @@ watch(
         ? null
         : Number(props.item.qualification)
 
-    comments.value = await assignmentService.loadComments(props.item.iid)
+    comments.value = []
+    try {
+      comments.value = await assignmentService.loadComments(props.item.iid)
+    } catch (e) {
+      notification.showErrorNotification(e)
+    }
 
     if (canUseAiTaskGrader.value) {
       await loadAiProviders()
@@ -930,10 +849,6 @@ function onHide() {
 
 function close() {
   emit("update:modelValue", false)
-}
-
-function handleFileUpload(event) {
-  selectedFile.value = event.target.files?.[0] || null
 }
 
 async function submit() {
@@ -1014,7 +929,6 @@ async function submit() {
     )
 
     notification.showSuccessNotification(t("Comment added successfully"))
-    comments.value = await assignmentService.loadComments(props.item.iid)
     comment.value = ""
     teacherOnly.value = false
     selectedFile.value = null

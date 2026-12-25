@@ -1807,9 +1807,9 @@
           <BaseRadioButton
             :id="`exercise-simple-correct-${index}`"
             :label="answer.answer"
-            :model-value="answer.correct"
+            :model-value="answer.correct ? index + 1 : null"
             name="simple_correct_answer"
-            :value="true"
+            :value="index + 1"
             @update:model-value="setUniqueCorrectAnswer(index)"
           />
           <span>{{ t("Score") }}: {{ formatScore(answer.correct ? form.score : 0) }}</span>
@@ -1962,9 +1962,9 @@
                     :id="`exercise-correct-answer-${index}`"
                     :aria-label="t('Correct')"
                     :disabled="answer.isUnknown"
-                    :model-value="answer.correct"
+                    :model-value="answer.correct ? index + 1 : null"
                     name="correct_answer"
-                    :value="true"
+                    :value="index + 1"
                     @update:model-value="setUniqueCorrectAnswer(index)"
                   />
                   <BaseCheckbox
@@ -3795,7 +3795,9 @@ function getHotspotShapeStroke(index) {
     return "rgb(var(--color-danger-base))"
   }
 
-  return index === currentHotspotIndex.value ? "rgb(var(--color-primary-base))" : "#244d67"
+  return index === currentHotspotIndex.value
+    ? "rgb(var(--color-primary-base))"
+    : "var(--color-support-4, rgb(var(--color-primary-base)))"
 }
 
 function getHotspotShape(item) {

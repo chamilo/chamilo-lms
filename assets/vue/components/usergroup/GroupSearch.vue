@@ -54,7 +54,7 @@
         </div>
         <div class="mt-3 text-center">
           <h3 class="font-semibold text-gray-90">{{ group.name }}</h3>
-          <p class="mt-1 text-sm text-gray-60">{{ group.description }}</p>
+          <p class="mt-1 text-body-2 text-gray-90">{{ group.description }}</p>
           <a :href="group.url">
             <BaseButton
               class="mt-3"

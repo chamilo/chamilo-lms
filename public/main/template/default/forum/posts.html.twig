@@ -36,7 +36,7 @@
                     <aside class="shrink-0" style="width:200px">
                         <img src="{{ post.author | illustration }}?w=80&h=80&fit=crop"
                              alt="Avatar" class="w-12 h-12 rounded-full object-cover" />
-                        <div class="mt-2 text-caption text-gray-50">
+                        <div class="mt-2 text-caption text-gray-90">
                             {{ post.post_date_to_display }}
                         </div>
 
@@ -48,14 +48,14 @@
                     </aside>
 
                     <main class="flex-1 min-w-0">
-                        {% set highlight = post.current ? 'ring-2 ring-danger/50 rounded-lg p-2' : '' %}
+                        {% set highlight = post.current ? 'ring-2 ring-danger rounded-lg p-2' : '' %}
                         <header class="flex items-start gap-3 {{ highlight }}">
                             <div class="min-w-0">
                                 <h3 class="text-lg font-bold text-gray-90 leading-6 break-words">
                                     {{ post.post_title }}
                                 </h3>
                                 {% if post.is_a_revision %}
-                                    <div class="mt-1 inline-flex items-center rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-tiny text-warning">
+                                    <div class="mt-1 inline-flex items-center rounded-full border border-warning-border bg-warning-light px-2 py-0.5 text-tiny text-gray-90">
                                         {{ 'ProposedRevision' | get_lang }} {{ post.flag_revision }}
                                     </div>
                                 {% endif %}

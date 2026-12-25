@@ -1,6 +1,190 @@
 <template>
   <section class="space-y-6">
-    <SectionHeader :title="t('Assessments')" />
+    <SectionHeader :title="t('Assessments')">
+      <template v-if="overview?.hasGradebook">
+        <template v-if="canManage">
+          <BaseButton
+            v-if="canAddCategory"
+            :label="t('Add a category')"
+            icon="folder-plus"
+            only-icon
+            size="normal"
+            type="success"
+            @click="startCreateCategory"
+          />
+          <BaseButton
+            :disabled="currentCategoryLockedForTeacher || overview.currentCategory?.hasGradeModel"
+            :label="t('Add classroom activity')"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="success"
+            @click="startCreateEvaluation"
+          />
+          <BaseButton
+            :disabled="currentCategoryLockedForTeacher || overview.currentCategory?.hasGradeModel"
+            :label="t('Add online activity')"
+            icon="link-add"
+            only-icon
+            size="normal"
+            type="success"
+            @click="startCreateLink"
+          />
+          <BaseButton
+            :label="t('List view')"
+            :route="buildReportRoute('GradebookFlatView')"
+            icon="view-table"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            :label="t('Students list report')"
+            :route="buildReportRoute('GradebookStudentsReport')"
+            icon="account"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            v-if="overview.currentCategory?.generateCertificates"
+            :label="t('Certificate')"
+            :route="buildReportRoute('GradebookCertificates')"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            v-if="overview.controlledFallbacks?.gradingElectronic"
+            :label="t('Export')"
+            icon="export"
+            only-icon
+            size="normal"
+            type="primary-text"
+            @click="isGradingElectronicVisible = !isGradingElectronicVisible"
+          />
+          <BaseButton
+            :disabled="currentCategoryLockedForTeacher"
+            :label="t('Edit')"
+            icon="edit"
+            only-icon
+            size="normal"
+            type="secondary-text"
+            @click="startEditCategory(overview.currentCategory)"
+          />
+          <BaseButton
+            v-if="isCurrentRootCategory && overview.controlledFallbacks?.customCertificateAttach"
+            :label="t('Attach certificate')"
+            :to-url="overview.controlledFallbacks.customCertificateAttach"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="secondary-text"
+          />
+          <BaseButton
+            v-else-if="isCurrentRootCategory"
+            :label="t('Attach certificate')"
+            :route="buildCertificateTemplatesRoute('GradebookList')"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="secondary-text"
+          />
+          <BaseButton
+            v-if="canShowWeightReport"
+            :label="t('Weight in Report')"
+            :route="buildReportRoute('GradebookWeights')"
+            icon="percent-box-outline"
+            only-icon
+            size="normal"
+            type="secondary-text"
+          />
+          <BaseButton
+            v-if="canShowScoringSettings"
+            :label="t('Skills ranking')"
+            :route="buildReportRoute('GradebookScoring')"
+            icon="graph"
+            only-icon
+            size="normal"
+            type="secondary-text"
+          />
+          <BaseButton
+            v-if="overview.settings?.lockingEnabled && !overview.currentCategory?.locked"
+            :label="t('Locked')"
+            icon="lock"
+            only-icon
+            size="normal"
+            type="danger-text"
+            @click="toggleCategoryLock(overview.currentCategory)"
+          />
+          <BaseButton
+            v-else-if="overview.settings?.lockingEnabled && overview.currentCategory?.locked && overview.canUnlock"
+            :label="t('Unlock')"
+            icon="unlock"
+            only-icon
+            size="normal"
+            type="secondary-text"
+            @click="toggleCategoryLock(overview.currentCategory)"
+          />
+        </template>
+        <template v-else-if="canViewAll">
+          <BaseButton
+            :label="t('List view')"
+            :route="buildReportRoute('GradebookFlatView')"
+            icon="view-table"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            :label="t('Students list report')"
+            :route="buildReportRoute('GradebookStudentsReport')"
+            icon="account"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            v-if="overview.currentCategory?.generateCertificates"
+            :label="t('Certificate')"
+            :route="buildReportRoute('GradebookCertificates')"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+        </template>
+        <template v-else>
+          <BaseButton
+            v-if="!overview.settings?.hidePdfReportButton"
+            :label="t('Report')"
+            :to-url="gradebookService.buildExportUrl('learner', 'pdf', getContextParams())"
+            icon="file-pdf"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            v-if="overview.currentCategory?.generateCertificates"
+            :label="t('Certificate')"
+            :route="buildReportRoute('GradebookCertificates')"
+            icon="gradebook"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+          <BaseButton
+            :label="t('Details')"
+            :route="buildLearnerReportRoute()"
+            icon="eye-on"
+            only-icon
+            size="normal"
+            type="primary-text"
+          />
+        </template>
+      </template>
+    </SectionHeader>
 
     <div
       v-if="isLoading"
@@ -26,202 +210,6 @@
       </div>
 
       <template v-else>
-        <BaseToolbar v-if="canManage">
-          <template #start>
-            <div class="flex flex-wrap items-center gap-2">
-              <BaseButton
-                v-if="canAddCategory"
-                :label="t('Add a category')"
-                icon="folder-plus"
-                only-icon
-                size="normal"
-                type="success"
-                @click="startCreateCategory"
-              />
-              <BaseButton
-                :disabled="currentCategoryLockedForTeacher || overview.currentCategory?.hasGradeModel"
-                :label="t('Add classroom activity')"
-                icon="gradebook"
-                only-icon
-                size="normal"
-                type="success"
-                @click="startCreateEvaluation"
-              />
-              <BaseButton
-                :disabled="currentCategoryLockedForTeacher || overview.currentCategory?.hasGradeModel"
-                :label="t('Add online activity')"
-                icon="link-add"
-                only-icon
-                size="normal"
-                type="success"
-                @click="startCreateLink"
-              />
-              <BaseButton
-                :label="t('List view')"
-                :route="buildReportRoute('GradebookFlatView')"
-                icon="view-table"
-                only-icon
-                size="normal"
-                type="primary-text"
-              />
-              <BaseButton
-                :label="t('Students list report')"
-                :route="buildReportRoute('GradebookStudentsReport')"
-                icon="account"
-                only-icon
-                size="normal"
-                type="primary-text"
-              />
-              <BaseButton
-                v-if="overview.currentCategory?.generateCertificates"
-                :label="t('Certificate')"
-                :route="buildReportRoute('GradebookCertificates')"
-                icon="gradebook"
-                only-icon
-                size="normal"
-                type="primary-text"
-              />
-              <BaseButton
-                v-if="overview.controlledFallbacks?.gradingElectronic"
-                :label="t('Export')"
-                icon="export"
-                only-icon
-                size="normal"
-                type="primary-text"
-                @click="isGradingElectronicVisible = !isGradingElectronicVisible"
-              />
-            </div>
-          </template>
-
-          <template #end>
-            <BaseButton
-              :disabled="currentCategoryLockedForTeacher"
-              :label="t('Edit')"
-              icon="edit"
-              only-icon
-              size="normal"
-              type="secondary-text"
-              @click="startEditCategory(overview.currentCategory)"
-            />
-            <BaseButton
-              v-if="isCurrentRootCategory && overview.controlledFallbacks?.customCertificateAttach"
-              :label="t('Attach certificate')"
-              :to-url="overview.controlledFallbacks.customCertificateAttach"
-              icon="gradebook"
-              only-icon
-              size="normal"
-              type="secondary-text"
-            />
-            <BaseButton
-              v-else-if="isCurrentRootCategory"
-              :label="t('Attach certificate')"
-              :route="buildCertificateTemplatesRoute('GradebookList')"
-              icon="gradebook"
-              only-icon
-              size="normal"
-              type="secondary-text"
-            />
-            <BaseButton
-              v-if="canShowWeightReport"
-              :label="t('Weight in Report')"
-              :route="buildReportRoute('GradebookWeights')"
-              icon="percent-box-outline"
-              only-icon
-              size="normal"
-              type="secondary-text"
-            />
-            <BaseButton
-              v-if="canShowScoringSettings"
-              :label="t('Skills ranking')"
-              :route="buildReportRoute('GradebookScoring')"
-              icon="graph"
-              only-icon
-              size="normal"
-              type="secondary-text"
-            />
-            <BaseButton
-              v-if="overview.settings?.lockingEnabled && !overview.currentCategory?.locked"
-              :label="t('Locked')"
-              icon="lock"
-              only-icon
-              size="normal"
-              type="danger-text"
-              @click="toggleCategoryLock(overview.currentCategory)"
-            />
-            <BaseButton
-              v-else-if="overview.settings?.lockingEnabled && overview.currentCategory?.locked && overview.canUnlock"
-              :label="t('Unlock')"
-              icon="unlock"
-              only-icon
-              size="normal"
-              type="secondary-text"
-              @click="toggleCategoryLock(overview.currentCategory)"
-            />
-          </template>
-        </BaseToolbar>
-
-        <BaseToolbar v-else-if="canViewAll">
-          <template #start>
-            <BaseButton
-              :label="t('List view')"
-              :route="buildReportRoute('GradebookFlatView')"
-              icon="view-table"
-              only-icon
-              size="normal"
-              type="primary-text"
-            />
-            <BaseButton
-              :label="t('Students list report')"
-              :route="buildReportRoute('GradebookStudentsReport')"
-              icon="account"
-              only-icon
-              size="normal"
-              type="primary-text"
-            />
-            <BaseButton
-              v-if="overview.currentCategory?.generateCertificates"
-              :label="t('Certificate')"
-              :route="buildReportRoute('GradebookCertificates')"
-              icon="gradebook"
-              only-icon
-              size="normal"
-              type="primary-text"
-            />
-          </template>
-        </BaseToolbar>
-
-        <div
-          v-else
-          class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm"
-        >
-          <BaseButton
-            v-if="!overview.settings?.hidePdfReportButton"
-            :label="t('Report')"
-            :to-url="gradebookService.buildExportUrl('learner', 'pdf', getContextParams())"
-            icon="file-pdf"
-            only-icon
-            size="small"
-            type="primary-text"
-          />
-          <BaseButton
-            v-if="overview.currentCategory?.generateCertificates"
-            :label="t('Certificate')"
-            :route="buildReportRoute('GradebookCertificates')"
-            icon="gradebook"
-            only-icon
-            size="small"
-            type="primary-text"
-          />
-          <BaseButton
-            :label="t('Details')"
-            :route="buildLearnerReportRoute()"
-            icon="eye-on"
-            only-icon
-            size="small"
-            type="primary-text"
-          />
-        </div>
-
         <GradingElectronicExport
           v-if="canManage && overview.controlledFallbacks?.gradingElectronic && isGradingElectronicVisible"
         />
@@ -1164,7 +1152,6 @@ import BaseMultiSelect from "../../components/basecomponents/BaseMultiSelect.vue
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
 import BaseTag from "../../components/basecomponents/BaseTag.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
 import { useConfirmation } from "../../composables/useConfirmation"
 import gradebookService from "../../services/gradebookService"

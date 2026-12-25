@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Helpers;
 
 use BuyCoursesPlugin;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -63,6 +64,7 @@ final class BuyCoursesPurchaseReminderHelper
 
     public function __construct(
         private readonly Connection $connection,
+        private readonly SettingsManager $settingsManager,
     ) {}
 
     public function setMailSender(?callable $mailSender): void
@@ -1062,11 +1064,7 @@ final class BuyCoursesPurchaseReminderHelper
             return $locale;
         }
 
-        if (\function_exists('api_get_setting')) {
-            return (string) api_get_setting('platformLanguage');
-        }
-
-        return 'en_US';
+        return (string) $this->settingsManager->getSetting('platformLanguage', true);
     }
 
     private function sendMail(string $name, string $email, string $subject, string $body): bool

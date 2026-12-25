@@ -139,8 +139,8 @@ class Diagnoser
         // Tailwind header with subtle divider
         return '
 <div class="mb-6">
-  <h1 class="text-2xl font-semibold text-gray-900">'.$this->e($title).'</h1>
-  <p class="mt-1 text-sm text-gray-600">'.$this->e($subtitle).'</p>
+  <h1 class="text-2xl font-semibold text-gray-90">'.$this->e($title).'</h1>
+  <p class="mt-1 text-sm text-gray-90">'.$this->e($subtitle).'</p>
   <div class="mt-4 h-px w-full bg-gray-30"></div>
 </div>';
     }
@@ -152,7 +152,7 @@ class Diagnoser
     {
         // Blue info card
         return '
-<div class="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
+<div class="mb-6 rounded-xl border border-info-border bg-info-light p-4 text-gray-90">
   <div class="flex items-start gap-3">
     <i class="mdi mdi-information-outline text-xl leading-none"></i>
     <p class="text-sm">'.$text.'</p>
@@ -169,9 +169,9 @@ class Diagnoser
         $html = '<div class="mb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">';
         foreach ($sections as $key => $meta) {
             $active = $key === $current;
-            $ring = $active ? 'ring-2 ring-primary/80 bg-primary/5' : 'ring-1 ring-gray-200 hover:ring-gray-300';
-            $txt = $active ? 'text-primary' : 'text-gray-700 group-hover:text-gray-900';
-            $badge = $active ? '<span class="ms-auto rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Active</span>' : '';
+            $ring = $active ? 'ring-2 ring-primary bg-primary-light' : 'ring-1 ring-gray-25 hover:ring-gray-30';
+            $txt = $active ? 'text-primary' : 'text-gray-90 group-hover:text-gray-90';
+            $badge = $active ? '<span class="ms-auto rounded-full bg-primary-light px-2 py-0.5 text-xs font-medium text-gray-90">Active</span>' : '';
             $url = 'system_status.php?section='.$key;
 
             $html .= '
@@ -185,7 +185,7 @@ class Diagnoser
           <h3 class="truncate text-sm font-semibold '.$txt.'">'.$this->e($meta['label']).'</h3>
           '.$badge.'
         </div>
-        <p class="mt-0.5 line-clamp-2 text-xs text-gray-500">'.$this->e($meta['info']).'</p>
+        <p class="mt-0.5 line-clamp-2 text-xs text-gray-90">'.$this->e($meta['info']).'</p>
       </div>
     </div>
   </a>';
@@ -207,10 +207,10 @@ class Diagnoser
         $tdPad = $dense ? 'px-3 py-2' : 'px-4 py-3';
 
         $html = '
-<div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+<div class="overflow-hidden rounded-2xl border border-gray-25 bg-white shadow-sm">
   <div class="overflow-x-auto">
-    <table class="min-w-full text-sm text-gray-800">
-      <thead class="bg-gray-20 text-start text-xs font-semibold text-gray-600">
+    <table class="min-w-full text-sm text-gray-90">
+      <thead class="bg-gray-20 text-start text-xs font-semibold text-gray-90">
         <tr>';
 
         foreach ($headers as $h) {
@@ -220,7 +220,7 @@ class Diagnoser
         $html .= '
         </tr>
       </thead>
-      <tbody class="divide-y divide-gray-100">';
+      <tbody class="divide-y divide-gray-25">';
 
         foreach ($rows as $row) {
             $html .= '<tr class="hover:bg-gray-20">';

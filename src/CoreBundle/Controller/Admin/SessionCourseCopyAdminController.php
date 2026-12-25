@@ -13,7 +13,9 @@ use Chamilo\CoreBundle\Entity\GradebookCategory;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Component\CourseCopy\Course as LegacyCourse;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseBuilder;
 use Chamilo\CourseBundle\Component\CourseCopy\CourseRestorer;
@@ -31,6 +33,7 @@ use Symfony\Component\Lock\Store\FlockStore;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const SORT_STRING;
@@ -47,6 +50,9 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly TranslatorInterface $translator,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -222,8 +228,8 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0
         ) {
             throw $this->createAccessDeniedException();
@@ -350,7 +356,7 @@ final class SessionCourseCopyAdminController extends AbstractCourseMaintenanceCo
             $documents[] = ['id' => $id, 'type' => 'document', 'label' => (string) $document->title, 'selectable' => true, 'extra' => ['path' => 'document/'.preg_replace('~^(?:/?document/)+~i', '', $document->path), 'filetype' => $document->filetype]];
         }
         if ($documents) {
-            array_unshift($tree, ['type' => 'document', 'title' => get_lang('Documents'), 'items' => $documents]);
+            array_unshift($tree, ['type' => 'document', 'title' => $this->translator->trans('Documents'), 'items' => $documents]);
         }
         // Virtual categories are UI groupings, not copyable resources.
         $sanitize = static function (array &$nodes) use (&$sanitize): void {

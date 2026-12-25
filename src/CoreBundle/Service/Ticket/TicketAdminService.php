@@ -27,6 +27,7 @@ use Doctrine\ORM\QueryBuilder;
 use Security;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use URLify;
 
 use const COURSEMANAGERLOWSECURITY;
@@ -47,6 +48,7 @@ final readonly class TicketAdminService
         private EntityManagerInterface $entityManager,
         private AccessUrlHelper $accessUrlHelper,
         private SettingsManager $settingsManager,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -417,14 +419,14 @@ final readonly class TicketAdminService
 
         $result = [[
             '#',
-            get_lang('Date'),
-            get_lang('Last update'),
-            get_lang('Category'),
-            get_lang('User'),
-            get_lang('Title'),
-            get_lang('Assigned to'),
-            get_lang('Status'),
-            get_lang('Description'),
+            $this->translator->trans('Date'),
+            $this->translator->trans('Last update'),
+            $this->translator->trans('Category'),
+            $this->translator->trans('User'),
+            $this->translator->trans('Title'),
+            $this->translator->trans('Assigned to'),
+            $this->translator->trans('Status'),
+            $this->translator->trans('Description'),
         ]];
         foreach ($rows as $row) {
             $result[] = [

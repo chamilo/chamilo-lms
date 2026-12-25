@@ -23,7 +23,7 @@
                     <div class="text-body-1 font-semibold text-gray-90">
                         {{ 'Search'|get_lang }}
                     </div>
-                    <div class="mt-1 text-body-2 text-gray-50">
+                    <div class="mt-1 text-body-2 text-gray-90">
                         {{ 'Use filters to narrow down questions.'|get_lang }}
                     </div>
                 </div>
@@ -36,12 +36,12 @@
             {# Results header #}
             {% if question_count > 0 %}
                 <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div class="text-body-2 text-gray-50">
+                    <div class="text-body-2 text-gray-90">
                         <span class="font-semibold text-gray-90">{{ question_count }}</span>
                         <span>{{ 'Questions'|get_lang }}</span>
 
                         {% if start > 0 and end > 0 %}
-                            <span class="mx-2 text-gray-50">•</span>
+                            <span class="mx-2 text-gray-90">•</span>
                             <span>{{ 'Showing'|get_lang }}</span>
                             <span class="font-semibold text-gray-90">{{ start }}</span>–<span class="font-semibold text-gray-90">{{ end }}</span>
                         {% endif %}
@@ -76,7 +76,7 @@
                                         <div class="min-w-0 flex-1">
                                             <div class="flex flex-wrap items-center gap-2">
 
-                                                <span class="inline-flex items-center rounded-lg border border-primary/20 bg-primary/10 px-2 py-0.5 text-tiny font-semibold text-primary">
+                                                <span class="inline-flex items-center rounded-lg border border-primary-border bg-primary-light px-2 py-0.5 text-tiny font-semibold text-gray-90">
                                                     #{{ question.iid|e }}
                                                 </span>
 
@@ -102,17 +102,17 @@
                                             {% set desc = (question.description is defined ? question.description : '') %}
                                             {% if desc %}
                                                 {% set descText = desc|striptags %}
-                                                <div class="mt-1 break-words text-caption text-gray-50">
+                                                <div class="mt-1 break-words text-caption text-gray-90">
                                                     {{ (descText|length > 180) ? (descText|slice(0, 180) ~ '…') : descText }}
                                                 </div>
                                             {% endif %}
                                         </div>
 
                                         <div class="flex shrink-0 items-center gap-2">
-                                            <span class="hidden text-caption font-semibold text-gray-50 sm:inline group-open:hidden">
+                                            <span class="hidden text-caption font-semibold text-gray-90 sm:inline group-open:hidden">
                                                 {{ 'Show'|get_lang }}
                                             </span>
-                                            <span class="hidden text-caption font-semibold text-gray-50 sm:inline group-open:inline">
+                                            <span class="hidden text-caption font-semibold text-gray-90 sm:inline group-open:inline">
                                                 {{ 'Hide'|get_lang }}
                                             </span>
 
@@ -148,7 +148,7 @@
                     <div class="text-body-1 font-semibold text-gray-90">
                         {{ 'No results found'|get_lang }}
                     </div>
-                    <div class="mt-1 text-body-2 text-gray-50">
+                    <div class="mt-1 text-body-2 text-gray-90">
                         {{ 'Try adjusting your filters and search again.'|get_lang }}
                     </div>
                 </div>

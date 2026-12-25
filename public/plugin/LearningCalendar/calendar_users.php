@@ -95,7 +95,7 @@ $content .= '<section class="rounded-2xl border border-gray-25 bg-white p-6 shad
 $content .= '<div class="text-sm font-semibold uppercase tracking-wide text-primary">'.
     Security::remove_XSS($plugin->get_lang('LearningCalendar')).'</div>';
 $content .= '<h1 class="mt-1 text-2xl font-semibold text-gray-90">'.Security::remove_XSS($item['title']).'</h1>';
-$content .= '<p class="mt-2 text-sm text-gray-50">'.Security::remove_XSS($plugin->get_lang('CalendarUsersDescription')).'</p>';
+$content .= '<p class="mt-2 text-sm text-gray-90">'.Security::remove_XSS($plugin->get_lang('CalendarUsersDescription')).'</p>';
 $content .= '</section>';
 
 $content .= '<section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">';
@@ -103,16 +103,16 @@ $content .= '<div class="mb-4 flex items-center gap-2">';
 $content .= '<span class="mdi mdi-account-multiple-plus ch-tool-icon" aria-hidden="true"></span>';
 $content .= '<h2 class="text-lg font-semibold text-gray-90">'.Security::remove_XSS($plugin->get_lang('AssignUsers')).'</h2>';
 $content .= '</div>';
-$content .= '<p class="mb-4 text-sm text-gray-50">'.Security::remove_XSS($plugin->get_lang('AssignUserToCalendarHelp')).'</p>';
+$content .= '<p class="mb-4 text-sm text-gray-90">'.Security::remove_XSS($plugin->get_lang('AssignUserToCalendarHelp')).'</p>';
 $content .= '<form method="post" action="'.$escapedPostUrl.'" class="flex flex-col gap-4 md:flex-row md:items-end">';
 $content .= '<input type="hidden" name="sec_token" value="'.$escapedToken.'">';
 $content .= '<input type="hidden" name="form_action" value="assign_user">';
 $content .= '<div class="flex-1">';
-$content .= '<label class="mb-1 block text-sm font-semibold text-gray-70" for="user_identifier">'.$userIdentifierLabel.'</label>';
+$content .= '<label class="mb-1 block text-sm font-semibold text-gray-90" for="user_identifier">'.$userIdentifierLabel.'</label>';
 $content .= '<input id="user_identifier" name="user_identifier" type="text" required class="w-full rounded border border-gray-25 px-3 py-2 text-sm" placeholder="'.$userIdentifierLabel.'">';
-$content .= '<p class="mt-1 text-xs text-gray-50">'.$userIdentifierHelp.'</p>';
+$content .= '<p class="mt-1 text-xs text-gray-90">'.$userIdentifierHelp.'</p>';
 $content .= '</div>';
-$content .= '<button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/40">';
+$content .= '<button type="submit" class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border">';
 $content .= '<span class="mdi mdi-account-plus" aria-hidden="true"></span>';
 $content .= '<span>'.$assignLabel.'</span>';
 $content .= '</button>';
@@ -125,11 +125,11 @@ $content .= '<h2 class="text-lg font-semibold text-gray-90">'.get_lang('Users').
 $content .= '</div>';
 
 if (empty($users)) {
-    $content .= '<div class="p-8 text-center text-gray-50">'.get_lang('No data available').'</div>';
+    $content .= '<div class="p-8 text-center text-gray-90">'.get_lang('No data available').'</div>';
 } else {
     $content .= '<div class="overflow-x-auto">';
     $content .= '<table class="w-full text-start text-sm">';
-    $content .= '<thead class="bg-gray-15 text-xs uppercase tracking-wide text-gray-50">';
+    $content .= '<thead class="bg-gray-15 text-xs uppercase tracking-wide text-gray-90">';
     $content .= '<tr>';
     $content .= '<th class="px-6 py-3">'.get_lang('First name').'</th>';
     $content .= '<th class="px-6 py-3">'.get_lang('Last name').'</th>';
@@ -148,14 +148,14 @@ if (empty($users)) {
 
         $content .= '<tr>';
         $content .= '<td class="px-6 py-3 font-medium text-gray-90">'.Security::remove_XSS($user['firstname'] ?? '').'</td>';
-        $content .= '<td class="px-6 py-3 text-gray-70">'.Security::remove_XSS($user['lastname'] ?? '').'</td>';
-        $content .= '<td class="px-6 py-3 text-gray-50">'.Security::remove_XSS($user['username'] ?? '').'</td>';
+        $content .= '<td class="px-6 py-3 text-gray-90">'.Security::remove_XSS($user['lastname'] ?? '').'</td>';
+        $content .= '<td class="px-6 py-3 text-gray-90">'.Security::remove_XSS($user['username'] ?? '').'</td>';
         $content .= '<td class="px-6 py-3 text-end">';
         $content .= '<form method="post" action="'.$escapedPostUrl.'" class="inline-block" onsubmit="return confirm('.$removeConfirm.');">';
         $content .= '<input type="hidden" name="sec_token" value="'.$escapedToken.'">';
         $content .= '<input type="hidden" name="form_action" value="remove_user">';
         $content .= '<input type="hidden" name="user_id" value="'.$userId.'">';
-        $content .= '<button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger/30 bg-white text-danger shadow-sm transition hover:bg-danger/10 focus:outline-none focus:ring-2 focus:ring-danger/40" title="'.$removeLabel.'" aria-label="'.$removeLabel.'">';
+        $content .= '<button type="submit" class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-white text-danger shadow-sm transition hover:bg-danger-light focus:outline-none focus:ring-2 focus:ring-danger-border" title="'.$removeLabel.'" aria-label="'.$removeLabel.'">';
         $content .= '<span class="mdi mdi-delete ch-tool-icon text-danger" aria-hidden="true"></span>';
         $content .= '<span class="sr-only">'.$removeLabel.'</span>';
         $content .= '</button>';

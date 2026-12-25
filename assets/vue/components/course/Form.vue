@@ -1,6 +1,7 @@
 <template>
   <form
     class="flex flex-col gap-5"
+    novalidate
     @submit.prevent="submitForm"
   >
     <div class="flex flex-col gap-4">
@@ -9,6 +10,7 @@
           id="course-name"
           v-model="courseName"
           :error-text="courseNameError"
+          :form-submitted="isCourseNameInvalid"
           :help-text="t('Write a short and striking course name, for example: Innovation Management')"
           :is-invalid="isCourseNameInvalid"
           :label="t('Course name')"
@@ -16,20 +18,15 @@
         />
       </div>
 
-      <div
-        v-if="shouldShowCourseCreationOptions"
-        class="rounded-2xl border border-gray-25 bg-white p-4 shadow-sm"
-      >
-        <div class="mb-4">
-          <h2 class="text-lg font-semibold text-gray-90">
-            {{ t("Course type") }}
-          </h2>
-          <p class="mt-1 text-sm text-gray-50">
-            {{
-              t("Choose whether this course uses the standard platform limits or benefits from a purchased service.")
-            }}
-          </p>
-        </div>
+      <div v-if="shouldShowCourseCreationOptions">
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Course type')"
+          size="3"
+        />
+        <p class="mb-4 text-sm text-gray-90">
+          {{ t("Choose whether this course uses the standard platform limits or benefits from a purchased service.") }}
+        </p>
 
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           <button
@@ -45,31 +42,31 @@
                 <p class="pe-24 text-base font-semibold text-gray-90">
                   {{ standardCourseOption.label || t("Standard course") }}
                 </p>
-                <p class="mt-1 text-sm text-gray-50">
+                <p class="mt-1 text-sm text-gray-90">
                   {{ standardCourseOption.description || t("Use the standard platform limits.") }}
                 </p>
               </div>
-              <span
+              <BaseTag
                 v-if="selectedCourseOptionType === 'standard'"
-                class="pointer-events-none absolute end-4 top-4 z-10 whitespace-nowrap rounded-full bg-support-4 px-3 py-1 text-xs font-semibold text-white shadow-sm"
-              >
-                {{ t("Selected") }}
-              </span>
+                :label="t('Selected')"
+                class="pointer-events-none absolute end-4 top-4 whitespace-nowrap"
+                type="primary"
+              />
             </div>
 
             <div class="mt-4 grid gap-2 text-sm text-gray-90">
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Courses") }}</span>
+                <span class="block text-xs font-semibold uppercase text-gray-90">{{ t("Courses") }}</span>
                 <span class="font-semibold">{{
                   formatLimit(standardCourseOption.currentCourses, standardCourseOption.maxCourses)
                 }}</span>
               </div>
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Hosting limit") }}</span>
+                <span class="block text-xs font-semibold uppercase text-gray-90">{{ t("Hosting limit") }}</span>
                 <span class="font-semibold">{{ formatUsersLimit(standardCourseOption.hostingLimit) }}</span>
               </div>
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Document quota") }}</span>
+                <span class="block text-xs font-semibold uppercase text-gray-90">{{ t("Document quota") }}</span>
                 <span class="font-semibold">{{ formatQuota(standardCourseOption.documentQuotaMb) }}</span>
               </div>
             </div>
@@ -99,25 +96,25 @@
                   {{ serviceOption.label }}
                 </p>
                 <div
-                  class="buycourses-service-description mt-1 text-sm text-gray-50"
+                  class="buycourses-service-description mt-1 text-sm text-gray-90"
                   dir="auto"
                   v-html="getSafeServiceDescription(serviceOption.description)"
                 />
               </div>
-              <span
+              <BaseTag
                 v-if="
                   selectedCourseOptionType === 'service' &&
                   selectedBuyCoursesServiceSaleId === serviceOption.serviceSaleId
                 "
-                class="pointer-events-none absolute end-4 top-4 z-10 whitespace-nowrap rounded-full bg-support-4 px-3 py-1 text-xs font-semibold text-white shadow-sm"
-              >
-                {{ t("Selected") }}
-              </span>
+                :label="t('Selected')"
+                class="pointer-events-none absolute end-4 top-4 whitespace-nowrap"
+                type="primary"
+              />
             </div>
 
             <div class="mt-4 grid gap-2 text-sm text-gray-90">
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{
+                <span class="block text-xs font-semibold uppercase text-gray-90">{{
                   t("Courses with these benefits")
                 }}</span>
                 <span class="font-semibold">{{
@@ -125,38 +122,39 @@
                 }}</span>
               </div>
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Hosting limit") }}</span>
+                <span class="block text-xs font-semibold uppercase text-gray-90">{{ t("Hosting limit") }}</span>
                 <span class="font-semibold">{{ formatUsersLimit(serviceOption.hostingLimit) }}</span>
               </div>
               <div class="rounded-xl bg-gray-15 p-3">
-                <span class="block text-xs font-semibold uppercase text-gray-50">{{ t("Document quota") }}</span>
+                <span class="block text-xs font-semibold uppercase text-gray-90">{{ t("Document quota") }}</span>
                 <span class="font-semibold">{{ formatQuota(serviceOption.documentQuotaMb) }}</span>
               </div>
             </div>
 
             <div class="mt-3 flex flex-wrap items-center gap-3 text-sm">
-              <span
+              <BaseTag
                 v-if="serviceOption.serviceSaleId"
-                class="rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-success-dark"
-              >
-                {{ t("Active service") }}
-              </span>
-              <a
+                :label="t('Active service')"
+                type="success"
+              />
+              <BaseButton
                 v-else-if="serviceOption.buyUrl"
-                class="inline-flex items-center justify-center rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
-                :href="serviceOption.buyUrl"
+                :label="serviceOption.buyLabel || t('Buy service')"
+                :to-url="serviceOption.buyUrl"
+                icon="link-external"
+                size="small"
+                type="primary"
                 @click.stop
-              >
-                {{ serviceOption.buyLabel || t("Buy service") }}
-              </a>
-              <a
+              />
+              <BaseButton
                 v-if="serviceOption.informationUrl"
-                class="inline-flex items-center justify-center rounded-lg border border-primary/30 bg-white px-3 py-2 text-xs font-semibold text-primary shadow-sm transition hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
-                :href="serviceOption.informationUrl"
+                :label="serviceOption.informationLabel || t('More information')"
+                :to-url="serviceOption.informationUrl"
+                icon="information"
+                size="small"
+                type="tertiary-alternative"
                 @click.stop
-              >
-                {{ serviceOption.informationLabel || t("More information") }}
-              </a>
+              />
             </div>
 
             <p
@@ -168,12 +166,13 @@
           </article>
         </div>
 
-        <p
+        <BaseMessage
           v-if="shouldBlockSubmitByCourseOption"
-          class="mt-4 rounded-xl bg-warning-light p-3 text-sm font-medium text-warning-dark"
+          class="mt-4"
+          type="warning"
         >
           {{ t("Select an available course type before creating the course.") }}
-        </p>
+        </BaseMessage>
       </div>
 
       <div class="mt-1">
@@ -207,6 +206,7 @@
           id="course-code"
           v-model="courseCode"
           :error-text="courseCodeError"
+          :form-submitted="isCodeInvalid"
           :help-text="t('Only letters (a-z) and numbers (0-9)')"
           :is-invalid="isCodeInvalid"
           :label="t('Course code')"
@@ -250,82 +250,71 @@
       </div>
     </div>
 
-    <section
-      v-if="requiresApproval"
-      class="flex flex-col gap-4 rounded-xl border border-gray-25 bg-white p-4"
-    >
-      <p class="font-semibold text-gray-90">{{ t("Course request details") }}</p>
-      <label
-        class="flex flex-col gap-1 text-sm text-gray-90"
-        for="course-request-description"
-      >
-        {{ t("Description") }}
-        <textarea
-          id="course-request-description"
-          v-model="requestDescription"
-          class="w-full rounded-lg border border-gray-35 p-3"
-          name="description"
-          rows="3"
-          required
-        />
-      </label>
-      <label
-        class="flex flex-col gap-1 text-sm text-gray-90"
-        for="course-request-objectives"
-      >
-        {{ t("Objectives") }}
-        <textarea
-          id="course-request-objectives"
-          v-model="requestObjectives"
-          class="w-full rounded-lg border border-gray-35 p-3"
-          name="objectives"
-          rows="3"
-          required
-        />
-      </label>
-      <label
-        class="flex flex-col gap-1 text-sm text-gray-90"
-        for="course-request-audience"
-      >
-        {{ t("Target audience") }}
-        <textarea
-          id="course-request-audience"
-          v-model="requestAudience"
-          class="w-full rounded-lg border border-gray-35 p-3"
-          name="targetAudience"
-          rows="3"
-          required
-        />
-      </label>
+    <section v-if="requiresApproval">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Course request details')"
+        size="3"
+      />
+      <BaseTextArea
+        id="course-request-description"
+        v-model="requestDescription"
+        :is-invalid="formSubmitted && !requestDescription.trim()"
+        error-text="This field is required"
+        label="Description"
+        name="description"
+        required
+        rows="3"
+      />
+      <BaseTextArea
+        id="course-request-objectives"
+        v-model="requestObjectives"
+        :is-invalid="formSubmitted && !requestObjectives.trim()"
+        error-text="This field is required"
+        label="Objectives"
+        name="objectives"
+        required
+        rows="3"
+      />
+      <BaseTextArea
+        id="course-request-audience"
+        v-model="requestAudience"
+        :is-invalid="formSubmitted && !requestAudience.trim()"
+        error-text="This field is required"
+        label="Target audience"
+        name="targetAudience"
+        required
+        rows="3"
+      />
       <BaseCheckbox
         v-if="allowRequestExamples"
         id="course-request-demo"
         v-model="fillDemoContent"
-        name="fillDemoContent"
         :label="t('Fill with demo content')"
+        name="fillDemoContent"
       />
-      <label
-        v-if="termsAndConditionsUrl"
-        class="flex items-start gap-2 text-sm text-gray-90"
-      >
-        <input
+      <template v-if="termsAndConditionsUrl">
+        <BaseCheckbox
+          id="course-request-terms"
           v-model="acceptedTerms"
-          type="checkbox"
+          :label="t('I have read and I accept the Terms and Conditions')"
           name="acceptedTerms"
-          required
         />
-        <span>
-          {{ t("I have read and I accept the Terms and Conditions") }}
-          <a
-            :href="termsAndConditionsUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-primary underline"
-          >
-            {{ t("Read the Terms and Conditions") }}
-          </a>
-        </span>
-      </label>
+        <small
+          v-if="formSubmitted && !acceptedTerms"
+          class="p-error block"
+        >
+          {{ t("This field is required") }}
+        </small>
+        <a
+          :href="termsAndConditionsUrl"
+          class="text-primary hover:underline"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          {{ t("Read the Terms and Conditions") }}
+        </a>
+      </template>
     </section>
 
     <div class="mt-3 flex flex-col-reverse items-stretch gap-3 md:flex-row md:justify-end md:items-center">
@@ -355,6 +344,10 @@ import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsBu
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseCheckbox from "../basecomponents/BaseCheckbox.vue"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
 import languageService from "../../services/languageService"
 import roomService from "../../services/roomService"
 import RoomFloorPlanPicker from "../room/RoomFloorPlanPicker.vue"
@@ -548,7 +541,7 @@ function getCourseOptionClasses(option) {
   }
 
   return isSelected
-    ? "border-primary bg-primary/5 shadow-md"
+    ? "border-primary bg-primary-light shadow-md"
     : "border-gray-25 bg-white hover:border-primary hover:shadow-md"
 }
 
@@ -649,7 +642,7 @@ const validateCourseCode = () => {
   const pattern = /^[a-zA-Z0-9]*$/
   if (!pattern.test(courseCode.value)) {
     isCodeInvalid.value = true
-    courseCodeError.value = "Only letters (a-z) and numbers (0-9) are allowed."
+    courseCodeError.value = t("Only letters (a-z) and numbers (0-9)")
     return false
   }
 
@@ -686,7 +679,7 @@ const submitForm = () => {
 
   if (!courseName.value) {
     isCourseNameInvalid.value = true
-    courseNameError.value = "This field is required"
+    courseNameError.value = t("This field is required")
     return
   }
 

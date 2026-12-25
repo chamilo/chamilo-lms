@@ -54,6 +54,7 @@ final class EmailTesterControllerTest extends WebTestCase
             $container->get(ValidatorInterface::class),
             $settings,
             $selector,
+            $container->get('translator'),
         ));
 
         try {

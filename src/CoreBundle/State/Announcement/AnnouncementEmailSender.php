@@ -22,6 +22,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 use const ENT_QUOTES;
@@ -38,6 +39,7 @@ final readonly class AnnouncementEmailSender
         private CAnnouncementAttachmentRepository $attachmentRepository,
         private RouterInterface $router,
         private LoggerInterface $logger,
+        private TranslatorInterface $translator,
     ) {}
 
     /**
@@ -477,9 +479,7 @@ final readonly class AnnouncementEmailSender
         array $relatedUsers,
     ): string {
         $sections = [];
-        $copyLabel = \function_exists('get_lang')
-            ? (string) get_lang('Copy of message sent to %s')
-            : 'Copy of message sent to %s';
+        $copyLabel = $this->translator->trans('Copy of message sent to %s');
 
         foreach ($relatedUsers as $relatedUser) {
             $recipientName = htmlspecialchars(

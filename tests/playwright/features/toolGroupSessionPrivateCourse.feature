@@ -45,7 +45,7 @@ Feature: Groups of a private course used in a session
     And I wait for the page to be loaded
     And I follow the course tool "Groups"
     And I wait for the page to be loaded when ready
-    When I click the "[aria-label='Create new group(s)']" element
+    When I follow "Create new group(s)"
     And I wait for the page to be loaded when ready
     Then I should see "Create manual groups"
     When I fill in the following:

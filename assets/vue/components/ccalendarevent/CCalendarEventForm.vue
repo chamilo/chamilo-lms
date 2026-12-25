@@ -1,5 +1,5 @@
 <template>
-  <form>
+  <form class="flex flex-col gap-5">
     <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-start">
       <BaseInputText
         id="event-title"
@@ -54,7 +54,6 @@
     <Fieldset
       v-if="showAttachments"
       :legend="t('Attachments')"
-      class="mb-6"
     >
       <ul
         v-if="item.attachments?.length"
@@ -102,7 +101,11 @@
       </div>
     </Fieldset>
 
-    <BaseAdvancedSettingsButton v-if="showResourceLanguageAdvancedSettings" v-model="showAdvancedSettings">
+    <BaseAdvancedSettingsButton
+      v-if="showResourceLanguageAdvancedSettings"
+      v-model="showAdvancedSettings"
+      class="my-0"
+    >
       <ResourceLanguageSelector
         id="calendar-event-language"
         v-model="item.language"
@@ -121,7 +124,11 @@
       name="room"
     />
 
-    <RoomFloorPlanPicker v-if="showRoomField" v-model="item.room" :rooms="roomOptions" />
+    <RoomFloorPlanPicker
+      v-if="showRoomField"
+      v-model="item.room"
+      :rooms="roomOptions"
+    />
 
     <BaseSelect
       v-if="showCareerPromotionFields && normalizedCareerOptions.length > 0"

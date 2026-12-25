@@ -2,20 +2,14 @@
   <BaseDialog
     v-model:isVisible="visibleProxy"
     :title="`${t('Update file')} — ${fileTitle}`"
-    header-icon="file-replace"
-    :width="'720px'"
+    header-icon="file-upload"
+    :style="{ width: '720px' }"
   >
     <div class="space-y-4">
-      <!-- Summary -->
-      <div class="text-sm text-gray-600">
-        <span class="me-2">{{ t("Current") }}:</span>
-        <strong>{{ fileTitle }}</strong>
-      </div>
-
       <!-- Uploader -->
-      <div class="border rounded p-3">
+      <div>
         <div class="flex items-center justify-between">
-          <div class="font-medium">{{ t("New version") }}</div>
+          <div class="font-semibold">{{ t("New version") }}</div>
           <BaseButton
             type="primary"
             icon="file-upload"
@@ -25,25 +19,19 @@
         </div>
         <div
           v-if="pickedName"
-          class="text-xs text-gray-500 mt-2"
+          class="mt-2 text-caption text-gray-90"
         >
           {{ t("{0} selected", [pickedName]) }}
         </div>
 
         <!-- Rename toggle -->
-        <div class="mt-3 flex items-center gap-2">
-          <input
+        <div class="mt-4">
+          <BaseCheckbox
             id="renameTitle"
-            type="checkbox"
-            class="h-4 w-4"
             v-model="renameTitle"
+            :label="t('Change title to selected filename')"
+            name="rename_title"
           />
-          <label
-            for="renameTitle"
-            class="text-sm"
-          >
-            {{ t("Change title to selected filename") }}
-          </label>
         </div>
       </div>
 
@@ -54,27 +42,21 @@
       />
 
       <!-- Folder -->
-      <div class="grid gap-3 md:grid-cols-2">
-        <div>
-          <label class="block text-sm mb-1">{{ t("Folder") }}</label>
-          <BaseSelect
-            v-model="categoryId"
-            :options="folderOptions"
-            optionLabel="title"
-            optionValue="id"
-            label=""
-          />
-        </div>
-      </div>
-
-      <p class="text-xs text-gray-500">
-        {{ t("You can replace the file, move it to another folder, or both.") }}
-      </p>
+      <BaseSelect
+        id="dropbox-update-folder"
+        v-model="categoryId"
+        :label="t('Folder')"
+        :message-text="t('You can replace the file, move it to another folder, or both.')"
+        :options="folderOptions"
+        name="category"
+        option-label="title"
+        option-value="id"
+      />
     </div>
     <template #footer>
       <BaseButton
-        type="primary"
-        icon="check"
+        type="success"
+        icon="save"
         :label="t('Update')"
         :disabled="saving || (!pickedFile && categoryId === initialCategoryId)"
         :isLoading="saving"
@@ -91,6 +73,7 @@ import BaseDialog from "../../components/basecomponents/BaseDialog.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import UppyModalUploader from "../../components/dropbox/UppyModalUploader.vue"
+import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import service from "../../services/dropbox"
 
 const { t } = useI18n()

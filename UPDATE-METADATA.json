@@ -1,8 +1,11 @@
 {
     "format": 1,
     "remove": [
+        "assets/css/scss/_blog.scss",
         "assets/css/scss/atoms/_inline_message.scss",
         "assets/css/scss/components/_badges.scss",
+        "assets/vue/components/sessionadmin/SessionAdminLayout.vue",
+        "assets/vue/components/sessionadmin/SessionAdminSidebar.vue",
         "config/packages/fos_js_routing.yaml",
         "config/routes/fos_js_routing.yaml",
         "public/main/admin/access_url_add_courses_to_url.php",

@@ -176,6 +176,16 @@ class SettingsManager implements SettingsManagerInterface
     }
 
     /**
+     * Get a setting that holds a list, decoded when it is stored as text (JSON, comma separated...).
+     *
+     * @return mixed the array, or the raw value when it cannot be read as a list
+     */
+    public function getDecodedSetting(string $name): mixed
+    {
+        return SettingValueDecoder::decode($this->getSetting($name, true));
+    }
+
+    /**
      * Get a specific configuration setting, getting from the previously stored
      * PHP session data whenever possible.
      *

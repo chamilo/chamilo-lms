@@ -3245,11 +3245,11 @@ Then(
 Then(
   "I click the {string} icon in the group category header for {string}",
   async ({ page }, selector: string, categoryText: string) => {
-    // CourseGroupListView.vue: each category is an <article> whose <header> holds its title and buttons.
+    // CourseGroupListView.vue: each category is an <article> whose SectionHeader holds its title and buttons.
     await page
       .locator("article")
-      .filter({ has: page.locator("header h2", { hasText: new RegExp(`^\\s*${escapeRegExp(categoryText)}\\s*$`) }) })
-      .locator("header")
+      .filter({ has: page.getByRole("heading", { name: categoryText, exact: true }) })
+      .locator(".section-header")
       .locator(selector)
       .first()
       .click()
@@ -4683,12 +4683,36 @@ When("I fill in blank {int} with {string}", async ({ page }, blankNumber: number
   await page.locator(`input[name$="_blank_${blankNumber}"]`).fill(value)
 })
 
-// Not ported — new, for the Open question type's runtime answer field — a plain
-// <textarea> at runtime (ExercisePlayerView.vue), unlike the question-EDITOR's own
-// TinyMCE-based answer fields, with a dynamic `name="question_{id}_text"` and no
-// <label>. Only one such textarea is ever on screen (one-question-per-page runtime).
+// Not ported — new, for the Open question type's runtime answer field (ExercisePlayerView.vue), whose name or
+// editor id is `question_{id}_text`, only known at runtime. It is a TinyMCE editor, except for a question that asks
+// for a Scratch project URL, which stays a plain <textarea>. Only one is ever on screen (one-question-per-page).
 When("I fill in the open answer with {string}", async ({ page }, value: string) => {
-  await page.locator("textarea").first().fill(value)
+  const editorIdPattern = /^question_\d+_text$/
+  const field = page
+    .locator(
+      'textarea[id^="question_"][id$="_text"]:not([id$="_oral_text"]), textarea[name^="question_"][name$="_text"]:not([name$="_annotation_text"])',
+    )
+    .first()
+  await field.waitFor({ state: "attached" })
+  const fieldId = (await field.getAttribute("id")) ?? ""
+
+  if (!editorIdPattern.test(fieldId)) {
+    await field.fill(value)
+
+    return
+  }
+
+  await waitForTinymceEditor(page, fieldId, "filling the open answer")
+  await page.evaluate(
+    ({ id, content }) => {
+      const editor = (window as any).tinymce.get(id)
+      editor.setContent(content)
+      editor.fire("change")
+      editor.fire("input")
+      editor.save()
+    },
+    { id: fieldId, content: value },
+  )
 })
 
 // Not ported — new, for the True/False/Don't-know question types' runtime radios

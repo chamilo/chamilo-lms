@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Controller;
 
+use Chamilo\CoreBundle\Component\Essence\SafeEssenceHttpClient;
 use Chamilo\CoreBundle\Entity\AbstractResource;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseCategory;
@@ -25,7 +26,9 @@ use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
 use Chamilo\CoreBundle\Helpers\CourseCatalogueHelper;
 use Chamilo\CoreBundle\Helpers\CourseHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
 use Chamilo\CoreBundle\Helpers\CourseStudentInfoHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Helpers\RoomAccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
@@ -38,6 +41,7 @@ use Chamilo\CoreBundle\Repository\SequenceResourceRepository;
 use Chamilo\CoreBundle\Repository\TagRepository;
 use Chamilo\CoreBundle\Security\Authorization\Voter\CourseVoter;
 use Chamilo\CoreBundle\Security\CourseAccessResolver;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
 use Chamilo\CoreBundle\Service\LearningPath\LearningPathAccessChecker;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
@@ -64,6 +68,7 @@ use DateTimeInterface;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
+use Essence\Essence;
 use Event;
 use Exercise;
 use ExtraFieldValue;
@@ -86,7 +91,6 @@ use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Exception\ValidatorException;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -95,6 +99,7 @@ use const FILTER_VALIDATE_INT;
 use const FILTER_VALIDATE_URL;
 use const PHP_QUERY_RFC3986;
 use const PHP_URL_SCHEME;
+use const STUDENT;
 
 /**
  * @author Julio Montoya <gugli100@gmail.com>
@@ -107,6 +112,10 @@ class CourseController extends ToolBaseController
         private readonly SerializerInterface $serializer,
         private readonly UserHelper $userHelper,
         private readonly ManagerRegistry $doctrine,
+        private readonly CidReqHelper $cidReqHelper,
+        private readonly NameConventionHelper $nameConventionHelper,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     /**
@@ -282,24 +291,22 @@ class CourseController extends ToolBaseController
         $courseId = $course->getId();
 
         if ($user && $user->isInvitee()) {
-            $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                $userId,
-                $courseCode,
-                $isInASession,
-                $sessionId
-            );
+            $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
             if (!$isSubscribed) {
                 throw $this->createAccessDeniedException();
             }
         }
 
-        $isSpecialCourse = CourseManager::isSpecialCourse($courseId);
+        $isSpecialCourse = $course->isSticky();
 
         if ($user && $isSpecialCourse && (isset($_GET['autoreg']) && 1 === (int) $_GET['autoreg'])
-            && CourseManager::subscribeUser($userId, $courseId, STUDENT)
         ) {
-            $sessionHandler->set('is_allowed_in_course', true);
+            $subscription = $this->courseSubscriptions->subscribe((int) $userId, (int) $courseId, sessionId: $sessionId);
+            $subscription->addFlash($sessionHandler->getFlashBag());
+            if ($subscription->done) {
+                $sessionHandler->set('is_allowed_in_course', true);
+            }
         }
 
         $logInfo = [
@@ -1009,7 +1016,7 @@ class CourseController extends ToolBaseController
         foreach ($courseTeachers as $teacherSubscription) {
             $teacher = $teacherSubscription->getUser();
             $userData = [
-                'complete_name' => UserManager::formatUserFullName($teacher),
+                'complete_name' => $this->nameConventionHelper->getCompleteName($teacher),
                 'image' => $illustrationRepository->getIllustrationUrl($teacher),
                 'diploma' => $teacher->getDiplomas(),
                 'openarea' => $this->sanitizeCourseAboutHtml((string) $teacher->getOpenarea()),
@@ -1104,7 +1111,7 @@ class CourseController extends ToolBaseController
         $subscriptionUser = false;
 
         if ($user) {
-            $subscriptionUser = CourseManager::is_user_subscribed_in_course($user->getId(), $course->getCode());
+            $subscriptionUser = $this->courseMembershipHelper->isSubscribed((int) $user->getId(), $course);
         }
 
         $allowSubscribe = CourseManager::canUserSubscribeToCourse($course->getCode());
@@ -1124,6 +1131,8 @@ class CourseController extends ToolBaseController
                 null,
                 true
             ),
+            // The video URL is set by the teacher: fetch it through the IP-filtered client.
+            'essence' => new Essence(['Http' => new SafeEssenceHttpClient()]),
             'subscription' => $subscriptionUser,
             'url' => $urlCourse,
             'is_premium' => '',
@@ -1285,7 +1294,7 @@ class CourseController extends ToolBaseController
         }
 
         if (class_exists('Security')) {
-            $userStatus = \defined('STUDENT') ? \STUDENT : null;
+            $userStatus = \defined('STUDENT') ? STUDENT : null;
 
             return (string) \Security::remove_XSS($content, $userStatus);
         }
@@ -2117,12 +2126,7 @@ class CourseController extends ToolBaseController
 
         // Extra safety for invitees (same logic as home.json).
         if (method_exists($user, 'isInvitee') && $user->isInvitee()) {
-            $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                $userId,
-                $course->getCode(),
-                $sessionId > 0,
-                $sessionId
-            );
+            $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
             if (!$isSubscribed) {
                 throw $this->createAccessDeniedException('User is not subscribed to the course.');
@@ -2197,12 +2201,7 @@ class CourseController extends ToolBaseController
 
             // Extra safety for invitees (same logic as home.json / studentInfoJson).
             if (method_exists($user, 'isInvitee') && $user->isInvitee()) {
-                $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                    $userId,
-                    $course->getCode(),
-                    $sessionId > 0,
-                    $sessionId
-                );
+                $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
                 if (!$isSubscribed) {
                     continue;
@@ -2257,12 +2256,7 @@ class CourseController extends ToolBaseController
         }
 
         if (method_exists($user, 'isInvitee') && $user->isInvitee()) {
-            $isSubscribed = CourseManager::is_user_subscribed_in_course(
-                $userId,
-                $course->getCode(),
-                $sessionId > 0,
-                $sessionId
-            );
+            $isSubscribed = $this->courseMembershipHelper->isSubscribed($userId, $course, $sessionId);
 
             if (!$isSubscribed) {
                 throw $this->createAccessDeniedException('User is not subscribed to the course.');
@@ -2304,9 +2298,9 @@ class CourseController extends ToolBaseController
         }
 
         $query = http_build_query([
-            'cid' => (int) api_get_course_int_id(),
-            'sid' => (int) api_get_session_id(),
-            'gid' => (int) api_get_group_id(),
+            'cid' => (int) $this->cidReqHelper->getCourseId(),
+            'sid' => (int) $this->cidReqHelper->getSessionId(),
+            'gid' => (int) $this->cidReqHelper->getGroupId(),
         ]);
 
         return rtrim(api_get_path(WEB_PATH), '/').$path.'?'.$query;

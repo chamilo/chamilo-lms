@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Service\CourseInvitation;
 use Chamilo\CoreBundle\Entity\CourseInvitation;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\ValidationToken;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -26,6 +27,7 @@ final readonly class CourseInvitationRegistrationGate
     public function __construct(
         private CourseInvitationTokenService $tokenService,
         private CourseInvitationSubscriptionService $subscriptionService,
+        private SettingsManager $settingsManager,
     ) {}
 
     /**
@@ -62,11 +64,11 @@ final readonly class CourseInvitationRegistrationGate
      */
     public function canShowForm(?array $resolved): bool
     {
-        if ('false' !== api_get_setting('allow_registration')) {
+        if ('false' !== $this->settingsManager->getSetting('allow_registration', true)) {
             return true;
         }
 
-        return null !== $resolved && 'true' === api_get_setting('registration.allow_invitation_registration');
+        return null !== $resolved && 'true' === $this->settingsManager->getSetting('registration.allow_invitation_registration', true);
     }
 
     /**

@@ -1,9 +1,9 @@
 <template>
-  <Dialog
-    v-model:visible="visible"
-    :header="t('Session requirements and dependencies')"
-    class="w-[30rem] z-[99999] !block !opacity-100"
-    modal
+  <BaseDialog
+    v-model:is-visible="visible"
+    :close-label="t('Close')"
+    :style="{ width: '30rem' }"
+    :title="t('Session requirements and dependencies')"
   >
     <div v-if="hasData">
       <div
@@ -11,10 +11,10 @@
         :key="section.name"
         class="mb-4"
       >
-        <h4 class="font-semibold text-gray-700 mb-2">
+        <h4 class="mb-2 font-semibold text-gray-90">
           {{ section.name }}
         </h4>
-        <ul class="list-disc ps-5 text-sm text-gray-700">
+        <ul class="list-disc ps-5 text-sm text-gray-90">
           <li
             v-for="req in section.requirements"
             :key="req.name"
@@ -22,7 +22,7 @@
           >
             <i
               v-if="req.status !== null"
-              :class="req.status ? 'mdi mdi-check-circle text-green-500' : 'mdi mdi-alert-circle text-red-500'"
+              :class="req.status ? 'mdi mdi-check-circle text-success' : 'mdi mdi-alert-circle text-danger'"
             ></i>
             <span
               dir="auto"
@@ -39,22 +39,22 @@
         <img
           :src="graphImage"
           alt="Graph"
-          class="max-w-full max-h-96 mx-auto border rounded"
+          class="max-w-full max-h-96 mx-auto rounded"
         />
       </div>
     </div>
 
     <div
       v-else
-      class="text-sm text-gray-500"
+      class="text-sm text-gray-90"
     >
       {{ t("No dependencies") }}
     </div>
-  </Dialog>
+  </BaseDialog>
 </template>
 
 <script setup>
-import Dialog from "primevue/dialog"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
 import { computed } from "vue"
 import { useI18n } from "vue-i18n"
 

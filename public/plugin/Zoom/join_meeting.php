@@ -115,7 +115,7 @@ try {
             $plugin->get_lang('EnterMeeting'),
             $startJoinURL,
             [
-                'class' => 'inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90',
+                'class' => 'inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90',
                 'target' => '_blank',
                 'rel' => 'noopener noreferrer',
             ]

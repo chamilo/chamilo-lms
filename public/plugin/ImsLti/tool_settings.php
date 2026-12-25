@@ -81,7 +81,7 @@ try {
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div class="min-w-0">
                         <h5 class="text-h5 mb-2">'.$escape($toolTitle).'</h5>
-                        <div class="space-y-2 text-body-2 text-gray-70">
+                        <div class="space-y-2 text-body-2 text-gray-90">
                             <div>
                                 <span class="font-semibold">'.$escape(get_lang('Name')).':</span>
                                 <span>'.$escape($toolTitle).'</span>
@@ -103,7 +103,7 @@ try {
                         </div>
                     </div>
 
-                    <div class="rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-body-2 text-gray-80">
+                    <div class="rounded-lg border border-primary-border bg-primary-light px-3 py-2 text-body-2 text-gray-90">
                         '.$escape($plugin->get_lang('ConfigSettingsForTool')).'
                     </div>
                 </div>

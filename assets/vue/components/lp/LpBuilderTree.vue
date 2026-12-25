@@ -141,8 +141,8 @@ async function handleStructureChanged() {
     class="lp-builder-drop-zone mb-3 flex min-h-14 items-center justify-center rounded-lg border border-dashed px-3 py-4 text-center text-body-2 transition"
     :class="
       isExternalDropActive(0)
-        ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20'
-        : 'border-support-3 bg-support-1 text-support-5 hover:border-primary hover:bg-primary/5'
+        ? 'border-primary bg-primary-light text-gray-90 ring-2 ring-primary-border'
+        : 'border-support-3 bg-support-1 text-support-5 hover:border-primary hover:bg-primary-light'
     "
     @dragenter="handleExternalDragOver($event, 0)"
     @dragleave="handleExternalDragLeave($event, 0)"
@@ -172,9 +172,9 @@ async function handleStructureChanged() {
         <div
           class="rounded-lg border px-2 py-2 transition"
           :class="[
-            selectedId === element.id ? 'border-primary bg-primary/5' : 'border-gray-20 bg-white hover:bg-gray-10',
+            selectedId === element.id ? 'border-primary bg-primary-light' : 'border-gray-20 bg-white hover:bg-gray-10',
             element.isSection && isExternalDropActive(element.id)
-              ? 'bg-primary/10 ring-2 ring-primary/30'
+              ? 'bg-primary-light ring-2 ring-primary-border'
               : '',
           ]"
           @dragenter="element.isSection && handleExternalDragOver($event, element.id)"
@@ -290,8 +290,8 @@ async function handleStructureChanged() {
         class="lp-builder-drop-zone mt-2 flex min-h-14 items-center justify-center rounded-lg border border-dashed px-3 py-4 text-center text-body-2 transition"
         :class="
           isExternalDropActive(parentId)
-            ? 'border-primary bg-primary/10 text-primary ring-2 ring-primary/20'
-            : 'border-support-3 bg-support-1 text-support-5 hover:border-primary hover:bg-primary/5'
+            ? 'border-primary bg-primary-light text-gray-90 ring-2 ring-primary-border'
+            : 'border-support-3 bg-support-1 text-support-5 hover:border-primary hover:bg-primary-light'
         "
         @dragenter="handleExternalDragOver($event, parentId)"
         @dragleave="handleExternalDragLeave($event, parentId)"

@@ -116,6 +116,7 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Translation\Translator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use UnitEnum;
 
@@ -676,6 +677,14 @@ class Container
     public static function getToolChain(): ToolChain
     {
         return self::$container->get(ToolChain::class);
+    }
+
+    /**
+     * For the static and "new" created classes only: a service must get TranslatorInterface injected.
+     */
+    public static function getTranslator(): TranslatorInterface
+    {
+        return self::$translator ?? self::$container->get('translator');
     }
 
     public static function setLegacyServices(ContainerInterface $container): void

@@ -10,7 +10,7 @@
             <h1 class="text-2xl font-bold text-gray-90">
                 {{ meeting_topic|default('') ?: ('Activity'|get_plugin_lang('ZoomPlugin')) }}
             </h1>
-            <p class="mt-1 text-sm text-gray-50">
+            <p class="mt-1 text-sm text-gray-90">
                 {{ 'Meeting'|get_lang }} #{{ meeting.meetingId }}
             </p>
         </div>
@@ -39,8 +39,8 @@
                 <tr>
                     <td class="px-4 py-3 text-gray-90">{{ activity.type }}</td>
                     <td class="px-4 py-3 text-gray-90">{{ activity.title }}</td>
-                    <td class="px-4 py-3 text-gray-70">{{ activity.createdAt|api_convert_and_format_date(3) }}</td>
-                    <td class="px-4 py-3 text-gray-70">
+                    <td class="px-4 py-3 text-gray-90">{{ activity.createdAt|api_convert_and_format_date(3) }}</td>
+                    <td class="px-4 py-3 text-gray-90">
                         {% if activity.eventDecoded is defined and activity.eventDecoded.registrant is defined and activity.eventDecoded.registrant %}
                             <span class="font-semibold">{{ 'User'|get_lang }}:</span>
                             {{ activity.eventDecoded.registrant.first_name|default('') }}
@@ -51,13 +51,13 @@
                             <span class="font-semibold">{{ 'User'|get_lang }}:</span>
                             {{ activity.eventDecoded.participant.user_name|default('') }}
                         {% else %}
-                            <span class="text-gray-50">-</span>
+                            <span class="text-gray-90">-</span>
                         {% endif %}
                     </td>
                 </tr>
             {% else %}
                 <tr>
-                    <td class="px-4 py-6 text-center text-gray-50" colspan="4">
+                    <td class="px-4 py-6 text-center text-gray-90" colspan="4">
                         {{ 'No data available'|get_lang }}
                     </td>
                 </tr>

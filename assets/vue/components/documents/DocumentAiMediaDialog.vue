@@ -1,149 +1,120 @@
 <template>
-  <Dialog
-    v-model:visible="internalVisible"
-    modal
-    :closable="true"
+  <BaseDialog
+    v-model:is-visible="internalVisible"
+    :close-label="t('Close')"
     :draggable="false"
     :style="{ width: '56rem', maxWidth: '95vw' }"
-    :header="t('Generate AI media')"
+    :title="t('Generate AI media')"
     @hide="handleHide"
   >
     <div class="space-y-4">
       <div
-        v-if="bootError"
-        class="rounded border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-      >
-        {{ bootError }}
-      </div>
-
-      <div
-        v-else-if="isBooting"
-        class="text-sm text-gray-600"
+        v-if="isBooting"
+        class="text-sm text-gray-90"
       >
         {{ t("Loading...") }}
       </div>
 
-      <template v-else>
+      <template v-else-if="!bootFailed">
         <div
           v-if="selectedParagraphText"
-          class="rounded border border-gray-200 bg-gray-10 px-4 py-3 text-sm text-gray-700"
+          class="text-sm text-gray-90"
         >
           <div class="font-semibold mb-2">{{ t("Selected paragraph") }}</div>
           <div class="whitespace-pre-wrap">{{ selectedParagraphText }}</div>
         </div>
 
-        <div
+        <BaseMessage
           v-if="!canEdit"
-          class="rounded border border-gray-200 px-4 py-3 text-sm"
+          type="warning"
         >
           {{ t("You do not have permission to generate AI media in this course.") }}
-        </div>
+        </BaseMessage>
 
-        <div
+        <BaseMessage
           v-else-if="!aiHelpersEnabled"
-          class="rounded border border-gray-200 px-4 py-3 text-sm"
+          type="warning"
         >
           {{ t("AI helpers are disabled at platform level.") }}
-        </div>
+        </BaseMessage>
 
-        <div
+        <BaseMessage
           v-else-if="!imageGeneratorEnabled && !videoGeneratorEnabled"
-          class="rounded border border-gray-200 px-4 py-3 text-sm"
+          type="warning"
         >
           {{ t("AI media generation is disabled in course settings.") }}
-        </div>
+        </BaseMessage>
 
         <div
           v-else-if="isLoadingCaps"
-          class="text-sm text-gray-600"
+          class="text-sm text-gray-90"
         >
           {{ t("Loading...") }}
         </div>
 
-        <div
+        <BaseMessage
           v-else-if="!canUseAnyType"
-          class="rounded border border-gray-200 px-4 py-3 text-sm"
+          type="warning"
         >
           {{ t("No AI media providers available.") }}
-        </div>
+        </BaseMessage>
 
         <template v-else>
-          <div
+          <BaseSelect
             v-if="typeOptions.length > 1"
-            class="space-y-1"
-          >
-            <label class="font-semibold text-sm">{{ t("Type") }}</label>
-            <Dropdown
-              v-model="selectedType"
-              :options="typeOptions"
-              optionLabel="label"
-              optionValue="value"
-              class="w-full"
-            />
-          </div>
+            id="ai-media-type"
+            v-model="selectedType"
+            :label="t('Type')"
+            :options="typeOptions"
+            name="ai_media_type"
+          />
 
-          <div
+          <BaseSelect
             v-if="providerOptions.length > 1"
-            class="space-y-1"
-          >
-            <label class="font-semibold text-sm">{{ t("Provider") }}</label>
-            <Dropdown
-              v-model="selectedProvider"
-              :options="providerOptions"
-              optionLabel="label"
-              optionValue="value"
-              :placeholder="t('Select a provider')"
-              class="w-full"
-            />
-          </div>
+            id="ai-media-provider"
+            v-model="selectedProvider"
+            :label="t('Provider')"
+            :options="providerOptions"
+            name="ai_media_provider"
+          />
 
-          <div class="space-y-1">
-            <label class="font-semibold text-sm">{{ t("Destination folder") }}</label>
-            <Dropdown
-              v-model="selectedFolderId"
-              :options="folders"
-              optionLabel="label"
-              optionValue="value"
-              :placeholder="t('Select a folder')"
-              class="w-full"
-            />
-          </div>
+          <BaseSelect
+            id="ai-media-folder"
+            v-model="selectedFolderId"
+            :label="t('Destination folder')"
+            :options="folders"
+            name="ai_media_folder"
+          />
 
-          <div class="space-y-1">
-            <label class="font-semibold text-sm">{{ t("Filename") }}</label>
-            <InputText
-              v-model="fileName"
-              class="w-full"
-              :placeholder="t('Example: generated_media')"
-            />
-            <p class="text-xs text-gray-600">
-              {{ t("The name is not added to the prompt; it is only used to save the file.") }}
-            </p>
-          </div>
+          <BaseInputText
+            id="ai-media-filename"
+            v-model="fileName"
+            :help-text="t('The name is not added to the prompt; it is only used to save the file.')"
+            :label="t('Filename')"
+            name="ai_media_filename"
+          />
 
-          <div class="space-y-1">
-            <label class="font-semibold text-sm">{{ t("Prompt") }}</label>
-            <textarea
-              ref="promptTextareaEl"
-              v-model="prompt"
-              class="w-full border border-gray-300 rounded px-3 py-2 min-h-[160px]"
-              :placeholder="t('Describe what you want to generate...')"
-            />
-          </div>
+          <BaseTextArea
+            id="ai-media-prompt"
+            v-model="prompt"
+            label="Prompt"
+            name="ai_media_prompt"
+            rows="6"
+          />
 
           <div
             v-if="selectedType === 'image'"
             class="space-y-1"
           >
             <div class="flex items-center justify-between gap-2">
-              <label class="font-semibold text-sm">{{ t("Size") }}</label>
+              <span class="font-semibold">{{ t("Size") }}</span>
 
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <button
                   v-for="s in sizePresets"
                   :key="s.label"
                   type="button"
-                  class="underline opacity-70 hover:opacity-100"
+                  class="text-primary hover:underline"
                   @click="applySizePreset(s.w, s.h)"
                 >
                   {{ s.label }}
@@ -151,22 +122,28 @@
               </div>
             </div>
 
-            <div class="flex gap-2">
-              <InputText
-                v-model="widthInput"
-                class="w-28"
-                inputmode="numeric"
-                :placeholder="t('Width')"
-              />
-              <InputText
-                v-model="heightInput"
-                class="w-28"
-                inputmode="numeric"
-                :placeholder="t('Height')"
-              />
+            <div class="mt-3 flex gap-x-4">
+              <div class="w-32">
+                <BaseInputText
+                  id="ai-media-width"
+                  v-model="widthInput"
+                  :label="t('Width')"
+                  inputmode="numeric"
+                  name="ai_media_width"
+                />
+              </div>
+              <div class="w-32">
+                <BaseInputText
+                  id="ai-media-height"
+                  v-model="heightInput"
+                  :label="t('Height')"
+                  inputmode="numeric"
+                  name="ai_media_height"
+                />
+              </div>
             </div>
 
-            <p class="text-xs text-gray-600">{{ t("Tip: click a preset to quickly set the size.") }}</p>
+            <p class="text-xs text-gray-90">{{ t("Tip: click a preset to quickly set the size.") }}</p>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -189,52 +166,55 @@
 
             <span
               v-if="statusMessage"
-              class="text-sm text-gray-700"
+              class="text-sm text-gray-90"
             >
               {{ statusMessage }}
             </span>
           </div>
 
-          <div
+          <BaseMessage
             v-if="selectedType === 'video' && isPollingVideoJob"
-            class="rounded border border-blue-200 bg-blue-50 px-4 py-3 text-sm"
+            :title="t('Video generation is in progress')"
+            type="info"
           >
-            <div class="font-semibold">{{ t("Video generation is in progress") }}</div>
-            <div class="mt-1">
+            <div>
               {{ t("Job") }}: <code>{{ videoJobId }}</code>
               <span v-if="videoJobStatus">
                 — {{ t("Status") }}: <strong>{{ videoJobStatus }}</strong>
               </span>
             </div>
-          </div>
+          </BaseMessage>
 
           <div
             v-if="previewUrl"
             class="space-y-2"
           >
-            <h3 class="font-semibold">{{ t("Preview") }}</h3>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('Preview')"
+              size="3"
+            />
 
             <div class="relative inline-block max-w-full">
               <img
                 v-if="selectedType === 'image'"
                 :src="previewUrl"
-                class="block max-w-full rounded border border-gray-200"
+                class="block max-w-full rounded"
                 alt="Generated preview"
               />
 
               <video
                 v-else
                 :src="previewUrl"
-                class="block max-w-full rounded border border-gray-200"
+                class="block max-w-full rounded"
                 controls
               />
 
-              <span
-                class="absolute bottom-2 end-2 rounded px-2 py-1 text-xs font-semibold shadow"
-                style="background-color: rgba(15, 23, 42, 0.82); color: #fff"
-              >
-                {{ t("AI generated") }}
-              </span>
+              <BaseTag
+                :label="t('AI generated')"
+                class="absolute bottom-2 end-2"
+                type="neutral"
+              />
             </div>
           </div>
 
@@ -242,59 +222,69 @@
             v-if="revisedPrompt"
             class="space-y-2"
           >
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="font-semibold">{{ t("Modified prompt") }}</h3>
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="t('Modified prompt')"
+              size="3"
+            >
               <BaseButton
                 :label="t('Customize')"
                 icon="edit"
-                type="secondary"
                 size="small"
+                type="secondary"
                 @click="applyRevisedPromptToPrompt"
               />
-            </div>
+            </SectionHeader>
 
-            <textarea
-              :value="revisedPrompt"
-              class="w-full border border-gray-300 rounded px-3 py-2 min-h-[120px] bg-gray-10"
+            <BaseTextArea
+              id="ai-media-revised-prompt"
+              :model-value="revisedPrompt"
+              label="Modified prompt"
               readonly
+              rows="5"
             />
           </div>
 
           <div
             v-if="providerUsed"
-            class="text-xs text-gray-600"
+            class="text-xs text-gray-90"
           >
             {{ t("Provider used") }}: <strong>{{ providerLabel(providerUsed) }}</strong>
           </div>
 
-          <div
+          <BaseMessage
             v-if="hasGeneratedResult && selectedType === 'video' && !canAccept && !isPollingVideoJob"
-            class="rounded border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm"
+            :title="t('This video result cannot be saved yet')"
+            type="warning"
           >
-            <div class="font-semibold">{{ t("This video result cannot be saved yet") }}</div>
-            <div class="mt-1">
+            <div>
               {{
                 t(
                   "Saving is only supported when the provider returns base64 content. If you only received a URL, saving is disabled to avoid downloading in the browser.",
                 )
               }}
             </div>
-          </div>
+          </BaseMessage>
         </template>
       </template>
     </div>
-  </Dialog>
+  </BaseDialog>
 </template>
 
 <script setup>
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue"
-import Dialog from "primevue/dialog"
-import Dropdown from "primevue/dropdown"
-import InputText from "primevue/inputtext"
 import { useI18n } from "vue-i18n"
 import { useRoute } from "vue-router"
 import { getCourseContext } from "../../utils/courseContext"
 import BaseButton from "../basecomponents/BaseButton.vue"
+import BaseDialog from "../basecomponents/BaseDialog.vue"
+import BaseInputText from "../basecomponents/BaseInputText.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
+import BaseSelect from "../basecomponents/BaseSelect.vue"
+import BaseTag from "../basecomponents/BaseTag.vue"
+import BaseTextArea from "../basecomponents/BaseTextArea.vue"
+import SectionHeader from "../layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 import { usePlatformConfig } from "../../store/platformConfig"
 import { useCourseSettings } from "../../store/courseSettingStore"
 import { useSecurityStore } from "../../store/securityStore"
@@ -315,6 +305,7 @@ const emit = defineEmits(["update:visible", "accepted"])
 
 const route = useRoute()
 const { t, locale } = useI18n()
+const { showErrorNotification } = useNotification()
 const { cid, sid, gid } = getCourseContext()
 
 const platformConfig = usePlatformConfig()
@@ -326,10 +317,9 @@ const internalVisible = computed({
   set: (value) => emit("update:visible", value),
 })
 
-const promptTextareaEl = ref(null)
 const isBooting = ref(false)
 const isLoadingCaps = ref(false)
-const bootError = ref("")
+const bootFailed = ref(false)
 
 const hasImage = ref(false)
 const hasVideo = ref(false)
@@ -417,16 +407,14 @@ const parsedHeight = computed(() => {
 const hasGeneratedResult = computed(() => !!generatedResult.value)
 
 const canGenerate = computed(() => {
-  if (
-    !(
-      canUseAnyType.value &&
-      !!selectedType.value &&
-      hasSelectedProvider.value &&
-      !!selectedFolderId.value &&
-      !!fileName.value?.trim() &&
-      !!prompt.value?.trim()
-    )
-  ) {
+  if (!(
+    canUseAnyType.value &&
+    !!selectedType.value &&
+    hasSelectedProvider.value &&
+    !!selectedFolderId.value &&
+    !!fileName.value?.trim() &&
+    !!prompt.value?.trim()
+  )) {
     return false
   }
 
@@ -597,7 +585,7 @@ function applyRevisedPromptToPrompt() {
 
   prompt.value = rp
   nextTick(() => {
-    const el = promptTextareaEl.value
+    const el = document.getElementById("ai-media-prompt")
     if (!el) return
 
     try {
@@ -976,7 +964,7 @@ async function pollVideoJob(jobId, providerCode) {
   videoPollAttempts += 1
   if (videoPollAttempts > VIDEO_POLL_MAX_ATTEMPTS) {
     console.warn("[AI Media Dialog] Video polling reached maximum attempts.")
-    statusMessage.value = t("Video generation is taking too long. Please try again later.")
+    reportError(t("Video generation is taking too long. Please try again later."))
     stopVideoPolling("Max attempts reached.")
     return
   }
@@ -1021,14 +1009,12 @@ async function pollVideoJob(jobId, providerCode) {
           statusMessage.value = t("Video generated successfully. You can now save it.")
         } else if (!isBase64 && url) {
           previewUrl.value = url
-          statusMessage.value = t(
-            "Video generated successfully, but saving is disabled because the provider returned a URL.",
-          )
+          reportError(t("Video generated successfully, but saving is disabled because the provider returned a URL."))
         } else {
-          statusMessage.value = t("Video generation completed, but no playable content was returned.")
+          reportError(t("Video generation completed, but no playable content was returned."))
         }
       } else {
-        statusMessage.value = serverError ? serverError : t("Video generation failed.")
+        reportError(serverError ? serverError : t("Video generation failed."))
       }
 
       stopVideoPolling("Terminal status reached.")
@@ -1060,6 +1046,16 @@ function startVideoPolling(jobId, providerCode) {
   scheduleNextVideoPoll(jobId, providerCode)
 }
 
+/**
+ * Shows an error as a toast and clears the progress text.
+ *
+ * @param {string} message
+ */
+function reportError(message) {
+  statusMessage.value = ""
+  showErrorNotification(message)
+}
+
 async function generate() {
   stopVideoPolling("New generation requested.")
   statusMessage.value = ""
@@ -1072,17 +1068,17 @@ async function generate() {
   videoJobStatus.value = ""
 
   if (!canGenerate.value) {
-    statusMessage.value = t("Please complete all fields.")
+    reportError(t("Please complete all fields."))
     return
   }
 
   if (selectedType.value === "image" && !canUseImage.value) {
-    statusMessage.value = t("Image generation is not enabled for this course.")
+    reportError(t("Image generation is not enabled for this course."))
     return
   }
 
   if (selectedType.value === "video" && !canUseVideo.value) {
-    statusMessage.value = t("Video generation is not enabled for this course.")
+    reportError(t("Video generation is not enabled for this course."))
     return
   }
 
@@ -1113,7 +1109,7 @@ async function generate() {
     if (!data?.success) {
       const msg = String(data?.text || "")
       console.warn("[AI Media Dialog] Generation failed:", msg)
-      statusMessage.value = msg ? msg : t("Generation failed.")
+      reportError(msg ? msg : t("Generation failed."))
       return
     }
 
@@ -1164,11 +1160,11 @@ async function generate() {
     }
 
     console.warn("[AI Media Dialog] AI returned an empty or unsupported payload:", result)
-    statusMessage.value = t("AI returned an empty response.")
+    reportError(t("AI returned an empty response."))
     generatedResult.value = null
   } catch (e) {
     console.error("[AI Media Dialog] Generate failed:", e)
-    statusMessage.value = t("Generation failed.")
+    reportError(t("Generation failed."))
   } finally {
     isGenerating.value = false
   }
@@ -1178,12 +1174,12 @@ async function acceptAndSave() {
   statusMessage.value = ""
 
   if (!generatedResult.value) {
-    statusMessage.value = t("Nothing to save yet.")
+    reportError(t("Nothing to save yet."))
     return
   }
 
   if (!generatedResult.value.is_base64 || !generatedResult.value.content) {
-    statusMessage.value = t("This provider did not return base64 content. Please try another provider.")
+    reportError(t("This provider did not return base64 content. Please try another provider."))
     return
   }
 
@@ -1200,7 +1196,7 @@ async function acceptAndSave() {
 
     const resolvedUrl = String(resolved?.resolvedUrl || "").trim()
     if (!resolvedUrl) {
-      statusMessage.value = t("The file was saved, but its URL could not be resolved.")
+      reportError(t("The file was saved, but its URL could not be resolved."))
       return
     }
 
@@ -1215,7 +1211,7 @@ async function acceptAndSave() {
     internalVisible.value = false
   } catch (e) {
     console.error("[AI Media Dialog] Save failed:", e)
-    statusMessage.value = t("Saving failed.")
+    reportError(t("Saving failed."))
   } finally {
     isSaving.value = false
   }
@@ -1223,7 +1219,7 @@ async function acceptAndSave() {
 
 async function bootDialog() {
   isBooting.value = true
-  bootError.value = ""
+  bootFailed.value = false
 
   try {
     try {
@@ -1257,7 +1253,8 @@ async function bootDialog() {
     }
   } catch (e) {
     console.error("[AI Media Dialog] Boot failed:", e)
-    bootError.value = t("Loading failed.")
+    bootFailed.value = true
+    showErrorNotification(t("Loading failed."))
   } finally {
     isBooting.value = false
   }

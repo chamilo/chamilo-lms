@@ -1,25 +1,25 @@
 <template>
   <section class="space-y-6">
-    <div class="flex w-fit flex-wrap items-center gap-1 rounded-xl border border-gray-20 bg-white px-2 py-1 shadow-sm">
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Graphical view')"
+    >
       <BaseButton
         :label="t('Back')"
         :route="flatRoute"
         icon="back"
         only-icon
         size="normal"
-        type="primary-text"
+        type="tertiary-alternative-text"
       />
-    </div>
+    </SectionHeader>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm">
-      <h1 class="text-xl font-semibold text-gray-90">{{ t("Graphical view") }}</h1>
-      <p
-        v-if="categorySubtitle"
-        class="mt-1 text-sm text-gray-90"
-      >
-        {{ categorySubtitle }}
-      </p>
-    </div>
+    <p
+      v-if="categorySubtitle"
+      class="text-sm text-gray-90"
+    >
+      {{ categorySubtitle }}
+    </p>
 
     <div
       v-if="isLoading"
@@ -56,6 +56,7 @@ import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import GradebookDistributionChart from "../../components/gradebook/GradebookDistributionChart.vue"
 import gradebookService from "../../services/gradebookService"
 

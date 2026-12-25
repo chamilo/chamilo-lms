@@ -75,7 +75,7 @@ class PageExport extends ActivityExport
                     'moduleid' => $effectiveModuleId,
                     'modulename' => 'page',
                     'contextid' => $effectiveModuleId,
-                    'name' => get_lang('Introduction'),
+                    'name' => Container::getTranslator()->trans('Introduction'),
                     'intro' => '',
                     'content' => $result['content'],
                     'sectionid' => $sectionId,

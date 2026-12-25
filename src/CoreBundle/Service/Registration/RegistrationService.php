@@ -6,19 +6,25 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Registration;
 
+use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\User;
-use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\LoginCaptchaManager;
 use Chamilo\CoreBundle\Service\CourseInvitation\CourseInvitationRegistrationGate;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use ChamiloSession as Session;
 use DateTime;
 use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
-use ExtraField;
 use ExtraFieldValue;
 use MessageManager;
 use Psr\Log\LoggerInterface;
@@ -27,7 +33,6 @@ use Symfony\Bundle\SecurityBundle\Security as SymfonySecurity;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
-use UserManager;
 
 use const COURSEMANAGER;
 use const STUDENT;
@@ -66,6 +71,11 @@ class RegistrationService
         private readonly SymfonySecurity $symfonySecurity,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly UserWriter $userWriter,
+        private readonly UserAccountNotifier $userAccountNotifier,
     ) {}
 
     /**
@@ -106,7 +116,7 @@ class RegistrationService
      */
     public function getLegalTerms(): ?array
     {
-        if ('login' !== api_get_setting('workflows.load_term_conditions_section')) {
+        if ('login' !== $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return null;
         }
 
@@ -118,12 +128,12 @@ class RegistrationService
      */
     public function isTermsAcceptancePending(): bool
     {
-        if ('true' !== api_get_setting('allow_terms_conditions')) {
+        if ('true' !== $this->settingsManager->getSetting('allow_terms_conditions', true)) {
             return false;
         }
 
         $pending = isset(Session::read('term_and_condition')['user_id']);
-        if ($pending && api_is_anonymous() && 'course' === api_get_setting('workflows.load_term_conditions_section')) {
+        if ($pending && $this->userHelper->isAnonymous() && 'course' === $this->settingsManager->getSetting('workflows.load_term_conditions_section', true)) {
             return false;
         }
 
@@ -202,7 +212,7 @@ class RegistrationService
                     $this->translator->trans('The login needs to be maximum %s characters long'),
                     (string) User::USERNAME_MAX_LENGTH
                 );
-            } elseif (!$rules->loginIsEmail && !UserManager::is_username_valid($username)) {
+            } elseif (!$rules->loginIsEmail && !$this->usernameHelper->isValid($username)) {
                 $errors[$loginField] = $this->translator->trans('Your login can only contain letters, numbers and _.-');
             } elseif (!$this->userRepository->isUsernameAvailable($username)) {
                 $errors[$loginField] = $this->translator->trans('This login is already in use');
@@ -342,64 +352,52 @@ class RegistrationService
 
         ['extra' => $extra, 'files' => $extraFiles] = $this->extraFieldForm->collectValues($request, $extraDefinitions);
 
-        $userId = UserManager::create_user(
-            $firstname,
-            $lastname,
-            $status,
-            $email,
-            $username,
-            (string) $payload->get('pass1', ''),
-            $officialCode,
-            $language,
-            $phone,
-            null,
-            [UserAuthSource::PLATFORM],
-            null,
-            1,
-            0,
-            $extra,
-            '',
-            true,
-            false,
-            $address,
-            true,
-            null,
-            $this->resolveCreatorId()
-        );
-
-        if (!$userId) {
-            return ['status' => 'error', 'error' => $this->collectFlashErrors($request) ?? $this->translator->trans('Error')];
+        try {
+            $user = $this->userWriter->create(new NewUser(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                (string) $payload->get('pass1', ''),
+                status: $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                address: $address,
+                locale: $language,
+                creatorId: $this->resolveCreatorId(),
+                extraFields: $extra,
+                sendMail: true,
+                notifyAdmins: true
+            ));
+        } catch (UserRefusedException $exception) {
+            return ['status' => 'error', 'error' => $exception->getMessage()];
         }
-
-        $user = $this->userRepository->find($userId);
-        if (!$user instanceof User) {
-            return ['status' => 'error', 'error' => $this->translator->trans('Error')];
-        }
+        $userId = (int) $user->getId();
 
         if ($this->captchaManager->isEnabled()) {
             $this->captchaManager->resetCaptchaState($this->captchaStateKey($request));
         }
 
         $this->completeProfile($user, $rules, $request);
-        $this->saveExtraFields((int) $userId, $extra, $extraFiles);
+        $this->saveExtraFields($userId, $extra, $extraFiles);
 
         if (null !== $legalTerms && ($legalTerms['hideAccept'] || $payload->getBoolean('legalAccept'))) {
-            ChamiloHelper::saveUserTermsAcceptance((int) $userId, $legalTerms['acceptType']);
+            ChamiloHelper::saveUserTermsAcceptance($userId, $legalTerms['acceptType']);
         }
 
-        $this->redirects->subscribeToRememberedTargets((int) $userId);
+        $this->redirects->subscribeToRememberedTargets($userId);
 
-        $mode = (string) api_get_setting('allow_registration');
+        $mode = (string) $this->settingsManager->getSetting('allow_registration', true);
         if ('approval' === $mode) {
             MessageManager::sendNotificationOfNewRegisteredUserApproval($user);
-            UserManager::disable((int) $userId);
+            $this->userWriter->setActive($userId, User::INACTIVE);
             $this->redirects->clearContext();
 
             return ['status' => 'approval', 'message' => $this->translator->trans('Your account has to be approved')];
         }
         if ('confirmation' === $mode) {
-            UserManager::sendUserConfirmationMail($user);
-            UserManager::disable((int) $userId);
+            $this->userAccountNotifier->askConfirmation($user);
+            $this->userWriter->setActive($userId, User::INACTIVE);
             $this->redirects->clearContext();
 
             return [
@@ -420,7 +418,7 @@ class RegistrationService
             $this->redirects->clearContext();
         }
 
-        $redirectUrl ??= $this->redirects->redirectAfterRegistration((int) $userId);
+        $redirectUrl ??= $this->redirects->redirectAfterRegistration($userId);
 
         return [
             'status' => 'created',
@@ -457,13 +455,11 @@ class RegistrationService
      */
     private function resolveCreatorId(): int
     {
-        if (!api_is_anonymous()) {
+        if (!$this->userHelper->isAnonymous()) {
             return 0;
         }
 
-        $administrators = UserManager::get_all_administrators();
-
-        return empty($administrators) ? 1 : (int) current($administrators)['user_id'];
+        return $this->userRepository->getAdministratorIds(true)[0] ?? 1;
     }
 
     private function completeProfile(User $user, RegistrationRules $rules, Request $request): void
@@ -568,7 +564,7 @@ class RegistrationService
             'secondary' => null,
         ];
 
-        if ('' !== $email && 'true' === api_get_setting('session.allow_search_diagnostic')) {
+        if ('' !== $email && 'true' === $this->settingsManager->getSetting('session.allow_search_diagnostic', true)) {
             $after['diagnosticUrl'] = api_get_path(WEB_PATH).'main/search/search.php';
             $after['diagnosticText'] = $t('Welcome, please go to diagnostic at %s.');
         }
@@ -577,12 +573,12 @@ class RegistrationService
             if (api_is_allowed_to_create_course()) {
                 $after['message'] = $t('You can now create your course');
             }
-            $createLabel = 'true' === api_get_setting('course_validation') ? 'Create a course request' : 'Create a course';
+            $createLabel = 'true' === $this->settingsManager->getSetting('course_validation', true) ? 'Create a course request' : 'Create a course';
             $after['primary'] = ['label' => $t($createLabel), 'url' => '/resources/courses/new'];
-            if ('true' !== api_get_setting('course_validation')) {
+            if ('true' !== $this->settingsManager->getSetting('course_validation', true)) {
                 $after['secondary'] = ['label' => $t('Next'), 'url' => '/home'];
             }
-        } elseif ('true' === api_get_setting('catalog.allow_students_to_browse_courses')) {
+        } elseif ('true' === $this->settingsManager->getSetting('catalog.allow_students_to_browse_courses', true)) {
             $after['message'] = $t('You can now select, in the list, the course you want access to');
             $after['primary'] = ['label' => $t('Next'), 'url' => '/main/auth/courses.php?action=subscribe'];
         } else {
@@ -598,31 +594,13 @@ class RegistrationService
     }
 
     /**
-     * UserManager::create_user() reports its refusals (hosting limits, …) as flash messages.
-     */
-    private function collectFlashErrors(Request $request): ?string
-    {
-        $messages = [];
-        foreach ($request->getSession()->getFlashBag()->all() as $flashes) {
-            foreach ($flashes as $flash) {
-                $text = trim(strip_tags((string) $flash));
-                if ('' !== $text) {
-                    $messages[] = $text;
-                }
-            }
-        }
-
-        return [] === $messages ? null : implode(' ', array_unique($messages));
-    }
-
-    /**
      * Blocking is opt-in, as on the login form: an administrator who left "captcha_number_mistakes_to_block_account"
      * empty has not asked for it (the manager itself would otherwise treat that as "block on the first mistake").
      */
     private function isCaptchaBlockingConfigured(): bool
     {
         return $this->captchaManager->isEnabled()
-            && (int) api_get_setting('security.captcha_number_mistakes_to_block_account') > 0;
+            && (int) $this->settingsManager->getSetting('security.captcha_number_mistakes_to_block_account', true) > 0;
     }
 
     private function captchaStateKey(Request $request): string

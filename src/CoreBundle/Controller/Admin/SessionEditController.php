@@ -13,11 +13,17 @@ use Chamilo\CoreBundle\Entity\SessionCategory;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\Usergroup;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\SessionLabelHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
+use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationExtraFields;
 use Chamilo\CoreBundle\Service\Admin\SessionCreationInput;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
 use Chamilo\CoreBundle\Service\UserExtraFieldFormService;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use DateTime;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
@@ -25,7 +31,6 @@ use ExtraFieldValue;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -56,6 +61,12 @@ final class SessionEditController extends AbstractController
         private readonly SessionCreationExtraFields $extraFields,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionLabelHelper $sessionLabelHelper,
+        private readonly AssetRepository $assetRepository,
+        private readonly SessionWriter $sessionWriter,
     ) {}
 
     #[Route('/admin/session-edit-data/{id}', name: 'admin_session_edit_data', requirements: ['id' => '\d+'], methods: ['GET'], priority: 10)]
@@ -75,7 +86,7 @@ final class SessionEditController extends AbstractController
     {
         [, $url] = $this->scope($request);
         $this->managedSession($id, $url);
-        $configuration = $this->extraFields->configuration(api_is_platform_admin(), $id);
+        $configuration = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $id);
         foreach ($configuration['fields'] as $field) {
             if ($fieldId !== $field['id'] || !\in_array($field['valueType'], [16, 18], true) || '' === $field['initialValue']) {
                 continue;
@@ -131,14 +142,14 @@ final class SessionEditController extends AbstractController
             ->setParameter('url', $url->getId())->setParameter('id', $id)->setParameter('query', '%'.mb_strtolower($query).'%')
             ->orderBy('s.title', 'ASC')->addOrderBy('s.id', 'ASC')->setMaxResults(50)
         ;
-        if (!api_is_platform_admin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
+        if (!$this->userHelper->isPlatformAdmin() && !$this->enabled('session.allow_session_admins_to_manage_all_sessions')) {
             $qb->innerJoin('s.users', 'membership')->andWhere('membership.user = :actor AND membership.relationType = :relation')
                 ->setParameter('actor', $actor->getId())->setParameter('relation', Session::SESSION_ADMIN)
             ;
         }
         $options = [];
         foreach ($qb->getQuery()->getArrayResult() as $row) {
-            if (SessionManager::canManageSessionId((int) $row['id'])) {
+            if ($this->sessionAccessHelper->canManageId((int) $row['id'])) {
                 $options[] = ['id' => (int) $row['id'], 'label' => UserExtraFieldFormService::sanitizePlainText($row['title'])];
             }
         }
@@ -266,9 +277,7 @@ final class SessionEditController extends AbstractController
             });
             if (null !== $picture) {
                 try {
-                    if (false === SessionManager::updateSessionPicture($id, $picture)) {
-                        throw new InvalidArgumentException('Session picture could not be saved.');
-                    }
+                    $this->sessionWriter->setPicture($session, $picture);
                 } catch (Throwable $exception) {
                     $this->logger->error('Session picture could not be saved.', ['sessionId' => $id, 'exception' => $exception]);
 
@@ -378,7 +387,7 @@ final class SessionEditController extends AbstractController
     private function managedSession(int $id, AccessUrl $url): Session
     {
         $session = $this->em->find(Session::class, $id);
-        if ($session instanceof Session && SessionManager::canManageSessionId($id)
+        if ($session instanceof Session && $this->sessionAccessHelper->canManageId($id)
             && $this->em->getConnection()->fetchOne('SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?', [$id, $url->getId()])) {
             return $session;
         }
@@ -418,7 +427,7 @@ final class SessionEditController extends AbstractController
             $categories[] = ['value' => $category->getId(), 'label' => $category->getTitle()];
         }
         $statuses = [];
-        foreach (SessionManager::getStatusList() as $value => $label) {
+        foreach ($this->sessionLabelHelper->getStatuses() as $value => $label) {
             $statuses[] = ['value' => $value, 'label' => $label];
         }
         $coaches = [];
@@ -430,10 +439,10 @@ final class SessionEditController extends AbstractController
         $parentReadOnly = false;
         if ($session->getParentId()) {
             $parent = $this->em->find(Session::class, $session->getParentId());
-            $parentReadOnly = !$parent instanceof Session || !SessionManager::canManageSessionId($session->getParentId())
+            $parentReadOnly = !$parent instanceof Session || !$this->sessionAccessHelper->canManageId($session->getParentId())
                 || !$this->em->getConnection()->fetchOne('SELECT 1 FROM access_url_rel_session WHERE session_id = ? AND access_url_id = ?', [$session->getParentId(), $url->getId()]);
         }
-        $extra = $this->extraFields->configuration(api_is_platform_admin(), $session->getId());
+        $extra = $this->extraFields->configuration($this->userHelper->isPlatformAdmin(), $session->getId());
         $fields = [
             'title' => $session->getTitle(),
             'session_category' => $session->getCategory()?->getId() ?? 0,
@@ -470,7 +479,7 @@ final class SessionEditController extends AbstractController
             'id' => $session->getId(), 'fields' => $fields, 'categories' => $categories, 'statuses' => $statuses,
             'selfCoachOnly' => $this->selfCoachOnly(), 'parentReadOnly' => $parentReadOnly,
             'reinscription' => $reinscription, 'replication' => $replication, 'extraFields' => $extra,
-            'pictureUrl' => $session->hasImage() ? SessionManager::getSessionPictureUrl($session) : '',
+            'pictureUrl' => $session->hasImage() ? $this->assetRepository->getAssetUrl($session->getImage()) : '',
             'revision' => $revision,
         ];
     }
@@ -591,7 +600,7 @@ final class SessionEditController extends AbstractController
 
     private function selfCoachOnly(): bool
     {
-        return !api_is_platform_admin() && api_is_teacher();
+        return !$this->userHelper->isPlatformAdmin() && $this->userHelper->hasRole('ROLE_TEACHER');
     }
 
     private function userOption(User $user): array
@@ -601,7 +610,7 @@ final class SessionEditController extends AbstractController
 
     private function enabled(string $setting): bool
     {
-        return 'true' === api_get_setting($setting);
+        return 'true' === $this->settingsManager->getSetting($setting, true);
     }
 
     private function localDate(?DateTime $date): string

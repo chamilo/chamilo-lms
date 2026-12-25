@@ -12,9 +12,11 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
 use Chamilo\CourseBundle\Entity\CGroupRelUser;
-use CourseManager;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
@@ -26,7 +28,10 @@ final readonly class CourseUserImportService
 
     public function __construct(
         private EntityManagerInterface $em,
-        private LoggerInterface $logger
+        private LoggerInterface $logger,
+        private SettingsManager $settingsManager,
+        private CourseUserLimitHelper $courseUserLimitHelper,
+        private CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     /**
@@ -135,7 +140,7 @@ final readonly class CourseUserImportService
             $userId = $row['userId'];
             if (STUDENT === (int) $row['role']) {
                 $candidates = [...($plannedStudents[$courseId] ?? []), $userId];
-                if (CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, $candidates)) {
+                if ($this->courseUserLimitHelper->wouldExceed($courseId, $candidates)) {
                     $results[] = $row + ['status' => 'skipped', 'message' => 'Course enrollment limit reached.'];
                     $blocked[$userId] = true;
 
@@ -196,13 +201,13 @@ final readonly class CourseUserImportService
                     ->getQuery()->getArrayResult()
                 ;
                 if ('add' === $row['status']) {
-                    if ([] !== $relations || (STUDENT === (int) $row['role'] && CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, [$userId]))) {
+                    if ([] !== $relations || (STUDENT === (int) $row['role'] && $this->courseUserLimitHelper->wouldExceed($courseId, [$userId]))) {
                         throw new InvalidArgumentException('Enrollment state changed. Preview the file again.');
                     }
-                    $result = CourseManager::subscribeUser($userId, $courseId, (int) $row['role'], 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                    if (empty($result['ok'])) {
+                    $result = $this->courseSubscriptions->subscribe($userId, $courseId, (int) $row['role']);
+                    if (!$result->done) {
                         $row['status'] = 'error';
-                        $row['message'] = (string) ($result['message'] ?? 'Enrollment failed. Check the course list before retrying.');
+                        $row['message'] = $result->message;
                         $stopped = true;
                     } else {
                         $row['status'] = 'enrolled';
@@ -212,9 +217,11 @@ final readonly class CourseUserImportService
                     if (null !== $this->removalProtection($userId, $courseId, $portal, $relations) || (int) $relations[0]['id'] !== $row['relationId'] || (string) $relations[0]['status'] !== $row['role']) {
                         throw new InvalidArgumentException('Enrollment state changed. Preview the file again.');
                     }
-                    if (!CourseManager::unsubscribe_user($userId, $row['course'], 0)) {
+                    $course = $this->em->find(Course::class, $courseId);
+                    if (null === $course) {
                         throw new InvalidArgumentException('Enrollment failed. Check the course list before retrying.');
                     }
+                    $this->courseSubscriptions->unsubscribe([$userId], $course);
                     $row['status'] = 'removed';
                     $row['message'] = '';
                 }
@@ -251,7 +258,7 @@ final readonly class CourseUserImportService
         if (1 !== \count($relations) || 0 !== (int) $relations[0]['relationType'] || !\in_array((int) $relations[0]['status'], [CourseRelUser::TEACHER, CourseRelUser::STUDENT], true)) {
             return 'Special or duplicate course relations are protected.';
         }
-        if ('true' === api_get_setting('catalog.course_subscription_in_user_s_session')) {
+        if ('true' === $this->settingsManager->getSetting('catalog.course_subscription_in_user_s_session', true)) {
             // The legacy unsubscribe can remove the course from an entire accessible session.
             return 'Removal is disabled while course subscription in user sessions is enabled.';
         }
@@ -267,7 +274,7 @@ final readonly class CourseUserImportService
         if ((int) $sessions > 0) {
             return 'Session or group memberships are protected from removal.';
         }
-        // These legacy group relations are removed by CourseManager even when no session is selected.
+        // These legacy group relations are removed by CourseSubscriptionWriter even when no session is selected.
         foreach ([CGroupRelUser::class, CGroupRelTutor::class] as $entity) {
             $groups = $this->em->createQueryBuilder()->select('COUNT(g.iid)')->from($entity, 'g')
                 ->where('g.user = :user AND g.cId = :course')->setParameter('user', $userId)->setParameter('course', $courseId)->getQuery()->getSingleScalarResult()

@@ -4,7 +4,7 @@
       <h2 class="text-xl font-semibold">
         {{ branchTitle ? `${branchTitle} - ${roomTitle}` : roomTitle }}
       </h2>
-      <p class="text-sm text-gray-600">
+      <p class="text-body-2 text-gray-90">
         <span v-if="floorNumber !== null">{{ t("Floor") }}: {{ floorNumber }}</span>
         <span v-if="floorNumber !== null && capacity !== null"> · </span>
         <span v-if="capacity !== null">{{ t("Capacity") }}: {{ capacity }}</span>

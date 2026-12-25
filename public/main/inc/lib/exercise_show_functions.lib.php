@@ -162,7 +162,7 @@ class ExerciseShowFunctions
 
         if (!empty($urls)) {
             echo '<tr><td>';
-            echo '<ul class="max-w-3xl rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden divide-y divide-gray-200">';
+            echo '<ul class="max-w-3xl rounded-xl border border-gray-25 bg-white shadow-sm overflow-hidden divide-y divide-gray-25">';
 
             foreach ($urls as $url) {
                 $path = parse_url($url, PHP_URL_PATH);
@@ -194,11 +194,11 @@ class ExerciseShowFunctions
 
                 echo '<li class="flex items-center justify-between px-4 py-3 hover:bg-gray-20 transition">';
                 echo '  <div class="flex items-center gap-3 min-w-0">';
-                echo '      <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-gray-100 text-gray-600">'.$icon.'</span>';
-                echo '      <a class="truncate font-medium text-blue-600 hover:text-blue-700 hover:underline max-w-[36ch]" href="'.$url.'" target="_blank" rel="noopener noreferrer" title="'.$safeName.'">'.$safeName.'</a>';
+                echo '      <span class="inline-flex h-9 w-9 items-center justify-center rounded-md bg-gray-15 text-gray-90">'.$icon.'</span>';
+                echo '      <a class="truncate font-medium text-primary hover:text-primary hover:underline max-w-[36ch]" href="'.$url.'" target="_blank" rel="noopener noreferrer" title="'.$safeName.'">'.$safeName.'</a>';
                 echo '  </div>';
                 echo '  <div class="flex items-center gap-2">';
-                echo '      <a class="text-sm text-blue-600 hover:text-blue-800" href="'.$url.'" download>Download</a>';
+                echo '      <a class="text-sm text-primary hover:text-primary" href="'.$url.'" download>Download</a>';
                 echo '  </div>';
                 echo '</li>';
             }

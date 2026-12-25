@@ -216,7 +216,7 @@ function bbb_admin_style_form_html(string $html): string
                 'mt-2',
                 'block',
                 'text-caption',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -327,8 +327,8 @@ function bbb_admin_style_action_links_html(string $html): string
                     'gap-1.5',
                     'rounded-md',
                     'border',
-                    'border-danger/20',
-                    'bg-danger/10',
+                    'border-danger-border',
+                    'bg-danger-light',
                     'px-3',
                     'py-2',
                     'text-caption',
@@ -347,8 +347,8 @@ function bbb_admin_style_action_links_html(string $html): string
                     'gap-1.5',
                     'rounded-md',
                     'border',
-                    'border-success/20',
-                    'bg-success/10',
+                    'border-success-border',
+                    'bg-success-light',
                     'px-3',
                     'py-2',
                     'text-caption',
@@ -394,9 +394,9 @@ function bbb_admin_style_action_links_html(string $html): string
             ];
 
             if (str_contains($class, 'success')) {
-                $classes = array_merge($classes, ['bg-success/10', 'text-success']);
+                $classes = array_merge($classes, ['bg-success-light', 'text-gray-90']);
             } else {
-                $classes = array_merge($classes, ['bg-info/10', 'text-info']);
+                $classes = array_merge($classes, ['bg-info-light', 'text-gray-90']);
             }
 
             $span->setAttribute('class', '');
@@ -447,8 +447,8 @@ function bbb_admin_render_status_badge(array $meeting, BbbPlugin $plugin): strin
         : $plugin->get_lang('MeetingClosed');
 
     $classes = $isOpen
-        ? 'bg-success/10 text-success'
-        : 'bg-info/10 text-info';
+        ? 'bg-success-light text-gray-90'
+        : 'bg-info-light text-gray-90';
 
     return '<span class="inline-flex items-center rounded-full px-2.5 py-1 text-caption font-semibold '.$classes.'">'.
         bbb_admin_escape($label).
@@ -461,7 +461,7 @@ function bbb_admin_render_status_badge(array $meeting, BbbPlugin $plugin): strin
 function bbb_admin_render_records(array $meeting, BbbPlugin $plugin): string
 {
     if ((int) ($meeting['record'] ?? 0) !== 1) {
-        return '<span class="text-gray-50">'.bbb_admin_escape($plugin->get_lang('NoRecording')).'</span>';
+        return '<span class="text-gray-90">'.bbb_admin_escape($plugin->get_lang('NoRecording')).'</span>';
     }
 
     $links = $meeting['show_links'] ?? '';
@@ -471,7 +471,7 @@ function bbb_admin_render_records(array $meeting, BbbPlugin $plugin): string
     $links = (string) $links;
 
     if ('' === trim($links) || trim($links) === $plugin->get_lang('NoRecording')) {
-        return '<span class="text-gray-50">'.bbb_admin_escape($plugin->get_lang('NoRecording')).'</span>';
+        return '<span class="text-gray-90">'.bbb_admin_escape($plugin->get_lang('NoRecording')).'</span>';
     }
 
     return '<div class="flex flex-wrap">'.bbb_admin_style_action_links_html($links).'</div>';
@@ -485,7 +485,7 @@ function bbb_admin_render_participants(array $meeting): string
     $participants = $meeting['participants'] ?? [];
 
     if (empty($participants) || !is_array($participants)) {
-        return '<span class="text-gray-50">-</span>';
+        return '<span class="text-gray-90">-</span>';
     }
 
     $items = [];
@@ -511,7 +511,7 @@ function bbb_admin_render_actions(array $meeting): string
     }
 
     if ('' === trim($links)) {
-        return '<span class="text-gray-50">-</span>';
+        return '<span class="text-gray-90">-</span>';
     }
 
     return '<div class="flex flex-wrap">'.bbb_admin_style_action_links_html($links).'</div>';
@@ -529,7 +529,7 @@ function bbb_admin_render_meetings_table(array $meetings, BbbPlugin $plugin): st
                     <em class="mdi mdi-video-off-outline text-3xl"></em>
                 </div>
                 <h3 class="mt-4 text-lg font-semibold text-gray-90">'.bbb_admin_escape($plugin->get_lang('RecordList')).'</h3>
-                <p class="mt-2 text-body-2 text-gray-50">'.bbb_admin_escape(get_lang('No results')).'</p>
+                <p class="mt-2 text-body-2 text-gray-90">'.bbb_admin_escape(get_lang('No results')).'</p>
             </div>
         ';
     }
@@ -566,15 +566,15 @@ function bbb_admin_render_meetings_table(array $meetings, BbbPlugin $plugin): st
             <table class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                     <tr>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Start date')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('End date')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Status')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape($plugin->get_lang('Records')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Course')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Session')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Participants')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('CountUsers')).'</th>
-                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Actions')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Start date')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('End date')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Status')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape($plugin->get_lang('Records')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Course')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Session')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Participants')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('CountUsers')).'</th>
+                        <th class="px-4 py-3 text-start text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Actions')).'</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-20">
@@ -593,9 +593,9 @@ $isGlobal = isset($_GET['global']);
 $settingsForm = new FormValidator('bbb_course_defaults', 'post', api_get_self());
 $settingsForm->protect();
 $settingsForm->addHeader($plugin->get_lang('UpdateAllCourseSettings'));
-$settingsForm->addHtml('<p class="text-body-2 text-gray-50">'.bbb_admin_escape($plugin->get_lang('CourseDefaultsHelp')).'</p>');
+$settingsForm->addHtml('<p class="text-body-2 text-gray-90">'.bbb_admin_escape($plugin->get_lang('CourseDefaultsHelp')).'</p>');
 if ('true' === $plugin->get('disable_course_settings')) {
-    $settingsForm->addHtml('<p class="text-body-2 text-gray-50">'.bbb_admin_escape($plugin->get_lang('LockedCourseDefaultsHelp')).'</p>');
+    $settingsForm->addHtml('<p class="text-body-2 text-gray-90">'.bbb_admin_escape($plugin->get_lang('LockedCourseDefaultsHelp')).'</p>');
 }
 $fields = $plugin->getCourseDefaultFields();
 $overrides = Container::getPluginHelper()->getPluginOverrides($plugin->get_name());
@@ -757,7 +757,7 @@ $content = '
                     '.bbb_admin_escape($plugin->get_lang('RecordList')).'
                 </div>
                 <h2 class="mt-3 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($tool_name).'</h2>
-                <p class="mt-2 max-w-3xl text-body-2 text-gray-50">'.
+                <p class="mt-2 max-w-3xl text-body-2 text-gray-90">'.
     bbb_admin_escape(get_lang('Manage meetings, review recordings and update course-wide BBB settings from one place.')).
     '</p>
             </div>'.
@@ -772,28 +772,28 @@ $content = '
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Total')).'</div>
+                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Total')).'</div>
                 <div class="mt-2 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($totalMeetings).'</div>
             </div>
-            <div class="rounded-xl border border-success/20 bg-success/10 p-4">
-                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape($plugin->get_lang('MeetingOpened')).'</div>
-                <div class="mt-2 text-2xl font-semibold text-success">'.bbb_admin_escape($openMeetings).'</div>
+            <div class="rounded-xl border border-success-border bg-success-light p-4">
+                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape($plugin->get_lang('MeetingOpened')).'</div>
+                <div class="mt-2 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($openMeetings).'</div>
             </div>
-            <div class="rounded-xl border border-info/20 bg-info/10 p-4">
-                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape($plugin->get_lang('MeetingClosed')).'</div>
-                <div class="mt-2 text-2xl font-semibold text-info">'.bbb_admin_escape($closedMeetings).'</div>
+            <div class="rounded-xl border border-info-border bg-info-light p-4">
+                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape($plugin->get_lang('MeetingClosed')).'</div>
+                <div class="mt-2 text-2xl font-semibold text-gray-90">'.bbb_admin_escape($closedMeetings).'</div>
             </div>
-            <div class="rounded-xl border border-primary/20 bg-primary/10 p-4">
-                <div class="text-caption font-semibold uppercase tracking-wide text-gray-50">'.bbb_admin_escape(get_lang('Participants')).'</div>
+            <div class="rounded-xl border border-primary-border bg-primary-light p-4">
+                <div class="text-caption font-semibold uppercase tracking-wide text-gray-90">'.bbb_admin_escape(get_lang('Participants')).'</div>
                 <div class="mt-2 text-2xl font-semibold text-white">'.bbb_admin_escape($totalParticipants).'</div>
-                <div class="mt-1 text-caption text-gray-50">'.bbb_admin_escape($recordedMeetings).' '.bbb_admin_escape($plugin->get_lang('Records')).'</div>
+                <div class="mt-1 text-caption text-gray-90">'.bbb_admin_escape($recordedMeetings).' '.bbb_admin_escape($plugin->get_lang('Records')).'</div>
             </div>
         </div>
     </section>'.
     (!$serverRunning ? '
-    <section class="rounded-2xl border border-danger/20 bg-danger/10 p-5 shadow-sm">
+    <section class="rounded-2xl border border-danger-border bg-danger-light p-5 shadow-sm">
         <div class="flex items-start gap-3">
-            <div class="mt-0.5 text-danger">
+            <div class="mt-0.5 text-gray-90">
                 <em class="mdi mdi-alert-circle-outline text-2xl"></em>
             </div>
             <div>
@@ -806,7 +806,7 @@ $content = '
         <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
             <div class="mb-4">
                 <h3 class="text-lg font-semibold text-gray-90">'.bbb_admin_escape(get_lang('Search')).'</h3>
-                <p class="mt-1 text-body-2 text-gray-50">'.bbb_admin_escape(get_lang('Filter the list by meeting date range.')).'</p>
+                <p class="mt-1 text-body-2 text-gray-90">'.bbb_admin_escape(get_lang('Filter the list by meeting date range.')).'</p>
             </div>
             '.$searchFormHtml.'
         </div>
@@ -821,7 +821,7 @@ $content = '
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h3 class="text-lg font-semibold text-gray-90">'.bbb_admin_escape($plugin->get_lang('RecordList')).'</h3>
-                <p class="text-body-2 text-gray-50">'.bbb_admin_escape(get_lang('Review meeting history, participants and recording actions.')).'</p>
+                <p class="text-body-2 text-gray-90">'.bbb_admin_escape(get_lang('Review meeting history, participants and recording actions.')).'</p>
             </div>
         </div>
         '.$meetingsTableHtml.'

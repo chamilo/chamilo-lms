@@ -8,19 +8,19 @@
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h1 class="text-2xl font-bold">{{ 'Review AI document changes'|trans }}</h1>
                     {% set status_label = record.status == 'restored' ? 'Restored' : (record.status == 'applied' ? 'Applied' : (record.status == 'preview' ? 'Preview available' : 'Pending review')) %}
-                    <span class="inline-flex rounded-lg border border-gray-25 px-2 py-1 text-sm font-semibold {{ record.status in ['applied', 'restored'] ? 'text-success-dark' : 'text-gray-90' }}">{{ status_label|trans }}</span>
+                    <span class="inline-flex rounded-lg border border-gray-25 px-2 py-1 text-sm font-semibold {{ record.status in ['applied', 'restored'] ? 'text-success' : 'text-gray-90' }}">{{ status_label|trans }}</span>
                 </div>
                 <h2 class="mt-2 break-words text-lg font-semibold">{{ record.document.title }}</h2>
-                <p class="mt-1 text-sm text-gray-60">{{ record.course.title }} · {{ (record.source == 'course_analyser' ? 'Course analyzer' : 'Content analyzer')|trans }} · {{ record.createdAt|date('Y-m-d H:i') }} · {{ record.provider }}</p>
+                <p class="mt-1 text-sm text-gray-90">{{ record.course.title }} · {{ (record.source == 'course_analyser' ? 'Course analyzer' : 'Content analyzer')|trans }} · {{ record.createdAt|date('Y-m-d H:i') }} · {{ record.provider }}</p>
                 {% if record.appliedAt %}<p class="mt-2 text-sm">{{ 'Applied'|trans }}: {{ record.appliedAt|date('Y-m-d H:i') }} · {{ record.author.username }}</p>{% endif %}
                 {% if record.restoredAt %}<p class="mt-2 text-sm">{{ 'Restored'|trans }}: {{ record.restoredAt|date('Y-m-d H:i') }} · {{ record.author.username }}</p>{% endif %}
             </section>
-            {% for error in errors %}<p role="alert" class="mb-4 rounded-xl border-s-4 border-danger bg-danger/10 p-4 text-danger-dark">{{ error|trans }}</p>{% endfor %}
+            {% for error in errors %}<p role="alert" class="mb-4 rounded-xl border-s-4 border-danger bg-danger-light p-4 text-gray-90">{{ error|trans }}</p>{% endfor %}
             {% if stale and record.status != 'restored' and 'The document has changed since the analysis. Run a new analysis before editing it.' not in errors %}
-                <p role="alert" class="mb-4 rounded-xl border-s-4 border-warning bg-warning/10 p-4 text-warning-dark">{{ 'The document has changed since the analysis. Run a new analysis before editing it.'|trans }}</p>
+                <p role="alert" class="mb-4 rounded-xl border-s-4 border-warning bg-warning-light p-4 text-gray-90">{{ 'The document has changed since the analysis. Run a new analysis before editing it.'|trans }}</p>
             {% endif %}
             {% if not enabled %}
-                <p class="mb-4 rounded-xl border-s-4 border-warning bg-warning/10 p-4 text-warning-dark">{{ 'This AI feature is not enabled for this course.'|trans }}</p>
+                <p class="mb-4 rounded-xl border-s-4 border-warning bg-warning-light p-4 text-gray-90">{{ 'This AI feature is not enabled for this course.'|trans }}</p>
             {% endif %}
             <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
                 <h2 class="mb-3 text-lg font-bold">{{ 'Actionable recommendations'|trans }}</h2>
@@ -35,7 +35,7 @@
                                 <span>{{ recommendation }}</span>
                             </label>
                         {% endfor %}
-                        <p class="text-sm text-warning-dark">{{ 'Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm.'|trans }}</p>
+                        <p class="text-sm text-gray-90">{{ 'Generating a preview sends the complete document to the configured AI provider. The original is not modified until you confirm.'|trans }}</p>
                         <button class="inline-flex rounded-xl bg-primary px-5 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60" type="submit" data-loading-text="{{ 'In progress'|trans }}">{{ 'Generate preview'|trans }}</button>
                     </form>
                 {% else %}
@@ -47,18 +47,18 @@
             {% if proposedHtml is not null %}
                 <section class="mb-6 rounded-2xl border border-gray-25 bg-white p-6">
                     <h2 class="mb-3 text-lg font-bold">{{ 'Compare document versions'|trans }}</h2>
-                    <p class="mb-4 text-sm text-gray-60">{{ 'Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved.'|trans }}</p>
+                    <p class="mb-4 text-sm text-gray-90">{{ 'Review the complete text and HTML source of both versions. Check that links, images and unrelated content are preserved.'|trans }}</p>
                     <div class="mb-3 flex flex-wrap gap-4 text-sm">
-                        <span class="rounded bg-danger/10 px-2 py-1 text-danger-dark"><span aria-hidden="true">−</span> {{ 'Removed'|trans }}</span>
-                        <span class="rounded bg-success/10 px-2 py-1 text-success-dark"><span aria-hidden="true">+</span> {{ 'Added'|trans }}</span>
+                        <span class="rounded bg-danger-light px-2 py-1 text-gray-90"><span aria-hidden="true">−</span> {{ 'Removed'|trans }}</span>
+                        <span class="rounded bg-success-light px-2 py-1 text-gray-90"><span aria-hidden="true">+</span> {{ 'Added'|trans }}</span>
                     </div>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         {% for version in [{label: 'Original document', html: originalHtml, segments: comparison.original|default([])}, {label: 'Proposed document', html: proposedHtml, segments: comparison.proposed|default([])}] %}
                             <div class="min-w-0 rounded-lg border border-gray-25 p-4">
                                 <h3 class="mb-3 text-base font-bold">{{ version.label|trans }}</h3>
                                 <div class="max-h-[440px] overflow-auto whitespace-pre-wrap break-words text-sm leading-relaxed">{%- for segment in version.segments -%}
-                                    {%- if segment.type == 'deleted' -%}<del class="bg-danger/10 text-danger-dark">{{ segment.text }}</del>
-                                    {%- elseif segment.type == 'added' -%}<ins class="bg-success/10 text-success-dark no-underline">{{ segment.text }}</ins>
+                                    {%- if segment.type == 'deleted' -%}<del class="bg-danger-light text-gray-90">{{ segment.text }}</del>
+                                    {%- elseif segment.type == 'added' -%}<ins class="bg-success-light text-gray-90 no-underline">{{ segment.text }}</ins>
                                     {%- else -%}{{ segment.text }}{%- endif -%}
                                 {%- endfor -%}</div>
                                 <details class="mt-4 border-t border-gray-25 pt-3">

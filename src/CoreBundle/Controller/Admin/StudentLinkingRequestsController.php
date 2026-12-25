@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserRelUser;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Helpers\NameConventionHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -23,7 +24,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UserManager;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/student-linking-requests-data')]
@@ -35,6 +35,7 @@ final class StudentLinkingRequestsController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly UserRepository $users,
+        private readonly NameConventionHelper $nameConventionHelper,
     ) {}
 
     #[Route('', name: 'admin_student_linking_requests_data', methods: ['GET'], priority: 10)]
@@ -84,7 +85,7 @@ final class StudentLinkingRequestsController extends AbstractController
             $row = [
                 'id' => $relation->getId(),
                 'userId' => $user->getId(),
-                'name' => UserManager::formatUserFullName($user),
+                'name' => $this->nameConventionHelper->getCompleteName($user),
             ];
             if (UserRelUser::USER_RELATION_TYPE_HRM_REQUEST === $relation->getRelationType()) {
                 $pending[] = $row;
@@ -182,7 +183,7 @@ final class StudentLinkingRequestsController extends AbstractController
 
     private function hrmLabel(User $user): array
     {
-        return ['id' => $user->getId(), 'label' => UserManager::formatUserFullName($user, true)];
+        return ['id' => $user->getId(), 'label' => $this->nameConventionHelper->getCompleteName($user, true)];
     }
 
     private function reply(array $data, int $status = 200): JsonResponse

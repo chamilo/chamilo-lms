@@ -54,7 +54,7 @@
 
     <p
       v-if="isDeleting"
-      class="my-2 text-sm"
+      class="my-2 text-body-2"
       role="status"
       aria-live="polite"
     >
@@ -83,40 +83,22 @@
       >
         <template #header>
           <div class="flex items-center gap-4">
-            <div class="flex items-stretch self-stretch">
-              <button
-                class="px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap"
-                :class="
-                  activeFilter === 'inbox'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
-                "
+            <div class="flex flex-wrap items-center gap-2">
+              <BaseButton
+                :label="t('Inbox')"
+                :type="activeFilter === 'inbox' ? 'primary' : 'tertiary-alternative'"
                 @click="showInbox"
-              >
-                {{ t("Inbox") }}
-              </button>
-              <button
-                class="px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap"
-                :class="
-                  activeFilter === 'unread'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
-                "
+              />
+              <BaseButton
+                :label="t('Unread')"
+                :type="activeFilter === 'unread' ? 'primary' : 'tertiary-alternative'"
                 @click="showUnread"
-              >
-                {{ t("Unread") }}
-              </button>
-              <button
-                class="px-4 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap"
-                :class="
-                  activeFilter === 'sent'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-gray-500 hover:text-gray-800 hover:border-gray-300'
-                "
+              />
+              <BaseButton
+                :label="t('Sent')"
+                :type="activeFilter === 'sent' ? 'primary' : 'tertiary-alternative'"
                 @click="showSent"
-              >
-                {{ t("Sent") }}
-              </button>
+              />
               <BaseButton
                 v-for="tag in tags"
                 :key="tag.id"

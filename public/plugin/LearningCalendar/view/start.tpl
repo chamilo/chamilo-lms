@@ -1,7 +1,7 @@
 <div class="space-y-6">
     <section class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
         <h1 class="text-2xl font-semibold text-gray-90">{{ page_title }}</h1>
-        <p class="mt-2 max-w-3xl text-sm text-gray-50">{{ page_subtitle }}</p>
+        <p class="mt-2 max-w-3xl text-sm text-gray-90">{{ page_subtitle }}</p>
     </section>
 
     {% if form %}
@@ -28,7 +28,7 @@
                     <span class="mdi mdi-calendar-blank ch-tool-icon text-3xl"></span>
                 </div>
                 <h2 class="mt-4 text-lg font-semibold text-gray-90">{{ empty_message }}</h2>
-                <p class="mt-2 text-sm text-gray-50">{{ page_subtitle }}</p>
+                <p class="mt-2 text-sm text-gray-90">{{ page_subtitle }}</p>
             </section>
         {% else %}
             <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -45,7 +45,7 @@
                                 </a>
                                 {% if calendar.description %}
                                     <div
-                                        class="mt-2 line-clamp-3 text-sm text-gray-50"
+                                        class="mt-2 line-clamp-3 text-sm text-gray-90"
                                         dir="auto"
                                     >
                                         {{ calendar.description|striptags }}
@@ -57,25 +57,25 @@
 
                         <div class="mt-5 grid grid-cols-2 gap-3 text-sm">
                             <div class="rounded-xl bg-gray-15 p-3">
-                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                     {{ 'Total hours'|get_lang }}
                                 </div>
                                 <div class="mt-1 text-xl font-bold text-gray-90">{{ calendar.total_hours }}</div>
                             </div>
                             <div class="rounded-xl bg-gray-15 p-3">
-                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                     {{ 'Minutes per day'|get_lang }}
                                 </div>
                                 <div class="mt-1 text-xl font-bold text-gray-90">{{ calendar.minutes_per_day }}</div>
                             </div>
                             <div class="rounded-xl bg-gray-15 p-3">
-                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                     {{ 'Events'|get_lang }}
                                 </div>
                                 <div class="mt-1 text-xl font-bold text-gray-90">{{ calendar.event_count }}</div>
                             </div>
                             <div class="rounded-xl bg-gray-15 p-3">
-                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                     {{ 'Users'|get_lang }}
                                 </div>
                                 <div class="mt-1 text-xl font-bold text-gray-90">{{ calendar.user_count }}</div>
@@ -84,7 +84,7 @@
 
                         <div class="mt-5 flex flex-wrap items-center gap-2">
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 href="{{ calendar.view_url }}"
                                 title="{{ 'View'|get_lang }}"
                                 aria-label="{{ 'View'|get_lang }}: {{ calendar.title|striptags }}"
@@ -93,7 +93,7 @@
                                 <span class="sr-only">{{ 'View'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 href="{{ calendar.users_url }}"
                                 title="{{ 'Users'|get_lang }}"
                                 aria-label="{{ 'Users'|get_lang }}: {{ calendar.title|striptags }}"
@@ -102,7 +102,7 @@
                                 <span class="sr-only">{{ 'Users'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary/30 bg-white text-secondary shadow-sm transition hover:bg-secondary/10 focus:outline-none focus:ring-2 focus:ring-secondary/40"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-secondary-border bg-white text-secondary shadow-sm transition hover:bg-secondary-light focus:outline-none focus:ring-2 focus:ring-secondary-border"
                                 href="{{ calendar.edit_url }}"
                                 title="{{ 'Edit'|get_lang }}"
                                 aria-label="{{ 'Edit'|get_lang }}: {{ calendar.title|striptags }}"
@@ -111,7 +111,7 @@
                                 <span class="sr-only">{{ 'Edit'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light focus:outline-none focus:ring-2 focus:ring-primary-border"
                                 href="{{ calendar.copy_url }}"
                                 title="{{ 'Copy'|get_lang }}"
                                 aria-label="{{ 'Copy'|get_lang }}: {{ calendar.title|striptags }}"
@@ -120,7 +120,7 @@
                                 <span class="sr-only">{{ 'Copy'|get_lang }}</span>
                             </a>
                             <a
-                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger/30 bg-white text-danger shadow-sm transition hover:bg-danger/10 focus:outline-none focus:ring-2 focus:ring-danger/40"
+                                class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-danger-border bg-white text-danger shadow-sm transition hover:bg-danger-light focus:outline-none focus:ring-2 focus:ring-danger-border"
                                 href="{{ calendar.delete_url }}"
                                 title="{{ 'Delete'|get_lang }}"
                                 aria-label="{{ 'Delete'|get_lang }}: {{ calendar.title|striptags }}"

@@ -592,7 +592,7 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<div>';
         $html .= '<div class="text-sm font-semibold uppercase tracking-wide text-primary">'.$this->escape($this->get_title()).'</div>';
         $html .= '<h2 class="mt-1 text-2xl font-semibold text-gray-90">'.$this->escape($this->get_lang('ServiceManagement')).'</h2>';
-        $html .= '<p class="mt-2 max-w-3xl text-sm text-gray-50">'.$this->escape($this->get_lang('RemoteServicesDescription')).'</p>';
+        $html .= '<p class="mt-2 max-w-3xl text-sm text-gray-90">'.$this->escape($this->get_lang('RemoteServicesDescription')).'</p>';
         $html .= '</div>';
         $html .= '<a class="inline-flex items-center gap-2 rounded-lg border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 hover:bg-gray-10" href="'.
             $this->escape(api_get_path(WEB_CODE_PATH).'admin/plugins.php').'">'.
@@ -605,21 +605,21 @@ class UserRemoteServicePlugin extends Plugin
         $html .= '<form class="mt-4 grid gap-4 md:grid-cols-[1fr_2fr_auto] md:items-end" method="post" action="'.$this->escape(api_get_self()).'">';
         $html .= '<input type="hidden" name="sec_token" value="'.$this->escape($this->getAdminSecurityToken()).'">';
         $html .= '<input type="hidden" name="form_action" value="create_service">';
-        $html .= '<label class="block"><span class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('ServiceTitle')).'</span>';
+        $html .= '<label class="block"><span class="mb-1 block text-sm font-semibold text-gray-90">'.$this->escape($this->get_lang('ServiceTitle')).'</span>';
         $html .= '<input class="w-full rounded-lg border border-gray-25 px-3 py-2 text-sm" type="text" name="title" required maxlength="255"></label>';
-        $html .= '<label class="block"><span class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('ServiceURL')).'</span>';
+        $html .= '<label class="block"><span class="mb-1 block text-sm font-semibold text-gray-90">'.$this->escape($this->get_lang('ServiceURL')).'</span>';
         $html .= '<input class="w-full rounded-lg border border-gray-25 px-3 py-2 text-sm" type="url" name="url" required placeholder="https://example.org/service"></label>';
         $html .= '<button class="btn btn--primary inline-flex items-center gap-2" type="submit">'.
             '<span class="mdi mdi-plus-box ch-tool-icon" aria-hidden="true"></span>'.$this->escape($this->get_lang('CreateService')).'</button>';
         $html .= '<fieldset class="md:col-span-3">';
-        $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('Icon')).'</legend>';
+        $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-90">'.$this->escape($this->get_lang('Icon')).'</legend>';
         $html .= $this->getIconPickerHtml(self::DEFAULT_ICON, 'create-service');
-        $html .= '<p class="mt-1 text-xs text-gray-50">'.$this->escape($this->get_lang('IconHelp')).'</p>';
+        $html .= '<p class="mt-1 text-xs text-gray-90">'.$this->escape($this->get_lang('IconHelp')).'</p>';
         $html .= '</fieldset>';
         $html .= '<fieldset class="md:col-span-3">';
-        $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-70">'.$this->escape($this->get_lang('Roles')).'</legend>';
+        $html .= '<legend class="mb-1 block text-sm font-semibold text-gray-90">'.$this->escape($this->get_lang('Roles')).'</legend>';
         $html .= $this->getRoleCheckboxesHtml([], 'create-service');
-        $html .= '<p class="mt-1 text-xs text-gray-50">'.$this->escape($this->get_lang('RolesHelp')).'</p>';
+        $html .= '<p class="mt-1 text-xs text-gray-90">'.$this->escape($this->get_lang('RolesHelp')).'</p>';
         $html .= '</fieldset>';
         $html .= '</form>';
         $html .= '</section>';
@@ -639,13 +639,13 @@ class UserRemoteServicePlugin extends Plugin
         $services = $this->getServices();
 
         if (empty($services)) {
-            return '<div class="rounded-xl border border-dashed border-gray-25 bg-gray-10 p-6 text-center text-sm text-gray-50">'.
+            return '<div class="rounded-xl border border-dashed border-gray-25 bg-gray-10 p-6 text-center text-sm text-gray-90">'.
                 $this->escape($this->get_lang('NoServicesConfigured')).'</div>';
         }
 
         $html = '<div class="overflow-x-auto">';
         $html .= '<table class="w-full table-auto border-collapse text-start text-sm">';
-        $html .= '<thead class="border-b border-gray-25 bg-gray-10 text-xs uppercase tracking-wide text-gray-50">';
+        $html .= '<thead class="border-b border-gray-25 bg-gray-10 text-xs uppercase tracking-wide text-gray-90">';
         $html .= '<tr>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('Icon')).'</th>';
         $html .= '<th class="px-4 py-3">'.$this->escape($this->get_lang('ServiceTitle')).'</th>';
@@ -674,11 +674,11 @@ class UserRemoteServicePlugin extends Plugin
             $html .= '<td class="px-4 py-3">';
             $html .= '<a class="text-primary hover:underline" href="'.$this->escape($service->getURL()).'" target="_blank" rel="noopener noreferrer">'.$this->escape($service->getURL()).'</a>';
             if ($invalidUrl) {
-                $html .= '<div class="mt-1 inline-flex rounded-full bg-red-100 px-2 py-1 text-xs font-semibold text-red-700">'.$this->escape($this->get_lang('InvalidServiceUrl')).'</div>';
+                $html .= '<div class="mt-1 inline-flex rounded-full bg-danger-light px-2 py-1 text-xs font-semibold text-gray-90">'.$this->escape($this->get_lang('InvalidServiceUrl')).'</div>';
             }
             $html .= '</td>';
             $html .= '<td class="px-4 py-3">'.$this->getServiceRolesCellHtml($service, $roleOptions).'</td>';
-            $html .= '<td class="px-4 py-3"><code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-70">'.$this->escape($redirectUrl).'</code></td>';
+            $html .= '<td class="px-4 py-3"><code class="break-all rounded bg-gray-10 px-2 py-1 text-xs text-gray-90">'.$this->escape($redirectUrl).'</code></td>';
             $html .= '<td class="px-4 py-3 text-end">';
             $html .= '<div class="inline-flex items-center gap-2">';
             $html .= '<a class="ch-tool-icon-button" href="'.$this->escape($iframeUrl).'" title="'.$this->escape($this->get_lang('OpenInIframe')).'">'.
@@ -690,7 +690,7 @@ class UserRemoteServicePlugin extends Plugin
             $html .= '<input type="hidden" name="form_action" value="delete_service">';
             $html .= '<input type="hidden" name="service_id" value="'.$this->escape((string) $service->getId()).'">';
             $html .= '<button class="ch-tool-icon-button" type="submit" title="'.$this->escape($this->get_lang('DeleteService')).'">'.
-                '<span class="mdi mdi-delete ch-tool-icon text-red-600" aria-hidden="true"></span><span class="sr-only">'.$this->escape($this->get_lang('DeleteService')).'</span></button>';
+                '<span class="mdi mdi-delete ch-tool-icon text-danger" aria-hidden="true"></span><span class="sr-only">'.$this->escape($this->get_lang('DeleteService')).'</span></button>';
             $html .= '</form>';
             $html .= '</div>';
             $html .= '</td>';
@@ -794,7 +794,7 @@ class UserRemoteServicePlugin extends Plugin
             $html .= '<label class="cursor-pointer" for="'.$this->escape($id).'" title="'.$this->escape($icon).'">';
             $html .= '<input class="peer sr-only" type="radio" name="icon" id="'.$this->escape($id).'" value="'.$this->escape($icon).'"'.
                 ($icon === $selectedIcon ? ' checked' : '').'>';
-            $html .= '<span class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-25 text-xl text-gray-90 hover:bg-gray-10 peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">';
+            $html .= '<span class="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-25 text-xl text-gray-90 hover:bg-gray-10 peer-checked:border-primary peer-checked:bg-primary-light peer-checked:text-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary">';
             $html .= '<span class="mdi '.$this->escape($icon).'" aria-hidden="true"></span><span class="sr-only">'.$this->escape($icon).'</span></span>';
             $html .= '</label>';
         }
@@ -830,11 +830,11 @@ class UserRemoteServicePlugin extends Plugin
         $html = '<div class="flex flex-wrap gap-1">';
 
         if ([] === $roles) {
-            $html .= '<span class="rounded-full bg-gray-100 px-2 py-1 text-xs font-semibold text-gray-700">'.$this->escape($this->get_lang('AllUsers')).'</span>';
+            $html .= '<span class="rounded-full bg-gray-15 px-2 py-1 text-xs font-semibold text-gray-90">'.$this->escape($this->get_lang('AllUsers')).'</span>';
         }
 
         foreach ($roles as $role) {
-            $html .= '<span class="rounded-full bg-blue-100 px-2 py-1 text-xs font-semibold text-blue-700">'.$this->escape($roleOptions[$role] ?? $role).'</span>';
+            $html .= '<span class="rounded-full bg-info-light px-2 py-1 text-xs font-semibold text-gray-90">'.$this->escape($roleOptions[$role] ?? $role).'</span>';
         }
 
         $html .= '</div>';

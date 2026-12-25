@@ -26,7 +26,7 @@
         </div>
       </div>
 
-      <div class="flex mb-2">
+      <div class="mb-2 flex items-start">
         <BaseFileUpload
           id="post-file"
           :label="t('File upload')"

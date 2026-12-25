@@ -1,8 +1,18 @@
 <template>
   <div class="catalogue-courses">
-    <SectionHeader :title="t('Course catalogue')" />
+    <SectionHeader
+      :show-student-view-button="false"
+      :title="t('Course catalogue')"
+    >
+      <BaseButton
+        :label="t('Advanced search')"
+        icon="filter"
+        type="tertiary-alternative"
+        @click="showAdvancedSearch = !showAdvancedSearch"
+      />
+    </SectionHeader>
 
-    <div class="flex flex-wrap justify-between items-center mb-6 gap-4">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
       <div>
         <p>
           <strong>{{ t("Total number of courses") }}:</strong> {{ totalCourses }}
@@ -11,29 +21,24 @@
           <strong>{{ t("Matching courses") }}:</strong> {{ courses.length }}
         </p>
       </div>
-      <div class="flex gap-3 items-center">
-        <BaseButton
-          :label="t('Advanced search')"
-          icon="filter"
-          type="tertiary-alternative"
-          @click="showAdvancedSearch = !showAdvancedSearch"
-        />
 
-        <Dropdown
-          v-if="allSortOptions.length"
+      <div
+        v-if="allSortOptions.length"
+        class="w-64"
+      >
+        <BaseSelect
+          id="catalogue-sort"
           v-model="sortField"
+          :label="t('Sort by')"
           :options="allSortOptions"
-          :placeholder="t('Sort by')"
-          class="w-64"
-          optionLabel="label"
-          optionValue="value"
+          name="sort"
         />
       </div>
     </div>
 
     <div
       v-if="showAdvancedSearch"
-      class="p-4 border border-gray-300 rounded bg-white mb-6"
+      class="mb-6"
     >
       <AdvancedCourseFilters
         :key="advancedFiltersKey"
@@ -48,14 +53,14 @@
 
     <div
       v-if="status"
-      class="text-center text-gray-500 py-6"
+      class="text-center text-gray-90 py-6"
     >
       {{ t("Loading courses. Please wait.") }}
     </div>
 
     <div
       v-else-if="!courses.length"
-      class="text-center text-gray-500 py-6"
+      class="text-center text-gray-90 py-6"
     >
       {{ t("No course available") }}
     </div>
@@ -80,7 +85,7 @@
     <div ref="sentinel">
       <p
         v-if="loadingMore"
-        class="text-center text-gray-400 py-4"
+        class="text-center text-gray-90 py-4"
       >
         {{ t("Loading more courses") }}
       </p>
@@ -92,7 +97,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue"
 import api from "../../config/api"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import Dropdown from "primevue/dropdown"
+import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import { useSecurityStore } from "../../store/securityStore"

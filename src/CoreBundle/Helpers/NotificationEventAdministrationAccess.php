@@ -19,7 +19,7 @@ final class NotificationEventAdministrationAccess
     {
         $actor = api_get_current_user();
         if (!$actor instanceof User || !$actor->isActive() || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))) {
+            || (api_is_session_admin() && 'true' === Container::getSettingsManager()->getSetting('limit_session_admin_role', true))) {
             return false;
         }
 

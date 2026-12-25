@@ -8,7 +8,7 @@
     </div>
 
     <div v-else-if="items.length === 0">
-      <p class="text-gray-500 py-4">{{ t("No rooms have been created yet") }}</p>
+      <p class="text-gray-90 py-4">{{ t("No rooms have been created yet") }}</p>
     </div>
 
     <BaseTable
@@ -120,7 +120,7 @@
         <li
           v-for="course in coursesList"
           :key="course.id"
-          class="py-2 border-b border-gray-100 last:border-0"
+          class="py-2 border-b border-gray-25 last:border-0"
         >
           <BaseAppLink
             :to="{ name: 'CourseHome', params: { id: course.id } }"
@@ -129,8 +129,9 @@
             {{ course.title }}
             <span
               v-if="course.code"
-              class="text-gray-400 text-sm ms-1"
-            >({{ course.code }})</span>
+              class="text-gray-90 text-body-2 ms-1"
+              >({{ course.code }})</span
+            >
           </BaseAppLink>
         </li>
       </ul>

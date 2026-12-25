@@ -59,7 +59,7 @@ try {
     $html = '<div class="space-y-4">';
 
     $html .= ''
-        .'<div class="rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-90">'
+        .'<div class="rounded-lg border border-info-border bg-info-light p-4 text-sm text-gray-90">'
         .Security::remove_XSS($plugin->get_lang('ConnectionDetailsHelp'))
         .'</div>';
 
@@ -68,9 +68,9 @@ try {
         $value = Security::remove_XSS((string) $item['value']);
 
         $html .= ''
-            .'<div class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">'
-            .'<div class="mb-2 text-sm font-semibold text-gray-700">'.$label.'</div>'
-            .'<div class="break-all rounded-md bg-gray-10 px-3 py-2 font-mono text-sm text-gray-900">'.$value.'</div>'
+            .'<div class="rounded-lg border border-gray-25 bg-white p-4 shadow-sm">'
+            .'<div class="mb-2 text-sm font-semibold text-gray-90">'.$label.'</div>'
+            .'<div class="break-all rounded-md bg-gray-10 px-3 py-2 font-mono text-sm text-gray-90">'.$value.'</div>'
             .'</div>';
     }
 

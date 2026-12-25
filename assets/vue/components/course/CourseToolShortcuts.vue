@@ -151,7 +151,7 @@ watch(
       :key="courseTool.iid"
       :href="getToolUrl(courseTool)"
       :class="[
-        'inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-70 transition hover:bg-primary hover:text-white',
+        'inline-flex h-10 w-10 items-center justify-center rounded-md text-gray-90 transition hover:bg-primary hover:text-white',
         { 'bg-primary text-white': isCurrentTool(courseTool) },
       ]"
       :title="getToolTitle(courseTool)"

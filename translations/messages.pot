@@ -47339,4 +47339,24 @@ msgid "Line %s: course '%s' removed from '%s'."
 msgstr ""
 
 msgid "Line %s: no relation found between course and URL."
+
+msgid "Number of terms"
+msgstr ""
+
+msgid "Result (edit before import)"
+msgstr ""
+
+msgid "Detected terms: %s"
+msgstr ""
+
+msgid "Restore default prompt"
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "Terms"
+msgstr ""
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
 msgstr ""

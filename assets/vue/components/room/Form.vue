@@ -47,58 +47,44 @@
       :min="1"
     />
 
-    <div class="mt-4">
-      <button
-        type="button"
-        class="flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
-        @click="showAdvanced = !showAdvanced"
-      >
-        <i :class="showAdvanced ? 'mdi mdi-chevron-up' : 'mdi mdi-chevron-down'" />
-        {{ t("Advanced settings") }}
-      </button>
+    <BaseAdvancedSettingsButton v-model="showAdvanced">
+      <BaseInputText
+        id="item_coordinates"
+        v-model="v$.item.coordinates.$model"
+        :error-text="v$.item.coordinates.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.coordinates.$error"
+        :label="t('Coordinates')"
+        :maxlength="255"
+        :placeholder="t('Latitude, Longitude (e.g. 48.8566, 2.3522)')"
+      />
 
-      <div
-        v-if="showAdvanced"
-        class="mt-4 flex flex-col gap-2 border-s-2 border-gray-200 ps-4"
-      >
-        <BaseInputText
-          id="item_coordinates"
-          v-model="v$.item.coordinates.$model"
-          :error-text="v$.item.coordinates.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.coordinates.$error"
-          :label="t('Coordinates')"
-          :maxlength="255"
-          :placeholder="t('Latitude, Longitude (e.g. 48.8566, 2.3522)')"
-        />
+      <BaseLeafletMap
+        draggable
+        :latitude="parsedCoordinates.latitude"
+        :longitude="parsedCoordinates.longitude"
+        @marker-moved="onMarkerMoved"
+      />
 
-        <BaseLeafletMap
-          draggable
-          :latitude="parsedCoordinates.latitude"
-          :longitude="parsedCoordinates.longitude"
-          @marker-moved="onMarkerMoved"
-        />
+      <BaseInputText
+        id="item_ip"
+        v-model="v$.item.ip.$model"
+        :error-text="v$.item.ip.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.ip.$error"
+        :label="t('IP address')"
+        :maxlength="45"
+        :placeholder="t('IPv4 or IPv6')"
+      />
 
-        <BaseInputText
-          id="item_ip"
-          v-model="v$.item.ip.$model"
-          :error-text="v$.item.ip.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.ip.$error"
-          :label="t('IP address')"
-          :maxlength="45"
-          :placeholder="t('IPv4 or IPv6')"
-        />
-
-        <BaseInputText
-          id="item_ip_mask"
-          v-model="v$.item.ipMask.$model"
-          :error-text="v$.item.ipMask.$errors.map((error) => error.$message).join('<br>')"
-          :is-invalid="v$.item.ipMask.$error"
-          :label="t('IP mask')"
-          :maxlength="6"
-          :placeholder="t('e.g. /24')"
-        />
-      </div>
-    </div>
+      <BaseInputText
+        id="item_ip_mask"
+        v-model="v$.item.ipMask.$model"
+        :error-text="v$.item.ipMask.$errors.map((error) => error.$message).join('<br>')"
+        :is-invalid="v$.item.ipMask.$error"
+        :label="t('IP mask')"
+        :maxlength="6"
+        :placeholder="t('e.g. /24')"
+      />
+    </BaseAdvancedSettingsButton>
 
     <RoomFloorPlanEditor :branch="props.modelValue.branch" :model-value="props.modelValue.roomMap" @update:model-value="updateRoomMap" />
     <div class="flex justify-end mt-2">
@@ -120,6 +106,7 @@ import BaseInputNumber from "../basecomponents/BaseInputNumber.vue"
 import BaseSelect from "../basecomponents/BaseSelect.vue"
 import BaseLeafletMap from "../basecomponents/BaseLeafletMap.vue"
 import RoomFloorPlanEditor from "./RoomFloorPlanEditor.vue"
+import BaseAdvancedSettingsButton from "../basecomponents/BaseAdvancedSettingsButton.vue"
 import useVuelidate from "@vuelidate/core"
 import { required, maxLength, helpers, integer, minValue } from "@vuelidate/validators"
 import { useI18n } from "vue-i18n"

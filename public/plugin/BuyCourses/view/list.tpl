@@ -18,7 +18,7 @@
                         <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                             {{ page_title|default('AvailableCourses'|get_plugin_lang('BuyCoursesPlugin')) }}
                         </h1>
-                        <p class="mt-2 text-sm leading-6 text-gray-50">
+                        <p class="mt-2 text-sm leading-6 text-gray-90">
                             {{ 'ConfigurationOfCoursesAndPrices'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                     </div>
@@ -28,7 +28,7 @@
                     {% if back_url is defined and back_url %}
                         <a
                             href="{{ back_url }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                             {{ 'Back'|get_lang }}
@@ -38,13 +38,13 @@
                     {% if activeTab == 'services' %}
                         <a
                             href="{{ path('admin_vue_entrypoint', {vueRouting: 'buycourses/course-lifecycle'}) }}"
-                            class="inline-flex items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary"
+                            class="inline-flex items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary"
                         >
                             Course lifecycle
                         </a>
                         <a
                             href="{{ url('index') ~ 'plugin/BuyCourses/src/services_add.php' }}"
-                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-cart-plus"></em>
                             {{ 'NewService'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -68,7 +68,7 @@
                     <h2 class="text-lg font-semibold text-gray-90">
                         {{ 'AvailableCourses'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h2>
-                    <p class="mt-1 text-sm text-gray-50">
+                    <p class="mt-1 text-sm text-gray-90">
                         {{ 'ConfigurationOfCoursesAndPrices'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -79,24 +79,24 @@
             <table id="courses_table" class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                 <tr>
-                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Title'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'OfficialCode'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'VisibleInCatalog'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
-                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
                     {% if tax_enable and (tax_applies_to == 1 or tax_applies_to == 2) %}
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ tax_name }}
                     </th>
                     {% endif %}
-                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Options'|get_lang }}
                     </th>
                 </tr>
@@ -169,12 +169,12 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if buy_data %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
                                             <em class="mdi mdi-check"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-50">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-90">
                                             <em class="mdi mdi-close"></em>
                                             {{ 'No'|get_lang }}
                                         </span>
@@ -185,7 +185,7 @@
                         {% if buy_data and buy_data.price_formatted %}
                         <span class="whitespace-nowrap">{{ buy_data.price_formatted }}</span>
                         {% else %}
-                        <span class="text-gray-50">—</span>
+                        <span class="text-gray-90">—</span>
                         {% endif %}
                     </td>
 
@@ -194,7 +194,7 @@
                         {% if buy_data and buy_data.tax_perc_show is defined %}
                         {{ buy_data.tax_perc_show }} %
                         {% else %}
-                        <span class="text-gray-50">—</span>
+                        <span class="text-gray-90">—</span>
                         {% endif %}
                     </td>
                     {% endif %}
@@ -202,7 +202,7 @@
                     <td class="px-6 py-4 text-end">
                         <a
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/configure_course.php?' ~ {'id': item.id, 'type': product_type_course}|url_encode }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-wrench"></em>
                             {{ 'Configure'|get_lang }}
@@ -211,7 +211,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="{{ tax_enable and (tax_applies_to == 1 or tax_applies_to == 2) ? 6 : 5 }}" class="px-6 py-10 text-center text-sm text-gray-50">
+                    <td colspan="{{ tax_enable and (tax_applies_to == 1 or tax_applies_to == 2) ? 6 : 5 }}" class="px-6 py-10 text-center text-sm text-gray-90">
                         {{ 'No Results'|get_lang }}
                     </td>
                 </tr>
@@ -241,7 +241,7 @@
 
         <div class="border-t border-gray-25 px-6 py-4">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'Page'|get_lang }} {{ course_current_page }} / {{ course_pages_count }}
                 </p>
 
@@ -249,7 +249,7 @@
                     {% set previousPage = course_current_page - 1 %}
                     <a
                             href="{{ paginationBaseUrl ~ {'page': previousPage, 'type': product_type_course}|url_encode }}"
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary {{ course_current_page <= 1 ? 'pointer-events-none opacity-50' : '' }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary {{ course_current_page <= 1 ? 'pointer-events-none opacity-50' : '' }}"
                     >
                         {{ 'Previous'|get_lang }}
                     </a>
@@ -257,13 +257,13 @@
                     {% if startPage > 1 %}
                     <a
                             href="{{ paginationBaseUrl ~ {'page': 1, 'type': product_type_course}|url_encode }}"
-                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary"
+                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary"
                     >
                         1
                     </a>
 
                     {% if startPage > 2 %}
-                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-50">
+                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-90">
                             …
                         </span>
                     {% endif %}
@@ -275,7 +275,7 @@
                             class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold no-underline transition
                         {{ pageNumber == course_current_page
                             ? 'border-primary bg-primary text-white'
-                            : 'border-gray-25 bg-white text-gray-90 hover:border-primary/30 hover:text-primary'
+                            : 'border-gray-25 bg-white text-gray-90 hover:border-primary-border hover:text-primary'
                             }}"
                     >
                         {{ pageNumber }}
@@ -284,14 +284,14 @@
 
                     {% if endPage < course_pages_count %}
                     {% if endPage < course_pages_count - 1 %}
-                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-50">
+                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-90">
                             …
                         </span>
                     {% endif %}
 
                     <a
                             href="{{ paginationBaseUrl ~ {'page': course_pages_count, 'type': product_type_course}|url_encode }}"
-                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary"
+                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary"
                     >
                         {{ course_pages_count }}
                     </a>
@@ -300,7 +300,7 @@
                     {% set nextPage = course_current_page + 1 %}
                     <a
                             href="{{ paginationBaseUrl ~ {'page': nextPage, 'type': product_type_course}|url_encode }}"
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary {{ course_current_page >= course_pages_count ? 'pointer-events-none opacity-50' : '' }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary {{ course_current_page >= course_pages_count ? 'pointer-events-none opacity-50' : '' }}"
                     >
                         {{ 'Next'|get_lang }}
                     </a>
@@ -323,27 +323,27 @@
             <table id="session_table" class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                 <tr>
-                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Title'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'StartDate'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'EndDate'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'VisibleInCatalog'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
-                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
                     {% if tax_enable and (tax_applies_to == 1 or tax_applies_to == 3) %}
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ tax_name }}
                     </th>
                     {% endif %}
-                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Options'|get_lang }}
                     </th>
                 </tr>
@@ -371,12 +371,12 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if buy_data %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
                                             <em class="mdi mdi-check"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-50">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-90">
                                             <em class="mdi mdi-close"></em>
                                             {{ 'No'|get_lang }}
                                         </span>
@@ -387,7 +387,7 @@
                         {% if buy_data and buy_data.price_formatted is defined %}
                         <span class="whitespace-nowrap">{{ buy_data.price_formatted }}</span>
                         {% else %}
-                        <span class="text-gray-50">—</span>
+                        <span class="text-gray-90">—</span>
                         {% endif %}
                     </td>
 
@@ -396,7 +396,7 @@
                         {% if buy_data and buy_data.tax_perc_show is defined %}
                         {{ buy_data.tax_perc_show }} %
                         {% else %}
-                        <span class="text-gray-50">—</span>
+                        <span class="text-gray-90">—</span>
                         {% endif %}
                     </td>
                     {% endif %}
@@ -404,7 +404,7 @@
                     <td class="px-6 py-4 text-end">
                         <a
                                 href="{{ url('index') ~ 'plugin/BuyCourses/src/configure_course.php?' ~ {'id': item.id, 'type': product_type_session}|url_encode }}"
-                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         >
                             <em class="mdi mdi-wrench"></em>
                             {{ 'Configure'|get_lang }}
@@ -413,7 +413,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="{{ tax_enable and (tax_applies_to == 1 or tax_applies_to == 3) ? 7 : 6 }}" class="px-6 py-10 text-center text-sm text-gray-50">
+                    <td colspan="{{ tax_enable and (tax_applies_to == 1 or tax_applies_to == 3) ? 7 : 6 }}" class="px-6 py-10 text-center text-sm text-gray-90">
                         {{ 'No Results'|get_lang }}
                     </td>
                 </tr>
@@ -443,7 +443,7 @@
 
         <div class="border-t border-gray-25 px-6 py-4">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'Page'|get_lang }} {{ session_current_page }} / {{ session_pages_count }}
                 </p>
 
@@ -451,7 +451,7 @@
                     {% set previousPage = session_current_page - 1 %}
                     <a
                             href="{{ paginationBaseUrl ~ {'page': previousPage, 'type': product_type_session}|url_encode }}"
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary {{ session_current_page <= 1 ? 'pointer-events-none opacity-50' : '' }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary {{ session_current_page <= 1 ? 'pointer-events-none opacity-50' : '' }}"
                     >
                         {{ 'Previous'|get_lang }}
                     </a>
@@ -459,13 +459,13 @@
                     {% if startPage > 1 %}
                     <a
                             href="{{ paginationBaseUrl ~ {'page': 1, 'type': product_type_session}|url_encode }}"
-                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary"
+                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary"
                     >
                         1
                     </a>
 
                     {% if startPage > 2 %}
-                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-50">
+                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-90">
                 …
             </span>
                     {% endif %}
@@ -477,7 +477,7 @@
                             class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border px-3 py-2 text-sm font-semibold no-underline transition
                 {{ pageNumber == session_current_page
                             ? 'border-primary bg-primary text-white'
-                            : 'border-gray-25 bg-white text-gray-90 hover:border-primary/30 hover:text-primary'
+                            : 'border-gray-25 bg-white text-gray-90 hover:border-primary-border hover:text-primary'
                             }}"
                     >
                         {{ pageNumber }}
@@ -486,14 +486,14 @@
 
                     {% if endPage < session_pages_count %}
                     {% if endPage < session_pages_count - 1 %}
-                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-50">
+                    <span class="inline-flex min-h-10 min-w-10 items-center justify-center px-1 text-sm font-semibold text-gray-90">
                 …
             </span>
                     {% endif %}
 
                     <a
                             href="{{ paginationBaseUrl ~ {'page': session_pages_count, 'type': product_type_session}|url_encode }}"
-                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary"
+                            class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-3 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary"
                     >
                         {{ session_pages_count }}
                     </a>
@@ -502,7 +502,7 @@
                     {% set nextPage = session_current_page + 1 %}
                     <a
                             href="{{ paginationBaseUrl ~ {'page': nextPage, 'type': product_type_session}|url_encode }}"
-                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary/30 hover:text-primary {{ session_current_page >= session_pages_count ? 'pointer-events-none opacity-50' : '' }}"
+                            class="inline-flex min-h-10 items-center justify-center rounded-xl border border-gray-25 bg-white px-4 py-2 text-sm font-semibold text-gray-90 no-underline transition hover:border-primary-border hover:text-primary {{ session_current_page >= session_pages_count ? 'pointer-events-none opacity-50' : '' }}"
                     >
                         {{ 'Next'|get_lang }}
                     </a>
@@ -521,7 +521,7 @@
                     <h2 class="text-lg font-semibold text-gray-90">
                         {{ 'Services'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h2>
-                    <p class="mt-1 text-sm text-gray-50">
+                    <p class="mt-1 text-sm text-gray-90">
                         {{ 'Service'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>            </div>
@@ -531,33 +531,33 @@
             <table id="services_table" class="min-w-full divide-y divide-gray-25">
                 <thead class="bg-gray-15">
                 <tr>
-                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Service'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
-                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Description'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Duration'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'ActiveService'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'VisibleInCatalog'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Owner'|get_lang }}
                     </th>
-                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                     </th>
                     {% if tax_enable and (tax_applies_to == 1 or tax_applies_to == 4) %}
-                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-center text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ tax_name }}
                     </th>
                     {% endif %}
-                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                    <th class="px-6 py-4 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                         {{ 'Options'|get_lang }}
                     </th>
                 </tr>
@@ -583,12 +583,12 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if item.active is not defined or item.active == 1 %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
                             <em class="mdi mdi-check"></em>
                             {{ 'Yes'|get_lang }}
                         </span>
                         {% else %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-warning/10 px-3 py-1 text-xs font-semibold text-warning">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-warning-light px-3 py-1 text-xs font-semibold text-gray-90">
                             <em class="mdi mdi-pause-circle-outline"></em>
                             {{ 'No'|get_lang }}
                         </span>
@@ -597,12 +597,12 @@
 
                     <td class="px-6 py-4 text-center">
                         {% if item.visibility == 1 %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-success-light px-3 py-1 text-xs font-semibold text-gray-90">
                                             <em class="mdi mdi-check"></em>
                                             {{ 'Yes'|get_lang }}
                                         </span>
                         {% else %}
-                        <span class="inline-flex items-center gap-2 rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-50">
+                        <span class="inline-flex items-center gap-2 rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-90">
                                             <em class="mdi mdi-close"></em>
                                             {{ 'No'|get_lang }}
                                         </span>
@@ -631,7 +631,7 @@
                         <div class="inline-flex flex-wrap items-center justify-end gap-2">
                             <a
                                     href="{{ url('index') ~ 'plugin/BuyCourses/src/services_edit.php?' ~ {'id': item.id}|url_encode }}"
-                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                             >
                                 <em class="mdi mdi-wrench"></em>
                                 {{ 'Edit'|get_lang }}
@@ -647,7 +647,7 @@
                                 <input type="hidden" name="copy_service_token" value="{{ copy_service_token }}">
                                 <button
                                         type="submit"
-                                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                 >
                                     <em class="mdi mdi-content-copy"></em>
                                     {{ 'Copy'|get_lang }}
@@ -657,7 +657,7 @@
                             {% set serviceShareUrl = url('index') ~ 'plugin/BuyCourses/src/service_information.php?' ~ {'service_id': item.id}|url_encode %}
                             <button
                                     type="button"
-                                    class="buycourses-copy-service-link inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                                    class="buycourses-copy-service-link inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 shadow-sm transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                                     data-service-link="{{ serviceShareUrl|e('html_attr') }}"
                                     data-default-label="{{ 'CopyServiceLink'|get_plugin_lang('BuyCoursesPlugin')|e('html_attr') }}"
                                     data-success-label="{{ 'ServiceLinkCopied'|get_plugin_lang('BuyCoursesPlugin')|e('html_attr') }}"
@@ -671,7 +671,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="{{ tax_enable and (tax_applies_to == 1 or tax_applies_to == 4) ? 9 : 8 }}" class="px-6 py-10 text-center text-sm text-gray-50">
+                    <td colspan="{{ tax_enable and (tax_applies_to == 1 or tax_applies_to == 4) ? 9 : 8 }}" class="px-6 py-10 text-center text-sm text-gray-90">
                         {{ 'NoResults'|get_lang }}
                     </td>
                 </tr>
@@ -706,7 +706,7 @@
                 [&_.pagination>li>a]:font-semibold
                 [&_.pagination>li>a]:text-gray-90
                 [&_.pagination>li>a]:no-underline
-                [&_.pagination>li>a:hover]:border-primary/30
+                [&_.pagination>li>a:hover]:border-primary-border
                 [&_.pagination>li>a:hover]:text-primary
                 [&_.pagination>li>span]:inline-flex
                 [&_.pagination>li>span]:min-h-10

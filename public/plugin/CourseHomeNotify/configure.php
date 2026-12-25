@@ -69,7 +69,7 @@ $form->addHtml(
                 <h2 class="m-0 text-h3 font-semibold text-gray-90">'
                     .$plugin->get_lang('CourseNotice').
                 '</h2>
-                <p class="mt-2 max-w-3xl text-body-2 text-gray-50">'
+                <p class="mt-2 max-w-3xl text-body-2 text-gray-90">'
                     .$plugin->get_comment().
                 '</p>
             </div>
@@ -106,7 +106,7 @@ $form->addHtml(
     <div class="rounded-2xl border border-gray-25 bg-white p-6 shadow-sm">
         <div class="mb-6">
             <h3 class="m-0 text-body-1 font-semibold text-gray-90">'.$plugin->get_lang('SetNotification').'</h3>
-            <p class="mt-2 text-body-2 text-gray-50">'.$plugin->get_lang('ExpirationLinkHelp').'</p>
+            <p class="mt-2 text-body-2 text-gray-90">'.$plugin->get_lang('ExpirationLinkHelp').'</p>
         </div>'
 );
 

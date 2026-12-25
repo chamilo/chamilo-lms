@@ -22,4 +22,10 @@
   --color-danger-gradient: 182 0 0;
   --color-danger-button-text: 255 255 255;
   --color-form-base: 32 62 97;
+  --color-support-1: rgb(var(--color-primary-base) / 0.08);
+  --color-support-2: color-mix(in srgb, rgb(var(--color-primary-base)) 5%, white);
+  --color-support-3: rgb(var(--color-primary-base) / 0.5);
+  --color-support-4: color-mix(in srgb, rgb(var(--color-primary-base)) 70%, black);
+  --color-support-5: color-mix(in srgb, rgb(var(--color-secondary-base)) 88%, black);
+  --color-support-6: color-mix(in srgb, rgb(var(--color-secondary-base)) 3%, white);
 }

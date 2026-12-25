@@ -11,7 +11,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'PaymentSetupIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -20,7 +20,7 @@
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                         href="{{ plugin_index_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -28,7 +28,7 @@
 
                 <a
                         href="{{ plugin_settings_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-tune"></em>
                     {{ 'PluginSettings'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -38,7 +38,7 @@
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Currency'|get_lang }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -47,7 +47,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'ActivePaymentMethods'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -56,7 +56,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'TaxSettings'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -65,7 +65,7 @@
             </div>
 
             <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     {{ 'Invoicing'|get_plugin_lang('BuyCoursesPlugin') }}
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -82,14 +82,14 @@
                     </span>
             {% endfor %}
             {% else %}
-            <span class="inline-flex items-center rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-50">
+            <span class="inline-flex items-center rounded-full bg-gray-20 px-3 py-1 text-xs font-semibold text-gray-90">
                     {{ 'NoPaymentMethodsEnabledYet'|get_plugin_lang('BuyCoursesPlugin') }}
                 </span>
             {% endif %}
         </div>
     </section>
 
-    <section class="rounded-2xl border border-info/20 bg-support-2 px-4 py-4 text-sm text-gray-90 shadow-sm">
+    <section class="rounded-2xl border border-info-border bg-support-2 px-4 py-4 text-sm text-gray-90 shadow-sm">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div class="flex items-start gap-3">
                 <div class="mt-0.5 text-primary">
@@ -107,7 +107,7 @@
 
             <a
                     href="{{ plugin_settings_url }}"
-                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-primary/20 bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-primary-border bg-white px-4 py-2.5 text-sm font-semibold text-primary transition hover:border-primary-border focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
             >
                 <em class="mdi mdi-open-in-new"></em>
                 {{ 'OpenPluginSettings'|get_plugin_lang('BuyCoursesPlugin') }}
@@ -177,7 +177,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'GlobalConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'GeneralSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -195,7 +195,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'PayPalConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'PayPalSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -237,7 +237,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'TpvRedsysConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'RedsysSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -256,7 +256,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'CommissionsConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'CommissionsSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -283,7 +283,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'TransfersConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'BankTransferSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -305,16 +305,16 @@
                     <table class="min-w-full divide-y divide-gray-25">
                         <thead class="bg-gray-15">
                         <tr>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Name'|get_lang }}
                             </th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'BankAccount'|get_plugin_lang('BuyCoursesPlugin') }}
                             </th>
-                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <th class="px-4 py-3 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'SWIFT'|get_plugin_lang('BuyCoursesPlugin') }}
                             </th>
-                            <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <th class="px-4 py-3 text-end text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Actions'|get_lang }}
                             </th>
                         </tr>
@@ -334,7 +334,7 @@
                             <td class="px-4 py-4 text-end">
                                 <a
                                         href="{{ delete_transfer_base_url ~ '?' ~ {'action': 'delete_taccount', 'id': account.id, 'buycourses_admin_sec_token': admin_token}|url_encode }}"
-                                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger/30 focus:ring-offset-2"
+                                        class="inline-flex items-center justify-center gap-2 rounded-xl bg-danger px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-danger-border focus:ring-offset-2"
                                 >
                                     <em class="mdi mdi-close"></em>
                                     {{ 'Delete'|get_lang }}
@@ -343,7 +343,7 @@
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="4" class="px-4 py-8 text-center text-sm text-gray-50">
+                            <td colspan="4" class="px-4 py-8 text-center text-sm text-gray-90">
                                 {{ 'NoBankAccountsConfiguredYet'|get_plugin_lang('BuyCoursesPlugin') }}
                             </td>
                         </tr>
@@ -360,7 +360,7 @@
                     <h3 class="text-base font-semibold text-gray-90">
                         {{ 'TransferEmailInformation'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h3>
-                    <p class="mt-1 text-sm text-gray-50">
+                    <p class="mt-1 text-sm text-gray-90">
                         {{ 'TransferEmailHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -378,7 +378,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'CulqiConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'CulqiSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -403,7 +403,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'StripeConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'StripeSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -426,7 +426,7 @@
         <div class="border-b border-gray-25 bg-gray-15 px-6 py-4">
             <div class="space-y-1">
                 <h2 class="text-lg font-semibold text-gray-90">BTCPay Server</h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'BtcPaySetupHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>
@@ -441,7 +441,7 @@
                         {{ 'BtcPayWebhookUrl'|get_plugin_lang('BuyCoursesPlugin') }}
                     </div>
                     <div class="mt-2 flex items-start gap-2">
-                        <code id="btcpay-webhook-url" class="min-w-0 flex-1 break-all rounded-xl border border-gray-25 bg-white px-3 py-2 text-xs text-gray-70">{{ btcpay_webhook_url|e }}</code>
+                        <code id="btcpay-webhook-url" class="min-w-0 flex-1 break-all rounded-xl border border-gray-25 bg-white px-3 py-2 text-xs text-gray-90">{{ btcpay_webhook_url|e }}</code>
                         <button
                             type="button"
                             id="btcpay-copy-webhook"
@@ -450,13 +450,13 @@
                             {{ 'BtcPayCopyWebhookUrl'|get_plugin_lang('BuyCoursesPlugin') }}
                         </button>
                     </div>
-                    <p class="mt-2 text-xs text-gray-50">
+                    <p class="mt-2 text-xs text-gray-90">
                         {{ 'BtcPayWebhookPublicHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
 
                 {% if btcpay_connection_test_result %}
-                    <div class="rounded-xl border p-3 {{ btcpay_connection_test_result.type == 'success' ? 'border-success/30 bg-success/5 text-success' : 'border-danger/30 bg-danger/5 text-danger' }}">
+                    <div class="rounded-xl border p-3 {{ btcpay_connection_test_result.type == 'success' ? 'border-success-border bg-success-light text-gray-90' : 'border-danger-border bg-danger-light text-gray-90' }}">
                         <div class="font-semibold">
                             {{ btcpay_connection_test_result.message|e }}
                         </div>
@@ -472,10 +472,10 @@
 
             <div class="space-y-3">
                 <div class="flex flex-wrap gap-2 text-xs">
-                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_api_key_saved ? 'border-success/30 bg-success/5 text-success' : 'border-gray-25 bg-gray-15 text-gray-50' }}">
+                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_api_key_saved ? 'border-success-border bg-success-light text-gray-90' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
                         {{ (btcpay_api_key_saved ? 'BtcPayApiKeySaved' : 'BtcPayApiKeyNotSaved')|get_plugin_lang('BuyCoursesPlugin') }}
                     </span>
-                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_webhook_secret_saved ? 'border-success/30 bg-success/5 text-success' : 'border-gray-25 bg-gray-15 text-gray-50' }}">
+                    <span class="rounded-full border px-3 py-1 font-semibold {{ btcpay_webhook_secret_saved ? 'border-success-border bg-success-light text-gray-90' : 'border-gray-25 bg-gray-15 text-gray-90' }}">
                         {{ (btcpay_webhook_secret_saved ? 'BtcPayWebhookSecretSaved' : 'BtcPayWebhookSecretNotSaved')|get_plugin_lang('BuyCoursesPlugin') }}
                     </span>
                 </div>
@@ -516,7 +516,7 @@
                 <h2 class="text-lg font-semibold text-gray-90">
                     {{ 'CecabankConfig'|get_plugin_lang('BuyCoursesPlugin') }}
                 </h2>
-                <p class="text-sm text-gray-50">
+                <p class="text-sm text-gray-90">
                     {{ 'CecabankSettingsHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                 </p>
             </div>

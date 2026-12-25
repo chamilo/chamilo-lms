@@ -206,7 +206,7 @@ function c2_style_plugin_settings_form_html(string $html): string
                 'mt-2',
                 'block',
                 'text-sm',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -252,7 +252,7 @@ function c2_style_plugin_settings_form_html(string $html): string
                 'font-semibold',
                 'uppercase',
                 'tracking-wide',
-                'text-gray-50',
+                'text-gray-90',
             ]);
         }
     }
@@ -654,7 +654,7 @@ $content = '
 <div class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
     <section class="rounded-lg border border-gray-30 bg-white p-6 shadow-sm">
         <div class="flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-start lg:justify-between">
-            <p class="text-body-1 text-gray-50">'.$pluginSummaryText.'</p>
+            <p class="text-body-1 text-gray-90">'.$pluginSummaryText.'</p>
             <div class="badge badge--default">
                 '.htmlspecialchars(get_lang('Plugins'), ENT_QUOTES, 'UTF-8').'
             </div>
@@ -662,7 +662,7 @@ $content = '
 
         <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-lg border border-gray-30 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Name'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -671,7 +671,7 @@ $content = '
             </div>
 
             <div class="rounded-lg border border-gray-30 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Status'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2">
@@ -682,7 +682,7 @@ $content = '
             </div>
 
             <div class="rounded-lg border border-gray-30 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Settings'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -691,7 +691,7 @@ $content = '
             </div>
 
             <div class="rounded-lg border border-gray-30 bg-support-2 p-4">
-                <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                     '.htmlspecialchars(get_lang('Configuration'), ENT_QUOTES, 'UTF-8').'
                 </div>
                 <div class="mt-2 text-base font-semibold text-gray-90">
@@ -709,7 +709,7 @@ if ($hasEditableFields && '' !== trim($styledFormHtml)) {
 } else {
     $content .= '
     <section class="rounded-lg border border-gray-30 bg-white p-6 shadow-sm">
-        <div class="rounded-lg border border-info/20 bg-support-2 px-4 py-4 text-sm text-gray-90">
+        <div class="rounded-lg border border-info-border bg-support-2 px-4 py-4 text-sm text-gray-90">
             <div class="flex items-start gap-3">
                 <div class="mt-0.5 text-primary">
                     <em class="fa fa-info-circle text-lg"></em>

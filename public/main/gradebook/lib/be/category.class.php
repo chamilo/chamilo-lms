@@ -2698,7 +2698,7 @@ class Category implements GradebookItem
         return "
         <section class='mx-auto max-w-5xl p-4'>
             <div class='rounded-2xl bg-white ring-1 ring-gray-20 shadow-sm p-6'>
-                <h3 class='text-center text-xl font-semibold text-gray-900'>
+                <h3 class='text-center text-xl font-semibold text-gray-90'>
                     ".get_lang('You can now download your certificate by clicking here')."
                 </h3>
                 <div class='mt-4 flex flex-wrap items-center justify-center gap-3'>

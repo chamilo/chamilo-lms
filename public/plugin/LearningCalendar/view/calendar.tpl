@@ -7,7 +7,7 @@
                 </div>
                 <h1 class="mt-1 text-2xl font-semibold text-gray-90">{{ header }}</h1>
                 {% if description %}
-                    <div class="mt-2 max-w-4xl text-sm text-gray-50">
+                    <div class="mt-2 max-w-4xl text-sm text-gray-90">
                         {{ description|raw }}
                     </div>
                 {% endif %}
@@ -15,11 +15,11 @@
 
             <div class="grid min-w-64 grid-cols-2 gap-3 text-sm">
                 <div class="rounded-xl bg-gray-15 p-3">
-                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'Total hours'|get_lang }}</div>
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'Total hours'|get_lang }}</div>
                     <div class="mt-1 text-xl font-bold text-gray-90">{{ total_hours }}</div>
                 </div>
                 <div class="rounded-xl bg-gray-15 p-3">
-                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">{{ 'Minutes per day'|get_lang }}</div>
+                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">{{ 'Minutes per day'|get_lang }}</div>
                     <div class="mt-1 text-xl font-bold text-gray-90">{{ minutes_per_day }}</div>
                 </div>
             </div>
@@ -30,7 +30,7 @@
         <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <div>
                 <h2 class="text-xl font-semibold text-gray-90">{{ 'Calendar'|get_lang }}</h2>
-                <p class="mt-1 text-sm text-gray-50">{{ calendar_help }}</p>
+                <p class="mt-1 text-sm text-gray-90">{{ calendar_help }}</p>
             </div>
 
             <div class="flex flex-wrap gap-3 text-sm">
@@ -38,7 +38,7 @@
                     <div class="flex items-center gap-2 rounded-full border border-gray-25 bg-gray-15 px-3 py-1.5">
                         <span class="learning-calendar-legend-color learning-calendar-legend-color--{{ event.color }}"></span>
                         <span
-                            class="font-medium text-gray-70"
+                            class="font-medium text-gray-90"
                             dir="auto"
                         >{{ event.title }}</span>
                     </div>
@@ -46,7 +46,7 @@
             </div>
         </div>
 
-        <div class="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-800">
+        <div class="mb-4 rounded-xl border border-info-border bg-info-light p-4 text-sm text-gray-90">
             <div class="font-semibold">{{ calendar_cycle_help }}</div>
             <div class="mt-1">{{ calendar_range_help }}</div>
         </div>

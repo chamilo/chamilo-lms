@@ -90,7 +90,7 @@
 
     .p-toast-icon-close {
       @apply flex items-center justify-center overflow-hidden relative w-8 h-8 rounded-lg bg-transparent transition-none outline-none
-        hover:bg-white/50
+        hover:bg-overlay
         focus-visible:outline-none shadow-none;
 
       &.p-link {

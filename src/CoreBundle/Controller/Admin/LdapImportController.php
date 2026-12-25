@@ -14,11 +14,14 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserLimitHelper;
 use Chamilo\CoreBundle\Helpers\LdapAuthenticatorHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\Authenticator\Ldap\LdapAuthenticator;
-use CourseManager;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -37,7 +40,6 @@ use Throwable;
 
 use const COURSE_RELATION_TYPE_RRHH;
 use const PHP_SESSION_ACTIVE;
-use const STUDENT;
 
 #[IsGranted('ROLE_ADMIN')]
 #[Route('/admin/ldap-import-data', name: 'admin_ldap_import_')]
@@ -52,6 +54,10 @@ final class LdapImportController extends AbstractController
         private readonly LdapAuthenticator $authenticator,
         private readonly UserRepository $users,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly CourseUserLimitHelper $courseUserLimitHelper,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     #[Route('', name: 'options', methods: ['GET'], priority: 10)]
@@ -200,10 +206,10 @@ final class LdapImportController extends AbstractController
                     }
                     if ($course) {
                         $courseId = (int) $course->getId();
-                        $limit = CourseManager::getEffectiveUsersPerCourseLimit($courseId);
-                        if (($user && CourseManager::wouldOperationExceedUsersPerCourseLimit($courseId, [(int) $user->getId()]))
-                            || (!$user && $limit > 0 && CourseManager::countStudentsForUsersPerCourseLimit($courseId) >= $limit)) {
-                            $results[] = array_replace($row, ['enrollment' => 'error', 'message' => CourseManager::getUsersPerCourseLimitCancelMessage($courseId)]);
+                        $limit = $this->courseUserLimitHelper->getLimit($courseId);
+                        if (($user && $this->courseUserLimitHelper->wouldExceed($courseId, [(int) $user->getId()]))
+                            || (!$user && $limit > 0 && $this->courseUserLimitHelper->countStudents($courseId) >= $limit)) {
+                            $results[] = array_replace($row, ['enrollment' => 'error', 'message' => $this->courseUserLimitHelper->getExceededMessage($courseId)]);
 
                             continue;
                         }
@@ -222,9 +228,9 @@ final class LdapImportController extends AbstractController
                     }
                     if ($course) {
                         // Keep the existing enrollment lifecycle, limits, events and configured notifications.
-                        $result = CourseManager::subscribeUser((int) $user->getId(), (int) $course->getId(), STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                        $row['enrollment'] = \is_array($result) && !empty($result['ok']) ? 'enrolled' : 'error';
-                        $row['message'] = \is_array($result) ? (string) ($result['message'] ?? '') : '';
+                        $result = $this->courseSubscriptions->subscribe((int) $user->getId(), (int) $course->getId());
+                        $row['enrollment'] = $result->done ? 'enrolled' : 'error';
+                        $row['message'] = $result->message;
                     }
                 } catch (Throwable) {
                     if ($transaction) {
@@ -380,8 +386,8 @@ final class LdapImportController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin() || api_is_student_view_active()
-            || (api_is_session_admin() && 'true' === api_get_setting('limit_session_admin_role'))
+            || !$this->userHelper->isPlatformAdmin() || api_is_student_view_active()
+            || ($this->userHelper->hasRole('ROLE_SESSION_MANAGER') && 'true' === $this->settingsManager->getSetting('limit_session_admin_role', true))
             || api_get_course_int_id() > 0 || api_get_session_id() > 0 || api_get_group_id() > 0) {
             throw $this->createAccessDeniedException();
         }

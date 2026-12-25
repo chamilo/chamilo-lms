@@ -7,8 +7,8 @@
 {% set back_url = url('index') ~ 'plugin/BuyCourses/src/service_catalog.php' %}
 {% endif %}
 
-{% set couponFormShell = 'rounded-2xl border border-gray-25 bg-white p-5 shadow-sm [&_form]:space-y-4 [&_.form-group]:mb-0 [&_.form-group]:space-y-2 [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-semibold [&_label]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:block [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:w-full [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:rounded-xl [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:border-gray-25 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:bg-white [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:text-sm [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:shadow-sm [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:placeholder:text-gray-50 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:focus:border-primary [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:focus:ring-primary [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-success [&_button]:px-4 [&_button]:py-2.5 [&_button]:text-sm [&_button]:font-semibold [&_button]:text-white [&_button]:shadow-sm [&_button]:transition [&_button]:hover:opacity-90 [&_button]:focus:outline-none [&_button]:focus:ring-2 [&_button]:focus:ring-success/30 [&_button]:focus:ring-offset-2 [&_input[type=submit]]:inline-flex [&_input[type=submit]]:items-center [&_input[type=submit]]:justify-center [&_input[type=submit]]:gap-2 [&_input[type=submit]]:rounded-xl [&_input[type=submit]]:bg-success [&_input[type=submit]]:px-4 [&_input[type=submit]]:py-2.5 [&_input[type=submit]]:text-sm [&_input[type=submit]]:font-semibold [&_input[type=submit]]:text-white [&_input[type=submit]]:shadow-sm [&_input[type=submit]]:transition [&_input[type=submit]]:hover:opacity-90 [&_input[type=submit]]:focus:outline-none [&_input[type=submit]]:focus:ring-2 [&_input[type=submit]]:focus:ring-success/30 [&_input[type=submit]]:focus:ring-offset-2 [&_.form_required]:hidden [&_small]:hidden [&_.help-block]:mt-2 [&_.help-block]:block [&_.help-block]:text-sm [&_.help-block]:text-gray-50 [&_.col-sm-2]:w-full [&_.col-sm-3]:w-full [&_.col-sm-7]:w-full [&_.col-sm-8]:w-full [&_.col-sm-10]:w-full [&_.col-sm-11]:w-full' %}
-{% set paymentFormShell = 'rounded-2xl border border-gray-25 bg-white p-5 shadow-sm [&_form]:space-y-4 [&_.form-group]:mb-0 [&_.form-group]:space-y-3 [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-semibold [&_label]:text-gray-90 [&_.radio]:space-y-3 [&_.radio]:rounded-2xl [&_.radio]:border [&_.radio]:border-gray-25 [&_.radio]:bg-support-2 [&_.radio]:p-4 [&_.radio]:text-sm [&_.radio]:text-gray-90 [&_input[type=radio]]:me-2 [&_input[type=radio]]:h-4 [&_input[type=radio]]:w-4 [&_input[type=radio]]:border-gray-25 [&_input[type=radio]]:text-primary [&_input[type=radio]]:focus:ring-primary [&_.alert]:rounded-2xl [&_.alert]:border [&_.alert]:border-info/20 [&_.alert]:bg-support-2 [&_.alert]:px-4 [&_.alert]:py-3 [&_.alert]:text-sm [&_.alert]:text-gray-90 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:px-4 [&_button]:py-2.5 [&_button]:text-sm [&_button]:font-semibold [&_button]:text-white [&_button]:shadow-sm [&_button]:transition [&_button]:hover:opacity-90 [&_button]:focus:outline-none [&_button]:focus:ring-2 [&_button]:focus:ring-primary/30 [&_button]:focus:ring-offset-2 [&_input[type=submit]]:inline-flex [&_input[type=submit]]:items-center [&_input[type=submit]]:justify-center [&_input[type=submit]]:gap-2 [&_input[type=submit]]:rounded-xl [&_input[type=submit]]:bg-primary [&_input[type=submit]]:px-4 [&_input[type=submit]]:py-2.5 [&_input[type=submit]]:text-sm [&_input[type=submit]]:font-semibold [&_input[type=submit]]:text-white [&_input[type=submit]]:shadow-sm [&_input[type=submit]]:transition [&_input[type=submit]]:hover:opacity-90 [&_input[type=submit]]:focus:outline-none [&_input[type=submit]]:focus:ring-2 [&_input[type=submit]]:focus:ring-primary/30 [&_input[type=submit]]:focus:ring-offset-2 [&_.form_required]:hidden [&_small]:hidden [&_.help-block]:mt-2 [&_.help-block]:block [&_.help-block]:text-sm [&_.help-block]:text-gray-50 [&_.col-sm-2]:w-full [&_.col-sm-3]:w-full [&_.col-sm-7]:w-full [&_.col-sm-8]:w-full [&_.col-sm-10]:w-full [&_.col-sm-11]:w-full' %}
+{% set couponFormShell = 'rounded-2xl border border-gray-25 bg-white p-5 shadow-sm [&_form]:space-y-4 [&_.form-group]:mb-0 [&_.form-group]:space-y-2 [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-semibold [&_label]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:block [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:w-full [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:rounded-xl [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:border-gray-25 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:bg-white [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:text-sm [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:text-gray-90 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:shadow-sm [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:placeholder:text-gray-50 [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:focus:border-primary [&_input:not([type=radio]):not([type=checkbox]):not([type=hidden])]:focus:ring-primary [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-success [&_button]:px-4 [&_button]:py-2.5 [&_button]:text-sm [&_button]:font-semibold [&_button]:text-white [&_button]:shadow-sm [&_button]:transition [&_button]:hover:opacity-90 [&_button]:focus:outline-none [&_button]:focus:ring-2 [&_button]:focus:ring-success-border [&_button]:focus:ring-offset-2 [&_input[type=submit]]:inline-flex [&_input[type=submit]]:items-center [&_input[type=submit]]:justify-center [&_input[type=submit]]:gap-2 [&_input[type=submit]]:rounded-xl [&_input[type=submit]]:bg-success [&_input[type=submit]]:px-4 [&_input[type=submit]]:py-2.5 [&_input[type=submit]]:text-sm [&_input[type=submit]]:font-semibold [&_input[type=submit]]:text-white [&_input[type=submit]]:shadow-sm [&_input[type=submit]]:transition [&_input[type=submit]]:hover:opacity-90 [&_input[type=submit]]:focus:outline-none [&_input[type=submit]]:focus:ring-2 [&_input[type=submit]]:focus:ring-success-border [&_input[type=submit]]:focus:ring-offset-2 [&_.form_required]:hidden [&_small]:hidden [&_.help-block]:mt-2 [&_.help-block]:block [&_.help-block]:text-sm [&_.help-block]:text-gray-90 [&_.col-sm-2]:w-full [&_.col-sm-3]:w-full [&_.col-sm-7]:w-full [&_.col-sm-8]:w-full [&_.col-sm-10]:w-full [&_.col-sm-11]:w-full' %}
+{% set paymentFormShell = 'rounded-2xl border border-gray-25 bg-white p-5 shadow-sm [&_form]:space-y-4 [&_.form-group]:mb-0 [&_.form-group]:space-y-3 [&_label]:mb-2 [&_label]:block [&_label]:text-sm [&_label]:font-semibold [&_label]:text-gray-90 [&_.radio]:space-y-3 [&_.radio]:rounded-2xl [&_.radio]:border [&_.radio]:border-gray-25 [&_.radio]:bg-support-2 [&_.radio]:p-4 [&_.radio]:text-sm [&_.radio]:text-gray-90 [&_input[type=radio]]:me-2 [&_input[type=radio]]:h-4 [&_input[type=radio]]:w-4 [&_input[type=radio]]:border-gray-50 [&_input[type=radio]]:text-primary [&_input[type=radio]]:focus:ring-primary [&_.alert]:rounded-2xl [&_.alert]:border [&_.alert]:border-info-border [&_.alert]:bg-support-2 [&_.alert]:px-4 [&_.alert]:py-3 [&_.alert]:text-sm [&_.alert]:text-gray-90 [&_button]:inline-flex [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:px-4 [&_button]:py-2.5 [&_button]:text-sm [&_button]:font-semibold [&_button]:text-white [&_button]:shadow-sm [&_button]:transition [&_button]:hover:opacity-90 [&_button]:focus:outline-none [&_button]:focus:ring-2 [&_button]:focus:ring-primary-border [&_button]:focus:ring-offset-2 [&_input[type=submit]]:inline-flex [&_input[type=submit]]:items-center [&_input[type=submit]]:justify-center [&_input[type=submit]]:gap-2 [&_input[type=submit]]:rounded-xl [&_input[type=submit]]:bg-primary [&_input[type=submit]]:px-4 [&_input[type=submit]]:py-2.5 [&_input[type=submit]]:text-sm [&_input[type=submit]]:font-semibold [&_input[type=submit]]:text-white [&_input[type=submit]]:shadow-sm [&_input[type=submit]]:transition [&_input[type=submit]]:hover:opacity-90 [&_input[type=submit]]:focus:outline-none [&_input[type=submit]]:focus:ring-2 [&_input[type=submit]]:focus:ring-primary-border [&_input[type=submit]]:focus:ring-offset-2 [&_.form_required]:hidden [&_small]:hidden [&_.help-block]:mt-2 [&_.help-block]:block [&_.help-block]:text-sm [&_.help-block]:text-gray-90 [&_.col-sm-2]:w-full [&_.col-sm-3]:w-full [&_.col-sm-7]:w-full [&_.col-sm-8]:w-full [&_.col-sm-10]:w-full [&_.col-sm-11]:w-full' %}
 
 <div class="mx-auto w-full space-y-6 px-4 py-6 sm:px-6 lg:px-8">
     <section class="rounded-3xl border border-gray-25 bg-white p-6 shadow-sm">
@@ -22,7 +22,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ 'PaymentMethods'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'ProcessIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -31,7 +31,7 @@
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a
                         href="{{ back_url }}"
-                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                        class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                         title="{{ 'Back'|get_lang }}"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
@@ -71,7 +71,7 @@
                         {% if buying_course %}
                         {% if buy_course.tax_enable %}
                         <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -80,7 +80,7 @@
                         </div>
 
                         <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ buy_course.tax_name }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -91,7 +91,7 @@
 
                         {% if buy_course.item.has_coupon %}
                         <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'DiscountAmount'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -100,8 +100,8 @@
                         </div>
                         {% endif %}
 
-                        <div class="rounded-2xl border border-primary/20 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <div class="rounded-2xl border border-primary-border bg-support-2 p-4">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Total'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-xl font-semibold text-gray-90">
@@ -111,7 +111,7 @@
                         {% elseif buying_session %}
                         {% if buy_session.tax_enable %}
                         <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -120,7 +120,7 @@
                         </div>
 
                         <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ buy_session.tax_name }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -131,7 +131,7 @@
 
                         {% if buy_session.item.has_coupon %}
                         <div class="rounded-2xl border border-gray-25 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'DiscountAmount'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-base font-semibold text-gray-90">
@@ -140,8 +140,8 @@
                         </div>
                         {% endif %}
 
-                        <div class="rounded-2xl border border-primary/20 bg-support-2 p-4">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                        <div class="rounded-2xl border border-primary-border bg-support-2 p-4">
+                            <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                 {{ 'Total'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
                             <div class="mt-1 text-xl font-semibold text-gray-90">
@@ -156,7 +156,7 @@
                             <h2 class="text-lg font-semibold text-gray-90">
                                 {{ 'DoYouHaveACoupon'|get_plugin_lang('BuyCoursesPlugin') }}
                             </h2>
-                            <p class="mt-1 text-sm text-gray-50">
+                            <p class="mt-1 text-sm text-gray-90">
                                 {{ 'CouponCodeHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                             </p>
                         </div>
@@ -226,7 +226,7 @@
                                 {% for teacher in buy_course.teachers %}
                                 <a
                                         href="{{ url('index') ~ 'main/social/profile.php?u=' ~ teacher.id }}"
-                                        class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-white px-3 py-2 text-sm font-medium text-gray-90 transition hover:border-primary/30 hover:text-primary"
+                                        class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-white px-3 py-2 text-sm font-medium text-gray-90 transition hover:border-primary-border hover:text-primary"
                                 >
                                     <em class="mdi mdi-account"></em>
                                     {{ teacher.name }}
@@ -286,7 +286,7 @@
                                                 {% for coach in session_course.coaches %}
                                                 <a
                                                         href="{{ url('index') ~ 'main/social/profile.php?u=' ~ coach.id }}"
-                                                        class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-support-2 px-3 py-2 text-sm font-medium text-gray-90 transition hover:border-primary/30 hover:text-primary"
+                                                        class="inline-flex items-center gap-2 rounded-full border border-gray-25 bg-support-2 px-3 py-2 text-sm font-medium text-gray-90 transition hover:border-primary-border hover:text-primary"
                                                 >
                                                     <em class="mdi mdi-account"></em>
                                                     {{ coach.name }}
@@ -311,7 +311,7 @@
                     <h2 class="text-lg font-semibold text-gray-90">
                         {{ 'PaymentMethods'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h2>
-                    <p class="mt-1 text-sm text-gray-50">
+                    <p class="mt-1 text-sm text-gray-90">
                         {{ 'PaymentMethodHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>

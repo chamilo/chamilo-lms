@@ -50,7 +50,7 @@
 
       <p
         v-if="isAllowedToEdit && documentAutoLaunch === 1"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{
           t(
@@ -61,21 +61,21 @@
 
       <p
         v-if="isAllowedToEdit && (exerciseAutoLaunch === 1 || exerciseAutoLaunch === 2)"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{ exerciseAutoLaunchMessage }}
       </p>
 
       <p
         v-if="isAllowedToEdit && (lpAutoLaunch === 1 || lpAutoLaunch === 2)"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{ lpAutoLaunchMessage }}
       </p>
 
       <p
         v-if="isAllowedToEdit && (forumAutoLaunch === 1 || forumAutoLaunch === 2)"
-        class="text-sm text-gray-600"
+        class="text-sm text-gray-90"
       >
         {{
           t(
@@ -109,70 +109,67 @@
         </div>
 
         <div class="course-home__tools-area">
-          <div
+          <SectionHeader
             v-if="isAllowedToEdit"
-            class="section-header section-header--h6"
+            :show-student-view-button="false"
+            :title="t('Tools')"
+            size="6"
           >
-            <h6 v-text="t('Tools')" />
-
-            <div class="ms-auto">
-              <BaseToggleButton
-                :disabled="
-                  isCourseLoading ||
-                  courseToolsLoadError ||
-                  isSorting ||
-                  isCustomizing ||
-                  !allowEditToolVisibilityInSession
-                "
-                :model-value="false"
-                :off-label="t('Show all')"
-                :on-label="t('Show all')"
-                class="ms-auto"
-                off-icon="eye-on"
-                on-icon="eye-on"
-                size="small"
-                without-borders
-                @click="onClickShowAll"
-              />
-              <BaseToggleButton
-                :disabled="
-                  isCourseLoading ||
-                  courseToolsLoadError ||
-                  isSorting ||
-                  isCustomizing ||
-                  !allowEditToolVisibilityInSession
-                "
-                :model-value="false"
-                :off-label="t('Hide all')"
-                :on-label="t('Hide all')"
-                off-icon="eye-off"
-                on-icon="eye-off"
-                size="small"
-                without-borders
-                @click="onClickHideAll"
-              />
-              <BaseToggleButton
-                v-model="isSorting"
-                :disabled="isCourseLoading || courseToolsLoadError || isCustomizing"
-                :off-label="t('Sort')"
-                :on-label="t('Sort')"
-                off-icon="swap-vertical"
-                on-icon="swap-vertical"
-                size="small"
-                without-borders
-              />
-              <BaseToggleButton
-                v-model="isCustomizing"
-                :disabled="isCourseLoading || courseToolsLoadError || isSorting || !!session?.id"
-                :off-label="t('Customize')"
-                :on-label="t('Customize')"
-                off-icon="customize"
-                on-icon="customize"
-                size="small"
-                without-borders
-              />
-            </div>
-          </div>
+            <BaseToggleButton
+              :disabled="
+                isCourseLoading ||
+                courseToolsLoadError ||
+                isSorting ||
+                isCustomizing ||
+                !allowEditToolVisibilityInSession
+              "
+              :model-value="false"
+              :off-label="t('Show all')"
+              :on-label="t('Show all')"
+              off-icon="eye-on"
+              on-icon="eye-on"
+              size="small"
+              without-borders
+              @click="onClickShowAll"
+            />
+            <BaseToggleButton
+              :disabled="
+                isCourseLoading ||
+                courseToolsLoadError ||
+                isSorting ||
+                isCustomizing ||
+                !allowEditToolVisibilityInSession
+              "
+              :model-value="false"
+              :off-label="t('Hide all')"
+              :on-label="t('Hide all')"
+              off-icon="eye-off"
+              on-icon="eye-off"
+              size="small"
+              without-borders
+              @click="onClickHideAll"
+            />
+            <BaseToggleButton
+              v-model="isSorting"
+              :disabled="isCourseLoading || courseToolsLoadError || isCustomizing"
+              :off-label="t('Sort')"
+              :on-label="t('Sort')"
+              off-icon="swap-vertical"
+              on-icon="swap-vertical"
+              size="small"
+              without-borders
+            />
+            <BaseToggleButton
+              v-model="isCustomizing"
+              :disabled="isCourseLoading || courseToolsLoadError || isSorting || !!session?.id"
+              :off-label="t('Customize')"
+              :on-label="t('Customize')"
+              off-icon="customize"
+              on-icon="customize"
+              size="small"
+              without-borders
+            />
+          </SectionHeader>
 
           <div
             v-if="courseToolsLoadError && !isCourseLoading"
@@ -278,20 +275,14 @@
               class="block w-full"
               @change="onCustomizeIconChange"
             />
-            <p class="mt-1 text-xs text-gray-600">{{ t("SVG only (maximum 256 KB)") }}</p>
+            <p class="mt-1 text-xs text-gray-90">{{ t("SVG only (maximum 256 KB)") }}</p>
           </div>
-          <p
-            v-if="customizeError"
-            role="alert"
-            class="text-red-600 text-sm"
-          >
-            {{ customizeError }}
-          </p>
         </form>
         <template #footer>
           <BaseButton
             :label="t('Save')"
             icon="save"
+            type="success"
             :is-loading="isSavingCustomization"
             :disabled="isSavingCustomization || !customToolTitle.trim()"
             @click="saveToolCustomization"
@@ -382,7 +373,6 @@ const showCustomizeDialog = ref(false)
 const selectedTool = ref(null)
 const customToolTitle = ref("")
 const customToolIcon = ref(null)
-const customizeError = ref("")
 const isSavingCustomization = ref(false)
 
 function openCustomizeDialog(tool) {
@@ -391,7 +381,6 @@ function openCustomizeDialog(tool) {
   selectedTool.value = tool
   customToolTitle.value = tool.customTitle || t(tool.tool.titleToShow)
   customToolIcon.value = null
-  customizeError.value = ""
   showCustomizeDialog.value = true
 }
 
@@ -402,7 +391,6 @@ function onCustomizeIconChange(event) {
 async function saveToolCustomization() {
   if (!selectedTool.value || isSavingCustomization.value) return
 
-  customizeError.value = ""
   isSavingCustomization.value = true
 
   try {
@@ -423,7 +411,7 @@ async function saveToolCustomization() {
     courseHomeToolsStore.invalidate(course.value.id, 0, "view")
     showCustomizeDialog.value = false
   } catch (error) {
-    customizeError.value = error?.response?.data?.detail || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || t("An error occurred"))
   } finally {
     isSavingCustomization.value = false
   }

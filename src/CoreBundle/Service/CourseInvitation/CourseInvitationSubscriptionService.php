@@ -10,17 +10,22 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseInvitation;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
-use CourseManager;
+use Chamilo\CoreBundle\Service\Enrollment\CourseSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use RuntimeException;
-use SessionManager;
 
 /**
  * Shared subscribe step for both registration invitations and existing-user
- * login-and-join invitations. Keeps CourseManager / SessionManager usage in
- * one place so the two accept paths cannot drift.
+ * login-and-join invitations. Keeps the subscription in one
+ * place so the two accept paths cannot drift.
  */
 final class CourseInvitationSubscriptionService
 {
+    public function __construct(
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly CourseSubscriptionWriter $courseSubscriptions,
+    ) {}
+
     public function subscribe(User $user, CourseInvitation $invitation): void
     {
         $userId = (int) $user->getId();
@@ -28,26 +33,13 @@ final class CourseInvitationSubscriptionService
         $course = $invitation->getCourse();
 
         if (null !== $session) {
-            SessionManager::subscribeUsersToSession(
-                (int) $session->getId(),
-                [$userId],
-                SESSION_VISIBLE_READ_ONLY,
-                false,
-            );
+            $this->sessionSubscriptions->subscribeStudents((int) $session->getId(), [$userId], Session::READ_ONLY);
 
             return;
         }
 
         if (null !== $course) {
-            CourseManager::subscribeUser(
-                $userId,
-                (int) $course->getId(),
-                STUDENT,
-                0,
-                0,
-                true,
-                ['flash' => false, 'result' => true],
-            );
+            $this->courseSubscriptions->subscribe($userId, (int) $course->getId());
 
             return;
         }

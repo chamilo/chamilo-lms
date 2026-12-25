@@ -15,7 +15,15 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\RowLock;
+use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
+use Chamilo\CoreBundle\Service\Session\SessionCategoryWriter;
+use Chamilo\CoreBundle\Service\Session\SessionWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
+use DateTime;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
@@ -46,6 +54,13 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly AccessUrlHelper $accessUrls,
         private readonly AccessUrlRepository $urls,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UserHelper $userHelper,
+        private readonly SessionAccessHelper $sessionAccessHelper,
+        private readonly SessionRepository $sessionRepository,
+        private readonly SessionSubscriptionWriter $sessionSubscriptions,
+        private readonly SessionWriter $sessionWriter,
+        private readonly SessionCategoryWriter $categoryWriter,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -99,9 +114,9 @@ final class SessionCategoryAdminController extends AbstractController
             if ('' === $name) {
                 throw new InvalidArgumentException('Please give a name to the sessions category');
             }
-            $start = $this->dateParts($payload['date_start'] ?? null, false);
-            $end = $this->dateParts($payload['date_end'] ?? null, true);
-            if ($end !== [0, 0, 0] && $start >= $end) {
+            $start = $this->date($payload['date_start'] ?? null, 'Invalid start date was given.');
+            $end = empty($payload['date_end']) ? null : $this->date($payload['date_end'], 'Invalid end date was given.');
+            if (null !== $end && $start >= $end) {
                 throw new InvalidArgumentException('The first date should be before the end date');
             }
             if ($id) {
@@ -114,16 +129,13 @@ final class SessionCategoryAdminController extends AbstractController
                         throw new ConflictHttpException('Shared sessions cannot be modified from this form.');
                     }
                 }
-                $result = SessionManager::edit_category_session($id, $name, ...[...$start, ...$end]);
-                if (true !== $result) {
-                    throw new InvalidArgumentException((string) $result);
+                $entity = $this->em->find(SessionCategory::class, $id);
+                if (null === $entity) {
+                    throw new ConflictHttpException('The selection has changed. Reload before saving.');
                 }
+                $this->categoryWriter->update($entity, $name, $start, $end);
             } else {
-                $result = SessionManager::create_category_session($name, ...[...$start, ...$end]);
-                if (!is_numeric($result) || (int) $result <= 0) {
-                    throw new InvalidArgumentException((string) $result);
-                }
-                $id = (int) $result;
+                $id = (int) $this->categoryWriter->create($url, $name, $start, $end)->getId();
             }
 
             return $this->response(['id' => $id]);
@@ -151,7 +163,7 @@ final class SessionCategoryAdminController extends AbstractController
         $assigned = [];
         foreach ($rows as $row) {
             $sessionId = (int) $row['id'];
-            if (!SessionManager::canManageSessionId($sessionId)) {
+            if (!$this->sessionAccessHelper->canManageId($sessionId)) {
                 continue;
             }
             $item = ['id' => $sessionId, 'title' => $row['title'], 'categoryId' => null === $row['categoryId'] ? null : (int) $row['categoryId']];
@@ -217,8 +229,8 @@ final class SessionCategoryAdminController extends AbstractController
             if ([] === array_diff(array_merge($members, $addIds), $removed)) {
                 throw new InvalidArgumentException('Select category and sessions');
             }
-            SessionManager::setSessionsCategory($removed, null);
-            SessionManager::setSessionsCategory($addIds, $id);
+            $this->sessionSubscriptions->setCategory($removed, null);
+            $this->sessionSubscriptions->setCategory($addIds, $id);
 
             return $this->response(['success' => true]);
         });
@@ -278,9 +290,7 @@ final class SessionCategoryAdminController extends AbstractController
                         $session->setImage(null);
                         $this->em->flush();
                     }
-                    if (true !== SessionManager::delete($sessionId)) {
-                        throw new ConflictHttpException('The session operation did not complete.');
-                    }
+                    $this->sessionWriter->delete($session);
                 }
             }
             if ($cascade) {
@@ -290,8 +300,7 @@ final class SessionCategoryAdminController extends AbstractController
                     }
                 }
             }
-            // The helper otherwise ignores a failed session deletion. Only invoke the non-cascading variant.
-            SessionManager::delete_session_category($ids, false);
+            $this->categoryWriter->delete($ids);
 
             return $this->response(['success' => true]);
         });
@@ -305,7 +314,7 @@ final class SessionCategoryAdminController extends AbstractController
             || !$this->urls->isUrlActiveForUser($url, $actor)
             || ($this->urls->count([]) > 1 && $url->getUrl() !== $request->getSchemeAndHttpHost().'/')
             || api_get_user_id() !== $actor->getId() || api_get_current_access_url_id() !== $url->getId()
-            || !api_is_platform_admin(true) || ($requireList && !$this->canList())
+            || !$this->userHelper->isPlatformAdmin(true) || ($requireList && !$this->canList())
         ) {
             throw $this->createAccessDeniedException();
         }
@@ -315,7 +324,7 @@ final class SessionCategoryAdminController extends AbstractController
 
     private function canList(): bool
     {
-        return !api_is_session_admin() || 'true' !== api_get_setting('limit_session_admin_role');
+        return !$this->userHelper->hasRole('ROLE_SESSION_MANAGER') || 'true' !== $this->settingsManager->getSetting('limit_session_admin_role', true);
     }
 
     private function category(int $id, AccessUrl $url, bool $lock = false): array
@@ -348,11 +357,8 @@ final class SessionCategoryAdminController extends AbstractController
         if ($lock) {
             return array_map('intval', $this->em->getConnection()->fetchFirstColumn('SELECT id FROM session WHERE session_category_id = ? ORDER BY id'.$this->forUpdate(), [$id]));
         }
-        $rows = SessionManager::getSessionsOfCategory($id);
-        $ids = array_map('intval', array_column($rows, 'id'));
-        sort($ids, SORT_NUMERIC);
 
-        return $ids;
+        return $this->sessionRepository->getIdsByCategory($id);
     }
 
     private function exclusive(int $id, AccessUrl $url, bool $lock = false): bool
@@ -365,7 +371,7 @@ final class SessionCategoryAdminController extends AbstractController
     private function allManageable(array $ids, AccessUrl $url, bool $lock = false): bool
     {
         foreach ($ids as $id) {
-            if (!$this->exclusive($id, $url, $lock) || !SessionManager::canManageSessionId($id)) {
+            if (!$this->exclusive($id, $url, $lock) || !$this->sessionAccessHelper->canManageId($id)) {
                 return false;
             }
         }
@@ -390,16 +396,13 @@ final class SessionCategoryAdminController extends AbstractController
         }
     }
 
-    private function dateParts(mixed $value, bool $optional): array
+    private function date(mixed $value, string $error): DateTime
     {
-        if ($optional && (null === $value || '' === $value)) {
-            return [0, 0, 0];
-        }
         if (!\is_string($value) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $parts) || (int) $parts[1] < 1000 || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
-            throw new InvalidArgumentException($optional ? 'Invalid end date was given.' : 'Invalid start date was given.');
+            throw new InvalidArgumentException($error);
         }
 
-        return [(int) $parts[1], (int) $parts[2], (int) $parts[3]];
+        return new DateTime($value);
     }
 
     private function ids(mixed $value): array

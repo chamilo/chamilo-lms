@@ -10,13 +10,13 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ page_title }}
                     </h1>
-                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'PurchaseRemindersIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
             </div>
             <div class="flex flex-col gap-3 sm:flex-row">
-                <a href="{{ back_url }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary">
+                <a href="{{ back_url }}" class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary">
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
                 </a>
@@ -27,7 +27,7 @@
             </div>
         </div>
         {% if feature_enabled and cron_is_stale %}
-            <div class="mt-6 rounded-2xl border border-warning/30 bg-warning/10 p-4 text-sm leading-6 text-gray-90" role="alert">
+            <div class="mt-6 rounded-2xl border border-warning-border bg-warning-light p-4 text-sm leading-6 text-gray-90" role="alert">
                 {{ 'PurchaseRemindersCronMissing'|get_plugin_lang('BuyCoursesPlugin')|format(cron_command) }}
             </div>
         {% endif %}
@@ -44,7 +44,7 @@
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
-                <thead class="bg-support-2 text-xs uppercase tracking-wide text-gray-50">
+                <thead class="bg-support-2 text-xs uppercase tracking-wide text-gray-90">
                     <tr>
                         <th class="px-6 py-3">{{ 'PurchaseReminderDaysAfter'|get_plugin_lang('BuyCoursesPlugin') }}</th>
                         <th class="px-6 py-3">{{ 'PurchaseReminderDiscountType'|get_plugin_lang('BuyCoursesPlugin') }}</th>
@@ -56,7 +56,7 @@
                 <tbody>
                     {% if reminder_list is empty %}
                         <tr>
-                            <td colspan="5" class="px-6 py-8 text-center text-gray-50">
+                            <td colspan="5" class="px-6 py-8 text-center text-gray-90">
                                 {{ 'PurchaseReminderEmpty'|get_plugin_lang('BuyCoursesPlugin') }}
                             </td>
                         </tr>

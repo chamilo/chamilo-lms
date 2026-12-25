@@ -97,7 +97,7 @@ class FormValidator extends HTML_QuickForm
         }
 
         //Set Header template
-        $renderer->setHeaderTemplate(' <h1 class="text-h3 font-small text-gray-800 mb-4">{header}<hr /></h1>');
+        $renderer->setHeaderTemplate(' <h1 class="text-h3 font-small text-gray-90 mb-4">{header}<hr /></h1>');
 
         $required = '<span class="form_required">*</span> <small>'.get_lang('Required field').'</small>';
         if ((self::LAYOUT_INLINE === $layout || self::LAYOUT_BOX_SEARCH === $layout)) {
@@ -1659,7 +1659,7 @@ EOT;
         $this->addMultipleUploadJavascript($url, $inputName, $urlToRedirect);
 
         $this->addHtml('
-        <div class="description-upload text-sm text-gray-600 mb-3">
+        <div class="description-upload text-sm text-gray-90 mb-3">
             Click on the box below to select files from your computer (you can use CTRL + click to select multiple files), or drag and drop files directly over the box below.
         </div>
 
@@ -1669,13 +1669,13 @@ EOT;
             <input id="' . $inputName . '" type="file" name="files[]" multiple>
         </span>
 
-        <div id="dropzone" class="rounded-lg border border-dashed border-gray-300 bg-white hover:bg-gray-20 transition p-6 text-center cursor-pointer">
-            <div class="button-load text-gray-700">Click or drag and drop files here to upload</div>
+        <div id="dropzone" class="rounded-lg border border-dashed border-gray-30 bg-white hover:bg-gray-20 transition p-6 text-center cursor-pointer">
+            <div class="button-load text-gray-90">Click or drag and drop files here to upload</div>
         </div>
 
         <div id="upload-status" class="hidden mt-4">
-            <div class="flex items-center gap-2 text-sm text-gray-600">
-                <svg class="animate-spin h-4 w-4 text-gray-500" viewBox="0 0 24 24" fill="none">
+            <div class="flex items-center gap-2 text-sm text-gray-90">
+                <svg class="animate-spin h-4 w-4 text-gray-90" viewBox="0 0 24 24" fill="none">
                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4A4 4 0 008 12H4z"></path>
                 </svg>
@@ -1684,7 +1684,7 @@ EOT;
             </div>
         </div>
 
-        <div id="progress" class="progress w-full h-2 bg-gray-200 rounded mt-2 hidden">
+        <div id="progress" class="progress w-full h-2 bg-gray-20 rounded mt-2 hidden">
             <div class="progress-bar progress-bar-success h-2 w-0"></div>
         </div>
 

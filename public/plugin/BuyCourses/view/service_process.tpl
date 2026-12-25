@@ -30,7 +30,7 @@
                     <h1 class="text-2xl font-semibold tracking-tight text-gray-90 sm:text-3xl">
                         {{ 'PurchaseData'|get_plugin_lang('BuyCoursesPlugin') }}
                     </h1>
-                    <p class="max-w-3xl text-sm leading-6 text-gray-50">
+                    <p class="max-w-3xl text-sm leading-6 text-gray-90">
                         {{ 'ServiceProcessIntro'|get_plugin_lang('BuyCoursesPlugin') }}
                     </p>
                 </div>
@@ -39,7 +39,7 @@
             <div class="flex shrink-0">
                 <a
                     href="service_information.php?service_id={{ service.id }}"
-                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary/30 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-25 bg-white px-4 py-2.5 text-sm font-semibold text-gray-90 transition hover:border-primary-border hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2"
                 >
                     <em class="mdi mdi-arrow-left rtl:rotate-180"></em>
                     {{ 'Back'|get_lang }}
@@ -70,7 +70,7 @@
                                 </h2>
 
                                 {% if service.description %}
-                                    <div class="text-sm leading-7 text-gray-50">
+                                    <div class="text-sm leading-7 text-gray-90">
                                         {{ service.description|raw }}
                                     </div>
                                 {% endif %}
@@ -78,7 +78,7 @@
 
                             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                 <div class="rounded-2xl bg-support-2 p-4">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'Price'|get_plugin_lang('BuyCoursesPlugin') }}
                                     </div>
                                     <div class="mt-2 text-xl font-semibold text-gray-90">
@@ -87,7 +87,7 @@
                                 </div>
 
                                 <div class="rounded-2xl bg-support-2 p-4">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'AppliesTo'|get_plugin_lang('BuyCoursesPlugin') }}
                                     </div>
                                     <div class="mt-2 text-base font-semibold text-gray-90">
@@ -96,7 +96,7 @@
                                 </div>
 
                                 <div class="rounded-2xl bg-support-2 p-4">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-50">
+                                    <div class="text-xs font-semibold uppercase tracking-wide text-gray-90">
                                         {{ 'Duration'|get_lang }}
                                     </div>
                                     <div class="mt-2 text-base font-semibold text-gray-90">
@@ -105,7 +105,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid gap-3 text-sm text-gray-50">
+                            <div class="grid gap-3 text-sm text-gray-90">
                                 <div class="flex items-start gap-3">
                                     <span class="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-support-1 text-support-4">
                                         <em class="mdi mdi-account"></em>
@@ -152,20 +152,20 @@
             </article>
 
             {% if is_upgrade|default(false) and upgrade_offer %}
-                <article class="rounded-3xl border border-info/20 bg-support-2 p-6 shadow-sm lg:p-8">
+                <article class="rounded-3xl border border-info-border bg-support-2 p-6 shadow-sm lg:p-8">
                     <div class="flex items-start gap-4">
                         <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-white">
                             <em class="mdi mdi-arrow-up-bold-circle-outline text-xl"></em>
                         </span>
                         <div class="min-w-0">
                             <h2 class="text-lg font-semibold text-gray-90">{{ 'Upgrade'|get_plugin_lang('BuyCoursesPlugin') }}</h2>
-                            <p class="mt-1 text-sm text-gray-50">{{ 'UpgradeFromService'|get_plugin_lang('BuyCoursesPlugin')|format(upgrade_offer.source_service_name|e) }}</p>
+                            <p class="mt-1 text-sm text-gray-90">{{ 'UpgradeFromService'|get_plugin_lang('BuyCoursesPlugin')|format(upgrade_offer.source_service_name|e) }}</p>
                             <dl class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                                <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-50">{{ 'UpgradeRemainingDays'|get_plugin_lang('BuyCoursesPlugin')|format(upgrade_offer.remaining_days) }}</dt><dd class="mt-2 font-semibold text-gray-90">{{ upgrade_offer.source_date_end_formatted|default(upgrade_offer.source_date_end|default(''))|e }}</dd></div>
-                                <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-50">{{ 'UpgradeProratedCredit'|get_plugin_lang('BuyCoursesPlugin') }}</dt><dd class="mt-2 font-semibold text-success">- {{ upgrade_offer.credit_amount_formatted }}</dd></div>
-                                <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-50">{{ 'UpgradePriceToday'|get_plugin_lang('BuyCoursesPlugin') }}</dt><dd class="mt-2 font-semibold text-primary">{{ service.upgrade_total_price_formatted }}</dd></div>
+                                <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-90">{{ 'UpgradeRemainingDays'|get_plugin_lang('BuyCoursesPlugin')|format(upgrade_offer.remaining_days) }}</dt><dd class="mt-2 font-semibold text-gray-90">{{ upgrade_offer.source_date_end_formatted|default(upgrade_offer.source_date_end|default(''))|e }}</dd></div>
+                                <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-90">{{ 'UpgradeProratedCredit'|get_plugin_lang('BuyCoursesPlugin') }}</dt><dd class="mt-2 font-semibold text-success">- {{ upgrade_offer.credit_amount_formatted }}</dd></div>
+                                <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-90">{{ 'UpgradePriceToday'|get_plugin_lang('BuyCoursesPlugin') }}</dt><dd class="mt-2 font-semibold text-primary">{{ service.upgrade_total_price_formatted }}</dd></div>
                                 {% if upgrade_offer.source_recurring_enabled %}
-                                    <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-50">{{ 'UpgradeNextRenewalPrice'|get_plugin_lang('BuyCoursesPlugin') }}</dt><dd class="mt-2 font-semibold text-gray-90">{{ serviceBasePriceDisplay }}</dd></div>
+                                    <div class="rounded-2xl bg-white p-4"><dt class="text-xs font-semibold uppercase text-gray-90">{{ 'UpgradeNextRenewalPrice'|get_plugin_lang('BuyCoursesPlugin') }}</dt><dd class="mt-2 font-semibold text-gray-90">{{ serviceBasePriceDisplay }}</dd></div>
                                 {% endif %}
                             </dl>
                         </div>
@@ -179,7 +179,7 @@
                         <h2 class="text-xl font-semibold text-gray-90">
                             {{ 'DoYouHaveACoupon'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h2>
-                        <p class="text-sm leading-6 text-gray-50">
+                        <p class="text-sm leading-6 text-gray-90">
                             {{ 'ServiceCouponCodeHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                     </div>
@@ -196,7 +196,7 @@
                         <h2 class="text-xl font-semibold text-gray-90">
                             {{ 'PaymentMethods'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h2>
-                        <p class="text-sm leading-6 text-gray-50">
+                        <p class="text-sm leading-6 text-gray-90">
                             {{ 'ServicePaymentMethodHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                     </div>
@@ -215,7 +215,7 @@
                         <h2 class="text-lg font-semibold text-gray-90">
                             {{ 'ServiceProcessSummaryTitle'|get_plugin_lang('BuyCoursesPlugin') }}
                         </h2>
-                        <p class="text-sm leading-6 text-gray-50">
+                        <p class="text-sm leading-6 text-gray-90">
                             {{ 'ServiceProcessSummaryHelp'|get_plugin_lang('BuyCoursesPlugin') }}
                         </p>
                     </div>
@@ -278,7 +278,7 @@
                             <div class="text-sm font-semibold text-gray-90">
                                 {{ 'AppliesTo'|get_plugin_lang('BuyCoursesPlugin') }}
                             </div>
-                            <div class="mt-2 text-sm text-gray-50">
+                            <div class="mt-2 text-sm text-gray-90">
                                 {{ appliesToLabel }}
                             </div>
                         </div>
@@ -287,7 +287,7 @@
                             <div class="text-sm font-semibold text-gray-90">
                                 {{ 'Duration'|get_lang }}
                             </div>
-                            <div class="mt-2 text-sm text-gray-50">
+                            <div class="mt-2 text-sm text-gray-90">
                                 {{ durationLabel }}
                             </div>
                         </div>
@@ -296,7 +296,7 @@
                             <div class="text-sm font-semibold text-gray-90">
                                 {{ 'User'|get_lang }}
                             </div>
-                            <div class="mt-2 text-sm text-gray-50">
+                            <div class="mt-2 text-sm text-gray-90">
                                 {{ service.owner_name }}
                             </div>
                         </div>
@@ -310,12 +310,12 @@
 <script>
     $(function () {
         const inputClasses = 'block w-full rounded-xl border-gray-25 bg-white text-sm text-gray-90 shadow-sm placeholder:text-gray-50 focus:border-primary focus:ring-primary';
-        const primaryButtonClasses = 'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success/30 focus:ring-offset-2';
-        const secondaryButtonClasses = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2';
+        const primaryButtonClasses = 'inline-flex w-full items-center justify-center gap-2 rounded-xl bg-success px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-success-border focus:ring-offset-2';
+        const secondaryButtonClasses = 'inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primary-border focus:ring-offset-2';
         const alertBaseClasses = 'rounded-2xl border px-4 py-3 text-sm';
-        const alertInfoClasses = 'border-info/20 bg-support-2 text-gray-90';
-        const alertErrorClasses = 'border-danger/20 bg-danger/10 text-gray-90';
-        const alertSuccessClasses = 'border-success/20 bg-success/10 text-gray-90';
+        const alertInfoClasses = 'border-info-border bg-support-2 text-gray-90';
+        const alertErrorClasses = 'border-danger-border bg-danger-light text-gray-90';
+        const alertSuccessClasses = 'border-success-border bg-success-light text-gray-90';
 
         $('.buycourses-generated-form form').each(function () {
             const $form = $(this);
@@ -345,7 +345,7 @@
 
             $form.find('textarea').addClass('min-h-[120px]');
 
-            $form.find('input[type="radio"], input[type="checkbox"]').addClass('h-4 w-4 border-gray-25 text-primary focus:ring-primary');
+            $form.find('input[type="radio"], input[type="checkbox"]').addClass('h-4 w-4 border-gray-50 text-primary focus:ring-primary');
 
             $form.find('.radio, .checkbox').each(function () {
                 $(this).addClass('rounded-2xl border border-gray-25 bg-white px-4 py-3');

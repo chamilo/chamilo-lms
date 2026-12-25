@@ -277,14 +277,14 @@ class CatalogueController extends AbstractController
             }
 
             $typesWithOptions = [
-                ExtraField::FIELD_TYPE_SELECT,
-                ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-                ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-                ExtraField::FIELD_TYPE_TRIPLE_SELECT,
-                ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-                ExtraField::FIELD_TYPE_RADIO,
-                ExtraField::FIELD_TYPE_CHECKBOX,
-                ExtraField::FIELD_TYPE_TAG,
+                ExtraFieldEntity::FIELD_TYPE_SELECT,
+                ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE,
+                ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+                ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
+                ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+                ExtraFieldEntity::FIELD_TYPE_RADIO,
+                ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
+                ExtraFieldEntity::FIELD_TYPE_TAG,
             ];
 
             if (\in_array($type, $typesWithOptions, true)) {

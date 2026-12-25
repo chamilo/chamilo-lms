@@ -19,27 +19,27 @@ use Chamilo\CoreBundle\Entity\Tag;
 use Chamilo\CoreBundle\Entity\TrackEOnline;
 use Chamilo\CoreBundle\Entity\UserApiKey;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
-use Chamilo\CoreBundle\Security\TemporaryPasswordPolicy;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Entity\UserCareer;
 use Chamilo\CoreBundle\Entity\UserRelTag;
 use Chamilo\CoreBundle\Entity\UserRelUser;
-use Chamilo\CoreBundle\Event\AbstractEvent;
-use Chamilo\CoreBundle\Event\Events;
-use Chamilo\CoreBundle\Event\UserCreatedEvent;
-use Chamilo\CoreBundle\Event\UserDeletedEvent;
-use Chamilo\CoreBundle\Event\UserUpdatedEvent;
 use Chamilo\CoreBundle\Framework\Container;
-use Chamilo\CoreBundle\Repository\LanguageRepository;
-use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilter;
 use Chamilo\CoreBundle\Helpers\ExtraFieldFilterApplier;
 use Chamilo\CoreBundle\Helpers\NameConventionHelper;
+use Chamilo\CoreBundle\Service\User\NewUser;
+use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
+use Chamilo\CoreBundle\Service\User\UserAccountNotifier;
+use Chamilo\CoreBundle\Service\User\UserChanges;
+use Chamilo\CoreBundle\Service\User\UserDeleter;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
 use ChamiloSession as Session;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Types\Type;
 use Doctrine\ORM\QueryBuilder;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * This library provides functions for user management.
@@ -342,6 +342,19 @@ class UserManager
         Container::getUserRepository()->updateUser($user, true);
     }
 
+    private static function readSubmittedDateOfBirth(): ?DateTime
+    {
+        $submitted = (string) ($_POST['date_of_birth'] ?? '');
+        foreach (['Y-m-d', 'd/m/Y', 'd-m-Y'] as $format) {
+            $date = DateTime::createFromFormat($format, $submitted);
+            if (false !== $date) {
+                return $date;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Creates a new user for the platform.
      *
@@ -410,672 +423,41 @@ class UserManager
         $redirectToURLAfterLogin = '',
         bool $applyTemporaryPasswordPolicy = false
     ) {
-        $authSources = !empty($authSources) ? $authSources : [UserAuthSource::PLATFORM];
-        $creatorId = empty($creatorId) ? api_get_user_id() : $creatorId;
+        $writer = Container::$container->get(UserWriter::class);
 
-        if (0 === $creatorId) {
-            Display::addFlash(
-                Display::return_message(get_lang('A user creator is required'))
-            );
+        try {
+            $user = $writer->create(new NewUser(
+                (string) $firstName,
+                (string) $lastName,
+                (string) $loginName,
+                (string) $email,
+                (string) $password,
+                status: (int) $status,
+                officialCode: $officialCode,
+                phone: $phone,
+                address: $address,
+                locale: (string) $language,
+                authSources: $authSources ?: [UserAuthSource::PLATFORM],
+                expirationDate: $expirationDate,
+                active: (int) $active,
+                hrDeptId: (int) $hrDeptId,
+                dateOfBirth: self::readSubmittedDateOfBirth(),
+                creatorId: (int) $creatorId,
+                isAdmin: (bool) $isAdmin,
+                isTemporary: $applyTemporaryPasswordPolicy,
+                extraFields: is_array($extra) ? $extra : [],
+                sendMail: (bool) $sendMail,
+                notifyAdmins: (bool) $sendEmailToAllAdmins,
+                mailTemplates: (array) $emailTemplate,
+                redirectUrl: (string) $redirectToURLAfterLogin
+            ));
+        } catch (UserRefusedException $exception) {
+            Display::addFlash(Display::return_message($exception->getMessage(), 'warning'));
 
             return false;
         }
 
-        // Defense in depth against privilege mass-assignment (CWE-915):
-        // when the effective requester is anonymous (self-registration path)
-        // never allow elevated platform roles to be assigned. Only STUDENT
-        // and COURSEMANAGER are acceptable for self-service flows.
-        if (api_is_anonymous()
-            && !in_array((int) $status, [STUDENT, COURSEMANAGER], true)
-        ) {
-            $status = STUDENT;
-            $isAdmin = false;
-        }
-
-        $creatorInfo = api_get_user_info($creatorId);
-        $creatorEmail = $creatorInfo['email'] ?? '';
-
-        // First check if the login exists.
-        if (!Container::getUserRepository()->isUsernameAvailable($loginName)) {
-            Display::addFlash(
-                Display::return_message(get_lang('This login is already taken !'))
-            );
-
-            return false;
-        }
-
-        Container::getEventDispatcher()
-            ->dispatch(
-                new UserCreatedEvent([], AbstractEvent::TYPE_PRE),
-                Events::USER_CREATED
-            )
-        ;
-
-        $original_password = $password;
-
-        $accessUrl = Container::getAccessUrlUtil()->getCurrent();
-        $access_url_id = $accessUrl->getId();
-
-        $hostingLimitUsers = get_hosting_limit($access_url_id, 'users');
-
-        if ($hostingLimitUsers !== null && $hostingLimitUsers > 0) {
-            $num = self::get_number_of_users();
-            if ($num >= $hostingLimitUsers) {
-                api_warn_hosting_contact('users');
-                Display::addFlash(
-                    Display::return_message(
-                        get_lang('Sorry, this installation has a users limit, which has now been reached. To increase the number of users allowed on this Chamilo installation, please contact your hosting provider or, if available, upgrade to a superior hosting plan.'),
-                        'warning'
-                    )
-                );
-
-                return false;
-            }
-        }
-
-        if (1 === $status) {
-            $hostingLimitTeachers = get_hosting_limit($access_url_id, 'teachers');
-
-            if ($hostingLimitTeachers !== null && $hostingLimitTeachers > 0) {
-                $num = self::get_number_of_users(1);
-                if ($num >= $hostingLimitTeachers) {
-                    Display::addFlash(
-                        Display::return_message(
-                            get_lang('Sorry, this installation has a teachers limit, which has now been reached. To increase the number of teachers allowed on this Chamilo installation, please contact your hosting provider or, if available, upgrade to a superior hosting plan.'),
-                            'warning'
-                        )
-                    );
-                    api_warn_hosting_contact('hosting_limit_teachers');
-
-                    return false;
-                }
-            }
-        }
-
-        if (empty($password)) {
-            if (in_array(UserAuthSource::PLATFORM, $authSources)) {
-                Display::addFlash(
-                    Display::return_message(
-                        get_lang('Required field').': '.get_lang('Password'),
-                        'warning'
-                    )
-                );
-
-                return false;
-            }
-            // Use authSource as pseudo-password (validated by external auth).
-            $password = $authSources;
-        }
-
-        // Checking the user language
-        $languages = api_get_languages();
-        if (!in_array($language, array_keys($languages), true)) {
-            $language = api_get_platform_default_isocode();
-            if (empty($language) || !in_array($language, array_keys($languages), true)) {
-                $language = 'en_US'; // last resort default
-            }
-        }
-
-        $now = new DateTime();
-        if (empty($expirationDate) || '0000-00-00 00:00:00' === $expirationDate) {
-            $expirationDate = null;
-        } else {
-            $expirationDate = api_get_utc_datetime($expirationDate, true, true);
-        }
-
-        $repo = Container::getUserRepository();
-        $user = $repo->createUser()
-            ->setLastname($lastName)
-            ->setFirstname($firstName)
-            ->setUsername($loginName)
-            ->setStatus($status)
-            ->setPlainPassword($password)
-            ->setEmail($email)
-            ->setOfficialCode($officialCode)
-            ->setCreatorId($creatorId)
-            ->setPhone($phone)
-            ->setAddress($address)
-            ->setLocale($language)
-            ->setHrDeptId($hrDeptId)
-            ->setActive($active)
-            ->setTimezone(api_get_timezone())
-        ;
-
-        foreach ($authSources as $authSource) {
-            $user->addAuthSourceByAuthentication($authSource, $accessUrl);
-        }
-
-        if (null !== $expirationDate) {
-            $user->setExpirationDate($expirationDate);
-        }
-
-        $user->setRoleFromStatus($status);
-        $dobStr = $_POST['date_of_birth'] ?? null;
-        if ($dobStr) {
-            $dob = \DateTime::createFromFormat('Y-m-d', $dobStr)
-                ?: \DateTime::createFromFormat('d/m/Y', $dobStr)
-                    ?: \DateTime::createFromFormat('d-m-Y', $dobStr);
-
-            if ($dob instanceof \DateTime) {
-                $user->setDateOfBirth($dob);
-            }
-        }
-
-        if ($applyTemporaryPasswordPolicy && in_array(UserAuthSource::PLATFORM, $authSources, true)) {
-            Container::$container->get(TemporaryPasswordPolicy::class)->issue($user);
-        }
-
-        $repo->updateUser($user, true);
-        $userId = $user->getId();
-
-        if (empty($userId)) {
-            Display::addFlash(
-                Display::return_message(get_lang('There happened an unknown error. Please contact the platform administrator.'))
-            );
-            return false;
-        }
-
-        $userLocale = $user->getLocale();
-        if ($isAdmin) {
-            self::addUserAsAdmin($user);
-        }
-
-        if (api_get_multiple_access_url()) {
-            UrlManager::add_user_to_url($userId, api_get_current_access_url_id());
-        } else {
-            UrlManager::add_user_to_url($userId, 1);
-        }
-
-        if (is_array($extra) && count($extra) > 0) {
-            $extra['item_id'] = $userId;
-            $userFieldValue = new ExtraFieldValue('user');
-            /* Force saving of extra fields (otherwise fields not visible are ignored) */
-            $userFieldValue->saveFieldValues(
-                $extra,
-                true,
-                false,
-                [],
-                [],
-                true
-            );
-        } else {
-            // Create notify settings by default
-            self::update_extra_field_value($userId, 'mail_notify_invitation', '1');
-            self::update_extra_field_value($userId, 'mail_notify_message', '1');
-            self::update_extra_field_value($userId, 'mail_notify_group_message', '1');
-        }
-
-        self::update_extra_field_value($userId, 'already_logged_in', 'false');
-
-        if (!empty($redirectToURLAfterLogin) && ('true' === api_get_setting('workflows.plugin_redirection_enabled'))) {
-            RedirectionPlugin::insert($userId, $redirectToURLAfterLogin);
-        }
-
-        if (!empty($email) && $sendMail) {
-            $recipient_name = api_get_person_name(
-                $firstName,
-                $lastName,
-                null,
-                PERSON_NAME_EMAIL_ADDRESS
-            );
-            $tpl = Container::getTwig();
-
-            $emailSubject = $tpl->render(
-                '@ChamiloCore/Mailer/Legacy/subject_registration_platform.html.twig',
-                ['locale' => $userLocale]
-            );
-
-            $sender_name = api_get_setting('mail.mailer_from_name');
-            $email_admin = api_get_setting('mail.mailer_from_email');
-
-            $url = api_get_path(WEB_PATH);
-            if (api_is_multiple_url_enabled()) {
-                $access_url_id = api_get_current_access_url_id();
-                if (-1 != $access_url_id) {
-                    $urlInfo = api_get_access_url($access_url_id);
-                    if ($urlInfo) {
-                        $url = $urlInfo['url'];
-                    }
-                }
-            }
-
-            // Variables for the default template
-            $params = [
-                'complete_name' => stripslashes(api_get_person_name($firstName, $lastName)),
-                'login_name' => $loginName,
-                'original_password' => (string) $original_password,
-                'mailWebPath' => $url,
-                'new_user' => $user,
-                'search_link' => $url,
-                'locale' => $userLocale,
-            ];
-
-            if ('true' === api_get_setting('session.allow_search_diagnostic')) {
-                $urlSearch = api_get_path(WEB_CODE_PATH).'search/search.php';
-                $linkSearch = Display::url($urlSearch, $urlSearch);
-                $params['search_link'] = $linkSearch;
-            }
-
-            // Default Twig bodies: one for email (with password) and one for inbox (without password)
-            $emailBodyEmail = $tpl->render(
-                '@ChamiloCore/Mailer/Legacy/content_registration_platform.html.twig',
-                $params + ['show_password' => true]
-            );
-            $emailBodyInbox = $tpl->render(
-                '@ChamiloCore/Mailer/Legacy/content_registration_platform.html.twig',
-                $params + ['show_password' => false]
-            );
-
-            $userInfo = api_get_user_info($userId);
-            $mailTemplateManager = new MailTemplateManager();
-
-            $emailBodyTemplate = '';
-            if (!empty($emailTemplate)) {
-                if (isset($emailTemplate['content_registration_platform.tpl']) &&
-                    !empty($emailTemplate['content_registration_platform.tpl'])
-                ) {
-                    $emailBodyTemplate = $mailTemplateManager->parseTemplate(
-                        $emailTemplate['content_registration_platform.tpl'],
-                        $userInfo
-                    );
-                }
-            }
-
-            // If a custom email template is provided, use it only for the email (inbox copy stays sanitized Twig)
-            if (!empty($emailBodyTemplate)) {
-                $emailBodyEmail = $emailBodyTemplate;
-            }
-
-            $twoEmail = ('true' === api_get_setting('mail.send_two_inscription_confirmation_mail'));
-
-            if (true === $twoEmail) {
-                // Keep existing 2-email behavior (no structural changes)
-                $emailBody = $tpl->render('@ChamiloCore/Mailer/Legacy/new_user_first_email_confirmation.html.twig');
-                if (!empty($emailBodyTemplate) &&
-                    isset($emailTemplate['new_user_first_email_confirmation.tpl']) &&
-                    !empty($emailTemplate['new_user_first_email_confirmation.tpl'])
-                ) {
-                    $emailBody = $mailTemplateManager->parseTemplate(
-                        $emailTemplate['new_user_first_email_confirmation.tpl'],
-                        $userInfo
-                    );
-                }
-
-                api_mail_html(
-                    $recipient_name,
-                    $email,
-                    $emailSubject,
-                    $emailBody,
-                    $sender_name,
-                    $email_admin,
-                    [],
-                    [],
-                    false,
-                    [],
-                    $creatorEmail
-                );
-
-                $emailBody = $tpl->render('@ChamiloCore/Mailer/Legacy/new_user_second_email_confirmation.html.twig');
-                if (!empty($emailBodyTemplate) &&
-                    isset($emailTemplate['new_user_second_email_confirmation.tpl']) &&
-                    !empty($emailTemplate['new_user_second_email_confirmation.tpl'])
-                ) {
-                    $emailBody = $mailTemplateManager->parseTemplate(
-                        $emailTemplate['new_user_second_email_confirmation.tpl'],
-                        $userInfo
-                    );
-                }
-
-                api_mail_html(
-                    $recipient_name,
-                    $email,
-                    $emailSubject,
-                    $emailBody,
-                    $sender_name,
-                    $email_admin,
-                    [],
-                    [],
-                    false,
-                    [],
-                    $creatorEmail
-                );
-
-                // Optional inbox copy (sanitized, and no email notification)
-                $sendToInbox = ('true' === api_get_setting('registration.send_inscription_msg_to_inbox'));
-                if ($sendToInbox) {
-                    $adminList = self::get_all_administrators();
-                    $senderId = 1;
-                    if (!empty($adminList)) {
-                        $adminInfo = current($adminList);
-                        $senderId = $adminInfo['user_id'];
-                    }
-
-                    MessageManager::send_message_simple(
-                        $userId,
-                        $emailSubject,
-                        $emailBodyInbox,
-                        $senderId,
-                        false,
-                        false,
-                        false,
-                        [],
-                        false
-                    );
-                }
-            } else {
-                // 1) Always send the registration email
-                api_mail_html(
-                    $recipient_name,
-                    $email,
-                    $emailSubject,
-                    $emailBodyEmail,
-                    $sender_name,
-                    $email_admin,
-                    [],
-                    [],
-                    false,
-                    [],
-                    $creatorEmail
-                );
-
-                // 2) Optionally copy to Chamilo inbox (sanitized, no email notification)
-                $sendToInbox = ('true' === api_get_setting('registration.send_inscription_msg_to_inbox'));
-                if ($sendToInbox) {
-                    $adminList = self::get_all_administrators();
-                    $senderId = 1;
-                    if (!empty($adminList)) {
-                        $adminInfo = current($adminList);
-                        $senderId = $adminInfo['user_id'];
-                    }
-
-                    MessageManager::send_message_simple(
-                        $userId,
-                        $emailSubject,
-                        $emailBodyInbox,
-                        $senderId,
-                        false,
-                        false,
-                        false,
-                        [],
-                        false
-                    );
-                }
-            }
-
-            // Admin notifications (keep behavior; use the email version as the reference body)
-            $notification = api_get_setting('profile.send_notification_when_user_added', true);
-            if (!empty($notification) && isset($notification['admins']) && is_array($notification['admins'])) {
-                foreach ($notification['admins'] as $adminId) {
-                    $emailSubjectToAdmin = get_lang('The user has been added').': '.
-                        api_get_person_name($firstName, $lastName);
-
-                    MessageManager::send_message_simple(
-                        $adminId,
-                        $emailSubjectToAdmin,
-                        $emailBodyEmail,
-                        $userId
-                    );
-                }
-            }
-
-            /** @var TranslatorInterface $translator */
-            $translator   = Container::$container->get('translator');
-            $currentLocale = $translator->getLocale();
-
-            $visibleCoreFields = [];
-            $visibleExtraVars  = [];
-
-            if ($form) {
-                $formNames = [];
-                if (property_exists($form, '_elements') && is_array($form->_elements)) {
-                    foreach ($form->_elements as $el) {
-                        if (is_object($el) && method_exists($el, 'getName')) {
-                            $formNames[] = (string) $el->getName();
-                        }
-                    }
-                }
-
-                $cfg = api_get_setting('registration.allow_fields_inscription', true);
-                $cfgCore = (is_array($cfg) && isset($cfg['fields']) && is_array($cfg['fields']))
-                    ? $cfg['fields']
-                    : [];
-
-                $visibleCoreFields = array_values(array_intersect($cfgCore, $formNames));
-
-                foreach ($formNames as $n) {
-                    if (strpos($n, 'extra_') === 0) {
-                        $visibleExtraVars[] = substr($n, 6);
-                    }
-                }
-            }
-
-            if ($sendEmailToAllAdmins) {
-                $adminList = self::get_all_administrators();
-                $url = api_get_path(WEB_CODE_PATH).'admin/user_information.php?user_id='.$user->getId();
-
-                foreach ($adminList as $adminId => $adminData) {
-                    $adminLocale = $adminData['locale'] ?? 'en_US';
-                    $translator->setLocale($adminLocale);
-
-                    $profileHtml      = self::renderRegistrationProfileHtml(
-                        $user,
-                        $extra ?? [],
-                        $adminLocale,
-                        $visibleCoreFields,
-                        $visibleExtraVars
-                    );
-                    $userLanguageName = self::resolveLanguageName($user->getLocale());
-
-                    $paramsAdmin = [
-                        'complete_name' => stripslashes(api_get_person_name($firstName, $lastName)),
-                        'user_added'    => $user,
-                        'link'          => Display::url($url, $url),
-                        'form'          => $profileHtml,
-                        'user_language' => $userLanguageName,
-                    ];
-
-                    $emailBodyAdmin = $tpl->render(
-                        '@ChamiloCore/Mailer/Legacy/content_registration_platform_to_admin.html.twig',
-                        $paramsAdmin
-                    );
-
-                    $subject = get_lang('The user has been added', $adminLocale);
-                    MessageManager::send_message_simple(
-                        $adminId,
-                        $subject,
-                        $emailBodyAdmin,
-                        $userId
-                    );
-
-                    $translator->setLocale($currentLocale);
-                }
-            }
-        }
-
-        Container::getEventDispatcher()
-            ->dispatch(
-                new UserCreatedEvent(
-                    ['return' => $user, 'originalPassword' => $original_password],
-                    AbstractEvent::TYPE_POST
-                ),
-                Events::USER_CREATED
-            )
-        ;
-
-        Event::addEvent(LOG_USER_CREATE, LOG_USER_ID, $userId, null, $creatorId);
-
-        return $userId;
-    }
-
-    /**
-     * Returns the human-readable language name for a given ISO code.
-     *
-     * Accepts ISO 639-1/2 codes (e.g. "en", "es", "eng"). If $iso is null or the
-     * code is unknown, an empty string is returned.
-     *
-     * @param string|null $iso Two- or three-letter ISO 639 language code.
-     * @return string          Language name in English (e.g. "English", "Spanish").
-     */
-    private static function resolveLanguageName(?string $iso): string
-    {
-        if (empty($iso)) {
-            return '';
-        }
-
-        /** @var LanguageRepository $langRepo */
-        $langRepo = Container::$container->get(LanguageRepository::class);
-        $entity   = $langRepo->findOneBy(['isocode' => $iso]);
-
-        return $entity ? $entity->getOriginalName() : $iso;
-    }
-
-    /**
-     * Build the “profile” HTML (core + dynamic extra fields) for the admin email, located in $adminLocale.
-     *
-     * @param User $user
-     * @param array $extraParams Raw POST values from registration (keys: "extra_*").
-     * @param string $adminLocale e.g. "es_ES", "fr_FR".
-     * @param array $visibleCoreFields Visible core names (email, firstname, status, date_of_birth, etc.)
-     * @param array $visibleExtraVars Visible extra variables (without the "extra_" prefix)
-     */
-    private static function renderRegistrationProfileHtml(
-        User $user,
-        array $extraParams,
-        string $adminLocale,
-        array $visibleCoreFields = [],
-        array $visibleExtraVars = []
-    ): string {
-        $showAllCore  = empty($visibleCoreFields);
-        $showAllExtra = empty($visibleExtraVars);
-
-        $coreVisible = array_fill_keys($visibleCoreFields, true);
-        $extraVisible = array_fill_keys($visibleExtraVars, true);
-
-        $languageName = self::resolveLanguageName($user->getLocale());
-
-        $corePairs = [];
-
-        if ($showAllCore || !empty($coreVisible['email'])) {
-            $corePairs[get_lang('E-mail', $adminLocale)] = $user->getEmail();
-        }
-        if ($showAllCore || !empty($coreVisible['firstname'])) {
-            $corePairs[get_lang('First name', $adminLocale)] = (string) $user->getFirstname();
-        }
-        if ($showAllCore || !empty($coreVisible['lastname'])) {
-            $corePairs[get_lang('Last name', $adminLocale)] = (string) $user->getLastname();
-        }
-        if ($showAllCore || !empty($coreVisible['username'])) {
-            $corePairs[get_lang('Username', $adminLocale)] = $user->getUsername();
-        }
-        if ($showAllCore || !empty($coreVisible['official_code'])) {
-            $corePairs[get_lang('Official code', $adminLocale)] = $user->getOfficialCode() ?? '';
-        }
-        if ($showAllCore || !empty($coreVisible['phone'])) {
-            $corePairs[get_lang('Phone', $adminLocale)] = $user->getPhone() ?? '';
-        }
-        if ($showAllCore || !empty($coreVisible['address'])) {
-            $corePairs[get_lang('User address', $adminLocale)] = $user->getAddress() ?? '';
-        }
-        if ($showAllCore || !empty($coreVisible['language'])) {
-            $corePairs[get_lang('Language', $adminLocale)] = $languageName;
-        }
-
-        if ($showAllCore || !empty($coreVisible['status'])) {
-            $statusLabel = ((int) $user->getStatus() === COURSEMANAGER)
-                ? get_lang('Teach courses', $adminLocale)
-                : get_lang('Follow courses', $adminLocale);
-            $corePairs[get_lang('What do you want to do?', $adminLocale)] = $statusLabel;
-        }
-
-        if (($showAllCore || !empty($coreVisible['date_of_birth'])) &&
-            $user->getDateOfBirth() instanceof \DateTimeInterface
-        ) {
-            $corePairs[get_lang('Date of birth', $adminLocale)] = $user->getDateOfBirth()->format('Y-m-d');
-        }
-
-        $efv = new \ExtraFieldValue('user');
-        $ef  = new \ExtraField('user');
-
-        $extraPairs = [];
-        $presentVars = [];
-        $rows = $efv->getAllValuesByItem((int) $user->getId());
-
-        if (is_array($rows)) {
-            foreach ($rows as $row) {
-                $fieldId   = (int)$row['id'];
-                $variable  = (string)$row['variable'];
-                $presentVars[$variable] = true;
-
-                if (!$showAllExtra && empty($extraVisible[$variable])) {
-                    continue;
-                }
-
-                $tr = $efv->get_values_by_handler_and_field_id((int) $user->getId(), $fieldId, true);
-                $val = null;
-
-                if ($tr && array_key_exists('value', $tr)) {
-                    $val = $tr['value'];
-                } else {
-                    $val = $row['value'];
-                }
-
-                $type = (int)$row['value_type'];
-                if ($type === \ExtraField::FIELD_TYPE_CHECKBOX) {
-                    $val = ((string)$val === '1') ? get_lang('Yes', $adminLocale) : get_lang('No', $adminLocale);
-                }
-                if ($type === \ExtraField::FIELD_TYPE_TAG && is_array($val)) {
-                    $val = implode(', ', array_map(fn($t) => is_array($t) ? (string)($t['value'] ?? '') : (string)$t, $val));
-                }
-                if (is_string($val)) {
-                    $val = str_replace(['<br />','<br>','<br/>'], ', ', $val);
-                }
-
-                $label = !empty($row['display_text'])
-                    ? get_lang($row['display_text'], $adminLocale)
-                    : get_lang(ucwords(str_replace('_',' ',$variable)), $adminLocale);
-
-                if ($val !== '' && $val !== null) {
-                    $extraPairs[$label] = (string)$val;
-                }
-            }
-        }
-
-        foreach ($extraParams as $k => $v) {
-            if (strpos($k, 'extra_') !== 0) continue;
-            $variable = substr($k, 6);
-            if (isset($presentVars[$variable])) continue;
-            if (!$showAllExtra && empty($extraVisible[$variable])) continue;
-
-            $def = $ef->get_handler_field_info_by_field_variable($variable);
-            $label = $def && !empty($def['display_text'])
-                ? get_lang($def['display_text'], $adminLocale)
-                : get_lang(ucwords(str_replace('_',' ',$variable)), $adminLocale);
-
-            $val = $v;
-            if (is_array($val)) {
-                $val = implode(', ', array_map('strval', $val));
-            } elseif ($val === '1') {
-                $val = get_lang('Yes', $adminLocale);
-            } elseif ($val === '0') {
-                $val = get_lang('No', $adminLocale);
-            }
-
-            if ($val !== '' && $val !== null) {
-                $extraPairs[$label] = (string)$val;
-            }
-        }
-
-        $html = '<div class="form-horizontal">';
-        foreach ($corePairs as $k => $v) {
-            if ($v === '' || $v === null) continue;
-            $html .= '<div>'.$k.': '.\Security::remove_XSS((string)$v).'</div>';
-        }
-        foreach ($extraPairs as $k => $v) {
-            $html .= '<div>'.$k.': '.\Security::remove_XSS((string)$v).'</div>';
-        }
-        $html .= '</div>';
-
-        return $html;
+        return $user->getId();
     }
 
     /**
@@ -1094,44 +476,7 @@ class UserManager
      */
     public static function canDeleteUser($user_id)
     {
-        $deny = api_get_env_variable('DENY_DELETE_USERS', false);
-
-        if ($deny) {
-            return false;
-        }
-
-        $user_id = (int) $user_id;
-
-        if (empty($user_id)) {
-            return false;
-        }
-
-        $em = Container::getEntityManager();
-        $courseIds = $em->createQueryBuilder()
-            ->select('IDENTITY(cru.course) AS c_id')
-            ->from(CourseRelUser::class, 'cru')
-            ->where('cru.status = 1')
-            ->andWhere('cru.user = :userId')
-            ->setParameter('userId', $user_id)
-            ->getQuery()
-            ->getSingleColumnResult()
-        ;
-        foreach ($courseIds as $courseId) {
-            $teachers = $em->createQueryBuilder()
-                ->select('COUNT(cru.id)')
-                ->from(CourseRelUser::class, 'cru')
-                ->where('cru.status = 1')
-                ->andWhere('cru.course = :courseId')
-                ->setParameter('courseId', (int) $courseId)
-                ->getQuery()
-                ->getSingleScalarResult()
-            ;
-            if (1 === (int) $teachers) {
-                return false;
-            }
-        }
-
-        return true;
+        return Container::$container->get(UserDeleter::class)->canDelete((int) $user_id);
     }
 
     /**
@@ -1145,100 +490,7 @@ class UserManager
      */
     public static function delete_user(int $user_id, bool $destroy = false): bool
     {
-        $user_id = (int) $user_id;
-
-        if (empty($user_id)) {
-            return false;
-        }
-
-        if (!self::canDeleteUser($user_id)) {
-            return false;
-        }
-
-        $repository = Container::getUserRepository();
-
-        /** @var User $user */
-        $user = $repository->find($user_id);
-
-        if (!$user) {
-            return false;
-        }
-
-        $fallbackUser = $repository->getFallbackUser();
-        $fallbackId = (int) $fallbackUser->getId();
-        $affectedIds = [];
-        if ($destroy && $fallbackId && $fallbackId !== $user_id) {
-            $em = Database::getManager();
-            $rows = $em->createQuery(
-                'SELECT u.id
-                     FROM ' . User::class . ' u
-                     WHERE u.creatorId = :oldCreator AND u.id <> :fallbackId'
-            )
-                ->setParameter('oldCreator', $user_id)
-                ->setParameter('fallbackId', $fallbackId)
-                ->getScalarResult();
-
-            $affectedIds = array_map(
-                static fn(array $r): int => (int) $r['id'],
-                $rows
-            );
-
-            $em->createQuery(
-                'UPDATE ' . User::class . ' u
-                 SET u.creatorId = :newCreator
-                 WHERE u.creatorId = :oldCreator AND u.id <> :fallbackId'
-            )
-                ->setParameter('newCreator', $fallbackId)
-                ->setParameter('oldCreator', $user_id)
-                ->setParameter('fallbackId', $fallbackId)
-                ->execute();
-        }
-
-        $deleteType = $destroy ? UserDeletedEvent::DELETE_TYPE_HARD : UserDeletedEvent::DELETE_TYPE_SOFT;
-        $eventDispatcher = Container::getEventDispatcher();
-
-        $eventDispatcher->dispatch(
-            new UserDeletedEvent(
-                ['user' => $user, 'deleteType' => $deleteType],
-                AbstractEvent::TYPE_PRE
-            ),
-            Events::USER_DELETED
-        );
-
-        $deletedUserId = $user->getId();
-        $deletedEmail = $user->getEmail();
-        $deletedUsername = $user->getUsername();
-        $userInfo = $destroy ? api_get_user_info($user_id) : [];
-        $actorId = api_get_user_id();
-
-        if ($destroy) {
-            // A soft delete keeps the ticket history on the (still existing) user. A permanent one must first
-            // detach the user: tickets assigned to him would be removed by the foreign key cascade.
-            TicketManager::deleteUserFromTicketSystem($user_id);
-        }
-
-        $repository->deleteUser($user, $destroy);
-
-        $postData = ['deleteType' => $deleteType];
-
-        if ($destroy) {
-            $postData['userId'] = $deletedUserId;
-            $postData['email'] = $deletedEmail;
-            $postData['username'] = $deletedUsername;
-            $postData['userInfo'] = $userInfo;
-            $postData['affectedIds'] = $affectedIds;
-            $postData['fallbackId'] = $fallbackId;
-            $postData['actorId'] = $actorId;
-        } else {
-            $postData['user'] = $user;
-        }
-
-        $eventDispatcher->dispatch(
-            new UserDeletedEvent($postData, AbstractEvent::TYPE_POST),
-            Events::USER_DELETED
-        );
-
-        return true;
+        return Container::$container->get(UserDeleter::class)->delete($user_id, $destroy);
     }
 
     /**
@@ -1402,192 +654,48 @@ class UserManager
         $emailTemplate = [],
         bool $applyTemporaryPasswordPolicy = false
     ) {
-        $eventDispatcher = Container::getEventDispatcher();
-
-        $eventDispatcher->dispatch(
-            new UserUpdatedEvent([], AbstractEvent::TYPE_PRE),
-            Events::USER_UPDATED
-        );
-
-        $original_password = $password;
-        $user_id = (int) $user_id;
-        $creator_id = (int) $creator_id;
-
-        if (empty($user_id)) {
+        $user = api_get_user_entity((int) $user_id);
+        if (empty($user_id) || null === $user) {
             return false;
         }
 
-        $user = api_get_user_entity($user_id);
+        // 0: keep the password, 1: generate it, 2: set it, 3: set it with the authentication sources.
+        $password = match ((int) $reset_password) {
+            0 => null,
+            1 => api_generate_password(),
+            default => $password,
+        };
+        $authSources = match ((int) $reset_password) {
+            0 => null,
+            1, 2 => [UserAuthSource::PLATFORM],
+            default => $auth_sources,
+        };
 
-        if (null === $user) {
+        try {
+            Container::$container->get(UserWriter::class)->update($user, new UserChanges(
+                (string) $firstname,
+                (string) $lastname,
+                (string) $username,
+                (string) $email,
+                (int) $status,
+                (int) $active,
+                (string) $language,
+                $official_code,
+                $phone,
+                $address,
+                expirationDate: $expiration_date,
+                hrDeptId: (int) $hr_dept_id,
+                password: $password,
+                authSources: $authSources,
+                isTemporary: $applyTemporaryPasswordPolicy && in_array((int) $reset_password, [1, 2], true),
+                extraFields: is_array($extra) ? $extra : [],
+                sendMail: (bool) $send_email,
+                senderId: (int) $creator_id,
+                mailTemplates: (array) $emailTemplate
+            ));
+        } catch (UserRefusedException) {
             return false;
         }
-
-        $accessUrl = Container::getAccessUrlUtil()->getCurrent();
-
-        if (0 == $reset_password) {
-            $password = null;
-            $auth_sources = $user->getAuthSourcesAuthentications($accessUrl);
-        } elseif (1 == $reset_password) {
-            $original_password = $password = api_generate_password();
-            $auth_sources = [UserAuthSource::PLATFORM];
-        } elseif (2 == $reset_password) {
-            $auth_sources = [UserAuthSource::PLATFORM];
-        }
-
-        // Checking the user language
-        $languages = array_keys(api_get_languages());
-        if (!in_array($language, $languages)) {
-            $language = api_get_setting('platformLanguage');
-        }
-
-        $change_active = 0;
-        $isUserActive = $user->isActive();
-        if ($active != USER_SOFT_DELETED) {
-            if ($isUserActive != $active) {
-                $change_active = 1;
-            }
-        }
-
-        $originalUsername = $user->getUsername();
-
-        // If username is different from original then check if it exists.
-        if ($originalUsername !== $username) {
-            $available = Container::getUserRepository()->isUsernameAvailable($username);
-            if (false === $available) {
-                return false;
-            }
-        }
-
-        if (!empty($expiration_date)) {
-            $expiration_date = api_get_utc_datetime($expiration_date);
-            $expiration_date = new \DateTime($expiration_date, new DateTimeZone('UTC'));
-        }
-
-        $previousStatus = $user->getStatus();
-        $previousRole = $user->getRoleFromStatus($previousStatus);
-
-        $user
-            ->removeRole($previousRole)
-            ->setLastname($lastname)
-            ->setFirstname($firstname)
-            ->setUsername($username)
-            ->setStatus($status)
-            ->setLocale($language)
-            ->setEmail($email)
-            ->setOfficialCode($official_code)
-            ->setPhone($phone)
-            ->setAddress($address)
-            ->setExpirationDate($expiration_date)
-            ->setActive($active)
-            ->setHrDeptId((int) $hr_dept_id)
-        ;
-
-        // Remove auth sources only for the current URL, preserving records for other URLs.
-        foreach ($user->getAuthSourcesByUrl($accessUrl) as $existingSource) {
-            $user->removeAuthSource($existingSource);
-        }
-
-        foreach ($auth_sources as $authSource) {
-            $user->addAuthSourceByAuthentication($authSource, $accessUrl);
-        }
-
-        if (!is_null($password)) {
-            $user->setPlainPassword($password);
-            if ($applyTemporaryPasswordPolicy && in_array((int) $reset_password, [1, 2], true)
-                && in_array(UserAuthSource::PLATFORM, $auth_sources, true)) {
-                Container::$container->get(TemporaryPasswordPolicy::class)->issue($user);
-            }
-        }
-
-        $user->setRoleFromStatus($status);
-        Container::getUserRepository()->updateUser($user, true);
-        Event::addEvent(LOG_USER_UPDATE, LOG_USER_ID, $user_id);
-
-        if (1 == $change_active) {
-            $event_title = LOG_USER_DISABLE;
-            if (1 == $active) {
-                $event_title = LOG_USER_ENABLE;
-            }
-            Event::addEvent($event_title, LOG_USER_ID, $user_id);
-        }
-
-        if (is_array($extra) && count($extra) > 0) {
-            $res = true;
-            foreach ($extra as $fname => $fvalue) {
-                $res = $res && self::update_extra_field_value(
-                    $user_id,
-                    $fname,
-                    $fvalue
-                );
-            }
-        }
-
-        if (!empty($email) && $send_email) {
-            $recipient_name = api_get_person_name($firstname, $lastname, null, PERSON_NAME_EMAIL_ADDRESS);
-            $emailsubject = '['.api_get_setting('site_name').'] '.sprintf(get_lang('Your registration on %s'), api_get_setting('site_name'));
-            $url = api_get_path(WEB_PATH);
-            if (api_is_multiple_url_enabled()) {
-                $access_url_id = api_get_current_access_url_id();
-                if (-1 != $access_url_id) {
-                    $url = api_get_access_url($access_url_id);
-                    $url = $url['url'];
-                }
-            }
-
-            $tplContent = new Template(
-                null,
-                false,
-                false,
-                false,
-                false,
-                false
-            );
-            // variables for the default template
-            $tplContent->assign('complete_name', stripslashes(api_get_person_name($firstname, $lastname)));
-            $tplContent->assign('login_name', $username);
-
-            $originalPassword = '';
-            if ($reset_password > 0) {
-                $originalPassword = (string) $original_password;
-            }
-            $tplContent->assign('original_password', $originalPassword);
-            $tplContent->assign('portal_url', $url);
-
-            $emailBody = $tplContent->fetch('@ChamiloCore/Mailer/Legacy/user_edit_content.html.twig');
-
-            $mailTemplateManager = new MailTemplateManager();
-
-            if (!empty($emailTemplate) &&
-                isset($emailTemplate['user_edit_content.tpl']) &&
-                !empty($emailTemplate['user_edit_content.tpl'])
-            ) {
-                $userInfo = api_get_user_info($user_id);
-                $emailBody = $mailTemplateManager->parseTemplate($emailTemplate['user_edit_content.tpl'], $userInfo);
-            }
-
-            $creatorInfo = api_get_user_info($creator_id);
-            $creatorEmail = $creatorInfo['email'] ?? '';
-
-            api_mail_html(
-                $recipient_name,
-                $email,
-                $emailsubject,
-                $emailBody,
-                '',
-                '',
-                [],
-                [],
-                false,
-                [],
-                $creatorEmail
-            );
-        }
-
-        $eventDispatcher->dispatch(
-            new UserUpdatedEvent(['user' => $user], AbstractEvent::TYPE_POST),
-            Events::USER_UPDATED
-        );
 
         return $user->getId();
     }
@@ -1688,27 +796,7 @@ class UserManager
             return false;
         }
 
-        // The first letter only.
-        $firstname = api_substr(
-            preg_replace(USERNAME_PURIFIER, '', $firstname),
-            0,
-            1
-        );
-        //Looking for a space in the lastname
-        $pos = api_strpos($lastname, ' ');
-        if (false !== $pos) {
-            $lastname = api_substr($lastname, 0, $pos);
-        }
-
-        $lastname = preg_replace(USERNAME_PURIFIER, '', $lastname);
-        $username = $firstname.$lastname;
-        if (empty($username)) {
-            $username = 'user';
-        }
-
-        $username = URLify::transliterate($username);
-
-        return strtolower(substr($username, 0, User::USERNAME_MAX_LENGTH - 3));
+        return UsernameHelper::createFromName((string) $firstname, (string) $lastname);
     }
 
     /**
@@ -1765,26 +853,10 @@ class UserManager
     public static function purify_username($username, $strict = false)
     {
         if ($strict) {
-            // 1. Conversion of unacceptable letters (latinian letters with accents for example)
-            // into ASCII letters in order they not to be totally removed.
-            // 2. Applying the strict purifier.
-            // 3. Length limitation.
-            $return = 'true' === api_get_setting('login_is_email') ? substr(preg_replace(USERNAME_PURIFIER_MAIL, '', $username), 0, User::USERNAME_MAX_LENGTH) : substr(preg_replace(USERNAME_PURIFIER, '', $username), 0, User::USERNAME_MAX_LENGTH);
-            $return = URLify::transliterate($return);
-
-            // We want everything transliterate() does except converting @ to '(at)'. This is a hack to avoid this.
-            $return = str_replace(' (at) ', '@', $return);
-
-            return $return;
+            return Container::$container->get(UsernameHelper::class)->purify((string) $username);
         }
 
-        // 1. Applying the shallow purifier.
-        // 2. Length limitation.
-        return substr(
-            preg_replace(USERNAME_PURIFIER_SHALLOW, '', $username),
-            0,
-            User::USERNAME_MAX_LENGTH
-        );
+        return UsernameHelper::removeSpaces((string) $username);
     }
 
     /**
@@ -5545,19 +4617,7 @@ class UserManager
      */
     public static function update_all_user_languages(string $fromIsocode, string $toIsocode): void
     {
-        if (empty($fromIsocode) || empty($toIsocode) || $fromIsocode === $toIsocode) {
-            return;
-        }
-
-        Database::getManager()
-            ->createQuery(
-                'UPDATE '.User::class.' u
-                 SET u.locale = :to
-                 WHERE u.locale = :from'
-            )
-            ->setParameter('from', $fromIsocode)
-            ->setParameter('to', $toIsocode)
-            ->execute();
+        Container::$container->get(UserWriter::class)->replaceLocale($fromIsocode, $toIsocode);
     }
 
     /**
@@ -5591,15 +4651,7 @@ class UserManager
             return false;
         }
 
-        Container::getEntityManager()->createQueryBuilder()
-            ->delete(UserRelUser::class, 'uru')
-            ->where('uru.user = :userId')
-            ->andWhere('uru.relationType = :relationType')
-            ->setParameter('userId', $userId)
-            ->setParameter('relationType', UserRelUser::USER_RELATION_TYPE_BOSS)
-            ->getQuery()
-            ->execute()
-        ;
+        Container::$container->get(StudentBossAssigner::class)->removeAll($userId);
 
         return true;
     }
@@ -5618,71 +4670,8 @@ class UserManager
         $bossList,
         $sendNotification = false
     ) {
-        $inserted = 0;
-        if (!empty($bossList)) {
-            sort($bossList);
-            $studentId = (int) $studentId;
-            $studentInfo = api_get_user_info($studentId);
-
-            if (empty($studentInfo)) {
-                return false;
-            }
-
-            $previousBossList = self::getStudentBossList($studentId);
-            $previousBossList = !empty($previousBossList) ? array_column($previousBossList, 'boss_id') : [];
-            sort($previousBossList);
-
-            // Boss list is the same, nothing changed.
-            if ($bossList == $previousBossList) {
-                return false;
-            }
-
-            $userRelUserTable = Database::get_main_table(TABLE_MAIN_USER_REL_USER);
-            self::removeAllBossFromStudent($studentId);
-
-            foreach ($bossList as $bossId) {
-                $bossId = (int) $bossId;
-                $bossInfo = api_get_user_info($bossId);
-
-                if (empty($bossInfo)) {
-                    continue;
-                }
-
-                $bossLanguage = $bossInfo['locale'];
-                $now = api_get_utc_datetime();
-                Database::insertIfAbsent(
-                    'user_rel_user',
-                    [
-                        'user_id' => (int) $studentId,
-                        'friend_user_id' => $bossId,
-                        'relation_type' => UserRelUser::USER_RELATION_TYPE_BOSS,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ],
-                    ['user_id', 'friend_user_id', 'relation_type']
-                );
-
-                // INSERT IGNORE returned a truthy result even when it ignored a repeated boss: count and notify it too.
-                if ($sendNotification) {
-                    $name = $studentInfo['complete_name'];
-                    // Absolute: the message is also sent by e-mail.
-                    $url = api_get_path(WEB_PATH).'reporting/learners/'.$studentId;
-                    $url = Display::url($url, $url);
-                    $subject = sprintf(get_lang('You have been assigned the learner %s', $bossLanguage), $name);
-                    $message = sprintf(get_lang('You have been assigned the learner %s with url %s', $bossLanguage), $name, $url);
-                    MessageManager::send_message_simple(
-                        $bossId,
-                        $subject,
-                        $message
-                    );
-                }
-                $inserted++;
-            }
-        } else {
-            self::removeAllBossFromStudent($studentId);
-        }
-
-        return $inserted;
+        return Container::$container->get(StudentBossAssigner::class)
+            ->assign((int) $studentId, (array) $bossList, (bool) $sendNotification) ?? false;
     }
 
     /**
@@ -6155,50 +5144,7 @@ class UserManager
      */
     public static function sendUserConfirmationMail(User $user)
     {
-        $uniqueId = api_generate_secure_token();
-        $user->setConfirmationToken($uniqueId);
-
-        Database::getManager()->persist($user);
-        Database::getManager()->flush();
-
-        $url = api_get_path(WEB_CODE_PATH).'auth/user_mail_confirmation.php?token='.$uniqueId;
-
-        // Check if the user was originally set for an automated subscription to a course or session
-        $courseCodeToRedirect = Session::read('course_redirect');
-        $sessionToRedirect = Session::read('session_redirect');
-        if (!empty($courseCodeToRedirect)) {
-            $url .= '&c='.$courseCodeToRedirect;
-        }
-        if (!empty($sessionToRedirect)) {
-            $url .= '&s='.$sessionToRedirect;
-        }
-        $siteName = api_get_setting('platform.site_name');
-        $mailSubject = sprintf(get_lang('[%s] Confirm your e-mail'), $siteName);
-        $firstName = $user->getFirstname();
-        $greeting = sprintf(get_lang('Dear %s,'), $firstName);
-        $intro = sprintf(
-            get_lang('To verify your e-mail and enable your account on %s, please click the link below.'),
-            $siteName
-        );
-        $outro = get_lang('If you did not register this account, you can ignore this e-mail. No action will be taken.');
-
-        $tpl = Container::getTwig();
-        $mailBodyHtml = $tpl->render(
-            '@ChamiloCore/Mailer/Legacy/user_email_confirmation.html.twig',
-            [
-                'greeting' => $greeting,
-                'intro' => $intro,
-                'outro' => $outro,
-                'url' => $url,
-            ]
-        );
-
-        api_mail_html(
-            self::formatUserFullName($user),
-            $user->getEmail(),
-            $mailSubject,
-            $mailBodyHtml
-        );
+        Container::$container->get(UserAccountNotifier::class)->askConfirmation($user);
         Display::addFlash(Display::return_message(get_lang('Check your e-mail and follow the instructions.')));
     }
 
@@ -6552,27 +5498,11 @@ class UserManager
      */
     public static function change_active_state($user_id, $active)
     {
-        $user_id = (int) $user_id;
-        $active = (int) $active;
-
-        if (empty($user_id)) {
+        if (empty((int) $user_id)) {
             return false;
         }
 
-        Container::getEntityManager()->createQueryBuilder()
-            ->update(User::class, 'u')
-            ->set('u.active', ':active')
-            ->where('u.id = :userId')
-            ->setParameter('active', $active)
-            ->setParameter('userId', $user_id)
-            ->getQuery()
-            ->execute()
-        ;
-        $ev = LOG_USER_DISABLE;
-        if (1 == $active) {
-            $ev = LOG_USER_ENABLE;
-        }
-        Event::addEvent($ev, LOG_USER_ID, $user_id);
+        Container::$container->get(UserWriter::class)->setActive((int) $user_id, (int) $active);
 
         return true;
     }
@@ -6840,66 +5770,12 @@ class UserManager
 
     public static function getAllowedRoleOptionsForUserForm(): array
     {
-        $roleOptions = api_get_roles();
-        $allowedStatuses = self::getAllowedUserStatusesForUserForm();
-        $knownStatuses = [
-            COURSEMANAGER,
-            STUDENT,
-            DRH,
-            SESSIONADMIN,
-            STUDENT_BOSS,
-            INVITEE,
-        ];
-
-        $filtered = [];
-        // Only a global admin registered in the topmost access URL of a tree may grant
-        // ROLE_GLOBAL_ADMIN -- for anyone else the option is left off the form entirely,
-        // not merely rejected on submit (areRolesAllowedInUserForm() re-checks this too).
-        $canGrantGlobalAdmin = api_can_grant_global_admin_role();
-        // Session managers reach the user forms too; only an administrator may grant ROLE_ADMIN.
-        $canGrantAdmin = api_is_platform_admin();
-
-        foreach ($roleOptions as $roleCode => $label) {
-            $normalizedRole = api_normalize_role_code((string) $roleCode);
-
-            if ('ROLE_GLOBAL_ADMIN' === $normalizedRole && !$canGrantGlobalAdmin) {
-                continue;
-            }
-
-            if ('ROLE_ADMIN' === $normalizedRole && !$canGrantAdmin) {
-                continue;
-            }
-
-            $mappedStatus = (int) api_status_from_roles([$normalizedRole]);
-
-            if (in_array($mappedStatus, $knownStatuses, true)) {
-                if (in_array($mappedStatus, $allowedStatuses, true)) {
-                    $filtered[$roleCode] = $label;
-                }
-
-                continue;
-            }
-
-            $filtered[$roleCode] = $label;
-        }
-
-        return $filtered;
+        return Container::$container->get(UserRoleOptions::class)->getOptions();
     }
 
     public static function areRolesAllowedInUserForm(array $roles): bool
     {
-        $allowedRoles = array_keys(self::getAllowedRoleOptionsForUserForm());
-        $allowedRoles = array_map('api_normalize_role_code', $allowedRoles);
-
-        foreach ($roles as $role) {
-            $normalizedRole = api_normalize_role_code((string) $role);
-
-            if (!in_array($normalizedRole, $allowedRoles, true)) {
-                return false;
-            }
-        }
-
-        return true;
+        return Container::$container->get(UserRoleOptions::class)->areAllowed($roles);
     }
 
     /**

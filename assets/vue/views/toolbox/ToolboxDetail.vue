@@ -16,7 +16,7 @@
         :label="t('Preview')"
         icon="preview"
         only-icon
-        type="tertiary-alternative"
+        type="primary-text"
         @click="openUrl(item.previewUrl)"
       />
       <BaseButton
@@ -24,7 +24,7 @@
         :label="t('Download')"
         icon="download"
         only-icon
-        type="tertiary-alternative"
+        type="primary-text"
         @click="openUrl(item.downloadUrl)"
       />
     </SectionHeader>
@@ -37,69 +37,65 @@
       <div class="h-44 rounded bg-gray-15" />
     </div>
 
-    <div
+    <BaseMessage
       v-else-if="loadError"
-      class="rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+      type="danger"
     >
       {{ t("An error occurred") }}
-    </div>
+    </BaseMessage>
 
     <template v-else-if="item">
-      <section class="overflow-hidden rounded-2xl border border-gray-25 bg-white">
+      <section class="overflow-hidden rounded-lg border border-gray-25 bg-white">
         <div class="grid grid-cols-1 gap-0 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
           <div class="flex flex-col gap-5 p-6">
             <div class="flex items-start gap-4">
-              <div
-                class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"
-              >
-                <BaseIcon icon="robot" />
-              </div>
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="text-xl font-semibold text-gray-90">{{ item.title }}</h2>
-                  <button
+                  <SectionHeader
+                    :show-student-view-button="false"
+                    :title="t('Application')"
+                    size="3"
+                  />
+                  <BaseButton
                     v-if="item.canEdit"
-                    type="button"
-                    class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
-                    :class="item.visible ? 'bg-success/10 text-success' : 'bg-gray-15 text-gray-60'"
-                    :disabled="visibilityBusy || (!item.launchUrl && !item.visible)"
-                    :title="item.visible ? t('Hide') : t('Publish')"
-                    :aria-label="item.visible ? t('Hide') : t('Publish')"
                     :aria-pressed="item.visible"
-                    @click="toggleVisibility"
-                  >
-                    <BaseIcon :icon="item.visible ? 'eye-on' : 'eye-off'" />
-                    {{ item.visible ? t("Published") : t("Draft") }}
-                  </button>
+                    :disabled="visibilityBusy || (!item.launchUrl && !item.visible)"
+                    :icon="item.visible ? 'eye-on' : 'eye-off'"
+                    :label="item.visible ? t('Published') : t('Draft')"
+                    :title="item.visible ? t('Hide') : t('Publish')"
+                    :type="item.visible ? 'success-text' : 'tertiary-alternative-text'"
+                    size="small"
+                    @click="toggleVisibility()"
+                  />
                 </div>
-                <p class="mt-2 whitespace-pre-line text-sm leading-6 text-gray-60">
+                <p class="mt-2 whitespace-pre-line text-body-2 leading-6 text-gray-90">
                   {{ item.description || t("Interactive learning application") }}
                 </p>
               </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
-                <div class="text-xs text-gray-50">{{ t("Current version") }}</div>
+              <div class="rounded-lg bg-gray-10 p-3">
+                <div class="text-caption text-gray-90">{{ t("Current version") }}</div>
                 <div class="mt-1 text-lg font-semibold text-gray-90">v{{ item.currentVersion }}</div>
               </div>
-              <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
-                <div class="text-xs text-gray-50">{{ t("Versions") }}</div>
+              <div class="rounded-lg bg-gray-10 p-3">
+                <div class="text-caption text-gray-90">{{ t("Versions") }}</div>
                 <div class="mt-1 text-lg font-semibold text-gray-90">{{ item.versionCount }}</div>
               </div>
-              <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
-                <div class="text-xs text-gray-50">{{ t("Progress") }}</div>
+              <div class="rounded-lg bg-gray-10 p-3">
+                <div class="text-caption text-gray-90">{{ t("Progress") }}</div>
                 <div class="mt-1 text-lg font-semibold text-gray-90">{{ item.progress }}%</div>
               </div>
-              <div class="rounded-xl border border-gray-20 bg-gray-10 p-3">
-                <div class="text-xs text-gray-50">{{ t("Score") }}</div>
+              <div class="rounded-lg bg-gray-10 p-3">
+                <div class="text-caption text-gray-90">{{ t("Score") }}</div>
                 <div class="mt-1 text-lg font-semibold text-gray-90">{{ formatScore(item.score) }}</div>
               </div>
             </div>
           </div>
 
           <div
-            class="flex flex-col justify-center gap-3 border-t border-gray-20 bg-gray-10 p-6 lg:border-l lg:border-t-0"
+            class="flex flex-col justify-center gap-3 border-t border-gray-25 bg-gray-10 p-6 lg:border-l lg:border-t-0"
           >
             <BaseButton
               v-if="item.launchUrl"
@@ -117,7 +113,7 @@
             />
             <p
               v-if="!item.launchUrl"
-              class="text-center text-sm text-gray-50"
+              class="text-center text-body-2 text-gray-90"
             >
               {{ t("Generate the application to enable preview and publishing.") }}
             </p>
@@ -125,25 +121,22 @@
         </div>
       </section>
 
-      <section
-        v-if="item.canGenerate"
-        class="rounded-2xl border border-gray-25 bg-white p-5"
-      >
-        <div
+      <section v-if="item.canGenerate">
+        <BaseMessage
           v-if="generationError"
-          class="mb-5 rounded-lg border border-danger/30 bg-danger/10 p-4 text-danger"
+          class="mb-5"
+          type="danger"
         >
           {{ generationError }}
-        </div>
+        </BaseMessage>
         <div class="mb-5 flex items-start gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-            <BaseIcon icon="robot" />
-          </div>
           <div>
-            <h2 class="text-lg font-semibold text-gray-90">
-              {{ item.launchUrl ? t("Improve with AI") : t("Generate with AI") }}
-            </h2>
-            <p class="mt-1 text-sm text-gray-50">
+            <SectionHeader
+              :show-student-view-button="false"
+              :title="item.launchUrl ? t('Improve with AI') : t('Generate with AI')"
+              size="3"
+            />
+            <p class="mt-1 text-body-2 text-gray-90">
               {{
                 item.launchUrl
                   ? t("Describe the change. A new version will be created and previous versions will remain available.")
@@ -158,16 +151,16 @@
             id="toolbox-improvement-prompt"
             v-model="improvement.prompt"
             name="toolbox_improvement_prompt"
-            :label="item.launchUrl ? t('What should be improved?') : t('What should the application do?')"
+            :label="item.launchUrl ? 'What should be improved?' : 'What should the application do?'"
             :rows="7"
           />
 
           <div class="flex flex-col gap-4">
             <div
               v-if="providers.length === 1"
-              class="rounded-xl border border-gray-20 bg-gray-10 p-3 text-sm text-gray-70"
+              class="rounded-lg bg-gray-10 p-3 text-body-2 text-gray-90"
             >
-              <div class="text-xs text-gray-50">{{ t("AI provider") }}</div>
+              <div class="text-caption text-gray-90">{{ t("AI provider") }}</div>
               <div class="mt-1 font-semibold text-gray-90">{{ providers[0].label }}</div>
             </div>
             <BaseSelect
@@ -196,16 +189,20 @@
 
       <section
         v-if="item.canEdit"
-        class="flex flex-col gap-4 rounded-2xl border border-gray-25 bg-white p-5"
+        class="flex flex-col gap-4"
       >
         <div class="flex flex-col gap-1">
-          <h2 class="text-lg font-semibold text-gray-90">{{ t("Version history") }}</h2>
-          <p class="text-sm text-gray-50">{{ t("Preview, download or restore any generated version.") }}</p>
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Version history')"
+            size="3"
+          />
+          <p class="text-body-2 text-gray-90">{{ t("Preview, download or restore any generated version.") }}</p>
         </div>
 
         <div
           v-if="item.versions.length === 0"
-          class="rounded-xl border border-dashed border-gray-30 p-5 text-center text-sm text-gray-50"
+          class="rounded-xl border border-dashed border-gray-25 p-5 text-center text-body-2 text-gray-90"
         >
           {{ t("No results found") }}
         </div>
@@ -214,50 +211,48 @@
           v-for="version in item.versions"
           :key="version.id"
           class="rounded-xl border p-4"
-          :class="version.isCurrent ? 'border-primary/30 bg-primary/5' : 'border-gray-25'"
+          :class="version.isCurrent ? 'border-primary bg-info-light' : 'border-gray-25'"
         >
           <div class="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <strong class="text-gray-90">{{ t("Version") }} {{ version.versionNumber }}</strong>
-                <span
+                <BaseTag
                   v-if="version.isCurrent"
-                  class="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
-                >
-                  {{ t("Current") }}
-                </span>
-                <span
+                  :label="t('Current')"
+                  type="info"
+                />
+                <BaseTag
                   v-if="version.provider"
-                  class="rounded-full bg-gray-15 px-2.5 py-1 text-xs text-gray-60"
-                >
-                  {{ version.provider }}
-                </span>
+                  :label="version.provider"
+                  type="neutral"
+                />
               </div>
 
               <p
                 v-if="version.changeSummary"
-                class="mt-2 text-sm text-gray-70"
+                class="mt-2 text-body-2 text-gray-90"
               >
                 {{ version.changeSummary }}
               </p>
               <p
                 v-else-if="version.description"
-                class="mt-2 text-sm text-gray-60"
+                class="mt-2 text-body-2 text-gray-90"
               >
                 {{ version.description }}
               </p>
 
-              <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-50">
+              <div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-caption text-gray-90">
                 <span>{{ formatDate(version.createdAt) }}</span>
                 <span v-if="version.createdBy?.name">{{ version.createdBy.name }}</span>
               </div>
 
               <details
                 v-if="version.prompt"
-                class="mt-3 text-sm"
+                class="mt-3 text-body-2"
               >
-                <summary class="cursor-pointer font-semibold text-gray-70">{{ t("Prompt") }}</summary>
-                <p class="mt-2 whitespace-pre-line rounded-lg bg-gray-10 p-3 text-gray-60">{{ version.prompt }}</p>
+                <summary class="cursor-pointer font-semibold text-gray-90">{{ t("Prompt") }}</summary>
+                <p class="mt-2 whitespace-pre-line rounded-lg bg-gray-10 p-3 text-gray-90">{{ version.prompt }}</p>
               </details>
             </div>
 
@@ -267,7 +262,7 @@
                 :label="t('Preview')"
                 icon="preview"
                 only-icon
-                type="tertiary-alternative"
+                type="primary-text"
                 @click="openUrl(version.previewUrl)"
               />
               <BaseButton
@@ -275,7 +270,7 @@
                 :label="t('Reporting')"
                 icon="information"
                 only-icon
-                type="tertiary-alternative"
+                type="primary-text"
                 @click="openUrl(version.reportingUrl)"
               />
               <BaseButton
@@ -283,7 +278,7 @@
                 :label="t('Download')"
                 icon="download"
                 only-icon
-                type="tertiary-alternative"
+                type="primary-text"
                 @click="openUrl(version.downloadUrl)"
               />
               <BaseButton
@@ -313,9 +308,10 @@ import { useCidReqStore } from "../../store/cidReq"
 import toolboxService from "../../services/toolboxService"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
-import BaseIcon from "../../components/basecomponents/BaseIcon.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTextArea from "../../components/basecomponents/BaseTextArea.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()

@@ -1,29 +1,14 @@
 <template>
   <section class="space-y-6">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          :label="t('Back to group list')"
-          :route="listRoute"
-          icon="back"
-          only-icon
-          type="tertiary-alternative"
-        />
-      </template>
-    </BaseToolbar>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-    <div
-      v-if="resultMessage"
-      class="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700"
-    >
-      {{ resultMessage }}
-    </div>
+    <SectionHeader :title="t('Import groups')">
+      <BaseButton
+        :label="t('Back to group list')"
+        :route="listRoute"
+        icon="back"
+        only-icon
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
     <div
       v-if="resultSections.length > 0"
@@ -32,15 +17,22 @@
       <article
         v-for="section in resultSections"
         :key="section.status"
-        class="rounded-xl border border-gray-20 bg-white p-4 shadow-sm"
       >
-        <h2 class="font-semibold text-gray-90">{{ t(section.status) }}</h2>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t(section.status)"
+          size="3"
+        />
         <div
           v-if="section.categories.length > 0"
           class="mt-3"
         >
-          <h3 class="text-sm font-medium text-gray-90">{{ t("Categories") }}</h3>
-          <ul class="mt-1 list-inside list-disc text-sm text-gray-70">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Categories')"
+            size="4"
+          />
+          <ul class="mt-1 list-inside list-disc text-body-2 text-gray-90">
             <li
               v-for="item in section.categories"
               :key="item"
@@ -53,8 +45,12 @@
           v-if="section.groups.length > 0"
           class="mt-3"
         >
-          <h3 class="text-sm font-medium text-gray-90">{{ t("Groups") }}</h3>
-          <ul class="mt-1 list-inside list-disc text-sm text-gray-70">
+          <SectionHeader
+            :show-student-view-button="false"
+            :title="t('Groups')"
+            size="4"
+          />
+          <ul class="mt-1 list-inside list-disc text-body-2 text-gray-90">
             <li
               v-for="item in section.groups"
               :key="item"
@@ -65,7 +61,7 @@
         </div>
         <ul
           v-if="section.messages.length > 0"
-          class="mt-3 list-inside list-disc text-sm text-red-700"
+          class="mt-3 list-inside list-disc text-body-2 text-danger"
         >
           <li
             v-for="item in section.messages"
@@ -77,9 +73,8 @@
       </article>
     </div>
 
-    <article class="rounded-xl border border-gray-20 bg-white p-6 shadow-sm">
-      <h1 class="text-xl font-semibold text-gray-90">{{ t("Import groups") }}</h1>
-      <p class="mt-1 text-sm text-gray-50">
+    <article>
+      <p class="mt-1 text-body-2 text-gray-90">
         {{ t("Import groups from a CSV file and optionally remove items that are not present in the file.") }}
       </p>
 
@@ -90,21 +85,20 @@
           name="file"
           @file-selected="file = $event"
         />
-        <div class="rounded-lg border border-orange-200 bg-orange-50 p-4 text-sm text-orange-800">
-          <BaseCheckbox
-            id="delete-missing-groups"
-            v-model="deleteMissing"
-            :label="t('Delete items not in file')"
-            name="deleteMissing"
-          />
-          <p class="mt-2">
-            {{
-              t(
-                "Use this option carefully because items missing from the CSV can be removed during the import process.",
-              )
-            }}
-          </p>
-        </div>
+        <BaseCheckbox
+          id="delete-missing-groups"
+          v-model="deleteMissing"
+          :label="t('Delete items not in file')"
+          name="deleteMissing"
+        />
+        <BaseMessage
+          v-if="deleteMissing"
+          type="warning"
+        >
+          {{
+            t("Use this option carefully because items missing from the CSV can be removed during the import process.")
+          }}
+        </BaseMessage>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <BaseButton
             :label="t('Example CSV file')"
@@ -133,18 +127,19 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import courseGroupService from "../../services/courseGroupService"
 import { useRouteCourseContext } from "../../composables/useRouteCourseContext"
+import { useNotification } from "../../composables/notification"
 
 const { t } = useI18n()
+const { showErrorNotification, showSuccessNotification } = useNotification()
 const route = useRoute()
 const { cid, sid, contextQuery } = useRouteCourseContext()
 const file = ref(null)
 const deleteMissing = ref(false)
 const saving = ref(false)
-const errorMessage = ref("")
-const resultMessage = ref("")
 const importResult = ref({})
 const requestParams = computed(() => ({ cid: cid.value, sid: sid.value }))
 const listRoute = computed(() => ({
@@ -201,23 +196,22 @@ async function load() {
     await courseGroupService.getImport(requestParams.value)
   } catch (error) {
     console.error("[CourseGroup] Failed to load import form", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    showErrorNotification(error?.response?.data?.detail || error?.message || t("An error occurred"))
   }
 }
 
 async function submit() {
   if (!file.value || saving.value) return
   saving.value = true
-  errorMessage.value = ""
-  resultMessage.value = ""
   importResult.value = {}
   try {
     const response = await courseGroupService.importGroups(file.value, deleteMissing.value, requestParams.value)
-    resultMessage.value = response.message ? t(response.message) : t("Import completed")
+    showSuccessNotification(response.message ? t(response.message) : t("Import completed"))
     importResult.value = response.result || {}
   } catch (error) {
     console.error("[CourseGroup] Import failed", error)
-    errorMessage.value = error?.response?.data?.detail || error?.message || t("An error occurred")
+    const data = error?.response?.data
+    showErrorNotification(t(data?.detail || data?.error || error?.message || "An error occurred"))
   } finally {
     saving.value = false
   }

@@ -1,9 +1,9 @@
 .ch-survey-report {
   // ---- design tokens (tweak freely) ----
-  $border: #e5e7eb;
-  $bg-soft: #f9fafb;
-  $bg-muted: #f3f4f6;
-  $text: #111827;
+  $border: theme("colors.gray.25");
+  $bg-soft: theme("colors.gray.10");
+  $bg-muted: theme("colors.gray.15");
+  $text: theme("colors.gray.90");
   $shadow: 0 1px 2px rgba(0, 0, 0, .04);
 
   // ---- card ----
@@ -61,8 +61,8 @@
   // ---- optional: progress bar style used inside the “Graphic” column ----
   .sr-progress {
     // outer track
-    background: #eef2ff;
-    border: 1px solid #c7d2fe;
+    background: rgb(var(--color-info-base) / 0.1);
+    border: 1px solid rgb(var(--color-info-base) / 0.3);
     height: 10px;
     position: relative;
     border-radius: 4px;
@@ -72,7 +72,7 @@
     &__fill {
       height: 100%;
       width: 0; // set inline (e.g., style="width:66%")
-      background: #93c5fd;
+      background: rgb(var(--color-info-base) / 0.3);
     }
   }
 
@@ -123,7 +123,7 @@ form#question-survey .survey_question .control-label {
   @apply block;
   margin-bottom: .4rem;
   font-weight: 600;
-  color: #111827;
+  color: theme("colors.gray.90");
 }
 
 /* Options container: horizontal alignment + enf of line if necessary */

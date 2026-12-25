@@ -106,7 +106,7 @@ async function handleSubmit() {
         />
         <BaseButton
           :label="t('Cancel')"
-          icon="arrow-left"
+          icon="close"
           type="tertiary-alternative"
           :route="{ name: 'AdminUsergroupList' }"
         />

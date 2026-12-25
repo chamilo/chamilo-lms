@@ -10,6 +10,7 @@ use AppPlugin;
 use Chamilo\CoreBundle\Entity\Plugin as PluginEntity;
 use Chamilo\CoreBundle\Helpers\PluginAdministrationAccess;
 use Chamilo\CoreBundle\Helpers\PluginAdministrationCatalogHelper;
+use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\PluginRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Event;
@@ -31,6 +32,7 @@ class PluginsController extends AbstractController
         private readonly PluginRepository $plugins,
         private readonly EntityManagerInterface $em,
         private readonly PluginAdministrationCatalogHelper $catalog,
+        private readonly UserHelper $userHelper,
     ) {}
 
     #[Route('/plugins/', name: 'chamilo_core_plugins_index', methods: ['GET'])]
@@ -158,7 +160,7 @@ class PluginsController extends AbstractController
         }
 
         $this->em->flush();
-        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Regions', api_get_utc_datetime(), api_get_user_id());
+        Event::addEvent(LOG_CONFIGURATION_SETTINGS_CHANGE, LOG_CONFIGURATION_SETTINGS_CATEGORY, 'Regions', api_get_utc_datetime(), $this->userHelper->getCurrentId());
 
         return $this->reply(['saved' => true]);
     }

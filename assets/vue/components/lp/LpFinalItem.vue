@@ -1,12 +1,12 @@
 <template>
   <div class="w-full min-w-0 p-4 md:p-6 lg:p-8">
-    <div
+    <BaseMessage
       v-if="data.preview"
-      class="mb-6 flex items-center justify-center gap-2 rounded-lg bg-blue-10 px-4 py-3 text-sm font-semibold text-blue-90"
+      class="mb-6"
+      type="info"
     >
-      <BaseIcon icon="preview" />
       {{ t("Preview") }}
-    </div>
+    </BaseMessage>
 
     <template
       v-for="(block, index) in blocks"
@@ -99,7 +99,7 @@
 
               <p
                 v-if="skill.description"
-                class="mt-1 whitespace-pre-line text-sm text-gray-70"
+                class="mt-1 whitespace-pre-line text-sm text-gray-90"
               >
                 {{ skill.description }}
               </p>
@@ -141,7 +141,7 @@ import DOMPurify from "dompurify"
 import { computed } from "vue"
 import { useI18n } from "vue-i18n"
 import BaseButton from "../basecomponents/BaseButton.vue"
-import BaseIcon from "../basecomponents/BaseIcon.vue"
+import BaseMessage from "../basecomponents/BaseMessage.vue"
 
 const props = defineProps({
   data: {

@@ -7,20 +7,27 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Controller\Admin;
 
 use Chamilo\CoreBundle\Entity\CourseRelUser;
+use Chamilo\CoreBundle\Entity\ExtraField as ExtraFieldEntity;
 use Chamilo\CoreBundle\Entity\ExtraFieldValues;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Entity\UserAuthSource;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AccessUrlScopeHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\CourseMembershipHelper;
+use Chamilo\CoreBundle\Helpers\UsernameHelper;
 use Chamilo\CoreBundle\Repository\AssetRepository;
 use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\Node\IllustrationRepository;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorCredentials;
 use Chamilo\CoreBundle\Security\TwoFactor\TwoFactorPolicy;
-use CourseManager;
-use Database;
+use Chamilo\CoreBundle\Service\User\StudentBossAssigner;
+use Chamilo\CoreBundle\Service\User\UserChanges;
+use Chamilo\CoreBundle\Service\User\UserRefusedException;
+use Chamilo\CoreBundle\Service\User\UserRoleOptions;
+use Chamilo\CoreBundle\Service\User\UserWriter;
+use Chamilo\CoreBundle\Settings\SettingsManager;
 use Doctrine\ORM\EntityManagerInterface;
 use ExtraField;
 use ExtraFieldValue;
@@ -59,9 +66,9 @@ final class UserEditController extends AbstractController
     // form actually creates one tag per entry; a bare string (the old plain-
     // text fallback) got saved as a single tag containing the whole string.
     private const array MULTIPLE_VALUE_TYPES = [
-        ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-        ExtraField::FIELD_TYPE_CHECKBOX,
-        ExtraField::FIELD_TYPE_TAG,
+        ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE,
+        ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
+        ExtraFieldEntity::FIELD_TYPE_TAG,
     ];
 
     /**
@@ -83,6 +90,12 @@ final class UserEditController extends AbstractController
         private readonly CsrfTokenManagerInterface $csrfTokenManager,
         private readonly TranslatorInterface $translator,
         private readonly LoggerInterface $logger,
+        private readonly SettingsManager $settingsManager,
+        private readonly UsernameHelper $usernameHelper,
+        private readonly CourseMembershipHelper $courseMembershipHelper,
+        private readonly StudentBossAssigner $studentBossAssigner,
+        private readonly UserWriter $userWriter,
+        private readonly UserRoleOptions $userRoleOptions,
     ) {}
 
     #[Route('/admin/user-edit-data', name: 'admin_user_edit_data', methods: ['GET'])]
@@ -101,15 +114,15 @@ final class UserEditController extends AbstractController
         $currentUser = $this->getCurrentUser();
         $isSelf = (int) $currentUser->getId() === $userId;
         $hideFields = $isSelf || User::SOFT_DELETED === $user->getActive();
-        $hideNeverExpireOption = 'true' === api_get_setting('registration.user_hide_never_expire_option')
+        $hideNeverExpireOption = 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true)
             && !$this->isGranted('ROLE_ADMIN');
-        $adminsCanSetUsersPass = 'true' === api_get_setting('security.admins_can_set_users_pass');
-        $loginIsEmail = 'true' === api_get_setting('login_is_email');
+        $adminsCanSetUsersPass = 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true);
+        $loginIsEmail = 'true' === $this->settingsManager->getSetting('login_is_email', true);
 
         $expirationDate = $user->getExpirationDate();
         $defaultExpiration = null;
         if (!$hideFields && $hideNeverExpireOption && null === $expirationDate) {
-            $days = (int) api_get_setting('account_valid_duration');
+            $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
             $defaultExpiration = api_get_local_time('+'.$days.' day');
         }
 
@@ -122,16 +135,13 @@ final class UserEditController extends AbstractController
             ];
         }
 
-        $studentBossIds = array_map(
-            static fn (array $row): int => (int) $row['boss_id'],
-            UserManager::getStudentBossList($userId) ?: []
-        );
+        $studentBossIds = $this->userRepository->getStudentBossIds($userId);
 
         return $this->json([
             'westernNameOrder' => api_is_western_name_order(),
             'loginIsEmail' => $loginIsEmail,
-            'emailRequired' => 'true' === api_get_setting('registration', 'email'),
-            'firstnameRequired' => 'false' !== api_get_setting('registration.firstname_required'),
+            'emailRequired' => $this->isEmailRequired(),
+            'firstnameRequired' => 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true),
             'hideNeverExpireOption' => $hideNeverExpireOption,
             'adminsCanSetUsersPass' => $adminsCanSetUsersPass,
             'hideFields' => $hideFields,
@@ -187,19 +197,19 @@ final class UserEditController extends AbstractController
         $currentUser = $this->getCurrentUser();
         $isSelf = (int) $currentUser->getId() === $userId;
         $hideFields = $isSelf || User::SOFT_DELETED === $user->getActive();
-        $hideNeverExpireOption = 'true' === api_get_setting('registration.user_hide_never_expire_option')
+        $hideNeverExpireOption = 'true' === $this->settingsManager->getSetting('registration.user_hide_never_expire_option', true)
             && !$this->isGranted('ROLE_ADMIN');
-        $adminsCanSetUsersPass = 'true' === api_get_setting('security.admins_can_set_users_pass');
-        $loginIsEmail = 'true' === api_get_setting('login_is_email');
+        $adminsCanSetUsersPass = 'true' === $this->settingsManager->getSetting('security.admins_can_set_users_pass', true);
+        $loginIsEmail = 'true' === $this->settingsManager->getSetting('login_is_email', true);
 
         $firstname = self::sanitizePlainText((string) $payload->get('firstname', ''));
         $lastname = self::sanitizePlainText((string) $payload->get('lastname', ''));
-        if ('' === $lastname || ('' === $firstname && 'false' !== api_get_setting('registration.firstname_required'))) {
+        if ('' === $lastname || ('' === $firstname && 'false' !== $this->settingsManager->getSetting('registration.firstname_required', true))) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
 
         $email = trim((string) $payload->get('email', ''));
-        if ('' === $email && ('true' === api_get_setting('registration', 'email') || $loginIsEmail)) {
+        if ('' === $email && ($this->isEmailRequired() || $loginIsEmail)) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
         if ('' !== $email && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -216,7 +226,7 @@ final class UserEditController extends AbstractController
                     'error' => \sprintf($this->translator->trans('The login needs to be maximum %s characters long'), (string) User::USERNAME_MAX_LENGTH),
                 ], Response::HTTP_BAD_REQUEST);
             }
-            if (!UserManager::is_username_valid($username)) {
+            if (!$this->usernameHelper->isValid($username)) {
                 return $this->json(['error' => $this->translator->trans('Only letters and numbers allowed')], Response::HTTP_BAD_REQUEST);
             }
         }
@@ -228,12 +238,12 @@ final class UserEditController extends AbstractController
             'api_normalize_role_code',
             array_filter((array) $payload->all('roles'), static fn (mixed $role): bool => \is_scalar($role) && '' !== (string) $role)
         )));
-        if ([] === $roles || !UserManager::areRolesAllowedInUserForm($roles)) {
+        if ([] === $roles || !$this->userRoleOptions->areAllowed($roles)) {
             return $this->json(['error' => $this->translator->trans('Error')], Response::HTTP_FORBIDDEN);
         }
         $newStatus = api_status_from_roles($roles);
 
-        if (HRM === $newStatus && CourseManager::is_user_subscribed_in_course($userId)) {
+        if (HRM === $newStatus && $this->courseMembershipHelper->isSubscribedToAnyCourse($userId)) {
             return $this->json([
                 'error' => $this->translator->trans('The status of this user cannot be changed to human resources manager.'),
             ], Response::HTTP_CONFLICT);
@@ -258,6 +268,11 @@ final class UserEditController extends AbstractController
         if ([] === $submittedAuthSources) {
             return $this->json(['error' => $this->translator->trans('Required field')], Response::HTTP_BAD_REQUEST);
         }
+        // Those that are not enabled now are not in the form: the user keeps them.
+        $hiddenAuthSources = array_diff(
+            $user->getAuthSourcesAuthentications($this->accessUrlHelper->getCurrent()),
+            $allowedAuthSources
+        );
         $hasPlatformAuth = \in_array(UserAuthSource::PLATFORM, $submittedAuthSources, true);
 
         // 0 = don't reset, 1 = auto-generate, 2 = set manually (only when allowed).
@@ -271,7 +286,7 @@ final class UserEditController extends AbstractController
             if ('' === $password || '0' === $password) {
                 return $this->json(['error' => $this->translator->trans('The password is too short')], Response::HTTP_BAD_REQUEST);
             }
-            if ('true' === api_get_setting('security.check_password') && !api_check_password($password)) {
+            if ('true' === $this->settingsManager->getSetting('security.check_password', true) && !api_check_password($password)) {
                 return $this->json([
                     'error' => $this->translator->trans('this password  is too simple. Use a pass like this').': '.api_generate_password(),
                 ], Response::HTTP_BAD_REQUEST);
@@ -286,7 +301,7 @@ final class UserEditController extends AbstractController
         if ($hasExpirationDate) {
             $expirationDate = (string) $payload->get('expirationDate', '');
             if ('' === $expirationDate) {
-                $days = (int) api_get_setting('account_valid_duration');
+                $days = (int) $this->settingsManager->getSetting('account_valid_duration', true);
                 $expirationDate = api_get_local_time('+'.$days.' day');
             }
         }
@@ -309,27 +324,19 @@ final class UserEditController extends AbstractController
         }
 
         $groupedValueTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+            ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
         ];
         $geolocationValueTypes = [
-            ExtraField::FIELD_TYPE_GEOLOCALIZATION,
-            ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
+            ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION,
+            ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION_COORDINATES,
         ];
         $fileValueTypes = [
-            ExtraField::FIELD_TYPE_FILE_IMAGE,
-            ExtraField::FIELD_TYPE_FILE,
+            ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE,
+            ExtraFieldEntity::FIELD_TYPE_FILE,
         ];
 
-        // Grouped/geolocation/file values are deliberately kept out of $extra:
-        // UserManager::update_user() applies $extra itself through its own
-        // per-field update_extra_field_value() loop, a narrower code path than
-        // the explicit, well-tested saveFieldValues() call this controller
-        // makes further down. Routing a nested array (grouped selects) or a
-        // raw upload array (file fields) through that narrower path risks a
-        // type error before the explicit call ever runs, for no benefit since
-        // that explicit call re-saves the definitive value anyway.
         $extra = [];
         $extraDeferred = [];
         $removedExtraFiles = [];
@@ -337,7 +344,15 @@ final class UserEditController extends AbstractController
             $key = 'extra_'.$field['variable'];
             $valueType = $field['valueType'];
 
-            if (ExtraField::FIELD_TYPE_DIVIDER === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_DIVIDER === $valueType) {
+                continue;
+            }
+
+            // A checkbox without options is a single on/off switch: the form posts "1" or "0", and
+            // ExtraFieldValue::saveFieldValues() stores 1 only for the legacy [extra_<var> => 1] shape.
+            if (ExtraFieldEntity::FIELD_TYPE_CHECKBOX === $valueType && \is_scalar($payload->all()[$key] ?? null)) {
+                $extra[$key] = '1' === (string) $payload->get($key) ? [$key => 1] : [];
+
                 continue;
             }
 
@@ -392,13 +407,13 @@ final class UserEditController extends AbstractController
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
+            if (ExtraFieldEntity::FIELD_TYPE_MOBILE_PHONE_NUMBER === $valueType && $payload->has($key)) {
                 $extra[$key] = self::filterMobilePhoneNumber((string) $payload->get($key));
 
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
+            if (ExtraFieldEntity::FIELD_TYPE_DURATION === $valueType && $payload->has($key)) {
                 $extra[$key] = self::durationToSeconds((string) $payload->get($key));
 
                 continue;
@@ -409,48 +424,43 @@ final class UserEditController extends AbstractController
             }
         }
 
-        $pictureUri = null;
         if ('1' === (string) $payload->get('deletePicture', '0')) {
-            UserManager::deleteUserPicture($userId);
+            $this->illustrationRepository->deleteIllustration($user);
         }
 
-        UserManager::update_user(
-            $userId,
-            $firstname,
-            $lastname,
-            $username,
-            $password,
-            $submittedAuthSources,
-            $email,
-            $newStatus,
-            $officialCode,
-            $phone,
-            $pictureUri,
-            $expirationDate,
-            $active,
-            null,
-            0,
-            null,
-            $locale,
-            '',
-            (bool) $sendMail,
-            $resetPassword,
-            $user->getAddress(),
-            $emailTemplate,
-            applyTemporaryPasswordPolicy: true
-        );
+        $newPassword = match ($resetPassword) {
+            1 => api_generate_password(),
+            2 => $password,
+            default => null,
+        };
 
-        UserManager::subscribeUserToBossList(
-            $userId,
-            array_map('intval', (array) $payload->all('studentBoss')),
-            true
-        );
-
-        $userEntity = $this->userRepository->find($userId);
-        if ($userEntity instanceof User) {
-            $userEntity->setRoles($roles);
-            $this->userRepository->updateUser($userEntity);
+        try {
+            $this->userWriter->update($user, new UserChanges(
+                $firstname,
+                $lastname,
+                $username,
+                $email,
+                $newStatus,
+                $active,
+                $locale,
+                $officialCode,
+                $phone,
+                $user->getAddress(),
+                expirationDate: $expirationDate,
+                password: $newPassword,
+                authSources: [...$submittedAuthSources, ...$hiddenAuthSources],
+                isTemporary: true,
+                sendMail: (bool) $sendMail,
+                mailTemplates: $emailTemplate
+            ));
+        } catch (UserRefusedException $exception) {
+            return $this->json(['error' => $exception->getMessage()], Response::HTTP_CONFLICT);
         }
+
+        $this->studentBossAssigner->assign($userId, array_map('intval', $payload->all('studentBoss')), true);
+
+        $user->setRoles($roles);
+        $this->userRepository->updateUser($user);
 
         $extra['item_id'] = $userId;
         foreach ($extraDeferred as $deferredKey => $deferredValue) {
@@ -464,7 +474,7 @@ final class UserEditController extends AbstractController
             (new ExtraFieldValue('user'))->saveFieldValues($extra);
         } catch (Throwable $exception) {
             // The user's other fields are already saved at this point (see
-            // UserManager::update_user() above) -- only the additional profile
+            // UserWriter::update() above) -- only the additional profile
             // fields failed. Log the real cause (prod hides it from the
             // response) and say so plainly instead of leaking a bare "Error"
             // with no indication of what actually happened.
@@ -500,7 +510,7 @@ final class UserEditController extends AbstractController
             return $this->json(['error' => 'A valid image file is required.'], Response::HTTP_BAD_REQUEST);
         }
 
-        UserManager::update_user_picture($userId, $file, (string) $request->request->get('cropResult', ''));
+        $this->illustrationRepository->addIllustration($user, $user, $file, (string) $request->request->get('cropResult', ''));
 
         return $this->json([
             'success' => true,
@@ -655,7 +665,7 @@ final class UserEditController extends AbstractController
     /**
      * User::getRoles() includes Symfony's implicit base roles (e.g. ROLE_USER), which are not
      * selectable "roleOptions" entries -- feeding them back into the roles[] payload verbatim
-     * would fail UserManager::areRolesAllowedInUserForm() on save. Mirrors the legacy page's
+     * would fail UserRoleOptions::areAllowed() on save. Mirrors the legacy page's
      * own $optionKeyByCanon / $userCanonRoles filtering.
      *
      * @return list<string>
@@ -663,7 +673,7 @@ final class UserEditController extends AbstractController
     private function buildSelectedRoleOptionKeys(User $user): array
     {
         $optionKeyByCanon = [];
-        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $optKey => $label) {
+        foreach ($this->userRoleOptions->getOptions() as $optKey => $label) {
             $optionKeyByCanon[api_normalize_role_code((string) $optKey)] = (string) $optKey;
         }
 
@@ -683,7 +693,7 @@ final class UserEditController extends AbstractController
     private function buildRoleOptions(): array
     {
         $items = [];
-        foreach (UserManager::getAllowedRoleOptionsForUserForm() as $code => $label) {
+        foreach ($this->userRoleOptions->getOptions() as $code => $label) {
             $items[] = ['value' => (string) $code, 'label' => $this->translator->trans((string) $label)];
         }
 
@@ -699,16 +709,16 @@ final class UserEditController extends AbstractController
         $fields = $extraField->get_all([], 'option_order');
 
         $hierarchicalTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+            ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
         ];
 
         $items = [];
         foreach ($fields as $field) {
             $valueType = (int) $field['value_type'];
 
-            if (ExtraField::FIELD_TYPE_TIMEZONE === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TIMEZONE === $valueType) {
                 // FIELD_TYPE_TIMEZONE has no rows in extra_field_option at all --
                 // the legacy page populates its <select> straight from PHP's own
                 // DateTimeZone::listIdentifiers() (via api_get_timezones()), not
@@ -783,12 +793,12 @@ final class UserEditController extends AbstractController
         // -- i.e. basically every real user -- 500'd on save until this list
         // covered these three too, not just the grouped selects).
         $nonScalarValueTypes = [
-            ExtraField::FIELD_TYPE_DOUBLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
-            ExtraField::FIELD_TYPE_TRIPLE_SELECT,
-            ExtraField::FIELD_TYPE_SELECT_MULTIPLE,
-            ExtraField::FIELD_TYPE_CHECKBOX,
-            ExtraField::FIELD_TYPE_TAG,
+            ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD,
+            ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT,
+            ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE,
+            ExtraFieldEntity::FIELD_TYPE_CHECKBOX,
+            ExtraFieldEntity::FIELD_TYPE_TAG,
         ];
 
         foreach ($this->buildExtraFieldDefinitions() as $field) {
@@ -798,7 +808,7 @@ final class UserEditController extends AbstractController
                 continue;
             }
 
-            if (ExtraField::FIELD_TYPE_FILE_IMAGE === $field['valueType']) {
+            if (ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE === $field['valueType']) {
                 $uploadedFile = $request->files->get($key);
                 if ($uploadedFile instanceof UploadedFile) {
                     $extension = strtolower((string) $uploadedFile->getClientOriginalExtension());
@@ -820,22 +830,22 @@ final class UserEditController extends AbstractController
             }
 
             $error = match ($field['valueType']) {
-                ExtraField::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
+                ExtraFieldEntity::FIELD_TYPE_MOBILE_PHONE_NUMBER => preg_match('/^\d{11}$/', self::filterMobilePhoneNumber($value))
                     ? null
                     : $this->translator->trans('Mobile phone number is incomplete or contains invalid characters'),
-                ExtraField::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_LETTERS_ONLY => preg_match('/^[a-zA-ZñÑ]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_ALPHANUMERIC => preg_match('/^[a-zA-Z0-9ñÑ]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters (a-z) and numbers (0-9)'),
-                ExtraField::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_LETTERS_SPACE => preg_match('/^[a-zA-ZñÑ\s]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters and spaces'),
-                ExtraField::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_ALPHANUMERIC_SPACE => preg_match('/^[a-zA-Z0-9ñÑ\s]+$/', $value)
                     ? null
                     : $this->translator->trans('Only letters, numbers and spaces'),
-                ExtraField::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
+                ExtraFieldEntity::FIELD_TYPE_DURATION => preg_match('/^\d+:[0-5]?\d:[0-5]?\d$/', $value)
                     ? null
                     : $this->translator->trans('Invalid format'),
                 default => null,
@@ -930,7 +940,7 @@ final class UserEditController extends AbstractController
         // correct primitive; looping it once per field is one query per field, which
         // is fine for an admin edit page loaded once per visit.
         $extraFieldValue = new ExtraFieldValue('user');
-        $fileValueTypes = [ExtraField::FIELD_TYPE_FILE_IMAGE, ExtraField::FIELD_TYPE_FILE];
+        $fileValueTypes = [ExtraFieldEntity::FIELD_TYPE_FILE_IMAGE, ExtraFieldEntity::FIELD_TYPE_FILE];
 
         $values = [];
         foreach ((new ExtraField('user'))->get_all([], 'option_order') as $field) {
@@ -940,7 +950,7 @@ final class UserEditController extends AbstractController
             // FIELD_TYPE_TAG never has a row in the generic extra_field_values table --
             // tags live in their own tag/user_rel_tag tables instead, exactly like the
             // legacy page's own get_handler_extra_data() special-cases this same type.
-            if (ExtraField::FIELD_TYPE_TAG === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TAG === $valueType) {
                 $values[$variable] = array_values(array_map(
                     static fn (array $tag): string => $tag['tag'],
                     UserManager::get_user_tags($userId, (int) $field['id']) ?: []
@@ -954,8 +964,15 @@ final class UserEditController extends AbstractController
                 continue;
             }
 
+            // A checkbox without options is a single on/off switch, which the form reads as "1" or "0".
+            if (ExtraFieldEntity::FIELD_TYPE_CHECKBOX === $valueType && empty($field['options'])) {
+                $values[$variable] = (string) $rows[0]['field_value'];
+
+                continue;
+            }
+
             // TAG already returned above; only SELECT_MULTIPLE/CHECKBOX remain here.
-            if (\in_array($valueType, [ExtraField::FIELD_TYPE_SELECT_MULTIPLE, ExtraField::FIELD_TYPE_CHECKBOX], true)) {
+            if (\in_array($valueType, [ExtraFieldEntity::FIELD_TYPE_SELECT_MULTIPLE, ExtraFieldEntity::FIELD_TYPE_CHECKBOX], true)) {
                 $values[$variable] = array_column($rows, 'field_value');
 
                 continue;
@@ -965,21 +982,21 @@ final class UserEditController extends AbstractController
 
             // GEOLOCALIZATION(_COORDINATES): saved as "<address>::<lat,lng>"
             // (or just "<address>" if no coordinates were ever set).
-            if (\in_array($valueType, [ExtraField::FIELD_TYPE_GEOLOCALIZATION, ExtraField::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
+            if (\in_array($valueType, [ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION, ExtraFieldEntity::FIELD_TYPE_GEOLOCALIZATION_COORDINATES], true)) {
                 $values[$variable] = array_pad(explode('::', $fieldValue, 2), 2, '');
 
                 continue;
             }
 
             // DOUBLE_SELECT / SELECT_WITH_TEXT_FIELD: saved as "<first>::<second>".
-            if (\in_array($valueType, [ExtraField::FIELD_TYPE_DOUBLE_SELECT, ExtraField::FIELD_TYPE_SELECT_WITH_TEXT_FIELD], true)) {
+            if (\in_array($valueType, [ExtraFieldEntity::FIELD_TYPE_DOUBLE_SELECT, ExtraFieldEntity::FIELD_TYPE_SELECT_WITH_TEXT_FIELD], true)) {
                 $values[$variable] = array_pad(explode('::', $fieldValue, 2), 3, '');
 
                 continue;
             }
 
             // TRIPLE_SELECT: saved as "<level1>;<level2>;<level3>".
-            if (ExtraField::FIELD_TYPE_TRIPLE_SELECT === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_TRIPLE_SELECT === $valueType) {
                 $values[$variable] = array_pad(explode(';', $fieldValue, 3), 3, '');
 
                 continue;
@@ -1000,7 +1017,7 @@ final class UserEditController extends AbstractController
             }
 
             // DURATION: stored as raw integer seconds, displayed as "hh:mm:ss".
-            if (ExtraField::FIELD_TYPE_DURATION === $valueType) {
+            if (ExtraFieldEntity::FIELD_TYPE_DURATION === $valueType) {
                 $values[$variable] = is_numeric($fieldValue) ? self::secondsToDuration((int) $fieldValue) : '';
 
                 continue;
@@ -1022,7 +1039,7 @@ final class UserEditController extends AbstractController
      */
     private function buildFrozenExtraFieldVariables(): array
     {
-        $extraConditions = api_get_setting('profile.show_conditions_to_user', true);
+        $extraConditions = $this->settingsManager->getDecodedSetting('profile.show_conditions_to_user');
         if (!\is_array($extraConditions) || !isset($extraConditions['conditions'])) {
             return [];
         }
@@ -1056,14 +1073,13 @@ final class UserEditController extends AbstractController
      */
     private function buildEmailTemplateTypes(): array
     {
-        $urlId = api_get_current_access_url_id();
+        $urlId = $this->accessUrlHelper->getCurrentId();
         $items = [];
 
         foreach (self::EMAIL_TEMPLATE_TYPES as $type) {
-            $rows = Database::select(
-                'id, title, template, default_template',
-                'mail_template',
-                ['where' => ['type = ? AND url_id = ?' => [$type, $urlId]]]
+            $rows = $this->entityManager->getConnection()->fetchAllAssociative(
+                'SELECT id, title, template, default_template FROM mail_template WHERE type = ? AND url_id = ? ORDER BY id',
+                [$type, $urlId]
             );
 
             if (empty($rows)) {
@@ -1091,5 +1107,10 @@ final class UserEditController extends AbstractController
         }
 
         return $items;
+    }
+
+    private function isEmailRequired(): bool
+    {
+        return \in_array('email', (array) $this->settingsManager->getDecodedSetting('registration.required_profile_fields'), true);
     }
 }

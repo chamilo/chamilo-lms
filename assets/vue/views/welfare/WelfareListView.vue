@@ -1,87 +1,79 @@
 <template>
-  <section class="space-y-5 pb-8">
-    <header class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-semibold">
-          {{ investigationView ? t("Confidential investigations") : t("My confidential reports") }}
-        </h1>
-        <p class="mt-1 text-sm text-gray-600">
-          {{
-            t(
-              "Only authorized investigators can review eligible reports. Reporter identities stay confidential by default.",
-            )
-          }}
-        </p>
-      </div>
+  <section>
+    <SectionHeader :title="investigationView ? t('Confidential investigations') : t('My confidential reports')">
       <BaseButton
         v-if="!investigationView"
-        icon="plus"
         :label="t('New confidential report')"
         :route="{ name: 'WelfareCreate' }"
-        type="primary"
+        icon="plus"
+        type="success"
       />
-    </header>
+    </SectionHeader>
 
-    <p
+    <p class="mb-4">
+      {{
+        t(
+          "Only authorized investigators can review eligible reports. Reporter identities stay confidential by default.",
+        )
+      }}
+    </p>
+
+    <BaseMessage
       v-if="errorMessage"
-      class="rounded-lg border border-red-200 p-3 text-red-700"
-      role="alert"
+      class="mb-4"
+      type="danger"
     >
       {{ errorMessage }}
-    </p>
+    </BaseMessage>
 
-    <section
+    <BaseTable
       v-if="!investigationView"
-      class="rounded-xl border border-gray-25 bg-white p-4"
+      :values="myReports"
+      :is-loading="loading"
+      :text-for-empty="t('No results found')"
+      data-key="reference"
     >
-      <h2 class="mb-3 text-lg font-semibold">{{ t("My confidential reports") }}</h2>
-      <BaseTable
-        :values="myReports"
-        :is-loading="loading"
-        :text-for-empty="t('No results found')"
-        data-key="reference"
-      >
-        <Column
-          field="subject"
-          :header="t('Subject')"
-        />
-        <Column
-          field="targetName"
-          :header="t('Reported user')"
-        />
-        <Column
-          field="createdAt"
-          :header="t('Created')"
-        />
-        <Column :header="t('Actions')">
-          <template #body="{ data }">
-            <BaseButton
-              icon="preview"
-              only-icon
-              :label="t('View')"
-              :route="{ name: 'WelfareDetail', params: { reference: data.reference } }"
-              type="primary-text"
-              size="small"
-            />
-          </template>
-        </Column>
-      </BaseTable>
-    </section>
+      <Column
+        field="subject"
+        :header="t('Subject')"
+      />
+      <Column
+        field="targetName"
+        :header="t('Reported user')"
+      />
+      <Column
+        field="createdAt"
+        :header="t('Created')"
+      />
+      <Column :header="t('Actions')">
+        <template #body="{ data }">
+          <BaseButton
+            icon="preview"
+            only-icon
+            :label="t('View')"
+            :route="{ name: 'WelfareDetail', params: { reference: data.reference } }"
+            type="primary-text"
+            size="small"
+          />
+        </template>
+      </Column>
+    </BaseTable>
 
-    <p
+    <BaseMessage
       v-if="canInvestigate && investigationView && notificationEnabled && investigations.length > 0"
-      class="rounded-lg border border-yellow-200 bg-yellow-50 p-3 text-sm text-yellow-900"
-      role="status"
+      class="mb-4"
+      type="warning"
     >
       {{ t("There are eligible confidential reports awaiting review.") }}
-    </p>
+    </BaseMessage>
 
-    <section
-      v-if="canInvestigate && investigationView"
-      class="rounded-xl border border-gray-25 bg-white p-4"
-    >
-      <h2 class="mb-2 text-lg font-semibold">{{ t("Eligible investigations") }}</h2>
-      <p class="mb-3 text-sm text-gray-600">
+    <section v-if="canInvestigate && investigationView">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Eligible investigations')"
+        size="3"
+      />
+      <p class="mb-4">
         {{
           t("A case appears here only after at least {min} different users report the same person.", {
             min: minReporters,
@@ -121,9 +113,13 @@
 
       <div
         v-if="selectedTargetId !== null"
-        class="mt-5 border-t border-gray-25 pt-4"
+        class="mt-6"
       >
-        <h3 class="mb-2 font-semibold">{{ t("Reports for selected user") }}</h3>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Reports for selected user')"
+          size="4"
+        />
         <BaseTable
           :values="selectedReports"
           :text-for-empty="t('No results found')"
@@ -159,13 +155,16 @@
 import { onMounted, ref, computed, watch } from "vue"
 import { useRoute } from "vue-router"
 import { useI18n } from "vue-i18n"
-import Column from "primevue/column"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import { useNotification } from "../../composables/notification"
 import welfareService from "../../services/welfareService"
 
 const { t } = useI18n()
 const route = useRoute()
+const { showErrorNotification } = useNotification()
 const investigationView = computed(() => route.query.view === "investigations")
 const minReporters = ref(2)
 const notificationEnabled = ref(false)
@@ -198,13 +197,12 @@ async function load() {
 }
 
 async function loadTargetReports(id) {
-  errorMessage.value = ""
   selectedTargetId.value = id
   selectedReports.value = []
   try {
     selectedReports.value = (await welfareService.targetReports(id)).items || []
   } catch {
-    errorMessage.value = t("The investigation could not be loaded.")
+    showErrorNotification(t("The investigation could not be loaded."))
   }
 }
 

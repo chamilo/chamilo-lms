@@ -365,7 +365,7 @@
         {% set course_video = '' %}
         {% for extra_field in extra_fields %}
             {% if extra_field.value.getField().getVariable() == 'video_url' %}
-                {% set course_video = extra_field.value.getValue() %}
+                {% set course_video = extra_field.value.getFieldValue() %}
             {% endif %}
         {% endfor %}
         {% set image_path = image|split('?')|first|lower %}
@@ -377,7 +377,7 @@
                     <div class="course-about-hero-media">
                         {% if course_video %}
                             <div class="course-about-video">
-                                {{ essence.replace(course_video)|raw }}
+                                {{ essence.replace(course_video|striptags)|raw }}
                             </div>
                         {% else %}
                             <img
@@ -494,7 +494,7 @@
                             {% endif %}
                         {% else %}
                             <h2 class="course-about-panel-title">{{ 'Sale price'|trans }}</h2>
-                            <div class="price-text text-2xl font-bold text-gray-800">
+                            <div class="price-text text-2xl font-bold text-gray-90">
                                 {{ is_premium.iso_code }} {{ is_premium.price }}
                             </div>
                             <a href="{{ base_url }}/plugin/BuyCourses/src/process.php?i={{ is_premium.product_id }}&t={{ is_premium.product_type }}" class="btn btn--primary course-about-action">

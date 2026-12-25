@@ -47,15 +47,15 @@
         <input
           id="message-graph-expression"
           v-model="graphExpression"
-          class="w-full rounded border border-gray-300 p-2"
+          class="w-full rounded border border-gray-25 p-2"
           name="message-graph-expression"
           placeholder="x^3"
           @keydown.enter.prevent="insertGraph"
         />
-        <small class="mt-1 block text-gray-500">x^3, sin(x), cos(x), sqrt(abs(x))</small>
+        <small class="mt-1 block text-gray-90">x^3, sin(x), cos(x), sqrt(abs(x))</small>
         <p
           v-if="graphError"
-          class="mt-2 text-red-600"
+          class="mt-2 text-danger"
           role="alert"
           v-text="graphError"
         />

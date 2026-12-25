@@ -6,6 +6,7 @@ import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseCheckbox from "../../components/basecomponents/BaseCheckbox.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTable from "../../components/basecomponents/BaseTable.vue"
+import BaseTag from "../../components/basecomponents/BaseTag.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
@@ -35,7 +36,6 @@ const recycleItems = ref([])
 const recycleLoading = ref(false)
 const restoringArchiveId = ref(0)
 const recalculatingUserId = ref(0)
-const errorMessage = ref("")
 const groupFilter = ref(String(route.query.groupFilter || ""))
 const showTeachers = ref(["1", "true", "yes", "on"].includes(String(route.query.showTeachers || "").toLowerCase()))
 const deleteExerciseAttempts = ref(false)
@@ -99,20 +99,18 @@ function syncRouteQuery(studentId = selectedStudentId.value) {
 
 async function loadReporting(studentId = selectedStudentId.value) {
   if (!lpId.value || !contextParams.value.cid) {
-    errorMessage.value = t("An error occurred")
+    showErrorNotification(t("An error occurred"))
     return
   }
 
   isLoading.value = true
-  errorMessage.value = ""
 
   try {
     report.value = await lpService.getReporting(lpId.value, reportingParams(studentId))
     selectedStudentId.value = Number(report.value?.detail?.user?.id || 0)
     syncRouteQuery(selectedStudentId.value)
   } catch (error) {
-    errorMessage.value = error?.response?.data?.detail || t("An error occurred")
-    showErrorNotification(error)
+    showErrorNotification(error?.response?.data?.detail || error)
   } finally {
     isLoading.value = false
   }
@@ -388,19 +386,25 @@ function statusLabel(status) {
   return t(labels[normalized] || status || "Not attempted")
 }
 
-function statusClass(status) {
+/**
+ * Returns the BaseTag type of an attempt status.
+ *
+ * @param {string} status
+ * @returns {string}
+ */
+function statusType(status) {
   const normalized = String(status || "").toLowerCase()
   if (["completed", "passed"].includes(normalized)) {
-    return "bg-green-100 text-green-700"
+    return "success"
   }
   if ("failed" === normalized) {
-    return "bg-red-100 text-red-700"
+    return "danger"
   }
   if ("browsed" === normalized) {
-    return "bg-blue-100 text-blue-700"
+    return "info"
   }
 
-  return "bg-gray-100 text-gray-700"
+  return "neutral"
 }
 
 function levelClass(level) {
@@ -528,34 +532,30 @@ onMounted(() => loadReporting(selectedStudentId.value))
 
     <p
       v-if="report?.lpTitle"
-      class="text-sm text-gray-60"
+      class="text-sm text-gray-90"
     >
       {{ report.lpTitle }}
     </p>
 
-    <div
-      v-if="errorMessage"
-      class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-    >
-      {{ errorMessage }}
-    </div>
-
     <section
       v-if="recycleOpen && !selfMode"
-      class="lp-report-no-print flex flex-col gap-3 rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="lp-report-no-print flex flex-col gap-3"
     >
-      <div class="flex items-center justify-between gap-3">
-        <h3 class="font-semibold">{{ t("Recycle bin") }}</h3>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Recycle bin')"
+        size="3"
+      >
         <BaseButton
+          :disabled="recycleLoading"
           :label="t('Refresh')"
           icon="refresh"
           only-icon
           size="small"
           type="secondary-text"
-          :disabled="recycleLoading"
           @click="loadRecycleBin"
         />
-      </div>
+      </SectionHeader>
       <BaseTable
         :is-loading="recycleLoading"
         :total-items="recycleItems.length"
@@ -592,7 +592,7 @@ onMounted(() => loadReporting(selectedStudentId.value))
 
     <div
       v-if="!selfMode"
-      class="lp-report-no-print flex flex-col gap-4 rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="lp-report-no-print flex flex-col gap-4"
     >
       <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div class="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-end">
@@ -628,7 +628,7 @@ onMounted(() => loadReporting(selectedStudentId.value))
       </div>
     </div>
 
-    <div v-if="!selfMode">
+    <div v-if="!selfMode && (isLoading || report)">
       <BaseTable
         :is-loading="isLoading"
         :text-for-empty="t('No users added yet.')"
@@ -654,13 +654,12 @@ onMounted(() => loadReporting(selectedStudentId.value))
         <Column :header="report?.allowUserGroups ? `${t('Groups')} / ${t('Classes')}` : t('Groups')">
           <template #body="{ data }">
             <div class="flex flex-wrap gap-1">
-              <span
+              <BaseTag
                 v-for="name in [...(data.groups || []), ...(data.classes || [])]"
                 :key="name"
-                class="rounded-full bg-gray-10 px-2 py-1 text-xs text-gray-70"
-              >
-                {{ name }}
-              </span>
+                :label="name"
+                type="neutral"
+              />
               <span v-if="!(data.groups?.length || data.classes?.length)">-</span>
             </div>
           </template>
@@ -745,20 +744,14 @@ onMounted(() => loadReporting(selectedStudentId.value))
 
     <section
       v-if="report?.detail?.user"
-      class="lp-report-no-print flex flex-col gap-4 rounded-xl border border-gray-25 bg-white p-4 shadow-sm"
+      class="lp-report-no-print flex flex-col gap-4"
     >
-      <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div>
-          <h2 class="text-xl font-semibold text-gray-90">
-            {{ selectedLearner?.firstname }} {{ selectedLearner?.lastname }}
-          </h2>
-          <p class="text-sm text-gray-60">
-            {{ selectedLearner?.username
-            }}<template v-if="selectedLearner?.email"> · {{ selectedLearner.email }}</template>
-          </p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-end gap-1">
+      <div>
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="`${selectedLearner?.firstname || ''} ${selectedLearner?.lastname || ''}`"
+          size="3"
+        >
           <BaseButton
             v-if="!report.reducedReport"
             :label="showAllAttempts ? t('Hide all attempts') : t('Show all attempts')"
@@ -785,27 +778,31 @@ onMounted(() => loadReporting(selectedStudentId.value))
             type="tertiary-alternative"
             @click="closeLearnerDetail"
           />
-        </div>
+        </SectionHeader>
+        <p class="text-body-2 text-gray-90">
+          {{ selectedLearner?.username
+          }}<template v-if="selectedLearner?.email"> · {{ selectedLearner.email }}</template>
+        </p>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl border border-gray-20 p-4">
-          <p class="text-sm text-gray-60">{{ t("Progress") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Progress") }}</p>
           <p class="mt-1 text-2xl font-semibold">{{ formatPercentage(report.detail.progress) }}</p>
         </div>
         <div class="rounded-xl border border-gray-20 p-4">
-          <p class="text-sm text-gray-60">{{ t("Score") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Score") }}</p>
           <p class="mt-1 text-2xl font-semibold">{{ formatPercentage(report.detail.score) }}</p>
         </div>
         <div
           v-if="!report.hideTime"
           class="rounded-xl border border-gray-20 p-4"
         >
-          <p class="text-sm text-gray-60">{{ t("Time") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Time") }}</p>
           <p class="mt-1 text-2xl font-semibold">{{ formatDuration(report.detail.timeSeconds) }}</p>
         </div>
         <div class="rounded-xl border border-gray-20 p-4">
-          <p class="text-sm text-gray-60">{{ t("Attempt") }}</p>
+          <p class="text-sm text-gray-90">{{ t("Attempt") }}</p>
           <p class="mt-1 text-2xl font-semibold">{{ report.detail.lpAttempts?.length || 0 }}</p>
         </div>
       </div>
@@ -820,18 +817,16 @@ onMounted(() => loadReporting(selectedStudentId.value))
           <template #body="{ data }">
             <div :class="levelClass(data.level)">
               <div class="font-medium text-gray-90">{{ data.title }}</div>
-              <div class="text-xs text-gray-50">{{ data.type }}</div>
+              <div class="text-xs text-gray-90">{{ data.type }}</div>
             </div>
           </template>
         </Column>
         <Column :header="t('Status')">
           <template #body="{ data }">
-            <span
-              class="inline-flex rounded-full px-2 py-1 text-xs font-semibold"
-              :class="statusClass(latestAttempt(data)?.status)"
-            >
-              {{ statusLabel(latestAttempt(data)?.status) }}
-            </span>
+            <BaseTag
+              :label="statusLabel(latestAttempt(data)?.status)"
+              :type="statusType(latestAttempt(data)?.status)"
+            />
           </template>
         </Column>
         <Column :header="t('Score')">

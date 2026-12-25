@@ -16,8 +16,8 @@
     <div class="bg-white rounded shadow p-6 space-y-6 w-full">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
         <div>
-          <label class="block text-gray-700 font-semibold mb-1">
-            {{ t("URL") }} <span class="text-red-500">*</span>
+          <label class="block text-gray-90 font-semibold mb-1">
+            {{ t("URL") }} <span class="text-danger">*</span>
           </label>
           <BaseInputText
             v-model.trim="form.url"
@@ -27,14 +27,14 @@
           />
           <small
             v-if="submitted && !form.url"
-            class="text-red-500"
+            class="text-danger"
           >
             {{ t("URL is required") }}
           </small>
         </div>
 
         <div>
-          <label class="block text-gray-700 font-semibold mb-1">
+          <label class="block text-gray-90 font-semibold mb-1">
             {{ t("Roles") }}
           </label>
           <BaseInputText
@@ -45,12 +45,12 @@
         </div>
 
         <div class="md:col-span-2">
-          <label class="block text-gray-700 font-semibold mb-1">
+          <label class="block text-gray-90 font-semibold mb-1">
             {{ t("Layout template") }}
           </label>
           <div
             v-if="loadingTemplates"
-            class="text-gray-600"
+            class="text-gray-90"
           >
             {{ t("Loading templates") }}
           </div>

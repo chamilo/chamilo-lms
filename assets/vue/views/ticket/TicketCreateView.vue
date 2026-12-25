@@ -1,49 +1,44 @@
 <template>
   <section class="space-y-4">
-    <BaseToolbar>
-      <template #start>
-        <BaseButton
-          icon="arrow-left"
-          :label="t('Tickets')"
-          only-icon
-          :route="{ name: 'TicketList', query: listQuery }"
-          size="normal"
-          type="primary"
-        />
-      </template>
-    </BaseToolbar>
-
-    <div
-      v-if="errorMessage"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
-    >
-      {{ errorMessage }}
-    </div>
+    <SectionHeader :title="t('Compose message')">
+      <BaseButton
+        icon="back"
+        :label="t('Tickets')"
+        only-icon
+        :route="{ name: 'TicketList', query: listQuery }"
+        type="tertiary-alternative-text"
+      />
+    </SectionHeader>
 
     <div
       v-if="isLoading"
-      class="rounded-lg border border-gray-20 bg-white p-6 text-center text-gray-600"
+      class="py-6 text-center text-gray-90"
       role="status"
     >
       {{ t("Loading") }}
     </div>
 
-    <div
+    <BaseMessage
+      v-else-if="hasLoadError"
+      type="danger"
+    >
+      {{ t("An error occurred") }}
+    </BaseMessage>
+
+    <BaseMessage
       v-else-if="formData && !formData.canCreate"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-      role="alert"
+      type="danger"
     >
       {{
         t(
           "You are not allowed to see this page. Either your connection has expired or you are trying to access a page for which you do not have the sufficient privileges.",
         )
       }}
-    </div>
+    </BaseMessage>
 
     <form
       v-else-if="formData"
-      class="space-y-6 rounded-xl border border-gray-20 bg-white p-6 shadow-sm"
+      class="space-y-6"
       @submit.prevent="submitForm"
     >
       <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -177,34 +172,36 @@
         v-model="form.content"
         editor-id="ticket-content"
         :full-page="false"
-        :help-text="formSubmitted && !hasMessageContent ? t('Required field') : ''"
+        :error-text="t('Required field')"
+        :is-invalid="formSubmitted && !hasMessageContent"
         show-required-marker
         :title="t('Message')"
       />
 
       <div class="space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 class="text-base font-semibold text-gray-90">{{ t("Files attachments") }}</h2>
-            <p class="text-sm text-gray-600">
-              {{ t("Size") }}: {{ formatFileSize(formData.maxUploadSize) }} ({{ t("maximum") }})
-            </p>
-          </div>
-
+        <SectionHeader
+          :show-student-view-button="false"
+          :title="t('Files attachments')"
+          size="3"
+        >
           <BaseButton
             v-if="uploadSlots.length < formData.maxAttachments"
             icon="plus"
+            only-icon
             :label="t('Add one more file')"
             size="small"
-            type="primary-text"
+            type="success-text"
             @click="addUploadSlot"
           />
-        </div>
+        </SectionHeader>
+        <small class="mb-4 block text-gray-90">
+          {{ t("Size") }}: {{ formatFileSize(formData.maxUploadSize) }} ({{ t("maximum") }})
+        </small>
 
         <div
           v-for="(slot, index) in uploadSlots"
           :key="slot.id"
-          class="flex flex-wrap items-center gap-2 rounded-lg border border-gray-20 p-3"
+          class="flex flex-wrap items-center gap-2"
         >
           <div class="min-w-0 flex-1">
             <BaseFileUpload
@@ -225,7 +222,7 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap justify-end gap-2 border-t border-gray-20 pt-4">
+      <div class="flex flex-wrap justify-end gap-2">
         <BaseButton
           icon="close"
           :label="t('Cancel')"
@@ -254,7 +251,8 @@ import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import BaseInputText from "../../components/basecomponents/BaseInputText.vue"
 import BaseSelect from "../../components/basecomponents/BaseSelect.vue"
 import BaseTinyEditor from "../../components/basecomponents/BaseTinyEditor.vue"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import ticketService from "../../services/ticketService"
 
@@ -264,10 +262,10 @@ const router = useRouter()
 const { showSuccessNotification, showErrorNotification } = useNotification()
 
 const formData = ref(null)
+const hasLoadError = ref(false)
 const isLoading = ref(false)
 const isSubmitting = ref(false)
 const formSubmitted = ref(false)
-const errorMessage = ref("")
 const selectedAssignee = ref(null)
 const uploadSlots = ref([{ id: 1, file: null }])
 let nextUploadId = 2
@@ -312,7 +310,7 @@ onMounted(() => loadForm())
 
 async function loadForm({ preserveValues = false } = {}) {
   isLoading.value = true
-  errorMessage.value = ""
+  hasLoadError.value = false
 
   try {
     const response = await ticketService.getForm({
@@ -338,7 +336,7 @@ async function loadForm({ preserveValues = false } = {}) {
     }
   } catch (error) {
     console.error("[TicketCreate] Failed to load form", error)
-    errorMessage.value = t("An error occurred")
+    hasLoadError.value = true
     formData.value = null
   } finally {
     isLoading.value = false

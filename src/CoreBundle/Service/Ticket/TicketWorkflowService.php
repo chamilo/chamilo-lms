@@ -22,6 +22,7 @@ use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\TicketProjectHelper;
 use Chamilo\CoreBundle\Repository\Node\TicketMessageAttachmentRepository;
+use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Repository\TicketRelUserRepository;
 use Chamilo\CoreBundle\Security\Upload\UploadFilenamePolicy;
 use Chamilo\CoreBundle\Settings\SettingsManager;
@@ -37,8 +38,8 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use TicketManager;
-use UserManager;
 
 use const COURSEMANAGERLOWSECURITY;
 use const DATE_ATOM;
@@ -67,6 +68,8 @@ final readonly class TicketWorkflowService
         private TicketRelUserRepository $ticketRelUserRepository,
         private TicketMessageAttachmentRepository $attachmentRepository,
         private UploadFilenamePolicy $uploadFilenamePolicy,
+        private TranslatorInterface $translator,
+        private UserRepository $userRepository,
     ) {}
 
     public function assertCanCreate(): void
@@ -236,7 +239,7 @@ final readonly class TicketWorkflowService
         $phone = trim((string) ($data['phone'] ?? ''));
         $message = (string) \Security::remove_XSS($content, COURSEMANAGERLOWSECURITY);
         if ('' !== $phone) {
-            $message .= '<p><strong>'.get_lang('Phone').':</strong> '
+            $message .= '<p><strong>'.$this->translator->trans('Phone').':</strong> '
                 .htmlspecialchars($phone, ENT_QUOTES, 'UTF-8').'</p>';
         }
 
@@ -324,8 +327,8 @@ final readonly class TicketWorkflowService
             $assignedUserId = max(0, (int) ($data['assignedUserId'] ?? 0));
             $currentAssignedUserId = (int) ($ticket->getAssignedLastUser()?->getId() ?? 0);
             if (\array_key_exists('assignedUserId', $data) && $assignedUserId !== $currentAssignedUserId) {
-                $oldLabel = $ticket->getAssignedLastUser()?->getFullName() ?: get_lang('Unassigned');
-                $newLabel = get_lang('Unassigned');
+                $oldLabel = $ticket->getAssignedLastUser()?->getFullName() ?: $this->translator->trans('Unassigned');
+                $newLabel = $this->translator->trans('Unassigned');
 
                 if ($assignedUserId > 0) {
                     $assignee = $this->getAssignableUser($assignedUserId, $accessUrl);
@@ -338,7 +341,7 @@ final readonly class TicketWorkflowService
                 }
 
                 $auditParts[] = \sprintf(
-                    get_lang('Assignee changed from %s to %s'),
+                    $this->translator->trans('Assignee changed from %s to %s'),
                     htmlspecialchars($oldLabel, ENT_QUOTES, 'UTF-8'),
                     htmlspecialchars($newLabel, ENT_QUOTES, 'UTF-8'),
                 );
@@ -350,7 +353,7 @@ final readonly class TicketWorkflowService
                 $newPriority = $this->getPriority($priorityId, $accessUrl);
                 $ticket->setPriority($newPriority);
                 $auditParts[] = \sprintf(
-                    get_lang('Priority changed from %s to %s'),
+                    $this->translator->trans('Priority changed from %s to %s'),
                     htmlspecialchars((string) $oldPriority, ENT_QUOTES, 'UTF-8'),
                     htmlspecialchars((string) $newPriority->getTitle(), ENT_QUOTES, 'UTF-8'),
                 );
@@ -366,7 +369,7 @@ final readonly class TicketWorkflowService
                 $ticket->setStatus($newStatus);
                 $ticket->setEndDate(self::STATUS_CLOSED === $statusId ? $now : null);
                 $auditParts[] = \sprintf(
-                    get_lang('Status changed from %s to %s'),
+                    $this->translator->trans('Status changed from %s to %s'),
                     htmlspecialchars((string) $oldStatus, ENT_QUOTES, 'UTF-8'),
                     htmlspecialchars((string) $newStatus->getTitle(), ENT_QUOTES, 'UTF-8'),
                 );
@@ -398,7 +401,7 @@ final readonly class TicketWorkflowService
 
         TicketManager::sendNotification(
             (int) $ticket->getId(),
-            get_lang('Ticket updated'),
+            $this->translator->trans('Ticket updated'),
             $messageHtml,
         );
 
@@ -456,8 +459,8 @@ final readonly class TicketWorkflowService
 
         TicketManager::sendNotification(
             (int) $ticket->getId(),
-            get_lang('Ticket closed'),
-            get_lang('Ticket closed'),
+            $this->translator->trans('Ticket closed'),
+            $this->translator->trans('Ticket closed'),
         );
     }
 
@@ -481,7 +484,7 @@ final readonly class TicketWorkflowService
         );
         $now = new DateTime('now');
         $messageHtml = \sprintf(
-            get_lang('Status changed from %s to %s'),
+            $this->translator->trans('Status changed from %s to %s'),
             htmlspecialchars((string) $oldStatus->getTitle(), ENT_QUOTES, 'UTF-8'),
             htmlspecialchars((string) $newStatus->getTitle(), ENT_QUOTES, 'UTF-8'),
         );
@@ -489,7 +492,7 @@ final readonly class TicketWorkflowService
         $this->createMessage(
             $ticket,
             $user,
-            get_lang('Re:').' '.$ticket->getSubject(),
+            $this->translator->trans('Re:').' '.$ticket->getSubject(),
             $messageHtml,
             $now,
         );
@@ -508,7 +511,7 @@ final readonly class TicketWorkflowService
 
         TicketManager::sendNotification(
             (int) $ticket->getId(),
-            get_lang('Ticket updated'),
+            $this->translator->trans('Ticket updated'),
             $messageHtml,
         );
     }
@@ -853,21 +856,21 @@ final readonly class TicketWorkflowService
         string $personalEmail,
     ): void {
         $ticketId = (int) $ticket->getId();
-        $title = \sprintf(get_lang('Ticket %s created'), $ticket->getCode());
-        $message = '<h2>'.get_lang('Ticket info').'</h2>'
-            .'<p><strong>'.get_lang('User').':</strong> '
+        $title = \sprintf($this->translator->trans('Ticket %s created'), $ticket->getCode());
+        $message = '<h2>'.$this->translator->trans('Ticket info').'</h2>'
+            .'<p><strong>'.$this->translator->trans('User').':</strong> '
             .htmlspecialchars($creator->getFullName(), ENT_QUOTES, 'UTF-8').'</p>'
-            .'<p><strong>'.get_lang('Username').':</strong> '
+            .'<p><strong>'.$this->translator->trans('Username').':</strong> '
             .htmlspecialchars($creator->getUsername(), ENT_QUOTES, 'UTF-8').'</p>'
-            .'<p><strong>'.get_lang('E-mail').':</strong> '
+            .'<p><strong>'.$this->translator->trans('E-mail').':</strong> '
             .htmlspecialchars($creator->getEmail(), ENT_QUOTES, 'UTF-8').'</p>'
-            .'<p><strong>'.get_lang('Phone').':</strong> '
+            .'<p><strong>'.$this->translator->trans('Phone').':</strong> '
             .htmlspecialchars((string) ($creator->getPhone() ?? ''), ENT_QUOTES, 'UTF-8').'</p>'
-            .'<p><strong>'.get_lang('Date').':</strong> '
+            .'<p><strong>'.$this->translator->trans('Date').':</strong> '
             .htmlspecialchars($ticket->getInsertDateTime()->format(DATE_ATOM), ENT_QUOTES, 'UTF-8').'</p>'
-            .'<p><strong>'.get_lang('Title').':</strong> '
+            .'<p><strong>'.$this->translator->trans('Title').':</strong> '
             .htmlspecialchars($ticket->getSubject(), ENT_QUOTES, 'UTF-8').'</p>'
-            .'<p><strong>'.get_lang('Description').':</strong></p>'.($ticket->getMessage() ?? '');
+            .'<p><strong>'.$this->translator->trans('Description').':</strong></p>'.($ticket->getMessage() ?? '');
 
         $categoryUsers = $this->entityManager->createQueryBuilder()
             ->select('user.id AS id')
@@ -891,21 +894,19 @@ final readonly class TicketWorkflowService
             && 'true' === $this->settingsManager->getSetting('ticket.ticket_send_warning_to_all_admins')
         ) {
             $warningTitle = \sprintf(
-                get_lang('Warning: No one has been assigned to category %s'),
+                $this->translator->trans('Warning: No one has been assigned to category %s'),
                 $category->getTitle(),
             );
-            foreach (UserManager::get_all_administrators() as $adminId => $adminData) {
-                if (!empty($adminData['active'])) {
-                    TicketManager::sendNotification($ticketId, $warningTitle, $message, (int) $adminId);
-                }
+            foreach ($this->userRepository->getAdministratorIds() as $adminId) {
+                TicketManager::sendNotification($ticketId, $warningTitle, $message, $adminId);
             }
         }
 
         if ('' !== $personalEmail) {
             api_mail_html(
-                get_lang('Virtual support'),
+                $this->translator->trans('Virtual support'),
                 $personalEmail,
-                get_lang('The incident has been sent to the virtual support team again'),
+                $this->translator->trans('The incident has been sent to the virtual support team again'),
                 $message,
             );
         }

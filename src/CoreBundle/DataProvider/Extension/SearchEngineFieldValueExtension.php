@@ -51,6 +51,15 @@ final readonly class SearchEngineFieldValueExtension implements QueryCollectionE
         $node = $nodeId > 0 ? $this->entityManager->find(ResourceNode::class, $nodeId) : null;
         if (!$node instanceof ResourceNode || !$this->security->isGranted('VIEW', $node)) {
             $queryBuilder->andWhere('1 = 0');
+
+            return;
         }
+
+        // The search filter can ignore a value that this extension accepts, so the node is always applied here.
+        $alias = $queryBuilder->getRootAliases()[0];
+        $queryBuilder
+            ->andWhere("$alias.resourceNode = :sefv_node")
+            ->setParameter('sefv_node', $nodeId)
+        ;
     }
 }

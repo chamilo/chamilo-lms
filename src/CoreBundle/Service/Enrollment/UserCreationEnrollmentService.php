@@ -9,19 +9,17 @@ namespace Chamilo\CoreBundle\Service\Enrollment;
 use Chamilo\CoreBundle\Entity\AccessUrl;
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\Course;
-use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\SessionRelCourse;
 use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
-use CourseManager;
+use Chamilo\CoreBundle\Repository\SessionRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use SessionManager;
 use Symfony\Component\HttpFoundation\Request;
 use Throwable;
 
@@ -38,6 +36,9 @@ final readonly class UserCreationEnrollmentService
         private AccessUrlHelper $accessUrlHelper,
         private AccessUrlRepository $accessUrlRepository,
         private LoggerInterface $logger,
+        private SessionRepository $sessionRepository,
+        private SessionSubscriptionWriter $sessionSubscriptions,
+        private CourseSubscriptionWriter $courseSubscriptions,
     ) {}
 
     public function resolveUrl(User $actor, Request $request): ?AccessUrl
@@ -187,14 +188,13 @@ final readonly class UserCreationEnrollmentService
                     if ($course->hasUserAsStudent($user)) {
                         continue;
                     }
-                    $result = CourseManager::subscribeUser($userId, $id, CourseRelUser::STUDENT, 0, 0, true, ['result' => true, 'flash' => false, 'emails' => true]);
-                    if (!\is_array($result) || empty($result['ok'])) {
+                    if (!$this->courseSubscriptions->subscribe($userId, $id)->done) {
                         throw new RuntimeException('Course enrollment was refused.');
                     }
                 } else {
-                    // false is essential: never replace the existing session roster.
+                    // The students already in the session stay in it.
                     // Register the learner in all session courses, just like the administration screen.
-                    if (!SessionManager::subscribeUsersToSession($id, [$userId], null, false, true)) {
+                    if (!$this->sessionSubscriptions->subscribeStudents($id, [$userId])) {
                         throw new RuntimeException('Session enrollment was refused.');
                     }
                     // The legacy method returns true even if an individual course
@@ -210,7 +210,7 @@ final readonly class UserCreationEnrollmentService
                         ->getQuery()
                         ->getSingleScalarResult()
                     ;
-                    if (!SessionManager::isUserSubscribedAsStudent($id, $userId) || 0 !== (int) $missing) {
+                    if (!$this->sessionRepository->isStudentInSession($id, $userId) || 0 !== (int) $missing) {
                         throw new RuntimeException('Session enrollment could not be confirmed.');
                     }
                 }

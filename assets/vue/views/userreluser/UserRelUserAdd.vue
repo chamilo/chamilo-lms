@@ -1,23 +1,17 @@
 <template>
-  <h2
-    v-text="t('Add friends')"
-    class="me-auto"
-  />
-  <hr />
-  <BaseToolbar>
+  <SectionHeader :title="t('Add friends')">
     <BaseButton
+      :label="t('Back')"
       icon="back"
-      type="tertiary-alternative"
+      only-icon
+      type="tertiary-alternative-text"
       @click="goToBack"
     />
-  </BaseToolbar>
+  </SectionHeader>
 
   <div class="flex flex-row pt-2">
     <div class="w-full">
-      <div
-        v-text="t('Search')"
-        class="text-h4 q-mb-md"
-      />
+      <p class="mb-2 text-gray-90">{{ t("Search") }}</p>
 
       <VueMultiselect
         :deselect-label="t('Press enter to remove')"
@@ -54,8 +48,8 @@ import { useRoute, useRouter } from "vue-router"
 import { useI18n } from "vue-i18n"
 import { useNotification } from "../../composables/notification"
 import VueMultiselect from "vue-multiselect"
-import BaseToolbar from "../../components/basecomponents/BaseToolbar.vue"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
+import SectionHeader from "../../components/layout/SectionHeader.vue"
 import userRelUserService from "../../services/userRelUserService"
 import baseService from "../../services/baseService"
 import { useSecurityStore } from "../../store/securityStore"

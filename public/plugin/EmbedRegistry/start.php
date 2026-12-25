@@ -64,9 +64,9 @@ function embed_registry_escape(string $value): string
 function embed_registry_action_icon(string $url, string $icon, string $label, string $variant = 'primary', array $attributes = []): string
 {
     $variantClasses = [
-        'primary' => 'border-blue-100 text-blue-700 hover:bg-blue-50',
-        'secondary' => 'border-orange-100 text-orange-700 hover:bg-orange-50',
-        'danger' => 'border-red-100 text-red-700 hover:bg-red-50',
+        'primary' => 'border-info-border text-primary hover:bg-primary-light',
+        'secondary' => 'border-secondary-border text-secondary hover:bg-secondary-light',
+        'danger' => 'border-danger-border text-danger hover:bg-danger-light',
     ];
 
     $class = $variantClasses[$variant] ?? $variantClasses['primary'];
@@ -97,27 +97,27 @@ function embed_registry_get_status(Embed $embed): array
     if ($now < $startDate) {
         return [
             'label' => get_lang('NotYetAvailable'),
-            'class' => 'bg-blue-100 text-blue-700',
+            'class' => 'bg-info-light text-gray-90',
         ];
     }
 
     if ($now > $endDate) {
         return [
             'label' => get_lang('Expired'),
-            'class' => 'bg-gray-100 text-gray-700',
+            'class' => 'bg-gray-15 text-gray-90',
         ];
     }
 
     return [
         'label' => get_lang('Available'),
-        'class' => 'bg-green-100 text-green-700',
+        'class' => 'bg-success-light text-gray-90',
     ];
 }
 
 function embed_registry_render_list(array $embeds, bool $isAllowedToEdit, EmbedRegistryPlugin $plugin, string $deleteToken): string
 {
     if (empty($embeds)) {
-        return '<div class="rounded-2xl border border-gray-20 bg-gray-10 p-6 text-center text-sm text-gray-50">'
+        return '<div class="rounded-2xl border border-gray-20 bg-gray-10 p-6 text-center text-sm text-gray-90">'
             .embed_registry_escape(get_lang('No data available'))
             .'</div>';
     }
@@ -136,7 +136,7 @@ function embed_registry_render_list(array $embeds, bool $isAllowedToEdit, EmbedR
     $headers[] = get_lang('Actions');
 
     $html = '<table class="w-full min-w-full border-collapse text-sm">';
-    $html .= '<thead><tr class="border-b border-gray-20 bg-gray-10 text-start text-xs font-semibold uppercase tracking-wide text-gray-50">';
+    $html .= '<thead><tr class="border-b border-gray-20 bg-gray-10 text-start text-xs font-semibold uppercase tracking-wide text-gray-90">';
 
     foreach ($headers as $header) {
         $alignClass = in_array($header, [get_lang('Members'), get_lang('Actions')], true) ? ' text-end' : '';
@@ -193,12 +193,12 @@ function embed_registry_render_list(array $embeds, bool $isAllowedToEdit, EmbedR
 
         $html .= '<tr class="border-b border-gray-20 hover:bg-gray-10">';
         $html .= '<td class="px-4 py-3 font-semibold text-gray-90">'.embed_registry_escape($embed->getTitle()).'</td>';
-        $html .= '<td class="px-4 py-3 text-gray-70">'.embed_registry_escape(api_convert_and_format_date($embed->getDisplayStartDate())).'</td>';
-        $html .= '<td class="px-4 py-3 text-gray-70">'.embed_registry_escape(api_convert_and_format_date($embed->getDisplayEndDate())).'</td>';
+        $html .= '<td class="px-4 py-3 text-gray-90">'.embed_registry_escape(api_convert_and_format_date($embed->getDisplayStartDate())).'</td>';
+        $html .= '<td class="px-4 py-3 text-gray-90">'.embed_registry_escape(api_convert_and_format_date($embed->getDisplayEndDate())).'</td>';
         $html .= '<td class="px-4 py-3"><span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold '.$status['class'].'">'.embed_registry_escape((string) $status['label']).'</span></td>';
 
         if ($isAllowedToEdit) {
-            $html .= '<td class="px-4 py-3 text-end text-gray-70">'.embed_registry_escape($membersCount).'</td>';
+            $html .= '<td class="px-4 py-3 text-end text-gray-90">'.embed_registry_escape($membersCount).'</td>';
         }
 
         $html .= '<td class="px-4 py-3 text-end"><div class="inline-flex items-center justify-end gap-2">'.implode('', $actions).'</div></td>';

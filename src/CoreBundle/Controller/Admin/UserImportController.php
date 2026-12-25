@@ -51,7 +51,7 @@ final class UserImportController extends AbstractController
     public function data(Request $request): JsonResponse
     {
         [$actor, $url, $key] = $this->scope($request);
-        $options = api_get_setting('profile.user_import_settings', true);
+        $options = $this->settings->getDecodedSetting('profile.user_import_settings');
         $sendMail = \is_array($options) && \is_array($options['options'] ?? null) && api_is_flag_enabled($options['options']['send_mail_default_option'] ?? false);
         $job = $this->load($request, $key, $actor, $url);
 

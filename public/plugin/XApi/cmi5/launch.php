@@ -159,8 +159,8 @@ if ('OwnWindow' === $item->getLaunchMethod()) {
 
     echo '<div class="mx-auto max-w-3xl px-6 py-10">';
     echo '<div class="rounded-2xl border border-gray-20 bg-white p-6 shadow-sm">';
-    echo '<h1 class="mb-2 text-2xl font-semibold text-gray-900">'.Security::remove_XSS($toolLaunch->getTitle()).'</h1>';
-    echo '<p class="mb-6 text-sm text-gray-500">'.get_lang('This activity opens in a new window').'</p>';
+    echo '<h1 class="mb-2 text-2xl font-semibold text-gray-90">'.Security::remove_XSS($toolLaunch->getTitle()).'</h1>';
+    echo '<p class="mb-6 text-sm text-gray-90">'.get_lang('This activity opens in a new window').'</p>';
     echo Display::url(
         get_lang('Launch'),
         $launchUrl,

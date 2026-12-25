@@ -5,17 +5,22 @@
         :label="t('Back')"
         :route="{ name: 'ExerciseList', params: { node: route.params.node }, query: route.query }"
         icon="back"
-        type="secondary"
+        only-icon
+        type="tertiary-alternative-text"
       />
     </SectionHeader>
 
     <form
       v-if="canManage"
-      class="flex flex-col gap-4 rounded-xl border border-gray-20 bg-white p-6"
+      class="flex flex-col gap-4"
       @submit.prevent="importArchive"
     >
-      <h3 class="font-semibold">{{ t('Import Hot Potatoes') }}</h3>
-      <p class="text-sm text-gray-60">
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Import Hot Potatoes')"
+        size="3"
+      />
+      <p class="text-body-2 text-gray-90">
         Upload a Hot Potatoes ZIP or standalone HTML export. Include linked media files in a ZIP.
       </p>
       <BaseFileUpload
@@ -37,38 +42,40 @@
       </div>
     </form>
 
-    <div
+    <BaseMessage
       v-if="errorMessage"
-      role="alert"
-      class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+      type="danger"
     >
       {{ errorMessage }}
-    </div>
+    </BaseMessage>
 
-    <div
+    <BaseMessage
       v-if="successMessage"
-      role="status"
-      class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700"
+      type="success"
     >
       {{ successMessage }}
-    </div>
+    </BaseMessage>
 
-    <div class="rounded-xl border border-gray-20 bg-white p-6">
-      <h3 class="mb-4 font-semibold">{{ t('Hot Potatoes') }}</h3>
-      <p v-if="loading">{{ t('Loading') }}...</p>
-      <p v-else-if="!activities.length">{{ t('No results found') }}</p>
+    <div>
+      <SectionHeader
+        :show-student-view-button="false"
+        :title="t('Hot Potatoes')"
+        size="3"
+      />
+      <p v-if="loading">{{ t("Loading") }}...</p>
+      <p v-else-if="!activities.length">{{ t("No results found") }}</p>
       <div
         v-for="activity in activities"
         :key="activity.id"
         :data-hotpotatoes-id="activity.id"
-        class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-20 py-3"
+        class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-25 py-3"
       >
         <div>
-          <p class="font-medium">{{ activity.title }}</p>
-          <p class="text-xs text-gray-50">{{ activity.entrypoints.length }} HTML activities</p>
+          <p class="font-semibold">{{ activity.title }}</p>
+          <p class="text-caption text-gray-90">{{ activity.entrypoints.length }} HTML activities</p>
           <p
             v-if="canManage && activity.lpItemCount > 0"
-            class="text-xs text-gray-50"
+            class="text-caption text-gray-90"
           >
             {{ activity.lpItemCount }} linked learning path items
           </p>
@@ -76,7 +83,7 @@
         <div class="flex items-center gap-2">
           <span
             v-if="canManage"
-            class="text-xs text-gray-50"
+            class="text-caption text-gray-90"
           >
             {{ activity.visible ? t('Published') : t('Draft') }}
           </span>
@@ -130,14 +137,27 @@
         </div>
         <div
           v-if="canManage && attemptsFor === activity.id"
-          class="w-full overflow-x-auto rounded border border-gray-20 p-3"
+          class="w-full overflow-x-auto rounded border border-gray-25 p-3"
         >
-          <p class="mb-2 text-sm text-gray-60">
+          <p class="mb-2 text-body-2 text-gray-90">
             Activity attempts and teacher-assessed scores (latest 100). Scores are not automatically sent to Gradebook.
           </p>
-          <p v-if="attemptsLoading" class="text-sm">{{ t('Loading') }}...</p>
-          <p v-else-if="!attemptRows.length" class="text-sm">{{ t('No results found') }}</p>
-          <table v-else class="w-full text-left text-sm">
+          <p
+            v-if="attemptsLoading"
+            class="text-body-2"
+          >
+            {{ t("Loading") }}...
+          </p>
+          <p
+            v-else-if="!attemptRows.length"
+            class="text-body-2"
+          >
+            {{ t("No results found") }}
+          </p>
+          <table
+            v-else
+            class="w-full text-left text-body-2"
+          >
             <thead>
               <tr>
                 <th scope="col" class="p-2">{{ t('User') }} ID</th>
@@ -148,7 +168,11 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="attempt in attemptRows" :key="attempt.id" class="border-t border-gray-20">
+              <tr
+                v-for="attempt in attemptRows"
+                :key="attempt.id"
+                class="border-t border-gray-25"
+              >
                 <td class="p-2">{{ attempt.userId }}</td>
                 <td class="p-2">{{ attempt.entrypoint }}</td>
                 <td class="p-2">{{ new Date(attempt.startedAt).toLocaleString() }}</td>
@@ -158,7 +182,11 @@
                     <span v-if="attempt.scorePercent !== null && attempt.scorePercent !== undefined" class="min-w-8">
                       {{ attempt.scorePercent }}%
                     </span>
-                    <span v-else class="text-gray-50">—</span>
+                    <span
+                      v-else
+                      class="text-gray-90"
+                      >—</span
+                    >
                     <form
                       v-if="activity.editable && attempt.status === 'completed'"
                       class="flex items-center gap-2"
@@ -173,7 +201,7 @@
                         max="100"
                         step="1"
                         required
-                        class="w-20 rounded border border-gray-30 p-1"
+                        class="w-20 rounded border border-gray-25 p-1"
                       />
                       <BaseButton
                         :label="t('Save')"
@@ -186,7 +214,10 @@
                       />
                     </form>
                   </div>
-                  <div v-if="attempt.reviewedByUserId" class="text-xs text-gray-50">
+                  <div
+                    v-if="attempt.reviewedByUserId"
+                    class="text-caption text-gray-90"
+                  >
                     Reviewed by user #{{ attempt.reviewedByUserId }}
                   </div>
                 </td>
@@ -201,7 +232,7 @@
         >
           <label
             :for="`hotpotatoes-title-${activity.id}`"
-            class="text-sm"
+            class="text-body-2"
           >
             {{ t('Title') }}
           </label>
@@ -212,7 +243,7 @@
             type="text"
             maxlength="255"
             required
-            class="min-w-0 flex-1 rounded border border-gray-30 p-2"
+            class="min-w-0 flex-1 rounded border border-gray-25 p-2"
           />
           <BaseButton
             :label="t('Save')"
@@ -241,6 +272,7 @@ import { useRoute } from "vue-router"
 import BaseButton from "../../components/basecomponents/BaseButton.vue"
 import BaseFileUpload from "../../components/basecomponents/BaseFileUpload.vue"
 import SectionHeader from "../../components/layout/SectionHeader.vue"
+import BaseMessage from "../../components/basecomponents/BaseMessage.vue"
 import { useNotification } from "../../composables/notification"
 import { useConfirmation } from "../../composables/useConfirmation"
 import baseService from "../../services/baseService"

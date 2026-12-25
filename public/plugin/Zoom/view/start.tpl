@@ -37,12 +37,12 @@
                             </h3>
 
                             {% if meeting_info and meeting_info.agenda|default('') %}
-                                <p class="mt-2 whitespace-pre-line text-sm text-gray-70">
+                                <p class="mt-2 whitespace-pre-line text-sm text-gray-90">
                                     {{ meeting_info.agenda|default('') }}
                                 </p>
                             {% endif %}
 
-                            <div class="mt-4 flex flex-wrap gap-2 text-sm text-gray-70">
+                            <div class="mt-4 flex flex-wrap gap-2 text-sm text-gray-90">
                                 <span class="inline-flex items-center rounded-full bg-white px-3 py-1">
                                     <span class="mdi mdi-calendar-clock ch-tool-icon me-1"></span>
                                     {{ meeting.formattedStartTime|default('') }}
@@ -56,7 +56,7 @@
 
                         <div class="flex flex-wrap gap-2 lg:justify-end">
                             <a
-                                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary/90"
+                                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
                                 href="join_meeting.php?meetingId={{ meeting.meetingId }}&{{ _p.web_cid_query }}"
                             >
                                 <span class="mdi mdi-login-variant ch-tool-icon me-1 text-white"></span>
@@ -73,7 +73,7 @@
                                 </a>
 
                                 <a
-                                    class="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-danger/90"
+                                    class="inline-flex items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90"
                                     href="start.php?action=delete&meetingId={{ meeting.meetingId }}&{{ _p.web_cid_query }}"
                                     onclick="javascript:if(!confirm('{{ 'AreYouSureToDelete' | get_lang }}')) return false;"
                                 >

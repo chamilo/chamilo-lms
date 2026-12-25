@@ -103,10 +103,10 @@ switch ($action) {
             echo '<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">';
             echo '<div>';
             echo '<h2 class="text-2xl font-semibold text-gray-90">'.get_lang('Add new note in my personal notebook').'</h2>';
-            echo '<p class="mt-1 text-sm text-gray-50">'.$plugin->get_lang('TeacherNotesHelp').'</p>';
+            echo '<p class="mt-1 text-sm text-gray-90">'.$plugin->get_lang('TeacherNotesHelp').'</p>';
             echo '</div>';
             $backLabel = Security::remove_XSS(get_lang('Back to the notes list'));
-            echo '<a href="index.php?'.api_get_cidreq().'&student_id='.$studentId.'" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary/10" title="'.$backLabel.'" aria-label="'.$backLabel.'">'.
+            echo '<a href="index.php?'.api_get_cidreq().'&student_id='.$studentId.'" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light" title="'.$backLabel.'" aria-label="'.$backLabel.'">'.
                 '<span class="mdi mdi-arrow-left rtl:rotate-180 text-xl" aria-hidden="true"></span>'.
                 '<span class="sr-only">'.$backLabel.'</span>'.
                 '</a>';
@@ -175,10 +175,10 @@ switch ($action) {
             echo '<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">';
             echo '<div>';
             echo '<h2 class="text-2xl font-semibold text-gray-90">'.get_lang('Edit my personal note').'</h2>';
-            echo '<p class="mt-1 text-sm text-gray-50">'.$plugin->get_lang('TeacherNotesHelp').'</p>';
+            echo '<p class="mt-1 text-sm text-gray-90">'.$plugin->get_lang('TeacherNotesHelp').'</p>';
             echo '</div>';
             $backLabel = Security::remove_XSS(get_lang('Back to the notes list'));
-            echo '<a href="index.php?'.api_get_cidreq().'&student_id='.$studentId.'" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary/10" title="'.$backLabel.'" aria-label="'.$backLabel.'">'.
+            echo '<a href="index.php?'.api_get_cidreq().'&student_id='.$studentId.'" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-gray-25 bg-white text-primary shadow-sm transition hover:bg-primary-light" title="'.$backLabel.'" aria-label="'.$backLabel.'">'.
                 '<span class="mdi mdi-arrow-left rtl:rotate-180 text-xl" aria-hidden="true"></span>'.
                 '<span class="sr-only">'.$backLabel.'</span>'.
                 '</a>';

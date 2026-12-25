@@ -56,7 +56,9 @@ final class CourseGroupWriterTest extends KernelTestCase
         $this->membership = $container->get(CourseGroupMembershipHelper::class);
         $this->course = $this->createCourse('Group writer');
         foreach (range(1, 4) as $number) {
-            $this->students[] = $student = $this->createUser('group_writer_'.$number);
+            $student = $this->createUser('group_writer_'.$number);
+            self::assertInstanceOf(User::class, $student);
+            $this->students[] = $student;
             $this->course->addUserAsStudent($student);
         }
         $this->getEntityManager()->persist($this->course);

@@ -40,6 +40,12 @@ switch ($action) {
         if (empty($userId)) {
             exit;
         }
+        if (!api_is_platform_admin(true, true)
+            && $userId !== (int) api_get_user_id()
+            && !Tracking::is_allowed_to_coach_student(api_get_user_id(), $userId)
+        ) {
+            exit;
+        }
 
         $cacheAvailable = api_get_configuration_value('apc');
         $table = null;

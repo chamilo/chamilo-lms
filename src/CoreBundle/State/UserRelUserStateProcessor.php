@@ -35,39 +35,50 @@ final class UserRelUserStateProcessor implements ProcessorInterface
             return $this->removeProcessor->process($data, $operation, $uriVariables, $context);
         }
 
-        if (!$operation instanceof Post) {
-            $this->assertValidUpdate($data, $context['previous_data'] ?? null);
+        if ($operation instanceof Post) {
+            return $this->persistProcessor->process($data, $operation, $uriVariables, $context);
         }
 
-        $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
+        $this->assertValidUpdate($data, $context['previous_data'] ?? null);
 
-        \assert($result instanceof UserRelUser);
+        // Both sides of the friendship are stored, or none.
+        return $this->entityManager->wrapInTransaction(
+            function () use ($data, $operation, $uriVariables, $context): UserRelUser {
+                $result = $this->persistProcessor->process($data, $operation, $uriVariables, $context);
 
-        if (!$operation instanceof Post) {
-            if (UserRelUser::USER_RELATION_TYPE_FRIEND === $data->getRelationType()) {
-                $repo = $this->entityManager->getRepository(UserRelUser::class);
-                // Check if the inverse connection is a friend request.
-                $connection = $repo->findOneBy(
-                    [
-                        'user' => $data->getFriend(),
-                        'friend' => $data->getUser(),
-                        'relationType' => UserRelUser::USER_RELATION_TYPE_FRIEND,
-                    ]
-                );
+                \assert($result instanceof UserRelUser);
 
-                if (null === $connection) {
-                    $connection = (new UserRelUser())
-                        ->setUser($data->getFriend())
-                        ->setFriend($data->getUser())
-                        ->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND)
-                    ;
-                    $this->entityManager->persist($connection);
-                    $this->entityManager->flush();
+                if (UserRelUser::USER_RELATION_TYPE_FRIEND === $result->getRelationType()) {
+                    $this->ensureInverseFriendship($result);
                 }
+
+                return $result;
             }
+        );
+    }
+
+    private function findInverse(UserRelUser $relation, array $relationTypes): ?UserRelUser
+    {
+        return $this->entityManager->getRepository(UserRelUser::class)->findOneBy([
+            'user' => $relation->getFriend(),
+            'friend' => $relation->getUser(),
+            'relationType' => $relationTypes,
+        ]);
+    }
+
+    private function ensureInverseFriendship(UserRelUser $friendship): void
+    {
+        if (null !== $this->findInverse($friendship, UserRelUser::FRIENDSHIP_TYPES)) {
+            return;
         }
 
-        return $result;
+        // When both users sent a request, accepting one accepts the other.
+        $inverse = $this->findInverse($friendship, [UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST])
+            ?? (new UserRelUser())->setUser($friendship->getFriend())->setFriend($friendship->getUser());
+
+        $inverse->setRelationType(UserRelUser::USER_RELATION_TYPE_FRIEND);
+        $this->entityManager->persist($inverse);
+        $this->entityManager->flush();
     }
 
     /**
@@ -101,6 +112,14 @@ final class UserRelUserStateProcessor implements ProcessorInterface
             && $previous->getFriend()->getId() !== $this->userHelper->getCurrent()?->getId()
         ) {
             throw new AccessDeniedHttpException('Only the recipient can accept a friend request.');
+        }
+
+        // Without a request to accept, the other user must still hold the friendship.
+        if (UserRelUser::USER_RELATION_TYPE_FRIEND === $relation->getRelationType()
+            && UserRelUser::USER_RELATION_TYPE_FRIEND_REQUEST !== $previous->getRelationType()
+            && null === $this->findInverse($relation, UserRelUser::FRIENDSHIP_TYPES)
+        ) {
+            throw new AccessDeniedHttpException('A friendship needs the consent of both users.');
         }
     }
 }

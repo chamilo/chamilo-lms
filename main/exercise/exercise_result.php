@@ -167,6 +167,19 @@ $attempt_count = Event::get_attempt_count(
     $learnpath_item_view_id
 );
 
+if (!api_is_allowed_to_edit(true, true)) {
+    // Same count as Exercise::is_visible(): the limit applies to the item, not to each of its views.
+    $attempt_count = max(
+        $attempt_count,
+        Event::get_attempt_count_not_finished(
+            $currentUserId,
+            $objExercise->iid,
+            $learnpath_id,
+            $learnpath_item_id
+        )
+    );
+}
+
 if ($objExercise->selectAttempts() > 0) {
     if ($attempt_count >= $objExercise->selectAttempts()) {
         Display::addFlash(

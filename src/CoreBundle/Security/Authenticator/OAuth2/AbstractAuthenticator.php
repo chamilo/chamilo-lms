@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\Security\Authenticator\OAuth2;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Helpers\AuthenticationConfigHelper;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
@@ -26,12 +27,15 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 abstract class AbstractAuthenticator extends OAuth2Authenticator implements AuthenticationEntryPointInterface
 {
     protected string $providerName = '';
 
     protected OAuth2ClientInterface $client;
+
+    protected FederatedIdentityHelper $federatedIdentityHelper;
 
     public function __construct(
         protected readonly ClientRegistry $clientRegistry,
@@ -42,6 +46,12 @@ abstract class AbstractAuthenticator extends OAuth2Authenticator implements Auth
         protected readonly EntityManagerInterface $entityManager,
     ) {
         $this->client = $this->clientRegistry->getClient($this->providerName);
+    }
+
+    #[Required]
+    public function setFederatedIdentityHelper(FederatedIdentityHelper $federatedIdentityHelper): void
+    {
+        $this->federatedIdentityHelper = $federatedIdentityHelper;
     }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response

@@ -9,6 +9,7 @@ namespace Chamilo\CoreBundle\DataFixtures;
 use Chamilo\CoreBundle\Entity\ExtraField;
 use Chamilo\CoreBundle\Entity\ExtraFieldOptions;
 use Chamilo\CoreBundle\Helpers\AzureAuthenticatorHelper;
+use Chamilo\CoreBundle\Helpers\FederatedIdentityHelper;
 use Chamilo\CoreBundle\Helpers\ScimHelper;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
@@ -447,6 +448,18 @@ class ExtraFieldFixtures extends Fixture implements FixtureGroupInterface
             [
                 'variable' => 'oauth2_id',
                 'display_text' => 'OAuth2 ID',
+                'item_type' => ExtraField::USER_FIELD_TYPE,
+                'value_type' => ExtraField::FIELD_TYPE_TEXT,
+            ],
+            [
+                'variable' => FederatedIdentityHelper::FIELD_KEYCLOAK_ID,
+                'display_text' => 'Keycloak ID',
+                'item_type' => ExtraField::USER_FIELD_TYPE,
+                'value_type' => ExtraField::FIELD_TYPE_TEXT,
+            ],
+            [
+                'variable' => FederatedIdentityHelper::FIELD_FACEBOOK_ID,
+                'display_text' => 'Facebook ID',
                 'item_type' => ExtraField::USER_FIELD_TYPE,
                 'value_type' => ExtraField::FIELD_TYPE_TEXT,
             ],

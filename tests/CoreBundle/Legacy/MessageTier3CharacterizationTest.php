@@ -128,7 +128,7 @@ final class MessageTier3CharacterizationTest extends KernelTestCase
                 'title' => 'first',
                 'content' => 'x',
                 'mail_answer' => 0,
-                'mail_inbound_id' => $this->mappedNull(),
+                'mail_inbound_id' => null,
                 'update_date' => null,
                 'votes' => null,
             ],

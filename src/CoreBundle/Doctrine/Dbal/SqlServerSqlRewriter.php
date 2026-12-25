@@ -1812,29 +1812,22 @@ final class SqlServerSqlRewriter
                 continue;
             }
 
-            $end = $operand;
-            if ('word' === $tokens[$operand][0]) {
-                // LIKE CONCAT('%', ?, '%'): the whole call.
-                $open = self::significantAfter($tokens, $operand);
-                if (null === $open || '(' !== $tokens[$open][1]) {
-                    continue;
-                }
-                $depth = 0;
-                $count = \count($tokens);
-                for ($j = $open; $j < $count; ++$j) {
-                    if ('(' === $tokens[$j][1]) {
-                        ++$depth;
-                    } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
-                        $end = $j;
-
-                        break;
-                    }
-                }
-                if ($end === $operand) {
-                    continue;
-                }
-            } elseif (!\in_array($tokens[$operand][0], ['param', 'string'], true)) {
+            $end = self::likeOperandEnd($tokens, $operand);
+            if (null === $end) {
                 continue;
+            }
+
+            // "'%' || ? || '%'": the clause goes after the last piece, not after the first one.
+            while (null !== ($pipe = self::significantAfter($tokens, $end)) && str_starts_with($tokens[$pipe][1], '|')) {
+                $piece = self::significantAfter($tokens, $pipe);
+                if (null !== $piece && str_starts_with($tokens[$piece][1], '|')) {
+                    $piece = self::significantAfter($tokens, $piece);
+                }
+                $pieceEnd = null === $piece ? null : self::likeOperandEnd($tokens, $piece);
+                if (null === $pieceEnd) {
+                    break;
+                }
+                $end = $pieceEnd;
             }
 
             $next = self::significantAfter($tokens, $end);
@@ -1846,6 +1839,38 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * The last token of the value that starts at $operand: a parameter, a string or a whole function call.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function likeOperandEnd(array $tokens, int $operand): ?int
+    {
+        if (\in_array($tokens[$operand][0], ['param', 'string'], true)) {
+            return $operand;
+        }
+        if ('word' !== $tokens[$operand][0]) {
+            return null;
+        }
+
+        // LIKE CONCAT('%', ?, '%'): the whole call.
+        $open = self::significantAfter($tokens, $operand);
+        if (null === $open || '(' !== $tokens[$open][1]) {
+            return null;
+        }
+        $depth = 0;
+        $count = \count($tokens);
+        for ($j = $open; $j < $count; ++$j) {
+            if ('(' === $tokens[$j][1]) {
+                ++$depth;
+            } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
+                return $j;
+            }
+        }
+
+        return null;
     }
 
     /**

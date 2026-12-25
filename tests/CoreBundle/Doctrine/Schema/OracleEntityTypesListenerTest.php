@@ -11,6 +11,7 @@ use Chamilo\CoreBundle\Doctrine\Type\OracleStringType;
 use Chamilo\CoreBundle\Doctrine\Type\OracleTextType;
 use Chamilo\CoreBundle\Entity\ResourceNode;
 use Chamilo\CoreBundle\Entity\Skill;
+use Chamilo\CourseBundle\Entity\CAttendanceSheet;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\OraclePlatform;
@@ -72,6 +73,16 @@ final class OracleEntityTypesListenerTest extends TestCase
         (new OracleEntityTypesListener())->loadClassMetadata($this->args($metadata, new OraclePlatform()));
 
         self::assertSame(OracleStringType::NAME, $metadata->getTypeOfField('shortCode'));
+    }
+
+    public function testAFieldThatCanHoldNullKeepsItsNull(): void
+    {
+        $metadata = new ClassMetadata(CAttendanceSheet::class);
+        $metadata->mapField(['fieldName' => 'signature', 'type' => Types::TEXT, 'nullable' => true]);
+
+        (new OracleEntityTypesListener())->loadClassMetadata($this->args($metadata, new OraclePlatform()));
+
+        self::assertSame(Types::TEXT, $metadata->getTypeOfField('signature'));
     }
 
     public function testNothingChangesOnAnotherPlatform(): void

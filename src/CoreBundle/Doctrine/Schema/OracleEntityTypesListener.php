@@ -14,12 +14,13 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Doctrine\ORM\Events;
 use Doctrine\ORM\Mapping\ClassMetadata;
+use Doctrine\ORM\Mapping\FieldMapping;
 use ReflectionException;
 use ReflectionProperty;
 
 /**
  * Oracle (beta) only: the string and text fields of the entities read a NULL back as the empty string, because Oracle
- * cannot tell the two apart and the entities declare plain strings (OracleStringType, OracleTextType). The "string" type
+ * cannot tell the two apart and those entities declare plain strings (OracleStringType, OracleTextType). The "string" type
  * itself is left alone: the ORM reads the result of IDENTITY(), of the aggregates and of the other functions as
  * "string", and a NULL there has to stay NULL. It does nothing on any other platform.
  *
@@ -53,10 +54,31 @@ final class OracleEntityTypesListener
         $types = [Types::STRING => OracleStringType::NAME, Types::TEXT => OracleTextType::NAME];
         $readByGedmo = $this->fieldsReadByGedmo($metadata);
         foreach ($metadata->fieldMappings as $mapping) {
-            if (isset($types[$mapping->type]) && !isset($readByGedmo[$mapping->fieldName])) {
+            if (isset($types[$mapping->type])
+                && !isset($readByGedmo[$mapping->fieldName])
+                && !$this->canHoldNull($metadata, $mapping)
+            ) {
                 $mapping->type = $types[$mapping->type];
             }
         }
+    }
+
+    /**
+     * A field that is nullable in the mapping and in the class keeps its NULL, as on the other databases.
+     */
+    private function canHoldNull(ClassMetadata $metadata, FieldMapping $mapping): bool
+    {
+        if (true !== $mapping->nullable) {
+            return false;
+        }
+
+        try {
+            $type = (new ReflectionProperty($mapping->declared ?? $metadata->getName(), $mapping->fieldName))->getType();
+        } catch (ReflectionException) {
+            return false;
+        }
+
+        return null !== $type && $type->allowsNull();
     }
 
     /**

@@ -92,6 +92,11 @@ final class SqlServerSqlRewriterTest extends TestCase
             'SELECT c.id, (SELECT MAX(x) FROM t) AS m FROM course c GROUP BY c.id',
         ];
 
+        yield 'the escape character follows a whole concatenation' => [
+            "SELECT a FROM t WHERE a LIKE '%' || ? || '%' AND b = 1",
+            "SELECT a FROM t WHERE a LIKE '%' || ? || '%' ESCAPE '\\' AND b = 1",
+        ];
+
         yield 'LIKE says its escape character, like MySQL has by default' => [
             "SELECT a FROM t WHERE a LIKE ? AND b NOT LIKE 'x\\_%' AND c LIKE ? ESCAPE '!'",
             "SELECT a FROM t WHERE a LIKE ? ESCAPE '\\' AND b NOT LIKE 'x\\_%' ESCAPE '\\' AND c LIKE ? ESCAPE '!'",

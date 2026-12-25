@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\State\CourseProgress;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Session;
@@ -21,7 +22,6 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
 use IntlDateFormatter;
-use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\MpdfException;
 use Mpdf\Output\Destination;
 use RuntimeException;

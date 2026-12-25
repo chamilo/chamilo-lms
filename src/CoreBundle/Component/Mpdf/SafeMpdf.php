@@ -10,8 +10,8 @@ use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 
 /**
- * Hardened Mpdf wrapper that strips internal object-identifier sequences
- * before HTML parsing.
+ * Hardened Mpdf wrapper. Mpdf keeps its inline objects as serialized text behind an
+ * internal marker, so text of the document must never be read as one of them.
  */
 class SafeMpdf extends Mpdf
 {
@@ -44,21 +44,73 @@ class SafeMpdf extends Mpdf
         return parent::WriteHTML($html, $mode, $init, $close);
     }
 
-    public function SetHTMLHeader($header = '', $side = '', $write = false)
+    public function SetHTMLHeader($header = '', $OE = '', $write = false)
     {
         if (\is_string($header)) {
             $header = self::sanitizeHtml($header);
         }
 
-        return parent::SetHTMLHeader($header, $side, $write);
+        return parent::SetHTMLHeader($header, $OE, $write);
     }
 
-    public function SetHTMLFooter($footer = '', $side = '')
+    public function SetHTMLFooter($footer = '', $OE = '')
     {
         if (\is_string($footer)) {
             $footer = self::sanitizeHtml($footer);
         }
 
-        return parent::SetHTMLFooter($footer, $side);
+        return parent::SetHTMLFooter($footer, $OE);
+    }
+
+    /**
+     * Mpdf stores only arrays and scalars here, so no class has to be allowed.
+     *
+     * @param string $t
+     */
+    public function _getObjAttr($t)
+    {
+        $data = explode(self::OBJECT_IDENTIFIER, $t, 2);
+        $values = [];
+
+        foreach (explode(',', $data[1], 2) as $pair) {
+            $pair = explode('=', $pair, 2);
+            $values[$pair[0]] = trim($pair[1], self::OBJECT_IDENTIFIER);
+        }
+
+        return unserialize($values['objattr'], ['allowed_classes' => false]);
+    }
+
+    /**
+     * @param string $t
+     */
+    public function _saveTextBuffer($t, $link = '', $intlink = '', $return = false)
+    {
+        return parent::_saveTextBuffer($this->removeMarkerFromCharacterCodes($t), $link, $intlink, $return);
+    }
+
+    /**
+     * @param string $t
+     */
+    public function _saveCellTextBuffer($t, $link = '', $intlink = ''): void
+    {
+        parent::_saveCellTextBuffer($this->removeMarkerFromCharacterCodes($t), $link, $intlink);
+    }
+
+    /**
+     * Inside these tags Mpdf builds the text from character codes, after sanitizeHtml() ran.
+     *
+     * @param string $text
+     */
+    private function removeMarkerFromCharacterCodes($text)
+    {
+        if (!$this->tta && !$this->tts && !$this->ttz) {
+            return $text;
+        }
+
+        while (false !== strpos((string) $text, self::OBJECT_IDENTIFIER)) {
+            $text = str_replace(self::OBJECT_IDENTIFIER, '', $text);
+        }
+
+        return $text;
     }
 }

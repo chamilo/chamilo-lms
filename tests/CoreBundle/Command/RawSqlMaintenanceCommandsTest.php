@@ -160,8 +160,7 @@ final class RawSqlMaintenanceCommandsTest extends KernelTestCase
     {
         // A migrated database still holds the legacy c_item_property table; a fresh install does not, and the
         // command exits cleanly with an explanation (it used to fail with SQLSTATE 42S02) without repairing anything.
-        $legacyTable = (int) $this->scalar("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'c_item_property'");
-        if ($legacyTable > 0) {
+        if ($this->getEntityManager()->getConnection()->createSchemaManager()->tablesExist(['c_item_property'])) {
             $this->markTestSkipped('The legacy c_item_property table exists: the repair would run for real.');
         }
         $nodes = (int) $this->scalar('SELECT COUNT(*) FROM resource_node');

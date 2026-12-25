@@ -283,6 +283,12 @@ final class PortableSchemaListenerTest extends KernelTestCase
         // The columns that had to become nullable say so in their comment: the rewriter reads it to count their NULL in.
         $marked = array_filter($statements, static fn (string $statement): bool => str_starts_with($statement, 'COMMENT ON COLUMN') && str_contains($statement, "'".PortableSchemaListener::EMPTY_AS_NULL_MARK));
         self::assertGreaterThan(100, \count($marked));
+
+        // A revision-less preview does not collide with another one: a NULL takes the row out of the unique key.
+        self::assertStringContainsString(
+            'CASE WHEN resource_file_id IS NOT NULL AND revision IS NOT NULL THEN revision END',
+            implode("\n", $statements)
+        );
     }
 
     public function testPortableIndexNameIsPrefixedAndShortenedDeterministically(): void

@@ -45,11 +45,10 @@ switch ($action) {
                 'url' => api_get_path(WEB_AJAX_PATH).'user_manager.ajax.php?a=user_by_role&status='.STUDENT,
             ]
         );
-        $form->addHidden('sec_token', Security::get_token());
+        $form->protect();
         $form->addButtonSave(get_lang('Add'));
 
-        if ($form->validate() && Security::check_token('post')) {
-            Security::clear_token();
+        if ($form->validate()) {
             $values      = $form->getSubmitValues();
             $studentInfo = api_get_user_info($values['user_id']);
 

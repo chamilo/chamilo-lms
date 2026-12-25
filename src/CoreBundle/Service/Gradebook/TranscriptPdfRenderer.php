@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Service\Gradebook;
 
+use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Chamilo\CoreBundle\Component\Mpdf\SafeMpdfHttpClient;
 use Chamilo\CoreBundle\Entity\Transcript;
 use Chamilo\CoreBundle\Helpers\ThemeHelper;
@@ -13,7 +14,6 @@ use Endroid\QrCode\Builder\Builder;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
 use Endroid\QrCode\Writer\PngWriter;
-use Chamilo\CoreBundle\Component\Mpdf\SafeMpdf;
 use Mpdf\Output\Destination;
 use Psr\Log\LoggerInterface;
 use Throwable;

@@ -274,6 +274,7 @@ function getData($from, $numberOfItems, $column, $direction, $params)
 
     /** @var CLp[] $lps */
     $lps = $params['lps'];
+    $isExport = !empty($params['export']);
 
     if (empty($sessionId)) {
         // Registered students in a course outside session.
@@ -311,8 +312,8 @@ function getData($from, $numberOfItems, $column, $direction, $params)
     foreach ($students as $student) {
         $user = [];
         $userId = $student['id'];
-        $user[] = htmlspecialchars($student['firstname'], ENT_QUOTES, 'UTF-8');
-        $user[] = htmlspecialchars($student['lastname'], ENT_QUOTES, 'UTF-8');
+        $user[] = $isExport ? $student['firstname'] : htmlspecialchars($student['firstname'], ENT_QUOTES, 'UTF-8');
+        $user[] = $isExport ? $student['lastname'] : htmlspecialchars($student['lastname'], ENT_QUOTES, 'UTF-8');
         $user[] = $student['username'];
 
         $lpTimeList = [];
@@ -411,7 +412,7 @@ foreach ($lps as $lp) {
 if (!empty($action)) {
     switch ($action) {
         case 'export':
-            $data = getData(0, 100000, null, null, null);
+            $data = getData(0, 100000, null, null, ['lps' => $lps, 'export' => true]);
             $data = array_merge([$headers], $data);
             $name = api_get_course_id().'_'.get_lang('Learning path').'_'.get_lang('Export');
             Export::arrayToXls($data, $name);

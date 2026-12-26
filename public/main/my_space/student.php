@@ -208,8 +208,8 @@ function get_users($from, $limit, $column, $direction)
         }
 
         if ($export_csv) {
-            $row[] = strip_tags($first);
-            $row[] = strip_tags($last);
+            $row[] = strip_tags((string) $student_data[$is_western_name_order ? 'firstname' : 'lastname']);
+            $row[] = strip_tags((string) $student_data[$is_western_name_order ? 'lastname' : 'firstname']);
         } else {
             $row[] = $first;
             $row[] = $last;

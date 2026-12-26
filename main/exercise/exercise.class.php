@@ -6799,7 +6799,7 @@ class Exercise
             $userFullName = htmlspecialchars($user_data['complete_name'], ENT_QUOTES, 'UTF-8');
             if (api_is_teacher() || api_is_platform_admin(true, true)) {
                 $userFullName = '<a href="'.$user_data['profile_url'].'" title="'.get_lang('GoToStudentDetails').'">'.
-                    $user_data['complete_name'].'</a>';
+                    $userFullName.'</a>';
             }
 
             $data = [

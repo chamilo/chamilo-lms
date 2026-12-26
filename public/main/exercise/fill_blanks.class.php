@@ -623,7 +623,7 @@ class FillBlanks extends Question
                 }
 
                 foreach ($resultOptions as $key => $value) {
-                    if ($correctItem == $value) {
+                    if (self::decodeApostrophes((string) $correctItem) == self::decodeApostrophes($value)) {
                         $selected = $key;
 
                         break;
@@ -736,6 +736,7 @@ class FillBlanks extends Question
     public static function isStudentAnswerGood($studentAnswer, $correctAnswer, $fromDatabase = false, $caseInsensitive = false)
     {
         $result = false;
+        $studentAnswer = self::decodeApostrophes((string) $studentAnswer);
 
         if ($caseInsensitive) {
             $studentAnswer = api_strtolower($studentAnswer);
@@ -750,9 +751,7 @@ class FillBlanks extends Question
                     if ($caseInsensitive) {
                         $item = api_strtolower($item);
                     }
-                    if (!$fromDatabase) {
-                        $item = sha1($item);
-                    }
+                    $item = $fromDatabase ? self::decodeApostrophes($item) : sha1($item);
                     if ($item === $studentAnswer) {
                         $result = true;
                     }
@@ -764,7 +763,7 @@ class FillBlanks extends Question
                 $listSeveral = self::getFillTheBlankSeveralAnswers($correctAnswer);
                 $listSeveral = array_map(
                     function ($item) use ($caseInsensitive) {
-                        $item = self::trimOption(api_html_entity_decode($item));
+                        $item = self::trimOption(self::decodeApostrophes(api_html_entity_decode($item)));
 
                         return $caseInsensitive ? api_strtolower($item) : $item;
                     },
@@ -775,7 +774,7 @@ class FillBlanks extends Question
                 break;
             case self::FILL_THE_BLANK_STANDARD:
             default:
-                $correctAnswer = self::trimOption(api_html_entity_decode($correctAnswer));
+                $correctAnswer = self::trimOption(self::decodeApostrophes(api_html_entity_decode($correctAnswer)));
                 if ($caseInsensitive) {
                     $correctAnswer = api_strtolower($correctAnswer);
                 }
@@ -1461,7 +1460,15 @@ class FillBlanks extends Question
      */
     public static function encodeStudentAnswerSeparators(string $answer): string
     {
-        return strtr(str_replace(['&#039;', '&#39;'], "'", $answer), self::ENCODED_SEPARATORS);
+        return strtr(self::decodeApostrophes($answer), self::ENCODED_SEPARATORS);
+    }
+
+    /**
+     * The editor writes the apostrophe of a right answer as an entity or as it is. Both are the same answer.
+     */
+    private static function decodeApostrophes(string $text): string
+    {
+        return str_replace(['&#039;', '&#39;'], "'", $text);
     }
 
     /**

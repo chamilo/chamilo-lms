@@ -16,6 +16,22 @@ class FillBlanks extends Question
     public const FILL_THE_BLANK_MENU = 1;
     public const FILL_THE_BLANK_SEVERAL_ANSWER = 2;
 
+    /**
+     * The characters of getAllowedSeparator().
+     */
+    private const ENCODED_SEPARATORS = [
+        '[' => '&lsqb;',
+        ']' => '&rsqb;',
+        '{' => '&lcub;',
+        '}' => '&rcub;',
+        '(' => '&lpar;',
+        ')' => '&rpar;',
+        '*' => '&ast;',
+        '#' => '&num;',
+        '%' => '&percnt;',
+        '$' => '&dollar;',
+    ];
+
     public $typePicture = 'fill_in_blanks.png';
     public $explanationLangVar = 'Fill blanks or form';
 
@@ -903,7 +919,7 @@ class FillBlanks extends Question
                     // should always be
                     $i++;
                 }
-                $listAnswerResults['student_answer'][] = $listAnswerResults['words'][$i];
+                $listAnswerResults['student_answer'][] = self::decodeStudentAnswerSeparators($listAnswerResults['words'][$i]);
                 if ($i + 1 < count($listAnswerResults['words'])) {
                     // should always be
                     $i++;
@@ -1077,7 +1093,7 @@ class FillBlanks extends Question
         for ($i = 0; $i < count($listWithStudentAnswer['common_words']) - 1; $i++) {
             $answerValue = null;
             if (isset($listWithStudentAnswer['student_answer'][$i])) {
-                $answerValue = $listWithStudentAnswer['student_answer'][$i];
+                $answerValue = self::encodeStudentAnswerSeparators((string) $listWithStudentAnswer['student_answer'][$i]);
             }
             $scoreValue = null;
             if (isset($listWithStudentAnswer['student_score'][$i])) {
@@ -1439,21 +1455,26 @@ class FillBlanks extends Question
         return $isCorrect;
     }
 
-    public static function encodeStudentAnswerSeparators($answer)
+    /**
+     * Writes the separators of the blanks as entities, so an answer cannot close its own blank.
+     * Named entities, because "#" is also a separator; for the same reason the apostrophe is saved as it is.
+     */
+    public static function encodeStudentAnswerSeparators(string $answer): string
     {
-        $map = [];
-        foreach (self::getAllowedSeparator() as $separators) {
-            foreach ($separators as $separator) {
-                $map[$separator] = '&#'.ord($separator).';';
-            }
-        }
-
-        $answer = (string) $answer;
-        $answer = strtr($answer, array_flip($map));
-
-        return strtr($answer, $map);
+        return strtr(str_replace(['&#039;', '&#39;'], "'", $answer), self::ENCODED_SEPARATORS);
     }
 
+    /**
+     * Reverts encodeStudentAnswerSeparators().
+     */
+    public static function decodeStudentAnswerSeparators(string $answer): string
+    {
+        return strtr($answer, array_flip(self::ENCODED_SEPARATORS));
+    }
+
+    /**
+     * Escapes the text that an old answer, saved with raw separators, left outside its blank.
+     */
     public static function escapeBrokenOutStudentText($answer)
     {
         $answer = (string) $answer;

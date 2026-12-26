@@ -6,7 +6,10 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as CourseSession;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CourseBundle\Entity\CGroup;
@@ -19,6 +22,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class WorkGroupAccessTest extends KernelTestCase
 {
@@ -122,5 +126,92 @@ final class WorkGroupAccessTest extends KernelTestCase
 
         $this->assertTrue(workGroupIsOpenToUser((int) $work->getIid(), (int) $course->getId(), 0, (int) $learner->getId()));
         $this->assertFalse(workGroupIsOpenToUser((int) $work->getIid(), (int) $otherCourse->getId(), 0, (int) $learner->getId()));
+    }
+
+    /**
+     * A HR manager reads the assignments of the courses they follow, whatever group they belong to.
+     */
+    public function testTheAssignmentOfAPrivateGroupIsOpenToTheHrManagerOfTheCourseOnly(): void
+    {
+        $em = Container::getEntityManager();
+        [$course, $workId] = $this->createPrivateGroupWork('wa_drh_course');
+        $courseId = (int) $course->getId();
+        $follower = $this->createUser('wa_drh', '', '', 'ROLE_HR');
+        $stranger = $this->createUser('wa_other_drh', '', '', 'ROLE_HR');
+        $em->persist(
+            (new CourseRelUser())
+                ->setCourse($course)
+                ->setUser($follower)
+                ->setStatus(CourseRelUser::STUDENT)
+                ->setRelationType(COURSE_RELATION_TYPE_RRHH)
+        );
+        $em->flush();
+
+        $this->logInAs($follower);
+        $this->assertTrue(workGroupIsOpenToUser($workId, $courseId, 0, (int) $follower->getId()));
+
+        $this->logInAs($stranger);
+        $this->assertFalse(workGroupIsOpenToUser($workId, $courseId, 0, (int) $stranger->getId()));
+    }
+
+    /**
+     * Whoever left the group keeps reading their own submission, but not the assignment.
+     */
+    public function testAFormerMemberKeepsOnlyTheirOwnSubmission(): void
+    {
+        [$course, $workId] = $this->createPrivateGroupWork('wa_former_course');
+        $courseId = (int) $course->getId();
+        $former = $this->createUser('wa_former', '', '', 'ROLE_STUDENT');
+        $this->logInAs($former);
+
+        $this->assertFalse(workGroupIsOpenToUser($workId, $courseId, 0, (int) $former->getId()));
+        $this->assertTrue(protectWork(api_get_course_info_by_id($courseId), $workId, true));
+    }
+
+    /**
+     * @return array{Course, int, CGroup}
+     */
+    private function createPrivateGroupWork(string $courseTitle): array
+    {
+        $em = Container::getEntityManager();
+        $course = $this->createCourse($courseTitle);
+        $group = (new CGroup())
+            ->setTitle($courseTitle.'_group')
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->setMaxStudent(10)
+            ->setWorkState(CGroup::TOOL_PRIVATE)
+            ->addCourseLink($course)
+        ;
+        $em->persist($group);
+        $work = $this->createWork($course, $group);
+        $em->flush();
+        ChamiloSession::write('_real_cid', (int) $course->getId());
+
+        return [$course, (int) $work->getIid(), $group];
+    }
+
+    private function createWork(Course $course, ?CGroup $group = null): CStudentPublication
+    {
+        $work = (new CStudentPublication())
+            ->setTitle('wa_group_work')
+            ->setFiletype('folder')
+            ->setUser($this->getUser('admin'))
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->addCourseLink($course, null, $group)
+        ;
+        Container::getEntityManager()->persist($work);
+
+        return $work;
+    }
+
+    private function logInAs(User $user): void
+    {
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+        ChamiloSession::write('_uid', (int) $user->getId());
+        ChamiloSession::write('_user', api_get_user_info((int) $user->getId()));
     }
 }

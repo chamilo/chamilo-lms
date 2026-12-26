@@ -6,9 +6,13 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Legacy;
 
+use Chamilo\CoreBundle\Entity\Course;
+use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\Session as CourseSession;
+use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Repository\SessionRepository;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CourseBundle\Entity\CAssignment;
 use Chamilo\CourseBundle\Entity\CGroup;
 use Chamilo\CourseBundle\Entity\CGroupRelTutor;
@@ -20,6 +24,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * The relation helpers of work.lib.php (assigned users and documents, move form) no longer scope by course, so
@@ -222,6 +227,116 @@ final class WorkAccessControlTest extends KernelTestCase
         $group->setWorkState(CGroup::TOOL_PUBLIC);
         $em->flush();
         $this->assertTrue(workGroupIsOpenToUser($ofGroup, $courseId, 0, (int) $outsider->getId()));
+    }
+
+    /**
+     * A HR manager reads the assignments of the courses they follow, whatever group they belong to.
+     */
+    public function testTheAssignmentOfAPrivateGroupIsOpenToTheHrManagerOfTheCourseOnly(): void
+    {
+        $em = Container::getEntityManager();
+        [$course, $workId] = $this->createPrivateGroupWork('wa_drh_course');
+        $courseId = (int) $course->getId();
+        $follower = $this->createUser('wa_drh', '', '', 'ROLE_HR');
+        $stranger = $this->createUser('wa_other_drh', '', '', 'ROLE_HR');
+        $em->persist(
+            (new CourseRelUser())
+                ->setCourse($course)
+                ->setUser($follower)
+                ->setStatus(CourseRelUser::STUDENT)
+                ->setRelationType(COURSE_RELATION_TYPE_RRHH)
+        );
+        $em->flush();
+
+        $this->logInAs($follower);
+        $this->assertTrue(workGroupIsOpenToUser($workId, $courseId, 0, (int) $follower->getId()));
+
+        $this->logInAs($stranger);
+        $this->assertFalse(workGroupIsOpenToUser($workId, $courseId, 0, (int) $stranger->getId()));
+    }
+
+    /**
+     * Whoever left the group keeps reading their own submission, but not the assignment.
+     */
+    public function testAFormerMemberKeepsOnlyTheirOwnSubmission(): void
+    {
+        [$course, $workId] = $this->createPrivateGroupWork('wa_former_course');
+        $courseId = (int) $course->getId();
+        $former = $this->createUser('wa_former', '', '', 'ROLE_STUDENT');
+        $this->logInAs($former);
+
+        $this->assertFalse(workGroupIsOpenToUser($workId, $courseId, 0, (int) $former->getId()));
+        $this->assertTrue(protectWork(api_get_course_info_by_id($courseId), $workId, true));
+    }
+
+    /**
+     * An assignment shared by groups has no group in its links, but it is not an assignment of the whole course.
+     */
+    public function testTheAssignmentSharedByGroupsIsOpenToTheUsersOfTheGroupsOnly(): void
+    {
+        $em = Container::getEntityManager();
+        [$course, $ofGroup, $group] = $this->createPrivateGroupWork('wa_shared_course');
+        $courseId = (int) $course->getId();
+        $member = $this->createUser('wa_shared_member');
+        $outsider = $this->createUser('wa_shared_outsider');
+        $em->persist((new CGroupRelUser())->setStatus(1)->setUser($member)->setGroup($group)->setRole('')->setCId($courseId));
+        $shared = $this->createWork($course)->setGroupCategoryWorkId(AssignmentGroupCategoryResolver::ALL_GROUPS);
+        $em->flush();
+        $sharedId = (int) $shared->getIid();
+
+        $this->assertTrue(workGroupIsOpenToUser($sharedId, $courseId, 0, (int) $member->getId()));
+        $this->assertFalse(workGroupIsOpenToUser($sharedId, $courseId, 0, (int) $outsider->getId()));
+
+        $group->setWorkState(CGroup::TOOL_NOT_AVAILABLE);
+        $em->flush();
+        $this->assertFalse(workGroupIsOpenToUser($sharedId, $courseId, 0, (int) $member->getId()));
+    }
+
+    /**
+     * @return array{Course, int, CGroup}
+     */
+    private function createPrivateGroupWork(string $courseTitle): array
+    {
+        $em = Container::getEntityManager();
+        $course = $this->createCourse($courseTitle);
+        $group = (new CGroup())
+            ->setTitle($courseTitle.'_group')
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->setMaxStudent(10)
+            ->setWorkState(CGroup::TOOL_PRIVATE)
+            ->addCourseLink($course)
+        ;
+        $em->persist($group);
+        $work = $this->createWork($course, $group);
+        $em->flush();
+        ChamiloSession::write('_real_cid', (int) $course->getId());
+
+        return [$course, (int) $work->getIid(), $group];
+    }
+
+    private function createWork(Course $course, ?CGroup $group = null): CAssignment
+    {
+        $work = (new CAssignment())
+            ->setTitle('wa_group_work')
+            ->setFiletype('folder')
+            ->setUser($this->getUser('admin'))
+            ->setParent($course)
+            ->setCreator($this->getUser('admin'))
+            ->addCourseLink($course, null, $group)
+        ;
+        Container::getEntityManager()->persist($work);
+
+        return $work;
+    }
+
+    private function logInAs(User $user): void
+    {
+        self::getContainer()->get('security.token_storage')->setToken(
+            new UsernamePasswordToken($user, 'main', $user->getRoles())
+        );
+        ChamiloSession::write('_uid', (int) $user->getId());
+        ChamiloSession::write('_user', api_get_user_info((int) $user->getId()));
     }
 
     public function testDescendantCheck(): void

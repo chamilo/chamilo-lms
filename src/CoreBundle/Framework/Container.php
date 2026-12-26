@@ -57,6 +57,7 @@ use Chamilo\CoreBundle\Repository\TrackELoginRepository;
 use Chamilo\CoreBundle\Search\Xapian\SearchIndexPathResolver;
 use Chamilo\CoreBundle\Security\Authorization\LoginAsAuthorizationChecker;
 use Chamilo\CoreBundle\Serializer\UserToJsonNormalizer;
+use Chamilo\CoreBundle\Service\Assignment\AssignmentGroupCategoryResolver;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Chamilo\CoreBundle\Tool\ToolChain;
 use Chamilo\CourseBundle\Repository\CAnnouncementAttachmentRepository;
@@ -540,6 +541,11 @@ class Container
     public static function getShortcutRepository(): CShortcutRepository
     {
         return self::$container->get(CShortcutRepository::class);
+    }
+
+    public static function getAssignmentGroupCategoryResolver(): AssignmentGroupCategoryResolver
+    {
+        return self::$container->get(AssignmentGroupCategoryResolver::class);
     }
 
     public static function getAssignmentRepository(): CAssignmentRepository

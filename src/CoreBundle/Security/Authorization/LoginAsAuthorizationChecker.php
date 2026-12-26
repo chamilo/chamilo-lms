@@ -6,7 +6,9 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Security\Authorization;
 
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\User;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
 use Chamilo\CoreBundle\Repository\Node\UserRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
 use Symfony\Component\Security\Core\Role\RoleHierarchyInterface;
@@ -26,7 +28,8 @@ use const STUDENT;
  *  3. Impersonator is a platform admin (non-global) -> may impersonate any non-admin.
  *  4. Impersonator is a session administrator (ROLE_SESSION_MANAGER) -> may impersonate
  *     only users with status STUDENT, plus COURSEMANAGER when the setting
- *     session.allow_session_admin_login_as_teacher is enabled.
+ *     session.allow_session_admin_login_as_teacher is enabled, and only when the target is
+ *     assigned to the current access URL (nobody else can log in there).
  *  5. Impersonator is a HR manager (ROLE_HR / DRH) -> may impersonate ONLY users they
  *     follow directly via the UserRelUser RRHH relation, and only when the target holds no
  *     privilege the DRH itself lacks. Merely belonging to a session the DRH coaches does
@@ -40,6 +43,7 @@ final class LoginAsAuthorizationChecker
         private readonly SettingsManager $settingsManager,
         private readonly UserRepository $userRepository,
         private readonly RoleHierarchyInterface $roleHierarchy,
+        private readonly AccessUrlHelper $accessUrlHelper,
     ) {}
 
     /**
@@ -137,11 +141,28 @@ final class LoginAsAuthorizationChecker
             return false;
         }
 
+        if (!$this->isAssignedToCurrentUrl($target)) {
+            return false;
+        }
+
         // The setting accepts the teacher role itself, but no other role that the session admin lacks.
         return !$this->targetHasHigherPrivileges(
             $impersonator,
             $target,
             \in_array(COURSEMANAGER, $allowed, true) ? ['ROLE_TEACHER'] : [],
+        );
+    }
+
+    private function isAssignedToCurrentUrl(User $user): bool
+    {
+        if (!$this->accessUrlHelper->isMultiple()) {
+            return true;
+        }
+
+        $currentUrlId = $this->accessUrlHelper->getCurrent()?->getId();
+
+        return $user->getPortals()->exists(
+            static fn (int $key, AccessUrlRelUser $portal): bool => $portal->getUrl()?->getId() === $currentUrlId
         );
     }
 

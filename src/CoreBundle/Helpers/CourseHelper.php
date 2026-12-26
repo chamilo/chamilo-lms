@@ -647,6 +647,7 @@ class CourseHelper
                 $cr = new CourseRestorer($course);
                 $cr->isCopy = true;
                 $cr->set_file_option();
+                $cr->setDirectCopy();
                 $cr->restore($courseCode);
             } catch (Exception $e) {
                 error_log('Error during course template application: '.$e->getMessage());

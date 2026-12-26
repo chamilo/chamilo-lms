@@ -84,7 +84,8 @@ final class ResourceAccessResolver
     }
 
     /**
-     * A resource of a hidden course stays readable through another course that also shares it.
+     * A resource of a hidden course stays readable through another course that also shares it with all
+     * its members. A link to a group, a class or a user is read in its own context only.
      */
     private function mayReadThroughOtherCourse(ResourceLink $link, User $user): bool
     {
@@ -94,6 +95,9 @@ final class ResourceAccessResolver
                 || !$otherCourse instanceof Course
                 || $otherCourse->isHidden()
                 || ResourceLink::VISIBILITY_PUBLISHED !== $other->getVisibility()
+                || null !== $other->getGroup()
+                || null !== $other->getUserGroup()
+                || null !== $other->getUser()
             ) {
                 continue;
             }
@@ -164,7 +168,7 @@ final class ResourceAccessResolver
     {
         foreach ($resourceNode->getResourceLinks() as $link) {
             $linkCourse = $link->getCourse();
-            if (!$linkCourse instanceof Course) {
+            if (!$linkCourse instanceof Course || $linkCourse->isHidden()) {
                 continue;
             }
 

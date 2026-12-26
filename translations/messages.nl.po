@@ -1294,6 +1294,9 @@ msgstr "Oefeningen-eindknop"
 msgid "Hide question title"
 msgstr "Verberg vraagtitel"
 
+msgid "Hide question type"
+msgstr "Vraagtype verbergen"
+
 msgid "Question selection type"
 msgstr "Vraagtype selectie"
 
@@ -1413,6 +1416,9 @@ msgstr "Maandoverzicht"
 
 msgid "Weekly"
 msgstr "Weekoverzicht"
+
+msgid "At once"
+msgstr "In één keer"
 
 msgid "Daily"
 msgstr "Dagoverzicht"
@@ -2048,7 +2054,7 @@ msgid ":yes:copyright,, no:no copyright"
 msgstr ":yes:copyright,, no:geen copyright"
 
 msgid ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Folder,, application/msword:MsWord,, application/octet-stream:Octet stream,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
-msgstr ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Map,, application/msword:MsWord,, application/octet-stream:Octet-stroom,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
+msgstr ":text/plain;iso-8859-1:text/plain;iso-8859-1,, text/plain;utf-8:text/plain;utf-8,, text/html;iso-8859-1:text/html;iso-8859-1,, text/html;utf-8:text/html;utf-8,, inode/directory:Map,, application/msword:MsWord,, application/octet-stream:Octet stream,, application/pdf:PDF,, application/postscript:PostScript,, application/rtf:RTF,, application/vnd.ms-excel:MsExcel,, application/vnd.ms-powerpoint:MsPowerpoint,, application/xml;iso-8859-1:XML;iso-8859-1,, application/xml;utf-8:XML;utf-8,, application/zip:ZIP"
 
 msgid ":exercise:exercise,,      simulation:simulation,,      questionnaire:questionnaire,,      diagram:diagram,,      figure:figure,,      graph:graf,,      index:index,,      slide:slide,,      table:table,,      narrative text:narrative text,,      exam:exam,,      experiment:experiment,,      problem statement:problem statement,,      self assessment:self assessment,,      lecture:lecture"
 msgstr ":exercise:oefening,,      simulation:simulatie,,      questionnaire:enquête,,      diagram:diagram,,      figure:figuur,,      graph:grafiek,,      index:index,,      slide:dia,,      table:tabel,,      narrative text:vertellende tekst,,      exam:examen,,      experiment:experiment,,      problem statement:probleemstelling,,      self assessment:zelftest,,      lecture:voordracht"
@@ -3706,6 +3712,9 @@ msgstr "Zip bestand uitpakken"
 
 msgid "Export as SCORM"
 msgstr "SCORM-export"
+
+msgid "Export as SCORM (offline)"
+msgstr "Exporteren als SCORM (offline)"
 
 msgid "All day"
 msgstr "De hele dag"
@@ -6425,6 +6434,9 @@ msgstr "Maak een volledige backup (speciaal)"
 
 msgid "Special let me select items"
 msgstr "Laat me items selecteren (speciaal)"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documenten die concepten zijn (niet gepubliceerd) worden meegenomen in de export: hun bestandsnaam eindigt op (#) vóór de extensie."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Sta trainers toe om wijzigingen aan te brengen in de sessies"
@@ -14424,6 +14436,9 @@ msgstr "Functiebibliotheken en functionaliteiten die de server moet voorzien om 
 msgid "PHP version"
 msgstr "PHP versie"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP-server-API (hoe PHP door de webserver wordt uitgevoerd)"
+
 msgid "Support"
 msgstr "ondersteuning"
 
@@ -21043,6 +21058,9 @@ msgstr "Controleer uw e-mail en volg de instructies."
 
 msgid "Link expired, please try again."
 msgstr "Link verlopen, probeer het opnieuw."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Deze link is verlopen. Gebruik de link in de meest recente notificatie-e-mail."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instructies voor de procedure voor het wijzigen van wachtwoorden"
@@ -32197,6 +32215,12 @@ msgstr "Toegangsgegevens per e-mail naar gebruiker sturen"
 msgid "Course sent to"
 msgstr "Cursus verstuurd naar"
 
+msgid "Resend invitation"
+msgstr "Uitnodiging opnieuw verzenden"
+
+msgid "Invitation resent to"
+msgstr "Uitnodiging opnieuw verzonden naar"
+
 msgid "An error occurred while sending the course."
 msgstr "Er is een fout opgetreden bij het versturen van de cursus."
 
@@ -35041,6 +35065,12 @@ msgstr "Door deze uitnodiging te accepteren, wordt u gekoppeld aan de aanvragend
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Toont %d van ongeveer %d resultaat(s) voor %s."
 
+msgid "%d/%d items match your search."
+msgstr "%d/%d items komen overeen met uw zoekopdracht."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "%d van %d resultaat/resultaten voor %s weergegeven."
+
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Toont %d toegankelijke resultaat(s) voor %s."
 
@@ -37688,7 +37718,7 @@ msgid "%s results"
 msgstr "%s resultaten"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Voorbeeld invuloefening: bereken de Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Leeftijd</strong></td>            <td width=\"75%\" style=\"\">[25] jaar</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Geslacht</strong></td>            <td style=\"\" text-align:=\"\">[M] (M of V)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Gewicht</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Lengte</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI = Gewicht/Lengte<sup>2</sup> (zie <a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\">Wikipedia-artikel</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Voorbeeld invulformulieractiviteit: bereken de body mass index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Leeftijd</strong></td>            <td width=\"75%\" style=\"\">[25] jaar</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Geslacht</strong></td>            <td style=\"\" text-align:=\"\">[M] (M of V)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Gewicht</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Lengte</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body mass index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI = gewicht/lengte<sup>2</sup> (zie <a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia-artikel</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Removed"
 msgstr "Verwijderd"
@@ -40431,6 +40461,9 @@ msgstr "Selecteer een vraagtype om een vraag te maken."
 
 msgid "Click to preview"
 msgstr "Klik om voorvertoning te bekijken"
+
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Er moeten drempelwaarden worden ingesteld om de vraagvalidatie te laten werken."
 
 msgid "Hide preview"
 msgstr "Voorvertoning verbergen"
@@ -43627,8 +43660,29 @@ msgstr "Sleutel van extra gebruikersveld om te gebruiken bij het zoeken en benoe
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON-configuratie voor zoekprefiltervelden."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Dit registreert de migraties die uw database al bevat en laat de nieuwere in behandeling, zodat de update ze kan uitvoeren. Uw gegevens worden niet gewijzigd."
+msgid "Fill in the migration history"
+msgstr "Migratiegeschiedenis invullen"
+
+msgid "Fill in the history"
+msgstr "Geschiedenis invullen"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, dat de updates van Chamilo uitvoert, heeft voor elke op de database toegepaste migratie een record in de versietabel nodig. Chamilo 2.0 en 3.0.0 hebben de database aangemaakt zonder deze records, zodat de volgende update elke migratie opnieuw op uw huidige database zou proberen toe te passen."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Uw databasestructuur bevat al de wijzigingen van %s migraties."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "De wijzigingen van %s nieuwere migraties zijn nog niet toegepast."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Deze actie voegt de %s ontbrekende records toe aan de versietabel. Deze migraties worden niet opnieuw uitgevoerd en uw gegevens worden niet gewijzigd."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Na deze actie past de update alleen de %s openstaande migraties toe."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Na deze actie is uw platform up-to-date en werken toekomstige updates normaal."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migraties vastgelegd. Uw platform kan nu normaal worden bijgewerkt."
@@ -43636,11 +43690,23 @@ msgstr "%s migraties vastgelegd. Uw platform kan nu normaal worden bijgewerkt."
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migraties geregistreerd, en %s staan nog in behandeling. Voer de update uit om ze uit te voeren."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Geen migratiegeschiedenis: klik om te herstellen (anders kunnen updates mislukken)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migratiegeschiedenis is leeg: vul de ontbrekende records in"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migratiegeschiedenis is inconsistent: %s. Controleer dit voordat u de update uitvoert"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migraties ouder dan de laatst uitgevoerde zijn niet geregistreerd"
+
+msgid "%s records match no migration of this version"
+msgstr "%s records komen met geen enkele migratie van deze versie overeen"
 
 msgid "Migration history is recorded"
 msgstr "Migratiegeschiedenis is vastgelegd"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migraties openstaand: voer ze uit via de opdrachtregel"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s is aanwezig in de projectroot: verwijder het om de upgrade-eindpunten te sluiten"
@@ -45045,10 +45111,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Bewijsmateriaal kon niet worden gedownload."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Voorbeeld invulformulieractiviteit: bereken de Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Leeftijd</strong></td>            <td width=\"75%\" style=\"\">[25] jaar</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Geslacht</strong></td>            <td style=\"\" text-align:=\"\">[M] (M of V)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Gewicht</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Lengte</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Gewicht/Lengte<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia-artikel</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Voorbeeld invulformulieractiviteit: bereken de body mass index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Leeftijd</strong></td>            <td width=\"75%\" style=\"\">[25] jaar</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Geslacht</strong></td>            <td style=\"\" text-align:=\"\">[M] (M of V)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Gewicht</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Lengte</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body mass index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI = gewicht/lengte<sup>2</sup> (zie <a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia-artikel</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Voorbeeld invulformulieractiviteit: bereken de Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Leeftijd</strong></td>            <td width=\"75%\" style=\"\">[25] jaar</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Geslacht</strong></td>            <td style=\"\" text-align:=\"\">[M] (M of V)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Gewicht</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Lengte</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Gewicht/Lengte<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia-artikel</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Voorbeeld invulformulieractiviteit: bereken de body mass index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Leeftijd</strong></td>            <td width=\"75%\" style=\"\">[25] jaar</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Geslacht</strong></td>            <td style=\"\" text-align:=\"\">[M] (M of V)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Gewicht</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Lengte</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body mass index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI = gewicht/lengte<sup>2</sup> (zie <a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia-artikel</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "IP-adres verbergen in rapporten"
@@ -45256,6 +45322,1464 @@ msgstr "cursus"
 
 msgid "You have been enrolled in %s"
 msgstr "U bent ingeschreven in %s"
+
+msgid "Delete CMS pages"
+msgstr "CMS-pagina's verwijderen"
+
+msgid "The following page will be deleted:"
+msgstr "De volgende pagina wordt verwijderd:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Pagina's in verschillende talen worden niet automatisch gekoppeld. Selecteer alleen gerelateerde pagina's."
+
+msgid "Select additional pages from other languages"
+msgstr "Selecteer extra pagina's uit andere talen"
+
+msgid "No other language pages were found in this category."
+msgstr "Er zijn geen andere taalpagina's in deze categorie gevonden."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Andere taalpagina's konden niet worden geladen. U kunt nog steeds alleen de huidige pagina verwijderen."
+
+msgid "Selected pages to delete:"
+msgstr "Geselecteerde pagina's om te verwijderen:"
+
+msgid "Delete selected pages"
+msgstr "Geselecteerde pagina's verwijderen"
+
+msgid "The following pages will be deleted:"
+msgstr "De volgende pagina's worden verwijderd:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Er kunnen maximaal 100 pagina's tegelijk worden verwijderd."
+
+msgid "Chart color palette"
+msgstr "Kleurenpalet voor grafieken"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Upload een .color-bestand om grafiekkleuren in het huidige visuele thema aan te passen."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Eén kleur per regel: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximaal 256 kleuren)."
+
+msgid "Custom chart palette"
+msgstr "Aangepast grafiekpalet"
+
+msgid "Default chart palette"
+msgstr "Standaard grafiekpalet"
+
+msgid "Upload chart palette"
+msgstr "Grafiekpalet uploaden"
+
+msgid "Restore default palette"
+msgstr "Standaardpalet herstellen"
+
+msgid "Remove chart palette"
+msgstr "Grafiekpalet verwijderen"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Het standaard grafiekpalet voor dit thema herstellen?"
+
+msgid "Chart palette uploaded"
+msgstr "Grafiekpalet geüpload"
+
+msgid "Default chart palette restored"
+msgstr "Standaard grafiekpalet hersteld"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Selecteer een .color-bestand kleiner dan 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Het actieve visuele thema heeft geen assets-map. Installeer de themabestanden of selecteer een ander thema om een grafiekpalet te uploaden."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Het selecteren van een kleurthema toont alleen een voorbeeld van de kleuren. Klik op 'Selecteren als huidig thema' om het te activeren."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Grafiekpaletten en logo's horen bij het actieve visuele thema, niet bij het bekeken kleurthema."
+
+msgid "Color theme (preview)"
+msgstr "Kleurthema (voorbeeld)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "De themamap is niet beschrijfbaar. Controleer de bestandsrechten voordat u opslaat."
+
+msgid "The recording will be saved with the correction."
+msgstr "De opname wordt samen met de correctie opgeslagen."
+
+msgid "Create linked exercise"
+msgstr "Gekoppelde oefening maken"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Vragen worden gedeeld tussen beide oefeningen. Het bewerken van een gedeelde vraag beïnvloedt beide oefeningen. Doorgaan?"
+
+msgid "Linked exercise created"
+msgstr "Gekoppelde oefening aangemaakt"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mijn bestanden: totale opslagquota per gebruiker (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maximale totale grootte in MB van persoonlijke bestanden van elke gebruiker. 0 betekent onbeperkt. Dit heeft geen invloed op cursusquota of BuyCourses-voordelen."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: totale opslagquota per gebruiker (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maximale gecombineerde grootte van bestanden die door één gebruiker in cursussen zijn geüpload. 0 betekent onbeperkt. Ontvangers krijgen geen tweede belasting."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: totale opslagquota per cursus (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maximale gecombineerde grootte van Dropbox-bestanden voor één cursus, inclusief sessies. 0 betekent onbeperkt. Los van de Documenten-cursusquota."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox-opslagquota zijn ingeschakeld. Upload bestanden via de nieuwe Dropbox-interface."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Uw Dropbox-opslagquota is bereikt. Verwijder enkele verzonden bestanden of neem contact op met een beheerder om de limiet te verhogen."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "De Dropbox-opslagquota voor deze cursus is bereikt. Verwijder enkele verzonden bestanden of neem contact op met een docent of beheerder."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Dit bestand overschrijdt de maximale toegestane grootte voor Dropbox. Kies een kleiner bestand."
+
+msgid "Show maximum score per question during the test"
+msgstr "Maximale score per vraag tonen tijdens de toets"
+
+msgid "Expired certificates"
+msgstr "Verlopen certificaten"
+
+msgid "Disable account"
+msgstr "Account uitschakelen"
+
+msgid "Disable selected accounts"
+msgstr "Geselecteerde accounts uitschakelen"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Weet u zeker dat u de geselecteerde accounts wilt uitschakelen?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Uitgeschakelde gebruikers kunnen niet inloggen totdat een beheerder hun account opnieuw activeert."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Alleen SVG (maximaal 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "De webupdater moet tijdelijk naar de hele Chamilo-installatie op %s kunnen schrijven om de applicatiecode te vervangen. Geef de webserver alleen tijdens de update schrijfrechten en herstel daarna beperkte eigendom en rechten. Gebruik geen chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Voorbeeld Linux-opdracht (controleer vóór uitvoering): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer-afhankelijkheden zijn gewijzigd of vendor/autoload.php ontbreekt. De webupdater behoudt bewust vendor/ en kan deze update niet voltooien zonder bijpassende PHP-afhankelijkheden. Zet ze apart uit als deployment-eigenaar; voer Composer niet uit als webservergebruiker."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "De voorbereide update bevat geen gecompileerde frontend-entrypoints. Gebruik een releasepakket met public/build-assets; Yarn is niet nodig op een correct verpakte productieserver."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Het updatepakket vereist aanvullende deploymentstappen voordat de installatie als voltooid kan worden beschouwd. Bekijk de waarschuwingen en installeer een volledig releasepakket."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "De PHP CLI die door de webupdater wordt gebruikt mist de mbstring-extensie (mb_ord, mb_strlen of mb_detect_encoding). Installeer of schakel mbstring in voor de CLI-PHP-versie, controleer php --ini en php -m, en probeer daarna cache:clear opnieuw."
+
+msgid "Temporary update permissions"
+msgstr "Tijdelijke updaterechten"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "De webserver moet tijdelijk naar de Chamilo-code kunnen schrijven om deze update toe te passen. Controleer het werkelijke installatiepad en account voordat u opdrachten uitvoert. Gebruik nooit chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Rechten herstellen na de update"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Deze opdrachten gebruiken de oorspronkelijke eigenaren van de root- en var-map die bij de eerste apply-plan-controle zijn vastgelegd. Het zijn alleen voorbeelden: voer geen recursieve eigendomswijzigingen uit op installaties met gemengd bestandseigendom. Herstel ACL's en bestandsmodi indien nodig apart."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "De oorspronkelijke eigendomssnapshot kon niet worden opgeslagen. Noteer het eigendom handmatig voordat u rechten wijzigt."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Gebruik deze voorbeeldopdrachten alleen als de installatie oorspronkelijk uniform eigendom had. Herstel gemengd eigendom of ACL's vanuit uw eigen back-up."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Databasemigraties kunnen de database wijzigen. Selecteer ze alleen nadat u back-ups en rechten hebt bevestigd."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Deze opdrachten kunnen de cache of de database wijzigen. Bevestig back-ups voordat u doorgaat."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Ik begrijp dat databasemigraties de database kunnen wijzigen."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Acties na toepassen zijn geblokkeerd omdat de gereedheidscontroles van het releasepakket zijn mislukt. Los die fouten op en bekijk de controles na toepassen opnieuw."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "De import is voltooid, maar sommige inhoud kon niet worden hersteld: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM-leerpaden zijn niet geïmporteerd. Om ze te importeren, schakel SCORM-import binnen cursusimport in bij de leerpadinstellingen."
+
+msgid "Number of users by language"
+msgstr "Aantal gebruikers per taal"
+
+msgid "All languages"
+msgstr "Alle talen"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Selecteer een ZIP-bestand kleiner dan 10 MB."
+
+msgid "Color theme imported"
+msgstr "Kleurthema geïmporteerd"
+
+msgid "Theme renamed"
+msgstr "Thema hernoemd"
+
+msgid "Delete color theme"
+msgstr "Kleurthema verwijderen"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Dit thema permanent verwijderen? Dit is alleen mogelijk wanneer het niet in gebruik is."
+
+msgid "Theme deleted"
+msgstr "Thema verwijderd"
+
+msgid "Import color theme ZIP"
+msgstr "Kleurenthema-ZIP importeren"
+
+msgid "New theme name"
+msgstr "Nieuwe themanaam"
+
+msgid "Import theme ZIP"
+msgstr "Thema-ZIP importeren"
+
+msgid "Export theme ZIP"
+msgstr "Thema-ZIP exporteren"
+
+msgid "Rename theme"
+msgstr "Thema hernoemen"
+
+msgid "Delete theme"
+msgstr "Thema verwijderen"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certificaten waarvan de geldigheidsperiode is verstreken."
+
+msgid "External ID"
+msgstr "Externe ID"
+
+msgid "Generate TXT"
+msgstr "TXT genereren"
+
+msgid "Generate XLSX"
+msgstr "XLSX genereren"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Uitnodigen van niet-vrienden voor sociale groepen toestaan"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Standaard (uit) kan de beheerder of moderator van een sociale groep alleen eigen vrienden uitnodigen. Schakel dit in om elke gebruiker van het platform te kunnen uitnodigen."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Sommige geselecteerde gebruikers kunnen niet worden uitgenodigd en zijn overgeslagen"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Uw eerste bericht in deze thread moet minstens %d woorden bevatten (nu %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Uw volgende berichten in deze thread moeten minstens %d woorden bevatten (nu %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Aandeel van de berichten in de thread"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI-cursusanalyzer is uitgeschakeld voor deze cursus."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-ondersteunde vaardighedenmapping"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Geselecteerde vaardigheden toevoegen aan referentieel en cijferboek"
+
+msgid "Analyzing course, please wait…"
+msgstr "Cursus analyseren, even geduld…"
+
+msgid "Back to AI course analyzer"
+msgstr "Terug naar AI-cursusanalyzer"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Cursusinhoud en bestaande vaardigheden kunnen naar een externe AI-provider worden gestuurd. Ga alleen verder als delen is toegestaan."
+
+msgid "Criteria"
+msgstr "Criteria"
+
+msgid "Existing skill"
+msgstr "Bestaande vaardigheid"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Koppel cursusinhoud aan bestaande vaardigheden of stel nieuwe vaardigheden voor ter goedkeuring door de beheerder."
+
+msgid "New skill"
+msgstr "Nieuwe vaardigheid"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Alleen een platformbeheerder kan nieuwe vaardigheden aanmaken."
+
+msgid "Parent skill"
+msgstr "Bovenliggende vaardigheid"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Controleer alle suggesties voordat u vaardigheden toevoegt. AI-suggesties wijzigen het referentieel nooit automatisch."
+
+msgid "Review suggested skills"
+msgstr "Voorgestelde vaardigheden controleren"
+
+msgid "Suggest skills for this course"
+msgstr "Vaardigheden voor deze cursus voorstellen"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "De geselecteerde sessie wordt gebruikt voor de analyse. Goedgekeurde vaardigheden worden gekoppeld aan het cijferboek van de hoofdcursus."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "U kunt suggesties controleren, maar u hebt geen toestemming om vaardigheden toe te wijzen aan het cijferboek."
+
+msgid "Invalid JSON syntax"
+msgstr "Ongeldige JSON-syntax"
+
+msgid "Conversations"
+msgstr "Gesprekken"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Gepubliceerde en gearchiveerde bomen zijn alleen-lezen. Om wijzigingen te maken, dupliceert u de boom, bewerkt u het nieuwe concept en publiceert u het. Bij publicatie van een nieuwe boom wordt de eerder gepubliceerde boom voor hetzelfde portaal automatisch gearchiveerd."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Gebruik Gesprekken bekijken bij elke boom om de gesprekslogs te controleren, ook als het aantal nul is."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Download een voorbeeldbestand, bewerk de vragen en opties en importeer het daarna. De voorbeelden werken zonder bestaand ticketproject; voeg indien nodig na het importeren ticketescalatie toe."
+
+msgid "Download JSON example"
+msgstr "JSON-voorbeeld downloaden"
+
+msgid "Download CSV example"
+msgstr "CSV-voorbeeld downloaden"
+
+msgid "Page backgrounds"
+msgstr "Pagina-achtergronden"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Afbeeldingen onderaan sommige pagina’s, horizontaal herhaald. Upload een PNG-, JPEG- of WebP-afbeelding (max. 2 MB) om er een te vervangen, of verberg deze."
+
+msgid "Uploaded image"
+msgstr "Geüploade afbeelding"
+
+msgid "Image of the theme"
+msgstr "Afbeelding van het thema"
+
+msgid "Restore the image of the theme"
+msgstr "Afbeelding van het thema herstellen"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Selecteer een PNG-, JPEG- of WebP-afbeelding kleiner dan 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Geüploade afbeelding verwijderen en de afbeelding van het thema herstellen?"
+
+msgid "Theme image restored"
+msgstr "Thema-afbeelding hersteld"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Inlogpagina (bezoekers die niet zijn aangemeld)"
+
+msgid "Interface of signed-in users"
+msgstr "Interface van aangemelde gebruikers"
+
+msgid "Too many results. Please refine your search."
+msgstr "Te veel resultaten. Verfijn uw zoekopdracht."
+
+msgid "Password fortress: visual preview"
+msgstr "Wachtwoordfort: visuele voorvertoning"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Probeer een voorbeeldwachtwoord om de visuele indicator te verkennen. Voer hier geen echt wachtwoord in."
+
+msgid "Example password"
+msgstr "Voorbeeldwachtwoord"
+
+msgid "Show or hide example password"
+msgstr "Voorbeeldwachtwoord tonen of verbergen"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Alleen ter illustratie. Wachtwoorden worden niet verzonden of opgeslagen, en de bestaande beveiligingsregels blijven van toepassing."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Alleen ter illustratie. Het geconfigureerde wachtwoordbeleid wordt afgedwongen door de bestaande formulier validatie."
+
+msgid "Unprotected"
+msgstr "Onbeschermd"
+
+msgid "Fence"
+msgstr "Hek"
+
+msgid "Palisade"
+msgstr "Palisade"
+
+msgid "Stone walls"
+msgstr "Stenen muren"
+
+msgid "Castle"
+msgstr "Kasteel"
+
+msgid "Fortified castle"
+msgstr "Versterkt kasteel"
+
+msgid "Visual guide only"
+msgstr "Alleen visuele gids"
+
+msgid "Treasure stolen"
+msgstr "Schat gestolen"
+
+msgid "Attack blocked"
+msgstr "Aanval geblokkeerd"
+
+msgid "Automation"
+msgstr "Automatisering"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Configureer acties die worden uitgevoerd wanneer de cursus opent of sluit."
+
+msgid "Course opens now"
+msgstr "Cursus opent nu"
+
+msgid "Course ends now"
+msgstr "Cursus eindigt nu"
+
+msgid "Add action"
+msgstr "Actie toevoegen"
+
+msgid "Configured actions"
+msgstr "Geconfigureerde acties"
+
+msgid "No actions configured"
+msgstr "Geen acties geconfigureerd"
+
+msgid "Make content visible"
+msgstr "Inhoud zichtbaar maken"
+
+msgid "Make content invisible"
+msgstr "Inhoud onzichtbaar maken"
+
+msgid "Send survey invitation"
+msgstr "Enquête-uitnodiging verzenden"
+
+msgid "Send certificates to students"
+msgstr "Certificaten naar studenten verzenden"
+
+msgid "Change course visibility"
+msgstr "Cursuszichtbaarheid wijzigen"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "De geconfigureerde cursusacties nu uitvoeren? Voltooide acties worden niet opnieuw uitgevoerd."
+
+msgid "Unable to load automation"
+msgstr "Automatisering kan niet worden geladen"
+
+msgid "Automation action failed"
+msgstr "Automatiseringsactie mislukt"
+
+msgid "pending"
+msgstr "in afwachting"
+
+msgid "running"
+msgstr "bezig"
+
+msgid "success"
+msgstr "geslaagd"
+
+msgid "This action is already configured."
+msgstr "Deze actie is al geconfigureerd."
+
+msgid "Personality survey"
+msgstr "Persoonlijkheidsenquête"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Persoonlijkheidsenquêtes gebruiken voorkeurscategorieën en genereren geen cijfers."
+
+msgid "Personality categories"
+msgstr "Persoonlijkheidscategorieën"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definieer voorkeurscategorieën voordat u persoonlijkheidsvragen toevoegt. Elke antwoordoptie moet tot een categorie behoren."
+
+msgid "Personality category"
+msgstr "Persoonlijkheidscategorie"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Selecteer voor elke antwoordoptie een persoonlijkheidscategorie. De enquête toont een voorkeursprofiel, geen cijfer."
+
+msgid "Every personality option must have a valid category."
+msgstr "Elke persoonlijkheidsoptie moet een geldige categorie hebben."
+
+msgid "Could not add category"
+msgstr "Categorie kon niet worden toegevoegd"
+
+msgid "Category choice"
+msgstr "Categoriekeuze"
+
+msgid "Most / least agreement"
+msgstr "Meeste / minste overeenstemming"
+
+msgid "Agreement scale"
+msgstr "Overeenstemmingsschaal"
+
+msgid "Preference ranking"
+msgstr "Voorkeursrangschikking"
+
+msgid "Survey type"
+msgstr "Enquêtetype"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Voorkeursscores zijn beschrijvend, geen cijfers of een klinische beoordeling."
+
+msgid "Preference score"
+msgstr "Voorkeursscore"
+
+msgid "Your personality profile"
+msgstr "Uw persoonlijkheidsprofiel"
+
+msgid "Personality profile — all learners"
+msgstr "Persoonlijkheidsprofiel — alle cursisten"
+
+msgid "Most like me"
+msgstr "Meest zoals ik"
+
+msgid "Least like me"
+msgstr "Minst zoals ik"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Gebruik de pijlen om deze opties te rangschikken van meest naar minst gewenst."
+
+msgid "Select rating"
+msgstr "Selecteer beoordeling"
+
+msgid "Download configuration for debugging"
+msgstr "Configuratie downloaden voor foutopsporing"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "De download bevat geen vertrouwelijke waarden. Controleer het bestand voordat u het deelt."
+
+msgid "The selected file is empty."
+msgstr "Het geselecteerde bestand is leeg."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP-uploads zijn niet beschikbaar op deze server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Het geselecteerde ZIP-bestand is ongeldig."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Het geselecteerde ZIP-bestand bevat geen niet-lege bestanden."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Docenten kunnen JavaScript gebruiken in WYSIWYG-editors"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Indien uitgeschakeld, wordt het HTMLPurifier-profiel voor docenten toegepast op inhoud die expliciet is gemarkeerd als vertrouwde docenten-HTML. Scripts en onveilige HTML-attributen worden uit die paden verwijderd. Dit is een globale instelling voor alle toegangs-URL’s."
+
+msgid "Already attempted"
+msgstr "Al geprobeerd"
+
+msgid "Show learners the time spent in the course"
+msgstr "Toon cursisten de bestede tijd in de cursus"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Klok voor bestede tijd kan per cursus worden gewijzigd"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Toon op elke pagina van een cursus, inclusief de leerpaden, een klok die cursisten de totale tijd toont die zij in de cursus hebben doorgebracht, zoals geteld door de cursusregistratie. Deze blijft lopen terwijl de cursist actief is en stopt na de maximale inactiviteitstijd die de registratie hanteert."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Indien ingeschakeld, kunnen docenten in de cursusinstellingen kiezen of hun cursus cursisten de bestede tijd in de cursus toont, in plaats van de platforminstelling te volgen."
+
+msgid "Access conditions before a test"
+msgstr "Toegangsvoorwaarden vóór een toets"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Laat docenten een toets, zoals een eindexamen, gesloten houden totdat de cursist een minimale tijd in de cursus heeft doorgebracht en een verplicht profielveld heeft ingevuld."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "U voldoet nog niet aan de voorwaarden om deze toets te starten."
+
+msgid "Access conditions"
+msgstr "Toegangsvoorwaarden"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "De cursist kan de toets pas starten wanneer aan deze voorwaarden is voldaan. Docenten vallen hierbuiten."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Bestede tijd in de cursus, zoals de cursusrapporten die tellen. 0 stelt geen minimum in."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimale tijd in de cursus vóór het starten van de toets (in minuten)"
+
+msgid "Profile field required before starting the test"
+msgstr "Verplicht profielveld vóór het starten van de toets"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "De cursist kan ervoor kiezen dit veld niet in te vullen"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Vraag aan de cursist, beantwoord met Ja of Nee. Nee start de toets zonder het veld."
+
+msgid "Question asked before filling in the field"
+msgstr "Vraag gesteld vóór het invullen van het veld"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "U moet nog {0} meer in deze cursus doorbrengen voordat u deze toets kunt starten."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Bestede tijd in de cursus: {0} van {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Uw {0} is vereist om deze toets te starten."
+
+msgid "Digits only"
+msgstr "Alleen cijfers"
+
+msgid "Please enter at least 3 digits."
+msgstr "Voer ten minste 3 cijfers in."
+
+msgid "The value could not be saved."
+msgstr "De waarde kon niet worden opgeslagen."
+
+msgid "{0} h {1} min"
+msgstr "{0} u {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Toegangsvoorwaarden in JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "De opgeslagen JSON is ongeldig. Bewerk deze, of sla de velden hierboven op om deze te vervangen."
+
+msgid "Edit the JSON"
+msgstr "JSON bewerken"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "De JSON van de toegangsvoorwaarden moet een JSON-object zijn."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Schakel de CAS-aanmeldknop in wanneer de server en portal-URL correct zijn geconfigureerd."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Gebruik false om automatische aanmaak uit te schakelen, platform om CAS-attributen te gebruiken, of extldap om de geconfigureerde LDAP-directory te gebruiken."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Selecteer CAS1, CAS2 (standaard) of CAS3. TLS is altijd vereist. Het verouderde SAML 1.1-protocol wordt niet ondersteund."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Werk de voornaam, achternaam en e-mail bij vanuit de geconfigureerde LDAP-directory via geverifieerde LDAPS. Rollen en wachtwoorden worden nooit gesynchroniseerd door CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Gebruikersauthenticatiemethode niet toegestaan"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Tweefactorauthenticatie is vereist voor dit account."
+
+msgid "Migration completed with warnings"
+msgstr "Migratie voltooid met waarschuwingen"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Herstelbare gegevensproblemen geregistreerd:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Controleer de getroffen inhoud vóór gebruik. Het volledige rapport is beschikbaar op de server op:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Kan migratiegegevensproblemen niet samenvatten. Vraag de serverbeheerder om var/log/migration-data-issues te controleren."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Download het migratierapport (inloggen als globale beheerder vereist)"
+
+msgid "Assign scores"
+msgstr "Scores toekennen"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Deze scores toekennen aan de geselecteerde vragen?"
+
+msgid "Below-full-score attempts"
+msgstr "Pogingen met lagere score"
+
+msgid "Edit classification"
+msgstr "Classificatie bewerken"
+
+msgid "Full-score attempts"
+msgstr "Pogingen met volledige score"
+
+msgid "Occurrences"
+msgstr "Voorkomens"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Alleen ongebruikte vragen met één antwoord die bij deze context horen, kunnen bulk-scores ontvangen."
+
+msgid "Question classification updated"
+msgstr "Vraagclassificatie bijgewerkt"
+
+msgid "Question scores updated"
+msgstr "Vraagscores bijgewerkt"
+
+msgid "Questions in test"
+msgstr "Vragen in toets"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistieken tellen voltooide, beoordeelde pogingen in deze cursus en sessie, met de huidige maximale vraagscore. Gedeeltelijke scores tellen als lager dan de volledige score."
+
+msgid "Antivirus scan report"
+msgstr "Antivirusscanrapport"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Antivirusscan bij uploaden inschakelen"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Vereis een geslaagde ClamAV-scan voor beveiligde uploadpaden. Configureer de daemon voordat u deze instelling inschakelt. Deze instelling is globaal voor alle toegangs-URL's."
+
+msgid "Infected"
+msgstr "Geïnfecteerd"
+
+msgid "Scan error"
+msgstr "Scanfout"
+
+msgid "Threat"
+msgstr "Bedreiging"
+
+msgid "Size (bytes)"
+msgstr "Grootte (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Export bevat maximaal 10000 overeenkomende scans. Datums zijn in UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Bestandsupload geweigerd door antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Bestandsupload geweigerd: antivirusscan kon niet worden voltooid."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Bestandsupload geweigerd: antivirusaudit is niet beschikbaar."
+
+msgid "Session ID"
+msgstr "Sessie-ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Elke rij vertegenwoordigt een scan, niet per se een aparte upload."
+
+msgid "Total scans"
+msgstr "Totaal aantal scans"
+
+msgid "No threat detected"
+msgstr "Geen bedreiging gedetecteerd"
+
+msgid "HTTP upload"
+msgstr "HTTP-upload"
+
+msgid "Resource storage"
+msgstr "Resourceopslag"
+
+msgid "Asset storage"
+msgstr "Assetopslag"
+
+msgid "ZIP entry"
+msgstr "ZIP-item"
+
+msgid "SCORM package"
+msgstr "SCORM-pakket"
+
+msgid "SCORM entry"
+msgstr "SCORM-item"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />U heeft het certificaat van de cursus ((course_title)) behaald.<br />U kunt het hier bekijken: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Cursisten die de minimale certificaatscore ({0}%) hebben behaald, zijn groen gemarkeerd."
+
+msgid "List by documents"
+msgstr "Lijst per documenten"
+
+msgid "List by users"
+msgstr "Lijst per gebruikers"
+
+msgid "%s Completed"
+msgstr "%s voltooid"
+
+msgid "Received invitations"
+msgstr "Ontvangen uitnodigingen"
+
+msgid "Quick test: %s"
+msgstr "Snelle toets: %s"
+
+msgid "Quick test: Document"
+msgstr "Snelle toets: Document"
+
+msgid "Invitation history"
+msgstr "Uitnodigingsgeschiedenis"
+
+msgid "No invitation history found"
+msgstr "Geen uitnodigingsgeschiedenis gevonden"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Uitnodigingsgeschiedenis registreert berichten die door Chamilo zijn geaccepteerd, niet de bevestigde e-maillevering."
+
+msgid "Additional email addresses"
+msgstr "Extra e-mailadressen"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Voer maximaal 50 externe e-mailadressen in, gescheiden door komma's, puntkomma's of regeleinden. Bestaande uitnodigingen worden niet opnieuw verzonden tenzij daarom wordt gevraagd."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Nieuw ingeschreven cursisten automatisch uitnodigen"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nieuwe inschrijvingen worden verwerkt door de geplande opdracht voor enquête-uitnodigingen zolang de enquête open is."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Sommige externe uitnodigingen konden niet worden verzonden. Controleer de e-mailconfiguratie en probeer de mislukte ontvangers opnieuw."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Inschrijvingskolom in het rapport van de leerdersessies"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Voeg op de rapportagepagina van een leerder een kolom toe aan de lijst met sessiecursussen om de leerder in te schrijven voor een cursus van de sessie of uit te schrijven, per cursus of voor meerdere tegelijk."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Samenvatting van de sessievoortgang in het leerderrapport"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Toon op de rapportagepagina van een leerder de gemiddelde voortgang per sessie, de bestede tijd van de afgelopen week met een exporteerbaar detail, en een overzicht van de bestede tijd per week over de laatste 52 weken."
+
+msgid "Show the theoretical time of courses"
+msgstr "Theoretische tijd van cursussen tonen"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Toon de verwachte bestede tijd per cursus naast de werkelijk bestede tijd, op de rapportagepagina van een leerder en op de sessiesamenvattingspagina. De verwachte tijd wordt gelezen uit het extra cursusveld met de identifier 'theoretical_time', dat eerst moet worden aangemaakt."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "De oorspronkelijk berekende variabelen zijn niet beschikbaar. Bestaande variaties blijven behouden als de berekening ongewijzigd is."
+
+msgid "Theoretical time"
+msgstr "Theoretische tijd"
+
+msgid "Synthesis"
+msgstr "Synthese"
+
+msgid "Average progress in sessions"
+msgstr "Gemiddelde voortgang in sessies"
+
+msgid "Time spent in courses last week"
+msgstr "Bestede tijd in cursussen afgelopen week"
+
+msgid "Session progress"
+msgstr "Sessievoortgang"
+
+msgid "Weekly time spent summary"
+msgstr "Wekelijks overzicht bestede tijd"
+
+msgid "Time report"
+msgstr "Tijdrapport"
+
+msgid "Starting access date"
+msgstr "Begindatum toegang"
+
+msgid "Ending access date"
+msgstr "Einddatum toegang"
+
+msgid "Email preview"
+msgstr "E-mailvoorbeeld"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Dit voorbeeld gebruikt uw eigen ontvangergegevens. Externe afbeeldingen en links zijn uitgeschakeld."
+
+msgid "The email preview is unavailable."
+msgstr "Het e-mailvoorbeeld is niet beschikbaar."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Voltooi alle leerpaden voordat u de docent op de hoogte stelt."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Er is geen docent beschikbaar om de melding te ontvangen."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Schrijf de nieuwe gebruiker in als leerder (optioneel)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "De gebruiker is aangemaakt, maar sommige inschrijvingen konden niet worden voltooid. Controleer de cursus- en sessie-inschrijvingen."
+
+msgid "Enrollment-relative announcement"
+msgstr "Inschrijvingsgerelateerde aankondiging"
+
+msgid "Enrollment-relative announcements"
+msgstr "Inschrijvingsgerelateerde aankondigingen"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Inschrijvingsgerelateerde aankondiging toevoegen"
+
+msgid "Days after enrollment"
+msgstr "Dagen na inschrijving"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Berichten worden gepland vanaf de registratiedatum van elke leerder. Datums vóór het aanmaken van de aankondiging worden overgeslagen."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Voer een geldig onderwerp, bericht en aantal dagen binnen de sessieduur in."
+
+msgid "Needs review"
+msgstr "Moet worden gecontroleerd"
+
+msgid "Delete announcement and delivery history"
+msgstr "Aankondiging en verzendgeschiedenis verwijderen"
+
+msgid "Based on learner enrollment"
+msgstr "Gebaseerd op inschrijving van de leerder"
+
+msgid "Browser local time"
+msgstr "Lokale browsertijd"
+
+msgid "Fixed-date announcements processed"
+msgstr "Aankondigingen met vaste datum verwerkt"
+
+msgid "Invalid dispatch date."
+msgstr "Ongeldige verzenddatum."
+
+msgid "Reference date"
+msgstr "Referentiedatum"
+
+msgid "Remove attachment"
+msgstr "Bijlage verwijderen"
+
+msgid "Schedule type"
+msgstr "Planningstype"
+
+msgid "Send pending announcements"
+msgstr "Openstaande aankondigingen verzenden"
+
+msgid "Send pending announcements for this session?"
+msgstr "Openstaande aankondigingen voor deze sessie verzenden?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Sommige aankondigingsleveringen moeten worden gecontroleerd."
+
+msgid "Allow multiple files per submission"
+msgstr "Meerdere bestanden per inzending toestaan"
+
+msgid "Maximum number of submissions"
+msgstr "Maximumaantal inzendingen"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 betekent onbeperkt. De platforminstelling voor één inzending heeft voorrang."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Gebruikte inzendingen: {0} van {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "U hebt het maximumaantal inzendingen bereikt."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Selecteer maximaal 10 bestanden. Meerdere bestanden worden samen als één ZIP-archief ingediend."
+
+msgid "The file upload failed."
+msgstr "Het uploaden van het bestand is mislukt."
+
+msgid "File type not allowed."
+msgstr "Bestandstype niet toegestaan."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Meerdere bestanden zijn niet ingeschakeld voor deze opdracht."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Selecteer tussen 2 en 10 bestanden voor één inzending."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP-uploads zijn niet toegestaan volgens het uploadbeleid van de campus."
+
+msgid "The submission archive could not be created."
+msgstr "Het archief van de inzending kon niet worden aangemaakt."
+
+msgid "Enable training follow-up emails"
+msgstr "E-mails voor trainingsopvolging inschakelen"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Periodieke trainingsherinneringen op deze toegangs-URL inschakelen. Configureer het commando app:send-training-follow-ups apart. Standaard uitgeschakeld."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval trainingsopvolging (dagen)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimumaantal dagen tussen herinneringen en vóór de eerste herinnering na inschrijving of start van de toegang (1 tot 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Ontvangers trainingsopvolging"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Herinner cursisten met onvolledige leerpaden, zonder uitgegeven certificaat indien geconfigureerd, of die aan een van beide voorwaarden voldoen."
+
+msgid "Training follow-up email subject"
+msgstr "Onderwerp e-mail trainingsopvolging"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Herbruikbaar platte-tekst e-mailonderwerp. Ondersteunt dezelfde tijdelijke aanduidingen als de e-mailtekst."
+
+msgid "Training follow-up email template"
+msgstr "Sjabloon e-mail trainingsopvolging"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Herbruikbare platte-tekst e-mailtekst. Tijdelijke aanduidingen: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificaat niet uitgegeven"
+
+msgid "Either condition"
+msgstr "Een van beide voorwaarden"
+
+msgid "Question and answer forum"
+msgstr "Vraag-en-antwoordforum"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Cursisten moeten antwoorden voordat ze andere reacties kunnen bekijken. Reacties worden na 30 minuten ontgrendeld."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Andere reacties worden 30 minuten na uw eerste antwoord ontgrendeld."
+
+msgid "Available at"
+msgstr "Beschikbaar om"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Beantwoord eerst de vraag. Andere reacties worden na 30 minuten ontgrendeld."
+
+msgid "The question and answer editing window has ended."
+msgstr "Het bewerkingsvenster voor vraag en antwoord is beëindigd."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Sta cursisten toe hun berichten te bewerken als ze hun antwoorden tijdens de eerste 30 minuten moeten kunnen herzien."
+
+msgid "Generate audio narration for each page"
+msgstr "Audiocommentaar voor elke pagina genereren"
+
+msgid "Audio provider"
+msgstr "Audioprovider"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audiocommentaar ondersteunt tot vijf pagina’s en 4096 tekens per pagina. Tekst wordt naar de geselecteerde audioprovider gestuurd."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Selecteer een audioprovider en maximaal vijf pagina’s."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Het leerpad is opgeslagen, maar de audiocommentaar is onvolledig. Gegenereerd: {0}. Ontbrekend: {1}."
+
+msgid "AI-generated narration"
+msgstr "Door AI gegenereerde commentaar"
+
+msgid "Select words"
+msgstr "Woorden selecteren"
+
+msgid "Not marked"
+msgstr "Niet gemarkeerd"
+
+msgid "Word groups"
+msgstr "Woordgroepen"
+
+msgid "Text to classify"
+msgstr "Tekst om te classificeren"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Kies een groep en selecteer daarna woorden. Selecteer een gemarkeerd woord opnieuw om de markering te wissen."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Voer één groep per regel in en een platte tekstpassage. Wijzigen van een van beide wist de woordselecties."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Correct gemarkeerde woorden leveren punten op. Onjuist gemarkeerde afleiders trekken punten af, tot nul."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definieer tussen 1 en 8 woordgroepen, voer 2 tot 300 woorden in en markeer minstens één woord."
+
+msgid "Identify and classify words in a text."
+msgstr "Woorden in een tekst identificeren en classificeren."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Bewerk deze woordselectievraag met de moderne oefeningeneditor."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra invoegen"
+
+msgid "GeoGebra material URL"
+msgstr "URL van GeoGebra-materiaal"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Voer een geldige URL van GeoGebra-materiaal in."
+
+msgid "Scratch example project"
+msgstr "Scratch-voorbeeldproject"
+
+msgid "Scratch project"
+msgstr "Scratch-project"
+
+msgid "Preview Scratch project"
+msgstr "Scratch-project voorvertonen"
+
+msgid "Open in Scratch"
+msgstr "Openen in Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Voor een Scratch-opdracht voegt u een openbare projectlink toe bij Vraag verrijken en vraagt u cursisten hun eigen project-URL in te dienen."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Deel uw project op Scratch en plak de openbare project-URL als uw antwoord."
+
+msgid "Alternative formats"
+msgstr "Alternatieve formaten"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Upload een andere versie van dit mediabestand. Het originele bestand blijft bewaard."
+
+msgid "Format label"
+msgstr "Formaatlabel"
+
+msgid "Upload format"
+msgstr "Uploadformaat"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Verwijder de alternatieve formaten voordat u het originele bestand vervangt."
+
+msgid "Require password change after administrator reset"
+msgstr "Wachtwoordwijziging vereisen na reset door beheerder"
+
+msgid "Temporary password validity (hours)"
+msgstr "Geldigheid tijdelijk wachtwoord (uren)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Vereis een nieuw wachtwoord nadat een beheerder een lokaal wachtwoord aanmaakt of reset in de gebruikersbeheerformulieren of via CSV-import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Een positieve waarde schakelt tijdelijke wachtwoorden in bij administratieve aanmaak en resets van lokale wachtwoorden. Nul schakelt verloop uit; de aparte vernieuwingsinstelling kan nog steeds een wachtwoordwijziging vereisen."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Dit tijdelijke wachtwoord is verlopen. Neem contact op met een beheerder of vraag een wachtwoordreset aan."
+
+msgid "Password change required."
+msgstr "Wachtwoordwijziging vereist."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Kies een wachtwoord dat verschilt van uw tijdelijke wachtwoord."
+
+msgid "Change your temporary password before continuing."
+msgstr "Wijzig uw tijdelijke wachtwoord voordat u doorgaat."
+
+msgid "Require 2FA for these roles"
+msgstr "2FA vereisen voor deze rollen"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Rollen die hier staan, moeten tweefactorauthenticatie instellen voordat ze het platform gebruiken. Vereist 2FA inschakelen. Laat leeg om 2FA optioneel te houden. Vrijwaar serviceaccounts expliciet."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Ongeldige JSON voor verplichte 2FA-rollen."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "De verplichte 2FA-configuratie moet rollen bevatten en alleen ondersteunde sleutels."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Ongeldige verplichte 2FA-rollen of optietypen."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Ongeldige of dubbele verplichte 2FA-rol."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Ongeldige verplichte 2FA-vrijstelling."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "2FA inschakelen moet aan staan om het voor rollen te verplichten."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Uw rol vereist tweefactorauthenticatie."
+
+msgid "Regenerate recovery codes"
+msgstr "Herstelcodes opnieuw genereren"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Te veel authenticatiepogingen. Probeer het later opnieuw."
+
+msgid "Two-factor authentication"
+msgstr "Tweefactorauthenticatie"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Bewaar deze herstelcodes op een veilige plek. Elke code kan slechts één keer worden gebruikt."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Uw rol vereist tweefactorauthenticatie. Stel deze in om door te gaan."
+
+msgid "QR code for your authenticator app"
+msgstr "QR-code voor uw authenticator-app"
+
+msgid "Manual setup key"
+msgstr "Handmatige installatiesleutel"
+
+msgid "Set up two-factor authentication before"
+msgstr "Stel tweefactorauthenticatie in vóór"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Het opnieuw genereren van herstelcodes maakt alle eerdere herstelcodes ongeldig."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Voer een authenticatiecode of een herstelcode in."
+
+msgid "Authentication code"
+msgstr "Authenticatiecode"
+
+msgid "Remind me later"
+msgstr "Herinner me later"
+
+msgid "Reset 2FA"
+msgstr "2FA resetten"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Tweefactorauthenticatie is gereset."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Het resetten van tweefactorauthenticatie verwijdert de huidige authenticator, herstelcodes en onthoud-mij-tokens."
+
+msgid "Require re-enrolment"
+msgstr "Opnieuw inschrijven vereisen"
+
+msgid "Authentication code or recovery code"
+msgstr "Authenticatiecode of herstelcode"
+
+msgid "Set up two-factor authentication"
+msgstr "Tweefactorauthenticatie instellen"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Gebruikers die onder het nieuwe rolbeleid vallen, worden gevraagd tweefactorauthenticatie in te stellen."
+
+msgid "Course tool access rules"
+msgstr "Toegangsregels voor cursustools"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Optionele JSON-regels voor forumtoegang op basis van cursus-ID en privé door de beheerder beheerde extra gebruikersvelden. Gebruik speciale tool_access_-velden. Alle voorwaarden moeten overeenkomen. Platformbeheerders zijn vrijgesteld. Laat leeg om uit te schakelen."
+
+msgid "Invalid course tool access rules."
+msgstr "Ongeldige toegangsregels voor cursustools."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Gebruik een bestaande cursus en een privé door de beheerder beheerd tooltoegangsveld van het juiste type."
+
+msgid "You are not allowed to access this course tool."
+msgstr "U mag deze cursustool niet openen."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Sta cursisten toe geaggregeerd studieadvies aan te vragen wanneer dit expliciet in hun cursus is ingeschakeld."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Sta cursisten toe hun eigen Student Success-analyse aan te vragen"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Sta docenten toe door cursisten aangevraagde analyses te lezen. Standaard uitgeschakeld om privacyredenen."
+
+msgid "Always"
+msgstr "Altijd"
+
+msgid "Analyse my progress"
+msgstr "Mijn voortgang analyseren"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analyse-inhoud wordt %s dagen bewaard wanneer geplande opschoning is ingeschakeld."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analyse-inhoud wordt bewaard tot u deze verwijdert."
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Calendar day, week or month."
+msgstr "Kalenderdag, -week of -maand."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Voltooide analyses per cursist en cursuscontext per quotumperiode. Nul betekent onbeperkt."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Dagelijks gebruik voor het huidige portaal (UTC). Tokentotalen kunnen conservatieve schattingen bevatten voor openstaande of niet-gerapporteerde verzoeken."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Dagen om analyse-inhoud te bewaren. Nul betekent bewaren tot verwijdering."
+
+msgid "Delete all my analyses"
+msgstr "Al mijn analyses verwijderen"
+
+msgid "Enable learner self-service analysis"
+msgstr "Zelfbedieningsanalyse voor cursisten inschakelen"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Schakel de cursusanalyser in vóór zelfbedieningsanalyse voor cursisten."
+
+msgid "Estimated requests"
+msgstr "Geschatte verzoeken"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Gegenereerd met AI. Het kan fouten bevatten. Als iets niet klopt, praat dan met uw docent."
+
+msgid "High priority"
+msgstr "Hoge prioriteit"
+
+msgid "I understand"
+msgstr "Ik begrijp het"
+
+msgid "Learner analysis age threshold"
+msgstr "Leeftijdsdrempel cursistenanalyse"
+
+msgid "Learner analysis audience"
+msgstr "Doelgroep cursistenanalyse"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Wachttijd cursistenanalyse in minuten"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Maandelijks tokenbudget cursistenanalyse"
+
+msgid "Learner analysis quota period"
+msgstr "Quotumperiode cursistenanalyse"
+
+msgid "Learner analysis retention days"
+msgstr "Bewaartermijn cursistenanalyse in dagen"
+
+msgid "Learner analysis usage"
+msgstr "Gebruik cursistenanalyse"
+
+msgid "Learner-requested analyses"
+msgstr "Door cursisten aangevraagde analyses"
+
+msgid "Looking at your results…"
+msgstr "Uw resultaten worden bekeken…"
+
+msgid "Low priority"
+msgstr "Lage prioriteit"
+
+msgid "Maximum learner analyses"
+msgstr "Maximum aantal cursistenanalyses"
+
+msgid "Medium priority"
+msgstr "Gemiddelde prioriteit"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimum aantal verstreken minuten tussen voltooide analyses."
+
+msgid "My learning coach"
+msgstr "Mijn leercoach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Optioneel tokenbudget per portaal. Gebruik kan geschat zijn. Nul betekent onbeperkt."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Persoonlijke analyses zijn in deze cursus niet ingeschakeld."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Persoonlijke analyses zijn gepauzeerd terwijl u een toets maakt."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Accepteer eerst de huidige privacyverklaring."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Deze cursus voorbereiden op cursistenanalyses"
+
+msgid "Privacy notice"
+msgstr "Privacyverklaring"
+
+msgid "Quota period ends: %s"
+msgstr "Quotumperiode eindigt: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Vraag persoonlijk studieadvies aan op basis van een steekproef van uw leeractiviteit."
+
+msgid "Share learner analyses with teachers"
+msgstr "Cursistenanalyses delen met docenten"
+
+msgid "Study tips"
+msgstr "Studietips"
+
+msgid "Summary"
+msgstr "Samenvatting"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "De AI-dienst die door uw instelling is geconfigureerd, ontvangt geaggregeerde activiteitstellingen en voortgang in leerpaden. Uw naam, e-mailadres, bestanden, antwoorden of docentinstructies worden niet ontvangen."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "De analyse kon niet worden voltooid. Probeer het later opnieuw."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "De analyse is momenteel niet beschikbaar. Probeer het later opnieuw of vraag het aan uw docent."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Deze cursus is voorbereid op cursistenanalyses."
+
+msgid "Tokens"
+msgstr "Tokens"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Te veel resultaten. Selecteer een kortere datumbereik."
+
+msgid "Topics to reinforce"
+msgstr "Onderwerpen om te versterken"
+
+msgid "Try again from %s"
+msgstr "Probeer opnieuw vanaf %s"
+
+msgid "Unlimited analyses"
+msgstr "Onbeperkte analyses"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Gebruik automatisch, altijd of nooit een prompt voor jonge cursisten."
+
+msgid "What you're doing well"
+msgstr "Wat u goed doet"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "U kunt uw analyses verwijderen uit de geschiedenis hieronder. Het verwijderen van een resultaat reset uw quotum niet."
+
+msgid "You have used all your analyses for this period."
+msgstr "U hebt al uw analyses voor deze periode gebruikt."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "U hebt zojuist een analyse ontvangen. Probeer de voorgestelde volgende stappen voordat u een nieuwe aanvraagt."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Leeftijdsdrempel voor jonge leerlingen, tussen 1 en 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Uw analyses worden niet met docenten gedeeld via cursusrapportages."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Uw analyse wordt al voorbereid…"
+
+msgid "Your next steps"
+msgstr "Uw volgende stappen"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Uw docent heeft deze cursus nog niet voorbereid voor persoonlijke analyses."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Uw docenten kunnen analyses zien die na acceptatie van deze melding zijn gemaakt."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analyses resterend van %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Berichten verwijderen: %s van %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Berichten verwijderd: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Berichten verwijderd: %s. Verwijdering niet bevestigd: %s. Vernieuw en probeer opnieuw."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Te veel registratiepogingen vanaf uw netwerk. Probeer het later opnieuw."
@@ -46947,6 +48471,18 @@ msgstr "Badge klaar om op te slaan"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Selecteer een afbeelding (upload of Badge Studio) om opslaan mogelijk te maken."
 
+msgid "Activities audit"
+msgstr "Activiteitencontrole"
+
+msgid "Important activities"
+msgstr "Belangrijke activiteiten"
+
+msgid "Data type"
+msgstr "Gegevenstype"
+
+msgid "Reports catalog"
+msgstr "Rapportencatalogus"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Bron"
@@ -46967,6 +48503,18 @@ msgstr "Beschermde gebeurteniswaarden worden weggelaten. Zoeken op trefwoord omv
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP-adressen zijn verborgen; zoeken op trefwoord sluit gebeurteniswaarden uit."
 
+msgid "Login attempts"
+msgstr "Inlogpogingen"
+
+msgid "Simple IDS"
+msgstr "Eenvoudige IDS"
+
+msgid "Detection type"
+msgstr "Detectietype"
+
+msgid "All event types"
+msgstr "Alle gebeurtenistypen"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Laatste 100 records"
@@ -46982,6 +48530,18 @@ msgstr "Request-URL’s, parameters en payloads worden weggelaten om gevoelige g
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP-adressen zijn verborgen."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS is momenteel uitgeschakeld. Stel IDS_ENABLED=true in uw .env in om scannen te activeren."
+
+msgid "Events by day (last 7 days)"
+msgstr "Gebeurtenissen per dag (afgelopen 7 dagen)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Gebeurtenissen per type (afgelopen 30 dagen)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Top aanvallende IP's (afgelopen 30 dagen)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -47011,6 +48571,9 @@ msgstr "Unieke IP’s per dag (laatste 30 dagen)"
 msgid "Failed attempts"
 msgstr "Mislukte pogingen"
 
+msgid "Failed"
+msgstr "Mislukt"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unieke IP’s"
@@ -47025,8 +48588,14 @@ msgstr "Dit account anonimiseren? Persoonsgegevens worden onomkeerbaar gewijzigd
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Dit account verwijderen? Het account wordt gemarkeerd als verwijderd, niet permanent gewist."
 
+msgid "Remove legal agreement"
+msgstr "Verwijder juridische overeenkomst"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "De juridische overeenkomst en het bijbehorende intrekkingsverzoek verwijderen? Andere verzoeken tot accountverwijdering blijven behouden."
+
+msgid "Request type"
+msgstr "Aanvraagtype"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Verzoeken voor gebruikers die met andere portals worden gedeeld, zijn beperkt tot globale beheerders."
@@ -47037,8 +48606,26 @@ msgstr "Recht om vergeten te worden"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Het verzoek kon niet worden verwerkt. Het kan zijn gewijzigd of de actie kan beperkt zijn."
 
+msgid "User consent list"
+msgstr "Gebruikers-toestemmingslijst"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% bestand(en) kon(den) niet worden gelezen (rechten) en werd(en) overgeslagen."
+
 msgid "A full scan can take several minutes."
 msgstr "Een volledige scan kan enkele minuten duren."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Een vorige scan (gestart op %date%) werd onderbroken voordat deze was voltooid — het proces draait niet meer. U kunt veilig een nieuwe starten."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Er loopt momenteel een scan (gestart op %date%). Een volledige scan kan enkele minuten duren; deze pagina kan veilig worden vernieuwd om de voortgang te controleren."
+
+msgid "Alert history"
+msgstr "Waarschuwingsgeschiedenis"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Waarschuwen is momenteel gepauzeerd voor onderhoud. Het wordt automatisch hervat op %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Weet u zeker dat u de wachtwoorden van de geselecteerde gebruikers wilt resetten?"
@@ -47052,17 +48639,71 @@ msgstr "Controleer het huidige rapport voordat u deze bewerking opnieuw probeert
 msgid "Commonly used password detected"
 msgstr "Veelgebruikt wachtwoord gedetecteerd"
 
+msgid "Currently processing"
+msgstr "Momenteel verwerken"
+
+msgid "E-mail settings need to be configured"
+msgstr "E-mailinstellingen moeten worden geconfigureerd"
+
+msgid "Establish new baseline"
+msgstr "Nieuwe baseline vaststellen"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Elke scan die iets vond, wordt bewaard zelfs nadat de afwijking is opgelost of een nieuwe baseline is vastgesteld — in tegenstelling tot het rapport hierboven, wist een schone scan of een nieuwe baseline dit nooit."
+
+msgid "File integrity"
+msgstr "Bestandsintegriteit"
+
+msgid "Files scanned"
+msgstr "Gescande bestanden"
+
 msgid "Forced password reset"
 msgstr "Gedwongen wachtwoordreset"
+
+msgid "Git remote changed"
+msgstr "Git-remote gewijzigd"
 
 msgid "Invalid user IDs."
 msgstr "Ongeldige gebruikers-ID’s."
 
+msgid "Last scan"
+msgstr "Laatste scan"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Laat dit veld leeg om alle actieve gebruikers te scannen."
 
+msgid "No alert has been recorded yet."
+msgstr "Er is nog geen waarschuwing vastgelegd."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Er bestond nog geen baseline: deze scan heeft er een vastgesteld. Wijzigingen worden gerapporteerd vanaf de volgende scan."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Er bestaat nog geen basislijn. De eerste scan zal er een vastleggen."
+
+msgid "No changes detected since the baseline."
+msgstr "Geen wijzigingen gedetecteerd sinds de baseline."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Er is nog geen scan uitgevoerd. Voer er een uit vanaf hier of vanaf de opdrachtregel met app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Wachtwoordsterktemeter"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Wachtwoord om waarschuwingen te pauzeren"
+
+msgid "Password to confirm the new baseline"
+msgstr "Wachtwoord om de nieuwe baseline te bevestigen"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Waarschuwen 1 uur pauzeren (voor onderhoud)"
+
+msgid "Pause for 1 hour"
+msgstr "1 uur pauzeren"
+
+msgid "Permissions changed"
+msgstr "Rechten gewijzigd"
 
 msgid "Request password change"
 msgstr "Wachtwoordwijziging aanvragen"
@@ -47070,20 +48711,44 @@ msgstr "Wachtwoordwijziging aanvragen"
 msgid "Run a new scan"
 msgstr "Nieuwe scan uitvoeren"
 
+msgid "Run a scan now"
+msgstr "Nu een scan uitvoeren"
+
 msgid "Run password strength scan"
 msgstr "Scan van wachtwoordsterkte uitvoeren"
 
 msgid "Scanning passwords..."
 msgstr "Wachtwoorden scannen..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "De scan plannen vanuit een systeem-crontab, bijvoorbeeld"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Sommige gebruikers zijn overgeslagen of de bewerking is mislukt."
+
+msgid "Stop"
+msgstr "Stop"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "De Git-remoteconfiguratie (.git/config) is gewijzigd. Controleer of dit verwacht was."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "De scan is vroegtijdig gestopt omdat een subdirectory niet kon worden gelezen (controleer bestandsrechten). Resultaten hieronder kunnen onvolledig zijn."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Deze vermelding werd afgekapt op het moment van vastlegging; zie het CEF-log voor de volledige lijst."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Dit rapport vergelijkt de geïnstalleerde bestanden (alles behalve var/ en .git/, hoewel .git/config nog steeds wordt bewaakt om een gekaapte remote te detecteren) met een vertrouwde baseline, om onverwachte toevoegingen, wijzigingen of verwijderingen te detecteren."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Dit rapport toont actieve gebruikers waarvan het huidige wachtwoord overeenkomt met een lijst van veelgebruikte wachtwoorden. Het wachtwoord zelf wordt nooit weergegeven."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Deze scan kan tijd kosten omdat elk wachtwoord van actieve gebruikers moet worden gecontroleerd aan de hand van een lijst van veelgebruikte wachtwoorden. Wachtwoorden worden nooit weergegeven."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Dit zal elk huidig bestand vertrouwen als correct, inclusief elke niet-beoordeelde wijziging. Doorgaan?"
 
 msgid "User IDs to scan"
 msgstr "Te scannen gebruikers-ID's"
@@ -47097,8 +48762,17 @@ msgstr "Tot nu toe gevonden gebruikers met veelgebruikte wachtwoorden"
 msgid "Verified users"
 msgstr "Geverifieerde gebruikers"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "U kunt het laatste rapport hieronder bekijken. Een scan uitvoeren, waarschuwingen pauzeren of een nieuwe baseline vaststellen vereist een globale beheerder."
+
+msgid "files"
+msgstr "bestanden"
+
 msgid "Acronym"
 msgstr "Acroniem"
+
+msgid "The sum of all values must be 100"
+msgstr "De som van alle waarden moet 100 zijn"
 
 msgid "This grading model is in use."
 msgstr "Dit beoordelingsmodel is in gebruik."
@@ -47151,6 +48825,9 @@ msgstr "Ongeldige verzoekparameters."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Meertalige HTML-documenten worden niet ondersteund door AI-bewerking."
 
+msgid "Next"
+msgstr "Volgende"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Geen uitvoerbare aanbevelingen of documentwijzigingen gevonden."
 
@@ -47171,6 +48848,9 @@ msgstr "In afwachting van beoordeling"
 
 msgid "Preview available"
 msgstr "Voorbeeld beschikbaar"
+
+msgid "Previous"
+msgstr "Vorige"
 
 msgid "Restore original version"
 msgstr "Oorspronkelijke versie herstellen"
@@ -47195,6 +48875,12 @@ msgstr "Selecteer ten minste één aanbeveling."
 
 msgid "Selected recommendations"
 msgstr "Geselecteerde aanbevelingen"
+
+msgid "Session"
+msgstr "Sessie"
+
+msgid "Status"
+msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "De AI-analyse kon niet worden voltooid."
@@ -47253,6 +48939,9 @@ msgstr "Origineel document"
 msgid "Proposed document"
 msgstr "Voorgesteld document"
 
+msgid "Open document"
+msgstr "Document openen"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "De analyse heeft de geconfigureerde limiet van %limit% zelfstandige documenten bereikt. Andere documenten zijn mogelijk niet meegenomen."
 
@@ -47268,8 +48957,53 @@ msgstr "Modus: TXT (tekstverwerking)"
 msgid "Write your question for the AI..."
 msgstr "Schrijf uw vraag voor de AI..."
 
+msgid "Navigation"
+msgstr "Navigatie"
+
+msgid "Documents"
+msgstr "Documenten"
+
+msgid "AI analyzer"
+msgstr "AI-analyzer"
+
+msgid "Course homepage"
+msgstr "Cursus homepage"
+
+msgid "In progress"
+msgstr "In uitvoering"
+
+msgid "Added"
+msgstr "Toegevoegd"
+
+msgid "Removed"
+msgstr "Verwijderd"
+
 msgid "Mode: unsupported"
 msgstr "Modus: niet ondersteund"
+
+msgid "AI provider"
+msgstr "Aanbieder van AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Antwoord"
+
+msgid "Student linking requests"
+msgstr "Leerling koppelingsverzoeken"
+
+msgid "Linked to student"
+msgstr "Gekoppeld aan leerling"
+
+msgid "Student linking request accepted"
+msgstr "Leerling koppelingsverzoek geaccepteerd"
+
+msgid "Student linking request rejected"
+msgstr "Verzoek tot koppeling van leerling afgewezen"
+
+msgid "Student link removed"
+msgstr "Link naar leerling verwijderd"
 
 msgid "This student linking request is no longer available."
 msgstr "Dit verzoek tot studentkoppeling is niet langer beschikbaar."
@@ -47277,26 +49011,171 @@ msgstr "Dit verzoek tot studentkoppeling is niet langer beschikbaar."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Deze student is al gekoppeld aan de HR-manager."
 
+msgid "Request linking to student"
+msgstr "Verzoek om koppeling aan leerling"
+
+msgid "Request linking with student"
+msgstr "Verzoek om koppeling met leerling"
+
+msgid "Link me to student"
+msgstr "Link mij naar de leerling"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr ""
+"Selecteer de leerling waarvoor u een link wilt aanvragen, zodat de "
+"beheerders uw verzoek kunnen beoordelen en goedkeuren. Let op dat de juiste "
+"administratieve procedures eerst gevolgd moeten zijn om te zorgen dat de "
+"beheerder uw verzoek wettelijk kan accepteren."
+
+msgid "Linking request added"
+msgstr "Koppelingsverzoek toegevoegd"
+
 msgid "No new linking requests were needed."
 msgstr "Er waren geen nieuwe koppelingsverzoeken nodig."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Selecteer maximaal 100 studenten tegelijk."
 
+msgid "Report role matrix"
+msgstr "Rapportrolmatrix"
+
+msgid "Report permission categories"
+msgstr "Rapportmachtigingcategorieën"
+
+msgid "Permission"
+msgstr "Machtiging"
+
+msgid "Canonical URL"
+msgstr "Canonieke URL"
+
+msgid "Legacy URL"
+msgstr "Legacy-URL"
+
+msgid "Permission category"
+msgstr "Machtigingscategorie"
+
+msgid "Teachers time report"
+msgstr "Leraartijdrapport"
+
+msgid "Excel export"
+msgstr "Excel-export"
+
 msgid "Invalid date range."
 msgstr "Ongeldig datumbereik."
+
+msgid "Time spent between %s and %s"
+msgstr "Tijd doorgebracht tussen %s en %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Tijdrapport voor alle cursussen en sessies, per docent"
+
+msgid "Time report for course %s"
+msgstr "Tijdrapport voor cursus %s"
+
+msgid "Time report for session %s"
+msgstr "Tijdrapport voor sessie %s"
+
+msgid "Time report for teacher %s"
+msgstr "Tijdrapport voor docent %s"
+
+msgid "Tutor"
+msgstr "Begeleider"
+
+msgid "Total time"
+msgstr "Totale tijd"
+
+msgid "Code"
+msgstr "Cursuscode"
+
+msgid "Tutor name"
+msgstr "Naam begeleider"
+
+msgid "Time spent in portal"
+msgstr "Tijd doorgebracht op het platform"
+
+msgid "First login in platform"
+msgstr "Eerste toegang tot platform"
+
+msgid "Latest login in platform"
+msgstr "Meest recente toegang tot platform"
 
 msgid "Number of students"
 msgstr "Aantal studenten"
 
+msgid "Number of works"
+msgstr "Aantal werken"
+
+msgid "Last work"
+msgstr "Laatste werk"
+
+msgid "h"
+msgstr "u"
+
+msgid "Access denied"
+msgstr "Toegang geweigerd"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "An error occurred. Please try again."
+msgstr "Er is een fout opgetreden. Probeer het opnieuw."
+
+msgid "Back"
+msgstr "Terug"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Category exists"
+msgstr "Categorie bestaat"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Controleer het cijferboek en de bijbehorende afhankelijkheden."
+
+msgid "Course"
+msgstr "Cursus"
+
+msgid "Course list"
+msgstr "Cursuslijst"
+
+msgid "Depends on assessments"
+msgstr "Afhankelijk van beoordelingen"
+
+msgid "Detail"
+msgstr "Detail"
+
+msgid "Edit"
+msgstr "Wijzigen"
+
+msgid "Gradebooks"
+msgstr "Cijferboeken"
+
+msgid "Loading"
+msgstr "Laden"
 
 msgid "Mandatory courses"
 msgstr "Verplichte cursussen"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimum aantal beoordelingen om te valideren"
+
+msgid "Name"
+msgstr "Naam"
+
 msgid "Name or course code"
 msgstr "Naam of cursuscode"
+
+msgid "No"
+msgstr "Nee"
+
+msgid "No results found"
+msgstr "Geen resultaten gevonden"
+
+msgid "Not found"
+msgstr "Niet gevonden"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Aantal beoordelingen om te valideren in afhankelijkheden"
 
 msgid "Other courses"
 msgstr "Overige cursussen"
@@ -47304,8 +49183,44 @@ msgstr "Overige cursussen"
 msgid "Other courses passed"
 msgstr "Overige behaalde cursussen"
 
+msgid "Passed"
+msgstr "Geslaagd"
+
+msgid "Reset"
+msgstr "Wissen"
+
+msgid "Save"
+msgstr "Opslaan"
+
+msgid "Search"
+msgstr "Zoeken"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Het vereiste aantal overschrijdt de geselecteerde afhankelijkheden."
+
+msgid "This gradebook has no dependency"
+msgstr "Dit puntenboekje heeft geen afhankelijkheid"
+
+msgid "Update successful"
+msgstr "Update is gelukt"
+
+msgid "Users"
+msgstr "Gebruikers"
+
+msgid "Weight"
+msgstr "Gewicht"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "Special exports"
+msgstr "Speciale exports"
+
+msgid "Special create full backup"
+msgstr "Maak een volledige backup (speciaal)"
+
+msgid "Special let me select items"
+msgstr "Laat me items selecteren (speciaal)"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Dit is een zeer zware bewerking. Voer deze buiten de normale gebruiksuren uit."
@@ -47318,6 +49233,9 @@ msgstr "Het selecteren van een sessie neemt ook de documenten van de basiscursus
 
 msgid "No documents to export."
 msgstr "Geen documenten om te exporteren."
+
+msgid "Create a backup"
+msgstr "Back-up creëren"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Gedeeltelijke score: sommige antwoorden zijn nog niet beoordeeld."
@@ -47397,6 +49315,12 @@ msgstr "Deze oefening heeft geen vraag om handmatig te beoordelen."
 msgid "This exercise is locked by gradebook."
 msgstr "Deze oefening is vergrendeld door het cijferboek."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Gebruikers toewijzen aan URL's vanuit CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Gebruikers verwijderen uit URL's met een CSV-bestand"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Upload een CSV-bestand met twee kolommen: gebruikersnaam en url. Elke url moet beginnen met https:// en eindigen met /. Bestaande toewijzingen worden niet verwijderd."
 
@@ -47438,3 +49362,91 @@ msgstr "Regel %s: gebruiker '%s' verwijderd van '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Regel %s: gebruiker '%s' succesvol toegewezen aan '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack-kanaal"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanaal-ID (bijv. C0123456789) voor de meldingen van deze cursus. Laat leeg om het platformkanaal te gebruiken. Nodig de Slack-app eerst uit in het kanaal."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "Dit wachtwoord is te eenvoudig. Kies een ander zoals bv."
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Deze versie wordt hersteld. De huidige inhoud blijft in de geschiedenis."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "De inhoud is gewijzigd. Laad de pagina opnieuw en probeer het opnieuw."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Alleen HTML-documenten bewaren versies, vanaf hun eerste wijziging."
+
+msgid "Initial content"
+msgstr "Initiële inhoud"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Bronnen met wijzigingen in titel of inhoud. Alleen de tekst wordt bewaard: datums, instellingen en het werk van de leerlingen worden niet meegenomen."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Cursussen toewijzen aan URL’s via CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Cursussen van URL’s verwijderen met een CSV-bestand"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Upload een CSV-bestand met twee kolommen: code en url. Elke url moet beginnen met https:// en eindigen met /. Bestaande toewijzingen worden niet verwijderd."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Upload een CSV-bestand met twee kolommen: code en url. Elke url moet beginnen met https:// en eindigen met /. Alleen bestaande toewijzingen worden verwijderd."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Weet u zeker dat u cursussen in batch van URL’s wilt verwijderen?"
+
+msgid "Back to course assignment page"
+msgstr "Terug naar de pagina voor cursustoewijzing"
+
+msgid "Remove courses"
+msgstr "Cursussen verwijderen"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Regel %s: ontbrekende cursuscode of URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Regel %s: cursus '%s' niet gevonden."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Regel %s: cursus '%s' is al toegewezen aan '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Regel %s: cursus '%s' succesvol toegewezen aan '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Regel %s: cursus '%s' verwijderd van '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Regel %s: geen relatie gevonden tussen cursus en URL."
+
+msgid "Number of terms"
+msgstr "Aantal termen"
+
+msgid "Result (edit before import)"
+msgstr "Resultaat (bewerk vóór import)"
+
+msgid "Detected terms: %s"
+msgstr "Gedetecteerde termen: %s"
+
+msgid "Restore default prompt"
+msgstr "Standaardprompt herstellen"
+
+msgid "Errors"
+msgstr "Fouten"
+
+msgid "Terms"
+msgstr "Termen"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Genereer woordenlijstvoorstellen met AI, controleer/bewerk het resultaat en importeer het daarna in de cursuswoordenlijst."
+

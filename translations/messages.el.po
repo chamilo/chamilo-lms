@@ -1276,6 +1276,9 @@ msgstr "Κουμπί τέλους άσκησης"
 msgid "Hide question title"
 msgstr "Απόκρυψη επικεφαλίδας ερώτησης"
 
+msgid "Hide question type"
+msgstr "Απόκρυψη τύπου ερώτησης"
+
 msgid "Question selection type"
 msgstr "Ερώτηση τύπου επιλογής"
 
@@ -1395,6 +1398,9 @@ msgstr "Mήνας"
 
 msgid "Weekly"
 msgstr "Εβδομάδα"
+
+msgid "At once"
+msgstr "Ταυτόχρονα"
 
 msgid "Daily"
 msgstr "Ημέρα"
@@ -3687,6 +3693,9 @@ msgstr "αποσυμπίεση του αρχείο (.zip) στον εξυπηρ�
 
 msgid "Export as SCORM"
 msgstr "Εξαγωγή ως SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Εξαγωγή ως SCORM (εκτός σύνδεσης)"
 
 msgid "All day"
 msgstr "Όλη την ημέρα"
@@ -6399,6 +6408,9 @@ msgstr "Ειδική δημιουργία πλήρους backup"
 
 msgid "Special let me select items"
 msgstr "Ειδικό επιτρέψτε μου να επιλέξω αντικείμενα"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Τα έγγραφα που είναι πρόχειρα (μη δημοσιευμένα) περιλαμβάνονται στην εξαγωγή: το όνομα αρχείου τους τελειώνει με (#) πριν την επέκταση."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Επιτρέψτε στους επόπτες να επεξεργάζονται μέσα σε συνεδρίες μαθήματος"
@@ -14389,6 +14401,9 @@ msgstr "Ο εξυπηρετητής σας πρέπει να παρέχει τι
 msgid "PHP version"
 msgstr "Έκδοση PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API διακομιστή PHP (πώς εκτελείται η PHP από τον διακομιστή ιστού)"
+
 msgid "Support"
 msgstr "Υποστήριξη"
 
@@ -20609,6 +20624,9 @@ msgstr "Ελέγξτε το email σας και ακολουθήστε τις ο
 
 msgid "Link expired, please try again."
 msgstr "Ο σύνδεσμος έχει λήξει, παρακαλούμε δοκιμάστε ξανά."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Αυτός ο σύνδεσμος έχει λήξει. Χρησιμοποιήστε τον σύνδεσμο στο πιο πρόσφατο email ειδοποίησης."
 
 msgid "Instructions for the password change procedure"
 msgstr "Οδηγίες για τη διαδικασία αλλαγής κωδικού πρόσβασης"
@@ -30136,6 +30154,12 @@ msgstr "Αποστολή στοιχείων πρόσβασης στον χρήσ
 msgid "Course sent to"
 msgstr "Το μάθημα εστάλη σε"
 
+msgid "Resend invitation"
+msgstr "Επαναποστολή πρόσκλησης"
+
+msgid "Invitation resent to"
+msgstr "Η πρόσκληση στάλθηκε ξανά σε"
+
 msgid "An error occurred while sending the course."
 msgstr "Προέκυψε σφάλμα κατά την αποστολή του μαθήματος."
 
@@ -32979,6 +33003,12 @@ msgstr "Αποδεχόμενος αυτή την πρόσκληση, θα συν
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Εμφανίζονται %d από περίπου %d αποτέλεσμα(τα) για %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d στοιχεία αντιστοιχούν στην αναζήτησή σας."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Εμφάνιση %d από %d αποτέλεσμα(τα) για %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Εμφανίζονται %d προσβάσιμα αποτελέσματα για %s."
@@ -38371,6 +38401,9 @@ msgstr "Επιλέξτε τύπο ερώτησης για να δημιουργ�
 msgid "Click to preview"
 msgstr "Κάντε κλικ για προεπισκόπηση"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Πρέπει να οριστούν κατώφλια για να λειτουργήσει η επικύρωση της ερώτησης."
+
 msgid "Hide preview"
 msgstr "Απόκρυψη προεπισκόπησης"
 
@@ -41566,8 +41599,29 @@ msgstr "Κλειδί επιπλέον πεδίου χρήστη για αναζ�
 msgid "JSON configuration for search prefilter fields."
 msgstr "Διαμόρφωση JSON για πεδία προφίλτρου αναζήτησης."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Αυτό καταγράφει τις μεταναστεύσεις που ήδη φέρει η βάση δεδομένων σας και αφήνει τις νεότερες σε εκκρεμότητα ώστε η ενημέρωση να τις εκτελέσει. Τα δεδομένα σας δεν τροποποιούνται."
+msgid "Fill in the migration history"
+msgstr "Συμπλήρωση ιστορικού μετεγκατάστασης"
+
+msgid "Fill in the history"
+msgstr "Συμπλήρωση ιστορικού"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Το Doctrine, που εκτελεί τις ενημερώσεις του Chamilo, χρειάζεται μια εγγραφή στον πίνακα version για κάθε μετεγκατάσταση που εφαρμόστηκε στη βάση δεδομένων. Το Chamilo 2.0 και 3.0.0 δημιούργησε τη βάση χωρίς αυτές τις εγγραφές, οπότε η επόμενη ενημέρωση θα προσπαθούσε να εφαρμόσει ξανά κάθε μετεγκατάσταση πάνω στην τρέχουσα βάση σας."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Η δομή της βάσης δεδομένων σας περιλαμβάνει ήδη τις αλλαγές %s μετεγκαταστάσεων."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Οι αλλαγές %s νεότερων μετεγκαταστάσεων δεν έχουν εφαρμοστεί ακόμη."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Αυτή η ενέργεια προσθέτει τις %s ελλείπουσες εγγραφές στον πίνακα version. Αυτές οι μετεγκαταστάσεις δεν εκτελούνται ξανά και τα δεδομένα σας δεν τροποποιούνται."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Μετά από αυτή την ενέργεια, η ενημέρωση εφαρμόζει μόνο τις %s εκκρεμείς μετεγκαταστάσεις."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Μετά από αυτή την ενέργεια, η πλατφόρμα σας είναι ενημερωμένη και οι μελλοντικές ενημερώσεις λειτουργούν κανονικά."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Καταγράφηκαν %s μετεγκαταστάσεις. Η πλατφόρμα σας μπορεί πλέον να ενημερωθεί κανονικά."
@@ -41575,11 +41629,23 @@ msgstr "Καταγράφηκαν %s μετεγκαταστάσεις. Η πλα�
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s μεταναστεύσεις καταγράφηκαν και %s είναι ακόμη σε εκκρεμότητα. Εκτελέστε την ενημέρωση για να τις εφαρμόσετε."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Δεν υπάρχει ιστορικό μετεγκατάστασης: κάντε κλικ για διόρθωση (ή οι ενημερώσεις ενδέχεται να προκαλέσουν βλάβη)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Το ιστορικό μετεγκατάστασης είναι κενό: συμπληρώστε τις ελλείπουσες εγγραφές"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Το ιστορικό μετεγκατάστασης είναι ασυνεπές: %s. Ελέγξτε το πριν εκτελέσετε την ενημέρωση"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s μετεγκαταστάσεις παλαιότερες από την τελευταία εκτελεσμένη δεν έχουν καταγραφεί"
+
+msgid "%s records match no migration of this version"
+msgstr "%s εγγραφές δεν αντιστοιχούν σε καμία μετεγκατάσταση αυτής της έκδοσης"
 
 msgid "Migration history is recorded"
 msgstr "Το ιστορικό μετεγκατάστασης έχει καταγραφεί"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s μετεγκαταστάσεις σε εκκρεμότητα: εκτελέστε τις από τη γραμμή εντολών"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "Το %s υπάρχει στη ρίζα του έργου: διαγράψτε το για να κλείσετε τα σημεία πρόσβασης αναβάθμισης"
@@ -43196,6 +43262,1464 @@ msgstr "μάθημα"
 msgid "You have been enrolled in %s"
 msgstr "Έχετε εγγραφεί στο %s"
 
+msgid "Delete CMS pages"
+msgstr "Διαγραφή σελίδων CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Η ακόλουθη σελίδα θα διαγραφεί:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Οι σελίδες σε διαφορετικές γλώσσες δεν συνδέονται αυτόματα. Επιλέξτε μόνο σχετικές σελίδες."
+
+msgid "Select additional pages from other languages"
+msgstr "Επιλογή πρόσθετων σελίδων από άλλες γλώσσες"
+
+msgid "No other language pages were found in this category."
+msgstr "Δεν βρέθηκαν σελίδες σε άλλες γλώσσες σε αυτή την κατηγορία."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Δεν ήταν δυνατή η φόρτωση σελίδων σε άλλες γλώσσες. Μπορείτε ακόμα να διαγράψετε μόνο την τρέχουσα σελίδα."
+
+msgid "Selected pages to delete:"
+msgstr "Επιλεγμένες σελίδες προς διαγραφή:"
+
+msgid "Delete selected pages"
+msgstr "Διαγραφή επιλεγμένων σελίδων"
+
+msgid "The following pages will be deleted:"
+msgstr "Οι ακόλουθες σελίδες θα διαγραφούν:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Μπορούν να διαγραφούν το πολύ 100 σελίδες κάθε φορά."
+
+msgid "Chart color palette"
+msgstr "Παλέτα χρωμάτων γραφημάτων"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Ανεβάστε ένα αρχείο .color για να προσαρμόσετε τα χρώματα γραφημάτων στο τρέχον οπτικό θέμα."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Ένα χρώμα ανά γραμμή: R,G,B,Alpha (RGB 0-255, Alpha 0-100· μέγιστο 256 χρώματα)."
+
+msgid "Custom chart palette"
+msgstr "Προσαρμοσμένη παλέτα γραφημάτων"
+
+msgid "Default chart palette"
+msgstr "Προεπιλεγμένη παλέτα γραφημάτων"
+
+msgid "Upload chart palette"
+msgstr "Ανέβασμα παλέτας γραφημάτων"
+
+msgid "Restore default palette"
+msgstr "Επαναφορά προεπιλεγμένης παλέτας"
+
+msgid "Remove chart palette"
+msgstr "Αφαίρεση παλέτας γραφημάτων"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Επαναφορά της προεπιλεγμένης παλέτας γραφημάτων για αυτό το θέμα;"
+
+msgid "Chart palette uploaded"
+msgstr "Η παλέτα γραφημάτων ανέβηκε"
+
+msgid "Default chart palette restored"
+msgstr "Η προεπιλεγμένη παλέτα γραφημάτων επαναφέρθηκε"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Επιλέξτε ένα αρχείο .color μικρότερο από 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Το ενεργό οπτικό θέμα δεν έχει κατάλογο assets. Εγκαταστήστε τα αρχεία του θέματος ή επιλέξτε άλλο θέμα για να ανεβάσετε παλέτα γραφημάτων."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Η επιλογή χρωματικού θέματος προεπισκοπεί μόνο τα χρώματά του. Κάντε κλικ στο «Επιλογή ως τρέχον θέμα» για να το ενεργοποιήσετε."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Οι παλέτες γραφημάτων και τα λογότυπα ανήκουν στο ενεργό οπτικό θέμα, όχι στο προεπισκοπούμενο χρωματικό θέμα."
+
+msgid "Color theme (preview)"
+msgstr "Χρωματικό θέμα (προεπισκόπηση)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Ο χώρος αποθήκευσης θεμάτων δεν είναι εγγράψιμος. Ελέγξτε τα δικαιώματα αρχείων πριν την αποθήκευση."
+
+msgid "The recording will be saved with the correction."
+msgstr "Η ηχογράφηση θα αποθηκευτεί μαζί με τη διόρθωση."
+
+msgid "Create linked exercise"
+msgstr "Δημιουργία συνδεδεμένης άσκησης"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Οι ερωτήσεις θα είναι κοινές και στις δύο ασκήσεις. Η επεξεργασία κοινής ερώτησης επηρεάζει και τις δύο ασκήσεις. Συνέχεια;"
+
+msgid "Linked exercise created"
+msgstr "Η συνδεδεμένη άσκηση δημιουργήθηκε"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Τα αρχεία μου: συνολικό όριο αποθήκευσης ανά χρήστη (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Μέγιστο συνολικό μέγεθος σε MB προσωπικών αρχείων κάθε χρήστη. Το 0 σημαίνει απεριόριστο. Δεν επηρεάζει τα όρια μαθημάτων ούτε τα οφέλη BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: συνολικό όριο αποθήκευσης ανά χρήστη (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Μέγιστο συνδυασμένο μέγεθος αρχείων που ανεβάζει ένας χρήστης σε μαθήματα. Το 0 σημαίνει απεριόριστο. Οι παραλήπτες δεν χρεώνονται δεύτερη φορά."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: συνολικό όριο αποθήκευσης ανά μάθημα (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Μέγιστο συνδυασμένο μέγεθος αρχείων Dropbox για ένα μάθημα, συμπεριλαμβανομένων των συνεδριών. Το 0 σημαίνει απεριόριστο. Ξεχωριστό από το όριο εγγράφων του μαθήματος."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Τα όρια αποθήκευσης Dropbox είναι ενεργά. Ανεβάστε αρχεία από τη νέα διεπαφή Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Έχετε φτάσει το όριο αποθήκευσης Dropbox. Διαγράψτε ορισμένα απεσταλμένα αρχεία ή επικοινωνήστε με διαχειριστή για αύξηση του ορίου."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Έχει φτάσει το όριο αποθήκευσης Dropbox για αυτό το μάθημα. Διαγράψτε ορισμένα απεσταλμένα αρχεία ή επικοινωνήστε με καθηγητή ή διαχειριστή."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Αυτό το αρχείο υπερβαίνει το μέγιστο επιτρεπόμενο μέγεθος για το Dropbox. Επιλέξτε μικρότερο αρχείο."
+
+msgid "Show maximum score per question during the test"
+msgstr "Εμφάνιση μέγιστης βαθμολογίας ανά ερώτηση κατά τη διάρκεια του τεστ"
+
+msgid "Expired certificates"
+msgstr "Ληγμένα πιστοποιητικά"
+
+msgid "Disable account"
+msgstr "Απενεργοποίηση λογαριασμού"
+
+msgid "Disable selected accounts"
+msgstr "Απενεργοποίηση επιλεγμένων λογαριασμών"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Είστε βέβαιοι ότι θέλετε να απενεργοποιήσετε τους επιλεγμένους λογαριασμούς;"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Οι απενεργοποιημένοι χρήστες δεν μπορούν να συνδεθούν έως ότου διαχειριστής επανενεργοποιήσει τον λογαριασμό τους."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Μόνο SVG (μέγιστο 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Ο διαδικτυακός ενημερωτής πρέπει προσωρινά να γράψει σε ολόκληρη την εγκατάσταση Chamilo στο %s για να αντικαταστήσει τον κώδικα της εφαρμογής. Παραχωρήστε στον διακομιστή ιστού δικαίωμα εγγραφής μόνο για την ενημέρωση και στη συνέχεια επαναφέρετε περιορισμένη ιδιοκτησία και δικαιώματα. Μην χρησιμοποιείτε chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Παράδειγμα εντολής Linux (ελέγξτε πριν την εκτέλεση): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Οι εξαρτήσεις Composer έχουν αλλάξει ή λείπει το vendor/autoload.php. Ο διαδικτυακός ενημερωτής διατηρεί σκόπιμα το vendor/ και δεν μπορεί να ολοκληρώσει αυτή την ενημέρωση χωρίς τις αντίστοιχες εξαρτήσεις PHP. Αναπτύξτε τις ξεχωριστά ως κάτοχος ανάπτυξης· μην εκτελείτε Composer ως χρήστης του διακομιστή ιστού."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Η προετοιμασμένη ενημέρωση δεν περιέχει μεταγλωττισμένα σημεία εισόδου frontend. Χρησιμοποιήστε πακέτο έκδοσης με πόρους public/build· το Yarn δεν απαιτείται σε σωστά συσκευασμένο διακομιστή παραγωγής."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Το πακέτο ενημέρωσης απαιτεί πρόσθετα βήματα ανάπτυξης πριν θεωρηθεί ολοκληρωμένη η εγκατάσταση. Εξετάστε τις προειδοποιήσεις και εγκαταστήστε πλήρες πακέτο έκδοσης."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Το PHP CLI που χρησιμοποιεί ο διαδικτυακός ενημερωτής δεν έχει την επέκταση mbstring (mb_ord, mb_strlen ή mb_detect_encoding). Εγκαταστήστε ή ενεργοποιήστε το mbstring για την έκδοση CLI PHP, ελέγξτε php --ini και php -m, και δοκιμάστε ξανά cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Προσωρινά δικαιώματα ενημέρωσης"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Ο διακομιστής ιστού πρέπει προσωρινά να γράψει στον κώδικα Chamilo για να εφαρμοστεί αυτή η ενημέρωση. Ελέγξτε την πραγματική διαδρομή εγκατάστασης και τον λογαριασμό πριν εκτελέσετε εντολές. Ποτέ μην χρησιμοποιείτε chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Επαναφορά δικαιωμάτων μετά την ενημέρωση"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Αυτές οι εντολές χρησιμοποιούν τους αρχικούς κατόχους του root και του καταλόγου var που καταγράφηκαν στον πρώτο έλεγχο apply-plan. Είναι μόνο παραδείγματα: μην εκτελείτε αναδρομικές αλλαγές ιδιοκτησίας σε εγκαταστάσεις με μικτή ιδιοκτησία αρχείων. Επαναφέρετε ACL και λειτουργίες αρχείων ξεχωριστά αν χρειάζεται."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του αρχικού στιγμιότυπου ιδιοκτησίας. Καταγράψτε την ιδιοκτησία χειροκίνητα πριν αλλάξετε δικαιώματα."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Χρησιμοποιήστε αυτές τις παραδειγματικές εντολές μόνο αν η εγκατάσταση είχε αρχικά ομοιόμορφη ιδιοκτησία. Επαναφέρετε τυχόν μικτή ιδιοκτησία ή ACL από το δικό σας αντίγραφο ασφαλείας."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Οι μεταναστεύσεις βάσης δεδομένων μπορούν να τροποποιήσουν τη βάση. Επιλέξτε τις μόνο αφού επιβεβαιώσετε αντίγραφα ασφαλείας και δικαιώματα."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Αυτές οι εντολές μπορούν να τροποποιήσουν την προσωρινή μνήμη ή τη βάση δεδομένων. Επιβεβαιώστε τα αντίγραφα ασφαλείας πριν συνεχίσετε."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Κατανοώ ότι οι μεταναστεύσεις βάσης δεδομένων μπορούν να τροποποιήσουν τη βάση δεδομένων."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Οι ενέργειες μετά την εφαρμογή είναι αποκλεισμένες επειδή απέτυχαν οι έλεγχοι ετοιμότητας του πακέτου έκδοσης. Επιλύστε αυτά τα σφάλματα και επανεξετάστε τους ελέγχους μετά την εφαρμογή."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Η εισαγωγή ολοκληρώθηκε, αλλά μέρος του περιεχομένου δεν μπόρεσε να αποκατασταθεί: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Οι διαδρομές μάθησης SCORM δεν εισήχθησαν. Για να τις εισαγάγετε, ενεργοποιήστε την εισαγωγή SCORM εντός της εισαγωγής μαθήματος στις ρυθμίσεις διαδρομής μάθησης."
+
+msgid "Number of users by language"
+msgstr "Αριθμός χρηστών ανά γλώσσα"
+
+msgid "All languages"
+msgstr "Όλες οι γλώσσες"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Επιλέξτε αρχείο ZIP μικρότερο από 10 MB."
+
+msgid "Color theme imported"
+msgstr "Το χρωματικό θέμα εισήχθη"
+
+msgid "Theme renamed"
+msgstr "Το θέμα μετονομάστηκε"
+
+msgid "Delete color theme"
+msgstr "Διαγραφή χρωματικού θέματος"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Οριστική διαγραφή αυτού του θέματος; Είναι δυνατή μόνο όταν δεν χρησιμοποιείται."
+
+msgid "Theme deleted"
+msgstr "Το θέμα διαγράφηκε"
+
+msgid "Import color theme ZIP"
+msgstr "Εισαγωγή ZIP χρωματικού θέματος"
+
+msgid "New theme name"
+msgstr "Νέο όνομα θέματος"
+
+msgid "Import theme ZIP"
+msgstr "Εισαγωγή θέματος ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Εξαγωγή θέματος ZIP"
+
+msgid "Rename theme"
+msgstr "Μετονομασία θέματος"
+
+msgid "Delete theme"
+msgstr "Διαγραφή θέματος"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Πιστοποιητικά των οποίων η περίοδος ισχύος έχει λήξει."
+
+msgid "External ID"
+msgstr "Εξωτερικό αναγνωριστικό"
+
+msgid "Generate TXT"
+msgstr "Δημιουργία TXT"
+
+msgid "Generate XLSX"
+msgstr "Δημιουργία XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Να επιτρέπεται η πρόσκληση μη φίλων σε κοινωνικές ομάδες"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Από προεπιλογή (απενεργοποιημένο), ο διαχειριστής ή ο συντονιστής μιας κοινωνικής ομάδας μπορεί να προσκαλεί μόνο τους δικούς του φίλους. Ενεργοποιήστε το για να μπορούν να προσκαλούν οποιονδήποτε χρήστη της πλατφόρμας."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Ορισμένοι από τους επιλεγμένους χρήστες δεν μπορούν να προσκληθούν και παραλείφθηκαν"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Το πρώτο σας μήνυμα σε αυτό το νήμα πρέπει να περιέχει τουλάχιστον %d λέξεις (προς το παρόν %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Τα επόμενα μηνύματά σας σε αυτό το νήμα πρέπει να περιέχουν τουλάχιστον %d λέξεις (προς το παρόν %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Μερίδιο των δημοσιεύσεων του νήματος"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Ο αναλυτής μαθημάτων με ΤΝ είναι απενεργοποιημένος για αυτό το μάθημα."
+
+msgid "AI-assisted skills mapping"
+msgstr "Αντιστοίχιση δεξιοτήτων με υποστήριξη ΤΝ"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Προσθήκη επιλεγμένων δεξιοτήτων στο αναφορικό και στο Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Ανάλυση μαθήματος, παρακαλώ περιμένετε…"
+
+msgid "Back to AI course analyzer"
+msgstr "Επιστροφή στον αναλυτή μαθημάτων με ΤΝ"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Το περιεχόμενο του μαθήματος και οι υπάρχουσες δεξιότητες ενδέχεται να σταλούν σε εξωτερικό πάροχο ΤΝ. Συνεχίστε μόνο εάν η κοινοποίηση είναι εξουσιοδοτημένη."
+
+msgid "Criteria"
+msgstr "Κριτήρια"
+
+msgid "Existing skill"
+msgstr "Υπάρχουσα δεξιότητα"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Αντιστοιχίστε το περιεχόμενο του μαθήματος με υπάρχουσες δεξιότητες ή προτείνετε νέες δεξιότητες για έγκριση από τον διαχειριστή."
+
+msgid "New skill"
+msgstr "Νέα δεξιότητα"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Μόνο ένας διαχειριστής της πλατφόρμας μπορεί να δημιουργήσει νέες δεξιότητες."
+
+msgid "Parent skill"
+msgstr "Γονική δεξιότητα"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Εξετάστε όλες τις προτάσεις πριν προσθέσετε δεξιότητες. Οι προτάσεις ΤΝ δεν αλλάζουν ποτέ αυτόματα το αναφορικό."
+
+msgid "Review suggested skills"
+msgstr "Εξέταση προτεινόμενων δεξιοτήτων"
+
+msgid "Suggest skills for this course"
+msgstr "Πρόταση δεξιοτήτων για αυτό το μάθημα"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Η επιλεγμένη συνεδρία χρησιμοποιείται για την ανάλυση. Οι εγκεκριμένες δεξιότητες επισυνάπτονται στο κύριο Gradebook του μαθήματος."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Μπορείτε να εξετάσετε τις προτάσεις, αλλά δεν έχετε δικαίωμα να αντιστοιχίσετε δεξιότητες στο Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Μη έγκυρη σύνταξη JSON"
+
+msgid "Conversations"
+msgstr "Συνομιλίες"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Τα δημοσιευμένα και αρχειοθετημένα δέντρα είναι μόνο για ανάγνωση. Για αλλαγές, αντιγράψτε το δέντρο, επεξεργαστείτε το νέο πρόχειρο και δημοσιεύστε το. Η δημοσίευση νέου δέντρου αρχειοθετεί αυτόματα το προηγουμένως δημοσιευμένο δέντρο για την ίδια πύλη."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Χρησιμοποιήστε την Προβολή συνομιλιών σε οποιοδήποτε δέντρο για να εξετάσετε τα αρχεία καταγραφής συνομιλιών του, ακόμη και όταν ο αριθμός είναι μηδέν."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Κατεβάστε ένα αρχείο παραδείγματος, επεξεργαστείτε τις ερωτήσεις και τις επιλογές του και στη συνέχεια εισαγάγετέ το. Τα παραδείγματα λειτουργούν χωρίς υπάρχον έργο δελτίων· προσθέστε κλιμάκωση δελτίων μετά την εισαγωγή αν χρειάζεται."
+
+msgid "Download JSON example"
+msgstr "Λήψη παραδείγματος JSON"
+
+msgid "Download CSV example"
+msgstr "Λήψη παραδείγματος CSV"
+
+msgid "Page backgrounds"
+msgstr "Φόντα σελίδων"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Εικόνες που εμφανίζονται στο κάτω μέρος ορισμένων σελίδων, επαναλαμβανόμενες οριζόντια. Ανεβάστε εικόνα PNG, JPEG ή WebP (μέγιστο 2 MB) για αντικατάσταση ή απόκρυψη."
+
+msgid "Uploaded image"
+msgstr "Ανεβασμένη εικόνα"
+
+msgid "Image of the theme"
+msgstr "Εικόνα του θέματος"
+
+msgid "Restore the image of the theme"
+msgstr "Επαναφορά της εικόνας του θέματος"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Επιλέξτε εικόνα PNG, JPEG ή WebP μικρότερη από 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Διαγραφή της ανεβασμένης εικόνας και επαναφορά της εικόνας του θέματος;"
+
+msgid "Theme image restored"
+msgstr "Η εικόνα του θέματος επαναφέρθηκε"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Σελίδα σύνδεσης (επισκέπτες που δεν έχουν συνδεθεί)"
+
+msgid "Interface of signed-in users"
+msgstr "Διεπαφή συνδεδεμένων χρηστών"
+
+msgid "Too many results. Please refine your search."
+msgstr "Πάρα πολλά αποτελέσματα. Παρακαλώ περιορίστε την αναζήτησή σας."
+
+msgid "Password fortress: visual preview"
+msgstr "Φρούριο κωδικού πρόσβασης: οπτική προεπισκόπηση"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Δοκιμάστε ένα παράδειγμα κωδικού για να εξερευνήσετε τον οπτικό δείκτη. Μην εισάγετε πραγματικό κωδικό εδώ."
+
+msgid "Example password"
+msgstr "Παράδειγμα κωδικού"
+
+msgid "Show or hide example password"
+msgstr "Εμφάνιση ή απόκρυψη παραδείγματος κωδικού"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Μόνο για επίδειξη. Οι κωδικοί δεν υποβάλλονται ούτε αποθηκεύονται και εξακολουθούν να ισχύουν οι υπάρχοντες κανόνες ασφαλείας."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Μόνο για επίδειξη. Η ρυθμισμένη πολιτική κωδικών εφαρμόζεται από την υπάρχουσα επικύρωση φόρμας."
+
+msgid "Unprotected"
+msgstr "Απροστάτευτο"
+
+msgid "Fence"
+msgstr "Φράχτης"
+
+msgid "Palisade"
+msgstr "Παλάτιδα"
+
+msgid "Stone walls"
+msgstr "Πέτρινα τείχη"
+
+msgid "Castle"
+msgstr "Κάστρο"
+
+msgid "Fortified castle"
+msgstr "Οχυρωμένο κάστρο"
+
+msgid "Visual guide only"
+msgstr "Μόνο οπτικός οδηγός"
+
+msgid "Treasure stolen"
+msgstr "Κλοπή θησαυρού"
+
+msgid "Attack blocked"
+msgstr "Επίθεση αποκλείστηκε"
+
+msgid "Automation"
+msgstr "Αυτοματισμός"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Ρυθμίστε ενέργειες που εκτελούνται όταν ανοίγει ή κλείνει το μάθημα."
+
+msgid "Course opens now"
+msgstr "Το μάθημα ανοίγει τώρα"
+
+msgid "Course ends now"
+msgstr "Το μάθημα τελειώνει τώρα"
+
+msgid "Add action"
+msgstr "Προσθήκη ενέργειας"
+
+msgid "Configured actions"
+msgstr "Ρυθμισμένες ενέργειες"
+
+msgid "No actions configured"
+msgstr "Δεν έχουν ρυθμιστεί ενέργειες"
+
+msgid "Make content visible"
+msgstr "Εμφάνιση περιεχομένου"
+
+msgid "Make content invisible"
+msgstr "Απόκρυψη περιεχομένου"
+
+msgid "Send survey invitation"
+msgstr "Αποστολή πρόσκλησης έρευνας"
+
+msgid "Send certificates to students"
+msgstr "Αποστολή πιστοποιητικών στους φοιτητές"
+
+msgid "Change course visibility"
+msgstr "Αλλαγή ορατότητας μαθήματος"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Να εκτελεστούν τώρα οι ρυθμισμένες ενέργειες μαθήματος; Οι ολοκληρωμένες ενέργειες δεν θα εκτελεστούν ξανά."
+
+msgid "Unable to load automation"
+msgstr "Αδυναμία φόρτωσης αυτοματισμού"
+
+msgid "Automation action failed"
+msgstr "Η ενέργεια αυτοματισμού απέτυχε"
+
+msgid "pending"
+msgstr "σε εκκρεμότητα"
+
+msgid "running"
+msgstr "σε εξέλιξη"
+
+msgid "success"
+msgstr "επιτυχία"
+
+msgid "This action is already configured."
+msgstr "Αυτή η ενέργεια είναι ήδη ρυθμισμένη."
+
+msgid "Personality survey"
+msgstr "Έρευνα προσωπικότητας"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Οι έρευνες προσωπικότητας χρησιμοποιούν κατηγορίες προτιμήσεων και δεν παράγουν βαθμούς."
+
+msgid "Personality categories"
+msgstr "Κατηγορίες προσωπικότητας"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Ορίστε κατηγορίες προτιμήσεων πριν προσθέσετε ερωτήσεις προσωπικότητας. Κάθε επιλογή απάντησης πρέπει να ανήκει σε μια κατηγορία."
+
+msgid "Personality category"
+msgstr "Κατηγορία προσωπικότητας"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Επιλέξτε κατηγορία προσωπικότητας για κάθε επιλογή απάντησης. Η έρευνα θα εμφανίσει προφίλ προτιμήσεων, όχι βαθμό."
+
+msgid "Every personality option must have a valid category."
+msgstr "Κάθε επιλογή προσωπικότητας πρέπει να έχει έγκυρη κατηγορία."
+
+msgid "Could not add category"
+msgstr "Αδυναμία προσθήκης κατηγορίας"
+
+msgid "Category choice"
+msgstr "Επιλογή κατηγορίας"
+
+msgid "Most / least agreement"
+msgstr "Μεγαλύτερη / μικρότερη συμφωνία"
+
+msgid "Agreement scale"
+msgstr "Κλίμακα συμφωνίας"
+
+msgid "Preference ranking"
+msgstr "Κατάταξη προτιμήσεων"
+
+msgid "Survey type"
+msgstr "Τύπος έρευνας"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Οι βαθμολογίες προτιμήσεων είναι περιγραφικές, όχι βαθμοί ούτε κλινική αξιολόγηση."
+
+msgid "Preference score"
+msgstr "Βαθμολογία προτίμησης"
+
+msgid "Your personality profile"
+msgstr "Το προφίλ προσωπικότητάς σας"
+
+msgid "Personality profile — all learners"
+msgstr "Προφίλ προσωπικότητας — όλοι οι εκπαιδευόμενοι"
+
+msgid "Most like me"
+msgstr "Περισσότερο σαν εμένα"
+
+msgid "Least like me"
+msgstr "Λιγότερο σαν εμένα"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Χρησιμοποιήστε τα βέλη για να κατατάξετε αυτές τις επιλογές από την πιο προτιμώμενη έως τη λιγότερο προτιμώμενη."
+
+msgid "Select rating"
+msgstr "Επιλογή βαθμολογίας"
+
+msgid "Download configuration for debugging"
+msgstr "Λήψη διαμόρφωσης για αποσφαλμάτωση"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Η λήψη αποκλείει εμπιστευτικές τιμές. Ελέγξτε το αρχείο πριν το κοινοποιήσετε."
+
+msgid "The selected file is empty."
+msgstr "Το επιλεγμένο αρχείο είναι κενό."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Οι μεταφορτώσεις ZIP δεν είναι διαθέσιμες σε αυτόν τον διακομιστή."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Το επιλεγμένο αρχείο ZIP δεν είναι έγκυρο."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Το επιλεγμένο αρχείο ZIP δεν περιέχει μη κενά αρχεία."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Οι εκπαιδευτές μπορούν να χρησιμοποιούν JavaScript στους επεξεργαστές WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Όταν είναι απενεργοποιημένο, εφαρμόστε το προφίλ HTMLPurifier εκπαιδευτή σε περιεχόμενο που έχει ρητά επισημανθεί ως αξιόπιστο HTML εκπαιδευτή. Τα σενάρια και τα μη ασφαλή χαρακτηριστικά HTML αφαιρούνται από αυτές τις διαδρομές. Πρόκειται για καθολική ρύθμιση για όλα τα URL πρόσβασης."
+
+msgid "Already attempted"
+msgstr "Ήδη επιχειρήθηκε"
+
+msgid "Show learners the time spent in the course"
+msgstr "Εμφάνιση στους εκπαιδευόμενους του χρόνου που αφιέρωσαν στο μάθημα"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Το ρολόι χρόνου μπορεί να αλλάξει ανά μάθημα"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Εμφανίζει, σε κάθε σελίδα μαθήματος συμπεριλαμβανομένων των διαδρομών μάθησης, ένα ρολόι που δείχνει στους εκπαιδευόμενους τον συνολικό χρόνο που έχουν αφιερώσει στο μάθημα, όπως μετράται από την παρακολούθηση μαθήματος. Συνεχίζει να μετρά όσο ο εκπαιδευόμενος είναι ενεργός και σταματά μετά τον μέγιστο χρόνο αδράνειας που λαμβάνει υπόψη η παρακολούθηση."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Όταν είναι ενεργοποιημένο, οι εκπαιδευτές μπορούν να επιλέξουν στις ρυθμίσεις μαθήματος αν το μάθημά τους εμφανίζει στους εκπαιδευόμενους τον χρόνο στο μάθημα, αντί να ακολουθεί τη ρύθμιση της πλατφόρμας."
+
+msgid "Access conditions before a test"
+msgstr "Προϋποθέσεις πρόσβασης πριν από μια δοκιμασία"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Επιτρέπει στους εκπαιδευτές να κρατούν μια δοκιμασία, όπως μια τελική εξέταση, κλειστή μέχρι ο εκπαιδευόμενος να έχει αφιερώσει ελάχιστο χρόνο στο μάθημα και να έχει συμπληρώσει ένα απαιτούμενο πεδίο προφίλ."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Δεν πληροίτε ακόμη τις προϋποθέσεις για να ξεκινήσετε αυτή τη δοκιμασία."
+
+msgid "Access conditions"
+msgstr "Προϋποθέσεις πρόσβασης"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Ο εκπαιδευόμενος μπορεί να ξεκινήσει τη δοκιμασία μόνο όταν πληρούνται αυτές οι προϋποθέσεις. Οι εκπαιδευτές δεν επηρεάζονται."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Χρόνος που αφιερώθηκε στο μάθημα, όπως τον μετράνε οι αναφορές μαθήματος. Το 0 δεν ορίζει ελάχιστο."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Ελάχιστος χρόνος στο μάθημα πριν από την έναρξη της δοκιμασίας (σε λεπτά)"
+
+msgid "Profile field required before starting the test"
+msgstr "Απαιτούμενο πεδίο προφίλ πριν από την έναρξη της δοκιμασίας"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Ο εκπαιδευόμενος μπορεί να επιλέξει να μην συμπληρώσει αυτό το πεδίο"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Ερώτηση προς τον εκπαιδευόμενο, με απάντηση Ναι ή Όχι. Το Όχι ξεκινά τη δοκιμασία χωρίς το πεδίο."
+
+msgid "Question asked before filling in the field"
+msgstr "Ερώτηση πριν από τη συμπλήρωση του πεδίου"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Πρέπει να αφιερώσετε ακόμη {0} σε αυτό το μάθημα πριν ξεκινήσετε αυτή τη δοκιμασία."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Χρόνος στο μάθημα: {0} από {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Το {0} σας απαιτείται για να ξεκινήσετε αυτή τη δοκιμασία."
+
+msgid "Digits only"
+msgstr "Μόνο ψηφία"
+
+msgid "Please enter at least 3 digits."
+msgstr "Εισαγάγετε τουλάχιστον 3 ψηφία."
+
+msgid "The value could not be saved."
+msgstr "Η τιμή δεν μπόρεσε να αποθηκευτεί."
+
+msgid "{0} h {1} min"
+msgstr "{0} ώ {1} λεπ"
+
+msgid "Access conditions in JSON"
+msgstr "Προϋποθέσεις πρόσβασης σε JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Το αποθηκευμένο JSON δεν είναι έγκυρο. Επεξεργαστείτε το ή αποθηκεύστε τα παραπάνω πεδία για να το αντικαταστήσετε."
+
+msgid "Edit the JSON"
+msgstr "Επεξεργασία του JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Το JSON των προϋποθέσεων πρόσβασης πρέπει να είναι αντικείμενο JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Ενεργοποιήστε το κουμπί σύνδεσης CAS όταν ο διακομιστής και το URL της πύλης έχουν ρυθμιστεί σωστά."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Χρησιμοποιήστε false για απενεργοποίηση της αυτόματης δημιουργίας, platform για χρήση χαρακτηριστικών CAS ή extldap για χρήση του ρυθμισμένου καταλόγου LDAP."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Επιλέξτε CAS1, CAS2 (προεπιλογή) ή CAS3. Απαιτείται πάντα TLS. Το παλαιό πρωτόκολλο SAML 1.1 δεν υποστηρίζεται."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Ενημέρωση ονόματος, επωνύμου και email από τον ρυθμισμένο κατάλογο LDAP μέσω επαληθευμένου LDAPS. Οι ρόλοι και οι κωδικοί πρόσβασης δεν συγχρονίζονται ποτέ μέσω CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Η μέθοδος ελέγχου ταυτότητας χρήστη δεν επιτρέπεται"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Απαιτείται έλεγχος ταυτότητας δύο παραγόντων για αυτόν τον λογαριασμό."
+
+msgid "Migration completed with warnings"
+msgstr "Η μετεγκατάσταση ολοκληρώθηκε με προειδοποιήσεις"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Καταγράφηκαν ανακτήσιμα προβλήματα δεδομένων:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Ελέγξτε το επηρεαζόμενο περιεχόμενο πριν από τη χρήση. Η πλήρης αναφορά είναι διαθέσιμη στον διακομιστή στη διεύθυνση:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Αδυναμία σύνοψης προβλημάτων δεδομένων μετεγκατάστασης. Ζητήστε από τον διαχειριστή του διακομιστή να ελέγξει το var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Λήψη της αναφοράς μετεγκατάστασης (απαιτείται σύνδεση καθολικού διαχειριστή)"
+
+msgid "Assign scores"
+msgstr "Ανάθεση βαθμολογιών"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Να ανατεθούν αυτές οι βαθμολογίες στις επιλεγμένες ερωτήσεις;"
+
+msgid "Below-full-score attempts"
+msgstr "Προσπάθειες κάτω από την πλήρη βαθμολογία"
+
+msgid "Edit classification"
+msgstr "Επεξεργασία ταξινόμησης"
+
+msgid "Full-score attempts"
+msgstr "Προσπάθειες πλήρους βαθμολογίας"
+
+msgid "Occurrences"
+msgstr "Εμφανίσεις"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Μόνο αχρησιμοποίητες ερωτήσεις μίας απάντησης που ανήκουν σε αυτό το πλαίσιο μπορούν να λάβουν μαζικές βαθμολογίες."
+
+msgid "Question classification updated"
+msgstr "Η ταξινόμηση ερωτήσεων ενημερώθηκε"
+
+msgid "Question scores updated"
+msgstr "Οι βαθμολογίες ερωτήσεων ενημερώθηκαν"
+
+msgid "Questions in test"
+msgstr "Ερωτήσεις στο τεστ"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Τα στατιστικά μετράνε ολοκληρωμένες, βαθμολογημένες προσπάθειες σε αυτό το μάθημα και τη συνεδρία, χρησιμοποιώντας την τρέχουσα μέγιστη βαθμολογία ερώτησης. Οι μερικές βαθμολογίες μετράνε ως κάτω από την πλήρη βαθμολογία."
+
+msgid "Antivirus scan report"
+msgstr "Αναφορά σάρωσης antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Ενεργοποίηση σάρωσης antivirus κατά τη μεταφόρτωση"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Απαιτείται επιτυχής σάρωση ClamAV για προστατευμένες διαδρομές μεταφόρτωσης. Ρυθμίστε τον δαίμονα πριν ενεργοποιήσετε αυτή τη ρύθμιση. Η ρύθμιση είναι καθολική για όλα τα URL πρόσβασης."
+
+msgid "Infected"
+msgstr "Μολυσμένο"
+
+msgid "Scan error"
+msgstr "Σφάλμα σάρωσης"
+
+msgid "Threat"
+msgstr "Απειλή"
+
+msgid "Size (bytes)"
+msgstr "Μέγεθος (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Η εξαγωγή περιλαμβάνει έως 10000 αντίστοιχες σαρώσεις. Οι ημερομηνίες είναι σε UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Η μεταφόρτωση αρχείου απορρίφθηκε από το antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Η μεταφόρτωση αρχείου απορρίφθηκε: η σάρωση antivirus δεν ολοκληρώθηκε."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Η μεταφόρτωση αρχείου απορρίφθηκε: ο έλεγχος antivirus δεν είναι διαθέσιμος."
+
+msgid "Session ID"
+msgstr "Αναγνωριστικό συνεδρίας"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Κάθε γραμμή αντιπροσωπεύει μια σάρωση, όχι απαραίτητα ξεχωριστή μεταφόρτωση."
+
+msgid "Total scans"
+msgstr "Συνολικές σαρώσεις"
+
+msgid "No threat detected"
+msgstr "Δεν εντοπίστηκε απειλή"
+
+msgid "HTTP upload"
+msgstr "Μεταφόρτωση HTTP"
+
+msgid "Resource storage"
+msgstr "Αποθήκευση πόρων"
+
+msgid "Asset storage"
+msgstr "Αποθήκευση στοιχείων"
+
+msgid "ZIP entry"
+msgstr "Καταχώρηση ZIP"
+
+msgid "SCORM package"
+msgstr "Πακέτο SCORM"
+
+msgid "SCORM entry"
+msgstr "Καταχώρηση SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Έχετε αποκτήσει το πιστοποιητικό του μαθήματος ((course_title)).<br />Μπορείτε να το δείτε εδώ: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Οι εκπαιδευόμενοι που έφτασαν την ελάχιστη βαθμολογία πιστοποίησης ({0}%) επισημαίνονται με πράσινο."
+
+msgid "List by documents"
+msgstr "Λίστα ανά έγγραφα"
+
+msgid "List by users"
+msgstr "Λίστα ανά χρήστες"
+
+msgid "%s Completed"
+msgstr "%s Ολοκληρώθηκε"
+
+msgid "Received invitations"
+msgstr "Ληφθείσες προσκλήσεις"
+
+msgid "Quick test: %s"
+msgstr "Γρήγορο τεστ: %s"
+
+msgid "Quick test: Document"
+msgstr "Γρήγορο τεστ: Έγγραφο"
+
+msgid "Invitation history"
+msgstr "Ιστορικό προσκλήσεων"
+
+msgid "No invitation history found"
+msgstr "Δεν βρέθηκε ιστορικό προσκλήσεων"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Το ιστορικό προσκλήσεων καταγράφει μηνύματα που έγιναν αποδεκτά από το Chamilo, όχι επιβεβαιωμένη παράδοση email."
+
+msgid "Additional email addresses"
+msgstr "Πρόσθετες διευθύνσεις email"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Εισαγάγετε έως 50 εξωτερικές διευθύνσεις email χωρισμένες με κόμματα, ερωτηματικά ή αλλαγές γραμμής. Οι υπάρχουσες προσκλήσεις δεν αποστέλλονται ξανά εκτός αν ζητηθεί."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Αυτόματη πρόσκληση νεοεγγεγραμμένων εκπαιδευομένων"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Οι νέες εγγραφές επεξεργάζονται από την προγραμματισμένη εντολή πρόσκλησης έρευνας όσο η έρευνα είναι ανοιχτή."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Ορισμένες εξωτερικές προσκλήσεις δεν μπόρεσαν να σταλούν. Ελέγξτε τη διαμόρφωση αλληλογραφίας και δοκιμάστε ξανά τους αποτυχημένους παραλήπτες."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Στήλη εγγραφής στην αναφορά συνεδριών εκπαιδευομένου"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Στη σελίδα αναφορών ενός εκπαιδευομένου, προσθέστε μια στήλη στη λίστα μαθημάτων συνεδρίας για να εγγράψετε τον εκπαιδευόμενο σε ένα μάθημα της συνεδρίας ή να τον απεγγράψετε από αυτό, ένα μάθημα τη φορά ή πολλά μαζί."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Σύνοψη προόδου συνεδριών στην αναφορά μαθητή"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Στη σελίδα αναφορών ενός μαθητή, εμφάνιση της μέσης προόδου σε κάθε συνεδρία, του χρόνου που αφιερώθηκε την τελευταία εβδομάδα με εξαγώγιμη λεπτομέρεια, και σύνοψης του χρόνου ανά εβδομάδα για τις τελευταίες 52 εβδομάδες."
+
+msgid "Show the theoretical time of courses"
+msgstr "Εμφάνιση του θεωρητικού χρόνου των μαθημάτων"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Εμφάνιση του αναμενόμενου χρόνου για κάθε μάθημα δίπλα στον πραγματικά αφιερωμένο χρόνο, στη σελίδα αναφορών μαθητή και στη σελίδα σύνοψης συνεδρίας. Ο αναμενόμενος χρόνος διαβάζεται από το επιπλέον πεδίο μαθήματος με αναγνωριστικό 'theoretical_time', το οποίο πρέπει να δημιουργηθεί πρώτα."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Οι αρχικές υπολογισμένες μεταβλητές δεν είναι διαθέσιμες. Οι υπάρχουσες παραλλαγές διατηρούνται αν ο υπολογισμός παραμένει αμετάβλητος."
+
+msgid "Theoretical time"
+msgstr "Θεωρητικός χρόνος"
+
+msgid "Synthesis"
+msgstr "Σύνθεση"
+
+msgid "Average progress in sessions"
+msgstr "Μέση πρόοδος στις συνεδρίες"
+
+msgid "Time spent in courses last week"
+msgstr "Χρόνος σε μαθήματα την τελευταία εβδομάδα"
+
+msgid "Session progress"
+msgstr "Πρόοδος συνεδρίας"
+
+msgid "Weekly time spent summary"
+msgstr "Σύνοψη εβδομαδιαίου χρόνου"
+
+msgid "Time report"
+msgstr "Αναφορά χρόνου"
+
+msgid "Starting access date"
+msgstr "Ημερομηνία έναρξης πρόσβασης"
+
+msgid "Ending access date"
+msgstr "Ημερομηνία λήξης πρόσβασης"
+
+msgid "Email preview"
+msgstr "Προεπισκόπηση email"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Αυτή η προεπισκόπηση χρησιμοποιεί τα δικά σας στοιχεία παραλήπτη. Οι απομακρυσμένες εικόνες και οι σύνδεσμοι είναι απενεργοποιημένοι."
+
+msgid "The email preview is unavailable."
+msgstr "Η προεπισκόπηση email δεν είναι διαθέσιμη."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Ολοκληρώστε όλες τις διαδρομές μάθησης πριν ειδοποιήσετε τον διδάσκοντα."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Δεν υπάρχει διαθέσιμος διδάσκων για να λάβει την ειδοποίηση."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Εγγραφή του νέου χρήστη ως μαθητή (προαιρετικό)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Ο χρήστης δημιουργήθηκε, αλλά ορισμένες εγγραφές δεν ολοκληρώθηκαν. Ελέγξτε τις συνδρομές μαθημάτων και συνεδριών."
+
+msgid "Enrollment-relative announcement"
+msgstr "Ανακοίνωση σχετική με την εγγραφή"
+
+msgid "Enrollment-relative announcements"
+msgstr "Ανακοινώσεις σχετικές με την εγγραφή"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Προσθήκη ανακοίνωσης σχετικής με την εγγραφή"
+
+msgid "Days after enrollment"
+msgstr "Ημέρες μετά την εγγραφή"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Τα μηνύματα προγραμματίζονται από την ημερομηνία εγγραφής κάθε μαθητή. Οι ημερομηνίες πριν τη δημιουργία της ανακοίνωσης παραλείπονται."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Εισαγάγετε έγκυρο θέμα, μήνυμα και αριθμό ημερών εντός της διάρκειας της συνεδρίας."
+
+msgid "Needs review"
+msgstr "Χρειάζεται έλεγχος"
+
+msgid "Delete announcement and delivery history"
+msgstr "Διαγραφή ανακοίνωσης και ιστορικού παράδοσης"
+
+msgid "Based on learner enrollment"
+msgstr "Βάσει εγγραφής μαθητή"
+
+msgid "Browser local time"
+msgstr "Τοπική ώρα προγράμματος περιήγησης"
+
+msgid "Fixed-date announcements processed"
+msgstr "Επεξεργασμένες ανακοινώσεις σταθερής ημερομηνίας"
+
+msgid "Invalid dispatch date."
+msgstr "Μη έγκυρη ημερομηνία αποστολής."
+
+msgid "Reference date"
+msgstr "Ημερομηνία αναφοράς"
+
+msgid "Remove attachment"
+msgstr "Αφαίρεση συνημμένου"
+
+msgid "Schedule type"
+msgstr "Τύπος προγραμματισμού"
+
+msgid "Send pending announcements"
+msgstr "Αποστολή εκκρεμών ανακοινώσεων"
+
+msgid "Send pending announcements for this session?"
+msgstr "Αποστολή εκκρεμών ανακοινώσεων για αυτή τη συνεδρία;"
+
+msgid "Some announcement deliveries need review."
+msgstr "Ορισμένες παραδόσεις ανακοινώσεων χρειάζονται έλεγχο."
+
+msgid "Allow multiple files per submission"
+msgstr "Να επιτρέπονται πολλαπλά αρχεία ανά υποβολή"
+
+msgid "Maximum number of submissions"
+msgstr "Μέγιστος αριθμός υποβολών"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "Το 0 σημαίνει απεριόριστο. Η ρύθμιση μίας υποβολής της πλατφόρμας έχει προτεραιότητα."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Υποβολές που χρησιμοποιήθηκαν: {0} από {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Έχετε φτάσει τον μέγιστο αριθμό υποβολών."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Επιλέξτε έως 10 αρχεία. Πολλαπλά αρχεία θα υποβληθούν μαζί ως ένα αρχείο ZIP."
+
+msgid "The file upload failed."
+msgstr "Η μεταφόρτωση αρχείου απέτυχε."
+
+msgid "File type not allowed."
+msgstr "Ο τύπος αρχείου δεν επιτρέπεται."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Τα πολλαπλά αρχεία δεν είναι ενεργοποιημένα για αυτή την εργασία."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Επιλέξτε από 2 έως 10 αρχεία για μία υποβολή."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Οι μεταφορτώσεις ZIP δεν επιτρέπονται από την πολιτική μεταφόρτωσης της πλατφόρμας."
+
+msgid "The submission archive could not be created."
+msgstr "Δεν ήταν δυνατή η δημιουργία του αρχείου υποβολής."
+
+msgid "Enable training follow-up emails"
+msgstr "Ενεργοποίηση email παρακολούθησης εκπαίδευσης"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Ενεργοποίηση επαναλαμβανόμενων υπενθυμίσεων εκπαίδευσης σε αυτό το URL πρόσβασης. Διαμορφώστε ξεχωριστά την εντολή app:send-training-follow-ups. Απενεργοποιημένο από προεπιλογή."
+
+msgid "Training follow-up interval (days)"
+msgstr "Διάστημα παρακολούθησης εκπαίδευσης (ημέρες)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Ελάχιστος αριθμός ημερών μεταξύ υπενθυμίσεων και πριν από την πρώτη υπενθύμιση μετά την εγγραφή ή την έναρξη πρόσβασης (1 έως 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Παραλήπτες παρακολούθησης εκπαίδευσης"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Υπενθύμιση μαθητών με ημιτελείς διαδρομές μάθησης, χωρίς εκδοθέν πιστοποιητικό όταν έχει ρυθμιστεί, ή που πληρούν οποιαδήποτε από τις δύο συνθήκες."
+
+msgid "Training follow-up email subject"
+msgstr "Θέμα email παρακολούθησης εκπαίδευσης"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Επαναχρησιμοποιήσιμο θέμα email απλού κειμένου. Υποστηρίζει τα ίδια σύμβολα κράτησης θέσης με το σώμα του email."
+
+msgid "Training follow-up email template"
+msgstr "Πρότυπο email παρακολούθησης εκπαίδευσης"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Επαναχρησιμοποιήσιμο σώμα email απλού κειμένου. Σύμβολα κράτησης θέσης: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Πιστοποιητικό δεν έχει εκδοθεί"
+
+msgid "Either condition"
+msgstr "Οποιαδήποτε συνθήκη"
+
+msgid "Question and answer forum"
+msgstr "Φόρουμ ερωτήσεων και απαντήσεων"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Οι μαθητές πρέπει να απαντήσουν πριν δουν άλλες απαντήσεις. Οι απαντήσεις ξεκλειδώνονται μετά από 30 λεπτά."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Οι άλλες απαντήσεις ξεκλειδώνονται 30 λεπτά μετά την πρώτη σας απάντηση."
+
+msgid "Available at"
+msgstr "Διαθέσιμο στις"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Απαντήστε πρώτα στην ερώτηση. Οι άλλες απαντήσεις ξεκλειδώνονται μετά από 30 λεπτά."
+
+msgid "The question and answer editing window has ended."
+msgstr "Το παράθυρο επεξεργασίας ερωτήσεων και απαντήσεων έχει λήξει."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Να επιτρέπεται στους μαθητές να επεξεργάζονται τις δημοσιεύσεις τους αν πρέπει να μπορούν να αναθεωρήσουν τις απαντήσεις τους κατά τα πρώτα 30 λεπτά."
+
+msgid "Generate audio narration for each page"
+msgstr "Δημιουργία ηχητικής αφήγησης για κάθε σελίδα"
+
+msgid "Audio provider"
+msgstr "Πάροχος ήχου"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Η ηχητική αφήγηση υποστηρίζει έως πέντε σελίδες και 4096 χαρακτήρες ανά σελίδα. Το κείμενο αποστέλλεται στον επιλεγμένο πάροχο ήχου."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Επιλέξτε πάροχο ήχου και μέγιστο πέντε σελίδες."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Η διαδρομή μάθησης αποθηκεύτηκε, αλλά η ηχητική αφήγηση είναι ελλιπής. Δημιουργήθηκαν: {0}. Λείπουν: {1}."
+
+msgid "AI-generated narration"
+msgstr "Αφήγηση με τεχνητή νοημοσύνη"
+
+msgid "Select words"
+msgstr "Επιλογή λέξεων"
+
+msgid "Not marked"
+msgstr "Μη επισημασμένο"
+
+msgid "Word groups"
+msgstr "Ομάδες λέξεων"
+
+msgid "Text to classify"
+msgstr "Κείμενο προς ταξινόμηση"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Επιλέξτε ομάδα και μετά επιλέξτε λέξεις. Επιλέξτε ξανά μια επισημασμένη λέξη για να την καταργήσετε."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Εισαγάγετε μία ομάδα ανά γραμμή και ένα απλό κείμενο. Η αλλαγή οποιουδήποτε καθαρίζει τις επιλογές λέξεων."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Οι σωστά επισημασμένες λέξεις δίνουν πόντους. Οι λανθασμένα επισημασμένοι αντιπερισπασμοί αφαιρούν πόντους, έως το μηδέν."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Ορίστε από 1 έως 8 ομάδες λέξεων, εισαγάγετε 2 έως 300 λέξεις και επισημάνετε τουλάχιστον μία λέξη."
+
+msgid "Identify and classify words in a text."
+msgstr "Αναγνώριση και ταξινόμηση λέξεων σε κείμενο."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Επεξεργαστείτε αυτή την ερώτηση επιλογής λέξεων με τον σύγχρονο επεξεργαστή ασκήσεων."
+
+msgid "Insert GeoGebra"
+msgstr "Εισαγωγή GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL υλικού GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Εισαγάγετε έγκυρο URL υλικού GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Παράδειγμα έργου Scratch"
+
+msgid "Scratch project"
+msgstr "Έργο Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Προεπισκόπηση έργου Scratch"
+
+msgid "Open in Scratch"
+msgstr "Άνοιγμα στο Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Για εργασία Scratch, προσθέστε δημόσιο σύνδεσμο έργου στην Εμπλουτισμένη ερώτηση και ζητήστε από τους μαθητές να υποβάλουν το δικό τους URL έργου."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Μοιραστείτε το έργο σας στο Scratch και επικολλήστε το δημόσιο URL του έργου ως απάντηση."
+
+msgid "Alternative formats"
+msgstr "Εναλλακτικές μορφές"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Ανεβάστε άλλη έκδοση αυτού του αρχείου πολυμέσων. Το αρχικό αρχείο θα διατηρηθεί."
+
+msgid "Format label"
+msgstr "Ετικέτα μορφής"
+
+msgid "Upload format"
+msgstr "Ανέβασμα μορφής"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Αφαιρέστε τις εναλλακτικές μορφές πριν αντικαταστήσετε το αρχικό αρχείο."
+
+msgid "Require password change after administrator reset"
+msgstr "Απαίτηση αλλαγής κωδικού μετά από επαναφορά από διαχειριστή"
+
+msgid "Temporary password validity (hours)"
+msgstr "Ισχύς προσωρινού κωδικού (ώρες)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Απαίτηση νέου κωδικού αφού διαχειριστής δημιουργήσει ή επαναφέρει τοπικό κωδικό στις φόρμες διαχείρισης χρηστών ή με εισαγωγή CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Θετική τιμή ενεργοποιεί προσωρινούς κωδικούς για δημιουργία και επαναφορά τοπικών κωδικών από διαχειριστή. Το μηδέν απενεργοποιεί τη λήξη· η ξεχωριστή ρύθμιση ανανέωσης μπορεί να εξακολουθεί να απαιτεί αλλαγή κωδικού."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Αυτός ο προσωρινός κωδικός έχει λήξει. Επικοινωνήστε με διαχειριστή ή ζητήστε επαναφορά κωδικού."
+
+msgid "Password change required."
+msgstr "Απαιτείται αλλαγή κωδικού."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Επιλέξτε κωδικό διαφορετικό από τον προσωρινό σας κωδικό."
+
+msgid "Change your temporary password before continuing."
+msgstr "Αλλάξτε τον προσωρινό σας κωδικό πριν συνεχίσετε."
+
+msgid "Require 2FA for these roles"
+msgstr "Απαίτηση 2FA για αυτούς τους ρόλους"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Οι ρόλοι που αναφέρονται εδώ πρέπει να ρυθμίσουν έλεγχο ταυτότητας δύο παραγόντων πριν χρησιμοποιήσουν την πλατφόρμα. Απαιτεί Ενεργοποίηση 2FA. Αφήστε κενό για να παραμείνει προαιρετικό το 2FA. Εξαιρέστε ρητά τους λογαριασμούς υπηρεσίας."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Μη έγκυρο JSON για απαιτούμενους ρόλους 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Η απαιτούμενη διαμόρφωση 2FA πρέπει να περιέχει ρόλους και μόνο υποστηριζόμενα κλειδιά."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Μη έγκυροι απαιτούμενοι ρόλοι 2FA ή τύποι επιλογών."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Μη έγκυρος ή διπλότυπος απαιτούμενος ρόλος 2FA."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Μη έγκυρη απαιτούμενη εξαίρεση 2FA."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Η Ενεργοποίηση 2FA πρέπει να είναι ενεργή για να απαιτείται για ρόλους."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Ο ρόλος σας απαιτεί έλεγχο ταυτότητας δύο παραγόντων."
+
+msgid "Regenerate recovery codes"
+msgstr "Επαναδημιουργία κωδικών ανάκτησης"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Υπερβολικές προσπάθειες ελέγχου ταυτότητας. Δοκιμάστε ξανά αργότερα."
+
+msgid "Two-factor authentication"
+msgstr "Έλεγχος ταυτότητας δύο παραγόντων"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Αποθηκεύστε αυτούς τους κωδικούς ανάκτησης σε ασφαλές μέρος. Κάθε κωδικός μπορεί να χρησιμοποιηθεί μόνο μία φορά."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Ο ρόλος σας απαιτεί έλεγχο ταυτότητας δύο παραγόντων. Ρυθμίστε τον για να συνεχίσετε."
+
+msgid "QR code for your authenticator app"
+msgstr "Κωδικός QR για την εφαρμογή ελέγχου ταυτότητας"
+
+msgid "Manual setup key"
+msgstr "Κλειδί χειροκίνητης ρύθμισης"
+
+msgid "Set up two-factor authentication before"
+msgstr "Ρυθμίστε τον έλεγχο ταυτότητας δύο παραγόντων πριν"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Η επαναδημιουργία κωδικών ανάκτησης ακυρώνει όλους τους προηγούμενους κωδικούς ανάκτησης."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Εισαγάγετε κωδικό ελέγχου ταυτότητας ή κωδικό ανάκτησης."
+
+msgid "Authentication code"
+msgstr "Κωδικός ελέγχου ταυτότητας"
+
+msgid "Remind me later"
+msgstr "Υπενθύμιση αργότερα"
+
+msgid "Reset 2FA"
+msgstr "Επαναφορά 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Ο έλεγχος ταυτότητας δύο παραγόντων έχει επαναφερθεί."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Η επαναφορά του ελέγχου ταυτότητας δύο παραγόντων αφαιρεί τον τρέχοντα authenticator, τους κωδικούς ανάκτησης και τα διακριτικά «να με θυμάσαι»."
+
+msgid "Require re-enrolment"
+msgstr "Απαίτηση εκ νέου εγγραφής"
+
+msgid "Authentication code or recovery code"
+msgstr "Κωδικός ελέγχου ταυτότητας ή κωδικός ανάκτησης"
+
+msgid "Set up two-factor authentication"
+msgstr "Ρύθμιση ελέγχου ταυτότητας δύο παραγόντων"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Οι χρήστες που ταιριάζουν με τη νέα πολιτική ρόλων θα κληθούν να ρυθμίσουν έλεγχο ταυτότητας δύο παραγόντων."
+
+msgid "Course tool access rules"
+msgstr "Κανόνες πρόσβασης εργαλείων μαθήματος"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Προαιρετικοί κανόνες JSON για πρόσβαση στο φόρουμ ανά αναγνωριστικό μαθήματος και ιδιωτικά επιπλέον πεδία χρήστη που διαχειρίζεται ο διαχειριστής. Χρησιμοποιήστε αποκλειστικά πεδία tool_access_. Όλες οι συνθήκες πρέπει να ταιριάζουν. Οι διαχειριστές πλατφόρμας εξαιρούνται. Αφήστε κενό για απενεργοποίηση."
+
+msgid "Invalid course tool access rules."
+msgstr "Μη έγκυροι κανόνες πρόσβασης εργαλείων μαθήματος."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Χρησιμοποιήστε υπάρχον μάθημα και ιδιωτικό πεδίο πρόσβασης εργαλείου που διαχειρίζεται ο διαχειριστής, σωστού τύπου."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Δεν επιτρέπεται η πρόσβαση σε αυτό το εργαλείο μαθήματος."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Να επιτρέπεται στους εκπαιδευόμενους να ζητούν συγκεντρωτικές συμβουλές μελέτης όταν είναι ρητά ενεργοποιημένο στο μάθημά τους."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Να επιτρέπεται στους εκπαιδευόμενους να ζητούν τη δική τους ανάλυση Επιτυχίας Φοιτητή"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Να επιτρέπεται στους διδάσκοντες να διαβάζουν αναλύσεις που ζήτησαν οι εκπαιδευόμενοι. Απενεργοποιημένο από προεπιλογή για λόγους απορρήτου."
+
+msgid "Always"
+msgstr "Πάντα"
+
+msgid "Analyse my progress"
+msgstr "Ανάλυση της προόδου μου"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Το περιεχόμενο ανάλυσης διατηρείται για %s ημέρες όταν είναι ενεργοποιημένος ο προγραμματισμένος καθαρισμός."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Το περιεχόμενο ανάλυσης διατηρείται μέχρι να το διαγράψετε."
+
+msgid "Automatic"
+msgstr "Αυτόματο"
+
+msgid "Calendar day, week or month."
+msgstr "Ημερολογιακή ημέρα, εβδομάδα ή μήνας."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Ολοκληρωμένες αναλύσεις ανά μαθητή και πλαίσιο μαθήματος ανά περίοδο ποσόστωσης. Το μηδέν σημαίνει απεριόριστες."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Ημερήσια χρήση για την τρέχουσα πύλη (UTC). Τα σύνολα διακριτικών ενδέχεται να περιλαμβάνουν συντηρητικές εκτιμήσεις για εκκρεμή ή μη αναφερθέντα αιτήματα."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Ημέρες διατήρησης περιεχομένου ανάλυσης. Το μηδέν σημαίνει διατήρηση μέχρι τη διαγραφή."
+
+msgid "Delete all my analyses"
+msgstr "Διαγραφή όλων των αναλύσεών μου"
+
+msgid "Enable learner self-service analysis"
+msgstr "Ενεργοποίηση ανάλυσης αυτοεξυπηρέτησης μαθητή"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Ενεργοποιήστε τον αναλυτή μαθήματος πριν από την ανάλυση αυτοεξυπηρέτησης μαθητή."
+
+msgid "Estimated requests"
+msgstr "Εκτιμώμενα αιτήματα"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Δημιουργήθηκε με ΤΝ. Μπορεί να περιέχει λάθη. Αν κάτι φαίνεται λάθος, μιλήστε με τον καθηγητή σας."
+
+msgid "High priority"
+msgstr "Υψηλή προτεραιότητα"
+
+msgid "I understand"
+msgstr "Κατανοώ"
+
+msgid "Learner analysis age threshold"
+msgstr "Όριο ηλικίας ανάλυσης μαθητή"
+
+msgid "Learner analysis audience"
+msgstr "Κοινό ανάλυσης μαθητή"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Λεπτά αναμονής ανάλυσης μαθητή"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Μηνιαίος προϋπολογισμός διακριτικών ανάλυσης μαθητή"
+
+msgid "Learner analysis quota period"
+msgstr "Περίοδος ποσόστωσης ανάλυσης μαθητή"
+
+msgid "Learner analysis retention days"
+msgstr "Ημέρες διατήρησης ανάλυσης μαθητή"
+
+msgid "Learner analysis usage"
+msgstr "Χρήση ανάλυσης μαθητή"
+
+msgid "Learner-requested analyses"
+msgstr "Αναλύσεις κατόπιν αιτήματος μαθητή"
+
+msgid "Looking at your results…"
+msgstr "Εξετάζουμε τα αποτελέσματά σας…"
+
+msgid "Low priority"
+msgstr "Χαμηλή προτεραιότητα"
+
+msgid "Maximum learner analyses"
+msgstr "Μέγιστος αριθμός αναλύσεων μαθητή"
+
+msgid "Medium priority"
+msgstr "Μεσαία προτεραιότητα"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Ελάχιστα λεπτά που πρέπει να παρέλθουν μεταξύ ολοκληρωμένων αναλύσεων."
+
+msgid "My learning coach"
+msgstr "Ο προπονητής μάθησής μου"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Προαιρετικός προϋπολογισμός διακριτικών ανά πύλη. Η χρήση ενδέχεται να είναι εκτιμώμενη. Το μηδέν σημαίνει απεριόριστο."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Οι προσωπικές αναλύσεις δεν είναι ενεργοποιημένες σε αυτό το μάθημα."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Οι προσωπικές αναλύσεις είναι σε παύση όσο δίνετε διαγώνισμα."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Παρακαλούμε αποδεχτείτε πρώτα την τρέχουσα ειδοποίηση απορρήτου."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Προετοιμασία αυτού του μαθήματος για αναλύσεις μαθητών"
+
+msgid "Privacy notice"
+msgstr "Ειδοποίηση απορρήτου"
+
+msgid "Quota period ends: %s"
+msgstr "Η περίοδος ποσόστωσης λήγει: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Ζητήστε προσωπικές συμβουλές μελέτης με βάση δείγμα της μαθησιακής σας δραστηριότητας."
+
+msgid "Share learner analyses with teachers"
+msgstr "Κοινοποίηση αναλύσεων μαθητών στους καθηγητές"
+
+msgid "Study tips"
+msgstr "Συμβουλές μελέτης"
+
+msgid "Summary"
+msgstr "Περίληψη"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Η υπηρεσία ΤΝ που έχει ρυθμίσει το ίδρυμά σας λαμβάνει συγκεντρωτικούς αριθμούς δραστηριότητας και πρόοδο διαδρομών μάθησης. Δεν λαμβάνει το όνομα, το email, τα αρχεία, τις απαντήσεις ή τις οδηγίες καθηγητών σας."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Η ανάλυση δεν ολοκληρώθηκε. Παρακαλούμε δοκιμάστε ξανά αργότερα."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Η ανάλυση δεν είναι διαθέσιμη αυτή τη στιγμή. Παρακαλούμε δοκιμάστε ξανά αργότερα ή ρωτήστε τον καθηγητή σας."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Αυτό το μάθημα είναι προετοιμασμένο για αναλύσεις μαθητών."
+
+msgid "Tokens"
+msgstr "Διακριτικά"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Πάρα πολλά αποτελέσματα. Επιλέξτε μικρότερο εύρος ημερομηνιών."
+
+msgid "Topics to reinforce"
+msgstr "Θέματα προς ενίσχυση"
+
+msgid "Try again from %s"
+msgstr "Δοκιμάστε ξανά από %s"
+
+msgid "Unlimited analyses"
+msgstr "Απεριόριστες αναλύσεις"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Χρήση προτροπής νεαρού μαθητή αυτόματα, πάντα ή ποτέ."
+
+msgid "What you're doing well"
+msgstr "Τι κάνετε καλά"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Μπορείτε να διαγράψετε τις αναλύσεις σας από το ιστορικό παρακάτω. Η διαγραφή αποτελέσματος δεν μηδενίζει την ποσόστωσή σας."
+
+msgid "You have used all your analyses for this period."
+msgstr "Έχετε χρησιμοποιήσει όλες τις αναλύσεις σας για αυτή την περίοδο."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Μόλις λάβατε μια ανάλυση. Δοκιμάστε τα προτεινόμενα επόμενα βήματα πριν ζητήσετε άλλη."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Όριο ηλικίας νεαρού μαθητή, μεταξύ 1 και 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Οι αναλύσεις σας δεν κοινοποιούνται στους διδάσκοντες μέσω της αναφοράς μαθήματος."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Η ανάλυσή σας προετοιμάζεται ήδη…"
+
+msgid "Your next steps"
+msgstr "Τα επόμενα βήματά σας"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Ο διδάσκων σας δεν έχει προετοιμάσει ακόμη αυτό το μάθημα για προσωπικές αναλύσεις."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Οι διδάσκοντές σας ενδέχεται να δουν αναλύσεις που δημιουργούνται αφού αποδεχτείτε αυτή την ειδοποίηση."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Απομένουν %s αναλύσεις από %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Διαγραφή μηνυμάτων: %s από %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Διαγραμμένα μηνύματα: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Διαγραμμένα μηνύματα: %s. Η διαγραφή δεν επιβεβαιώθηκε: %s. Ανανεώστε και δοκιμάστε ξανά."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Πάρα πολλές προσπάθειες εγγραφής από το δίκτυό σας. Παρακαλώ δοκιμάστε ξανά αργότερα."
 
@@ -44661,7 +46185,7 @@ msgid "Policy used in Report only mode. Use 'nonce-{nonce}' to test nonce-based 
 msgstr "Πολιτική που χρησιμοποιείται στη λειτουργία Report only. Χρησιμοποιήστε 'nonce-{nonce}' για δοκιμή προστασίας σεναρίων με βάση nonce. Οι παραβιάσεις μπορούν να ελεγχθούν στα εργαλεία προγραμματιστή του προγράμματος περιήγησης ή να σταλούν σε ρυθμισμένο τελικό σημείο αναφοράς. Αφήστε κενό για παράλειψη αυτής της κεφαλίδας."
 
 msgid "Report only"
-msgstr "Report only"
+msgstr "Μόνο αναφορά"
 
 msgid "Enforce"
 msgstr "Enforce"
@@ -44886,6 +46410,18 @@ msgstr "Το σήμα είναι έτοιμο για αποθήκευση"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Επιλέξτε μια εικόνα (μεταφόρτωση ή Badge Studio) για να ενεργοποιήσετε την αποθήκευση."
 
+msgid "Activities audit"
+msgstr "Έλεγχος δραστηριοτήτων"
+
+msgid "Important activities"
+msgstr "Σημαντικές δραστηριότητες"
+
+msgid "Data type"
+msgstr "Τύπος δεδομένων"
+
+msgid "Reports catalog"
+msgstr "Κατάλογος αναφορών"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Πόρος"
@@ -44906,6 +46442,18 @@ msgstr "Οι προστατευμένες τιμές συμβάντων παρα
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Οι διευθύνσεις IP είναι κρυφές· η αναζήτηση με λέξεις-κλειδιά εξαιρεί τις τιμές συμβάντων."
 
+msgid "Login attempts"
+msgstr "Προσπάθειες σύνδεσης"
+
+msgid "Simple IDS"
+msgstr "Απλό IDS"
+
+msgid "Detection type"
+msgstr "Τύπος ανίχνευσης"
+
+msgid "All event types"
+msgstr "Όλοι οι τύποι συμβάντων"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Τελευταίες 100 εγγραφές"
@@ -44921,6 +46469,18 @@ msgstr "Τα URL αιτημάτων, οι παράμετροι και τα φο�
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Οι διευθύνσεις IP είναι κρυφές."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "Το IDS είναι προς το παρόν απενεργοποιημένο. Ορίστε IDS_ENABLED=true στο .env σας για ενεργοποίηση σάρωσης."
+
+msgid "Events by day (last 7 days)"
+msgstr "Συμβάντα ανά ημέρα (τελευταίες 7 ημέρες)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Συμβάντα ανά τύπο (τελευταίες 30 ημέρες)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Κορυφαίες επιτιθέμενες IPs (τελευταίες 30 ημέρες)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44950,6 +46510,9 @@ msgstr "Μοναδικές IP ανά ημέρα (τελευταίες 30 ημέ�
 msgid "Failed attempts"
 msgstr "Αποτυχημένες προσπάθειες"
 
+msgid "Failed"
+msgstr "Απέτυχε"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Μοναδικές IP"
@@ -44964,8 +46527,14 @@ msgstr "Ανωνυμοποίηση αυτού του λογαριασμού; Τ�
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Διαγραφή αυτού του λογαριασμού; Ο λογαριασμός θα επισημανθεί ως διαγραμμένος, όχι οριστικά διαγραμμένος."
 
+msgid "Remove legal agreement"
+msgstr "Κατάργηση νομικής συμφωνίας"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Αφαίρεση της νομικής συμφωνίας και του αιτήματος ανάκλησής της; Άλλα αιτήματα αφαίρεσης λογαριασμού θα διατηρηθούν."
+
+msgid "Request type"
+msgstr "Τύπος αιτήματος"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Τα αιτήματα για χρήστες που κοινοποιούνται με άλλες πύλες περιορίζονται στους καθολικούς διαχειριστές."
@@ -44976,8 +46545,26 @@ msgstr "Δικαίωμα στη λήθη"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Το αίτημα δεν μπόρεσε να επεξεργαστεί. Ενδέχεται να έχει αλλάξει ή η ενέργεια να είναι περιορισμένη."
 
+msgid "User consent list"
+msgstr "Λίστα συναίνεσης χρηστών"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% αρχείο(α) δεν ήταν δυνατή η ανάγνωσή τους (δικαιώματα) και παραλείφθηκαν."
+
 msgid "A full scan can take several minutes."
 msgstr "Μια πλήρης σάρωση μπορεί να διαρκέσει αρκετά λεπτά."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Μια προηγούμενη σάρωση (ξεκίνησε στις %date%) διακόπηκε πριν ολοκληρωθεί — η διεργασία δεν εκτελείται πλέον. Μπορείτε να ξεκινήσετε με ασφάλεια μια νέα."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Μια σάρωση εκτελείται αυτήν τη στιγμή (ξεκίνησε στις %date%). Μια πλήρης σάρωση μπορεί να διαρκέσει αρκετά λεπτά· αυτή η σελίδα μπορεί να φορτωθεί με ασφάλεια για έλεγχο προόδου."
+
+msgid "Alert history"
+msgstr "Ιστορικό ειδοποιήσεων"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Οι ειδοποιήσεις είναι προς το παρόν σε παύση για συντήρηση. Θα συνεχιστούν αυτόματα στις %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Είστε βέβαιοι ότι θέλετε να επαναφέρετε τους κωδικούς πρόσβασης των επιλεγμένων χρηστών;"
@@ -44991,17 +46578,71 @@ msgstr "Ελέγξτε την τρέχουσα αναφορά πριν επαν�
 msgid "Commonly used password detected"
 msgstr "Ανιχνεύθηκε συχνά χρησιμοποιούμενος κωδικός πρόσβασης"
 
+msgid "Currently processing"
+msgstr "Γίνεται επεξεργασία"
+
+msgid "E-mail settings need to be configured"
+msgstr "Οι ρυθμίσεις email πρέπει να διαμορφωθούν"
+
+msgid "Establish new baseline"
+msgstr "Καθορισμός νέας γραμμής βάσης"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Κάθε σάρωση που βρήκε κάτι, διατηρείται ακόμη και μετά την επίλυση της απόκλισης ή τη δημιουργία νέας βασικής γραμμής — σε αντίθεση με την παραπάνω αναφορά, μια καθαρή σάρωση ή νέα βασική γραμμή δεν διαγράφει ποτέ αυτό το ιστορικό."
+
+msgid "File integrity"
+msgstr "Ακεραιότητα αρχείων"
+
+msgid "Files scanned"
+msgstr "Αρχεία που σαρώθηκαν"
+
 msgid "Forced password reset"
 msgstr "Υποχρεωτική επαναφορά κωδικού πρόσβασης"
+
+msgid "Git remote changed"
+msgstr "Το απομακρυσμένο Git άλλαξε"
 
 msgid "Invalid user IDs."
 msgstr "Μη έγκυρα αναγνωριστικά χρηστών."
 
+msgid "Last scan"
+msgstr "Τελευταία σάρωση"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Αφήστε αυτό το πεδίο κενό για σάρωση όλων των ενεργών χρηστών."
 
+msgid "No alert has been recorded yet."
+msgstr "Δεν έχει καταγραφεί ακόμη καμία ειδοποίηση."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Δεν υπήρχε ακόμα γραμμή βάσης: αυτή η σάρωση καθόρισε μία. Οι αλλαγές θα αναφέρονται από την επόμενη σάρωση και μετά."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Δεν υπάρχει ακόμη γραμμή βάσης. Η πρώτη σάρωση θα δημιουργήσει μία."
+
+msgid "No changes detected since the baseline."
+msgstr "Δεν εντοπίστηκαν αλλαγές από τη γραμμή βάσης."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Δεν έχει εκτελεστεί ακόμα καμία σάρωση. Εκτελέστε μία από εδώ ή από τη γραμμή εντολών με app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "ελεγκτής ισχύος κωδικού πρόσβασης"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Κωδικός πρόσβασης για επιβεβαίωση παύσης ειδοποιήσεων"
+
+msgid "Password to confirm the new baseline"
+msgstr "Κωδικός πρόσβασης για επιβεβαίωση της νέας βασικής γραμμής"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Παύση ειδοποιήσεων για 1 ώρα (για συντήρηση)"
+
+msgid "Pause for 1 hour"
+msgstr "Παύση για 1 ώρα"
+
+msgid "Permissions changed"
+msgstr "Τα δικαιώματα άλλαξαν"
 
 msgid "Request password change"
 msgstr "Αίτημα αλλαγής κωδικού πρόσβασης"
@@ -45009,20 +46650,44 @@ msgstr "Αίτημα αλλαγής κωδικού πρόσβασης"
 msgid "Run a new scan"
 msgstr "Εκτέλεση νέας σάρωσης"
 
+msgid "Run a scan now"
+msgstr "Εκτέλεση σάρωσης τώρα"
+
 msgid "Run password strength scan"
 msgstr "Εκτέλεση σάρωσης ισχύος κωδικών πρόσβασης"
 
 msgid "Scanning passwords..."
 msgstr "Σάρωση κωδικών πρόσβασης..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Προγραμματισμός της σάρωσης από crontab συστήματος, για παράδειγμα"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Ορισμένοι χρήστες παραλείφθηκαν ή η λειτουργία απέτυχε."
+
+msgid "Stop"
+msgstr "Διακοπή"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Η διαμόρφωση του απομακρυσμένου Git (.git/config) έχει αλλάξει. Επαληθεύστε ότι αυτό ήταν αναμενόμενο."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Η σάρωση σταμάτησε πρόωρα επειδή δεν ήταν δυνατή η ανάγνωση ενός υποκαταλόγου (ελέγξτε τα δικαιώματα αρχείων). Τα αποτελέσματα παρακάτω ενδέχεται να είναι μερικά."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Αυτή η καταχώριση περικόπηκε κατά τη λήψη· δείτε το αρχείο καταγραφής CEF για την πλήρη λίστα."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Αυτή η αναφορά συγκρίνει τα εγκατεστημένα αρχεία (όλα εκτός από var/ και .git/, αν και το .git/config παρακολουθείται ακόμα για να εντοπιστεί απομακρυσμένη παραβίαση) με μια αξιόπιστη γραμμή βάσης, για να ανιχνευθούν απροσδόκητες προσθήκες, τροποποιήσεις ή διαγραφές."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Αυτή η αναφορά εμφανίζει ενεργούς χρήστες των οποίων ο τρέχων κωδικός πρόσβασης ταιριάζει με λίστα συχνά χρησιμοποιούμενων κωδικών. Ο ίδιος ο κωδικός δεν εμφανίζεται ποτέ."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Αυτή η σάρωση μπορεί να διαρκέσει, επειδή πρέπει να ελεγχθεί ο κωδικός κάθε ενεργού χρήστη με λίστα συχνά χρησιμοποιούμενων κωδικών. Οι κωδικοί δεν εμφανίζονται ποτέ."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Αυτό θα εμπιστευτεί κάθε τρέχον αρχείο ως σωστό, συμπεριλαμβανομένης οποιασδήποτε μη ελεγμένης αλλαγής. Συνέχεια;"
 
 msgid "User IDs to scan"
 msgstr "Αναγνωριστικά χρηστών προς σάρωση"
@@ -45036,8 +46701,17 @@ msgstr "Χρήστες με συχνά χρησιμοποιούμενους κω
 msgid "Verified users"
 msgstr "Επαληθευμένοι χρήστες"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Μπορείτε να ελέγξετε την τελευταία αναφορά παρακάτω. Η εκτέλεση σάρωσης, η παύση ειδοποιήσεων ή ο καθορισμός νέας γραμμής βάσης απαιτεί καθολικό διαχειριστή."
+
+msgid "files"
+msgstr "αρχεία"
+
 msgid "Acronym"
 msgstr "Ακρωνύμιο"
+
+msgid "The sum of all values must be 100"
+msgstr "Το άθροισμα των τιμών πρέπει να ισούται με 100"
 
 msgid "This grading model is in use."
 msgstr "Αυτό το μοντέλο βαθμολόγησης χρησιμοποιείται."
@@ -45090,6 +46764,9 @@ msgstr "Μη έγκυρες παράμετροι αιτήματος."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Τα πολύγλωσσα έγγραφα HTML δεν υποστηρίζονται από την επεξεργασία ΤΝ."
 
+msgid "Next"
+msgstr "Επόμενο"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Δεν βρέθηκαν εφαρμόσιμες συστάσεις ή αλλαγές εγγράφου."
 
@@ -45110,6 +46787,9 @@ msgstr "Εκκρεμεί έλεγχος"
 
 msgid "Preview available"
 msgstr "Διαθέσιμη προεπισκόπηση"
+
+msgid "Previous"
+msgstr "Προηγούμενο"
 
 msgid "Restore original version"
 msgstr "Επαναφορά αρχικής έκδοσης"
@@ -45134,6 +46814,12 @@ msgstr "Επιλέξτε τουλάχιστον μία σύσταση."
 
 msgid "Selected recommendations"
 msgstr "Επιλεγμένες συστάσεις"
+
+msgid "Session"
+msgstr "Περίοδος"
+
+msgid "Status"
+msgstr "Κατάσταση"
 
 msgid "The AI analysis could not be completed."
 msgstr "Η ανάλυση ΤΝ δεν ολοκληρώθηκε."
@@ -45192,6 +46878,9 @@ msgstr "Αρχικό έγγραφο"
 msgid "Proposed document"
 msgstr "Προτεινόμενο έγγραφο"
 
+msgid "Open document"
+msgstr "Ανοικτό έγγραφο"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Η ανάλυση έφτασε το ρυθμισμένο όριο των %limit% αυτόνομων εγγράφων. Άλλα έγγραφα ενδέχεται να μην έχουν συμπεριληφθεί."
 
@@ -45207,8 +46896,53 @@ msgstr "Λειτουργία: TXT (επεξεργασία κειμένου)"
 msgid "Write your question for the AI..."
 msgstr "Γράψτε την ερώτησή σας για την ΤΝ..."
 
+msgid "Navigation"
+msgstr "Πλοήγηση"
+
+msgid "Documents"
+msgstr "Έγγραφα"
+
+msgid "AI analyzer"
+msgstr "Αναλυτής AI"
+
+msgid "Course homepage"
+msgstr "Αρχική σελίδα μαθήματος"
+
+msgid "In progress"
+msgstr "Σε εξέλιξη"
+
+msgid "Added"
+msgstr "Προστέθηκε"
+
+msgid "Removed"
+msgstr "Αφαιρέθηκε"
+
 msgid "Mode: unsupported"
 msgstr "Λειτουργία: μη υποστηριζόμενη"
+
+msgid "AI provider"
+msgstr "Πάροχος ΤΝ"
+
+msgid "Prompt"
+msgstr "Πρόθεση"
+
+msgid "Answer"
+msgstr "Απαντήσεις"
+
+msgid "Student linking requests"
+msgstr "Αιτήματα σύνδεσης μαθητή"
+
+msgid "Linked to student"
+msgstr "Συνδεδεμένος με μαθητή"
+
+msgid "Student linking request accepted"
+msgstr "Αίτημα σύνδεσης μαθητή έγινε δεκτό"
+
+msgid "Student linking request rejected"
+msgstr "Το αίτημα σύνδεσης με μαθητή απορρίφθηκε"
+
+msgid "Student link removed"
+msgstr "Η σύνδεση μαθητή αφαιρέθηκε"
 
 msgid "This student linking request is no longer available."
 msgstr "Αυτό το αίτημα σύνδεσης μαθητή δεν είναι πλέον διαθέσιμο."
@@ -45216,26 +46950,167 @@ msgstr "Αυτό το αίτημα σύνδεσης μαθητή δεν είνα
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Αυτός ο μαθητής είναι ήδη συνδεδεμένος με τον Υπεύθυνο Ανθρώπινου Δυναμικού."
 
+msgid "Request linking to student"
+msgstr "Αίτημα σύνδεσης με μαθητή"
+
+msgid "Request linking with student"
+msgstr "Αίτημα σύνδεσης με μαθητή"
+
+msgid "Link me to student"
+msgstr "Σύνδεσέ με με μαθητή"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Παρακαλούμε επιλέξτε τον μαθητή με τον οποίο θέλετε να ζητήσετε σύνδεση, ώστε οι διαχειριστές να μπορούν να ελέγξουν και να εγκρίνουν το αίτημά σας. Σημειώστε ότι πρέπει πρώτα να έχουν ακολουθηθεί οι κατάλληλες διοικητικές διαδικασίες για να εξασφαλιστεί ότι ο διαχειριστής μπορεί νομικά να δεχτεί το αίτημά σας."
+
+msgid "Linking request added"
+msgstr "Προστέθηκε αίτημα σύνδεσης"
+
 msgid "No new linking requests were needed."
 msgstr "Δεν χρειάστηκαν νέα αιτήματα σύνδεσης."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Επιλέξτε το πολύ 100 μαθητές κάθε φορά."
 
+msgid "Report role matrix"
+msgstr "Αναφορά πίνακα ρόλων"
+
+msgid "Report permission categories"
+msgstr "Αναφορά κατηγοριών δικαιωμάτων"
+
+msgid "Permission"
+msgstr "Δικαίωμα"
+
+msgid "Canonical URL"
+msgstr "Κανονικό URL"
+
+msgid "Legacy URL"
+msgstr "Παλαιό URL"
+
+msgid "Permission category"
+msgstr "Κατηγορία δικαιωμάτων"
+
+msgid "Teachers time report"
+msgstr "Χρονοδιάγραμμα εκπαιδευτικών"
+
+msgid "Excel export"
+msgstr "Εξαγωγή Excel"
+
 msgid "Invalid date range."
 msgstr "Μη έγκυρο εύρος ημερομηνιών."
+
+msgid "Time spent between %s and %s"
+msgstr "Χρόνος που αφιερώθηκε μεταξύ %s και %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Χρονοδιάγραμμα συμπεριλαμβανομένων όλων των μαθημάτων και συνεδριών, με εκπαιδευτή"
+
+msgid "Time report for course %s"
+msgstr "Χρονοδιάγραμμα μαθήματος %s"
+
+msgid "Time report for session %s"
+msgstr "Χρονοδιάγραμμα συνεδρίας %s"
+
+msgid "Time report for teacher %s"
+msgstr "Χρονοδιάγραμμα εκπαιδευτή %s"
+
+msgid "Tutor"
+msgstr "Εκπαιδευτής"
+
+msgid "Total time"
+msgstr "Συνολικός χρόνος"
+
+msgid "Code"
+msgstr "Κωδικός Μαθήματος"
+
+msgid "Tutor name"
+msgstr "Όνομα εκπαιδευτή"
+
+msgid "Time spent in portal"
+msgstr "Χρόνος που δαπανήθηκε στην Πλατφόρμα"
+
+msgid "First login in platform"
+msgstr "Πρώτη είσοδος στην πλατφόρμα"
+
+msgid "Latest login in platform"
+msgstr "Τελευταία είσοδος στην πλατφόρμα"
 
 msgid "Number of students"
 msgstr "Αριθμός μαθητών"
 
+msgid "Number of works"
+msgstr "Αριθμός εργασιών"
+
+msgid "Last work"
+msgstr "Τελευταία εργασία"
+
+msgid "h"
+msgstr "ω"
+
+msgid "Access denied"
+msgstr "Πρόσβαση αρνήθηκε"
+
+msgid "Add"
+msgstr "Προσθήκη"
+
+msgid "An error occurred. Please try again."
+msgstr "Παρουσιάστηκε σφάλμα. Παρακαλούμε δοκιμάστε ξανά."
+
+msgid "Back"
+msgstr "Πίσω"
+
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+msgid "Category exists"
+msgstr "Η κατηγορία υπάρχει"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Ελέγξτε το βαθμολόγιο και τις εξαρτήσεις του."
+
+msgid "Course"
+msgstr "Μάθημα"
+
+msgid "Course list"
+msgstr "Λίστα μαθημάτων"
+
+msgid "Depends on assessments"
+msgstr "Εξαρτάται από αξιολογήσεις"
+
+msgid "Detail"
+msgstr "Λεπτομέρειες"
+
+msgid "Edit"
+msgstr "Επεξεργασία"
+
+msgid "Gradebooks"
+msgstr "Βαθμολογία"
+
+msgid "Loading"
+msgstr "Φόρτωση"
 
 msgid "Mandatory courses"
 msgstr "Υποχρεωτικά μαθήματα"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Ελάχιστος αριθμός αξιολογήσεων για επικύρωση"
+
+msgid "Name"
+msgstr "Όνομα"
+
 msgid "Name or course code"
 msgstr "Όνομα ή κωδικός μαθήματος"
+
+msgid "No"
+msgstr "Όχι"
+
+msgid "No results found"
+msgstr "Δεν βρέθηκαν αποτελέσματα"
+
+msgid "Not found"
+msgstr "Δεν βρέθηκε"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Αριθμός αξιολογήσεων για επικύρωση σε εξαρτήσεις"
 
 msgid "Other courses"
 msgstr "Άλλα μαθήματα"
@@ -45243,8 +47118,44 @@ msgstr "Άλλα μαθήματα"
 msgid "Other courses passed"
 msgstr "Άλλα μαθήματα που ολοκληρώθηκαν"
 
+msgid "Passed"
+msgstr "Πέρασε"
+
+msgid "Reset"
+msgstr "Επαναφορά"
+
+msgid "Save"
+msgstr "Αποστολή μηνύματο"
+
+msgid "Search"
+msgstr "Αναζήτηση"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Ο απαιτούμενος αριθμός υπερβαίνει τις επιλεγμένες εξαρτήσεις."
+
+msgid "This gradebook has no dependency"
+msgstr "Αυτό το βαθμολογίο δεν έχει εξάρτηση"
+
+msgid "Update successful"
+msgstr "Επιτυχής ενημέρωση"
+
+msgid "Users"
+msgstr "Χρήστες"
+
+msgid "Weight"
+msgstr "Βαρύτητα/ Στάθμιση"
+
+msgid "Yes"
+msgstr "Ναι"
+
+msgid "Special exports"
+msgstr "Ειδικές εξαγωγές"
+
+msgid "Special create full backup"
+msgstr "Ειδική δημιουργία πλήρους backup"
+
+msgid "Special let me select items"
+msgstr "Ειδικό επιτρέψτε μου να επιλέξω αντικείμενα"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Αυτή είναι μια πολύ βαριά λειτουργία. Εκτελέστε την εκτός ωρών κανονικής χρήσης."
@@ -45257,6 +47168,9 @@ msgstr "Η επιλογή μιας συνεδρίας περιλαμβάνει �
 
 msgid "No documents to export."
 msgstr "Δεν υπάρχουν έγγραφα προς εξαγωγή."
+
+msgid "Create a backup"
+msgstr "Δημιουργία ενός αντιγράφου ασφαλείας"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Μερική βαθμολογία: ορισμένες απαντήσεις δεν έχουν ακόμη αξιολογηθεί."
@@ -45336,6 +47250,12 @@ msgstr "Αυτή η άσκηση δεν έχει ερώτηση για χειρ�
 msgid "This exercise is locked by gradebook."
 msgstr "Αυτή η άσκηση είναι κλειδωμένη από το βαθμολόγιο."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Ανάθεση χρηστών σε URLs από CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Αφαίρεση χρηστών από URLs με αρχείο CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Ανεβάστε ένα αρχείο CSV με δύο στήλες: username και url. Κάθε url πρέπει να ξεκινά με https:// και να τελειώνει με /. Οι υπάρχουσες αναθέσεις δεν θα αφαιρεθούν."
 
@@ -45377,3 +47297,91 @@ msgstr "Γραμμή %s: ο χρήστης '%s' αφαιρέθηκε από το
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Γραμμή %s: ο χρήστης '%s' ανατέθηκε επιτυχώς στο '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Κανάλι Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID καναλιού (π.χ. C0123456789) για τις ειδοποιήσεις αυτού του μαθήματος. Αφήστε κενό για χρήση του καναλιού της πλατφόρμας. Προσκαλέστε πρώτα την εφαρμογή Slack στο κανάλι."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "Το συνθηματικό σας είναι πολύ απλό:"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Αυτή η έκδοση θα αποκατασταθεί. Το τρέχον περιεχόμενο παραμένει στο ιστορικό."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Το περιεχόμενο έχει αλλάξει. Επαναφορτώστε τη σελίδα και δοκιμάστε ξανά."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Μόνο τα έγγραφα HTML διατηρούν εκδόσεις, από την πρώτη τους αλλαγή και μετά."
+
+msgid "Initial content"
+msgstr "Αρχικό περιεχόμενο"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Πόροι με αλλαγές στον τίτλο ή στο περιεχόμενό τους. Διατηρείται μόνο το κείμενο: ημερομηνίες, ρυθμίσεις και η εργασία των εκπαιδευομένων δεν περιλαμβάνονται."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Ανάθεση μαθημάτων σε URL από CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Αφαίρεση μαθημάτων από URL με αρχείο CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Ανεβάστε ένα αρχείο CSV με δύο στήλες: code και url. Κάθε url πρέπει να ξεκινά με https:// και να τελειώνει με /. Οι υπάρχουσες αναθέσεις δεν θα αφαιρεθούν."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Ανεβάστε ένα αρχείο CSV με δύο στήλες: code και url. Κάθε url πρέπει να ξεκινά με https:// και να τελειώνει με /. Θα αφαιρεθούν μόνο οι υπάρχουσες αναθέσεις."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Είστε βέβαιοι ότι θέλετε να αφαιρέσετε μαθήματα από URL μαζικά;"
+
+msgid "Back to course assignment page"
+msgstr "Επιστροφή στη σελίδα ανάθεσης μαθημάτων"
+
+msgid "Remove courses"
+msgstr "Αφαίρεση μαθημάτων"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Γραμμή %s: λείπει ο κωδικός μαθήματος ή το URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Γραμμή %s: το μάθημα '%s' δεν βρέθηκε."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Γραμμή %s: το μάθημα '%s' είναι ήδη ανατεθειμένο στο '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Γραμμή %s: το μάθημα '%s' ανατέθηκε επιτυχώς στο '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Γραμμή %s: το μάθημα '%s' αφαιρέθηκε από το '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Γραμμή %s: δεν βρέθηκε σχέση μεταξύ μαθήματος και URL."
+
+msgid "Number of terms"
+msgstr "Αριθμός όρων"
+
+msgid "Result (edit before import)"
+msgstr "Αποτέλεσμα (επεξεργασία πριν την εισαγωγή)"
+
+msgid "Detected terms: %s"
+msgstr "Εντοπισμένοι όροι: %s"
+
+msgid "Restore default prompt"
+msgstr "Επαναφορά προεπιλεγμένου prompt"
+
+msgid "Errors"
+msgstr "Σφάλματα"
+
+msgid "Terms"
+msgstr "Όροι"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Δημιουργήστε προτάσεις γλωσσαρίου με AI, ελέγξτε/επεξεργαστείτε το αποτέλεσμα και στη συνέχεια εισαγάγετέ το στο γλωσσάριο του μαθήματος."
+

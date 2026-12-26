@@ -1413,8 +1413,13 @@ final class GlobalReportingSectionListsTest extends KernelTestCase
             "INSERT INTO extra_field (item_type, value_type, variable, display_text, field_order, visible_to_self, visible_to_others, changeable, filter, created_at, auto_remove)
              VALUES (1, 1, 'company', 'Company', 1, 0, 0, 0, 0, '2020-01-01 00:00:00', 0), (1, 1, 'ruc', 'RUC', 2, 0, 0, 0, 0, '2020-01-01 00:00:00', 0)"
         );
-        $company = (int) $this->conn()->lastInsertId();
-        $ruc = $company + 1;
+        // Read back by name: after a multi-row INSERT, lastInsertId() is the first id on MySQL, the last one elsewhere.
+        $fieldId = fn (string $variable): int => (int) $this->conn()->fetchOne(
+            'SELECT id FROM extra_field WHERE item_type = 1 AND variable = ? ORDER BY id DESC',
+            [$variable]
+        );
+        $company = $fieldId('company');
+        $ruc = $fieldId('ruc');
         $values = [['a', $company, 'R2 Zeta'], ['b', $company, 'R2 Alpha'], ['c', $company, 'R2 Alpha'], ['d', $ruc, 'R2 Ruc 1']];
         foreach ($values as [$tag, $field, $value]) {
             $uid = $this->rawUser('r2og'.$tag);

@@ -1263,6 +1263,9 @@ msgstr "د پشا پای ټیل"
 msgid "Hide question title"
 msgstr "د پوښتنې سرلیک پټ کړئ"
 
+msgid "Hide question type"
+msgstr "د پوښتنې ډول پټ کړئ"
+
 msgid "Question selection type"
 msgstr "د پوښتنې غوره کولو ډول"
 
@@ -1382,6 +1385,9 @@ msgstr "د میاشتې لید"
 
 msgid "Weekly"
 msgstr "اونۍ وي"
+
+msgid "At once"
+msgstr "په یو ځل"
 
 msgid "Daily"
 msgstr "ورځانه وي"
@@ -3674,6 +3680,9 @@ msgstr "زیپ خلاصول"
 
 msgid "Export as SCORM"
 msgstr "د SCORM په توګه برخوځي کول"
+
+msgid "Export as SCORM (offline)"
+msgstr "د SCORM په توګه صادر کړئ (آفلاین)"
 
 msgid "All day"
 msgstr "ټول ورځ"
@@ -6386,6 +6395,9 @@ msgstr "ځانګړی بشپړ بېک اپ جوړ کړئ"
 
 msgid "Special let me select items"
 msgstr "ځانګړی زه غواړم عناصر وټاکم"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "هغه اسناد چې مسوده دي (خپاره شوي نه دي) په صادرات کې شامل دي: د دوی د فایل نوم د غځونې مخکې په (#) پای ته رسېږي."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "په کورس غونډو کې د کوچني مربیانو ته سمول اجازه ورکړئ"
@@ -14376,6 +14388,9 @@ msgstr "ستاسو سرور باید لاندې لایبرريان چمتو کړ
 msgid "PHP version"
 msgstr "PHP نسخه"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "د PHP سرور API (څنګه PHP د ویب سرور لخوا چلیږي)"
+
 msgid "Support"
 msgstr "ملاتړ"
 
@@ -20591,6 +20606,9 @@ msgstr "خپل برېښنالیک وګورئ او لارښوونې تعقیب ک
 
 msgid "Link expired, please try again."
 msgstr " لینک پای ته رسېدلی، مهرباني وکړئ بیا هڅه وکړئ."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "دا لینک پای ته رسېدلی دی. مهرباني وکړئ د وروستي خبرتیا بریښنالیک کې لینک وکاروئ."
 
 msgid "Instructions for the password change procedure"
 msgstr "د پاسورډ بدلولو د پروسیجر لارښوونې"
@@ -30117,6 +30135,12 @@ msgstr "د لاسرسي تفصیلات د برېښنالیک له لارې کا�
 msgid "Course sent to"
 msgstr "کورس واستول شو %s ته"
 
+msgid "Resend invitation"
+msgstr "بلنه بیا واستوئ"
+
+msgid "Invitation resent to"
+msgstr "بلنه بیا واستول شوه ته"
+
 msgid "An error occurred while sending the course."
 msgstr "د کورس واستولو پر مهال خطا پېښه شوه."
 
@@ -32960,6 +32984,12 @@ msgstr "د دې دعوت منل کولو سره به تاسو د غوښتونک�
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "%d شاوخوا %d پایلو څخه د %s لپاره ښودل کېږي."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d توکي ستاسو لټون سره سمون لري."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "د %s لپاره د %d له %d پایلو ښودل."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "%s لپاره %d لاسرسي وړ پایلې ښودل کېږي."
@@ -38352,6 +38382,9 @@ msgstr "د پوښتنې جوړولو لپاره د پوښتنې ډول وټاک�
 msgid "Click to preview"
 msgstr "د مخکتنې لپاره کلیک وکړئ"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "د پوښتنې د اعتبار لپاره باید حدونه وټاکل شي."
+
 msgid "Hide preview"
 msgstr "مخکتنه پټه کړئ"
 
@@ -41547,8 +41580,29 @@ msgstr "د کارن اضافي ساحې کیلي چې د /admin-dashboard/regist
 msgid "JSON configuration for search prefilter fields."
 msgstr "د لټون د مخکیني فلټر ساحو لپاره JSON ترتیب."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "دا هغه مهاجرتونه ثبتوي چې ستاسو ډیټابیس دمخه لري، او نوي یې په انتظار کې پریږدي ترڅو تازه کول یې اجرا کړي. ستاسو معلومات نه بدلېږي."
+msgid "Fill in the migration history"
+msgstr "د مهاجرت تاریخ ډک کړئ"
+
+msgid "Fill in the history"
+msgstr "تاریخ ډک کړئ"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine، چې د Chamilo تازه معلومات پرمخ وړي، د ډیټابیس ته پلي شوي هر مهاجرت لپاره د نسخې جدول کې ثبت ته اړتیا لري. Chamilo 2.0 او 3.0.0 ډیټابیس پرته له دې ثبتونو جوړ کړ، نو راتلونکی تازه کول به هڅه وکړي چې هر مهاجرت بیا ستاسو اوسني ډیټابیس باندې پلي کړي."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "ستاسو د ډیټابیس جوړښت دمخه د %s مهاجرتونو بدلونونه لري."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "د %s نوي مهاجرتونو بدلونونه لا نه دي پلي شوي."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "دا عمل د نسخې جدول ته %s ورک شوي ثبتونه اضافه کوي. دا مهاجرتونه بیا نه اجرا کیږي، او ستاسو معلومات نه بدلیږي."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "د دې عمل وروسته، تازه کول یوازې %s پاتې مهاجرتونه پلي کوي."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "د دې عمل وروسته، ستاسو پلیټفارم تازه دی، او راتلونکي تازه معلومات په نورمال ډول کار کوي."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s مهاجرتونه ثبت شول. ستاسو پلیټ فارم اوس په نورمال ډول تازه کیدی شي."
@@ -41556,11 +41610,23 @@ msgstr "%s مهاجرتونه ثبت شول. ستاسو پلیټ فارم اوس
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s مهاجرتونه ثبت شوي، او %s لا هم په انتظار کې دي. تازه کول پرمخ یوسئ ترڅو یې اجرا کړئ."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "د مهاجرت تاریخ نشته: د سمولو لپاره کلیک وکړئ (یا تازه معلومات ممکن مات شي)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "د مهاجرت تاریخ خالي دی: ورک شوي ثبتونه ډک کړئ"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "د مهاجرت تاریخ ناسازگار دی: %s. مخکې له دې چې تازه کول پرمخ یوسئ، بیاکتنه یې وکړئ"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s مهاجرتونه چې د وروستي اجرا شوي څخه زوړ دي ثبت شوي نه دي"
+
+msgid "%s records match no migration of this version"
+msgstr "%s ثبتونه د دې نسخې له هیڅ مهاجرت سره سمون نه لري"
 
 msgid "Migration history is recorded"
 msgstr "د مهاجرت تاریخ ثبت شوی دی"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s مهاجرتونه پاتې دي: له قوماندې کرښې څخه یې اجرا کړئ"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s د پروژې په ریښه کې شتون لري: د لوړولو پای ټکي بندولو لپاره یې حذف کړئ"
@@ -42965,10 +43031,10 @@ msgid "Evidence could not be downloaded."
 msgstr "شواهد ډاونلوډ نه شول."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>د فورم ډکولو د فعالیت بېلګه: د بدن د کتلې شاخص محاسبه کړئ</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>عمر</strong></td>            <td width=\"75%\" style=\"\">[25] کلن</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>جنس</strong></td>            <td style=\"\" text-align:=\"\">[M] (M یا F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>وزن</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>قد</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>د بدن د کتلې شاخص</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =وزن/قد<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> د ویکیپیډیا مقاله</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>د فورم ډکولو فعالیت بېلګه: د بدن د کتلې شاخص محاسبه کړئ</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>عمر</strong></td>            <td width=\"75%\" style=\"\">[25] کلن</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>جنس</strong></td>            <td style=\"\" text-align:=\"\">[M] (M یا F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>وزن</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>قد</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>د بدن د کتلې شاخص</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =وزن/قد<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> د ويکيپېډيا مقاله</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>د فورم ډکولو د فعالیت بېلګه: د بدن د کتلې شاخص محاسبه کړئ</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>عمر</strong></td>            <td width=\"75%\" style=\"\">[25] کلن</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>جنس</strong></td>            <td style=\"\" text-align:=\"\">[M] (M یا F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>وزن</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>قد</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>د بدن د کتلې شاخص</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =وزن/قد<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> د ویکیپیډیا مقاله</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>د فورم ډکولو فعالیت بېلګه: د بدن د کتلې شاخص محاسبه کړئ</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>عمر</strong></td>            <td width=\"75%\" style=\"\">[25] کلن</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>جنس</strong></td>            <td style=\"\" text-align:=\"\">[M] (M یا F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>وزن</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>قد</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>د بدن د کتلې شاخص</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =وزن/قد<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> د ويکيپېډيا مقاله</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "له راپورونو څخه IP پته پټه کړئ"
@@ -43176,6 +43242,1464 @@ msgstr "کورس"
 
 msgid "You have been enrolled in %s"
 msgstr "تاسو په %s کې نوم لیکنه شوي یاست"
+
+msgid "Delete CMS pages"
+msgstr "د CMS پاڼې ړنګې کړئ"
+
+msgid "The following page will be deleted:"
+msgstr "لاندې پاڼه به ړنګه شي:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "په مختلفو ژبو کې پاڼې په اوتومات ډول نه تړل کیږي. یوازې اړوندې پاڼې وټاکئ."
+
+msgid "Select additional pages from other languages"
+msgstr "د نورو ژبو څخه اضافي پاڼې وټاکئ"
+
+msgid "No other language pages were found in this category."
+msgstr "په دې کټګورۍ کې د نورو ژبو پاڼې ونه موندل شوې."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "د نورو ژبو پاڼې پورته نشو. تاسو لا هم یوازې اوسنۍ پاڼه ړنګولی شئ."
+
+msgid "Selected pages to delete:"
+msgstr "د ړنګولو لپاره ټاکل شوې پاڼې:"
+
+msgid "Delete selected pages"
+msgstr "ټاکل شوې پاڼې ړنګې کړئ"
+
+msgid "The following pages will be deleted:"
+msgstr "لاندې پاڼې به ړنګې شي:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "په یو ځل کې تر ډېره ۱۰۰ پاڼې ړنګېدای شي."
+
+msgid "Chart color palette"
+msgstr "د چارټ د رنګ پیلټ"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "په اوسني بصري تیم کې د چارټ رنګونو دودیزولو لپاره .color فایل پورته کړئ."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "په هر کرښه یو رنګ: R,G,B,Alpha (RGB 0-255، Alpha 0-100؛ اعظمي ۲۵۶ رنګونه)."
+
+msgid "Custom chart palette"
+msgstr "دودیز د چارټ پیلټ"
+
+msgid "Default chart palette"
+msgstr "ډیفالټ د چارټ پیلټ"
+
+msgid "Upload chart palette"
+msgstr "د چارټ پیلټ پورته کړئ"
+
+msgid "Restore default palette"
+msgstr "ډیفالټ پیلټ بیرته راوګرځوئ"
+
+msgid "Remove chart palette"
+msgstr "د چارټ پیلټ لرې کړئ"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "د دې تیم لپاره ډیفالټ د چارټ پیلټ بیرته راوګرځوئ؟"
+
+msgid "Chart palette uploaded"
+msgstr "د چارټ پیلټ پورته شو"
+
+msgid "Default chart palette restored"
+msgstr "ډیفالټ د چارټ پیلټ بیرته راوګرځېد"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "د ۱۶ KB څخه کوچنی .color فایل وټاکئ."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "فعال بصري تیم د assets ډایرکټوري نلري. د هغې د تیم فایلونه نصب کړئ یا د چارټ پیلټ پورته کولو لپاره بل تیم وټاکئ."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "د رنګ تیم ټاکل یوازې د هغې رنګونه مخکتنه کوي. د فعالولو لپاره 'د اوسني تیم په توګه وټاکئ' کلیک وکړئ."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "د چارټ پیلټونه او لوګوګانې د فعال بصري تیم پورې اړه لري، نه د مخکتنې رنګ تیم ته."
+
+msgid "Color theme (preview)"
+msgstr "رنګ تیم (مخکتنه)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "د تیمونو ذخیره لیکلو وړ نه ده. مخکې له خوندي کولو یې د فایل اجازې وګورئ."
+
+msgid "The recording will be saved with the correction."
+msgstr "ثبت به د سمون سره خوندي شي."
+
+msgid "Create linked exercise"
+msgstr "تړلی تمرین جوړ کړئ"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "پوښتنې به د دواړو تمرینونو ترمنځ شریکې وي. د شریکې پوښتنې سمون دواړه تمرینونه اغیزمنوي. دوام ورکړئ؟"
+
+msgid "Linked exercise created"
+msgstr "تړلی تمرین جوړ شو"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "زما فایلونه: د هر کارونکي ټوله ذخیره کوټه (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "د هر کارونکي د شخصي فایلونو اعظمي ټوله اندازه په MB کې. ۰ نامحدود معنی لري. دا د کورس کوټو یا د BuyCourses ګټو اغیزه نه کوي."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "ډراپ‌باکس: د هر کارونکي ټوله ذخیره کوټه (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "د یوه کارونکي لخوا په کورسونو کې د پورته شویو فایلونو اعظمي ګډه اندازه. ۰ نامحدود معنی لري. ترلاسه کوونکي دوهم چارج نه لري."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "ډراپ‌باکس: د هر کورس ټوله ذخیره کوټه (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "د یوه کورس لپاره د ډراپ‌باکس فایلونو اعظمي ګډه اندازه، په شمول د ناستو. ۰ نامحدود معنی لري. د اسنادو د کورس کوټې څخه جلا ده."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "د ډراپ‌باکس ذخیره کوټې فعالې دي. مهرباني وکړئ فایلونه د نوي ډراپ‌باکس انټرفیس څخه پورته کړئ."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "ستاسو د ډراپ‌باکس ذخیره کوټه پای ته رسېدلې ده. ځینې لیږل شوي فایلونه ړنګ کړئ یا د حد لوړولو لپاره له مدیر سره اړیکه ونیسئ."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "د دې کورس د ډراپ‌باکس ذخیره کوټه پای ته رسېدلې ده. ځینې لیږل شوي فایلونه ړنګ کړئ یا له ښوونکي یا مدیر سره اړیکه ونیسئ."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "دا فایل د ډراپ‌باکس لپاره د اجازه ورکړل شوې اعظمي اندازې څخه زیات دی. کوچنی فایل وټاکئ."
+
+msgid "Show maximum score per question during the test"
+msgstr "د ازموینې پر مهال د هرې پوښتنې اعظمي نمره وښایئ"
+
+msgid "Expired certificates"
+msgstr "پای ته رسېدلي سندونه"
+
+msgid "Disable account"
+msgstr "حساب غیر فعال کړئ"
+
+msgid "Disable selected accounts"
+msgstr "ټاکل شوي حسابونه غیر فعال کړئ"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "ایا تاسو ډاډه یاست چې ټاکل شوي حسابونه غیر فعال کړئ؟"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "غیر فعال کاروونکي نشي کولی ننوتل تر څو چې مدیر یې حساب بیا فعال نه کړي."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "یوازې SVG (اعظمي ۲۵۶ KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "ویب تازه کوونکی باید په موقتي ډول ټول Chamilo نصب ته په %s کې ولیکي تر څو د اپلیکیشن کوډ بدل کړي. یوازې د تازه کولو لپاره ویب سرور ته د لیکلو لاسرسی ورکړئ، بیا محدود مالکیت او اجازې بیرته راوګرځوئ. chmod 777 مه کاروئ."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "د لینکس بېلګه قوماندې (مخکې له چلولو یې وګورئ): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "د Composer انحصارونه بدل شوي یا vendor/autoload.php ورک دی. ویب تازه کوونکی په قصدي ډول vendor/ ساتي او پرته له مطابقت لرونکو PHP انحصارونو دا تازه کول بشپړولی نشي. هغه جلا د ځای پرځای کولو مالک په توګه ځای پرځای کړئ؛ Composer د ویب سرور کارونکي په توګه مه چلوئ."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "چمتو شوی تازه کول تالیف شوي فرنټ‌اینډ ننوتنې ټکي نلري. د public/build شتمنیو سره د خپرونې بسته وکاروئ؛ په سم ډول بسته شوي تولیدي سرور کې Yarn اړین نه دی."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "د تازه کولو بسته د نصب بشپړ ګڼلو مخکې اضافي ځای پرځای کولو ګامونه غواړي. خبرداریو ته کتنه وکړئ او بشپړه خپرونه بسته نصب کړئ."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "د ویب تازه کوونکي لخوا کارول شوی PHP CLI د mbstring پراختیا نلري (mb_ord، mb_strlen یا mb_detect_encoding). د CLI PHP نسخه لپاره mbstring نصب یا فعال کړئ، php --ini او php -m وګورئ، بیا cache:clear بیا هڅه وکړئ."
+
+msgid "Temporary update permissions"
+msgstr "د موقتي تازه کولو اجازې"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "ویب سرور باید په موقتي ډول د Chamilo کوډ ته ولیکي تر څو دا تازه کول پلي کړي. مخکې له قوماندو چلولو د اصلي نصب لارې او حساب کتنه وکړئ. هیڅکله chmod 777 مه کاروئ."
+
+msgid "Restore permissions after the update"
+msgstr "د تازه کولو وروسته اجازې بیرته راوګرځوئ"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "دا قوماندې د لومړي apply-plan چک پر مهال نیول شوي اصلي root او var ډایرکټري مالکان کاروي. یوازې بېلګې دي: په هغو نصبو کې چې ګډ فایل مالکیت لري تکراري د مالکیت بدلونونه مه چلوئ. که اړتیا وي ACLs او د فایل حالتونه جلا بیرته راوګرځوئ."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "د اصلي مالکیت سنیپ‌شاټ خوندي نشو. مخکې له اجازو بدلولو مالکیت په لاسي ډول ثبت کړئ."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "دا بېلګه قوماندې یوازې هغه وخت وکاروئ چې نصب په اصل کې یو شان مالکیت درلود. هر ګډ مالکیت یا ACLs له خپل بیک‌اپ څخه بیرته راوګرځوئ."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "د ډیټابیس مهاجرتونه کولی شي ډیټابیس بدل کړي. یوازې د بیک‌اپونو او اجازو تایید وروسته یې وټاکئ."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "دا قوماندې کولی شي کیش یا ډیټابیس بدل کړي. مخکې له دوام څخه بیک‌اپونه تایید کړئ."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "زه پوهېږم چې د ډیټابیس مهاجرتونه کولی شي ډیټابیس بدل کړي."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "د پلي کولو وروسته کړنې بندې دي ځکه چې د خپرونې بستې د چمتووالي چکونه ناکام شول. هغه تېروتنې حل کړئ او د پلي کولو وروسته چکونه بیا وګورئ."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "واردول بشپړ شو، خو ځینې منځپانګه بیرته نشوه راوګرځېدلی: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "د SCORM زده‌کړې لارې واردې نشوې. د واردولو لپاره، په د زده‌کړې لارې تنظیماتو کې د کورس واردولو دننه د SCORM واردول فعال کړئ."
+
+msgid "Number of users by language"
+msgstr "د ژبې له مخې د کاروونکو شمېر"
+
+msgid "All languages"
+msgstr "ټولې ژبې"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "د ۱۰ MB څخه کوچنی ZIP فایل وټاکئ."
+
+msgid "Color theme imported"
+msgstr "رنګ تیم وارد شو"
+
+msgid "Theme renamed"
+msgstr "تیم نوم بدل شو"
+
+msgid "Delete color theme"
+msgstr "رنګ تیم ړنګ کړئ"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "دا تیم د تل لپاره ړنګ کړئ؟ دا یوازې هغه وخت ممکن دی کله چې په کار کې نه وي."
+
+msgid "Theme deleted"
+msgstr "تیم ړنګ شو"
+
+msgid "Import color theme ZIP"
+msgstr "د رنګ موضوع ZIP واردول"
+
+msgid "New theme name"
+msgstr "د نوي موضوع نوم"
+
+msgid "Import theme ZIP"
+msgstr "د موضوع ZIP واردول"
+
+msgid "Export theme ZIP"
+msgstr "د موضوع ZIP صادرول"
+
+msgid "Rename theme"
+msgstr "موضوع نوم بدلول"
+
+msgid "Delete theme"
+msgstr "موضوع ړنګول"
+
+msgid "Certificates whose validity period has ended."
+msgstr "هغه سندونه چې د اعتبار موده یې پای ته رسېدلې."
+
+msgid "External ID"
+msgstr "بهرنی پېژند"
+
+msgid "Generate TXT"
+msgstr "TXT جوړول"
+
+msgid "Generate XLSX"
+msgstr "XLSX جوړول"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "غیر ملګرو ته د ټولنیزو ډلو ته بلنه ورکول اجازه ورکول"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "په ډیفالټ (بند)، د ټولنیزې ډلې اډمین یا منځګړی یوازې خپل ملګري ورته بللی شي. دا فعال کړئ ترڅو هر پلیټفارم کاروونکي ته بلنه ورکړي."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "ځینې ټاکل شوي کاروونکي نه شي بللی کېدای او تېر شول"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "ستاسو لومړی پیغام په دې تار کې باید لږ تر لږه %d کلمې ولري (اوس %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "ستاسو راتلونکي پیغامونه په دې تار کې باید لږ تر لږه %d کلمې ولري (اوس %d)."
+
+msgid "Share of the thread's posts"
+msgstr "د تار د پوسټونو برخه"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "د AI کورس تحلیلګر د دې کورس لپاره غیرفعال دی."
+
+msgid "AI-assisted skills mapping"
+msgstr "د AI مرسته شوي مهارتونو نقشه کول"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "ټاکل شوي مهارتونه مرجع او Gradebook ته اضافه کړئ"
+
+msgid "Analyzing course, please wait…"
+msgstr "کورس تحلیل کېږي، مهرباني وکړئ انتظار وکړئ…"
+
+msgid "Back to AI course analyzer"
+msgstr "بېرته د AI کورس تحلیلګر ته"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "د کورس محتوا او موجود مهارتونه ممکن بهرني AI چمتو کوونکي ته واستول شي. یوازې که شریکول مجاز وي دوام ورکړئ."
+
+msgid "Criteria"
+msgstr "معیارونه"
+
+msgid "Existing skill"
+msgstr "موجود مهارت"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "د کورس محتوا له موجود مهارتونو سره سمون ورکړئ یا د اډمین تصویب لپاره نوي مهارتونه وړاندیز کړئ."
+
+msgid "New skill"
+msgstr "نوی مهارت"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "یوازې د پلیټفارم اډمین نوي مهارتونه جوړولی شي."
+
+msgid "Parent skill"
+msgstr "پلرنی مهارت"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "د مهارتونو اضافه کولو دمخه ټول وړاندیزونه وګورئ. د AI وړاندیزونه هیڅکله مرجع په اتوماتیک ډول نه بدلوي."
+
+msgid "Review suggested skills"
+msgstr "وړاندیز شوي مهارتونه وګورئ"
+
+msgid "Suggest skills for this course"
+msgstr "د دې کورس لپاره مهارتونه وړاندیز کړئ"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "ټاکل شوې ناسته د تحلیل لپاره کارول کېږي. تصویب شوي مهارتونه د اصلي کورس Gradebook سره تړل کېږي."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "تاسو وړاندیزونه کتلی شئ، خو د Gradebook ته مهارتونو ټاکلو اجازه نلرئ."
+
+msgid "Invalid JSON syntax"
+msgstr "ناسم JSON نحو"
+
+msgid "Conversations"
+msgstr "خبرې اترې"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "خپاره شوي او آرشیف شوي ونې یوازې لوستل کېږي. د بدلون لپاره، ونه نقل کړئ، نوی مسوده سمون کړئ او خپره یې کړئ. د نوي ونې خپرول په اتوماتیک ډول پخوانۍ خپره شوې ونه د هماغه پورټال لپاره آرشیف کوي."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "په هره ونه کې د خبرو اترو کتل وکاروئ ترڅو د هغې د خبرو اترو لاګونه وګورئ، حتی که شمېر صفر وي."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "د بېلګې فایل ډاونلوډ کړئ، پوښتنې او اختیارونه یې سمون کړئ، بیا یې وارد کړئ. بېلګې پرته له موجود ټیکټ پروژې کار کوي؛ که اړتیا وي وروسته د ټیکټ لوړول اضافه کړئ."
+
+msgid "Download JSON example"
+msgstr "د JSON بېلګه ډاونلوډ کړئ"
+
+msgid "Download CSV example"
+msgstr "د CSV بېلګه ډاونلوډ کړئ"
+
+msgid "Page backgrounds"
+msgstr "د پاڼې پس منظرونه"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "انځورونه چې د ځینو پاڼو په لاندې برخه کې ښودل کېږي، افقی تکرارېږي. د یوه ځایولو یا پټولو لپاره PNG، JPEG یا WebP انځور (تر 2 MB) پورته کړئ."
+
+msgid "Uploaded image"
+msgstr "پورته شوی انځور"
+
+msgid "Image of the theme"
+msgstr "د موضوع انځور"
+
+msgid "Restore the image of the theme"
+msgstr "د موضوع انځور بیا رغول"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "د 2 MB څخه کوچنی PNG، JPEG یا WebP انځور وټاکئ."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "پورته شوی انځور ړنګ کړئ او د موضوع انځور بیا ورغئ؟"
+
+msgid "Theme image restored"
+msgstr "د موضوع انځور بیا ورغول شو"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "د ننوتلو پاڼه (لیدونکي چې ننوتي نه دي)"
+
+msgid "Interface of signed-in users"
+msgstr "د ننوتو کاروونکو انٹرفیس"
+
+msgid "Too many results. Please refine your search."
+msgstr "ډېر زیات پایلې. مهرباني وکړئ خپل لټون ښه کړئ."
+
+msgid "Password fortress: visual preview"
+msgstr "د پټنوم کلا: لیدیز مخکتنه"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "د لیدیز شاخص سپړلو لپاره یو بېلګه پټنوم وازموئ. دلته ریښتینی پټنوم مه دننه کوئ."
+
+msgid "Example password"
+msgstr "بېلګه پټنوم"
+
+msgid "Show or hide example password"
+msgstr "بېلګه پټنوم ښکاره یا پټ کړئ"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "یوازې انځوریز. پټنومونه نه سپارل کیږي او نه ساتل کیږي، او موجوده امنیتي قواعد لا هم پلي کیږي."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "یوازې انځوریز. تنظیم شوی د پټنوم تګلاره د موجوده فورم اعتبار لخوا پلي کیږي."
+
+msgid "Unprotected"
+msgstr "ناخوندي"
+
+msgid "Fence"
+msgstr "دیوال"
+
+msgid "Palisade"
+msgstr "لرګین دیوال"
+
+msgid "Stone walls"
+msgstr "د ډبرو دیوالونه"
+
+msgid "Castle"
+msgstr "کلا"
+
+msgid "Fortified castle"
+msgstr "تقویه شوې کلا"
+
+msgid "Visual guide only"
+msgstr "یوازې لیدیز لارښود"
+
+msgid "Treasure stolen"
+msgstr "خزانه غلا شوې"
+
+msgid "Attack blocked"
+msgstr "برید بند شو"
+
+msgid "Automation"
+msgstr "اتوماتیک کول"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "کله چې کورس پرانیستل یا تړل کیږي د چلولو لپاره کړنې تنظیم کړئ."
+
+msgid "Course opens now"
+msgstr "کورس اوس پرانیستل کیږي"
+
+msgid "Course ends now"
+msgstr "کورس اوس پای ته رسیږي"
+
+msgid "Add action"
+msgstr "کړنه اضافه کړئ"
+
+msgid "Configured actions"
+msgstr "تنظیم شوې کړنې"
+
+msgid "No actions configured"
+msgstr "هیڅ کړنې نه دي تنظیم شوې"
+
+msgid "Make content visible"
+msgstr "منځپانګه ښکاره کړئ"
+
+msgid "Make content invisible"
+msgstr "منځپانګه پټه کړئ"
+
+msgid "Send survey invitation"
+msgstr "د سروې بلنه واستوئ"
+
+msgid "Send certificates to students"
+msgstr "زده کوونکو ته سندونه واستوئ"
+
+msgid "Change course visibility"
+msgstr "د کورس لید بدلول"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "اوس تنظیم شوې د کورس کړنې اجرا کړئ؟ بشپړې شوې کړنې به بیا ونه چلیږي."
+
+msgid "Unable to load automation"
+msgstr "اتوماتیک کول بار نشو"
+
+msgid "Automation action failed"
+msgstr "د اتوماتیک کولو کړنه ناکامه شوه"
+
+msgid "pending"
+msgstr "په تمه"
+
+msgid "running"
+msgstr "په جریان کې"
+
+msgid "success"
+msgstr "بریالیتوب"
+
+msgid "This action is already configured."
+msgstr "دا کړنه لا دمخه تنظیم شوې ده."
+
+msgid "Personality survey"
+msgstr "د شخصیت سروې"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "د شخصیت سروې د غوره توب کټګورۍ کاروي او نمرې نه تولیدوي."
+
+msgid "Personality categories"
+msgstr "د شخصیت کټګورۍ"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "د شخصیت پوښتنو اضافه کولو دمخه د غوره توب کټګورۍ تعریف کړئ. هر ځواب اختیار باید یوې کټګورۍ پورې اړه ولري."
+
+msgid "Personality category"
+msgstr "د شخصیت کټګوري"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "د هر ځواب اختیار لپاره د شخصیت کټګوري وټاکئ. سروې به د غوره توب پروفایل وښيي، نه نمره."
+
+msgid "Every personality option must have a valid category."
+msgstr "هر د شخصیت اختیار باید یوه باوري کټګوري ولري."
+
+msgid "Could not add category"
+msgstr "کټګوري اضافه نشوه"
+
+msgid "Category choice"
+msgstr "د کټګورۍ انتخاب"
+
+msgid "Most / least agreement"
+msgstr "تر ټولو ډېر / لږ موافقت"
+
+msgid "Agreement scale"
+msgstr "د موافقت کچه"
+
+msgid "Preference ranking"
+msgstr "د غوره توب درجه بندي"
+
+msgid "Survey type"
+msgstr "د سروې ډول"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "د غوره توب نمرې تشریحي دي، نه نمرې یا کلینیکي ارزونه."
+
+msgid "Preference score"
+msgstr "د غوره توب نمره"
+
+msgid "Your personality profile"
+msgstr "ستاسو د شخصیت پروفایل"
+
+msgid "Personality profile — all learners"
+msgstr "د شخصیت پروفایل — ټول زده‌کوونکي"
+
+msgid "Most like me"
+msgstr "تر ټولو زما په څیر"
+
+msgid "Least like me"
+msgstr "تر ټولو لږ زما په څیر"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "د غشو څخه کار واخلئ ترڅو دا اختیارونه له ډېر غوره څخه تر لږ غوره پورې درجه بندي کړئ."
+
+msgid "Select rating"
+msgstr "درجه غوره کړئ"
+
+msgid "Download configuration for debugging"
+msgstr "د ډیبګ کولو لپاره تنظیمات ډاونلوډ کړئ"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "ډاونلوډ محرم ارزښتونه نه لري. مخکې له شریکولو فایل وګورئ."
+
+msgid "The selected file is empty."
+msgstr "ټاکل شوی فایل خالي دی."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "په دې سرور کې د ZIP اپلوډونه شتون نلري."
+
+msgid "The selected ZIP file is invalid."
+msgstr "ټاکل شوی ZIP فایل ناسم دی."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "ټاکل شوی ZIP فایل هیڅ غیرخالي فایلونه نه لري."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "ښوونکي کولی شي په WYSIWYG ایډیټورونو کې JavaScript وکاروي"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "کله چې غیر فعال وي، د ښوونکي HTMLPurifier پروفایل په هغه محتوا باندې پلي کړئ چې په څرګنده توګه د باور وړ ښوونکي HTML په توګه نښه شوې وي. سکریپټونه او ناامنه HTML ځانګړتیاوې له دغو لارو لرې کیږي. دا د ټولو لاسرسي URL لپاره نړیوال تنظیم دی."
+
+msgid "Already attempted"
+msgstr "دمخه هڅه شوې"
+
+msgid "Show learners the time spent in the course"
+msgstr "زده‌کوونکو ته په کورس کې تېر شوی وخت وښایئ"
+
+msgid "Time spent clock can be changed by course"
+msgstr "د تېر شوي وخت ساعت د کورس له مخې بدلېدلی شي"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "په هرې پاڼه کې د کورس، په شمول د زده‌کړې لارو، یو ساعت ښکاره کړئ چې زده‌کوونکو ته ټول هغه وخت ښيي چې دوی په کورس کې تېر کړی، لکه څنګه چې د کورس تعقیب شمېري. دا پداسې حال کې روان وي چې زده‌کوونکی فعال وي او د تعقیب له خوا په پام کې نیول شوي د بې‌فعالیتۍ اعظمي وخت وروسته ودریږي."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "کله چې فعال وي، ښوونکي کولی شي په د کورس تنظیماتو کې وټاکي چې ایا د دوی کورس زده‌کوونکو ته په کورس کې تېر شوی وخت ښيي، پرځای د پلیټفارم تنظیم تعقیبولو."
+
+msgid "Access conditions before a test"
+msgstr "د ازموینې مخکې د لاسرسي شرایط"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "ښوونکو ته اجازه ورکوي چې ازموینه، لکه وروستۍ ازموینه، تړلې وساتي تر هغه چې زده‌کوونکي په کورس کې لږترلږه وخت تېر کړی وي او اړین پروفایل ساحه ډکه کړې وي."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "تاسو لا تر اوسه د دې ازموینې پیلولو شرایط نه پوره کوئ."
+
+msgid "Access conditions"
+msgstr "د لاسرسي شرایط"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "زده‌کوونکی یوازې هغه وخت ازموینه پیلولی شي چې دا شرایط پوره شي. ښوونکي اندیښنه نه لري."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "په کورس کې تېر شوی وخت، لکه څنګه چې د کورس راپورونه یې شمېري. 0 هیڅ لږترلږه نه ټاکي."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "د ازموینې پیلولو مخکې په کورس کې لږترلږه وخت (په دقیقو کې)"
+
+msgid "Profile field required before starting the test"
+msgstr "د ازموینې پیلولو مخکې اړین پروفایل ساحه"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "زده‌کوونکی کولی شي دا ساحه ډکه نه کړي"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "زده‌کوونکي ته پوښتنه شوې، د هو یا نه سره ځواب شوې. نه ازموینه پرته له ساحې پیلوي."
+
+msgid "Question asked before filling in the field"
+msgstr "د ساحې ډکولو مخکې پوښتنه شوې"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "تاسو باید د دې ازموینې پیلولو مخکې په دې کورس کې {0} نور وخت تېر کړئ."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "په کورس کې تېر شوی وخت: {0} له {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "ستاسو {0} د دې ازموینې پیلولو لپاره اړین دی."
+
+msgid "Digits only"
+msgstr "یوازې شمېرې"
+
+msgid "Please enter at least 3 digits."
+msgstr "مهرباني وکړئ لږترلږه ۳ شمېرې دننه کړئ."
+
+msgid "The value could not be saved."
+msgstr "ارزښت خوندي نشو."
+
+msgid "{0} h {1} min"
+msgstr "{0} س {1} دق"
+
+msgid "Access conditions in JSON"
+msgstr "په JSON کې د لاسرسي شرایط"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "خوندي شوی JSON ناسم دی. سمون یې کړئ، یا پورته ساحې خوندي کړئ ترڅو یې ځایناست کړئ."
+
+msgid "Edit the JSON"
+msgstr "JSON سمون"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "د لاسرسي شرایطو JSON باید د JSON څیز وي."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "د CAS ننوتلو تڼۍ فعال کړئ کله چې سرور او د پورټل URL په سمه توګه تنظیم شوي وي."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "د اتوماتیک جوړولو غیر فعالولو لپاره false وکاروئ، د CAS ځانګړتیاوو لپاره platform، یا د تنظیم شوي LDAP ډایرکټرۍ لپاره extldap."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "CAS1، CAS2 (اصلي)، یا CAS3 وټاکئ. TLS تل اړین دی. زوړ SAML 1.1 پروتوکول ملاتړ نه کیږي."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "لومړی نوم، وروستی نوم او برېښنالیک له تنظیم شوي LDAP ډایرکټرۍ څخه د تایید شوي LDAPS له لارې تازه کړئ. رولونه او پټنومونه هیڅکله د CAS له خوا همغږي نه کیږي."
+
+msgid "User authentication method not allowed"
+msgstr "د کارن د تصدیق میتود اجازه نه لري"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "د دې حساب لپاره دوه فکتوره تصدیق اړین دی."
+
+msgid "Migration completed with warnings"
+msgstr "کډوالی د خبرداریو سره بشپړ شو"
+
+msgid "Recoverable data issues recorded:"
+msgstr "د بیرته راګرځېدونکو معلوماتو ستونزې ثبت شوې:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "مخکې له کارولو اغیزمنې محتوا وګورئ. بشپړ راپور په سرور کې شتون لري په:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "د مهاجرت د معلوماتو ستونزې لنډیز نشو کولی. له سرور مدیر څخه وغواړئ چې var/log/migration-data-issues وګوري."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "د مهاجرت راپور ډاونلوډ کړئ (د نړیوال مدیر ننوتل اړین دي)"
+
+msgid "Assign scores"
+msgstr "نمرې وټاکئ"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "دا نمرې ټاکل شوو پوښتنو ته وټاکل شي؟"
+
+msgid "Below-full-score attempts"
+msgstr "د بشپړې نمرې څخه کمې هڅې"
+
+msgid "Edit classification"
+msgstr "طبقه‌بندي سمول"
+
+msgid "Full-score attempts"
+msgstr "د بشپړې نمرې هڅې"
+
+msgid "Occurrences"
+msgstr "پېښې"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "یوازې هغه نه کارول شوې یوځوابه پوښتنې چې د دې شرایطو ملکیت وي کولی شي ډله‌ییزې نمرې ترلاسه کړي."
+
+msgid "Question classification updated"
+msgstr "د پوښتنې طبقه‌بندي تازه شوه"
+
+msgid "Question scores updated"
+msgstr "د پوښتنو نمرې تازه شوې"
+
+msgid "Questions in test"
+msgstr "په ازموینه کې پوښتنې"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "احصایې په دې کورس او ناسته کې بشپړې، نمره‌شوې هڅې شمېري، د پوښتنې اوسنۍ اعظمي نمره کاروي. جزوي نمرې د بشپړې نمرې څخه کمې شمېرل کېږي."
+
+msgid "Antivirus scan report"
+msgstr "د انټي‌وایرس سکین راپور"
+
+msgid "Enable antivirus upload scanning"
+msgstr "د اپلوډ انټي‌وایرس سکین فعال کړئ"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "د خوندي اپلوډ لارو لپاره بریالی ClamAV سکین اړین کړئ. مخکې له دې چې دا تنظیم فعال کړئ ډیمون تنظیم کړئ. دا تنظیم د ټولو لاسرسي URL لپاره نړیوال دی."
+
+msgid "Infected"
+msgstr "ککړ شوی"
+
+msgid "Scan error"
+msgstr "د سکین تېروتنه"
+
+msgid "Threat"
+msgstr "ګواښ"
+
+msgid "Size (bytes)"
+msgstr "اندازه (بایټونه)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "صادرول تر ۱۰۰۰۰ مطابقت لرونکو سکینونو پورې شاملوي. نېټې په UTC کې دي."
+
+msgid "File upload rejected by antivirus."
+msgstr "د فایل اپلوډ د انټي‌وایرس لخوا رد شو."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "د فایل اپلوډ رد شو: د انټي‌وایرس سکین بشپړ نشو."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "د فایل اپلوډ رد شو: د انټي‌وایرس پلټنه شتون نلري."
+
+msgid "Session ID"
+msgstr "د ناستې پېژند"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "هر قطار یو سکین استازیتوب کوي، اړینه نه ده چې جلا اپلوډ وي."
+
+msgid "Total scans"
+msgstr "ټول سکینونه"
+
+msgid "No threat detected"
+msgstr "هیڅ ګواښ ونه موندل شو"
+
+msgid "HTTP upload"
+msgstr "HTTP اپلوډ"
+
+msgid "Resource storage"
+msgstr "د سرچینې ذخیره"
+
+msgid "Asset storage"
+msgstr "د شتمنۍ ذخیره"
+
+msgid "ZIP entry"
+msgstr "ZIP ننوتنه"
+
+msgid "SCORM package"
+msgstr "SCORM بسته"
+
+msgid "SCORM entry"
+msgstr "SCORM ننوتنه"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name))،<br /><br />تاسو د کورس ((course_title)) سند ترلاسه کړی دی.<br />دلته یې کتلی شئ: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "هغه زده‌کوونکي چې د سند لږترلږه نمره ({0}%) ته رسېدلي په شنه رنګ ښودل شوي دي."
+
+msgid "List by documents"
+msgstr "د اسنادو له مخې لړۍ"
+
+msgid "List by users"
+msgstr "د کاروونکو له مخې لړۍ"
+
+msgid "%s Completed"
+msgstr "%s بشپړ شوی"
+
+msgid "Received invitations"
+msgstr "ترلاسه شوې بلنې"
+
+msgid "Quick test: %s"
+msgstr "چټک ازموینه: %s"
+
+msgid "Quick test: Document"
+msgstr "چټک ازموینه: سند"
+
+msgid "Invitation history"
+msgstr "د بلنې تاریخچه"
+
+msgid "No invitation history found"
+msgstr "د بلنې هیڅ تاریخچه ونه موندل شوه"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "د بلنې تاریخچه هغه پیغامونه ثبتوي چې Chamilo منلي، نه د بریښنالیک تایید شوی تحویل."
+
+msgid "Additional email addresses"
+msgstr "اضافي بریښنالیک پتې"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "تر ۵۰ بهرنیو بریښنالیک پتو پورې دننه کړئ چې په کاما، سیمیکولون یا کرښه ماتې سره جلا شوي وي. موجوده بلنې بیا نه لیږل کېږي پرته له دې چې غوښتنه وشي."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "نوي نوم‌لیکن شوي زده‌کوونکي په اتومات ډول راوبلئ"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "نوي نوم‌لیکنې د مهالویش شوې سروې بلنې قوماندې لخوا پروسس کېږي کله چې سروې پرانیستې وي."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "ځینې بهرنۍ بلنې ونه لیږل شوې. د بریښنالیک تنظیم وګورئ او ناکام ترلاسه کوونکي بیا هڅه وکړئ."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "د زده‌کوونکي د غونډو په راپور کې د ګډون کالم"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "د زده‌کوونکي په راپور پاڼه کې، د غونډې د کورسونو لیست ته یو کالم اضافه کړئ ترڅو زده‌کوونکی د غونډې یوه کورس ته ګډون وکړي یا ترې لرې شي، یو کورس په یو وخت یا څو په یوځل."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "د زده‌کوونکي په راپور کې د غونډو د پرمختګ لنډیز"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "د زده‌کوونکي په راپور پاڼه کې، په هره غونډه کې اوسط پرمختګ، تیره اونۍ مصرف شوی وخت د صادرېدو وړ تفصیل سره، او د تېرو ۵۲ اونیو په اوږدو کې په اونۍ کې مصرف شوي وخت لنډیز ښکاره کړئ."
+
+msgid "Show the theoretical time of courses"
+msgstr "د کورسونو تیوریکي وخت ښکاره کړئ"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "د زده‌کوونکي په راپور پاڼه او د غونډې په لنډیز پاڼه کې، د هر کورس لپاره تمه شوی وخت د واقعي مصرف شوي وخت ترڅنګ ښکاره کړئ. تمه شوی وخت د کورس له اضافي ډګر څخه د 'theoretical_time' پېژندونکي سره لوستل کیږي، چې لومړی باید جوړ شي."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "اصلي محاسبه شوي متغیرات شتون نلري. که محاسبه بدله نه وي، موجود توپیرونه ساتل کیږي."
+
+msgid "Theoretical time"
+msgstr "تیوریکي وخت"
+
+msgid "Synthesis"
+msgstr "ترکیب"
+
+msgid "Average progress in sessions"
+msgstr "په غونډو کې اوسط پرمختګ"
+
+msgid "Time spent in courses last week"
+msgstr "تیره اونۍ په کورسونو کې مصرف شوی وخت"
+
+msgid "Session progress"
+msgstr "د غونډې پرمختګ"
+
+msgid "Weekly time spent summary"
+msgstr "د اونۍ مصرف شوي وخت لنډیز"
+
+msgid "Time report"
+msgstr "د وخت راپور"
+
+msgid "Starting access date"
+msgstr "د لاسرسي پیل نېټه"
+
+msgid "Ending access date"
+msgstr "د لاسرسي پای نېټه"
+
+msgid "Email preview"
+msgstr "د برېښنالیک مخکتنه"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "دا مخکتنه ستاسو د خپل ترلاسه کوونکي تفصیلات کاروي. لرې انځورونه او لینکونه غیر فعال دي."
+
+msgid "The email preview is unavailable."
+msgstr "د برېښنالیک مخکتنه شتون نلري."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "د ښوونکي خبرولو دمخه ټولې زده‌کړې لارې بشپړې کړئ."
+
+msgid "No teacher is available to receive the notification."
+msgstr "هیڅ ښوونکی د خبرتیا ترلاسه کولو لپاره شتون نلري."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "نوی کارن د زده‌کوونکي په توګه نوم‌لیکنه کړئ (اختیاري)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "کارن جوړ شو، خو ځینې نوم‌لیکنې بشپړې نشوې. د کورس او غونډې ګډونونه وګورئ."
+
+msgid "Enrollment-relative announcement"
+msgstr "د نوم‌لیکنې اړوند اعلان"
+
+msgid "Enrollment-relative announcements"
+msgstr "د نوم‌لیکنې اړوند اعلانونه"
+
+msgid "Add enrollment-relative announcement"
+msgstr "د نوم‌لیکنې اړوند اعلان اضافه کړئ"
+
+msgid "Days after enrollment"
+msgstr "د نوم‌لیکنې وروسته ورځې"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "پیغامونه د هر زده‌کوونکي د ثبت نېټې څخه مهالویش کیږي. هغه نېټې چې د اعلان جوړېدو دمخه دي، پرېښودل کیږي."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "د غونډې مودې دننه یو معتبر موضوع، پیغام او د ورځو شمېر دننه کړئ."
+
+msgid "Needs review"
+msgstr "بیاکتنې ته اړتیا لري"
+
+msgid "Delete announcement and delivery history"
+msgstr "اعلان او د رسولو تاریخچه ړنګه کړئ"
+
+msgid "Based on learner enrollment"
+msgstr "د زده‌کوونکي نوم‌لیکنې پر بنسټ"
+
+msgid "Browser local time"
+msgstr "د براوزر سیمه‌ییز وخت"
+
+msgid "Fixed-date announcements processed"
+msgstr "ثابتې نېټې اعلانونه پروسس شول"
+
+msgid "Invalid dispatch date."
+msgstr "ناسمه د لیږد نېټه."
+
+msgid "Reference date"
+msgstr "مرجع نېټه"
+
+msgid "Remove attachment"
+msgstr "ضمیمه لرې کړئ"
+
+msgid "Schedule type"
+msgstr "د مهالویش ډول"
+
+msgid "Send pending announcements"
+msgstr "پاتې اعلانونه ولیږئ"
+
+msgid "Send pending announcements for this session?"
+msgstr "د دې غونډې لپاره پاتې اعلانونه ولیږل شي؟"
+
+msgid "Some announcement deliveries need review."
+msgstr "ځینې د اعلان رسولو ته بیاکتنې اړتیا لري."
+
+msgid "Allow multiple files per submission"
+msgstr "په هر سپارنه کې څو فایلونه اجازه ورکړئ"
+
+msgid "Maximum number of submissions"
+msgstr "د سپارنو اعظمي شمېر"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "۰ معنی لري نامحدود. د پلیټفارم د یوې سپارنې تنظیم لومړیتوب لري."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "کارول شوې سپارنې: {0} له {1} څخه"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "تاسو د سپارنو اعظمي شمېر ته رسېدلي یاست."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "تر ۱۰ فایلونو پورې وټاکئ. څو فایلونه به په یوه ZIP آرشیف کې یوځای وسپارل شي."
+
+msgid "The file upload failed."
+msgstr "د فایل پورته کول ناکام شو."
+
+msgid "File type not allowed."
+msgstr "د فایل ډول اجازه نلري."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "د دې دندې لپاره څو فایلونه فعال ندي."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "د یوې سپارنې لپاره د ۲ او ۱۰ ترمنځ فایلونه وټاکئ."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "د کیمپس د اپلوډ پالیسۍ له مخې ZIP اپلوډونه اجازه نه لري."
+
+msgid "The submission archive could not be created."
+msgstr "د سپارنې آرشیف جوړ نشو."
+
+msgid "Enable training follow-up emails"
+msgstr "د روزنې د تعقیب برېښنالیکونه فعال کړئ"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "په دې لاسرسي URL کې تکراري د روزنې یادونې فعالې کړئ. د app:send-training-follow-ups امر جلا تنظیم کړئ. په ډیفالټ غیر فعال دی."
+
+msgid "Training follow-up interval (days)"
+msgstr "د روزنې د تعقیب وقفه (ورځې)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "د یادونو ترمنځ او د نوم‌لیکنې یا لاسرسي پیل وروسته د لومړۍ یادونې مخکې لږترلږه ورځې (۱ څخه تر ۳۶۵)."
+
+msgid "Training follow-up recipients"
+msgstr "د روزنې د تعقیب ترلاسه کوونکي"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "هغه زده‌کوونکي یاد کړئ چې ناتکمیل زده‌کړیزې لارې لري، کله چې تنظیم شوی وي پرته له صادر شوي سند، یا دواړه شرایط پوره کوي."
+
+msgid "Training follow-up email subject"
+msgstr "د روزنې د تعقیب برېښنالیک موضوع"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "د بیا کارونې وړ ساده متن برېښنالیک موضوع. د برېښنالیک بدن په څیر ورته ځای‌نیونکي ملاتړ کوي."
+
+msgid "Training follow-up email template"
+msgstr "د روزنې د تعقیب برېښنالیک ټیمپلیټ"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "د بیا کارونې وړ ساده متن برېښنالیک بدن. ځای‌نیونکي: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "سند نه دی صادر شوی"
+
+msgid "Either condition"
+msgstr "هر یو شرط"
+
+msgid "Question and answer forum"
+msgstr "د پوښتنې او ځواب فورم"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "زده‌کوونکي باید مخکې له دې چې نورو ځوابونو ته وګوري ځواب ورکړي. ځوابونه د ۳۰ دقیقو وروسته خلاصېږي."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "نور ځوابونه ستاسو د لومړي ځواب ۳۰ دقیقې وروسته خلاصېږي."
+
+msgid "Available at"
+msgstr "شته په"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "لومړی پوښتنې ته ځواب ورکړئ. نور ځوابونه د ۳۰ دقیقو وروسته خلاصېږي."
+
+msgid "The question and answer editing window has ended."
+msgstr "د پوښتنې او ځواب د سمون کړکۍ پای ته رسېدلې ده."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "زده‌کوونکو ته اجازه ورکړئ چې خپلې لیکنې سمې کړي که دوی باید په لومړیو ۳۰ دقیقو کې خپل ځوابونه بیاکتنه وکړای شي."
+
+msgid "Generate audio narration for each page"
+msgstr "د هرې پاڼې لپاره د آډیو کیسې تولید"
+
+msgid "Audio provider"
+msgstr "د آډیو چمتو کوونکی"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "د آډیو کیسه تر پنځو پاڼو او په هره پاڼه کې ۴۰۹۶ توري ملاتړ کوي. متن ټاکل شوي آډیو چمتو کوونکي ته لیږل کېږي."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "یو آډیو چمتو کوونکی او تر ډېره پنځه پاڼې وټاکئ."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "زده‌کړیزه لاره خوندي شوه، خو د آډیو کیسه ناتکمیله ده. تولید شوي: {0}. ورک: {1}."
+
+msgid "AI-generated narration"
+msgstr "د AI لخوا تولید شوې کیسه"
+
+msgid "Select words"
+msgstr "کلمې وټاکئ"
+
+msgid "Not marked"
+msgstr "نه نښه شوی"
+
+msgid "Word groups"
+msgstr "د کلمو ډلې"
+
+msgid "Text to classify"
+msgstr "د طبقه بندۍ لپاره متن"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "یوه ډله وټاکئ، بیا کلمې وټاکئ. د پاکولو لپاره بیا نښه شوې کلمه وټاکئ."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "په هره کرښه کې یوه ډله او یو ساده متن پاساژ دننه کړئ. د هر یوه بدلول د کلمو ټاکنې پاکوي."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "سم نښه شوې کلمې نمرې ګټي. ناسم نښه شوي ګمراه کوونکي نمرې کموي، تر صفر پورې."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "د ۱ او ۸ ترمنځ د کلمو ډلې تعریف کړئ، ۲ څخه تر ۳۰۰ کلمې دننه کړئ او لږترلږه یوه کلمه نښه کړئ."
+
+msgid "Identify and classify words in a text."
+msgstr "په متن کې کلمې وپیژنئ او طبقه بندي کړئ."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "دا د کلمو ټاکنې پوښتنه د عصري تمرین ایډیټر سره سم کړئ."
+
+msgid "Insert GeoGebra"
+msgstr "GeoGebra دننه کړئ"
+
+msgid "GeoGebra material URL"
+msgstr "د GeoGebra موادو URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "د GeoGebra موادو یو باوري URL دننه کړئ."
+
+msgid "Scratch example project"
+msgstr "د Scratch بېلګه پروژه"
+
+msgid "Scratch project"
+msgstr "Scratch پروژه"
+
+msgid "Preview Scratch project"
+msgstr "د Scratch پروژې مخکتنه"
+
+msgid "Open in Scratch"
+msgstr "په Scratch کې پرانیزئ"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "د Scratch دندې لپاره، په Enrich پوښتنه کې د عامه پروژې لینک اضافه کړئ او له زده‌کوونکو څخه وغواړئ چې د خپلې پروژې URL وسپاري."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "خپله پروژه په Scratch کې شریک کړئ او د ځواب په توګه یې عامه پروژې URL پیسټ کړئ."
+
+msgid "Alternative formats"
+msgstr "بدیل فارمټونه"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "د دې میډیا فایل بله نسخه اپلوډ کړئ. اصلي فایل به وساتل شي."
+
+msgid "Format label"
+msgstr "د فارمټ لیبل"
+
+msgid "Upload format"
+msgstr "د پورته کولو بڼه"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "د اصلي فایل بدلولو دمخه بدیل بڼې لرې کړئ."
+
+msgid "Require password change after administrator reset"
+msgstr "د مدیر له خوا د بیا تنظیم وروسته د پټنوم بدلول اړین دي"
+
+msgid "Temporary password validity (hours)"
+msgstr "د لنډمهاله پټنوم اعتبار (ساعتونه)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "کله چې مدیر په د کارن مدیریت فورمو یا CSV واردولو کې محلي پټنوم جوړ یا بیا تنظیم کړي، نو نوی پټنوم اړین دی."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "مثبت ارزښت د اداري محلي پټنوم جوړولو او بیا تنظیم لپاره لنډمهاله پټنومونه فعالوي. صفر پای ته رسېدل غیر فعالوي؛ جلا د نوي کولو تنظیم ممکن لا هم د پټنوم بدلول وغواړي."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "دا لنډمهاله پټنوم پای ته رسېدلی دی. له مدیر سره اړیکه ونیسئ یا د پټنوم بیا تنظیم غوښتنه وکړئ."
+
+msgid "Password change required."
+msgstr "د پټنوم بدلول اړین دي."
+
+msgid "Choose a password different from your temporary password."
+msgstr "له خپل لنډمهاله پټنوم څخه توپیر لرونکی پټنوم وټاکئ."
+
+msgid "Change your temporary password before continuing."
+msgstr "د دوام ورکولو دمخه خپل لنډمهاله پټنوم بدل کړئ."
+
+msgid "Require 2FA for these roles"
+msgstr "د دې رولونو لپاره 2FA اړین کړئ"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. دلته لیست شوي رولونه باید د پلیټفارم کارولو دمخه دوه فاکتوري تصدیق تنظیم کړي. د 2FA فعالول اړین دي. خالي پرېږدئ ترڅو 2FA اختیاري پاتې شي. د خدمت حسابونه په ښکاره توګه معاف کړئ."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "د اړینو 2FA رولونو لپاره ناسم JSON."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "د اړین 2FA تنظیم باید رولونه ولري او یوازې ملاتړ شوي کیلي."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "ناسم اړین 2FA رولونه یا د اختیار ډولونه."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "ناسم یا تکراري اړین 2FA رول."
+
+msgid "Invalid required 2FA exemption."
+msgstr "ناسمه اړینه 2FA معافیت."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "د رولونو لپاره د اړین کولو لپاره باید 2FA فعال وي."
+
+msgid "Your role requires two-factor authentication."
+msgstr "ستاسو رول دوه فاکتوري تصدیق ته اړتیا لري."
+
+msgid "Regenerate recovery codes"
+msgstr "د بیا رغونې کوډونه بیا تولید کړئ"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "ډېر ډېر د تصدیق هڅې. وروسته بیا هڅه وکړئ."
+
+msgid "Two-factor authentication"
+msgstr "دوه فاکتوري تصدیق"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "دا د بیا رغونې کوډونه په خوندي ځای کې خوندي کړئ. هر کوډ یوازې یو ځل کارول کیدی شي."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "ستاسو رول دوه فاکتوري تصدیق ته اړتیا لري. د دوام لپاره یې تنظیم کړئ."
+
+msgid "QR code for your authenticator app"
+msgstr "ستاسو د تصدیق اپلیکیشن لپاره QR کوډ"
+
+msgid "Manual setup key"
+msgstr "د لاسي تنظیم کیلي"
+
+msgid "Set up two-factor authentication before"
+msgstr "دوه فاکتوري تصدیق دمخه تنظیم کړئ"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "د بیا رغونې کوډونو بیا تولید ټول پخواني د بیا رغونې کوډونه باطلوي."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "د تصدیق کوډ یا د بیا رغونې کوډ دننه کړئ."
+
+msgid "Authentication code"
+msgstr "د تصدیق کوډ"
+
+msgid "Remind me later"
+msgstr "وروسته را په یاد کړه"
+
+msgid "Reset 2FA"
+msgstr "2FA بیا تنظیم کړئ"
+
+msgid "Two-factor authentication has been reset."
+msgstr "دوه فاکتوري تصدیق بیا تنظیم شو."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "د دوه فاکتوري تصدیق بیا تنظیم اوسنی تصدیق کوونکی، د بیا رغونې کوډونه او د یادولو نښې لرې کوي."
+
+msgid "Require re-enrolment"
+msgstr "بیا نوم لیکنه اړینه کړئ"
+
+msgid "Authentication code or recovery code"
+msgstr "د تصدیق کوډ یا د بیا رغونې کوډ"
+
+msgid "Set up two-factor authentication"
+msgstr "دوه فاکتوري تصدیق تنظیم کړئ"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "هغه کارنان چې د نوي رول تګلارې سره سمون لري به د دوه فاکتوري تصدیق تنظیمولو ته وویل شي."
+
+msgid "Course tool access rules"
+msgstr "د کورس وسیلې د لاسرسي قواعد"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "د کورس ID او د خصوصي مدیر لخوا مدیریت شوي د کارن اضافي ساحو له مخې د فورم لاسرسي لپاره اختیاري JSON قواعد. ځانګړي tool_access_ ساحې وکاروئ. ټول شرایط باید سمون ولري. د پلیټفارم مدیران معاف دي. د غیر فعالولو لپاره خالي پرېږدئ."
+
+msgid "Invalid course tool access rules."
+msgstr "د کورس وسیلې د لاسرسي ناسم قواعد."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "موجود کورس او د سم ډول خصوصي مدیر لخوا مدیریت شوی د وسیلې لاسرسي ساحه وکاروئ."
+
+msgid "You are not allowed to access this course tool."
+msgstr "تاسو ته د دې کورس وسیلې ته لاسرسی نه دی ورکړل شوی."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "زده کوونکو ته اجازه ورکړئ چې کله په خپل کورس کې په ښکاره توګه فعال وي د مجموعي مطالعې مشورې غوښتنه وکړي."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "زده کوونکو ته اجازه ورکړئ چې د خپل زده کوونکي بریالیتوب تحلیل غوښتنه وکړي"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "ښوونکو ته اجازه ورکړئ چې د زده کوونکو غوښتل شوي تحلیلونه ولولي. د محرمیت لپاره په ډیفالټ غیر فعال."
+
+msgid "Always"
+msgstr "تل"
+
+msgid "Analyse my progress"
+msgstr "زما پرمختګ تحلیل کړئ"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "کله چې مهالویش شوی پاکول فعال وي، د تحلیل منځپانګه د %s ورځو لپاره ساتل کیږي."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "د تحلیل منځپانګه تر هغه وخته ساتل کیږي چې تاسو یې ړنګه کړئ."
+
+msgid "Automatic"
+msgstr "اتوماتیک"
+
+msgid "Calendar day, week or month."
+msgstr "د جنتري ورځ، اونۍ یا میاشت."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "د هر زده‌کوونکي او د کورس شرایطو لپاره بشپړې شوې تحلیلونه په هر سهمي دوره کې. صفر نامحدود معنی لري."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "د اوسني پورټال ورځنی کارول (UTC). د ټوکن ټولیز ممکن د پاتې یا نه راپور شویو غوښتنو لپاره محافظه‌کارانه اټکلونه ولري."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "د تحلیل منځپانګې ساتلو ورځې. صفر تر ړنګولو پورې ساتلو معنی لري."
+
+msgid "Delete all my analyses"
+msgstr "زما ټول تحلیلونه ړنګ کړئ"
+
+msgid "Enable learner self-service analysis"
+msgstr "د زده‌کوونکي ځان‌خدمت تحلیل فعال کړئ"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "د زده‌کوونکي ځان‌خدمت تحلیل مخکې د کورس تحلیل‌گر فعال کړئ."
+
+msgid "Estimated requests"
+msgstr "اټکل شوې غوښتنې"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "د AI سره جوړ شوی. ممکن تېروتنې ولري. که څه ناسم ښکاري، له خپل ښوونکي سره خبرې وکړئ."
+
+msgid "High priority"
+msgstr "لوړ لومړیتوب"
+
+msgid "I understand"
+msgstr "زه پوهېږم"
+
+msgid "Learner analysis age threshold"
+msgstr "د زده‌کوونکي تحلیل د عمر حد"
+
+msgid "Learner analysis audience"
+msgstr "د زده‌کوونکي تحلیل مخاطب"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "د زده‌کوونکي تحلیل د انتظار دقیقې"
+
+msgid "Learner analysis monthly token budget"
+msgstr "د زده‌کوونکي تحلیل میاشتنی ټوکن بودجه"
+
+msgid "Learner analysis quota period"
+msgstr "د زده‌کوونکي تحلیل سهمي دوره"
+
+msgid "Learner analysis retention days"
+msgstr "د زده‌کوونکي تحلیل د ساتلو ورځې"
+
+msgid "Learner analysis usage"
+msgstr "د زده‌کوونکي تحلیل کارول"
+
+msgid "Learner-requested analyses"
+msgstr "د زده‌کوونکي غوښتل شوي تحلیلونه"
+
+msgid "Looking at your results…"
+msgstr "ستاسو پایلو ته ګورو…"
+
+msgid "Low priority"
+msgstr "ټیټ لومړیتوب"
+
+msgid "Maximum learner analyses"
+msgstr "د زده‌کوونکي اعظمي تحلیلونه"
+
+msgid "Medium priority"
+msgstr "منځنی لومړیتوب"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "د بشپړو شویو تحلیلونو ترمنځ لږترلږه تېرې شوې دقیقې."
+
+msgid "My learning coach"
+msgstr "زما د زده‌کړې روزونکی"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "اختیاري د هر پورټال ټوکن بودجه. کارول ممکن اټکل شي. صفر نامحدود معنی لري."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "په دې کورس کې شخصي تحلیلونه فعال نه دي."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "شخصي تحلیلونه هغه وخت ودرول شوي چې تاسو ازموینه اخلئ."
+
+msgid "Please accept the current privacy notice first."
+msgstr "مهرباني وکړئ لومړی اوسنی د محرمیت خبرتیا ومنئ."
+
+msgid "Prepare this course for learner analyses"
+msgstr "دا کورس د زده‌کوونکو تحلیلونو لپاره چمتو کړئ"
+
+msgid "Privacy notice"
+msgstr "د محرمیت خبرتیا"
+
+msgid "Quota period ends: %s"
+msgstr "د سهمي دورې پای: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "د خپلې زده‌کړې فعالیت نمونې پر بنسټ شخصي مطالعوي مشوره وغواړئ."
+
+msgid "Share learner analyses with teachers"
+msgstr "د زده‌کوونکو تحلیلونه له ښوونکو سره شریک کړئ"
+
+msgid "Study tips"
+msgstr "د مطالعې لارښوونې"
+
+msgid "Summary"
+msgstr "لنډیز"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "ستاسو د ادارې لخوا تنظیم شوی AI خدمت د فعالیت مجموعي شمېرې او د زده‌کړې لارې پرمختګ ترلاسه کوي. ستاسو نوم، برېښنالیک، فایلونه، ځوابونه یا د ښوونکي لارښوونې نه ترلاسه کوي."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "تحلیل بشپړ نشو. مهرباني وکړئ وروسته بیا هڅه وکړئ."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "تحلیل اوس مهال شتون نلري. مهرباني وکړئ وروسته بیا هڅه وکړئ یا له خپل ښوونکي څخه وپوښتئ."
+
+msgid "This course is prepared for learner analyses."
+msgstr "دا کورس د زده‌کوونکو تحلیلونو لپاره چمتو دی."
+
+msgid "Tokens"
+msgstr "ټوکنونه"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "ډېرې پایلې. لنډه نېټه وټاکئ."
+
+msgid "Topics to reinforce"
+msgstr "د پیاوړتیا موضوعات"
+
+msgid "Try again from %s"
+msgstr "له %s څخه بیا هڅه وکړئ"
+
+msgid "Unlimited analyses"
+msgstr "نامحدود تحلیلونه"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "د ځوان زده‌کوونکي پرامپټ په اتوماتیک ډول، تل یا هیڅکله وکاروئ."
+
+msgid "What you're doing well"
+msgstr "هغه څه چې تاسو ښه کوئ"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "تاسو کولی شئ خپل تحلیلونه له لاندې تاریخچې څخه ړنګ کړئ. د پایلې ړنګول ستاسو سهم نه بیا تنظیموي."
+
+msgid "You have used all your analyses for this period."
+msgstr "تاسو د دې دورې ټول تحلیلونه کارولي دي."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "تاسو یوازې یوه تحلیل ترلاسه کړه. مخکې له دې چې بله غوښتنه وکړئ، وړاندیز شوي راتلونکي ګامونه هڅه وکړئ."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "د ځوان زده‌کوونکي د عمر حد، د ۱ او ۱۸ ترمنځ."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "ستاسو تحلیلونه د کورس راپور له لارې ښوونکو سره نه شریکیږي."
+
+msgid "Your analysis is already being prepared…"
+msgstr "ستاسو تحلیل لا دمخه چمتو کیږي…"
+
+msgid "Your next steps"
+msgstr "ستاسو راتلونکي ګامونه"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "ستاسو ښوونکي لا تر اوسه دا کورس د شخصي تحلیلونو لپاره نه دی چمتو کړی."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "ستاسو ښوونکي ممکن هغه تحلیلونه وګوري چې تاسو د دې خبرتیا له منلو وروسته جوړ کړي."
+
+msgid "%s analyses remaining out of %s"
+msgstr "د %s څخه %s تحلیلونه پاتې دي"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "د پیغامونو ړنګول: %s له %s څخه"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "ړنګ شوي پیغامونه: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "ړنګ شوي پیغامونه: %s. ړنګول نه دي تایید شوي: %s. پاڼه تازه کړئ او بیا هڅه وکړئ."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "ستاسو له شبکې څخه ډېرې ډېرې ثبتولو هڅې شوې دي. مهرباني وکړئ وروسته بیا هڅه وکړئ."
@@ -44867,6 +46391,18 @@ msgstr "بیج د خوندي کولو لپاره چمتو دی"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "د خوندي کولو فعالولو لپاره یو انځور وټاکئ (اپلوډ یا Badge Studio)."
 
+msgid "Activities audit"
+msgstr "فعالیتونو پلټنه"
+
+msgid "Important activities"
+msgstr "مهم فعالیتونه"
+
+msgid "Data type"
+msgstr "د معلوماتو ډول"
+
+msgid "Reports catalog"
+msgstr "راپورونو کتلاګ"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "سرچینه"
@@ -44887,6 +46423,18 @@ msgstr "خوندي شوي د پیښې ارزښتونه حذف شوي دي. د ک
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP پتې پټې دي؛ د کلیدي کلمې لټون د پیښې ارزښتونه نه لري."
 
+msgid "Login attempts"
+msgstr "د داخل کېدنې هڅې"
+
+msgid "Simple IDS"
+msgstr "ساده IDS"
+
+msgid "Detection type"
+msgstr "پېژندنه ډول"
+
+msgid "All event types"
+msgstr "ټول پېښو ډولونه"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "وروستي ۱۰۰ ریکارډونه"
@@ -44902,6 +46450,18 @@ msgstr "د غوښتنې URLs، پیرامیټرونه او پیلوډونه د �
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP پتې پټې دي."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS اوس غیر فعال دی. په خپل .env کې IDS_ENABLED=true ټاکئ ترڅو سکېن فعال شي."
+
+msgid "Events by day (last 7 days)"
+msgstr "پېښې د ورځې له مخې (وروستۍ ۷ ورځې)"
+
+msgid "Events by type (last 30 days)"
+msgstr "پېښې د ډول له مخې (وروستۍ ۳۰ ورځې)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "غوره برید کوونکي IP (وروستۍ ۳۰ ورځې)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "ځانګړي IPs په ورځ (وروستي ۳۰ ورځې)"
 msgid "Failed attempts"
 msgstr "ناکامې هڅې"
 
+msgid "Failed"
+msgstr "ناکامه"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "ځانګړي IPs"
@@ -44945,8 +46508,14 @@ msgstr "دا حساب بې‌نوم کړئ؟ شخصي معلومات به په �
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "دا حساب ړنګ کړئ؟ حساب به د ړنګ شوي په توګه نښه شي، نه دایمي ړنګ."
 
+msgid "Remove legal agreement"
+msgstr "قانوني تړون لرې کړئ"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "قانوني تړون او د هغې د بېرته اخیستلو غوښتنه لرې کړئ؟ د حساب د لرې کولو نورې غوښتنې به وساتل شي."
+
+msgid "Request type"
+msgstr "غوښتنې ډول"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "د نورو پورټلونو سره شریک شوي کاروونکو غوښتنې یوازې نړیوالو مدیرانو ته محدودې دي."
@@ -44957,8 +46526,26 @@ msgstr "د هېرېدو حق"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "غوښتنه پروسس نشوه. ممکن بدل شوې وي یا عمل محدود وي."
 
+msgid "User consent list"
+msgstr "د کاروونکي رضایت لیست"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% فایل(ونه) نه شو لوستل کېدای (اجازې) او پریښودل شول."
+
 msgid "A full scan can take several minutes."
 msgstr "بشپړ سکین څو دقیقې نیولی شي."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "یو پخوانی سکین (په %date% پیل شوی) د بشپړېدو دمخه ودرول شو — پروسه نوره نه چلیږي. تاسو په خوندي ډول یو نوی پیل کولی شئ."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "اوس یو سکین روان دی (په %date% پیل شوی). یو بشپړ سکین څو دقیقې وخت نیسي؛ دا پاڼه په خوندي ډول بیا بارېدای شي ترڅو پرمختګ وګورئ."
+
+msgid "Alert history"
+msgstr "خبرتیا تاریخچه"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "خبرتیا اوس د ساتنې لپاره ودرول شوې ده. دا به په اتوماتيک ډول په %date% بیا پیل شي."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "ایا ډاډه یاست چې د ټاکل شوي کاروونکو پټنومونه بیا تنظیم کړئ؟"
@@ -44972,17 +46559,71 @@ msgstr "د دې عملیات بیا هڅه کولو دمخه اوسنی راپو
 msgid "Commonly used password detected"
 msgstr "عام کارول شوی پټنوم وموندل شو"
 
+msgid "Currently processing"
+msgstr "اوس پروسس کېدی شي"
+
+msgid "E-mail settings need to be configured"
+msgstr "د ایمیل ترتیبات تنظیم کیدو ته اړتیا لري"
+
+msgid "Establish new baseline"
+msgstr "نوې اساسي کرښه جوړول"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "هر سکین چې یو څه وموندل، حتی وروسته له دې چې انحراف حل شي یا نوې اساسي کرښه جوړه شي — د پورته راپور برعکس، یو پاک سکین یا بیا اساسي کول هیڅکله دا نه پاکوي."
+
+msgid "File integrity"
+msgstr "د فایل بشپړتیا"
+
+msgid "Files scanned"
+msgstr "سکین شوي فایلونه"
+
 msgid "Forced password reset"
 msgstr "جبري د پټنوم بیا تنظیم"
+
+msgid "Git remote changed"
+msgstr "Git ریموټ بدل شو"
 
 msgid "Invalid user IDs."
 msgstr "ناسم د کاروونکي IDs."
 
+msgid "Last scan"
+msgstr "وروستی سکین"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "د ټولو فعالو کاروونکو سکین لپاره دا ځای خالي پرېږدئ."
 
+msgid "No alert has been recorded yet."
+msgstr "تر اوسه هیڅ خبرتیا ثبت شوې نه ده."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "تر اوسه هیڅ اساسي کرښه نه وه: دا سکین یوه جوړه کړه. بدلونونه به له راتلونکي سکین څخه راپور شي."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "تر اوسه هیڅ بنسټ نه شته. لومړی سکین به یو جوړ کړي."
+
+msgid "No changes detected since the baseline."
+msgstr "له اساسي کرښې راهیسې هیڅ بدلون ونه موندل شو."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "تر اوسه هیڅ سکین نه دی چلول شوی. له دلته یو چل کړئ، یا د کمانډ لاین سره app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "د پاسورډ قوت ګورنونکي"
+
+msgid "Password to confirm pausing alerts"
+msgstr "د خبرتیاوو ودرولو لپاره د تصدیق پټنوم"
+
+msgid "Password to confirm the new baseline"
+msgstr "د نوې اساسي کرښې لپاره د تصدیق پټنوم"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "د ۱ ساعت لپاره خبرتیا ودرول (د ساتنې لپاره)"
+
+msgid "Pause for 1 hour"
+msgstr "د ۱ ساعت لپاره ودرول"
+
+msgid "Permissions changed"
+msgstr "اجازې بدلې شوې"
 
 msgid "Request password change"
 msgstr "د پټنوم د بدلون غوښتنه"
@@ -44990,20 +46631,44 @@ msgstr "د پټنوم د بدلون غوښتنه"
 msgid "Run a new scan"
 msgstr "نوی سکین پیل کړئ"
 
+msgid "Run a scan now"
+msgstr "اوس یو سکین چل کړئ"
+
 msgid "Run password strength scan"
 msgstr "د پټنوم د ځواک سکین پیل کړئ"
 
 msgid "Scanning passwords..."
 msgstr "پټنومونه سکین کیږي..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "د سکین مهالویش له یوې سیسټم crontab څخه، د بېلګې په توګه"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "ځینې کاروونکي پرېښودل شوي یا عملیات ناکام شو."
+
+msgid "Stop"
+msgstr "ځنډول"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "د Git لرې ترتیب (.git/config) بدل شوی دی. تصدیق کړئ چې دا متوقع و."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "سکین ژر ودرېد ځکه چې یو فرعي لارښود نه شو لوستل کېدای (د فایل اجازې وګورئ). لاندې پایلې ممکن نيمګړې وي."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "دا ننوتنه د نیولو په وخت کې ټوټه شوې وه؛ د بشپړ لیست لپاره CEF لاګ وګورئ."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "دا راپور نصب شوي فایلونه (هرڅه پرته له var/ او .git/، که څه هم .git/config لاهم د لرې کنټرول لپاره څارل کیږي) د یو باوري اساسي کرښې سره پرتله کوي، ترڅو غیر متوقع اضافه، بدلونونه یا حذفونه وموندل شي."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "دا راپور هغه فعال کاروونکي لیست کوي چې اوسنی پټنوم یې د عامو کارول شویو پټنومونو لیست سره سمون لري. پټنوم پخپله هیڅکله نه ښودل کیږي."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "دا سکین وخت نیولی شي ځکه چې د هر فعال کاروونکي پټنوم باید د عامو کارول شویو پټنومونو لیست سره وڅیړل شي. پټنومونه هیڅکله نه ښودل کیږي."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "دا به هر اوسنی فایل د سم په توګه باور کړي، په شمول هر غیر بیاکتل شوی بدلون. دوام ورکړئ؟"
 
 msgid "User IDs to scan"
 msgstr "د سکین لپاره د کاروونکو پېژندونه"
@@ -45017,8 +46682,17 @@ msgstr "تر اوسه هغه کاروونکي وموندل شول چې عام ک
 msgid "Verified users"
 msgstr "تایید شوي کاروونکي"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "تاسو کولی شئ لاندې وروستی راپور وګورئ. د سکین چلول، خبرتیا ودرول، یا نوې اساسي کرښه جوړول د نړیوال مدیر ته اړتیا لري."
+
+msgid "files"
+msgstr "فایلونه"
+
 msgid "Acronym"
 msgstr "لنډیز"
+
+msgid "The sum of all values must be 100"
+msgstr "د ټولو ارزښتونو مجموع باید ۱۰۰ وي"
 
 msgid "This grading model is in use."
 msgstr "دا د نمرې ورکولو ماډل په کار کې دی."
@@ -45071,6 +46745,9 @@ msgstr "د غوښتنې ناسم پیرامیټرونه."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "څوژبني HTML اسناد د AI ایډیټ کولو لخوا نه ملاتړ کیږي."
 
+msgid "Next"
+msgstr "بل"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "هیڅ عملي سپارښتنې یا د سند بدلونونه ونه موندل شول."
 
@@ -45091,6 +46768,9 @@ msgstr "د بیاکتنې په تمه"
 
 msgid "Preview available"
 msgstr "مخکتنه شتون لري"
+
+msgid "Previous"
+msgstr "پخوانی"
 
 msgid "Restore original version"
 msgstr "اصلي نسخه بیرته راوګرځوئ"
@@ -45115,6 +46795,12 @@ msgstr "لږ تر لږه یوه سپارښتنه وټاکئ."
 
 msgid "Selected recommendations"
 msgstr "ټاکل شوې سپارښتنې"
+
+msgid "Session"
+msgstr "غونډه"
+
+msgid "Status"
+msgstr "حالت"
 
 msgid "The AI analysis could not be completed."
 msgstr "د AI تحلیل بشپړ نشو."
@@ -45173,6 +46859,9 @@ msgstr "اصلي سند"
 msgid "Proposed document"
 msgstr "وړاندیز شوی سند"
 
+msgid "Open document"
+msgstr "د اسناد خلاصول"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "تحلیل د %limit% خپلواکو اسنادو تنظیم شوي حد ته ورسېد. نور اسناد ممکن شامل نه وي شوي."
 
@@ -45188,8 +46877,53 @@ msgstr "حالت: TXT (د متن پروسس)"
 msgid "Write your question for the AI..."
 msgstr "خپله پوښتنه د AI لپاره ولیکئ..."
 
+msgid "Navigation"
+msgstr "ګرځنده"
+
+msgid "Documents"
+msgstr "اسناد"
+
+msgid "AI analyzer"
+msgstr "AI تحلیلګر"
+
+msgid "Course homepage"
+msgstr "د کورس کور پاڼه"
+
+msgid "In progress"
+msgstr "د پرمختګ په حال کې"
+
+msgid "Added"
+msgstr "اضافه شو"
+
+msgid "Removed"
+msgstr "لرې شوی"
+
 msgid "Mode: unsupported"
 msgstr "حالت: نه ملاتړ کېږي"
+
+msgid "AI provider"
+msgstr "د مصنوعي ذکاوت چمتو کونکی"
+
+msgid "Prompt"
+msgstr "ترغیب"
+
+msgid "Answer"
+msgstr "ځواب"
+
+msgid "Student linking requests"
+msgstr "د زده کړېال سره د تړلو غوښتنې"
+
+msgid "Linked to student"
+msgstr "د زده کړېال سره تړل شوی"
+
+msgid "Student linking request accepted"
+msgstr "د زده کړېال سره د تړلو غوښتنه منل شوې"
+
+msgid "Student linking request rejected"
+msgstr "د زده‌کوونکي لینک غوښتنه رد شوه"
+
+msgid "Student link removed"
+msgstr "د زده‌کوونکي لینک لرې شو"
 
 msgid "This student linking request is no longer available."
 msgstr "د زده‌کوونکي د نښلولو دا غوښتنه نوره شتون نلري."
@@ -45197,26 +46931,167 @@ msgstr "د زده‌کوونکي د نښلولو دا غوښتنه نوره شت
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "دا زده‌کوونکی دمخه د بشري سرچینو مدیر سره نښلول شوی دی."
 
+msgid "Request linking to student"
+msgstr "د زده کړېال سره د تړلو غوښتنه"
+
+msgid "Request linking with student"
+msgstr "د زده‌کوونکي سره لینک غوښتنه"
+
+msgid "Link me to student"
+msgstr "ما له زده‌کوونکي سره لینک کړئ"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "هغه زده‌کوونکي غوره کړئ چې تاسو ورته لینک غواړئ، ترڅو مديران ستاسو غوښتنه وڅېړي او تایید کړي. په یاد ولرئ چې د سمې اداري پروسیجرونو تعقیب باید لومړی شوی وي ترڅو مدير ستاسو غوښتنه قانوني توګه ومني."
+
+msgid "Linking request added"
+msgstr "د تړلو غوښتنه اضافه شوه"
+
 msgid "No new linking requests were needed."
 msgstr "د نښلولو هیڅ نوې غوښتنې اړتیا نه وه."
 
 msgid "Select no more than 100 students at a time."
 msgstr "په یو وخت کې له ۱۰۰ څخه زیات زده‌کوونکي مه ټاکئ."
 
+msgid "Report role matrix"
+msgstr "د رول مټریکس راپور"
+
+msgid "Report permission categories"
+msgstr "د اجازې کټګورۍ راپور"
+
+msgid "Permission"
+msgstr "اجازه"
+
+msgid "Canonical URL"
+msgstr "کانونیکل URL"
+
+msgid "Legacy URL"
+msgstr "میراثي URL"
+
+msgid "Permission category"
+msgstr "د اجازې کټګوري"
+
+msgid "Teachers time report"
+msgstr "د ښوونکو وخت راپور"
+
+msgid "Excel export"
+msgstr "اکسل صادرول"
+
 msgid "Invalid date range."
 msgstr "د نیټې ناسمه لړۍ."
+
+msgid "Time spent between %s and %s"
+msgstr "%s او %s ترمنځ وخت"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "د ټولو کورسونو او سټشونو وخت راپور، د ښوونکي له مخې"
+
+msgid "Time report for course %s"
+msgstr "د کورس %s لپاره وخت راپور"
+
+msgid "Time report for session %s"
+msgstr "د %s د غونډې وخت راپور"
+
+msgid "Time report for teacher %s"
+msgstr "د ښوونکي %s وخت راپور"
+
+msgid "Tutor"
+msgstr "ښوونکی"
+
+msgid "Total time"
+msgstr "ټول وخت"
+
+msgid "Code"
+msgstr "کوډ"
+
+msgid "Tutor name"
+msgstr "د ښوونکي نوم"
+
+msgid "Time spent in portal"
+msgstr "د پورټل کې تېر شوی وخت"
+
+msgid "First login in platform"
+msgstr "لومړنۍ داخل کېدل په پلیټفارم کې"
+
+msgid "Latest login in platform"
+msgstr "وروستۍ داخل کېدل په پلیټفارم کې"
 
 msgid "Number of students"
 msgstr "د زده‌کوونکو شمېر"
 
+msgid "Number of works"
+msgstr "د کارونو شمېر"
+
+msgid "Last work"
+msgstr "وروستۍ کار"
+
+msgid "h"
+msgstr "س"
+
+msgid "Access denied"
+msgstr "لاسرسی رد شو"
+
+msgid "Add"
+msgstr "اضافه کول"
+
+msgid "An error occurred. Please try again."
+msgstr "یو خطا پېښ شو. مهرباني وکړئ بیا هڅه وکړئ."
+
+msgid "Back"
+msgstr "کیناستل"
+
+msgid "Cancel"
+msgstr "ناڅاپي"
+
+msgid "Category exists"
+msgstr "کټګوري شته"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "نمره‌لیک او د هغې اړوندې برخې وګورئ."
+
+msgid "Course"
+msgstr "کورس"
+
+msgid "Course list"
+msgstr "د کورس لیست"
+
+msgid "Depends on assessments"
+msgstr "ارزونو باندې تړلی"
+
+msgid "Detail"
+msgstr "تفصیل"
+
+msgid "Edit"
+msgstr "سمول"
+
+msgid "Gradebooks"
+msgstr "نموونز"
+
+msgid "Loading"
+msgstr "بار کېدل"
 
 msgid "Mandatory courses"
 msgstr "اجباري کورسونه"
 
+msgid "Minimum number of assessments to validate"
+msgstr "د تصدیق لپاره لږ تر لږه ارزونو شمېر"
+
+msgid "Name"
+msgstr "نوم"
+
 msgid "Name or course code"
 msgstr "نوم یا د کورس کوډ"
+
+msgid "No"
+msgstr "نه"
+
+msgid "No results found"
+msgstr "هیڅ پایلې ونه موندل شوې"
+
+msgid "Not found"
+msgstr "نه موندل شوی"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "په تړاوونو کې د تصدیق لپاره ارزونو شمېر"
 
 msgid "Other courses"
 msgstr "نور کورسونه"
@@ -45224,8 +47099,44 @@ msgstr "نور کورسونه"
 msgid "Other courses passed"
 msgstr "نور پاس شوي کورسونه"
 
+msgid "Passed"
+msgstr "بریالی شوی"
+
+msgid "Reset"
+msgstr "نوې کول"
+
+msgid "Save"
+msgstr "خوندي کول"
+
+msgid "Search"
+msgstr "څیړنه"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "اړین شمېر د ټاکل شوو اړوندو برخو څخه زیات دی."
+
+msgid "This gradebook has no dependency"
+msgstr "دا درجې کتاب هېڅ تړاو نلري"
+
+msgid "Update successful"
+msgstr "بېلګه بریالۍ شوه"
+
+msgid "Users"
+msgstr "استعمال کوونکي"
+
+msgid "Weight"
+msgstr "وزن"
+
+msgid "Yes"
+msgstr "هو"
+
+msgid "Special exports"
+msgstr "ځانګړي صادرات"
+
+msgid "Special create full backup"
+msgstr "ځانګړی بشپړ بېک اپ جوړ کړئ"
+
+msgid "Special let me select items"
+msgstr "ځانګړی زه غواړم عناصر وټاکم"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "دا ډېره درنه کړنلاره ده. دا د عادي کارونې ساعتونو څخه بهر پرمخ یوسئ."
@@ -45238,6 +47149,9 @@ msgstr "د ناستې ټاکل د بنسټیز کورس اسناد هم شامل
 
 msgid "No documents to export."
 msgstr "د صادرات لپاره هیڅ اسناد نشته."
+
+msgid "Create a backup"
+msgstr "بېک اپ جوړ کړئ"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "نیمه نمره: ځینې ځوابونه لا نه دي کتل شوي."
@@ -45317,6 +47231,12 @@ msgstr "دا تمرین هیڅ پوښتنه نلري چې په لاسي ډول �
 msgid "This exercise is locked by gradebook."
 msgstr "دا تمرین د نمره‌لیک لخوا بند شوی دی."
 
+msgid "Assign users to URLs from CSV"
+msgstr "د CSV څخه کارنان URL ته ټاکئ"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "د CSV فایل سره له URL څخه کارنان لرې کړئ"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "د CSV فایل پورته کړئ چې دوه کالمونه ولري: کارن‌نوم او url. هر url باید په https:// پیل شي او په / پای ته ورسیږي. موجوده ګمارنې به نه لرې کیږي."
 
@@ -45358,3 +47278,91 @@ msgstr "کرښه %s: کارن '%s' له '%s' څخه لرې شو."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "کرښه %s: کارن '%s' په بریالیتوب سره '%s' ته ګمارل شو."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack چینل"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "د دې کورس د خبرتیاوو لپاره د چینل ID (لکه C0123456789). د پلیټفارم چینل کارولو لپاره خالي پرېږدئ. لومړی Slack اپلیکیشن چینل ته بلنه ورکړئ."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "دا پاسورډ ډېر ساده دی. داسې پاسورډ وکاروئ لکه دا"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "دا نسخه به بیرته راوګرځول شي. اوسنی محتوا په تاریخچه کې پاتې کیږي."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "محتوا بدل شوې ده. پاڼه بیا بار کړئ او بیا هڅه وکړئ."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "یوازې HTML اسناد نسخې ساتي، د دوی له لومړي بدلون څخه."
+
+msgid "Initial content"
+msgstr "لومړنۍ محتوا"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "هغه سرچینې چې د عنوان یا محتوا بدلونونه لري. یوازې متن ساتل کیږي: نېټې، تنظیمات او د زده‌کوونکو کار نه شامل دي."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "له CSV څخه کورسونه URL ته وټاکئ"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "د CSV فایل سره کورسونه له URL څخه لرې کړئ"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "د دوو ستنو سره CSV فایل پورته کړئ: code او url. هر url باید په https:// پیل شي او په / پای ته ورسیږي. موجوده ټاکنې به نه لرې کیږي."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "د دوو ستنو سره CSV فایل پورته کړئ: code او url. هر url باید په https:// پیل شي او په / پای ته ورسیږي. یوازې موجوده ټاکنې به لرې کیږي."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "آیا تاسو ډاډه یاست چې غواړئ په ډله‌ییز ډول کورسونه له URL څخه لرې کړئ؟"
+
+msgid "Back to course assignment page"
+msgstr "د کورس ټاکنې پاڼې ته بیرته"
+
+msgid "Remove courses"
+msgstr "کورسونه لرې کړئ"
+
+msgid "Line %s: missing course code or URL."
+msgstr "کرښه %s: د کورس کوډ یا URL ورک دی."
+
+msgid "Line %s: course '%s' not found."
+msgstr "کرښه %s: کورس '%s' ونه موندل شو."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "کرښه %s: کورس '%s' لا دمخه '%s' ته ټاکل شوی دی."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "کرښه %s: کورس '%s' په بریالیتوب سره '%s' ته وټاکل شو."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "کرښه %s: کورس '%s' له '%s' څخه لرې شو."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "کرښه %s: د کورس او URL ترمنځ اړیکه ونه موندل شوه."
+
+msgid "Number of terms"
+msgstr "د اصطلاحاتو شمېر"
+
+msgid "Result (edit before import)"
+msgstr "پایله (د واردولو مخکې سمون)"
+
+msgid "Detected terms: %s"
+msgstr "موندل شوې اصطلاحات: %s"
+
+msgid "Restore default prompt"
+msgstr "اصلي پرامپټ بیرته راوګرځوئ"
+
+msgid "Errors"
+msgstr "تېروتنې"
+
+msgid "Terms"
+msgstr "اصطلاحات"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "د AI سره د ګلوسري وړاندیزونه جوړ کړئ، پایله بیاکتنه/سمون وکړئ، بیا یې د کورس ګلوسري ته وارد کړئ."
+

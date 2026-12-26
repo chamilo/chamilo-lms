@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\CoreBundle\Helpers;
 
+use Chamilo\CoreBundle\Doctrine\Dbal\SqlServerCascadePlatform;
 use Chamilo\CoreBundle\Doctrine\Schema\PortableSchemaListener;
 use Chamilo\CoreBundle\Doctrine\Type\PostgreSqlBooleanType;
 use Doctrine\DBAL\Connection;
@@ -71,7 +72,19 @@ final class PluginSchemaHelper
      */
     public static function createTable(Connection $connection, Table $table): void
     {
-        PortableSchemaListener::adapt(new Schema([$table]), $connection->getDatabasePlatform());
+        $platform = $connection->getDatabasePlatform();
+        $schema = new Schema([$table]);
+        PortableSchemaListener::adapt($schema, $platform);
+
+        // SchemaManager::createTable() would leave out the triggers that do the cascades on SQL Server.
+        if ($platform instanceof SqlServerCascadePlatform) {
+            foreach ($schema->toSql($platform) as $statement) {
+                $connection->executeStatement($statement);
+            }
+
+            return;
+        }
+
         $connection->createSchemaManager()->createTable($table);
     }
 

@@ -1263,6 +1263,9 @@ msgstr "Dugme za kraj vježbe"
 msgid "Hide question title"
 msgstr "Sakrij naslov pitanja"
 
+msgid "Hide question type"
+msgstr "Sakrij tip pitanja"
+
 msgid "Question selection type"
 msgstr "Tip odabira pitanja"
 
@@ -1382,6 +1385,9 @@ msgstr "Prikaz mjeseca"
 
 msgid "Weekly"
 msgstr "Sedmično"
+
+msgid "At once"
+msgstr "Odjednom"
 
 msgid "Daily"
 msgstr "Dnevno"
@@ -3674,6 +3680,9 @@ msgstr "Raspakiraj zip"
 
 msgid "Export as SCORM"
 msgstr "Izvezi kao SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Izvezi kao SCORM (offline)"
 
 msgid "All day"
 msgstr "Cijeli dan"
@@ -6386,6 +6395,9 @@ msgstr "Specijalno kreiraj potpuni backup"
 
 msgid "Special let me select items"
 msgstr "Specijalno dopusti mi odabir stavki"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Dokumenti koji su nacrti (nisu objavljeni) uključeni su u izvoz: njihovo ime datoteke završava sa (#) prije ekstenzije."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Dozvoli trenerima uređivanje unutar sesija kurseva"
@@ -14376,6 +14388,9 @@ msgstr "Vaš server mora pružiti sljedeće biblioteke da omogući sve značajke
 msgid "PHP version"
 msgstr "PHP verzija"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (kako web server pokreće PHP)"
+
 msgid "Support"
 msgstr "Podrška"
 
@@ -20591,6 +20606,9 @@ msgstr "Provjerite svoju e-poštu i slijedite upute."
 
 msgid "Link expired, please try again."
 msgstr "Link je istekao, molimo pokušajte ponovo."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Ovaj link je istekao. Koristite link iz najnovijeg obavještenja e-poštom."
 
 msgid "Instructions for the password change procedure"
 msgstr "Upute za proceduru promjene lozinke"
@@ -30117,6 +30135,12 @@ msgstr "Pošalji detalje pristupa korisniku e-mailom"
 msgid "Course sent to"
 msgstr "Kurs poslan na"
 
+msgid "Resend invitation"
+msgstr "Ponovo pošalji pozivnicu"
+
+msgid "Invitation resent to"
+msgstr "Pozivnica ponovo poslana na"
+
 msgid "An error occurred while sending the course."
 msgstr "Došlo je do greške prilikom slanja kursa."
 
@@ -32960,6 +32984,12 @@ msgstr "Prihvaćanjem ovog poziva, povezat ćete se sa korisnikom koji je poslao
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Prikazujem %d od približno %d rezultata za %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d stavki odgovara vašoj pretrazi."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Prikazano %d od %d rezultata za %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Prikazujem %d dostupnih rezultata za %s."
@@ -38352,6 +38382,9 @@ msgstr "Odaberite vrstu pitanja da biste kreirali pitanje."
 msgid "Click to preview"
 msgstr "Kliknite za pregled"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Pragovi moraju biti postavljeni da bi validacija pitanja radila."
+
 msgid "Hide preview"
 msgstr "Sakrij pregled"
 
@@ -41547,8 +41580,29 @@ msgstr "Ključ dodatnog polja korisnika koji se koristi pri pretraživanju i ime
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON konfiguracija za polja predfiltera pretrage."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Ovo bilježi migracije koje vaša baza podataka već sadrži i ostavlja novije na čekanju kako bi ih ažuriranje moglo izvršiti. Vaši podaci se ne mijenjaju."
+msgid "Fill in the migration history"
+msgstr "Popunite historiju migracija"
+
+msgid "Fill in the history"
+msgstr "Popunite historiju"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, koji pokreće ažuriranja Chamiloa, treba zapis u tabeli verzija za svaku migraciju primijenjenu na bazu podataka. Chamilo 2.0 i 3.0.0 kreirali su bazu bez tih zapisa, pa bi sljedeće ažuriranje pokušalo ponovo primijeniti svaku migraciju na vašu trenutnu bazu."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Struktura vaše baze već uključuje izmjene od %s migracija."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Izmjene od %s novijih migracija još nisu primijenjene."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Ova radnja dodaje %s nedostajućih zapisa u tabelu verzija. Te migracije se ne izvršavaju ponovo i vaši podaci se ne mijenjaju."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Nakon ove radnje, ažuriranje primjenjuje samo %s preostalih migracija."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Nakon ove radnje, vaša platforma je ažurirana i buduća ažuriranja rade normalno."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migracija zabilježeno. Vaša platforma se sada može ažurirati normalno."
@@ -41556,11 +41610,23 @@ msgstr "%s migracija zabilježeno. Vaša platforma se sada može ažurirati norm
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migracija zabilježeno, a %s je još na čekanju. Pokrenite ažuriranje da biste ih izvršili."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Nema historije migracije: kliknite da popravite (ili ažuriranja mogu pokvariti)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Historija migracija je prazna: popunite nedostajuće zapise"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Historija migracija je nekonzistentna: %s. Pregledajte je prije pokretanja ažuriranja"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migracija starijih od posljednje izvršene nije zabilježeno"
+
+msgid "%s records match no migration of this version"
+msgstr "%s zapisa ne odgovara nijednoj migraciji ove verzije"
 
 msgid "Migration history is recorded"
 msgstr "Historija migracija je zabilježena"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migracija na čekanju: izvršite ih iz komandne linije"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s je prisutan u korijenu projekta: obrišite ga da zatvorite krajnje tačke nadogradnje"
@@ -42965,10 +43031,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Dokaz nije mogao biti preuzet."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Primjer aktivnosti popunjavanja obrasca: izračunajte indeks tjelesne mase</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Starost</strong></td>            <td width=\"75%\" style=\"\">[25] godina</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Spol</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ili Ž)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Težina</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Visina</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indeks tjelesne mase</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Težina/Visina<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia članak</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Primjer aktivnosti popunjavanja obrasca: izračunajte indeks tjelesne mase</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Dob</strong></td>            <td width=\"75%\" style=\"\">[25] godina</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Spol</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ili Ž)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Težina</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Visina</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indeks tjelesne mase</strong></td>            <td style=\"vertical-align: top;\">[29] ITM =Težina/Visina<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> članak na Wikipediji</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Primjer aktivnosti popunjavanja obrasca: izračunajte indeks tjelesne mase</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Starost</strong></td>            <td width=\"75%\" style=\"\">[25] godina</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Spol</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ili Ž)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Težina</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Visina</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indeks tjelesne mase</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Težina/Visina<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia članak</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Primjer aktivnosti popunjavanja obrasca: izračunajte indeks tjelesne mase</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Dob</strong></td>            <td width=\"75%\" style=\"\">[25] godina</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Spol</strong></td>            <td style=\"\" text-align:=\"\">[M] (M ili Ž)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Težina</strong></td>            <td style=\"\" text-align:=\"\">95 kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Visina</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indeks tjelesne mase</strong></td>            <td style=\"vertical-align: top;\">[29] ITM =Težina/Visina<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> članak na Wikipediji</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Sakrij IP adresu iz izvještaja"
@@ -43176,6 +43242,1464 @@ msgstr "kurs"
 
 msgid "You have been enrolled in %s"
 msgstr "Upisani ste u %s"
+
+msgid "Delete CMS pages"
+msgstr "Obriši CMS stranice"
+
+msgid "The following page will be deleted:"
+msgstr "Sljedeća stranica će biti obrisana:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Stranice na različitim jezicima nisu automatski povezane. Odaberite samo povezane stranice."
+
+msgid "Select additional pages from other languages"
+msgstr "Odaberite dodatne stranice s drugih jezika"
+
+msgid "No other language pages were found in this category."
+msgstr "Nisu pronađene stranice na drugim jezicima u ovoj kategoriji."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Stranice na drugim jezicima nisu mogle biti učitane. I dalje možete obrisati samo trenutnu stranicu."
+
+msgid "Selected pages to delete:"
+msgstr "Odabrane stranice za brisanje:"
+
+msgid "Delete selected pages"
+msgstr "Obriši odabrane stranice"
+
+msgid "The following pages will be deleted:"
+msgstr "Sljedeće stranice će biti obrisane:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Najviše 100 stranica može biti obrisano odjednom."
+
+msgid "Chart color palette"
+msgstr "Paleta boja grafikona"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Otpremite .color datoteku da prilagodite boje grafikona u trenutnoj vizuelnoj temi."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Jedna boja po liniji: R,G,B,Alpha (RGB 0-255, Alpha 0-100; najviše 256 boja)."
+
+msgid "Custom chart palette"
+msgstr "Prilagođena paleta grafikona"
+
+msgid "Default chart palette"
+msgstr "Podrazumijevana paleta grafikona"
+
+msgid "Upload chart palette"
+msgstr "Otpremi paletu grafikona"
+
+msgid "Restore default palette"
+msgstr "Vrati podrazumijevanu paletu"
+
+msgid "Remove chart palette"
+msgstr "Ukloni paletu grafikona"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Vratiti podrazumijevanu paletu grafikona za ovu temu?"
+
+msgid "Chart palette uploaded"
+msgstr "Paleta grafikona otpremljena"
+
+msgid "Default chart palette restored"
+msgstr "Podrazumijevana paleta grafikona vraćena"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Odaberite .color datoteku manju od 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktivna vizuelna tema nema direktorij assets. Instalirajte datoteke teme ili odaberite drugu temu da otpremite paletu grafikona."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Odabir teme boja samo prikazuje njezine boje. Kliknite 'Odaberi kao trenutnu temu' da je aktivirate."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Palete grafikona i logotipi pripadaju aktivnoj vizuelnoj temi, a ne pregledanoj temi boja."
+
+msgid "Color theme (preview)"
+msgstr "Tema boja (pregled)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Skladište tema nije upisivo. Provjerite dozvole datoteka prije spremanja."
+
+msgid "The recording will be saved with the correction."
+msgstr "Snimka će biti sačuvana s ispravkom."
+
+msgid "Create linked exercise"
+msgstr "Kreiraj povezanu vježbu"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Pitanja će biti dijeljena između obje vježbe. Uređivanje dijeljenog pitanja utječe na obje vježbe. Nastaviti?"
+
+msgid "Linked exercise created"
+msgstr "Povezana vježba kreirana"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Moje datoteke: ukupna kvota skladišta po korisniku (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maksimalna ukupna veličina u MB ličnih datoteka svakog korisnika. 0 znači neograničeno. Ovo ne utječe na kvote kursa niti na pogodnosti BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: ukupna kvota skladišta po korisniku (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maksimalna ukupna veličina datoteka koje jedan korisnik učita na kursevima. 0 znači neograničeno. Primatelji ne troše dodatnu kvotu."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: ukupna kvota skladišta po kursu (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maksimalna ukupna veličina Dropbox datoteka za jedan kurs, uključujući sesije. 0 znači neograničeno. Odvojeno od kvote Dokumenti kursa."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox kvote skladišta su omogućene. Molimo učitajte datoteke iz novog Dropbox interfejsa."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Vaša Dropbox kvota skladišta je dostignuta. Obrišite neke poslane datoteke ili kontaktirajte administratora da poveća limit."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Dropbox kvota skladišta za ovaj kurs je dostignuta. Obrišite neke poslane datoteke ili kontaktirajte nastavnika ili administratora."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Ova datoteka premašuje maksimalnu dozvoljenu veličinu za Dropbox. Odaberite manju datoteku."
+
+msgid "Show maximum score per question during the test"
+msgstr "Prikaži maksimalni rezultat po pitanju tokom testa"
+
+msgid "Expired certificates"
+msgstr "Istekli certifikati"
+
+msgid "Disable account"
+msgstr "Onemogući nalog"
+
+msgid "Disable selected accounts"
+msgstr "Onemogući odabrane naloge"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Jeste li sigurni da želite onemogućiti odabrane naloge?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Onemogućeni korisnici se ne mogu prijaviti dok administrator ponovo ne aktivira njihov nalog."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Samo SVG (maksimalno 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Web ažuriranje mora privremeno pisati u cijelu Chamilo instalaciju na %s da zamijeni kod aplikacije. Dajte web serveru pravo pisanja samo za ažuriranje, zatim vratite ograničeno vlasništvo i dozvole. Ne koristite chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Primjer Linux naredbe (pregledajte prije pokretanja): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer zavisnosti su se promijenile ili nedostaje vendor/autoload.php. Web ažuriranje namjerno čuva vendor/ i ne može završiti ovo ažuriranje bez odgovarajućih PHP zavisnosti. Postavite ih odvojeno kao vlasnik deploymenta; ne pokrećite Composer kao korisnik web servera."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Pripremljeno ažuriranje ne sadrži kompajlirane frontend ulazne tačke. Koristite paket izdanja s public/build resursima; Yarn nije potreban na ispravno pakovanom produkcijskom serveru."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Paket ažuriranja zahtijeva dodatne korake deploymenta prije nego što se instalacija može smatrati završenom. Pregledajte upozorenja i instalirajte potpuni paket izdanja."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI koji koristi web ažuriranje nema mbstring ekstenziju (mb_ord, mb_strlen ili mb_detect_encoding). Instalirajte ili omogućite mbstring za CLI PHP verziju, provjerite php --ini i php -m, zatim ponovo pokušajte cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Privremene dozvole za ažuriranje"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Web server mora privremeno pisati u Chamilo kod da primijeni ovo ažuriranje. Pregledajte stvarnu putanju instalacije i nalog prije pokretanja naredbi. Nikada ne koristite chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Vrati dozvole nakon ažuriranja"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Ove naredbe koriste originalne vlasnike root i var direktorija snimljene pri prvoj provjeri apply-plan. Samo su primjeri: ne pokrećite rekurzivne promjene vlasništva na instalacijama s mješovitim vlasništvom datoteka. Po potrebi odvojeno vratite ACL-ove i režime datoteka."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Originalni snimak vlasništva nije mogao biti sačuvan. Ručno zabilježite vlasništvo prije promjene dozvola."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Koristite ove primjere naredbi samo ako je instalacija originalno imala ujednačeno vlasništvo. Vratite bilo koje mješovito vlasništvo ili ACL-ove iz vlastite sigurnosne kopije."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Migracije baze podataka mogu mijenjati bazu. Odaberite ih tek nakon potvrde sigurnosnih kopija i dozvola."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Ove naredbe mogu mijenjati keš ili bazu podataka. Potvrdite sigurnosne kopije prije nastavka."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Razumijem da migracije baze podataka mogu mijenjati bazu."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Radnje nakon primjene su blokirane jer su provjere spremnosti paketa izdanja pale. Riješite te greške i ponovo pregledajte provjere nakon primjene."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Uvoz je završen, ali dio sadržaja nije mogao biti vraćen: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM putanje učenja nisu uvezene. Da biste ih uvezli, omogućite SCORM uvoz unutar uvoza kursa u postavkama putanje učenja."
+
+msgid "Number of users by language"
+msgstr "Broj korisnika po jeziku"
+
+msgid "All languages"
+msgstr "Svi jezici"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Odaberite ZIP datoteku manju od 10 MB."
+
+msgid "Color theme imported"
+msgstr "Tema boja uvezena"
+
+msgid "Theme renamed"
+msgstr "Tema preimenovana"
+
+msgid "Delete color theme"
+msgstr "Obriši temu boja"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Trajno obrisati ovu temu? To je moguće samo kada se ne koristi."
+
+msgid "Theme deleted"
+msgstr "Tema obrisana"
+
+msgid "Import color theme ZIP"
+msgstr "Uvezi ZIP boja teme"
+
+msgid "New theme name"
+msgstr "Naziv nove teme"
+
+msgid "Import theme ZIP"
+msgstr "Uvezi ZIP teme"
+
+msgid "Export theme ZIP"
+msgstr "Izvezi ZIP teme"
+
+msgid "Rename theme"
+msgstr "Preimenuj temu"
+
+msgid "Delete theme"
+msgstr "Obriši temu"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certifikati kojima je istekao period važenja."
+
+msgid "External ID"
+msgstr "Eksterni ID"
+
+msgid "Generate TXT"
+msgstr "Generiši TXT"
+
+msgid "Generate XLSX"
+msgstr "Generiši XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Dozvoli pozivanje ne-prijatelja u društvene grupe"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Podrazumijevano (isključeno), administrator ili moderator društvene grupe može pozvati samo svoje prijatelje. Omogućite ovo da bi mogli pozvati bilo kojeg korisnika platforme."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Neki od odabranih korisnika ne mogu biti pozvani i preskočeni su"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Vaša prva poruka u ovoj niti mora sadržavati najmanje %d riječi (trenutno %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Vaše sljedeće poruke u ovoj niti moraju sadržavati najmanje %d riječi (trenutno %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Udio objava niti"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "AI analizator kursa je onemogućen za ovaj kurs."
+
+msgid "AI-assisted skills mapping"
+msgstr "Mapiranje vještina uz pomoć AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Dodaj odabrane vještine u referentni okvir i Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analiza kursa, molimo sačekajte…"
+
+msgid "Back to AI course analyzer"
+msgstr "Nazad na AI analizator kursa"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Sadržaj kursa i postojeće vještine mogu biti poslane vanjskom AI pružatelju. Nastavite samo ako je dijeljenje odobreno."
+
+msgid "Criteria"
+msgstr "Kriteriji"
+
+msgid "Existing skill"
+msgstr "Postojeća vještina"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Uskladite sadržaj kursa s postojećim vještinama ili predložite nove vještine na odobrenje administratoru."
+
+msgid "New skill"
+msgstr "Nova vještina"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Samo administrator platforme može kreirati nove vještine."
+
+msgid "Parent skill"
+msgstr "Nadređena vještina"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Pregledajte sve prijedloge prije dodavanja vještina. AI prijedlozi nikada automatski ne mijenjaju referentni okvir."
+
+msgid "Review suggested skills"
+msgstr "Pregled predloženih vještina"
+
+msgid "Suggest skills for this course"
+msgstr "Predloži vještine za ovaj kurs"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Odabrana sesija se koristi za analizu. Odobrene vještine se dodaju glavnom Gradebook-u kursa."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Možete pregledati prijedloge, ali nemate dozvolu za dodjelu vještina Gradebook-u."
+
+msgid "Invalid JSON syntax"
+msgstr "Neispravna JSON sintaksa"
+
+msgid "Conversations"
+msgstr "Razgovori"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Objavljena i arhivirana stabla su samo za čitanje. Za izmjene duplicirajte stablo, uredite novi nacrt i objavite ga. Objavljivanje novog stabla automatski arhivira prethodno objavljeno stablo za isti portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Koristite Pregled razgovora na bilo kojem stablu da pregledate njegove zapise razgovora, čak i kada je broj nula."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Preuzmite primjer datoteke, uredite pitanja i opcije, zatim je uvezite. Primjeri rade bez postojećeg projekta tiketa; po potrebi dodajte eskalaciju tiketa nakon uvoza."
+
+msgid "Download JSON example"
+msgstr "Preuzmi JSON primjer"
+
+msgid "Download CSV example"
+msgstr "Preuzmi CSV primjer"
+
+msgid "Page backgrounds"
+msgstr "Pozadine stranica"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Slike prikazane na dnu nekih stranica, ponavljane horizontalno. Otpremite PNG, JPEG ili WebP sliku (maksimalno 2 MB) da zamijenite jednu, ili je sakrijte."
+
+msgid "Uploaded image"
+msgstr "Otpremljena slika"
+
+msgid "Image of the theme"
+msgstr "Slika teme"
+
+msgid "Restore the image of the theme"
+msgstr "Vrati sliku teme"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Odaberite PNG, JPEG ili WebP sliku manju od 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Obrisati otpremljenu sliku i vratiti sliku teme?"
+
+msgid "Theme image restored"
+msgstr "Slika teme vraćena"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Stranica za prijavu (posjetioci koji nisu prijavljeni)"
+
+msgid "Interface of signed-in users"
+msgstr "Interfejs prijavljenih korisnika"
+
+msgid "Too many results. Please refine your search."
+msgstr "Previše rezultata. Molimo suzite pretragu."
+
+msgid "Password fortress: visual preview"
+msgstr "Tvrđava lozinke: vizuelni pregled"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Isprobajte primjer lozinke da istražite vizuelni indikator. Nemojte ovdje unositi stvarnu lozinku."
+
+msgid "Example password"
+msgstr "Primjer lozinke"
+
+msgid "Show or hide example password"
+msgstr "Prikaži ili sakrij primjer lozinke"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Samo ilustracija. Lozinke se ne šalju niti pohranjuju, a postojeća sigurnosna pravila i dalje važe."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Samo ilustracija. Konfigurisanu politiku lozinki nameće postojeća validacija obrasca."
+
+msgid "Unprotected"
+msgstr "Nezaštićeno"
+
+msgid "Fence"
+msgstr "Ograda"
+
+msgid "Palisade"
+msgstr "Palizada"
+
+msgid "Stone walls"
+msgstr "Kameni zidovi"
+
+msgid "Castle"
+msgstr "Dvorac"
+
+msgid "Fortified castle"
+msgstr "Utvrđeni dvorac"
+
+msgid "Visual guide only"
+msgstr "Samo vizuelni vodič"
+
+msgid "Treasure stolen"
+msgstr "Blago ukradeno"
+
+msgid "Attack blocked"
+msgstr "Napad blokiran"
+
+msgid "Automation"
+msgstr "Automatizacija"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigurišite radnje koje se izvršavaju kada se kurs otvori ili zatvori."
+
+msgid "Course opens now"
+msgstr "Kurs se sada otvara"
+
+msgid "Course ends now"
+msgstr "Kurs sada završava"
+
+msgid "Add action"
+msgstr "Dodaj radnju"
+
+msgid "Configured actions"
+msgstr "Konfigurisane radnje"
+
+msgid "No actions configured"
+msgstr "Nema konfigurisanih radnji"
+
+msgid "Make content visible"
+msgstr "Učini sadržaj vidljivim"
+
+msgid "Make content invisible"
+msgstr "Učini sadržaj nevidljivim"
+
+msgid "Send survey invitation"
+msgstr "Pošalji pozivnicu za anketu"
+
+msgid "Send certificates to students"
+msgstr "Pošalji certifikate studentima"
+
+msgid "Change course visibility"
+msgstr "Promijeni vidljivost kursa"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Izvršiti sada konfigurisane radnje kursa? Završene radnje se neće ponovo pokrenuti."
+
+msgid "Unable to load automation"
+msgstr "Nije moguće učitati automatizaciju"
+
+msgid "Automation action failed"
+msgstr "Radnja automatizacije nije uspjela"
+
+msgid "pending"
+msgstr "na čekanju"
+
+msgid "running"
+msgstr "u toku"
+
+msgid "success"
+msgstr "uspjeh"
+
+msgid "This action is already configured."
+msgstr "Ova radnja je već konfigurisana."
+
+msgid "Personality survey"
+msgstr "Anketa ličnosti"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Ankete ličnosti koriste kategorije preferencija i ne generišu ocjene."
+
+msgid "Personality categories"
+msgstr "Kategorije ličnosti"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definišite kategorije preferencija prije dodavanja pitanja o ličnosti. Svaka opcija odgovora mora pripadati kategoriji."
+
+msgid "Personality category"
+msgstr "Kategorija ličnosti"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Odaberite kategoriju ličnosti za svaku opciju odgovora. Anketa će prikazati profil preferencija, a ne ocjenu."
+
+msgid "Every personality option must have a valid category."
+msgstr "Svaka opcija ličnosti mora imati važeću kategoriju."
+
+msgid "Could not add category"
+msgstr "Nije moguće dodati kategoriju"
+
+msgid "Category choice"
+msgstr "Izbor kategorije"
+
+msgid "Most / least agreement"
+msgstr "Najveće / najmanje slaganje"
+
+msgid "Agreement scale"
+msgstr "Skala slaganja"
+
+msgid "Preference ranking"
+msgstr "Rangiranje preferencija"
+
+msgid "Survey type"
+msgstr "Tip ankete"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Rezultati preferencija su opisni, nisu ocjene niti klinička procjena."
+
+msgid "Preference score"
+msgstr "Rezultat preferencije"
+
+msgid "Your personality profile"
+msgstr "Vaš profil ličnosti"
+
+msgid "Personality profile — all learners"
+msgstr "Profil ličnosti — svi polaznici"
+
+msgid "Most like me"
+msgstr "Najviše liči na mene"
+
+msgid "Least like me"
+msgstr "Najmanje liči na mene"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Koristite strelice da rangirate ove opcije od najpoželjnije do najmanje poželjne."
+
+msgid "Select rating"
+msgstr "Odaberite ocjenu"
+
+msgid "Download configuration for debugging"
+msgstr "Preuzmi konfiguraciju za otklanjanje grešaka"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Preuzimanje isključuje povjerljive vrijednosti. Pregledajte datoteku prije dijeljenja."
+
+msgid "The selected file is empty."
+msgstr "Odabrana datoteka je prazna."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP prijenosi nisu dostupni na ovom serveru."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Odabrana ZIP datoteka nije važeća."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Odabrana ZIP datoteka ne sadrži nijednu nepraznu datoteku."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Nastavnici mogu koristiti JavaScript u WYSIWYG uređivačima"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Kada je onemogućeno, primijenite HTMLPurifier profil nastavnika na sadržaj koji je eksplicitno označen kao pouzdani HTML nastavnika. Skripte i nesigurni HTML atributi se uklanjaju s tih putanja. Ovo je globalna postavka za sve URL-ove pristupa."
+
+msgid "Already attempted"
+msgstr "Već pokušano"
+
+msgid "Show learners the time spent in the course"
+msgstr "Prikaži polaznicima vrijeme provedeno na kursu"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Sat vremena provedenog može se mijenjati po kursu"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Prikazuje, na svakoj stranici kursa uključujući putanje učenja, sat koji polaznicima pokazuje ukupno vrijeme provedeno na kursu, kako ga broji praćenje kursa. Radi dok je polaznik aktivan i staje nakon maksimalnog vremena neaktivnosti koje praćenje uzima u obzir."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Kada je omogućeno, nastavnici mogu u postavkama kursa odabrati da li njihov kurs prikazuje polaznicima vrijeme provedeno na kursu, umjesto da slijede postavku platforme."
+
+msgid "Access conditions before a test"
+msgstr "Uslovi pristupa prije testa"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Omogućava nastavnicima da zadrže test, npr. završni ispit, zatvorenim dok polaznik ne provede minimalno vrijeme na kursu i ne popuni obavezno polje profila."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Još ne ispunjavate uslove za početak ovog testa."
+
+msgid "Access conditions"
+msgstr "Uslovi pristupa"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Polaznik može započeti test tek kada su ovi uslovi ispunjeni. Nastavnici nisu obuhvaćeni."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Vrijeme provedeno na kursu, kako ga broje izvještaji kursa. 0 ne postavlja minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimalno vrijeme na kursu prije početka testa (u minutama)"
+
+msgid "Profile field required before starting the test"
+msgstr "Polje profila obavezno prije početka testa"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Polaznik može odabrati da ne popuni ovo polje"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Pitanje postavljeno polazniku, odgovor Da ili Ne. Ne pokreće test bez polja."
+
+msgid "Question asked before filling in the field"
+msgstr "Pitanje postavljeno prije popunjavanja polja"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Morate provesti još {0} na ovom kursu prije početka ovog testa."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Vrijeme provedeno na kursu: {0} od {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Vaš {0} je obavezan za početak ovog testa."
+
+msgid "Digits only"
+msgstr "Samo cifre"
+
+msgid "Please enter at least 3 digits."
+msgstr "Unesite najmanje 3 cifre."
+
+msgid "The value could not be saved."
+msgstr "Vrijednost nije mogla biti sačuvana."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Uslovi pristupa u JSON-u"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Sačuvani JSON nije važeći. Uredite ga ili sačuvajte gornja polja da ga zamijenite."
+
+msgid "Edit the JSON"
+msgstr "Uredi JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON uslova pristupa mora biti JSON objekat."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Omogućite dugme za CAS prijavu kada su server i URL portala ispravno konfigurisani."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Koristite false da onemogućite automatsko kreiranje, platform da koristite CAS atribute, ili extldap da koristite konfigurisani LDAP direktorij."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Odaberite CAS1, CAS2 (podrazumijevano) ili CAS3. TLS je uvijek obavezan. Stari SAML 1.1 protokol nije podržan."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Ažurirajte ime, prezime i e-poštu iz konfigurisanog LDAP direktorija preko verifikovanog LDAPS-a. Uloge i lozinke se nikada ne sinhronizuju putem CAS-a."
+
+msgid "User authentication method not allowed"
+msgstr "Metoda autentifikacije korisnika nije dozvoljena"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Dvofaktorska autentifikacija je obavezna za ovaj nalog."
+
+msgid "Migration completed with warnings"
+msgstr "Migracija završena s upozorenjima"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Zabilježeni su rješivi problemi s podacima:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Pregledajte pogođeni sadržaj prije upotrebe. Potpuni izvještaj je dostupan na serveru na:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Nije moguće sažeti probleme podataka migracije. Zamolite administratora servera da provjeri var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Preuzmite izvještaj o migraciji (potrebna prijava globalnog administratora)"
+
+msgid "Assign scores"
+msgstr "Dodijeli bodove"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Dodijeliti ove bodove odabranim pitanjima?"
+
+msgid "Below-full-score attempts"
+msgstr "Pokušaji ispod punog broja bodova"
+
+msgid "Edit classification"
+msgstr "Uredi klasifikaciju"
+
+msgid "Full-score attempts"
+msgstr "Pokušaji s punim brojem bodova"
+
+msgid "Occurrences"
+msgstr "Pojave"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Samo nekorištena pitanja s jednim odgovorom u vlasništvu ovog konteksta mogu primiti masovne bodove."
+
+msgid "Question classification updated"
+msgstr "Klasifikacija pitanja ažurirana"
+
+msgid "Question scores updated"
+msgstr "Bodovi pitanja ažurirani"
+
+msgid "Questions in test"
+msgstr "Pitanja u testu"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistika broji završene, ocijenjene pokušaje u ovom kursu i sesiji, koristeći trenutni maksimalni broj bodova pitanja. Djelomični bodovi se računaju kao ispod punog broja bodova."
+
+msgid "Antivirus scan report"
+msgstr "Izvještaj antivirusne skeniranja"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Omogući antivirusno skeniranje prilikom otpreme"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Zahtijevaj uspješno ClamAV skeniranje za zaštićene putanje otpreme. Konfigurišite daemon prije omogućavanja ove postavke. Ova postavka je globalna za sve URL-ove pristupa."
+
+msgid "Infected"
+msgstr "Zaraženo"
+
+msgid "Scan error"
+msgstr "Greška skeniranja"
+
+msgid "Threat"
+msgstr "Prijetnja"
+
+msgid "Size (bytes)"
+msgstr "Veličina (bajtovi)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Izvoz uključuje do 10000 odgovarajućih skeniranja. Datumi su u UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Otprema datoteke odbijena od strane antivirusa."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Otprema datoteke odbijena: antivirusno skeniranje nije moglo biti završeno."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Otprema datoteke odbijena: antivirusna revizija nije dostupna."
+
+msgid "Session ID"
+msgstr "ID sesije"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Svaki red predstavlja skeniranje, ne nužno zasebnu otpremu."
+
+msgid "Total scans"
+msgstr "Ukupno skeniranja"
+
+msgid "No threat detected"
+msgstr "Nije otkrivena prijetnja"
+
+msgid "HTTP upload"
+msgstr "HTTP otprema"
+
+msgid "Resource storage"
+msgstr "Skladište resursa"
+
+msgid "Asset storage"
+msgstr "Skladište sredstava"
+
+msgid "ZIP entry"
+msgstr "ZIP unos"
+
+msgid "SCORM package"
+msgstr "SCORM paket"
+
+msgid "SCORM entry"
+msgstr "SCORM unos"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Dobili ste certifikat kursa ((course_title)).<br />Možete ga pogledati ovdje: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Polaznici koji su dostigli minimalni bodovni prag za certifikat ({0}%) istaknuti su zelenom bojom."
+
+msgid "List by documents"
+msgstr "Lista po dokumentima"
+
+msgid "List by users"
+msgstr "Lista po korisnicima"
+
+msgid "%s Completed"
+msgstr "%s završeno"
+
+msgid "Received invitations"
+msgstr "Primljene pozivnice"
+
+msgid "Quick test: %s"
+msgstr "Brzi test: %s"
+
+msgid "Quick test: Document"
+msgstr "Brzi test: Dokument"
+
+msgid "Invitation history"
+msgstr "Historija pozivnica"
+
+msgid "No invitation history found"
+msgstr "Nije pronađena historija pozivnica"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Historija pozivnica bilježi poruke koje je Chamilo prihvatio, a ne potvrđenu isporuku e-pošte."
+
+msgid "Additional email addresses"
+msgstr "Dodatne adrese e-pošte"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Unesite do 50 vanjskih adresa e-pošte odvojenih zarezima, tačka-zarezima ili prijelomima redova. Postojeće pozivnice se ne šalju ponovo osim ako se to ne zatraži."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatski pozovi novo upisane polaznike"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nova upisivanja obrađuje zakazana naredba za pozivnice na ankete dok je anketa otvorena."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Neke vanjske pozivnice nisu mogle biti poslane. Provjerite konfiguraciju e-pošte i ponovo pokušajte za neuspjele primaoce."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Kolona pretplate u izvještaju o sesijama polaznika"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Na stranici izvještavanja polaznika dodajte kolonu na listu kurseva sesije kako biste polaznika pretplatili na kurs sesije ili ga odjavili, jedan kurs odjednom ili više odjednom."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sažetak napretka sesija u izvještaju polaznika"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Na stranici izvještavanja polaznika prikažite prosječni napredak u svakoj sesiji, vrijeme provedeno tokom prošle sedmice s detaljem koji se može izvesti, te sažetak vremena provedenog sedmično tokom posljednjih 52 sedmice."
+
+msgid "Show the theoretical time of courses"
+msgstr "Prikaži teorijsko vrijeme kurseva"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Prikažite očekivano vrijeme koje treba provesti u svakom kursu pored stvarno provedenog vremena, na stranici izvještavanja polaznika i na stranici sažetka sesije. Očekivano vrijeme se čita iz dodatnog polja kursa s identifikatorom 'theoretical_time', koje prvo mora biti kreirano."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Originalne izračunate varijable nisu dostupne. Postojeće varijacije se čuvaju ako je izračun nepromijenjen."
+
+msgid "Theoretical time"
+msgstr "Teorijsko vrijeme"
+
+msgid "Synthesis"
+msgstr "Sinteza"
+
+msgid "Average progress in sessions"
+msgstr "Prosječni napredak u sesijama"
+
+msgid "Time spent in courses last week"
+msgstr "Vrijeme provedeno na kursevima prošle sedmice"
+
+msgid "Session progress"
+msgstr "Napredak sesije"
+
+msgid "Weekly time spent summary"
+msgstr "Sažetak sedmično provedenog vremena"
+
+msgid "Time report"
+msgstr "Izvještaj o vremenu"
+
+msgid "Starting access date"
+msgstr "Datum početka pristupa"
+
+msgid "Ending access date"
+msgstr "Datum završetka pristupa"
+
+msgid "Email preview"
+msgstr "Pregled e-pošte"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Ovaj pregled koristi vaše vlastite podatke primaoca. Udaljene slike i linkovi su onemogućeni."
+
+msgid "The email preview is unavailable."
+msgstr "Pregled e-pošte nije dostupan."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Završite sve putanje učenja prije obavještavanja nastavnika."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Nema dostupnog nastavnika koji bi primio obavještenje."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Upišite novog korisnika kao polaznika (opcionalno)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Korisnik je kreiran, ali neke upise nije bilo moguće završiti. Provjerite pretplate na kurseve i sesije."
+
+msgid "Enrollment-relative announcement"
+msgstr "Obavještenje u odnosu na upis"
+
+msgid "Enrollment-relative announcements"
+msgstr "Obavještenja u odnosu na upis"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Dodaj obavještenje u odnosu na upis"
+
+msgid "Days after enrollment"
+msgstr "Dana nakon upisa"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Poruke se zakazuju od datuma registracije svakog polaznika. Datumi prije kreiranja obavještenja se preskaču."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Unesite važeći predmet, poruku i broj dana unutar trajanja sesije."
+
+msgid "Needs review"
+msgstr "Potrebna je provjera"
+
+msgid "Delete announcement and delivery history"
+msgstr "Izbriši obavještenje i historiju isporuke"
+
+msgid "Based on learner enrollment"
+msgstr "Na osnovu upisa polaznika"
+
+msgid "Browser local time"
+msgstr "Lokalno vrijeme preglednika"
+
+msgid "Fixed-date announcements processed"
+msgstr "Obrađena obavještenja s fiksnim datumom"
+
+msgid "Invalid dispatch date."
+msgstr "Nevažeći datum slanja."
+
+msgid "Reference date"
+msgstr "Referentni datum"
+
+msgid "Remove attachment"
+msgstr "Ukloni prilog"
+
+msgid "Schedule type"
+msgstr "Tip rasporeda"
+
+msgid "Send pending announcements"
+msgstr "Pošalji na čekanju obavještenja"
+
+msgid "Send pending announcements for this session?"
+msgstr "Pošalji na čekanju obavještenja za ovu sesiju?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Neke isporuke obavještenja trebaju provjeru."
+
+msgid "Allow multiple files per submission"
+msgstr "Dozvoli više datoteka po predaji"
+
+msgid "Maximum number of submissions"
+msgstr "Maksimalni broj predaja"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 znači neograničeno. Postavka platforme za jednu predaju ima prednost."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Iskorištene predaje: {0} od {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Dostigli ste maksimalni broj predaja."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Odaberite do 10 datoteka. Više datoteka bit će predato zajedno kao jedna ZIP arhiva."
+
+msgid "The file upload failed."
+msgstr "Otpremanje datoteke nije uspjelo."
+
+msgid "File type not allowed."
+msgstr "Tip datoteke nije dozvoljen."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Višestruke datoteke nisu omogućene za ovaj zadatak."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Odaberite između 2 i 10 datoteka za jednu predaju."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP otpremanja nisu dozvoljena prema politici otpremanja kampusa."
+
+msgid "The submission archive could not be created."
+msgstr "Arhiva predaje nije mogla biti kreirana."
+
+msgid "Enable training follow-up emails"
+msgstr "Omogući e-poruke za praćenje obuke"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Omogući ponavljajuće podsjetnike za obuku na ovom URL-u pristupa. Zasebno konfigurirajte naredbu app:send-training-follow-ups. Podrazumijevano isključeno."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval praćenja obuke (dani)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimalni broj dana između podsjetnika i prije prvog podsjetnika nakon upisa ili početka pristupa (1 do 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Primaoci praćenja obuke"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Podsjetite polaznike s nepotpunim putanjama učenja, bez izdatog certifikata kada je konfigurirano, ili koji ispunjavaju bilo koji od uslova."
+
+msgid "Training follow-up email subject"
+msgstr "Predmet e-poruke za praćenje obuke"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Ponovljivi predmet e-poruke u običnom tekstu. Podržava iste rezervirane oznake kao i tijelo e-poruke."
+
+msgid "Training follow-up email template"
+msgstr "Predložak e-poruke za praćenje obuke"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Ponovljivo tijelo e-poruke u običnom tekstu. Rezervirane oznake: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certifikat nije izdat"
+
+msgid "Either condition"
+msgstr "Bilo koji uslov"
+
+msgid "Question and answer forum"
+msgstr "Forum pitanja i odgovora"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Polaznici moraju odgovoriti prije pregleda drugih odgovora. Odgovori se otključavaju nakon 30 minuta."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Ostali odgovori se otključavaju 30 minuta nakon vašeg prvog odgovora."
+
+msgid "Available at"
+msgstr "Dostupno u"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Prvo odgovorite na pitanje. Ostali odgovori se otključavaju nakon 30 minuta."
+
+msgid "The question and answer editing window has ended."
+msgstr "Prozor za uređivanje pitanja i odgovora je završen."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Dozvolite polaznicima da uređuju svoje objave ako trebaju moći revidirati odgovore tokom prvih 30 minuta."
+
+msgid "Generate audio narration for each page"
+msgstr "Generiši audio naraciju za svaku stranicu"
+
+msgid "Audio provider"
+msgstr "Pružatelj audija"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Audio naracija podržava do pet stranica i 4096 znakova po stranici. Tekst se šalje odabranom pružatelju audija."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Odaberite pružatelja audija i najviše pet stranica."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Put učenja je sačuvan, ali audio naracija nije potpuna. Generisano: {0}. Nedostaje: {1}."
+
+msgid "AI-generated narration"
+msgstr "AI-generisana naracija"
+
+msgid "Select words"
+msgstr "Odaberi riječi"
+
+msgid "Not marked"
+msgstr "Nije označeno"
+
+msgid "Word groups"
+msgstr "Grupe riječi"
+
+msgid "Text to classify"
+msgstr "Tekst za klasifikaciju"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Odaberite grupu, zatim odaberite riječi. Ponovo odaberite označenu riječ da je poništite."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Unesite jednu grupu po liniji i odlomak običnog teksta. Promjena bilo čega briše odabire riječi."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Ispravno označene riječi donose bodove. Pogrešno označeni ometači oduzimaju bodove, do nule."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definišite između 1 i 8 grupa riječi, unesite 2 do 300 riječi i označite barem jednu riječ."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifikujte i klasifikujte riječi u tekstu."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Uredite ovo pitanje odabira riječi pomoću modernog uređivača vježbi."
+
+msgid "Insert GeoGebra"
+msgstr "Umetni GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL GeoGebra materijala"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Unesite važeći URL GeoGebra materijala."
+
+msgid "Scratch example project"
+msgstr "Primjer Scratch projekta"
+
+msgid "Scratch project"
+msgstr "Scratch projekat"
+
+msgid "Preview Scratch project"
+msgstr "Pregled Scratch projekta"
+
+msgid "Open in Scratch"
+msgstr "Otvori u Scratchu"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Za Scratch zadatak dodajte javni link projekta u Obogati pitanje i zatražite od polaznika da predaju URL vlastitog projekta."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Podijelite svoj projekat na Scratchu i zalijepite javni URL projekta kao odgovor."
+
+msgid "Alternative formats"
+msgstr "Alternativni formati"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Otpremite drugu verziju ove medijske datoteke. Originalna datoteka će biti zadržana."
+
+msgid "Format label"
+msgstr "Oznaka formata"
+
+msgid "Upload format"
+msgstr "Format za učitavanje"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Uklonite alternativne formate prije zamjene originalne datoteke."
+
+msgid "Require password change after administrator reset"
+msgstr "Zahtijevaj promjenu lozinke nakon administratorskog resetovanja"
+
+msgid "Temporary password validity (hours)"
+msgstr "Važenje privremene lozinke (sati)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Zahtijevaj novu lozinku nakon što administrator kreira ili resetuje lokalnu lozinku u formularima za administraciju korisnika ili CSV uvozu."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Pozitivna vrijednost omogućava privremene lozinke za administrativno kreiranje i resetovanje lokalnih lozinki. Nula onemogućava istek; zasebna postavka obnove i dalje može zahtijevati promjenu lozinke."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Ova privremena lozinka je istekla. Kontaktirajte administratora ili zatražite resetovanje lozinke."
+
+msgid "Password change required."
+msgstr "Potrebna je promjena lozinke."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Odaberite lozinku različitu od privremene lozinke."
+
+msgid "Change your temporary password before continuing."
+msgstr "Promijenite privremenu lozinku prije nastavka."
+
+msgid "Require 2FA for these roles"
+msgstr "Zahtijevaj 2FA za ove uloge"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Uloge navedene ovdje moraju podesiti dvofaktorsku autentifikaciju prije korištenja platforme. Zahtijeva Omogući 2FA. Ostavite prazno da 2FA ostane opcionalan. Eksplicitno izuzmite servisne račune."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Nevažeći JSON za uloge s obaveznim 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Konfiguracija obaveznog 2FA mora sadržavati uloge i samo podržane ključeve."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Nevažeće uloge za obavezni 2FA ili tipovi opcija."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Nevažeća ili duplicirana uloga za obavezni 2FA."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Nevažeći izuzetak za obavezni 2FA."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Omogući 2FA mora biti uključeno da bi se zahtijevao za uloge."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Vaša uloga zahtijeva dvofaktorsku autentifikaciju."
+
+msgid "Regenerate recovery codes"
+msgstr "Ponovo generiši kodove za oporavak"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Previše pokušaja autentifikacije. Pokušajte ponovo kasnije."
+
+msgid "Two-factor authentication"
+msgstr "Dvofaktorska autentifikacija"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Sačuvajte ove kodove za oporavak na sigurnom mjestu. Svaki kod se može koristiti samo jednom."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Vaša uloga zahtijeva dvofaktorsku autentifikaciju. Podesite je da nastavite."
+
+msgid "QR code for your authenticator app"
+msgstr "QR kod za aplikaciju autentifikatora"
+
+msgid "Manual setup key"
+msgstr "Ključ za ručno podešavanje"
+
+msgid "Set up two-factor authentication before"
+msgstr "Podesite dvofaktorsku autentifikaciju prije"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Ponovno generisanje kodova za oporavak poništava sve prethodne kodove za oporavak."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Unesite autentifikacijski kod ili kod za oporavak."
+
+msgid "Authentication code"
+msgstr "Autentifikacijski kod"
+
+msgid "Remind me later"
+msgstr "Podsjeti me kasnije"
+
+msgid "Reset 2FA"
+msgstr "Resetuj 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Dvofaktorska autentifikacija je resetovana."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetovanje dvofaktorske autentifikacije uklanja trenutni autentifikator, kodove za oporavak i tokene zapamti-me."
+
+msgid "Require re-enrolment"
+msgstr "Zahtijevaj ponovnu prijavu"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentifikacijski kod ili kod za oporavak"
+
+msgid "Set up two-factor authentication"
+msgstr "Podesite dvofaktorsku autentifikaciju"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Korisnici koji odgovaraju novoj politici uloga bit će zamoljeni da podese dvofaktorsku autentifikaciju."
+
+msgid "Course tool access rules"
+msgstr "Pravila pristupa alatima kursa"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Opcionalna JSON pravila za pristup forumu prema ID-u kursa i privatnim dodatnim poljima korisnika kojima upravlja administrator. Koristite namjenska polja tool_access_. Svi uslovi moraju odgovarati. Administratori platforme su izuzeti. Ostavite prazno da onemogućite."
+
+msgid "Invalid course tool access rules."
+msgstr "Nevažeća pravila pristupa alatima kursa."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Koristite postojeći kurs i privatno polje pristupa alatu kojim upravlja administrator, ispravnog tipa."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Nije vam dozvoljen pristup ovom alatu kursa."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Dozvoli polaznicima da zatraže agregirani savjet o učenju kada je to eksplicitno omogućeno u njihovom kursu."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Dozvoli polaznicima da zatraže vlastitu analizu uspjeha studenta"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Dozvoli nastavnicima da čitaju analize koje su zatražili polaznici. Podrazumijevano onemogućeno zbog privatnosti."
+
+msgid "Always"
+msgstr "Uvijek"
+
+msgid "Analyse my progress"
+msgstr "Analiziraj moj napredak"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Sadržaj analize se zadržava %s dana kada je omogućeno zakazano čišćenje."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Sadržaj analize se zadržava dok ga ne obrišete."
+
+msgid "Automatic"
+msgstr "Automatski"
+
+msgid "Calendar day, week or month."
+msgstr "Kalendarski dan, sedmica ili mjesec."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Završene analize po učeniku i kontekstu kursa po periodu kvote. Nula znači neograničeno."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Dnevna potrošnja za trenutni portal (UTC). Ukupni broj tokena može uključivati konzervativne procjene za zahtjeve na čekanju ili neprijavljene zahtjeve."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Broj dana zadržavanja sadržaja analize. Nula znači čuvati dok se ne obriše."
+
+msgid "Delete all my analyses"
+msgstr "Obriši sve moje analize"
+
+msgid "Enable learner self-service analysis"
+msgstr "Omogući učeniku samostalnu analizu"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Omogućite analizator kursa prije samostalne analize učenika."
+
+msgid "Estimated requests"
+msgstr "Procijenjeni zahtjevi"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Generisano uz pomoć AI. Može sadržavati greške. Ako nešto izgleda pogrešno, razgovarajte s nastavnikom."
+
+msgid "High priority"
+msgstr "Visoki prioritet"
+
+msgid "I understand"
+msgstr "Razumijem"
+
+msgid "Learner analysis age threshold"
+msgstr "Prag starosti za analizu učenika"
+
+msgid "Learner analysis audience"
+msgstr "Ciljna publika analize učenika"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Minute pauze između analiza učenika"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Mjesečni budžet tokena za analizu učenika"
+
+msgid "Learner analysis quota period"
+msgstr "Period kvote za analizu učenika"
+
+msgid "Learner analysis retention days"
+msgstr "Dani zadržavanja analize učenika"
+
+msgid "Learner analysis usage"
+msgstr "Potrošnja analize učenika"
+
+msgid "Learner-requested analyses"
+msgstr "Analize zatražene od učenika"
+
+msgid "Looking at your results…"
+msgstr "Pregledavam vaše rezultate…"
+
+msgid "Low priority"
+msgstr "Niski prioritet"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimalan broj analiza učenika"
+
+msgid "Medium priority"
+msgstr "Srednji prioritet"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimalan broj proteklih minuta između završenih analiza."
+
+msgid "My learning coach"
+msgstr "Moj trener učenja"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Opcionalni budžet tokena po portalu. Potrošnja može biti procijenjena. Nula znači neograničeno."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Lične analize nisu omogućene na ovom kursu."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Lične analize su pauzirane dok polažete test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Prvo prihvatite važeću obavijest o privatnosti."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Pripremite ovaj kurs za analize učenika"
+
+msgid "Privacy notice"
+msgstr "Obavijest o privatnosti"
+
+msgid "Quota period ends: %s"
+msgstr "Period kvote završava: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Zatražite lične savjete za učenje na osnovu uzorka vaše aktivnosti učenja."
+
+msgid "Share learner analyses with teachers"
+msgstr "Dijelite analize učenika s nastavnicima"
+
+msgid "Study tips"
+msgstr "Savjeti za učenje"
+
+msgid "Summary"
+msgstr "Sažetak"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "AI usluga koju je konfigurirala vaša institucija prima agregirane brojeve aktivnosti i napredak na putu učenja. Ne prima vaše ime, e-poštu, datoteke, odgovore niti upute nastavnika."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analiza nije mogla biti završena. Pokušajte ponovo kasnije."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analiza trenutno nije dostupna. Pokušajte ponovo kasnije ili pitajte nastavnika."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Ovaj kurs je pripremljen za analize učenika."
+
+msgid "Tokens"
+msgstr "Tokeni"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Previše rezultata. Odaberite kraći raspon datuma."
+
+msgid "Topics to reinforce"
+msgstr "Teme za ponavljanje"
+
+msgid "Try again from %s"
+msgstr "Pokušajte ponovo od %s"
+
+msgid "Unlimited analyses"
+msgstr "Neograničene analize"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Automatski, uvijek ili nikad koristiti prompt za mlađe učenike."
+
+msgid "What you're doing well"
+msgstr "Šta vam ide dobro"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Možete obrisati svoje analize iz historije ispod. Brisanje rezultata ne resetuje vašu kvotu."
+
+msgid "You have used all your analyses for this period."
+msgstr "Iskoristili ste sve analize za ovaj period."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Upravo ste primili analizu. Isprobajte predložene sljedeće korake prije nego zatražite drugu."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Prag starosti mladog učenika, između 1 i 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Vaše analize se ne dijele s nastavnicima putem izvještavanja o kursu."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Vaša analiza se već priprema…"
+
+msgid "Your next steps"
+msgstr "Vaši sljedeći koraci"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Vaš nastavnik još nije pripremio ovaj kurs za lične analize."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Vaši nastavnici mogu vidjeti analize kreirane nakon što prihvatite ovo obavještenje."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Preostalo %s analiza od %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Brisanje poruka: %s od %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Obrisane poruke: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Obrisane poruke: %s. Brisanje nije potvrđeno: %s. Osvježite i pokušajte ponovo."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Previše pokušaja registracije s vaše mreže. Pokušajte ponovo kasnije."
@@ -44867,6 +46391,18 @@ msgstr "Bedž je spreman za spremanje"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Odaberite sliku (upload ili Badge Studio) da omogućite spremanje."
 
+msgid "Activities audit"
+msgstr "Revizija aktivnosti"
+
+msgid "Important activities"
+msgstr "Važne aktivnosti"
+
+msgid "Data type"
+msgstr "Tip podataka"
+
+msgid "Reports catalog"
+msgstr "Katalog izvještaja"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resurs"
@@ -44887,6 +46423,18 @@ msgstr "Zaštićene vrijednosti događaja su izostavljene. Pretraga po ključnim
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP adrese su skrivene; pretraga po ključnim riječima isključuje vrijednosti događaja."
 
+msgid "Login attempts"
+msgstr "Pokušaji prijave"
+
+msgid "Simple IDS"
+msgstr "Jednostavan IDS"
+
+msgid "Detection type"
+msgstr "Tip detekcije"
+
+msgid "All event types"
+msgstr "Svi tipovi događaja"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Najnovijih 100 zapisa"
@@ -44902,6 +46450,18 @@ msgstr "URL-ovi zahtjeva, parametri i payloadi su izostavljeni radi zaštite osj
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP adrese su skrivene."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS je trenutno onemogućen. Postavite IDS_ENABLED=true u vašoj .env datoteci da aktivirate skeniranje."
+
+msgid "Events by day (last 7 days)"
+msgstr "Događaji po danu (posljednjih 7 dana)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Događaji po tipu (posljednjih 30 dana)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Najviše napadajuće IP adrese (posljednjih 30 dana)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "Jedinstvene IP adrese po danu (posljednjih 30 dana)"
 msgid "Failed attempts"
 msgstr "Neuspješni pokušaji"
 
+msgid "Failed"
+msgstr "Pao"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Jedinstvene IP adrese"
@@ -44945,8 +46508,14 @@ msgstr "Anonimizarati ovaj račun? Lični podaci će biti nepovratno izmijenjeni
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Obrisati ovaj račun? Račun će biti označen kao obrisan, a ne trajno uklonjen."
 
+msgid "Remove legal agreement"
+msgstr "Ukloni pravni sporazum"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Ukloniti pravni ugovor i zahtjev za njegovo povlačenje? Ostali zahtjevi za uklanjanje računa bit će zadržani."
+
+msgid "Request type"
+msgstr "Tip zahtjeva"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Zahtjevi za korisnike dijeljene s drugim portalima ograničeni su na globalne administratore."
@@ -44957,8 +46526,26 @@ msgstr "Pravo na zaborav"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Zahtjev nije mogao biti obrađen. Možda je izmijenjen ili je radnja ograničena."
 
+msgid "User consent list"
+msgstr "Lista korisničkih saglasnosti"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% datoteka se nije moglo pročitati (dozvole) i preskočene su."
+
 msgid "A full scan can take several minutes."
 msgstr "Potpuno skeniranje može potrajati nekoliko minuta."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Prethodno skeniranje (pokrenuto %date%) je prekinuto prije završetka — proces više nije aktivan. Možete sigurno pokrenuti novo."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Skeniranje je trenutno u toku (pokrenuto %date%). Potpuno skeniranje može potrajati nekoliko minuta; ova stranica se može sigurno ponovo učitati radi provjere napretka."
+
+msgid "Alert history"
+msgstr "Historija upozoravanja"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Upozoravanje je trenutno pauzirano radi održavanja. Automatski će se nastaviti %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Jeste li sigurni da želite resetovati lozinke odabranih korisnika?"
@@ -44972,17 +46559,71 @@ msgstr "Provjerite trenutni izvještaj prije ponovnog pokušaja ove operacije."
 msgid "Commonly used password detected"
 msgstr "Otkrivena je često korištena lozinka"
 
+msgid "Currently processing"
+msgstr "Trenutno se obrađuje"
+
+msgid "E-mail settings need to be configured"
+msgstr "Podešavanja e-pošte moraju biti konfigurirana"
+
+msgid "Establish new baseline"
+msgstr "Uspostavi novu osnovnu liniju"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Svako skeniranje koje je nešto otkrilo čuva se čak i nakon rješavanja odstupanja ili uspostavljanja nove osnovne linije — za razliku od izvještaja iznad, čisto skeniranje ili ponovno uspostavljanje osnovne linije nikada ne briše ovo."
+
+msgid "File integrity"
+msgstr "Integritet datoteka"
+
+msgid "Files scanned"
+msgstr "Skenirane datoteke"
+
 msgid "Forced password reset"
 msgstr "Prisilno resetovanje lozinke"
+
+msgid "Git remote changed"
+msgstr "Git udaljeni repozitorij promijenjen"
 
 msgid "Invalid user IDs."
 msgstr "Nevažeći ID-ovi korisnika."
 
+msgid "Last scan"
+msgstr "Posljednje skeniranje"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Ostavite ovo polje prazno da skenirate sve aktivne korisnike."
 
+msgid "No alert has been recorded yet."
+msgstr "Još nije zabilježeno nijedno upozorenje."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Još nije postojala osnovna linija: ovo skeniranje ju je uspostavilo. Promjene će se prijavljivati počevši od sljedećeg skeniranja."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Osnovna linija još ne postoji. Prvo skeniranje će je uspostaviti."
+
+msgid "No changes detected since the baseline."
+msgstr "Nisu otkrivene promjene u odnosu na osnovnu liniju."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Još nije pokrenuto nijedno skeniranje. Pokrenite ga ovdje ili iz komandne linije pomoću app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Provjeravač jačine lozinke"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Lozinka za potvrdu pauziranja upozoravanja"
+
+msgid "Password to confirm the new baseline"
+msgstr "Lozinka za potvrdu nove osnovne linije"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Pauziraj upozoravanje na 1 sat (radi održavanja)"
+
+msgid "Pause for 1 hour"
+msgstr "Pauziraj na 1 sat"
+
+msgid "Permissions changed"
+msgstr "Promijenjene dozvole"
 
 msgid "Request password change"
 msgstr "Zatraži promjenu lozinke"
@@ -44990,20 +46631,44 @@ msgstr "Zatraži promjenu lozinke"
 msgid "Run a new scan"
 msgstr "Pokreni novo skeniranje"
 
+msgid "Run a scan now"
+msgstr "Pokreni skeniranje sada"
+
 msgid "Run password strength scan"
 msgstr "Pokreni skeniranje snage lozinki"
 
 msgid "Scanning passwords..."
 msgstr "Skeniranje lozinki..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Zakaži skeniranje iz sistemskog crontaba, na primjer"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Neki korisnici su preskočeni ili operacija nije uspjela."
+
+msgid "Stop"
+msgstr "Zaustavi"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Konfiguracija Git udaljenog repozitorija (.git/config) je promijenjena. Provjerite da li je to očekivano."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Skeniranje je ranije zaustavljeno jer se poddirektorij nije mogao pročitati (provjerite dozvole datoteka). Rezultati ispod mogu biti djelimični."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Ovaj unos je skraćen u trenutku snimanja; pogledajte CEF dnevnik za potpunu listu."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Ovaj izvještaj upoređuje instalirane datoteke (sve osim var/ i .git/, iako se .git/config i dalje prati radi otkrivanja otetog udaljenog repozitorija) sa pouzdanom osnovnom linijom, kako bi se otkrile neočekivane dodane, izmijenjene ili obrisane datoteke."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Ovaj izvještaj navodi aktivne korisnike čija trenutna lozinka odgovara listi često korištenih lozinki. Sama lozinka se nikada ne prikazuje."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Ovo skeniranje može potrajati jer se lozinka svakog aktivnog korisnika mora provjeriti u odnosu na listu često korištenih lozinki. Lozinke se nikada ne prikazuju."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Ovo će povjerovati svakoj trenutnoj datoteci kao ispravnoj, uključujući sve nepregledane promjene. Nastaviti?"
 
 msgid "User IDs to scan"
 msgstr "ID-ovi korisnika za skeniranje"
@@ -45017,8 +46682,17 @@ msgstr "Do sada pronađeni korisnici s često korištenim lozinkama"
 msgid "Verified users"
 msgstr "Provjereni korisnici"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Najnoviji izvještaj možete pregledati ispod. Pokretanje skeniranja, pauziranje upozoravanja ili uspostavljanje nove osnovne linije zahtijeva globalnog administratora."
+
+msgid "files"
+msgstr "datoteke"
+
 msgid "Acronym"
 msgstr "Akronim"
+
+msgid "The sum of all values must be 100"
+msgstr "Zbroj svih vrijednosti mora biti 100"
 
 msgid "This grading model is in use."
 msgstr "Ovaj model ocjenjivanja je u upotrebi."
@@ -45071,6 +46745,9 @@ msgstr "Nevažeći parametri zahtjeva."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Višejezični HTML dokumenti nisu podržani za AI uređivanje."
 
+msgid "Next"
+msgstr "Sljedeće"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nisu pronađene provedive preporuke niti promjene dokumenta."
 
@@ -45091,6 +46768,9 @@ msgstr "Na čekanju pregleda"
 
 msgid "Preview available"
 msgstr "Pregled dostupan"
+
+msgid "Previous"
+msgstr "Prethodno"
 
 msgid "Restore original version"
 msgstr "Vrati originalnu verziju"
@@ -45115,6 +46795,12 @@ msgstr "Odaberite barem jednu preporuku."
 
 msgid "Selected recommendations"
 msgstr "Odabrane preporuke"
+
+msgid "Session"
+msgstr "Sesija"
+
+msgid "Status"
+msgstr "Status"
 
 msgid "The AI analysis could not be completed."
 msgstr "AI analiza nije mogla biti završena."
@@ -45173,6 +46859,9 @@ msgstr "Originalni dokument"
 msgid "Proposed document"
 msgstr "Predloženi dokument"
 
+msgid "Open document"
+msgstr "Otvori dokument"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiza je dosegla konfigurirani limit od %limit% samostalnih dokumenata. Ostali dokumenti možda nisu uključeni."
 
@@ -45188,8 +46877,53 @@ msgstr "Način: TXT (obrada teksta)"
 msgid "Write your question for the AI..."
 msgstr "Napišite svoje pitanje za AI..."
 
+msgid "Navigation"
+msgstr "Navigacija"
+
+msgid "Documents"
+msgstr "Dokumenti"
+
+msgid "AI analyzer"
+msgstr "AI analizator"
+
+msgid "Course homepage"
+msgstr "Početna stranica kursa"
+
+msgid "In progress"
+msgstr "U toku"
+
+msgid "Added"
+msgstr "Dodano"
+
+msgid "Removed"
+msgstr "Uklonjeno"
+
 msgid "Mode: unsupported"
 msgstr "Način: nepodržano"
+
+msgid "AI provider"
+msgstr "AI provajder"
+
+msgid "Prompt"
+msgstr "Podsticaj"
+
+msgid "Answer"
+msgstr "Odgovor"
+
+msgid "Student linking requests"
+msgstr "Zahtjevi za povezivanje sa studentom"
+
+msgid "Linked to student"
+msgstr "Povezano sa studentom"
+
+msgid "Student linking request accepted"
+msgstr "Zahtjev za povezivanje sa studentom prihvaćen"
+
+msgid "Student linking request rejected"
+msgstr "Zahtjev za povezivanje sa studentom odbijen"
+
+msgid "Student link removed"
+msgstr "Student link uklonjen"
 
 msgid "This student linking request is no longer available."
 msgstr "Ovaj zahtjev za povezivanje studenta više nije dostupan."
@@ -45197,26 +46931,167 @@ msgstr "Ovaj zahtjev za povezivanje studenta više nije dostupan."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Ovaj student je već povezan s menadžerom ljudskih resursa."
 
+msgid "Request linking to student"
+msgstr "Zatraži povezivanje sa studentom"
+
+msgid "Request linking with student"
+msgstr "Zatraži povezivanje sa studentom"
+
+msgid "Link me to student"
+msgstr "Poveži me sa studentom"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Molimo odaberite studenta sa kojim želite da zatražite link, tako da administratori mogu pregledati i odobriti vaš zahtjev. Imajte na umu da su prvo trebale biti slijedene odgovarajuće administrativne procedure da bi admin mogao legalno prihvatiti vaš zahtjev."
+
+msgid "Linking request added"
+msgstr "Zahtjev za povezivanje dodan"
+
 msgid "No new linking requests were needed."
 msgstr "Nisu bili potrebni novi zahtjevi za povezivanje."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Odaberite najviše 100 studenata odjednom."
 
+msgid "Report role matrix"
+msgstr "Matrica uloga izvještaja"
+
+msgid "Report permission categories"
+msgstr "Kategorije dozvola izvještaja"
+
+msgid "Permission"
+msgstr "Dozvola"
+
+msgid "Canonical URL"
+msgstr "Kanonski URL"
+
+msgid "Legacy URL"
+msgstr "Naslijeđeni URL"
+
+msgid "Permission category"
+msgstr "Kategorija dozvola"
+
+msgid "Teachers time report"
+msgstr "Izvještaj o vremenu nastavnika"
+
+msgid "Excel export"
+msgstr "Izvoz u Excel"
+
 msgid "Invalid date range."
 msgstr "Nevažeći raspon datuma."
+
+msgid "Time spent between %s and %s"
+msgstr "Vrijeme provedeno između %s i %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Izvještaj vremena uključujući sve kurseve i sesije, po nastavniku"
+
+msgid "Time report for course %s"
+msgstr "Izvještaj vremena za kurs %s"
+
+msgid "Time report for session %s"
+msgstr "Izvještaj o vremenu za sesiju %s"
+
+msgid "Time report for teacher %s"
+msgstr "Izvještaj o vremenu za nastavnika %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Ukupno vrijeme"
+
+msgid "Code"
+msgstr "Šifra"
+
+msgid "Tutor name"
+msgstr "Ime tutora"
+
+msgid "Time spent in portal"
+msgstr "Vrijeme provedeno na portalu"
+
+msgid "First login in platform"
+msgstr "Prvo prijavljivanje na platformu"
+
+msgid "Latest login in platform"
+msgstr "Posljednje prijavljivanje na platformu"
 
 msgid "Number of students"
 msgstr "Broj studenata"
 
+msgid "Number of works"
+msgstr "Broj radova"
+
+msgid "Last work"
+msgstr "Posljednji rad"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Pristup odbijen"
+
+msgid "Add"
+msgstr "Dodaj"
+
+msgid "An error occurred. Please try again."
+msgstr "Došlo je do greške. Pokušajte ponovo."
+
+msgid "Back"
+msgstr "Nazad"
+
+msgid "Cancel"
+msgstr "Otkaži"
+
+msgid "Category exists"
+msgstr "Kategorija postoji"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Provjerite knjigu ocjena i njene zavisnosti."
+
+msgid "Course"
+msgstr "Kurs"
+
+msgid "Course list"
+msgstr "Lista kurseva"
+
+msgid "Depends on assessments"
+msgstr "Zavisi od procjena"
+
+msgid "Detail"
+msgstr "Detalj"
+
+msgid "Edit"
+msgstr "Uredi"
+
+msgid "Gradebooks"
+msgstr "Knjige ocjena"
+
+msgid "Loading"
+msgstr "Učitavanje"
 
 msgid "Mandatory courses"
 msgstr "Obavezni kursevi"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimalni broj procjena za validaciju"
+
+msgid "Name"
+msgstr "Naziv"
+
 msgid "Name or course code"
 msgstr "Naziv ili šifra kursa"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "No results found"
+msgstr "Nema rezultata"
+
+msgid "Not found"
+msgstr "Nije pronađeno"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Broj procjena za validaciju u zavisnostima"
 
 msgid "Other courses"
 msgstr "Ostali kursevi"
@@ -45224,8 +47099,44 @@ msgstr "Ostali kursevi"
 msgid "Other courses passed"
 msgstr "Ostali položeni kursevi"
 
+msgid "Passed"
+msgstr "Polagan"
+
+msgid "Reset"
+msgstr "Resetuj"
+
+msgid "Save"
+msgstr "Sačuvaj"
+
+msgid "Search"
+msgstr "Pretraga"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Traženi broj premašuje odabrane zavisnosti."
+
+msgid "This gradebook has no dependency"
+msgstr "Ova knjiga ocjena nema zavisnosti"
+
+msgid "Update successful"
+msgstr "Ažuriranje uspješno"
+
+msgid "Users"
+msgstr "Korisnici"
+
+msgid "Weight"
+msgstr "Težina"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "Special exports"
+msgstr "Specijalni izvozi"
+
+msgid "Special create full backup"
+msgstr "Specijalno kreiraj potpuni backup"
+
+msgid "Special let me select items"
+msgstr "Specijalno dopusti mi odabir stavki"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ovo je veoma teška operacija. Pokrenite je izvan uobičajenih sati korištenja."
@@ -45238,6 +47149,9 @@ msgstr "Odabir sesije također uključuje dokumente osnovnog kursa."
 
 msgid "No documents to export."
 msgstr "Nema dokumenata za izvoz."
+
+msgid "Create a backup"
+msgstr "Napravite rezervnu kopiju"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Djelomična ocjena: neki odgovori još nisu pregledani."
@@ -45317,6 +47231,12 @@ msgstr "Ova vježba nema pitanja za ručno ocjenjivanje."
 msgid "This exercise is locked by gradebook."
 msgstr "Ova vježba je zaključana knjigom ocjena."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Dodijeli korisnike URL-ovima iz CSV-a"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Ukloni korisnike iz URL-ova s CSV datotekom"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Otpremite CSV datoteku s dvije kolone: korisničko ime i url. Svaki url mora počinjati sa https:// i završavati sa /. Postojeći dodijeljeni neće biti uklonjeni."
 
@@ -45358,3 +47278,91 @@ msgstr "Linija %s: korisnik '%s' uklonjen s '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linija %s: korisnik '%s' uspješno dodijeljen na '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack kanal"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID kanala (npr. C0123456789) za obavještenja ovog kursa. Ostavite prazno da se koristi kanal platforme. Prvo pozovite Slack aplikaciju u kanal."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "ova lozinka je previše jednostavna. Koristite lozinku poput ove"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Ova verzija će biti vraćena. Trenutni sadržaj ostaje u historiji."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Sadržaj se promijenio. Ponovo učitajte stranicu i pokušajte ponovo."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Samo HTML dokumenti čuvaju verzije, od njihove prve izmjene."
+
+msgid "Initial content"
+msgstr "Početni sadržaj"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Resursi s izmjenama naslova ili sadržaja. Čuva se samo tekst: datumi, postavke i rad učenika nisu uključeni."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Dodijelite kurseve URL-ovima iz CSV-a"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Uklonite kurseve s URL-ova CSV datotekom"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Otpremite CSV datoteku s dvije kolone: code i url. Svaki url mora počinjati s https:// i završavati s /. Postojeće dodjele neće biti uklonjene."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Otpremite CSV datoteku s dvije kolone: code i url. Svaki url mora počinjati s https:// i završavati s /. Uklonit će se samo postojeće dodjele."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Jeste li sigurni da želite grupno ukloniti kurseve s URL-ova?"
+
+msgid "Back to course assignment page"
+msgstr "Nazad na stranicu dodjele kurseva"
+
+msgid "Remove courses"
+msgstr "Ukloni kurseve"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Linija %s: nedostaje šifra kursa ili URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Linija %s: kurs '%s' nije pronađen."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Linija %s: kurs '%s' je već dodijeljen '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Linija %s: kurs '%s' uspješno dodijeljen '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Linija %s: kurs '%s' uklonjen s '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Linija %s: nije pronađena veza između kursa i URL-a."
+
+msgid "Number of terms"
+msgstr "Broj pojmova"
+
+msgid "Result (edit before import)"
+msgstr "Rezultat (uredite prije uvoza)"
+
+msgid "Detected terms: %s"
+msgstr "Otkriveni pojmovi: %s"
+
+msgid "Restore default prompt"
+msgstr "Vrati podrazumijevani prompt"
+
+msgid "Errors"
+msgstr "Greške"
+
+msgid "Terms"
+msgstr "Pojmovi"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generišite prijedloge rječnika pomoću AI, pregledajte/uredite rezultat, zatim ga uvezite u rječnik kursa."
+

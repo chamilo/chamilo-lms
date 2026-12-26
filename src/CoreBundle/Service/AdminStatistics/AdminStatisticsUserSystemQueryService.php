@@ -833,7 +833,8 @@ final readonly class AdminStatisticsUserSystemQueryService
             .'AND default_event_type IN (:events) '.$urlScope.'GROUP BY DATE(default_date), default_event_type ORDER BY DATE(default_date)';
         $rows = $connection->executeQuery($sql, $params, $types)->fetchAllAssociative();
         foreach ($rows as $row) {
-            $date = (string) $row['event_date'];
+            // Oracle (beta) gives a date with its time.
+            $date = substr((string) $row['event_date'], 0, 10);
             if (!isset($dates[$date])) {
                 continue;
             }

@@ -346,7 +346,7 @@ msgid "Sincerely"
 msgstr "Cordial"
 
 msgid "Formula sample: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
-msgstr "Exemplu de formulă: sqrt( [x] / [y] ) * ( e ^ ( ln(pi) ) )"
+msgstr "Exemplu de formulă: sqrt( [x] \/ [y] ) * ( e ^ ( ln(pi) ) )"
 
 msgid "Variable ranges"
 msgstr "Domenii de variabile"
@@ -1277,6 +1277,9 @@ msgstr "Buton pentru a finaliza exercițiul"
 msgid "Hide question title"
 msgstr "Ascunde titlul întrebarii"
 
+msgid "Hide question type"
+msgstr "Ascunde tipul întrebării"
+
 msgid "Question selection type"
 msgstr "Întrebări selectate"
 
@@ -1396,6 +1399,9 @@ msgstr "Vezi lunar"
 
 msgid "Weekly"
 msgstr "Vezi saptamanal"
+
+msgid "At once"
+msgstr "Dintr-odată"
 
 msgid "Daily"
 msgstr "Vezi zilnic"
@@ -3688,6 +3694,9 @@ msgstr "dezarhiveaza fisierul zip"
 
 msgid "Export as SCORM"
 msgstr "Exportare scurta"
+
+msgid "Export as SCORM (offline)"
+msgstr "Exportă ca SCORM (offline)"
 
 msgid "All day"
 msgstr "Toata ziua"
@@ -6400,6 +6409,9 @@ msgstr "Creati exportare speciala completa"
 
 msgid "Special let me select items"
 msgstr "Selectionati componentele"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Documentele care sunt ciorne (nepublicate) sunt incluse în export: numele fișierului se termină cu (#) înainte de extensie."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Permiteți tutorii edita in interiorul sesiuni de formare"
@@ -14390,6 +14402,9 @@ msgstr "Librarii si optiuni pe care serverul trebuie sa le ofere pentru a utiliz
 msgid "PHP version"
 msgstr "Versiune PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "API server PHP (modul în care PHP este rulat de serverul web)"
+
 msgid "Support"
 msgstr "suport"
 
@@ -20610,6 +20625,9 @@ msgstr "Verifică-ți e-mailul și urmează instrucțiunile."
 
 msgid "Link expired, please try again."
 msgstr "Link expirat, încearcă din nou."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Acest link a expirat. Vă rugăm să folosiți linkul din cel mai recent e-mail de notificare."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instrucțiuni pentru procedura de schimbare a parolei"
@@ -30137,6 +30155,12 @@ msgstr "Trimite detalii de acces utilizatorului prin e-mail"
 msgid "Course sent to"
 msgstr "Cursul trimis către"
 
+msgid "Resend invitation"
+msgstr "Retrimite invitația"
+
+msgid "Invitation resent to"
+msgstr "Invitație retrimisă către"
+
 msgid "An error occurred while sending the course."
 msgstr "A apărut o eroare la trimiterea cursului."
 
@@ -32980,6 +33004,12 @@ msgstr "Prin acceptarea acestei invitații, veți fi legat de utilizatorul care 
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Se afișează %d din aproximativ %d rezultat(e) pentru %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d\/%d elemente corespund căutării dvs."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Se afișează %d din %d rezultat(e) pentru %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Se afișează %d rezultat(e) accesibil(e) pentru %s."
@@ -38372,6 +38402,9 @@ msgstr "Selectați un tip de întrebare pentru a crea o întrebare."
 msgid "Click to preview"
 msgstr "Faceți clic pentru previzualizare"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Trebuie setate praguri pentru ca validarea întrebării să funcționeze."
+
 msgid "Hide preview"
 msgstr "Ascunde previzualizarea"
 
@@ -41567,8 +41600,29 @@ msgstr "Cheia câmpului extra al utilizatorului de utilizat la căutarea și den
 msgid "JSON configuration for search prefilter fields."
 msgstr "Configurație JSON pentru câmpurile de prefiltru de căutare."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Aceasta înregistrează migrările pe care baza de date le conține deja și lasă pe cele mai noi în așteptare, astfel încât actualizarea să le poată executa. Datele nu sunt modificate."
+msgid "Fill in the migration history"
+msgstr "Completează istoricul migrărilor"
+
+msgid "Fill in the history"
+msgstr "Completează istoricul"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, care rulează actualizările Chamilo, are nevoie de o înregistrare în tabelul version pentru fiecare migrare aplicată bazei de date. Chamilo 2.0 și 3.0.0 au creat baza de date fără aceste înregistrări, astfel încât următoarea actualizare ar încerca să aplice din nou fiecare migrare pe baza de date curentă."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Structura bazei de date include deja modificările a %s migrări."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Modificările a %s migrări mai noi nu sunt încă aplicate."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Această acțiune adaugă cele %s înregistrări lipsă în tabelul version. Aceste migrări nu sunt executate din nou, iar datele dvs. nu sunt modificate."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "După această acțiune, actualizarea aplică doar cele %s migrări în așteptare."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "După această acțiune, platforma dvs. este la zi, iar actualizările viitoare funcționează normal."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "%s migrări înregistrate. Platforma dvs. poate fi acum actualizată în mod normal."
@@ -41576,11 +41630,23 @@ msgstr "%s migrări înregistrate. Platforma dvs. poate fi acum actualizată în
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migrări înregistrate, iar %s sunt încă în așteptare. Rulați actualizarea pentru a le executa."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Fără istoric de migrări: faceți clic pentru a remedia (altfel actualizările ar putea eșua)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Istoricul migrărilor este gol: completați înregistrările lipsă"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Istoricul migrărilor este inconsistent: %s. Verificați-l înainte de a rula actualizarea"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migrări mai vechi decât ultima executată nu sunt înregistrate"
+
+msgid "%s records match no migration of this version"
+msgstr "%s înregistrări nu corespund niciunei migrări din această versiune"
 
 msgid "Migration history is recorded"
 msgstr "Istoricul migrărilor este înregistrat"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migrări în așteptare: executați-le din linia de comandă"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s este prezent în rădăcina proiectului: ștergeți-l pentru a închide endpoint-urile de actualizare"
@@ -42985,10 +43051,10 @@ msgid "Evidence could not be downloaded."
 msgstr "Dovezile nu au putut fi descărcate."
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Exemplu de activitate de completare a formularului: calculați indicele de masă corporală</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vârstă</strong></td>            <td width=\"75%\" style=\"\">[25] ani</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M sau F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Greutate</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Înălțime</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indice de masă corporală</strong></td>            <td style=\"vertical-align: top;\">[29] IMC = Greutate/Înălțime<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> articol Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Exemplu de activitate de completare a formularului: calculați indicele de masă corporală</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vârsta</strong></td>            <td width=\"75%\" style=\"\">[25] ani</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M sau F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Greutate</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Înălțime</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indice de masă corporală</strong></td>            <td style=\"vertical-align: top;\">[29] IMC =Greutate\/Înălțime<sup>2</sup> (Cf.<a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> articol Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Exemplu de activitate de completare a formularului: calculați indicele de masă corporală</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vârstă</strong></td>            <td width=\"75%\" style=\"\">[25] ani</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M sau F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Greutate</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Înălțime</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indice de masă corporală</strong></td>            <td style=\"vertical-align: top;\">[29] IMC = Greutate/Înălțime<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> articol Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Exemplu de activitate de completare a formularului: calculați indicele de masă corporală</h3>            </td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Vârsta</strong></td>            <td width=\"75%\" style=\"\">[25] ani</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M sau F)</td>        </tr>        <tr>            <td style=\"text-align: end;\"><strong>Greutate</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Înălțime</strong></td>            <td style=\"vertical-align: top;\">1,81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: end;\"><strong>Indice de masă corporală</strong></td>            <td style=\"vertical-align: top;\">[29] IMC =Greutate\/Înălțime<sup>2</sup> (Cf.<a href=\"http:\/\/en.wikipedia.org\/wiki\/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> articol Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Hide IP address from reports"
 msgstr "Ascunde adresa IP din rapoarte"
@@ -43196,6 +43262,1464 @@ msgstr "curs"
 
 msgid "You have been enrolled in %s"
 msgstr "Ați fost înscris în %s"
+
+msgid "Delete CMS pages"
+msgstr "Șterge paginile CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Următoarea pagină va fi ștearsă:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Paginile în limbi diferite nu sunt legate automat. Selectați doar paginile aferente."
+
+msgid "Select additional pages from other languages"
+msgstr "Selectați pagini suplimentare din alte limbi"
+
+msgid "No other language pages were found in this category."
+msgstr "Nu au fost găsite alte pagini în alte limbi în această categorie."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Paginile în alte limbi nu au putut fi încărcate. Puteți totuși șterge doar pagina curentă."
+
+msgid "Selected pages to delete:"
+msgstr "Pagini selectate pentru ștergere:"
+
+msgid "Delete selected pages"
+msgstr "Șterge paginile selectate"
+
+msgid "The following pages will be deleted:"
+msgstr "Următoarele pagini vor fi șterse:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Pot fi șterse maximum 100 de pagini odată."
+
+msgid "Chart color palette"
+msgstr "Paletă de culori pentru diagrame"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Încărcați un fișier .color pentru a personaliza culorile diagramelor în tema vizuală curentă."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "O culoare pe linie: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 de culori)."
+
+msgid "Custom chart palette"
+msgstr "Paletă personalizată pentru diagrame"
+
+msgid "Default chart palette"
+msgstr "Paletă implicită pentru diagrame"
+
+msgid "Upload chart palette"
+msgstr "Încarcă paleta de diagrame"
+
+msgid "Restore default palette"
+msgstr "Restaurează paleta implicită"
+
+msgid "Remove chart palette"
+msgstr "Elimină paleta de diagrame"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Restaurați paleta implicită de diagrame pentru această temă?"
+
+msgid "Chart palette uploaded"
+msgstr "Paleta de diagrame a fost încărcată"
+
+msgid "Default chart palette restored"
+msgstr "Paleta implicită de diagrame a fost restaurată"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Selectați un fișier .color mai mic de 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Tema vizuală activă nu are un director de resurse. Instalați fișierele temei sau selectați o altă temă pentru a încărca o paletă de diagrame."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Selectarea unei teme de culori doar previzualizează culorile. Faceți clic pe „Selectează ca temă curentă” pentru a o activa."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Paletele de diagrame și logo-urile aparțin temei vizuale active, nu temei de culoare previzualizate."
+
+msgid "Color theme (preview)"
+msgstr "Temă de culoare (previzualizare)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Spațiul de stocare al temelor nu este inscriptibil. Verificați permisiunile fișierelor înainte de salvare."
+
+msgid "The recording will be saved with the correction."
+msgstr "Înregistrarea va fi salvată împreună cu corectura."
+
+msgid "Create linked exercise"
+msgstr "Creează exercițiu legat"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Întrebările vor fi partajate între ambele exerciții. Editarea unei întrebări partajate afectează ambele exerciții. Continuați?"
+
+msgid "Linked exercise created"
+msgstr "Exercițiu legat creat"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Fișierele mele: cotă totală de stocare per utilizator (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Dimensiunea totală maximă în MB a fișierelor personale deținute de fiecare utilizator. 0 înseamnă nelimitat. Aceasta nu afectează cotele cursurilor sau beneficiile BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: cotă totală de stocare per utilizator (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Dimensiunea maximă combinată a fișierelor încărcate de un utilizator pe cursuri. 0 înseamnă nelimitat. Destinatarii nu suportă o a doua taxare."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: cotă totală de stocare per curs (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Dimensiunea maximă combinată a fișierelor Dropbox pentru un curs, inclusiv sesiunile. 0 înseamnă nelimitat. Separată de cota Documente a cursului."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Cotele de stocare Dropbox sunt activate. Vă rugăm să încărcați fișiere din noua interfață Dropbox."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Cota dvs. de stocare Dropbox a fost atinsă. Ștergeți unele fișiere trimise sau contactați un administrator pentru a mări limita."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Cota de stocare Dropbox pentru acest curs a fost atinsă. Ștergeți unele fișiere trimise sau contactați un profesor sau un administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Acest fișier depășește dimensiunea maximă permisă pentru Dropbox. Alegeți un fișier mai mic."
+
+msgid "Show maximum score per question during the test"
+msgstr "Afișează scorul maxim pe întrebare în timpul testului"
+
+msgid "Expired certificates"
+msgstr "Certificate expirate"
+
+msgid "Disable account"
+msgstr "Dezactivează contul"
+
+msgid "Disable selected accounts"
+msgstr "Dezactivează conturile selectate"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Sigur doriți să dezactivați conturile selectate?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Utilizatorii dezactivați nu se pot autentifica până când un administrator le reactivează contul."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Doar SVG (maximum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Actualizatorul web trebuie să scrie temporar în întreaga instalare Chamilo de la %s pentru a înlocui codul aplicației. Acordați serverului web acces la scriere doar pe durata actualizării, apoi restabiliți proprietatea și permisiunile restricționate. Nu folosiți chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Exemplu de comandă Linux (verificați înainte de rulare): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Dependențele Composer s-au schimbat sau lipsește vendor/autoload.php. Actualizatorul web păstrează intenționat vendor/ și nu poate finaliza această actualizare fără dependențele PHP corespunzătoare. Implementați-le separat ca proprietar al implementării; nu rulați Composer ca utilizator al serverului web."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Actualizarea pregătită nu conține puncte de intrare frontend compilate. Folosiți un pachet de lansare cu resurse public/build; Yarn nu este necesar pe un server de producție ambalat corect."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Pachetul de actualizare necesită pași suplimentari de implementare înainte ca instalarea să poată fi considerată finalizată. Revizuiți avertismentele și instalați un pachet de lansare complet."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "CLI-ul PHP folosit de actualizatorul web nu are extensia mbstring (mb_ord, mb_strlen sau mb_detect_encoding). Instalați sau activați mbstring pentru versiunea PHP CLI, verificați php --ini și php -m, apoi reîncercați cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Permisiuni temporare de actualizare"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Serverul web trebuie să scrie temporar în codul Chamilo pentru a aplica această actualizare. Verificați calea reală de instalare și contul înainte de a rula comenzi. Nu folosiți niciodată chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Restabiliți permisiunile după actualizare"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Aceste comenzi folosesc proprietarii originali ai directorului rădăcină și var capturați la prima verificare apply-plan. Sunt doar exemple: nu rulați modificări recursive de proprietate pe instalări cu proprietate mixtă a fișierelor. Restabiliți ACL-urile și modurile fișierelor separat dacă este necesar."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Instantaneul original al proprietății nu a putut fi salvat. Înregistrați manual proprietatea înainte de a modifica permisiunile."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Folosiți aceste comenzi exemplu doar dacă instalarea a avut inițial proprietate uniformă. Restabiliți orice proprietate mixtă sau ACL-uri din propria copie de rezervă."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Migrările bazei de date pot modifica baza de date. Selectați-le doar după ce confirmați copiile de rezervă și permisiunile."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Aceste comenzi pot modifica cache-ul sau baza de date. Confirmați copiile de rezervă înainte de a continua."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Înțeleg că migrările bazei de date pot modifica baza de date."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Acțiunile post-aplicare sunt blocate deoarece verificările de pregătire a pachetului de lansare au eșuat. Remediați acele erori și revizuiți din nou verificările post-aplicare."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importul s-a încheiat, dar o parte din conținut nu a putut fi restaurată: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Traseele de învățare SCORM nu au fost importate. Pentru a le importa, activați importul SCORM în cadrul importului de curs din setările traseului de învățare."
+
+msgid "Number of users by language"
+msgstr "Număr de utilizatori pe limbă"
+
+msgid "All languages"
+msgstr "Toate limbile"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Selectați un fișier ZIP mai mic de 10 MB."
+
+msgid "Color theme imported"
+msgstr "Temă de culoare importată"
+
+msgid "Theme renamed"
+msgstr "Temă redenumită"
+
+msgid "Delete color theme"
+msgstr "Șterge tema de culoare"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Ștergeți definitiv această temă? Este posibil doar când nu este folosită."
+
+msgid "Theme deleted"
+msgstr "Temă ștearsă"
+
+msgid "Import color theme ZIP"
+msgstr "Importă temă de culori ZIP"
+
+msgid "New theme name"
+msgstr "Nume temă nouă"
+
+msgid "Import theme ZIP"
+msgstr "Importă temă ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Exportă temă ZIP"
+
+msgid "Rename theme"
+msgstr "Redenumește tema"
+
+msgid "Delete theme"
+msgstr "Șterge tema"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Certificate al căror termen de valabilitate a expirat."
+
+msgid "External ID"
+msgstr "ID extern"
+
+msgid "Generate TXT"
+msgstr "Generează TXT"
+
+msgid "Generate XLSX"
+msgstr "Generează XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Permite invitarea non-prietenilor în grupuri sociale"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Implicit (dezactivat), administratorul sau moderatorul unui grup social poate invita doar propriii prieteni. Activați această opțiune pentru a le permite să invite orice utilizator al platformei."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Unii dintre utilizatorii selectați nu pot fi invitați și au fost omisi"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Primul dvs. mesaj din acest fir trebuie să conțină cel puțin %d cuvinte (în prezent %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Mesajele dvs. următoare din acest fir trebuie să conțină cel puțin %d cuvinte (în prezent %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Ponderea mesajelor din fir"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Analizorul AI al cursului este dezactivat pentru acest curs."
+
+msgid "AI-assisted skills mapping"
+msgstr "Mapare competențe asistată de AI"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Adaugă competențele selectate la referențial și Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Se analizează cursul, așteptați…"
+
+msgid "Back to AI course analyzer"
+msgstr "Înapoi la analizorul AI al cursului"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Conținutul cursului și competențele existente pot fi trimise unui furnizor AI extern. Continuați doar dacă partajarea este autorizată."
+
+msgid "Criteria"
+msgstr "Criteria"
+
+msgid "Existing skill"
+msgstr "Competență existentă"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Asociați conținutul cursului cu competențe existente sau propuneți competențe noi pentru aprobarea administratorului."
+
+msgid "New skill"
+msgstr "Competență nouă"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Doar un administrator al platformei poate crea competențe noi."
+
+msgid "Parent skill"
+msgstr "Competență părinte"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Revizuiți toate sugestiile înainte de a adăuga competențe. Sugestiile AI nu modifică niciodată referențialul automat."
+
+msgid "Review suggested skills"
+msgstr "Revizuiți competențele sugerate"
+
+msgid "Suggest skills for this course"
+msgstr "Sugerați competențe pentru acest curs"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Sesiunea selectată este folosită pentru analiză. Competențele aprobate sunt atașate Gradebook-ului principal al cursului."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Puteți revizui sugestiile, dar nu aveți permisiunea de a atribui competențe la Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Sintaxă JSON invalidă"
+
+msgid "Conversations"
+msgstr "Conversații"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Arborii publicați și arhivați sunt doar pentru citire. Pentru modificări, duplicați arborele, editați noul ciornă și publicați-l. Publicarea unui arbore nou arhivează automat arborele publicat anterior pentru același portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Folosiți Vizualizare conversații pe orice arbore pentru a consulta jurnalele de conversații, chiar și când numărul este zero."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Descărcați un fișier exemplu, editați întrebările și opțiunile, apoi importați-l. Exemplele funcționează fără un proiect de tichete existent; adăugați escaladarea tichetelor după import, dacă este necesar."
+
+msgid "Download JSON example"
+msgstr "Descarcă exemplu JSON"
+
+msgid "Download CSV example"
+msgstr "Descarcă exemplu CSV"
+
+msgid "Page backgrounds"
+msgstr "Fundaluri pagină"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Imagini afișate în partea de jos a unor pagini, repetate orizontal. Încărcați o imagine PNG, JPEG sau WebP (maximum 2 MB) pentru a înlocui una sau ascundeți-o."
+
+msgid "Uploaded image"
+msgstr "Imagine încărcată"
+
+msgid "Image of the theme"
+msgstr "Imaginea temei"
+
+msgid "Restore the image of the theme"
+msgstr "Restaurează imaginea temei"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Selectați o imagine PNG, JPEG sau WebP mai mică de 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Ștergeți imaginea încărcată și restaurați imaginea temei?"
+
+msgid "Theme image restored"
+msgstr "Imaginea temei a fost restaurată"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Pagină de autentificare (vizitatori care nu sunt conectați)"
+
+msgid "Interface of signed-in users"
+msgstr "Interfața utilizatorilor conectați"
+
+msgid "Too many results. Please refine your search."
+msgstr "Prea multe rezultate. Vă rugăm să rafinați căutarea."
+
+msgid "Password fortress: visual preview"
+msgstr "Fortăreața parolei: previzualizare vizuală"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Încercați o parolă exemplu pentru a explora indicatorul vizual. Nu introduceți o parolă reală aici."
+
+msgid "Example password"
+msgstr "Parolă exemplu"
+
+msgid "Show or hide example password"
+msgstr "Afișați sau ascundeți parola exemplu"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Doar ilustrație. Parolele nu sunt trimise sau stocate, iar regulile de securitate existente se aplică în continuare."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Doar ilustrație. Politica de parole configurată este aplicată de validarea existentă a formularului."
+
+msgid "Unprotected"
+msgstr "Neprotejat"
+
+msgid "Fence"
+msgstr "Gard"
+
+msgid "Palisade"
+msgstr "Palisadă"
+
+msgid "Stone walls"
+msgstr "Ziduri de piatră"
+
+msgid "Castle"
+msgstr "Castel"
+
+msgid "Fortified castle"
+msgstr "Castel fortificat"
+
+msgid "Visual guide only"
+msgstr "Doar ghid vizual"
+
+msgid "Treasure stolen"
+msgstr "Comoară furată"
+
+msgid "Attack blocked"
+msgstr "Atac blocat"
+
+msgid "Automation"
+msgstr "Automatizare"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Configurați acțiuni care să ruleze la deschiderea sau închiderea cursului."
+
+msgid "Course opens now"
+msgstr "Cursul se deschide acum"
+
+msgid "Course ends now"
+msgstr "Cursul se încheie acum"
+
+msgid "Add action"
+msgstr "Adăugați acțiune"
+
+msgid "Configured actions"
+msgstr "Acțiuni configurate"
+
+msgid "No actions configured"
+msgstr "Nicio acțiune configurată"
+
+msgid "Make content visible"
+msgstr "Faceți conținutul vizibil"
+
+msgid "Make content invisible"
+msgstr "Faceți conținutul invizibil"
+
+msgid "Send survey invitation"
+msgstr "Trimiteți invitație la sondaj"
+
+msgid "Send certificates to students"
+msgstr "Trimiteți certificate studenților"
+
+msgid "Change course visibility"
+msgstr "Schimbați vizibilitatea cursului"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Executați acum acțiunile configurate ale cursului? Acțiunile finalizate nu vor rula din nou."
+
+msgid "Unable to load automation"
+msgstr "Nu s-a putut încărca automatizarea"
+
+msgid "Automation action failed"
+msgstr "Acțiunea de automatizare a eșuat"
+
+msgid "pending"
+msgstr "în așteptare"
+
+msgid "running"
+msgstr "în execuție"
+
+msgid "success"
+msgstr "succes"
+
+msgid "This action is already configured."
+msgstr "Această acțiune este deja configurată."
+
+msgid "Personality survey"
+msgstr "Sondaj de personalitate"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Sondajele de personalitate folosesc categorii de preferințe și nu generează note."
+
+msgid "Personality categories"
+msgstr "Categorii de personalitate"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Definiți categoriile de preferințe înainte de a adăuga întrebări de personalitate. Fiecare opțiune de răspuns trebuie să aparțină unei categorii."
+
+msgid "Personality category"
+msgstr "Categorie de personalitate"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Selectați o categorie de personalitate pentru fiecare opțiune de răspuns. Sondajul va afișa un profil de preferințe, nu o notă."
+
+msgid "Every personality option must have a valid category."
+msgstr "Fiecare opțiune de personalitate trebuie să aibă o categorie validă."
+
+msgid "Could not add category"
+msgstr "Nu s-a putut adăuga categoria"
+
+msgid "Category choice"
+msgstr "Alegere de categorie"
+
+msgid "Most / least agreement"
+msgstr "Cel mai mare / cel mai mic acord"
+
+msgid "Agreement scale"
+msgstr "Scală de acord"
+
+msgid "Preference ranking"
+msgstr "Clasificare a preferințelor"
+
+msgid "Survey type"
+msgstr "Tip de sondaj"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Scorurile de preferință sunt descriptive, nu note sau o evaluare clinică."
+
+msgid "Preference score"
+msgstr "Scor de preferință"
+
+msgid "Your personality profile"
+msgstr "Profilul dvs. de personalitate"
+
+msgid "Personality profile — all learners"
+msgstr "Profil de personalitate — toți cursanții"
+
+msgid "Most like me"
+msgstr "Cel mai asemănător cu mine"
+
+msgid "Least like me"
+msgstr "Cel mai puțin asemănător cu mine"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Folosiți săgețile pentru a clasa aceste opțiuni de la cea mai preferată la cea mai puțin preferată."
+
+msgid "Select rating"
+msgstr "Selectați evaluarea"
+
+msgid "Download configuration for debugging"
+msgstr "Descărcați configurația pentru depanare"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Descărcarea exclude valorile confidențiale. Verificați fișierul înainte de a-l partaja."
+
+msgid "The selected file is empty."
+msgstr "Fișierul selectat este gol."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Încărcările ZIP nu sunt disponibile pe acest server."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Fișierul ZIP selectat este nevalid."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Fișierul ZIP selectat nu conține fișiere nevide."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Profesorii pot folosi JavaScript în editorii WYSIWYG"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Când este dezactivat, se aplică profilul HTMLPurifier pentru profesori conținutului marcat explicit ca HTML de încredere al profesorului. Scripturile și atributele HTML nesigure sunt eliminate din acele căi. Aceasta este o setare globală pentru toate URL-urile de acces."
+
+msgid "Already attempted"
+msgstr "Deja încercat"
+
+msgid "Show learners the time spent in the course"
+msgstr "Afișați cursanților timpul petrecut în curs"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Ceasul timpului petrecut poate fi modificat pe curs"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Afișează, pe fiecare pagină a unui curs, inclusiv pe traseele de învățare, un ceas care arată cursanților timpul total petrecut în curs, așa cum este numărat de urmărirea cursului. Continuă să ruleze cât timp cursantul este activ și se oprește după timpul maxim de inactivitate considerat de urmărire."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Când este activat, profesorii pot alege în setările cursului dacă cursul lor arată cursanților timpul petrecut în curs, în loc să urmeze setarea platformei."
+
+msgid "Access conditions before a test"
+msgstr "Condiții de acces înaintea unui test"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Permite profesorilor să mențină un test, de exemplu un examen final, închis până când cursantul a petrecut un timp minim în curs și a completat un câmp de profil obligatoriu."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Nu îndepliniți încă condițiile pentru a începe acest test."
+
+msgid "Access conditions"
+msgstr "Condiții de acces"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Cursantul poate începe testul doar după ce aceste condiții sunt îndeplinite. Profesorii nu sunt vizați."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Timpul petrecut în curs, așa cum îl numără rapoartele cursului. 0 nu stabilește un minim."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Timp minim în curs înainte de a începe testul (în minute)"
+
+msgid "Profile field required before starting the test"
+msgstr "Câmp de profil obligatoriu înainte de a începe testul"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Cursantul poate alege să nu completeze acest câmp"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Întrebare adresată cursantului, cu răspuns Da sau Nu. Nu începe testul fără câmp."
+
+msgid "Question asked before filling in the field"
+msgstr "Întrebare adresată înainte de completarea câmpului"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Trebuie să mai petreceți {0} în acest curs înainte de a începe acest test."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Timp petrecut în curs: {0} din {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "{0} dvs. este necesar pentru a începe acest test."
+
+msgid "Digits only"
+msgstr "Doar cifre"
+
+msgid "Please enter at least 3 digits."
+msgstr "Introduceți cel puțin 3 cifre."
+
+msgid "The value could not be saved."
+msgstr "Valoarea nu a putut fi salvată."
+
+msgid "{0} h {1} min"
+msgstr "{0} h {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Condiții de acces în JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "JSON-ul salvat este nevalid. Editați-l sau salvați câmpurile de mai sus pentru a-l înlocui."
+
+msgid "Edit the JSON"
+msgstr "Editați JSON-ul"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "JSON-ul condițiilor de acces trebuie să fie un obiect JSON."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Activați butonul de autentificare CAS când serverul și URL-ul portalului sunt configurate corect."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Folosiți false pentru a dezactiva crearea automată, platform pentru a folosi atributele CAS sau extldap pentru a folosi directorul LDAP configurat."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Selectați CAS1, CAS2 (implicit) sau CAS3. TLS este întotdeauna obligatoriu. Protocolul vechi SAML 1.1 nu este acceptat."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Actualizați prenumele, numele și e-mailul din directorul LDAP configurat prin LDAPS verificat. Rolurile și parolele nu sunt niciodată sincronizate prin CAS."
+
+msgid "User authentication method not allowed"
+msgstr "Metoda de autentificare a utilizatorului nu este permisă"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Autentificarea cu doi factori este obligatorie pentru acest cont."
+
+msgid "Migration completed with warnings"
+msgstr "Migrare finalizată cu avertismente"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Probleme de date recuperabile înregistrate:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Verificați conținutul afectat înainte de utilizare. Raportul complet este disponibil pe server la:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Nu se pot rezuma problemele datelor de migrare. Cereți administratorului serverului să verifice var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Descărcați raportul de migrare (este necesar login de administrator global)"
+
+msgid "Assign scores"
+msgstr "Atribuiți scoruri"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Atribuiți aceste scoruri întrebărilor selectate?"
+
+msgid "Below-full-score attempts"
+msgstr "Încercări sub scorul maxim"
+
+msgid "Edit classification"
+msgstr "Editați clasificarea"
+
+msgid "Full-score attempts"
+msgstr "Încercări cu scor maxim"
+
+msgid "Occurrences"
+msgstr "Apariții"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Doar întrebările nefolosite cu un singur răspuns, deținute de acest context, pot primi scoruri în masă."
+
+msgid "Question classification updated"
+msgstr "Clasificarea întrebării a fost actualizată"
+
+msgid "Question scores updated"
+msgstr "Scorurile întrebărilor au fost actualizate"
+
+msgid "Questions in test"
+msgstr "Întrebări în test"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statisticile numără încercările finalizate și notate din acest curs și sesiune, folosind scorul maxim curent al întrebării. Scorurile parțiale sunt considerate sub scorul maxim."
+
+msgid "Antivirus scan report"
+msgstr "Raport scanare antivirus"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Activați scanarea antivirus la încărcare"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Solicitați o scanare ClamAV reușită pentru căile de încărcare protejate. Configurați demonul înainte de a activa această setare. Această setare este globală pentru toate URL-urile de acces."
+
+msgid "Infected"
+msgstr "Infectat"
+
+msgid "Scan error"
+msgstr "Eroare de scanare"
+
+msgid "Threat"
+msgstr "Amenințare"
+
+msgid "Size (bytes)"
+msgstr "Dimensiune (octeți)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Exportul include până la 10000 de scanări care corespund. Datele sunt în UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Încărcarea fișierului a fost respinsă de antivirus."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Încărcarea fișierului a fost respinsă: scanarea antivirus nu a putut fi finalizată."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Încărcarea fișierului a fost respinsă: auditul antivirus nu este disponibil."
+
+msgid "Session ID"
+msgstr "ID sesiune"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Fiecare rând reprezintă o scanare, nu neapărat o încărcare separată."
+
+msgid "Total scans"
+msgstr "Total scanări"
+
+msgid "No threat detected"
+msgstr "Nicio amenințare detectată"
+
+msgid "HTTP upload"
+msgstr "Încărcare HTTP"
+
+msgid "Resource storage"
+msgstr "Stocare resurse"
+
+msgid "Asset storage"
+msgstr "Stocare active"
+
+msgid "ZIP entry"
+msgstr "Intrare ZIP"
+
+msgid "SCORM package"
+msgstr "Pachet SCORM"
+
+msgid "SCORM entry"
+msgstr "Intrare SCORM"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Ați obținut certificatul cursului ((course_title)).<br />Îl puteți vizualiza aici: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Cursanții care au atins scorul minim de certificare ({0}%) sunt evidențiați cu verde."
+
+msgid "List by documents"
+msgstr "Listă după documente"
+
+msgid "List by users"
+msgstr "Listă după utilizatori"
+
+msgid "%s Completed"
+msgstr "%s finalizat"
+
+msgid "Received invitations"
+msgstr "Invitații primite"
+
+msgid "Quick test: %s"
+msgstr "Test rapid: %s"
+
+msgid "Quick test: Document"
+msgstr "Test rapid: Document"
+
+msgid "Invitation history"
+msgstr "Istoric invitații"
+
+msgid "No invitation history found"
+msgstr "Nu s-a găsit istoric de invitații"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Istoricul invitațiilor înregistrează mesajele acceptate de Chamilo, nu confirmarea livrării e-mailului."
+
+msgid "Additional email addresses"
+msgstr "Adrese de e-mail suplimentare"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Introduceți până la 50 de adrese de e-mail externe separate prin virgule, punct și virgulă sau linii noi. Invitațiile existente nu sunt retrimise decât dacă se solicită."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Invitați automat cursanții nou înscriși"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Noile înscrieri sunt procesate de comanda programată de invitații la sondaj cât timp sondajul este deschis."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Unele invitații externe nu au putut fi trimise. Verificați configurația de e-mail și reîncercați destinatarii eșuați."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Coloană de înscriere în raportul sesiunilor cursantului"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "În pagina de raportare a unui cursant, adăugați o coloană la lista cursurilor din sesiune pentru a înscrie cursantul la un curs al sesiunii sau a-l dezînscrie, un curs pe rând sau mai multe odată."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Rezumatul progresului sesiunilor în raportul cursantului"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "În pagina de raportare a unui cursant, afișați progresul mediu din fiecare sesiune, timpul petrecut în ultima săptămână cu un detaliu exportabil și un rezumat al timpului petrecut pe săptămână în ultimele 52 de săptămâni."
+
+msgid "Show the theoretical time of courses"
+msgstr "Afișați timpul teoretic al cursurilor"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Afișați timpul estimat de petrecut în fiecare curs lângă timpul petrecut efectiv, în pagina de raportare a unui cursant și în pagina de rezumat a sesiunii. Timpul estimat este citit din câmpul suplimentar al cursului cu identificatorul 'theoretical_time', care trebuie creat mai întâi."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Variabilele calculate inițial nu sunt disponibile. Variațiile existente sunt păstrate dacă calculul este neschimbat."
+
+msgid "Theoretical time"
+msgstr "Timp teoretic"
+
+msgid "Synthesis"
+msgstr "Sinteză"
+
+msgid "Average progress in sessions"
+msgstr "Progres mediu în sesiuni"
+
+msgid "Time spent in courses last week"
+msgstr "Timp petrecut în cursuri săptămâna trecută"
+
+msgid "Session progress"
+msgstr "Progresul sesiunii"
+
+msgid "Weekly time spent summary"
+msgstr "Rezumatul timpului petrecut săptămânal"
+
+msgid "Time report"
+msgstr "Raport de timp"
+
+msgid "Starting access date"
+msgstr "Data de început a accesului"
+
+msgid "Ending access date"
+msgstr "Data de sfârșit a accesului"
+
+msgid "Email preview"
+msgstr "Previzualizare e-mail"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Această previzualizare folosește detaliile dvs. de destinatar. Imaginile și linkurile remote sunt dezactivate."
+
+msgid "The email preview is unavailable."
+msgstr "Previzualizarea e-mailului nu este disponibilă."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Finalizați toate traseele de învățare înainte de a notifica profesorul."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Niciun profesor nu este disponibil pentru a primi notificarea."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Înscrieți noul utilizator ca cursant (opțional)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Utilizatorul a fost creat, dar unele înscrieri nu au putut fi finalizate. Verificați abonamentele la cursuri și sesiuni."
+
+msgid "Enrollment-relative announcement"
+msgstr "Anunț relativ la înscriere"
+
+msgid "Enrollment-relative announcements"
+msgstr "Anunțuri relative la înscriere"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Adăugați anunț relativ la înscriere"
+
+msgid "Days after enrollment"
+msgstr "Zile după înscriere"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Mesajele sunt programate de la data de înregistrare a fiecărui cursant. Datele anterioare creării anunțului sunt omise."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Introduceți un subiect valid, un mesaj și un număr de zile în cadrul duratei sesiunii."
+
+msgid "Needs review"
+msgstr "Necesită revizuire"
+
+msgid "Delete announcement and delivery history"
+msgstr "Ștergeți anunțul și istoricul livrărilor"
+
+msgid "Based on learner enrollment"
+msgstr "Pe baza înscrierii cursantului"
+
+msgid "Browser local time"
+msgstr "Ora locală a browserului"
+
+msgid "Fixed-date announcements processed"
+msgstr "Anunțuri cu dată fixă procesate"
+
+msgid "Invalid dispatch date."
+msgstr "Dată de expediere nevalidă."
+
+msgid "Reference date"
+msgstr "Dată de referință"
+
+msgid "Remove attachment"
+msgstr "Eliminați atașamentul"
+
+msgid "Schedule type"
+msgstr "Tip de programare"
+
+msgid "Send pending announcements"
+msgstr "Trimiteți anunțurile în așteptare"
+
+msgid "Send pending announcements for this session?"
+msgstr "Trimiteți anunțurile în așteptare pentru această sesiune?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Unele livrări de anunțuri necesită revizuire."
+
+msgid "Allow multiple files per submission"
+msgstr "Permiteți mai multe fișiere pe trimitere"
+
+msgid "Maximum number of submissions"
+msgstr "Număr maxim de trimiteri"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 înseamnă nelimitat. Setarea platformei pentru o singură trimitere are prioritate."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Trimiteri folosite: {0} din {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Ați atins numărul maxim de trimiteri."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Selectați până la 10 fișiere. Mai multe fișiere vor fi trimise împreună ca o arhivă ZIP."
+
+msgid "The file upload failed."
+msgstr "Încărcarea fișierului a eșuat."
+
+msgid "File type not allowed."
+msgstr "Tip de fișier nepermis."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Fișierele multiple nu sunt activate pentru această temă."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Selectați între 2 și 10 fișiere pentru o trimitere."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Încărcările ZIP nu sunt permise de politica de încărcare a campusului."
+
+msgid "The submission archive could not be created."
+msgstr "Arhiva trimiterii nu a putut fi creată."
+
+msgid "Enable training follow-up emails"
+msgstr "Activează e-mailurile de urmărire a formării"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Activează mementourile recurente de formare pe acest URL de acces. Configurați separat comanda app:send-training-follow-ups. Dezactivat implicit."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval de urmărire a formării (zile)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Numărul minim de zile între mementouri și înainte de primul memento după înscriere sau începerea accesului (1 până la 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Destinatarii urmăririi formării"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Reamintește cursanților cu trasee de învățare incomplete, fără certificat emis când este configurat, sau care îndeplinesc oricare dintre condiții."
+
+msgid "Training follow-up email subject"
+msgstr "Subiectul e-mailului de urmărire a formării"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Subiect reutilizabil de e-mail în text simplu. Suportă aceleași substituenți ca corpul e-mailului."
+
+msgid "Training follow-up email template"
+msgstr "Șablonul e-mailului de urmărire a formării"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Corp reutilizabil de e-mail în text simplu. Substituenți: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Certificat neemis"
+
+msgid "Either condition"
+msgstr "Oricare condiție"
+
+msgid "Question and answer forum"
+msgstr "Forum întrebare și răspuns"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Cursanții trebuie să răspundă înainte de a vedea celelalte răspunsuri. Răspunsurile se deblochează după 30 de minute."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Celelalte răspunsuri se deblochează la 30 de minute după primul dvs. răspuns."
+
+msgid "Available at"
+msgstr "Disponibil la"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Răspundeți mai întâi la întrebare. Celelalte răspunsuri se deblochează după 30 de minute."
+
+msgid "The question and answer editing window has ended."
+msgstr "Fereastra de editare pentru întrebare și răspuns s-a încheiat."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Permiteți cursanților să își editeze mesajele dacă ar trebui să poată revizui răspunsurile în primele 30 de minute."
+
+msgid "Generate audio narration for each page"
+msgstr "Generează narațiune audio pentru fiecare pagină"
+
+msgid "Audio provider"
+msgstr "Furnizor audio"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Narațiunea audio acceptă până la cinci pagini și 4096 de caractere pe pagină. Textul este trimis furnizorului audio selectat."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Selectați un furnizor audio și maximum cinci pagini."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Traseul de învățare a fost salvat, dar narațiunea audio este incompletă. Generate: {0}. Lipsă: {1}."
+
+msgid "AI-generated narration"
+msgstr "Narațiune generată de IA"
+
+msgid "Select words"
+msgstr "Selectați cuvinte"
+
+msgid "Not marked"
+msgstr "Nemarkat"
+
+msgid "Word groups"
+msgstr "Grupuri de cuvinte"
+
+msgid "Text to classify"
+msgstr "Text de clasificat"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Alegeți un grup, apoi selectați cuvinte. Selectați din nou un cuvânt marcat pentru a-l șterge."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Introduceți un grup pe linie și un pasaj de text simplu. Modificarea oricăruia șterge selecțiile de cuvinte."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Cuvintele marcate corect aduc puncte. Distractorii marcați greșit scad puncte, până la zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Definiți între 1 și 8 grupuri de cuvinte, introduceți între 2 și 300 de cuvinte și marcați cel puțin un cuvânt."
+
+msgid "Identify and classify words in a text."
+msgstr "Identificați și clasificați cuvinte într-un text."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Editați această întrebare de selecție a cuvintelor folosind editorul modern de exerciții."
+
+msgid "Insert GeoGebra"
+msgstr "Inserați GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL material GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Introduceți un URL valid de material GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Proiect exemplu Scratch"
+
+msgid "Scratch project"
+msgstr "Proiect Scratch"
+
+msgid "Preview Scratch project"
+msgstr "Previzualizare proiect Scratch"
+
+msgid "Open in Scratch"
+msgstr "Deschide în Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Pentru o temă Scratch, adăugați un link public de proiect în Îmbogățire întrebare și cereți cursanților să trimită URL-ul propriului proiect."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Partajați proiectul pe Scratch și lipiți URL-ul public al proiectului ca răspuns."
+
+msgid "Alternative formats"
+msgstr "Formate alternative"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Încărcați o altă versiune a acestui fișier media. Fișierul original va fi păstrat."
+
+msgid "Format label"
+msgstr "Etichetă format"
+
+msgid "Upload format"
+msgstr "Format de încărcare"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Eliminați formatele alternative înainte de a înlocui fișierul original."
+
+msgid "Require password change after administrator reset"
+msgstr "Solicită schimbarea parolei după resetarea de către administrator"
+
+msgid "Temporary password validity (hours)"
+msgstr "Valabilitatea parolei temporare (ore)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Solicită o parolă nouă după ce un administrator creează sau resetează o parolă locală în formularele de administrare a utilizatorilor sau la importul CSV."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "O valoare pozitivă activează parolele temporare pentru crearea și resetarea parolelor locale de către administratori. Zero dezactivează expirarea; setarea separată de reînnoire poate totuși solicita schimbarea parolei."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Această parolă temporară a expirat. Contactați un administrator sau solicitați resetarea parolei."
+
+msgid "Password change required."
+msgstr "Este necesară schimbarea parolei."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Alegeți o parolă diferită de parola temporară."
+
+msgid "Change your temporary password before continuing."
+msgstr "Schimbați parola temporară înainte de a continua."
+
+msgid "Require 2FA for these roles"
+msgstr "Solicită 2FA pentru aceste roluri"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Rolurile listate aici trebuie să configureze autentificarea cu doi factori înainte de a folosi platforma. Necesită Activare 2FA. Lăsați gol pentru a păstra 2FA opțional. Exemptați explicit conturile de serviciu."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "JSON invalid pentru rolurile cu 2FA obligatoriu."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Configurația 2FA obligatorie trebuie să conțină roluri și doar chei acceptate."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Roluri 2FA obligatorii sau tipuri de opțiuni invalide."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Rol 2FA obligatoriu invalid sau duplicat."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Excepție 2FA obligatorie invalidă."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Activare 2FA trebuie să fie pornită pentru a o solicita pentru roluri."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Rolul dvs. necesită autentificare cu doi factori."
+
+msgid "Regenerate recovery codes"
+msgstr "Regenerare coduri de recuperare"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Prea multe încercări de autentificare. Încercați din nou mai târziu."
+
+msgid "Two-factor authentication"
+msgstr "Autentificare cu doi factori"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Salvați aceste coduri de recuperare într-un loc sigur. Fiecare cod poate fi folosit o singură dată."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Rolul dvs. necesită autentificare cu doi factori. Configurați-o pentru a continua."
+
+msgid "QR code for your authenticator app"
+msgstr "Cod QR pentru aplicația de autentificare"
+
+msgid "Manual setup key"
+msgstr "Cheie de configurare manuală"
+
+msgid "Set up two-factor authentication before"
+msgstr "Configurați autentificarea cu doi factori înainte"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Regenerarea codurilor de recuperare invalidează toate codurile de recuperare anterioare."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Introduceți un cod de autentificare sau un cod de recuperare."
+
+msgid "Authentication code"
+msgstr "Cod de autentificare"
+
+msgid "Remind me later"
+msgstr "Amintește-mi mai târziu"
+
+msgid "Reset 2FA"
+msgstr "Resetare 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Autentificarea cu doi factori a fost resetată."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Resetarea autentificării cu doi factori elimină autentificatorul curent, codurile de recuperare și jetoanele de reținere a sesiunii."
+
+msgid "Require re-enrolment"
+msgstr "Solicită reînscrierea"
+
+msgid "Authentication code or recovery code"
+msgstr "Cod de autentificare sau cod de recuperare"
+
+msgid "Set up two-factor authentication"
+msgstr "Configurare autentificare cu doi factori"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Utilizatorii care corespund noii politici de rol vor fi rugați să configureze autentificarea cu doi factori."
+
+msgid "Course tool access rules"
+msgstr "Reguli de acces la instrumentele cursului"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Reguli JSON opționale pentru accesul la forum pe ID de curs și câmpuri extra private ale utilizatorului gestionate de administrator. Folosiți câmpuri tool_access_ dedicate. Toate condițiile trebuie să se potrivească. Administratorii platformei sunt exemptați. Lăsați gol pentru a dezactiva."
+
+msgid "Invalid course tool access rules."
+msgstr "Reguli de acces la instrumentele cursului invalide."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Folosiți un curs existent și un câmp privat de acces la instrument, gestionat de administrator, de tipul corect."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Nu aveți voie să accesați acest instrument al cursului."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Permite cursanților să solicite sfaturi de studiu agregate când este activat explicit în cursul lor."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Permite cursanților să solicite propria analiză Student Success"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Permite profesorilor să citească analizele solicitate de cursanți. Dezactivat implicit din motive de confidențialitate."
+
+msgid "Always"
+msgstr "Întotdeauna"
+
+msgid "Analyse my progress"
+msgstr "Analizează progresul meu"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Conținutul analizei este păstrat %s zile când curățarea programată este activată."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Conținutul analizei este păstrat până când îl ștergeți."
+
+msgid "Automatic"
+msgstr "Automat"
+
+msgid "Calendar day, week or month."
+msgstr "Zi, săptămână sau lună din calendar."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Analize finalizate per cursant și context de curs pe perioadă de cotă. Zero înseamnă nelimitat."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Utilizare zilnică pentru portalul curent (UTC). Totalurile de tokeni pot include estimări conservative pentru cereri în așteptare sau neraportate."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Zile de păstrare a conținutului analizelor. Zero înseamnă păstrare până la ștergere."
+
+msgid "Delete all my analyses"
+msgstr "Șterge toate analizele mele"
+
+msgid "Enable learner self-service analysis"
+msgstr "Activează analiza self-service pentru cursanți"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Activați analizorul de curs înainte de analiza self-service a cursanților."
+
+msgid "Estimated requests"
+msgstr "Cereri estimate"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Generat cu IA. Poate conține greșeli. Dacă ceva pare greșit, discutați cu profesorul."
+
+msgid "High priority"
+msgstr "Prioritate ridicată"
+
+msgid "I understand"
+msgstr "Am înțeles"
+
+msgid "Learner analysis age threshold"
+msgstr "Prag de vârstă pentru analiza cursantului"
+
+msgid "Learner analysis audience"
+msgstr "Publicul analizei cursantului"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Minute de așteptare între analizele cursantului"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Buget lunar de tokeni pentru analiza cursantului"
+
+msgid "Learner analysis quota period"
+msgstr "Perioada de cotă pentru analiza cursantului"
+
+msgid "Learner analysis retention days"
+msgstr "Zile de retenție pentru analiza cursantului"
+
+msgid "Learner analysis usage"
+msgstr "Utilizarea analizei cursantului"
+
+msgid "Learner-requested analyses"
+msgstr "Analize solicitate de cursant"
+
+msgid "Looking at your results…"
+msgstr "Se analizează rezultatele…"
+
+msgid "Low priority"
+msgstr "Prioritate scăzută"
+
+msgid "Maximum learner analyses"
+msgstr "Număr maxim de analize ale cursantului"
+
+msgid "Medium priority"
+msgstr "Prioritate medie"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minute minime scurse între analizele finalizate."
+
+msgid "My learning coach"
+msgstr "Antrenorul meu de învățare"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Buget opțional de tokeni pe portal. Utilizarea poate fi estimată. Zero înseamnă nelimitat."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Analizele personale nu sunt activate în acest curs."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Analizele personale sunt întrerupte pe durata unui test."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Acceptați mai întâi notificarea actuală privind confidențialitatea."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Pregătiți acest curs pentru analizele cursanților"
+
+msgid "Privacy notice"
+msgstr "Notificare de confidențialitate"
+
+msgid "Quota period ends: %s"
+msgstr "Perioada de cotă se încheie: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Solicitați sfaturi personale de studiu pe baza unui eșantion din activitatea dvs. de învățare."
+
+msgid "Share learner analyses with teachers"
+msgstr "Partajați analizele cursanților cu profesorii"
+
+msgid "Study tips"
+msgstr "Sfaturi de studiu"
+
+msgid "Summary"
+msgstr "Rezumat"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Serviciul de IA configurat de instituție primește numărători agregate de activitate și progresul pe traseele de învățare. Nu primește numele, e-mailul, fișierele, răspunsurile sau instrucțiunile profesorului."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analiza nu a putut fi finalizată. Încercați din nou mai târziu."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analiza nu este disponibilă momentan. Încercați din nou mai târziu sau adresați-vă profesorului."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Acest curs este pregătit pentru analizele cursanților."
+
+msgid "Tokens"
+msgstr "Tokeni"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Prea multe rezultate. Selectați un interval de date mai scurt."
+
+msgid "Topics to reinforce"
+msgstr "Subiecte de consolidat"
+
+msgid "Try again from %s"
+msgstr "Încercați din nou de la %s"
+
+msgid "Unlimited analyses"
+msgstr "Analize nelimitate"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Folosiți automat, întotdeauna sau niciodată un prompt pentru cursanți tineri."
+
+msgid "What you're doing well"
+msgstr "Ce faceți bine"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Puteți șterge analizele din istoricul de mai jos. Ștergerea unui rezultat nu resetează cota."
+
+msgid "You have used all your analyses for this period."
+msgstr "Ați folosit toate analizele pentru această perioadă."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Ați primit tocmai o analiză. Încercați pașii următori sugerați înainte de a solicita alta."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Pragul de vârstă pentru elevii tineri, între 1 și 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Analizele dvs. nu sunt partajate cu profesorii prin raportarea cursului."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Analiza dvs. este deja în curs de pregătire…"
+
+msgid "Your next steps"
+msgstr "Pașii dvs. următori"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Profesorul dvs. nu a pregătit încă acest curs pentru analize personale."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Profesorii dvs. pot vedea analizele create după ce acceptați acest aviz."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s analize rămase din %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Ștergere mesaje: %s din %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Mesaje șterse: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Mesaje șterse: %s. Ștergere neconfirmată: %s. Reîmprospătați și încercați din nou."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Prea multe încercări de înregistrare din rețeaua dvs. Vă rugăm să încercați din nou mai târziu."
@@ -44887,6 +46411,18 @@ msgstr "Insignă gata de salvare"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Selectați o imagine (încărcare sau Badge Studio) pentru a activa salvarea."
 
+msgid "Activities audit"
+msgstr "Audit al activităților"
+
+msgid "Important activities"
+msgstr "Activitati importante"
+
+msgid "Data type"
+msgstr "Felul de date"
+
+msgid "Reports catalog"
+msgstr "Catalog de rapoarte"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resursă"
@@ -44907,6 +46443,18 @@ msgstr "Valorile protejate ale evenimentelor sunt omise. Căutarea după cuvinte
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Adresele IP sunt ascunse; căutarea după cuvinte cheie exclude valorile evenimentelor."
 
+msgid "Login attempts"
+msgstr "Încercări de autentificare"
+
+msgid "Simple IDS"
+msgstr "IDS simplu"
+
+msgid "Detection type"
+msgstr "Tip detecție"
+
+msgid "All event types"
+msgstr "Toate tipurile de evenimente"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Ultimele 100 de înregistrări"
@@ -44922,6 +46470,18 @@ msgstr "URL-urile cererilor, parametrii și conținutul sunt omise pentru a prot
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Adresele IP sunt ascunse."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS este în prezent dezactivat. Setați IDS_ENABLED=true în fișierul .env pentru a activa scanarea."
+
+msgid "Events by day (last 7 days)"
+msgstr "Evenimente pe zi (ultimele 7 zile)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Evenimente pe tip (ultimele 30 zile)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "IP-uri de atac principale (ultimele 30 zile)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44951,6 +46511,9 @@ msgstr "IP-uri unice pe zi (ultimele 30 de zile)"
 msgid "Failed attempts"
 msgstr "Încercări eșuate"
 
+msgid "Failed"
+msgstr "Suspendat"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "IP-uri unice"
@@ -44965,8 +46528,14 @@ msgstr "Anonimizăm acest cont? Datele personale vor fi modificate ireversibil."
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ștergem acest cont? Contul va fi marcat ca șters, nu șters definitiv."
 
+msgid "Remove legal agreement"
+msgstr "Elimină acordul legal"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Eliminăm acordul legal și cererea de retragere aferentă? Celelalte cereri de eliminare a contului vor fi păstrate."
+
+msgid "Request type"
+msgstr "Tip cerere"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Cererile pentru utilizatorii partajați cu alte portaluri sunt restricționate la administratorii globali."
@@ -44977,8 +46546,26 @@ msgstr "Dreptul de a fi uitat"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Cererea nu a putut fi procesată. Este posibil să se fi modificat sau acțiunea să fie restricționată."
 
+msgid "User consent list"
+msgstr "Lista consimțămintelor utilizatorilor"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% fișier(e) nu au putut fi citite (permisiuni) și au fost omise."
+
 msgid "A full scan can take several minutes."
 msgstr "O scanare completă poate dura câteva minute."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "O scanare anterioară (începută la %date%) a fost întreruptă înainte de a se finaliza — procesul nu mai rulează. Puteți începe în siguranță una nouă."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "O scanare este în curs de desfășurare (începută la %date%). O scanare completă poate dura câteva minute; această pagină poate fi reîncărcată în siguranță pentru a verifica progresul."
+
+msgid "Alert history"
+msgstr "Istoric alerte"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Alertarea este momentan întreruptă pentru întreținere. Va relua automat la %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Sigur doriți să resetați parolele utilizatorilor selectați?"
@@ -44992,17 +46579,71 @@ msgstr "Verificați raportul curent înainte de a reîncerca această operațiun
 msgid "Commonly used password detected"
 msgstr "Parolă frecvent folosită detectată"
 
+msgid "Currently processing"
+msgstr "Se procesează în prezent"
+
+msgid "E-mail settings need to be configured"
+msgstr "Setările de e-mail trebuie configurate"
+
+msgid "Establish new baseline"
+msgstr "Stabiliți o nouă linie de referință"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Fiecare scanare care a găsit ceva este păstrată chiar și după rezolvarea abaterii sau stabilirea unei noi linii de referință — spre deosebire de raportul de mai sus, o scanare curată sau o reinițializare nu șterge niciodată acest istoric."
+
+msgid "File integrity"
+msgstr "Integritate fișiere"
+
+msgid "Files scanned"
+msgstr "Fișiere scanate"
+
 msgid "Forced password reset"
 msgstr "Resetare forțată a parolei"
+
+msgid "Git remote changed"
+msgstr "Remote Git modificat"
 
 msgid "Invalid user IDs."
 msgstr "ID-uri de utilizator nevalide."
 
+msgid "Last scan"
+msgstr "Ultima scanare"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Lăsați acest câmp gol pentru a scana toți utilizatorii activi."
 
+msgid "No alert has been recorded yet."
+msgstr "Nu a fost înregistrată nicio alertă încă."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Nu exista încă nicio linie de bază: această scanare a stabilit una. Modificările vor fi raportate începând cu următoarea scanare."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Nu există încă o bază de referință. Prima scanare va stabili una."
+
+msgid "No changes detected since the baseline."
+msgstr "Nu au fost detectate modificări față de linia de bază."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Nu a fost executată nicio scanare încă. Executați una de aici sau din linia de comandă cu app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Verificator de putere parolă"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Parolă pentru confirmarea întreruperii alertelor"
+
+msgid "Password to confirm the new baseline"
+msgstr "Parolă pentru confirmarea noii linii de referință"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Întrerupeți alertarea pentru 1 oră (pentru întreținere)"
+
+msgid "Pause for 1 hour"
+msgstr "Întrerupeți pentru 1 oră"
+
+msgid "Permissions changed"
+msgstr "Permisiuni modificate"
 
 msgid "Request password change"
 msgstr "Solicită schimbarea parolei"
@@ -45010,20 +46651,44 @@ msgstr "Solicită schimbarea parolei"
 msgid "Run a new scan"
 msgstr "Rulează o scanare nouă"
 
+msgid "Run a scan now"
+msgstr "Executați o scanare acum"
+
 msgid "Run password strength scan"
 msgstr "Rulează scanarea puterii parolelor"
 
 msgid "Scanning passwords..."
 msgstr "Se scanează parolele..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Programați scanarea dintr-un crontab de sistem, de exemplu"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Unii utilizatori au fost omisi sau operațiunea a eșuat."
+
+msgid "Stop"
+msgstr "Oprire"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Configurația remote Git (.git/config) a fost modificată. Verificați dacă acest lucru era așteptat."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Scanarea s-a oprit prematur deoarece un subdirector nu a putut fi citit (verificați permisiunile fișierelor). Rezultatele de mai jos pot fi parțiale."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Această intrare a fost trunchiată la momentul capturării; consultați jurnalul CEF pentru lista completă."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Acest raport compară fișierele instalate (totul cu excepția var/ și .git/, deși .git/config este totuși monitorizat pentru a detecta o preluare neautorizată a remote-ului) cu o linie de bază de încredere, pentru a detecta adăugări, modificări sau ștergeri neașteptate."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Acest raport listează utilizatorii activi a căror parolă curentă se potrivește cu o listă de parole folosite frecvent. Parola în sine nu este niciodată afișată."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Această scanare poate dura, deoarece parola fiecărui utilizator activ trebuie verificată în raport cu o listă de parole folosite frecvent. Parolele nu sunt niciodată afișate."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Aceasta va considera fiecare fișier curent ca fiind corect, inclusiv orice modificare nerevizuită. Continuați?"
 
 msgid "User IDs to scan"
 msgstr "ID-uri de utilizator de scanat"
@@ -45037,8 +46702,17 @@ msgstr "Utilizatori cu parole folosite frecvent găsiți până acum"
 msgid "Verified users"
 msgstr "Utilizatori verificați"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Puteți consulta cel mai recent raport mai jos. Executarea unei scanări, întreruperea alertării sau stabilirea unei noi linii de bază necesită un administrator global."
+
+msgid "files"
+msgstr "fișiere"
+
 msgid "Acronym"
 msgstr "Acronim"
+
+msgid "The sum of all values must be 100"
+msgstr "Suma trebuie sa fie 100"
 
 msgid "This grading model is in use."
 msgstr "Acest model de notare este în uz."
@@ -45091,6 +46765,9 @@ msgstr "Parametri de cerere nevalizi."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Documentele HTML multilingve nu sunt acceptate de editarea AI."
 
+msgid "Next"
+msgstr "Următorul"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nu s-au găsit recomandări acționabile sau modificări ale documentului."
 
@@ -45111,6 +46788,9 @@ msgstr "În așteptarea revizuirii"
 
 msgid "Preview available"
 msgstr "Previzualizare disponibilă"
+
+msgid "Previous"
+msgstr "Precedent"
 
 msgid "Restore original version"
 msgstr "Restabilește versiunea originală"
@@ -45135,6 +46815,12 @@ msgstr "Selectează cel puțin o recomandare."
 
 msgid "Selected recommendations"
 msgstr "Recomandări selectate"
+
+msgid "Session"
+msgstr "Sesiune"
+
+msgid "Status"
+msgstr "Statutul"
 
 msgid "The AI analysis could not be completed."
 msgstr "Analiza AI nu a putut fi finalizată."
@@ -45193,6 +46879,9 @@ msgstr "Document original"
 msgid "Proposed document"
 msgstr "Document propus"
 
+msgid "Open document"
+msgstr "Deschideti documentul"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analiza a atins limita configurată de %limit% documente independente. Alte documente pot să nu fi fost incluse."
 
@@ -45208,8 +46897,53 @@ msgstr "Mod: TXT (procesare text)"
 msgid "Write your question for the AI..."
 msgstr "Scrieți întrebarea pentru AI..."
 
+msgid "Navigation"
+msgstr "Navigare"
+
+msgid "Documents"
+msgstr "Documente"
+
+msgid "AI analyzer"
+msgstr "Analizor IA"
+
+msgid "Course homepage"
+msgstr "Pagina principala a cursului"
+
+msgid "In progress"
+msgstr "În derulare"
+
+msgid "Added"
+msgstr "Adaugat"
+
+msgid "Removed"
+msgstr "Eliminat"
+
 msgid "Mode: unsupported"
 msgstr "Mod: neacceptat"
+
+msgid "AI provider"
+msgstr "Furnizor AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Raspuns"
+
+msgid "Student linking requests"
+msgstr "Cereri de legare elevi"
+
+msgid "Linked to student"
+msgstr "Legat de elev"
+
+msgid "Student linking request accepted"
+msgstr "Cerere de legare elev acceptată"
+
+msgid "Student linking request rejected"
+msgstr "Solicitarea de legătură cu studentul respinsă"
+
+msgid "Student link removed"
+msgstr "Legătura cu studentul eliminată"
 
 msgid "This student linking request is no longer available."
 msgstr "Această cerere de asociere a studentului nu mai este disponibilă."
@@ -45217,26 +46951,167 @@ msgstr "Această cerere de asociere a studentului nu mai este disponibilă."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Acest student este deja asociat managerului de resurse umane."
 
+msgid "Request linking to student"
+msgstr "Cere legarea la elev"
+
+msgid "Request linking with student"
+msgstr "Solicitare legătură cu studentul"
+
+msgid "Link me to student"
+msgstr "Leagă-mă de student"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Selectați studentul căruia doriți să îi solicitați o legătură, astfel încât administratorii să poată revizui și aproba cererea dvs. Rețineți că procedurile administrative corespunzătoare ar trebui urmate mai întâi pentru a asigura că admin-ul poate accepta legal cererea dvs."
+
+msgid "Linking request added"
+msgstr "Cerere de legare adăugată"
+
 msgid "No new linking requests were needed."
 msgstr "Nu au fost necesare cereri noi de asociere."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Selectați cel mult 100 de studenți odată."
 
+msgid "Report role matrix"
+msgstr "Matricea rolurilor din rapoarte"
+
+msgid "Report permission categories"
+msgstr "Categorii de permisiuni pentru rapoarte"
+
+msgid "Permission"
+msgstr "Permisiune"
+
+msgid "Canonical URL"
+msgstr "URL canonic"
+
+msgid "Legacy URL"
+msgstr "URL legacy"
+
+msgid "Permission category"
+msgstr "Categorie de permisiuni"
+
+msgid "Teachers time report"
+msgstr "Raport de timp de profesori"
+
+msgid "Excel export"
+msgstr "Exportati Excel"
+
 msgid "Invalid date range."
 msgstr "Interval de date invalid."
+
+msgid "Time spent between %s and %s"
+msgstr "Timp petrecut între %s și %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Raport timp, inclusiv toate cursurile și sesiuni, de profesor"
+
+msgid "Time report for course %s"
+msgstr "Timp de progres raportarea %s"
+
+msgid "Time report for session %s"
+msgstr "Raport timp sesiuni %s"
+
+msgid "Time report for teacher %s"
+msgstr "Raport de timp profesor %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Timpul total"
+
+msgid "Code"
+msgstr "Codul cursului"
+
+msgid "Tutor name"
+msgstr "Nume tutore"
+
+msgid "Time spent in portal"
+msgstr "Timpul petrecut pe platforma"
+
+msgid "First login in platform"
+msgstr "Prima autentificare în platformă"
+
+msgid "Latest login in platform"
+msgstr "Ultima autentificare în platformă"
 
 msgid "Number of students"
 msgstr "Număr de studenți"
 
+msgid "Number of works"
+msgstr "Număr de lucrări"
+
+msgid "Last work"
+msgstr "Ultima lucrare"
+
+msgid "h"
+msgstr "o"
+
+msgid "Access denied"
+msgstr "Acces interzis"
+
+msgid "Add"
+msgstr "Adauga"
+
+msgid "An error occurred. Please try again."
+msgstr "A apărut o eroare. Vă rugăm să încercați din nou."
+
+msgid "Back"
+msgstr "Inapoi"
+
+msgid "Cancel"
+msgstr "Anuleaza"
+
+msgid "Category exists"
+msgstr "Categoria există"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Verificați catalogul de note și dependențele sale."
+
+msgid "Course"
+msgstr "Curs"
+
+msgid "Course list"
+msgstr "Lista de cursuri"
+
+msgid "Depends on assessments"
+msgstr "Depinde de evaluări"
+
+msgid "Detail"
+msgstr "Detaliu"
+
+msgid "Edit"
+msgstr "Editeaza"
+
+msgid "Gradebooks"
+msgstr "Cataloage de note"
+
+msgid "Loading"
+msgstr "Incărcand"
 
 msgid "Mandatory courses"
 msgstr "Cursuri obligatorii"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Număr minim de evaluări pentru validare"
+
+msgid "Name"
+msgstr "Numele"
+
 msgid "Name or course code"
 msgstr "Nume sau cod curs"
+
+msgid "No"
+msgstr "Nu"
+
+msgid "No results found"
+msgstr "Nici un rezultat gasit"
+
+msgid "Not found"
+msgstr "Nu a fost găsit"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Număr de evaluări de validat în dependențe"
 
 msgid "Other courses"
 msgstr "Alte cursuri"
@@ -45244,8 +47119,44 @@ msgstr "Alte cursuri"
 msgid "Other courses passed"
 msgstr "Alte cursuri promovate"
 
+msgid "Passed"
+msgstr "Aprobat"
+
+msgid "Reset"
+msgstr "Reporniti"
+
+msgid "Save"
+msgstr "Salveaza"
+
+msgid "Search"
+msgstr "Cauta"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Numărul necesar depășește dependențele selectate."
+
+msgid "This gradebook has no dependency"
+msgstr "Acest catalog de note nu are dependențe"
+
+msgid "Update successful"
+msgstr "Actualizare corecta"
+
+msgid "Users"
+msgstr "Utilizatori"
+
+msgid "Weight"
+msgstr "Pondere"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "Special exports"
+msgstr "Exportatii speciale"
+
+msgid "Special create full backup"
+msgstr "Creati exportare speciala completa"
+
+msgid "Special let me select items"
+msgstr "Selectionati componentele"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Aceasta este o operațiune foarte grea. Rulați-o în afara orelor normale de utilizare."
@@ -45258,6 +47169,9 @@ msgstr "Selectarea unei sesiuni include și documentele cursului de bază."
 
 msgid "No documents to export."
 msgstr "Nu există documente de exportat."
+
+msgid "Create a backup"
+msgstr "Faceti o copie de securitate"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Punctaj parțial: unele răspunsuri nu au fost încă evaluate."
@@ -45337,6 +47251,12 @@ msgstr "Acest exercițiu nu are nicio întrebare de notat manual."
 msgid "This exercise is locked by gradebook."
 msgstr "Acest exercițiu este blocat de catalogul de note."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Atribuiți utilizatori la URL-uri din CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Eliminați utilizatorii din URL-uri cu un fișier CSV"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Încărcați un fișier CSV cu două coloane: username și url. Fiecare url trebuie să înceapă cu https:// și să se termine cu /. Atribuirile existente nu vor fi eliminate."
 
@@ -45378,3 +47298,91 @@ msgstr "Linia %s: utilizatorul '%s' a fost eliminat din '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linia %s: utilizatorul '%s' a fost atribuit cu succes la '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Canal Slack"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "ID canal (ex. C0123456789) pentru notificările acestui curs. Lăsați gol pentru a folosi canalul platformei. Invitați mai întâi aplicația Slack în canal."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "aceasta parola este prea simpla. Foloseste o parola ca aceasta"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Această versiune va fi restaurată. Conținutul curent rămâne în istoric."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Conținutul s-a modificat. Reîncărcați pagina și încercați din nou."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Doar documentele HTML păstrează versiuni, de la prima lor modificare."
+
+msgid "Initial content"
+msgstr "Conținut inițial"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Resurse cu modificări la titlu sau conținut. Se păstrează doar textul: datele, setările și munca cursanților nu sunt incluse."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Atribuire cursuri la URL-uri din CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Eliminare cursuri din URL-uri cu un fișier CSV"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Încărcați un fișier CSV cu două coloane: code și url. Fiecare url trebuie să înceapă cu https:// și să se termine cu /. Atribuirile existente nu vor fi eliminate."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Încărcați un fișier CSV cu două coloane: code și url. Fiecare url trebuie să înceapă cu https:// și să se termine cu /. Vor fi eliminate doar atribuirile existente."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Sigur doriți să eliminați cursurile din URL-uri în lot?"
+
+msgid "Back to course assignment page"
+msgstr "Înapoi la pagina de atribuire a cursurilor"
+
+msgid "Remove courses"
+msgstr "Eliminare cursuri"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Linia %s: lipsește codul cursului sau URL-ul."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Linia %s: cursul '%s' nu a fost găsit."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Linia %s: cursul '%s' este deja atribuit la '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Linia %s: cursul '%s' a fost atribuit cu succes la '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Linia %s: cursul '%s' a fost eliminat din '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Linia %s: nu s-a găsit nicio relație între curs și URL."
+
+msgid "Number of terms"
+msgstr "Număr de termeni"
+
+msgid "Result (edit before import)"
+msgstr "Rezultat (editați înainte de import)"
+
+msgid "Detected terms: %s"
+msgstr "Termeni detectați: %s"
+
+msgid "Restore default prompt"
+msgstr "Restaurare prompt implicit"
+
+msgid "Errors"
+msgstr "Erori"
+
+msgid "Terms"
+msgstr "Termeni"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generați sugestii de glosar cu IA, revizuiți/editați rezultatul, apoi importați-l în glosarul cursului."
+

@@ -42,9 +42,9 @@ final class OracleFixtureCompatMiddlewareTest extends TestCase
             'SELECT 1 FROM DUAL',
         ];
 
-        yield 'foreign key checks cannot be switched off without ending the transaction' => [
+        yield 'foreign key checks are deferred, which keeps the test transaction' => [
             'SET FOREIGN_KEY_CHECKS = 0',
-            'SELECT 1 FROM DUAL',
+            'SET CONSTRAINTS ALL DEFERRED',
         ];
 
         yield 'an alias that is a type name' => [

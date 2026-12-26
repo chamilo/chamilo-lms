@@ -67,18 +67,18 @@ final class CAssignmentRepository extends ResourceRepository
             return false;
         }
 
-        $copy = $this->createQueryBuilder('copy')
+        // Not limited to one row: Oracle refuses to lock a limited query.
+        $copies = $this->createQueryBuilder('copy')
             ->select('copy.iid')
             ->where('copy.publicationParent = :id')
             ->andWhere("copy.filetype = 'folder'")
             ->setParameter('id', $publicationId)
-            ->setMaxResults(1)
             ->getQuery()
             ->setLockMode(LockMode::PESSIMISTIC_WRITE)
-            ->getOneOrNullResult()
+            ->getSingleColumnResult()
         ;
 
-        return null === $copy;
+        return [] === $copies;
     }
 
     public function delete(ResourceInterface $resource): void
@@ -271,7 +271,6 @@ final class CAssignmentRepository extends ResourceRepository
             ->setParameter('course', (int) $course->getId())
             ->setParameter('userId', $userId)
             ->orderBy('resource.sentDate', 'DESC')
-            ->distinct()
         ;
 
         if ($session) {
@@ -326,7 +325,14 @@ final class CAssignmentRepository extends ResourceRepository
         OR rel.iid IS NOT NULL
     ');
 
-        return $qb->getQuery()->getResult();
+        // An assignment comes once per row of its links and recipients. They are told apart here, not with DISTINCT,
+        // which Oracle (beta) refuses on an entity that has long text columns.
+        $assignments = [];
+        foreach ($qb->getQuery()->getResult() as $row) {
+            $assignments[$row[0]->getIid()] = $row;
+        }
+
+        return array_values($assignments);
     }
 
     private function findGroupCategoryIdInContext(Course $course, ?Session $session, int $groupId): int

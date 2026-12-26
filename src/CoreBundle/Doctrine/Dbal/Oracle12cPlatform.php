@@ -7,6 +7,8 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Doctrine\Dbal;
 
 use Doctrine\DBAL\Platforms\OraclePlatform;
+use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Table;
 
 /**
  * Oracle (beta): DBAL's platform cuts every identifier to 30 characters, the limit of Oracle 12.1 and older. Since
@@ -15,6 +17,33 @@ use Doctrine\DBAL\Platforms\OraclePlatform;
  */
 final class Oracle12cPlatform extends OraclePlatform
 {
+    /**
+     * The option of a unique index: the nullable columns that take a row out of the index when one of them is NULL.
+     */
+    public const NULLS_DISTINCT = 'chamilo_nulls_distinct';
+
+    /**
+     * @param Table|string $table
+     */
+    public function getCreateIndexSQL(Index $index, $table): string
+    {
+        if (!$index->hasOption(self::NULLS_DISTINCT)) {
+            return parent::getCreateIndexSQL($index, $table);
+        }
+
+        $filled = implode(' AND ', array_map(
+            static fn (string $column): string => $column.' IS NOT NULL',
+            $index->getOption(self::NULLS_DISTINCT)
+        ));
+        $keys = array_map(
+            static fn (string $column): string => 'CASE WHEN '.$filled.' THEN '.$column.' END',
+            $index->getQuotedColumns($this)
+        );
+
+        return 'CREATE UNIQUE INDEX '.$index->getQuotedName($this).' ON '
+            .($table instanceof Table ? $table->getQuotedName($this) : $table).' ('.implode(', ', $keys).')';
+    }
+
     public function getMaxIdentifierLength(): int
     {
         return 128;

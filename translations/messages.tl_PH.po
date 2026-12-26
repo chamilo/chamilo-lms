@@ -1263,6 +1263,9 @@ msgstr "Button ng pagtatapos ng ehersisyo"
 msgid "Hide question title"
 msgstr "Itago ang pamagat ng tanong"
 
+msgid "Hide question type"
+msgstr "Itago ang uri ng tanong"
+
 msgid "Question selection type"
 msgstr "Uri ng pagpili ng tanong"
 
@@ -1382,6 +1385,9 @@ msgstr "Tanawin ng buwan"
 
 msgid "Weekly"
 msgstr "Lingguhan"
+
+msgid "At once"
+msgstr "Kaagad"
 
 msgid "Daily"
 msgstr "Pang-araw-araw"
@@ -3674,6 +3680,9 @@ msgstr "I-uncompress ang zip"
 
 msgid "Export as SCORM"
 msgstr "I-export bilang SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "I-export bilang SCORM (offline)"
 
 msgid "All day"
 msgstr "Buong araw"
@@ -6387,6 +6396,9 @@ msgstr "Special na buong backup"
 msgid "Special let me select items"
 msgstr "Special na hayaan mo akong pumili ng mga item"
 
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Kasama sa export ang mga dokumentong draft (hindi nai-publish): nagtatapos ang pangalan ng file sa (#) bago ang extension."
+
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Payagan ang mga coach na mag-edit sa loob ng course sessions"
 
@@ -7669,7 +7681,7 @@ msgid "Please type your text below"
 msgstr "Mangyaring i-type ang iyong text sa ibaba"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Halimbawa ng aktibidad sa pagpuno ng form : kalkulahin ang Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Edad</strong></td>            <td width=\"75%\" style=\"\">[25] taong gulang</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Kasarian</strong></td>            <td style=\"\" text-align:=\"\">[M] (M o F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Timbang</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Taas</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Timbang/Sukat<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Artikulo sa Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Halimbawa ng fill the form activity : kalkulahin ang Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Edad</strong></td>            <td width=\"75%\" style=\"\">[25] taong gulang</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Kasarian</strong></td>            <td style=\"\" text-align:=\"\">[M] (M o F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Timbang</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Taas</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Timbang/Sukat<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Artikulo sa Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Note down the address"
 msgstr "Isulat ang address"
@@ -14376,6 +14388,9 @@ msgstr "Dapat magbigay ang iyong server ng mga sumusunod na library upang mag-en
 msgid "PHP version"
 msgstr "Bersyon ng PHP"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP server API (paano pinapatakbo ang PHP ng web server)"
+
 msgid "Support"
 msgstr "Suporta"
 
@@ -20592,6 +20607,9 @@ msgstr "Suriin ang iyong e-mail at sundan ang mga tagubilin."
 msgid "Link expired, please try again."
 msgstr "Nag-expire na ang link, subukan muli."
 
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Nag-expire na ang link na ito. Pakigamit ang link sa pinakabagong notification email."
+
 msgid "Instructions for the password change procedure"
 msgstr "Mga tagubilin para sa password change procedure"
 
@@ -25777,7 +25795,7 @@ msgid "Video player renderers"
 msgstr "Mga renderer ng video player"
 
 msgid "Enable player renderers for YouTube, Vimeo, Facebook, DailyMotion, Twitch medias"
-msgstr "Paganahin ang mga player renderer para sa YouTube, Vimeo, Facebook, DailyMotion, Twitch medias"
+msgstr "Paganahin ang player renderer para sa YouTube, Vimeo, Facebook, DailyMotion, Twitch media"
 
 msgid "Allow teachers to edit tests in learning paths"
 msgstr "Payagan ang mga guro na mag-edit ng mga pagsusulit sa learning paths"
@@ -26722,7 +26740,7 @@ msgid "LDAP connection configuration"
 msgstr "Kombigurasyon ng koneksyon ng LDAP"
 
 msgid "Array defining host and port for the LDAP server.<br><pre> ['host' => '', 'port' => ''] </pre>"
-msgstr "Array na tumutukoy sa host at port para sa LDAP server.<br><pre> ['host' => '', 'port' => ''] </pre>"
+msgstr "Array na nagtatakda ng host at port para sa LDAP server.<br><pre> ['host' => '', 'port' => ''] </pre>"
 
 msgid "Set expiration date on first login"
 msgstr "Itakda ang expiration date sa unang login"
@@ -26734,7 +26752,7 @@ msgid "Selective display of roles"
 msgstr "Piliin ang pagpapakita ng mga role"
 
 msgid "An array of role => true/false that defines whether that role should be shown or hidden.<br><pre> [ 'COURSEMANAGER' => true, 'STUDENT' => true, 'DRH' => false, 'SESSIONADMIN' => false, 'STUDENT_BOSS' => false, 'INVITEE' => false ] </pre>"
-msgstr "Isang array ng role => true/false na tumutukoy kung dapat ipakita o itago ang role na iyon.<br><pre> [ 'COURSEMANAGER' => true, 'STUDENT' => true, 'DRH' => false, 'SESSIONADMIN' => false, 'STUDENT_BOSS' => false, 'INVITEE' => false ] </pre>"
+msgstr "Isang array ng role => true/false na nagtatakda kung ipapakita o itatago ang role na iyon.<br><pre> [ 'COURSEMANAGER' => true, 'STUDENT' => true, 'DRH' => false, 'SESSIONADMIN' => false, 'STUDENT_BOSS' => false, 'INVITEE' => false ] </pre>"
 
 msgid "Roles display options"
 msgstr "Mga opsyon sa pagpapakita ng mga role"
@@ -30117,6 +30135,12 @@ msgstr "Ipadala ang mga detalye ng access sa user sa pamamagitan ng email"
 msgid "Course sent to"
 msgstr "Naipadala na ang kurso sa"
 
+msgid "Resend invitation"
+msgstr "Muling ipadala ang imbitasyon"
+
+msgid "Invitation resent to"
+msgstr "Muling ipinadala ang imbitasyon kay"
+
 msgid "An error occurred while sending the course."
 msgstr "Nagkaroon ng error habang nagpapadala ng kurso."
 
@@ -32961,6 +32985,12 @@ msgstr "Sa pagtanggap mo sa imbitasyong ito, ikaw ay magiging konektado sa humih
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Ipinapakita ang %d mula sa humigit-kumulang %d resulta para sa %s."
 
+msgid "%d/%d items match your search."
+msgstr "%d/%d item ang tumugma sa iyong paghahanap."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Ipinapakita ang %d sa %d (na) resulta para sa %s."
+
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Ipinapakita ang %d na accessible na resulta para sa %s."
 
@@ -35608,7 +35638,7 @@ msgid "%s results"
 msgstr "%s resulta"
 
 msgid "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Example fill the form activity : calculate the Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Age</strong></td>            <td width=\"75%\" style=\"\">[25] years old</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Sex</strong></td>            <td style=\"\" text-align:=\"\">[M] (M or F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Weight</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Height</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Weight/Size<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Wikipedia article</a>)</td>        </tr>    </tbody></table>"
-msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Halimbawa ng aktibidad sa pagpuno ng form : kalkulahin ang Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Edad</strong></td>            <td width=\"75%\" style=\"\">[25] taong gulang</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Kasarian</strong></td>            <td style=\"\" text-align:=\"\">[M] (M o F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Timbang</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Taas</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Timbang/Sukat<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Artikulo sa Wikipedia</a>)</td>        </tr>    </tbody></table>"
+msgstr "<table cellspacing=\"0\" cellpadding=\"10\" border=\"1\" width=\"720\" style=\"\" height:=\"\">    <tbody>        <tr>            <td colspan=\"2\">            <h3>Halimbawa ng fill the form activity : kalkulahin ang Body Mass Index</h3>            </td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Edad</strong></td>            <td width=\"75%\" style=\"\">[25] taong gulang</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Kasarian</strong></td>            <td style=\"\" text-align:=\"\">[M] (M o F)</td>        </tr>        <tr>            <td style=\"text-align: right;\"><strong>Timbang</strong></td>            <td style=\"\" text-align:=\"\">95 Kg</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Taas</strong></td>            <td style=\"vertical-align: top;\">1.81 m</td>        </tr>        <tr>            <td style=\"vertical-align: top; text-align: right;\"><strong>Body Mass Index</strong></td>            <td style=\"vertical-align: top;\">[29] BMI =Timbang/Sukat<sup>2</sup> (Cf.<a href=\"http://en.wikipedia.org/wiki/Body_mass_index\" onclick=\"window.open(this.href,'','resizable=yes,location=yes,menubar=no,scrollbars=yes,status=yes,toolbar=no,fullscreen=no,dependent=no,width=800,height=600,left=40,top=40,status'); return false\"> Artikulo sa Wikipedia</a>)</td>        </tr>    </tbody></table>"
 
 msgid "Removed"
 msgstr "Natanggal"
@@ -38352,6 +38382,9 @@ msgstr "Pumili ng uri ng tanong para gumawa ng tanong."
 msgid "Click to preview"
 msgstr "I-click para i-preview"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Kailangang itakda ang mga threshold para gumana ang pagpapatunay ng tanong."
+
 msgid "Hide preview"
 msgstr "Itago ang preview"
 
@@ -40999,13 +41032,13 @@ msgid "Update package metadata format must be %d."
 msgstr "Ang format ng metadata ng update package ay dapat %d."
 
 msgid "Update package metadata field \"remove\" must be an array."
-msgstr "Ang field na \"remove\" sa metadata ng update package ay dapat na array."
+msgstr "Ang update package metadata field na \"remove\" ay dapat na array."
 
 msgid "Update package removal paths must be strings."
 msgstr "Ang mga path ng pagtanggal sa update package ay dapat na string."
 
 msgid "Update package metadata cannot remove protected path: %s"
-msgstr "Hindi maaaring alisin ng metadata ng update package ang protektadong path: %s"
+msgstr "Hindi maaaring alisin ng update package metadata ang protektadong path: %s"
 
 msgid "Update package cannot include and remove the same path: %s"
 msgstr "Hindi maaaring isama at tanggalin ng update package ang parehong path: %s"
@@ -41020,7 +41053,7 @@ msgid "Update package removal path contains a null byte."
 msgstr "May null byte ang path ng pagtanggal sa update package."
 
 msgid "Update package removal path must be relative: %s"
-msgstr "Ang path ng pag-alis ng update package ay dapat na relative: %s"
+msgstr "Ang path ng pag-alis sa update package ay dapat na relative: %s"
 
 msgid "Update package removal path contains an unsafe segment: %s"
 msgstr "May hindi ligtas na segment ang path ng pagtanggal sa update package: %s"
@@ -41547,8 +41580,29 @@ msgstr "Susi ng extra field ng user na gagamitin kapag naghahanap at nagpapangal
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON configuration para sa mga search prefilter field."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Ito ay nagtatala ng mga migration na dala na ng iyong database, at iniiwan ang mga mas bago bilang pending upang maisagawa ng update. Hindi binabago ang iyong data."
+msgid "Fill in the migration history"
+msgstr "Punan ang kasaysayan ng migration"
+
+msgid "Fill in the history"
+msgstr "Punan ang kasaysayan"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Kailangan ng Doctrine, na nagpapatakbo ng mga update ng Chamilo, ng tala sa version table para sa bawat migration na inilapat sa database. Ang Chamilo 2.0 at 3.0.0 ay lumikha ng database nang walang mga talang ito, kaya susubukan ng susunod na update na muling ilapat ang bawat migration sa iyong kasalukuyang database."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Kasama na sa istruktura ng iyong database ang mga pagbabago ng %s (na) migration."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "Hindi pa nailalapat ang mga pagbabago ng %s (na) mas bagong migration."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Idinadagdag ng aksyong ito ang %s (na) nawawalang tala sa version table. Hindi muling isinasagawa ang mga migration na ito, at hindi binabago ang iyong data."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Pagkatapos ng aksyong ito, inilalapat ng update ang %s (na) nakabinbing migration lamang."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Pagkatapos ng aksyong ito, napapanahon na ang iyong platform, at normal na gumagana ang mga susunod na update."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Naitala ang %s migration. Maaari na ngayong i-update nang normal ang iyong plataporma."
@@ -41556,11 +41610,23 @@ msgstr "Naitala ang %s migration. Maaari na ngayong i-update nang normal ang iyo
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "Naitala ang %s migration, at %s pa ang pending. Patakbuhin ang update upang isagawa ang mga ito."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Walang kasaysayan ng migration: i-click upang ayusin (o maaaring masira ang mga update)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Walang laman ang kasaysayan ng migration: punan ang mga nawawalang tala"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Hindi pare-pareho ang kasaysayan ng migration: %s. Suriin ito bago patakbuhin ang update"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s (na) migration na mas luma kaysa sa huling naisagawa ay hindi naitala"
+
+msgid "%s records match no migration of this version"
+msgstr "%s (na) tala ang hindi tumutugma sa anumang migration ng bersyong ito"
 
 msgid "Migration history is recorded"
 msgstr "Naitala ang kasaysayan ng migration"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s (na) migration ang nakabinbin: isagawa ang mga ito mula sa command line"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "Naroon ang %s sa ugat ng proyekto: tanggalin ito upang isara ang mga upgrade endpoint"
@@ -43177,6 +43243,1464 @@ msgstr "kurso"
 msgid "You have been enrolled in %s"
 msgstr "Na-enroll ka sa %s"
 
+msgid "Delete CMS pages"
+msgstr "Burahin ang mga pahina ng CMS"
+
+msgid "The following page will be deleted:"
+msgstr "Buburahin ang sumusunod na pahina:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Hindi awtomatikong naka-link ang mga pahina sa iba't ibang wika. Piliin lamang ang magkakaugnay na mga pahina."
+
+msgid "Select additional pages from other languages"
+msgstr "Pumili ng karagdagang mga pahina mula sa ibang mga wika"
+
+msgid "No other language pages were found in this category."
+msgstr "Walang nahanap na iba pang pahina sa ibang wika sa kategoryang ito."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Hindi ma-load ang mga pahina sa ibang wika. Maaari mo pa ring burahin ang kasalukuyang pahina lamang."
+
+msgid "Selected pages to delete:"
+msgstr "Mga napiling pahinang buburahin:"
+
+msgid "Delete selected pages"
+msgstr "Burahin ang mga napiling pahina"
+
+msgid "The following pages will be deleted:"
+msgstr "Buburahin ang sumusunod na mga pahina:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Hanggang 100 pahina lamang ang maaaring burahin nang sabay-sabay."
+
+msgid "Chart color palette"
+msgstr "Palette ng kulay ng chart"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Mag-upload ng .color file para i-customize ang mga kulay ng chart sa kasalukuyang visual theme."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Isang kulay bawat linya: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum na 256 na kulay)."
+
+msgid "Custom chart palette"
+msgstr "Custom na palette ng chart"
+
+msgid "Default chart palette"
+msgstr "Default na palette ng chart"
+
+msgid "Upload chart palette"
+msgstr "I-upload ang palette ng chart"
+
+msgid "Restore default palette"
+msgstr "Ibalik ang default na palette"
+
+msgid "Remove chart palette"
+msgstr "Alisin ang palette ng chart"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Ibalik ang default na palette ng chart para sa theme na ito?"
+
+msgid "Chart palette uploaded"
+msgstr "Na-upload ang palette ng chart"
+
+msgid "Default chart palette restored"
+msgstr "Naibalik ang default na palette ng chart"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Pumili ng .color file na mas maliit sa 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Walang assets directory ang aktibong visual theme. I-install ang mga file ng theme nito o pumili ng ibang theme para mag-upload ng palette ng chart."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Ang pagpili ng color theme ay nagpapakita lang ng preview ng mga kulay nito. I-click ang 'Select as current theme' para i-activate ito."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Ang mga palette ng chart at logo ay sa aktibong visual theme, hindi sa naka-preview na color theme."
+
+msgid "Color theme (preview)"
+msgstr "Color theme (preview)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Hindi writable ang storage ng mga theme. Suriin ang file permissions bago mag-save."
+
+msgid "The recording will be saved with the correction."
+msgstr "Mase-save ang recording kasama ang correction."
+
+msgid "Create linked exercise"
+msgstr "Gumawa ng naka-link na exercise"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Ibabahagi ang mga tanong sa parehong exercise. Ang pag-edit sa shared na tanong ay makakaapekto sa parehong exercise. Magpatuloy?"
+
+msgid "Linked exercise created"
+msgstr "Nagawa ang naka-link na exercise"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "My Files: kabuuang storage quota bawat user (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Maximum na kabuuang laki sa MB ng personal na mga file ng bawat user. Ang 0 ay nangangahulugang walang limitasyon. Hindi nito naaapektuhan ang mga course quota o mga benepisyo ng BuyCourses."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: kabuuang storage quota bawat user (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Maximum na pinagsamang laki ng mga file na in-upload ng isang user sa mga course. Ang 0 ay nangangahulugang walang limitasyon. Hindi na sisingilin muli ang mga tatanggap."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: kabuuang storage quota bawat course (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Maximum na pinagsamang laki ng mga Dropbox file para sa isang course, kasama ang mga session. Ang 0 ay nangangahulugang walang limitasyon. Hiwalay sa Documents course quota."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Naka-enable ang mga Dropbox storage quota. Mag-upload ng mga file mula sa bagong Dropbox interface."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Naabot na ang iyong Dropbox storage quota. Mag-delete ng ilang naipadalang file o makipag-ugnayan sa administrator para taasan ang limitasyon."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Naabot na ang Dropbox storage quota para sa course na ito. Mag-delete ng ilang naipadalang file o makipag-ugnayan sa guro o administrator."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Lumampas ang file na ito sa maximum na laki na pinapayagan para sa Dropbox. Pumili ng mas maliit na file."
+
+msgid "Show maximum score per question during the test"
+msgstr "Ipakita ang maximum score bawat tanong habang nasa test"
+
+msgid "Expired certificates"
+msgstr "Mga nag-expire na certificate"
+
+msgid "Disable account"
+msgstr "I-disable ang account"
+
+msgid "Disable selected accounts"
+msgstr "I-disable ang mga napiling account"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Sigurado ka bang gusto mong i-disable ang mga napiling account?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Hindi makakapag-sign in ang mga naka-disable na user hangga't hindi muling ina-activate ng administrator ang kanilang account."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "SVG lang (maximum 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Kailangang pansamantalang magsulat ang web updater sa buong installation ng Chamilo sa %s para palitan ang application code. Bigyan ang web server ng write access para lang sa update, pagkatapos ibalik ang restricted ownership at permissions. Huwag gumamit ng chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Halimbawang Linux command (suriin bago patakbuhin): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Nagbago ang Composer dependencies o nawawala ang vendor/autoload.php. Sadyang pinapanatili ng web updater ang vendor/ at hindi matatapos ang update na ito nang walang tumutugmang PHP dependencies. I-deploy ang mga ito nang hiwalay bilang deployment owner; huwag patakbuhin ang Composer bilang web server user."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Walang compiled frontend entrypoints ang staged update. Gumamit ng release package na may public/build assets; hindi kailangan ang Yarn sa wastong naka-package na production server."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Nangangailangan ang update package ng karagdagang deployment steps bago maituring na kumpleto ang installation. Suriin ang mga babala at mag-install ng kumpletong release package."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "Nawawala ang mbstring extension (mb_ord, mb_strlen o mb_detect_encoding) sa PHP CLI na ginagamit ng web updater. I-install o i-enable ang mbstring para sa CLI PHP version, suriin ang php --ini at php -m, pagkatapos subukang muli ang cache:clear."
+
+msgid "Temporary update permissions"
+msgstr "Pansamantalang permissions para sa update"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Kailangang pansamantalang magsulat ang web server sa Chamilo code para ilapat ang update na ito. Suriin ang aktwal na installation path at account bago patakbuhin ang mga command. Huwag kailanman gumamit ng chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Ibalik ang permissions pagkatapos ng update"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Ginagamit ng mga command na ito ang orihinal na root at var directory owners na nakuha sa unang apply-plan check. Mga halimbawa lang ang mga ito: huwag magpatakbo ng recursive ownership changes sa mga installation na may mixed file ownership. Ibalik nang hiwalay ang ACLs at file modes kung kinakailangan."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Hindi ma-save ang orihinal na ownership snapshot. I-record nang manu-mano ang ownership bago baguhin ang permissions."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Gamitin lang ang mga halimbawang command na ito kung orihinal na may uniform ownership ang installation. Ibalik ang anumang mixed ownership o ACLs mula sa sarili mong backup."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Maaaring baguhin ng database migrations ang database. Piliin ang mga ito pagkatapos lang kumpirmahin ang mga backup at permissions."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Maaaring baguhin ng mga utos na ito ang cache o ang database. Kumpirmahin ang mga backup bago magpatuloy."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Nauunawaan ko na maaaring baguhin ng mga migration ng database ang database."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Naka-block ang mga post-apply na aksyon dahil nabigo ang mga readiness check ng release package. Ayusin ang mga error na iyon at suriin muli ang mga post-apply check."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Natapos ang import, ngunit may ilang nilalaman na hindi naibalik: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "Hindi na-import ang mga SCORM learning path. Para i-import ang mga ito, i-enable ang SCORM import sa loob ng course import sa mga setting ng learning path."
+
+msgid "Number of users by language"
+msgstr "Bilang ng mga user ayon sa wika"
+
+msgid "All languages"
+msgstr "Lahat ng wika"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Pumili ng ZIP file na mas maliit sa 10 MB."
+
+msgid "Color theme imported"
+msgstr "Na-import ang color theme"
+
+msgid "Theme renamed"
+msgstr "Pinalitan ang pangalan ng theme"
+
+msgid "Delete color theme"
+msgstr "Burahin ang color theme"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Burahin nang permanente ang theme na ito? Posible lamang ito kapag hindi ito ginagamit."
+
+msgid "Theme deleted"
+msgstr "Nabura ang theme"
+
+msgid "Import color theme ZIP"
+msgstr "I-import ang color theme ZIP"
+
+msgid "New theme name"
+msgstr "Bagong pangalan ng theme"
+
+msgid "Import theme ZIP"
+msgstr "I-import ang theme ZIP"
+
+msgid "Export theme ZIP"
+msgstr "I-export ang theme ZIP"
+
+msgid "Rename theme"
+msgstr "Palitan ang pangalan ng theme"
+
+msgid "Delete theme"
+msgstr "Burahin ang theme"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Mga sertipiko na natapos na ang panahon ng bisa."
+
+msgid "External ID"
+msgstr "External ID"
+
+msgid "Generate TXT"
+msgstr "Bumuo ng TXT"
+
+msgid "Generate XLSX"
+msgstr "Bumuo ng XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Payagan ang pag-imbita ng hindi kaibigan sa mga social group"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Bilang default (naka-off), ang admin o moderator ng isang social group ay maaari lamang mag-imbita ng kanilang sariling mga kaibigan dito. I-enable ito upang payagan silang mag-imbita ng sinumang user ng platform."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Ang ilan sa mga napiling user ay hindi maaaring imbitahan at nilaktawan"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Ang iyong unang mensahe sa thread na ito ay dapat maglaman ng hindi bababa sa %d na salita (kasalukuyang %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Ang iyong susunod na mga mensahe sa thread na ito ay dapat maglaman ng hindi bababa sa %d na salita (kasalukuyang %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Bahagi ng mga post ng thread"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "Naka-disable ang AI course analyzer para sa kursong ito."
+
+msgid "AI-assisted skills mapping"
+msgstr "AI-assisted skills mapping"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Idagdag ang mga napiling skill sa referential at Gradebook"
+
+msgid "Analyzing course, please wait…"
+msgstr "Sinusuri ang kurso, mangyaring maghintay…"
+
+msgid "Back to AI course analyzer"
+msgstr "Bumalik sa AI course analyzer"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Maaaring ipadala ang nilalaman ng kurso at umiiral na mga skill sa isang panlabas na AI provider. Magpatuloy lamang kung awtorisado ang pagbabahagi."
+
+msgid "Criteria"
+msgstr "Mga pamantayan"
+
+msgid "Existing skill"
+msgstr "Umiiral na skill"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Itugma ang nilalaman ng kurso sa umiiral na mga skill o magmungkahi ng mga bagong skill para sa pag-apruba ng administrator."
+
+msgid "New skill"
+msgstr "Bagong skill"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Tanging isang platform administrator ang makakagawa ng mga bagong skill."
+
+msgid "Parent skill"
+msgstr "Parent skill"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Suriin ang lahat ng mungkahi bago magdagdag ng mga skill. Hindi kailanman awtomatikong binabago ng mga mungkahi ng AI ang referential."
+
+msgid "Review suggested skills"
+msgstr "Suriin ang mga iminungkahing skill"
+
+msgid "Suggest skills for this course"
+msgstr "Magmungkahi ng mga skill para sa kursong ito"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Ginagamit ang napiling session para sa pagsusuri. Ang mga naaprubahang skill ay ikinakabit sa pangunahing Gradebook ng kurso."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Maaari mong suriin ang mga mungkahi, ngunit wala kang pahintulot na magtalaga ng mga skill sa Gradebook."
+
+msgid "Invalid JSON syntax"
+msgstr "Hindi wastong JSON syntax"
+
+msgid "Conversations"
+msgstr "Mga pag-uusap"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Ang mga nai-publish at naka-archive na tree ay read-only. Para gumawa ng mga pagbabago, i-duplicate ang tree, i-edit ang bagong draft, at i-publish ito. Ang pag-publish ng bagong tree ay awtomatikong nag-a-archive ng dating nai-publish na tree para sa parehong portal."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Gamitin ang View conversations sa anumang tree upang suriin ang mga log ng pag-uusap nito, kahit na zero ang bilang."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Mag-download ng halimbawang file, i-edit ang mga tanong at opsyon, pagkatapos ay i-import ito. Gumagana ang mga halimbawa kahit walang umiiral na ticket project; magdagdag ng ticket escalation pagkatapos mag-import kung kailangan."
+
+msgid "Download JSON example"
+msgstr "I-download ang halimbawang JSON"
+
+msgid "Download CSV example"
+msgstr "I-download ang halimbawang CSV"
+
+msgid "Page backgrounds"
+msgstr "Mga background ng pahina"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Mga larawang ipinapakita sa ibaba ng ilang pahina, paulit-ulit nang pahalang. Mag-upload ng PNG, JPEG o WebP na larawan (maximum na 2 MB) upang palitan ang isa, o itago ito."
+
+msgid "Uploaded image"
+msgstr "Na-upload na larawan"
+
+msgid "Image of the theme"
+msgstr "Larawan ng tema"
+
+msgid "Restore the image of the theme"
+msgstr "Ibalik ang larawan ng tema"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Pumili ng PNG, JPEG o WebP na larawang mas maliit sa 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Tanggalin ang na-upload na larawan at ibalik ang larawan ng tema?"
+
+msgid "Theme image restored"
+msgstr "Naibalik ang larawan ng tema"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Pahina ng pag-login (mga bisitang hindi naka-sign in)"
+
+msgid "Interface of signed-in users"
+msgstr "Interface ng mga naka-sign in na user"
+
+msgid "Too many results. Please refine your search."
+msgstr "Masyadong maraming resulta. Pakipino ang iyong paghahanap."
+
+msgid "Password fortress: visual preview"
+msgstr "Password fortress: visual na preview"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Subukan ang isang halimbawang password upang tuklasin ang visual indicator. Huwag maglagay ng tunay na password dito."
+
+msgid "Example password"
+msgstr "Halimbawang password"
+
+msgid "Show or hide example password"
+msgstr "Ipakita o itago ang halimbawang password"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Ilustrasyon lamang. Hindi isinusumite o sine-store ang mga password, at nananatiling may bisa ang umiiral na mga panuntunan sa seguridad."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Ilustrasyon lamang. Ipinapatupad ang naka-configure na patakaran sa password ng umiiral na form validation."
+
+msgid "Unprotected"
+msgstr "Walang proteksyon"
+
+msgid "Fence"
+msgstr "Bakod"
+
+msgid "Palisade"
+msgstr "Palisade"
+
+msgid "Stone walls"
+msgstr "Mga pader na bato"
+
+msgid "Castle"
+msgstr "Kastilyo"
+
+msgid "Fortified castle"
+msgstr "Pinatibay na kastilyo"
+
+msgid "Visual guide only"
+msgstr "Gabay na visual lamang"
+
+msgid "Treasure stolen"
+msgstr "Ninakaw ang kayamanan"
+
+msgid "Attack blocked"
+msgstr "Naharang ang pag-atake"
+
+msgid "Automation"
+msgstr "Automation"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "I-configure ang mga aksyon na tatakbo kapag bumukas o nagsara ang kurso."
+
+msgid "Course opens now"
+msgstr "Bubukas ang kurso ngayon"
+
+msgid "Course ends now"
+msgstr "Magtatapos ang kurso ngayon"
+
+msgid "Add action"
+msgstr "Magdagdag ng aksyon"
+
+msgid "Configured actions"
+msgstr "Mga naka-configure na aksyon"
+
+msgid "No actions configured"
+msgstr "Walang naka-configure na aksyon"
+
+msgid "Make content visible"
+msgstr "Gawing nakikita ang nilalaman"
+
+msgid "Make content invisible"
+msgstr "Gawing hindi nakikita ang nilalaman"
+
+msgid "Send survey invitation"
+msgstr "Magpadala ng imbitasyon sa survey"
+
+msgid "Send certificates to students"
+msgstr "Magpadala ng mga sertipiko sa mga mag-aaral"
+
+msgid "Change course visibility"
+msgstr "Baguhin ang visibility ng kurso"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Patakbuhin ngayon ang mga naka-configure na aksyon ng kurso? Hindi na muling tatakbo ang mga natapos na aksyon."
+
+msgid "Unable to load automation"
+msgstr "Hindi ma-load ang automation"
+
+msgid "Automation action failed"
+msgstr "Nabigo ang aksyon ng automation"
+
+msgid "pending"
+msgstr "nakabinbin"
+
+msgid "running"
+msgstr "tumatakbo"
+
+msgid "success"
+msgstr "tagumpay"
+
+msgid "This action is already configured."
+msgstr "Naka-configure na ang aksyong ito."
+
+msgid "Personality survey"
+msgstr "Survey ng personalidad"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Gumagamit ang mga survey ng personalidad ng mga kategorya ng kagustuhan at hindi bumubuo ng mga grado."
+
+msgid "Personality categories"
+msgstr "Mga kategorya ng personalidad"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Tukuyin muna ang mga kategorya ng kagustuhan bago magdagdag ng mga tanong sa personalidad. Dapat kabilang sa isang kategorya ang bawat opsyon ng sagot."
+
+msgid "Personality category"
+msgstr "Kategorya ng personalidad"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Pumili ng kategorya ng personalidad para sa bawat opsyon ng sagot. Magpapakita ang survey ng profile ng kagustuhan, hindi grado."
+
+msgid "Every personality option must have a valid category."
+msgstr "Dapat may wastong kategorya ang bawat opsyon ng personalidad."
+
+msgid "Could not add category"
+msgstr "Hindi maidagdag ang kategorya"
+
+msgid "Category choice"
+msgstr "Pagpili ng kategorya"
+
+msgid "Most / least agreement"
+msgstr "Pinakamalakas / pinakamahina ang pagsang-ayon"
+
+msgid "Agreement scale"
+msgstr "Iskala ng pagsang-ayon"
+
+msgid "Preference ranking"
+msgstr "Pagraranggo ng kagustuhan"
+
+msgid "Survey type"
+msgstr "Uri ng survey"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Ang mga iskor ng kagustuhan ay deskriptibo, hindi grado o klinikal na pagtatasa."
+
+msgid "Preference score"
+msgstr "Iskor ng kagustuhan"
+
+msgid "Your personality profile"
+msgstr "Ang iyong profile ng personalidad"
+
+msgid "Personality profile — all learners"
+msgstr "Profile ng personalidad — lahat ng mag-aaral"
+
+msgid "Most like me"
+msgstr "Pinakakatulad sa akin"
+
+msgid "Least like me"
+msgstr "Pinakakaunti ang pagkakatulad sa akin"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Gamitin ang mga arrow upang iranggo ang mga opsyong ito mula sa pinakagusto hanggang sa pinakakaunti ang kagustuhan."
+
+msgid "Select rating"
+msgstr "Pumili ng rating"
+
+msgid "Download configuration for debugging"
+msgstr "I-download ang configuration para sa debugging"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Hindi kasama sa download ang mga kumpidensyal na halaga. Suriin ang file bago ito ibahagi."
+
+msgid "The selected file is empty."
+msgstr "Walang laman ang napiling file."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "Hindi available ang mga ZIP upload sa server na ito."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Hindi wasto ang napiling ZIP file."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Walang hindi-walang-laman na file ang napiling ZIP file."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Maaaring gumamit ang mga guro ng JavaScript sa mga WYSIWYG editor"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Kapag naka-disable, ilapat ang teacher HTMLPurifier profile sa nilalamang tahasang minarkahan bilang trusted teacher HTML. Tinatanggal ang mga script at hindi ligtas na HTML attribute sa mga path na iyon. Ito ay pandaigdigang setting para sa lahat ng access URL."
+
+msgid "Already attempted"
+msgstr "Nagtangka na"
+
+msgid "Show learners the time spent in the course"
+msgstr "Ipakita sa mga mag-aaral ang oras na ginugol sa kurso"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Maaaring baguhin bawat kurso ang orasan ng oras na ginugol"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Magpakita, sa bawat pahina ng kurso kabilang ang mga learning path, ng orasan na nagpapakita sa mga mag-aaral ng kabuuang oras na ginugol nila sa kurso, ayon sa course tracking. Patuloy itong tumatakbo habang aktibo ang mag-aaral at humihinto pagkatapos ng maximum na oras ng kawalan ng aktibidad na isinasaalang-alang ng tracking."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Kapag naka-enable, maaaring piliin ng mga guro sa mga setting ng kurso kung ipapakita ng kanilang kurso sa mga mag-aaral ang oras na ginugol sa kurso, sa halip na sundin ang setting ng platform."
+
+msgid "Access conditions before a test"
+msgstr "Mga kondisyon sa pag-access bago ang pagsusulit"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Nagbibigay-daan sa mga guro na panatilihing sarado ang pagsusulit, tulad ng final exam, hanggang sa makapag-ukol ang mag-aaral ng minimum na oras sa kurso at mapunan ang kinakailangang field ng profile."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Hindi mo pa natutugunan ang mga kondisyon upang simulan ang pagsusulit na ito."
+
+msgid "Access conditions"
+msgstr "Mga kondisyon sa pag-access"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Masisimulan lamang ng mag-aaral ang pagsusulit kapag natugunan ang mga kondisyong ito. Hindi ito nauukol sa mga guro."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Oras na ginugol sa kurso, ayon sa bilang ng mga ulat ng kurso. Ang 0 ay nangangahulugang walang minimum."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimum na oras sa kurso bago simulan ang pagsusulit (sa minuto)"
+
+msgid "Profile field required before starting the test"
+msgstr "Kinakailangang field ng profile bago simulan ang pagsusulit"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Maaaring piliin ng mag-aaral na huwag punan ang field na ito"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Tanong sa mag-aaral, sinasagot ng Oo o Hindi. Ang Hindi ay nagsisimula ng pagsusulit nang walang field."
+
+msgid "Question asked before filling in the field"
+msgstr "Tanong bago punan ang field"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Kailangan mong gumugol pa ng {0} sa kursong ito bago simulan ang pagsusulit na ito."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Oras na ginugol sa kurso: {0} sa {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Kailangan ang iyong {0} upang simulan ang pagsusulit na ito."
+
+msgid "Digits only"
+msgstr "Mga digit lamang"
+
+msgid "Please enter at least 3 digits."
+msgstr "Maglagay ng hindi bababa sa 3 digit."
+
+msgid "The value could not be saved."
+msgstr "Hindi ma-save ang halaga."
+
+msgid "{0} h {1} min"
+msgstr "{0} o {1} min"
+
+msgid "Access conditions in JSON"
+msgstr "Mga kundisyon ng access sa JSON"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Hindi wasto ang naka-save na JSON. I-edit ito, o i-save ang mga field sa itaas upang palitan ito."
+
+msgid "Edit the JSON"
+msgstr "I-edit ang JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Dapat na JSON object ang JSON ng mga kundisyon ng access."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "I-enable ang pindutan ng CAS sign-in kapag tama ang configuration ng server at portal URL."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Gamitin ang false upang i-disable ang awtomatikong paglikha, platform upang gamitin ang mga CAS attribute, o extldap upang gamitin ang naka-configure na LDAP directory."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Piliin ang CAS1, CAS2 (default), o CAS3. Palaging kinakailangan ang TLS. Hindi sinusuportahan ang legacy na SAML 1.1 protocol."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "I-update ang unang pangalan, apelyido at email mula sa naka-configure na LDAP directory sa pamamagitan ng na-verify na LDAPS. Hindi kailanman sine-synchronize ng CAS ang mga role at password."
+
+msgid "User authentication method not allowed"
+msgstr "Hindi pinapayagan ang paraan ng pagpapatunay ng user"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Kinakailangan ang two-factor authentication para sa account na ito."
+
+msgid "Migration completed with warnings"
+msgstr "Nakumpleto ang migration na may mga babala"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Naitala ang mga recoverable na isyu sa data:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Suriin ang apektadong nilalaman bago gamitin. Available ang buong ulat sa server sa:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Hindi ma-summarize ang mga isyu sa data ng migration. Hilingin sa administrator ng server na suriin ang var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "I-download ang ulat ng migration (kinakailangan ang login ng global administrator)"
+
+msgid "Assign scores"
+msgstr "Magtalaga ng mga iskor"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Italaga ang mga iskor na ito sa mga napiling tanong?"
+
+msgid "Below-full-score attempts"
+msgstr "Mga pagtatangka na wala sa buong iskor"
+
+msgid "Edit classification"
+msgstr "I-edit ang klasipikasyon"
+
+msgid "Full-score attempts"
+msgstr "Mga pagtatangka na may buong iskor"
+
+msgid "Occurrences"
+msgstr "Mga pagkakataon"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Tanging hindi pa nagagamit na single-answer na mga tanong na pag-aari ng kontekstong ito ang maaaring makatanggap ng bulk scores."
+
+msgid "Question classification updated"
+msgstr "Na-update ang klasipikasyon ng tanong"
+
+msgid "Question scores updated"
+msgstr "Na-update ang mga iskor ng tanong"
+
+msgid "Questions in test"
+msgstr "Mga tanong sa pagsusulit"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Binibilang ng istatistika ang mga nakumpleto at nai-grade na pagtatangka sa kursong ito at session, gamit ang kasalukuyang maximum na iskor ng tanong. Ang mga partial score ay binibilang bilang wala sa buong iskor."
+
+msgid "Antivirus scan report"
+msgstr "Ulat ng antivirus scan"
+
+msgid "Enable antivirus upload scanning"
+msgstr "I-enable ang antivirus upload scanning"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Mangailangan ng matagumpay na ClamAV scan para sa mga protektadong upload path. I-configure ang daemon bago i-enable ang setting na ito. Global ang setting na ito para sa lahat ng access URL."
+
+msgid "Infected"
+msgstr "May impeksyon"
+
+msgid "Scan error"
+msgstr "Error sa scan"
+
+msgid "Threat"
+msgstr "Banta"
+
+msgid "Size (bytes)"
+msgstr "Laki (bytes)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Kasama sa export ang hanggang 10000 tumutugmang scan. Ang mga petsa ay nasa UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Tinanggihan ng antivirus ang pag-upload ng file."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Tinanggihan ang pag-upload ng file: hindi makumpleto ang antivirus scan."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Tinanggihan ang pag-upload ng file: hindi available ang antivirus audit."
+
+msgid "Session ID"
+msgstr "Session ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Ang bawat hilera ay kumakatawan sa isang scan, hindi kinakailangang hiwalay na upload."
+
+msgid "Total scans"
+msgstr "Kabuuang mga scan"
+
+msgid "No threat detected"
+msgstr "Walang natukoy na banta"
+
+msgid "HTTP upload"
+msgstr "HTTP upload"
+
+msgid "Resource storage"
+msgstr "Resource storage"
+
+msgid "Asset storage"
+msgstr "Asset storage"
+
+msgid "ZIP entry"
+msgstr "ZIP entry"
+
+msgid "SCORM package"
+msgstr "SCORM package"
+
+msgid "SCORM entry"
+msgstr "SCORM entry"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Nakuha mo ang sertipiko ng kurso ((course_title)).<br />Maaari mo itong tingnan dito: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Naka-highlight sa berde ang mga learner na umabot sa minimum na iskor para sa sertipikasyon ({0}%)."
+
+msgid "List by documents"
+msgstr "Listahan ayon sa mga dokumento"
+
+msgid "List by users"
+msgstr "Listahan ayon sa mga user"
+
+msgid "%s Completed"
+msgstr "%s Nakumpleto"
+
+msgid "Received invitations"
+msgstr "Mga natanggap na imbitasyon"
+
+msgid "Quick test: %s"
+msgstr "Mabilisang pagsusulit: %s"
+
+msgid "Quick test: Document"
+msgstr "Mabilisang pagsusulit: Dokumento"
+
+msgid "Invitation history"
+msgstr "Kasaysayan ng imbitasyon"
+
+msgid "No invitation history found"
+msgstr "Walang nakitang kasaysayan ng imbitasyon"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Itinatala ng kasaysayan ng imbitasyon ang mga mensaheng tinanggap ng Chamilo, hindi ang kumpirmadong paghahatid ng email."
+
+msgid "Additional email addresses"
+msgstr "Mga karagdagang email address"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Maglagay ng hanggang 50 panlabas na email address na pinaghihiwalay ng kuwit, semicolon o line break. Hindi muling ipinapadala ang mga umiiral nang imbitasyon maliban kung hihilingin."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Awtomatikong imbitahan ang mga bagong naka-enroll na mag-aaral"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Pinoproseso ang mga bagong enrollment ng naka-iskedyul na survey invitation command habang bukas ang survey."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Hindi maipadala ang ilang panlabas na imbitasyon. Suriin ang configuration ng mail at subukang muli ang mga nabigong tatanggap."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Column ng subscription sa ulat ng mga session ng mag-aaral"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Sa pahina ng pag-uulat ng isang mag-aaral, magdagdag ng column sa listahan ng mga kurso sa session upang i-subscribe ang mag-aaral sa isang kurso ng session o i-unsubscribe sila rito, isang kurso sa bawat pagkakataon o marami nang sabay-sabay."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Buod ng progreso sa mga session sa ulat ng mag-aaral"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Sa pahina ng pag-uulat ng isang mag-aaral, ipakita ang average na progreso sa bawat session, ang oras na ginugol noong nakaraang linggo na may ma-e-export na detalye, at isang buod ng oras na ginugol bawat linggo sa nakalipas na 52 linggo."
+
+msgid "Show the theoretical time of courses"
+msgstr "Ipakita ang teoretikal na oras ng mga kurso"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Ipakita ang inaasahang oras na gugulin sa bawat kurso sa tabi ng aktwal na oras na ginugol, sa pahina ng pag-uulat ng mag-aaral at sa pahina ng buod ng session. Binabasa ang inaasahang oras mula sa extra field ng kurso na may identifier na 'theoretical_time', na kailangang gawin muna."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Hindi available ang orihinal na kinakalkulang mga variable. Napapanatili ang mga umiiral na variation kung hindi nabago ang kalkulasyon."
+
+msgid "Theoretical time"
+msgstr "Teoretikal na oras"
+
+msgid "Synthesis"
+msgstr "Sintesis"
+
+msgid "Average progress in sessions"
+msgstr "Average na progreso sa mga session"
+
+msgid "Time spent in courses last week"
+msgstr "Oras na ginugol sa mga kurso noong nakaraang linggo"
+
+msgid "Session progress"
+msgstr "Progreso sa session"
+
+msgid "Weekly time spent summary"
+msgstr "Buod ng lingguhang oras na ginugol"
+
+msgid "Time report"
+msgstr "Ulat ng oras"
+
+msgid "Starting access date"
+msgstr "Petsa ng pagsisimula ng access"
+
+msgid "Ending access date"
+msgstr "Petsa ng pagtatapos ng access"
+
+msgid "Email preview"
+msgstr "Preview ng email"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Ginagamit ng preview na ito ang iyong sariling detalye bilang tatanggap. Naka-disable ang mga remote na larawan at link."
+
+msgid "The email preview is unavailable."
+msgstr "Hindi available ang preview ng email."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Kumpletuhin ang lahat ng learning path bago abisuhan ang guro."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Walang available na guro na makakatanggap ng abiso."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "I-enroll ang bagong user bilang mag-aaral (opsyonal)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Nagawa ang user, ngunit hindi makumpleto ang ilang enrollment. Suriin ang mga subscription sa kurso at session."
+
+msgid "Enrollment-relative announcement"
+msgstr "Anunsyo na nauugnay sa enrollment"
+
+msgid "Enrollment-relative announcements"
+msgstr "Mga anunsyo na nauugnay sa enrollment"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Magdagdag ng anunsyo na nauugnay sa enrollment"
+
+msgid "Days after enrollment"
+msgstr "Mga araw pagkatapos ng enrollment"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Naka-iskedyul ang mga mensahe mula sa petsa ng pagpaparehistro ng bawat mag-aaral. Nilalaktawan ang mga petsang bago nalikha ang anunsyo."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Maglagay ng wastong paksa, mensahe at bilang ng mga araw sa loob ng tagal ng session."
+
+msgid "Needs review"
+msgstr "Kailangang suriin"
+
+msgid "Delete announcement and delivery history"
+msgstr "Burahin ang anunsyo at kasaysayan ng paghahatid"
+
+msgid "Based on learner enrollment"
+msgstr "Batay sa enrollment ng mag-aaral"
+
+msgid "Browser local time"
+msgstr "Lokal na oras ng browser"
+
+msgid "Fixed-date announcements processed"
+msgstr "Naproseso ang mga anunsyo na may nakatakdang petsa"
+
+msgid "Invalid dispatch date."
+msgstr "Hindi wastong petsa ng pagpapadala."
+
+msgid "Reference date"
+msgstr "Petsa ng sanggunian"
+
+msgid "Remove attachment"
+msgstr "Alisin ang attachment"
+
+msgid "Schedule type"
+msgstr "Uri ng iskedyul"
+
+msgid "Send pending announcements"
+msgstr "Ipadala ang mga nakabinbing anunsyo"
+
+msgid "Send pending announcements for this session?"
+msgstr "Ipadala ang mga nakabinbing anunsyo para sa sesyong ito?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Kailangan ng pagsusuri ang ilang paghahatid ng anunsyo."
+
+msgid "Allow multiple files per submission"
+msgstr "Payagan ang maraming file sa bawat pagsusumite"
+
+msgid "Maximum number of submissions"
+msgstr "Pinakamataas na bilang ng mga pagsusumite"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "Ang 0 ay nangangahulugang walang limitasyon. Mas uunahin ang setting ng platform para sa iisang pagsusumite."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Mga pagsusumiteng nagamit: {0} sa {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Naabot mo na ang pinakamataas na bilang ng mga pagsusumite."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Pumili ng hanggang 10 file. Isusumite nang magkasama ang maraming file bilang isang ZIP archive."
+
+msgid "The file upload failed."
+msgstr "Nabigo ang pag-upload ng file."
+
+msgid "File type not allowed."
+msgstr "Hindi pinapayagan ang uri ng file."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Hindi pinagana ang maraming file para sa assignment na ito."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Pumili ng 2 hanggang 10 file para sa isang pagsusumite."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "Hindi pinapayagan ang mga ZIP upload ayon sa patakaran sa pag-upload ng campus."
+
+msgid "The submission archive could not be created."
+msgstr "Hindi malikha ang archive ng pagsusumite."
+
+msgid "Enable training follow-up emails"
+msgstr "Paganahin ang mga follow-up na email sa pagsasanay"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Paganahin ang paulit-ulit na paalala sa pagsasanay sa access URL na ito. I-configure nang hiwalay ang app:send-training-follow-ups command. Naka-disable bilang default."
+
+msgid "Training follow-up interval (days)"
+msgstr "Interval ng follow-up sa pagsasanay (araw)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Pinakamababang bilang ng araw sa pagitan ng mga paalala at bago ang unang paalala pagkatapos magsimula ang enrollment o access (1 hanggang 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Mga tatanggap ng follow-up sa pagsasanay"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Paalalahanan ang mga mag-aaral na may hindi kumpletong learning path, walang inilabas na sertipiko kapag naka-configure, o tumutugma sa alinmang kondisyon."
+
+msgid "Training follow-up email subject"
+msgstr "Paksa ng follow-up na email sa pagsasanay"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Muling magagamit na plain-text na paksa ng email. Sinusuportahan ang parehong mga placeholder tulad ng katawan ng email."
+
+msgid "Training follow-up email template"
+msgstr "Template ng follow-up na email sa pagsasanay"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Muling magagamit na plain-text na katawan ng email. Mga placeholder: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Hindi inilabas ang sertipiko"
+
+msgid "Either condition"
+msgstr "Alinmang kondisyon"
+
+msgid "Question and answer forum"
+msgstr "Forum ng tanong at sagot"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Dapat sumagot muna ang mga mag-aaral bago makita ang ibang mga tugon. Magbubukas ang mga tugon pagkatapos ng 30 minuto."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Magbubukas ang ibang mga tugon 30 minuto pagkatapos ng iyong unang sagot."
+
+msgid "Available at"
+msgstr "Available sa"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Sagutin muna ang tanong. Magbubukas ang ibang mga tugon pagkatapos ng 30 minuto."
+
+msgid "The question and answer editing window has ended."
+msgstr "Natapos na ang window sa pag-edit ng tanong at sagot."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Payagan ang mga mag-aaral na i-edit ang kanilang mga post kung dapat nilang mabago ang kanilang mga sagot sa unang 30 minuto."
+
+msgid "Generate audio narration for each page"
+msgstr "Bumuo ng audio narration para sa bawat pahina"
+
+msgid "Audio provider"
+msgstr "Tagapagbigay ng audio"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Sinusuportahan ng audio narration ang hanggang limang pahina at 4096 character bawat pahina. Ipinapadala ang teksto sa napiling tagapagbigay ng audio."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Pumili ng tagapagbigay ng audio at maximum na limang pahina."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Na-save ang learning path, ngunit hindi kumpleto ang audio narration. Nabuo: {0}. Nawawala: {1}."
+
+msgid "AI-generated narration"
+msgstr "Narration na binuo ng AI"
+
+msgid "Select words"
+msgstr "Pumili ng mga salita"
+
+msgid "Not marked"
+msgstr "Hindi minarkahan"
+
+msgid "Word groups"
+msgstr "Mga pangkat ng salita"
+
+msgid "Text to classify"
+msgstr "Tekstong iuuri"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Pumili ng pangkat, pagkatapos ay pumili ng mga salita. Piliin muli ang minarkahang salita upang alisin ito."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Maglagay ng isang pangkat bawat linya at isang plain text na talata. Ang pagbabago sa alinman ay mag-aalis ng mga napiling salita."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Ang wastong minarkahang mga salita ay nakakakuha ng puntos. Ang maling minarkahang mga distractor ay nagbabawas ng puntos, hanggang zero."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Magtakda ng 1 hanggang 8 pangkat ng salita, maglagay ng 2 hanggang 300 salita at markahan ang kahit isang salita."
+
+msgid "Identify and classify words in a text."
+msgstr "Tukuyin at uriin ang mga salita sa isang teksto."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "I-edit ang tanong na pagpili ng salita gamit ang modernong editor ng ehersisyo."
+
+msgid "Insert GeoGebra"
+msgstr "Ipasok ang GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "URL ng materyal ng GeoGebra"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Maglagay ng wastong URL ng materyal ng GeoGebra."
+
+msgid "Scratch example project"
+msgstr "Halimbawang proyekto ng Scratch"
+
+msgid "Scratch project"
+msgstr "Proyekto ng Scratch"
+
+msgid "Preview Scratch project"
+msgstr "I-preview ang proyekto ng Scratch"
+
+msgid "Open in Scratch"
+msgstr "Buksan sa Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Para sa assignment sa Scratch, magdagdag ng pampublikong link ng proyekto sa Enrich question at hilingin sa mga mag-aaral na isumite ang sarili nilang URL ng proyekto."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Ibahagi ang iyong proyekto sa Scratch at i-paste ang pampublikong URL nito bilang sagot."
+
+msgid "Alternative formats"
+msgstr "Mga alternatibong format"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Mag-upload ng isa pang bersyon ng media file na ito. Pananatilihin ang orihinal na file."
+
+msgid "Format label"
+msgstr "Label ng format"
+
+msgid "Upload format"
+msgstr "I-upload ang format"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Alisin muna ang mga alternatibong format bago palitan ang orihinal na file."
+
+msgid "Require password change after administrator reset"
+msgstr "Mangailangan ng pagpapalit ng password pagkatapos i-reset ng administrator"
+
+msgid "Temporary password validity (hours)"
+msgstr "Bisa ng pansamantalang password (oras)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Mangailangan ng bagong password pagkatapos lumikha o mag-reset ang administrator ng lokal na password sa mga form ng pamamahala ng user o sa CSV import."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Ang positibong halaga ay nagpapagana ng pansamantalang password para sa paglikha at pag-reset ng lokal na password ng administrator. Ang zero ay nagdi-disable ng pag-expire; maaari pa ring mangailangan ng pagpapalit ng password ang hiwalay na setting ng renewal."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Nag-expire na ang pansamantalang password na ito. Makipag-ugnayan sa administrator o humiling ng pag-reset ng password."
+
+msgid "Password change required."
+msgstr "Kailangan ang pagpapalit ng password."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Pumili ng password na iba sa iyong pansamantalang password."
+
+msgid "Change your temporary password before continuing."
+msgstr "Palitan ang iyong pansamantalang password bago magpatuloy."
+
+msgid "Require 2FA for these roles"
+msgstr "Mangailangan ng 2FA para sa mga role na ito"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Ang mga role na nakalista dito ay dapat mag-set up ng two-factor authentication bago gamitin ang platform. Kinakailangan ang Enable 2FA. Iwanang walang laman upang manatiling opsyonal ang 2FA. I-exempt nang tahasan ang mga service account."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Hindi wastong JSON para sa mga kinakailangang role ng 2FA."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Ang kinakailangang configuration ng 2FA ay dapat maglaman ng mga role at mga suportadong key lamang."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Hindi wastong kinakailangang role ng 2FA o uri ng opsyon."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Hindi wasto o duplicate na kinakailangang role ng 2FA."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Hindi wastong kinakailangang exemption ng 2FA."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Dapat naka-on ang Enable 2FA upang ito ay kailanganin para sa mga role."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Kinakailangan ng iyong role ang two-factor authentication."
+
+msgid "Regenerate recovery codes"
+msgstr "Muling bumuo ng mga recovery code"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Masyadong maraming pagtatangka sa pagpapatunay. Subukan ulit mamaya."
+
+msgid "Two-factor authentication"
+msgstr "Two-factor authentication"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "I-save ang mga recovery code na ito sa ligtas na lugar. Isang beses lang magagamit ang bawat code."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Kinakailangan ng iyong role ang two-factor authentication. I-set up ito upang magpatuloy."
+
+msgid "QR code for your authenticator app"
+msgstr "QR code para sa iyong authenticator app"
+
+msgid "Manual setup key"
+msgstr "Manwal na setup key"
+
+msgid "Set up two-factor authentication before"
+msgstr "I-set up ang two-factor authentication bago"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Ang muling pagbuo ng mga recovery code ay nagpapawalang-bisa sa lahat ng dating recovery code."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Maglagay ng authentication code o recovery code."
+
+msgid "Authentication code"
+msgstr "Authentication code"
+
+msgid "Remind me later"
+msgstr "Paalalahanan ako mamaya"
+
+msgid "Reset 2FA"
+msgstr "I-reset ang 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Na-reset na ang two-factor authentication."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Ang pag-reset ng two-factor authentication ay nag-aalis ng kasalukuyang authenticator, mga recovery code, at mga remember-me token."
+
+msgid "Require re-enrolment"
+msgstr "Mangailangan ng muling pagpapatala"
+
+msgid "Authentication code or recovery code"
+msgstr "Authentication code o recovery code"
+
+msgid "Set up two-factor authentication"
+msgstr "I-set up ang two-factor authentication"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Ang mga gumagamit na tumutugma sa bagong patakaran sa tungkulin ay hihilinging mag-set up ng two-factor authentication."
+
+msgid "Course tool access rules"
+msgstr "Mga panuntunan sa pag-access sa tool ng kurso"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Opsyonal na mga panuntunang JSON para sa pag-access sa forum ayon sa course ID at pribadong extra field ng gumagamit na pinamamahalaan ng administrator. Gumamit ng nakalaang tool_access_ fields. Dapat tumugma ang lahat ng kundisyon. Hindi saklaw ang mga administrator ng platform. Iwanang walang laman upang i-disable."
+
+msgid "Invalid course tool access rules."
+msgstr "Hindi wastong mga panuntunan sa pag-access sa tool ng kurso."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Gumamit ng umiiral na kurso at pribadong tool access field na pinamamahalaan ng administrator na may tamang uri."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Hindi ka pinapayagang i-access ang tool na ito ng kurso."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Payagan ang mga mag-aaral na humiling ng pinagsama-samang payo sa pag-aaral kapag tahasang pinagana sa kanilang kurso."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Payagan ang mga mag-aaral na humiling ng sarili nilang pagsusuri sa Student Success"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Payagan ang mga guro na basahin ang mga pagsusuring hiniling ng mag-aaral. Naka-disable bilang default para sa privacy."
+
+msgid "Always"
+msgstr "Palagi"
+
+msgid "Analyse my progress"
+msgstr "Suriin ang aking progreso"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Pinananatili ang nilalaman ng pagsusuri sa loob ng %s araw kapag naka-enable ang naka-iskedyul na paglilinis."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Pinananatili ang nilalaman ng pagsusuri hanggang tanggalin mo ito."
+
+msgid "Automatic"
+msgstr "Awtomatiko"
+
+msgid "Calendar day, week or month."
+msgstr "Araw, linggo o buwan sa kalendaryo."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Nakumpletong pagsusuri bawat mag-aaral at konteksto ng kurso bawat panahon ng quota. Ang zero ay nangangahulugang walang limitasyon."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Pang-araw-araw na paggamit para sa kasalukuyang portal (UTC). Maaaring may kasamang konserbatibong pagtatantya ang kabuuang token para sa nakabinbin o hindi naiulat na mga kahilingan."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Mga araw na pananatilihin ang nilalaman ng pagsusuri. Ang zero ay nangangahulugang panatilihin hanggang tanggalin."
+
+msgid "Delete all my analyses"
+msgstr "Tanggalin ang lahat ng aking pagsusuri"
+
+msgid "Enable learner self-service analysis"
+msgstr "Paganahin ang self-service analysis ng mag-aaral"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Paganahin muna ang course analyser bago ang self-service analysis ng mag-aaral."
+
+msgid "Estimated requests"
+msgstr "Tinatayang mga kahilingan"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Binuo gamit ang AI. Maaaring may mga pagkakamali. Kung may tila mali, kausapin ang iyong guro."
+
+msgid "High priority"
+msgstr "Mataas na prayoridad"
+
+msgid "I understand"
+msgstr "Naiintindihan ko"
+
+msgid "Learner analysis age threshold"
+msgstr "Threshold ng edad para sa pagsusuri ng mag-aaral"
+
+msgid "Learner analysis audience"
+msgstr "Audience ng pagsusuri ng mag-aaral"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Mga minutong cooldown ng pagsusuri ng mag-aaral"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Buwanang badyet sa token para sa pagsusuri ng mag-aaral"
+
+msgid "Learner analysis quota period"
+msgstr "Panahon ng quota ng pagsusuri ng mag-aaral"
+
+msgid "Learner analysis retention days"
+msgstr "Mga araw ng pagpapanatili ng pagsusuri ng mag-aaral"
+
+msgid "Learner analysis usage"
+msgstr "Paggamit ng pagsusuri ng mag-aaral"
+
+msgid "Learner-requested analyses"
+msgstr "Mga pagsusuring hiniling ng mag-aaral"
+
+msgid "Looking at your results…"
+msgstr "Tinitingnan ang iyong mga resulta…"
+
+msgid "Low priority"
+msgstr "Mababang prayoridad"
+
+msgid "Maximum learner analyses"
+msgstr "Pinakamataas na bilang ng pagsusuri ng mag-aaral"
+
+msgid "Medium priority"
+msgstr "Katamtamang prayoridad"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Pinakamababang minutong lumipas sa pagitan ng mga nakumpletong pagsusuri."
+
+msgid "My learning coach"
+msgstr "Aking learning coach"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Opsyonal na badyet sa token bawat portal. Maaaring tinatantya ang paggamit. Ang zero ay nangangahulugang walang limitasyon."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Hindi pinagana ang personal na pagsusuri sa kursong ito."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Naka-pause ang personal na pagsusuri habang ikaw ay kumukuha ng pagsusulit."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Pakisagot muna ang kasalukuyang abiso sa privacy."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Ihanda ang kursong ito para sa mga pagsusuri ng mag-aaral"
+
+msgid "Privacy notice"
+msgstr "Abiso sa privacy"
+
+msgid "Quota period ends: %s"
+msgstr "Magtatapos ang panahon ng quota: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Humiling ng personal na payo sa pag-aaral batay sa sample ng iyong aktibidad sa pag-aaral."
+
+msgid "Share learner analyses with teachers"
+msgstr "Ibahagi ang mga pagsusuri ng mag-aaral sa mga guro"
+
+msgid "Study tips"
+msgstr "Mga tip sa pag-aaral"
+
+msgid "Summary"
+msgstr "Buod"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Ang serbisyong AI na naka-configure ng iyong institusyon ay tumatanggap ng pinagsama-samang bilang ng aktibidad at progreso sa learning path. Hindi nito natatanggap ang iyong pangalan, email, mga file, sagot o mga tagubilin ng guro."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Hindi makumpleto ang pagsusuri. Pakisubukan muli mamaya."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Hindi available ang pagsusuri sa ngayon. Pakisubukan muli mamaya o tanungin ang iyong guro."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Ang kursong ito ay handa para sa mga pagsusuri ng mag-aaral."
+
+msgid "Tokens"
+msgstr "Mga token"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Masyadong maraming resulta. Pumili ng mas maikling saklaw ng petsa."
+
+msgid "Topics to reinforce"
+msgstr "Mga paksang dapat palakasin"
+
+msgid "Try again from %s"
+msgstr "Subukan muli mula sa %s"
+
+msgid "Unlimited analyses"
+msgstr "Walang limitasyong pagsusuri"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Gumamit ng young learner prompt nang awtomatiko, palagi, o hindi kailanman."
+
+msgid "What you're doing well"
+msgstr "Ang iyong mga ginagawa nang maayos"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Maaari mong burahin ang iyong mga pagsusuri mula sa kasaysayan sa ibaba. Ang pagbura ng resulta ay hindi nagrereset ng iyong quota."
+
+msgid "You have used all your analyses for this period."
+msgstr "Nagamit mo na ang lahat ng iyong pagsusuri para sa panahong ito."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Katatanggap mo lang ng isang pagsusuri. Subukan muna ang iminungkahing susunod na hakbang bago humiling ng isa pa."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Threshold ng edad ng young learner, sa pagitan ng 1 at 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Ang iyong mga pagsusuri ay hindi ibinabahagi sa mga guro sa pamamagitan ng pag-uulat ng kurso."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Inihahanda na ang iyong pagsusuri…"
+
+msgid "Your next steps"
+msgstr "Ang iyong susunod na hakbang"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Hindi pa inihahanda ng iyong guro ang kursong ito para sa personal na pagsusuri."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Maaaring makita ng iyong mga guro ang mga pagsusuring nalikha pagkatapos mong tanggapin ang abisong ito."
+
+msgid "%s analyses remaining out of %s"
+msgstr "%s pagsusuri ang natitira mula sa %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Binubura ang mga mensahe: %s ng %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Mga mensaheng nabura: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Mga mensaheng nabura: %s. Hindi nakumpirma ang pagbura: %s. I-refresh at subukan muli."
+
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Masyadong maraming pagtatangkang magparehistro mula sa iyong network. Pakisubukan ulit mamaya."
 
@@ -43820,7 +45344,7 @@ msgid "Select at least one import action."
 msgstr "Pumili ng kahit isang aksyon sa pag-import."
 
 msgid "Maximum 5 MiB and 5000 enrollment records, comma-separated CSV."
-msgstr "Maximum na 5 MiB at 5000 talaan ng enrollment, comma-separated CSV."
+msgstr "Maximum na 5 MiB at 5000 talaan ng enrollment, CSV na pinaghihiwalay ng kuwit."
 
 msgid "Only the users listed in the file are affected. Review every removal before confirming."
 msgstr "Apektado lamang ang mga user na nakalista sa file. Suriin ang bawat pag-alis bago kumpirmahin."
@@ -44450,7 +45974,7 @@ msgid "Options cannot be deleted while the field has values, a default value or 
 msgstr "Hindi mabubura ang mga option habang may values, default value o dependencies ang field."
 
 msgid "Parent option"
-msgstr "Parent option"
+msgstr "Opsyon ng magulang"
 
 msgid "Session field definitions are shared by all portals."
 msgstr "Ibinabahagi ng lahat ng portal ang mga definition ng session field."
@@ -44771,7 +46295,7 @@ msgid "CSV ID"
 msgstr "CSV ID"
 
 msgid "Top level"
-msgstr "Top level"
+msgstr "Nangungunang antas"
 
 msgid "CSV identifiers refer only to this file. Empty, 0 or implicit parent 1 means top level."
 msgstr "Ang mga CSV identifier ay tumutukoy lamang sa file na ito. Ang walang laman, 0 o implicit parent 1 ay nangangahulugang top level."
@@ -44867,6 +46391,18 @@ msgstr "Handa nang i-save ang badge"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Pumili ng larawan (upload o Badge Studio) upang ma-enable ang pag-save."
 
+msgid "Activities audit"
+msgstr "Pagsusuri ng mga aktibidad"
+
+msgid "Important activities"
+msgstr "Mahalagang mga aktibidad"
+
+msgid "Data type"
+msgstr "Uri ng data"
+
+msgid "Reports catalog"
+msgstr "Katalogo ng mga ulat"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Resource"
@@ -44887,6 +46423,18 @@ msgstr "Inaalis ang mga protektadong halaga ng kaganapan. Hindi kasama sa paghah
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "Nakatago ang mga IP address; hindi kasama sa paghahanap ng keyword ang mga halaga ng kaganapan."
 
+msgid "Login attempts"
+msgstr "Mga pagtatangka sa login"
+
+msgid "Simple IDS"
+msgstr "Simpleng IDS"
+
+msgid "Detection type"
+msgstr "Uri ng pagtukoy"
+
+msgid "All event types"
+msgstr "Lahat ng uri ng kaganapan"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Pinakabagong 100 tala"
@@ -44902,6 +46450,18 @@ msgstr "Inaalis ang mga request URL, parameter at payload upang protektahan ang 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "Nakatago ang mga IP address."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "Ang IDS ay hindi kasalukuyang pinagana. Itakda ang IDS_ENABLED=true sa iyong .env upang i-activate ang scanning."
+
+msgid "Events by day (last 7 days)"
+msgstr "Mga kaganapan bawat araw (huling 7 araw)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Mga kaganapan bawat uri (huling 30 araw)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Pinakamataas na umatake na IP (huling 30 araw)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44931,6 +46491,9 @@ msgstr "Natatanging IP bawat araw (huling 30 araw)"
 msgid "Failed attempts"
 msgstr "Mga nabigong pagtatangka"
 
+msgid "Failed"
+msgstr "Nabigo"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Natatanging IP"
@@ -44945,8 +46508,14 @@ msgstr "I-anonymize ang account na ito? Hindi na mababawi ang pagbabago sa perso
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Burahin ang account na ito? Mamarkahan bilang deleted ang account, hindi permanenteng buburahin."
 
+msgid "Remove legal agreement"
+msgstr "Alisin ang legal na kasunduan"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Alisin ang legal agreement at ang kahilingan sa pag-withdraw nito? Pananatilihin ang iba pang kahilingan sa pag-alis ng account."
+
+msgid "Request type"
+msgstr "Uri ng kahilingan"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Ang mga kahilingan para sa mga user na ibinabahagi sa ibang portal ay limitado sa mga global administrator."
@@ -44957,8 +46526,26 @@ msgstr "Karapatang makalimutan"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Hindi maproseso ang kahilingan. Maaaring nagbago ito o limitado ang aksyon."
 
+msgid "User consent list"
+msgstr "Listahan ng pahintulot ng gumagamit"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% (na) file ang hindi mabasa (mga pahintulot) at nilaktawan."
+
 msgid "A full scan can take several minutes."
 msgstr "Maaaring tumagal ng ilang minuto ang buong scan."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Naantala ang nakaraang scan (nagsimula noong %date%) bago ito matapos — hindi na tumatakbo ang proseso. Maaari kang ligtas na magsimula ng bago."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "May kasalukuyang tumatakbong scan (nagsimula noong %date%). Maaaring tumagal ng ilang minuto ang isang buong scan; ligtas na i-reload ang pahinang ito upang suriin ang progreso."
+
+msgid "Alert history"
+msgstr "Kasaysayan ng alerto"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Kasalukuyang naka-pause ang pag-abiso para sa maintenance. Awtomatikong magpapatuloy ito sa %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Sigurado ka bang i-reset ang mga password ng mga napiling user?"
@@ -44972,17 +46559,71 @@ msgstr "Suriin ang kasalukuyang ulat bago subukang muli ang operasyong ito."
 msgid "Commonly used password detected"
 msgstr "Natukoy ang karaniwang ginagamit na password"
 
+msgid "Currently processing"
+msgstr "Kasalukuyang pinoproseso"
+
+msgid "E-mail settings need to be configured"
+msgstr "Kailangang i-configure ang mga setting ng e-mail"
+
+msgid "Establish new baseline"
+msgstr "Magtatag ng bagong baseline"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Bawat pag-scan na nakakita ng isang bagay, naitala kahit na nalutas na ang drift o naitatag ang bagong baseline — hindi tulad ng ulat sa itaas, ang malinis na pag-scan o muling pagtatatag ng baseline ay hindi kailanman naglilinis nito."
+
+msgid "File integrity"
+msgstr "Integridad ng file"
+
+msgid "Files scanned"
+msgstr "Mga file na na-scan"
+
 msgid "Forced password reset"
 msgstr "Sapilitang pag-reset ng password"
+
+msgid "Git remote changed"
+msgstr "Nagbago ang Git remote"
 
 msgid "Invalid user IDs."
 msgstr "Hindi wastong mga user ID."
 
+msgid "Last scan"
+msgstr "Huling scan"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Iwanang walang laman ang field na ito upang i-scan ang lahat ng aktibong user."
 
+msgid "No alert has been recorded yet."
+msgstr "Wala pang naitalang alerto."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Wala pang baseline: itinatag ito ng scan na ito. Magsisimulang iulat ang mga pagbabago simula sa susunod na scan."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Wala pang baseline. Itatakda ng unang scan ang isa."
+
+msgid "No changes detected since the baseline."
+msgstr "Walang pagbabagong natuklasan mula noong baseline."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Wala pang naisagawang scan. Magsagawa ng isa mula rito, o mula sa command line gamit ang app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Tagapagbilang ng lakas ng password"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Password para kumpirmahin ang pag-pause ng mga alerto"
+
+msgid "Password to confirm the new baseline"
+msgstr "Password para kumpirmahin ang bagong baseline"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "I-pause ang pag-abiso sa loob ng 1 oras (para sa maintenance)"
+
+msgid "Pause for 1 hour"
+msgstr "I-pause sa loob ng 1 oras"
+
+msgid "Permissions changed"
+msgstr "Nabago ang mga pahintulot"
 
 msgid "Request password change"
 msgstr "Humiling ng pagbabago ng password"
@@ -44990,20 +46631,44 @@ msgstr "Humiling ng pagbabago ng password"
 msgid "Run a new scan"
 msgstr "Magpatakbo ng bagong scan"
 
+msgid "Run a scan now"
+msgstr "Magsagawa ng scan ngayon"
+
 msgid "Run password strength scan"
 msgstr "Patakbuhin ang password strength scan"
 
 msgid "Scanning passwords..."
 msgstr "Sinascan ang mga password..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "I-schedule ang scan mula sa isang system crontab, halimbawa"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "May mga user na nilaktawan o nabigo ang operasyon."
+
+msgid "Stop"
+msgstr "Huminto"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Nabago ang configuration ng Git remote (.git/config). Suriin kung ito ay inaasahan."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Maagang tumigil ang scan dahil hindi mabasa ang isang subdirectory (suriin ang mga pahintulot sa file). Maaaring bahagi lamang ang mga resulta sa ibaba."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Ang entry na ito ay pinutol sa oras ng pagkuha; tingnan ang CEF log para sa kumpletong listahan."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Inihahambing ng ulat na ito ang mga naka-install na file (lahat maliban sa var/ at .git/, bagaman ang .git/config ay patuloy na binabantayan upang mahuli ang isang na-hijack na remote) laban sa isang pinagkakatiwalaang baseline, upang matuklasan ang hindi inaasahang pagdaragdag, pagbabago, o pagtanggal."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Inililista ng ulat na ito ang mga aktibong user na ang kasalukuyang password ay tumutugma sa listahan ng mga karaniwang ginagamit na password. Hindi kailanman ipinapakita ang password mismo."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Maaaring tumagal ang pag-scan na ito dahil kailangang suriin ang password ng bawat aktibong user laban sa listahan ng mga karaniwang ginagamit na password. Hindi kailanman ipinapakita ang mga password."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Ititiwala nito ang bawat kasalukuyang file bilang tama, kasama ang anumang hindi pa nasusuring pagbabago. Magpatuloy?"
 
 msgid "User IDs to scan"
 msgstr "Mga User ID na i-scan"
@@ -45017,8 +46682,17 @@ msgstr "Mga user na may karaniwang ginagamit na password na nahanap sa ngayon"
 msgid "Verified users"
 msgstr "Mga na-verify na user"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Maaari mong suriin ang pinakabagong ulat sa ibaba. Ang pagpapatakbo ng scan, pag-pause ng pag-abiso, o pagtatatag ng bagong baseline ay nangangailangan ng global administrator."
+
+msgid "files"
+msgstr "mga file"
+
 msgid "Acronym"
 msgstr "Akronim"
+
+msgid "The sum of all values must be 100"
+msgstr "Ang kabuuan ng lahat ng halaga ay dapat 100"
 
 msgid "This grading model is in use."
 msgstr "Ginagamit ang grading model na ito."
@@ -45071,6 +46745,9 @@ msgstr "Di-wastong mga parameter ng kahilingan."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Hindi sinusuportahan ng AI editing ang mga multilingual na HTML na dokumento."
 
+msgid "Next"
+msgstr "Susunod"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Walang nahanap na actionable na rekomendasyon o pagbabago sa dokumento."
 
@@ -45091,6 +46768,9 @@ msgstr "Nakabinbing pagsusuri"
 
 msgid "Preview available"
 msgstr "Available ang preview"
+
+msgid "Previous"
+msgstr "Nakaraan"
 
 msgid "Restore original version"
 msgstr "Ibalik ang orihinal na bersyon"
@@ -45115,6 +46795,12 @@ msgstr "Pumili ng kahit isang rekomendasyon."
 
 msgid "Selected recommendations"
 msgstr "Mga napiling rekomendasyon"
+
+msgid "Session"
+msgstr "Sesyon"
+
+msgid "Status"
+msgstr "Estado"
 
 msgid "The AI analysis could not be completed."
 msgstr "Hindi makumpleto ang pagsusuri ng AI."
@@ -45173,6 +46859,9 @@ msgstr "Orihinal na dokumento"
 msgid "Proposed document"
 msgstr "Iminungkahing dokumento"
 
+msgid "Open document"
+msgstr "Buksan ang dokumento"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Naabot ng pagsusuri ang naka-configure na limitasyon na %limit% standalone na dokumento. Maaaring hindi isinama ang iba pang dokumento."
 
@@ -45188,8 +46877,53 @@ msgstr "Mode: TXT (pagproseso ng teksto)"
 msgid "Write your question for the AI..."
 msgstr "Isulat ang iyong tanong para sa AI..."
 
+msgid "Navigation"
+msgstr "Nawigasyon"
+
+msgid "Documents"
+msgstr "Mga Dokumento"
+
+msgid "AI analyzer"
+msgstr "Tagasuri ng AI"
+
+msgid "Course homepage"
+msgstr "Home page ng kurso"
+
+msgid "In progress"
+msgstr "Nagsasagawa"
+
+msgid "Added"
+msgstr "Nadagdag"
+
+msgid "Removed"
+msgstr "Natanggal"
+
 msgid "Mode: unsupported"
 msgstr "Mode: hindi suportado"
+
+msgid "AI provider"
+msgstr "Tagapagbigay ng AI"
+
+msgid "Prompt"
+msgstr "Prompt"
+
+msgid "Answer"
+msgstr "Sagot"
+
+msgid "Student linking requests"
+msgstr "Mga student linking requests"
+
+msgid "Linked to student"
+msgstr "Naka-link sa estudyante"
+
+msgid "Student linking request accepted"
+msgstr "Student linking request tinanggap"
+
+msgid "Student linking request rejected"
+msgstr "Tinanggihan ang kahilingan ng linking ng mag-aaral"
+
+msgid "Student link removed"
+msgstr "Natanggal ang student link"
 
 msgid "This student linking request is no longer available."
 msgstr "Hindi na available ang kahilingan sa pag-link ng mag-aaral na ito."
@@ -45197,26 +46931,167 @@ msgstr "Hindi na available ang kahilingan sa pag-link ng mag-aaral na ito."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Naka-link na ang mag-aaral na ito sa Human Resources Manager."
 
+msgid "Request linking to student"
+msgstr "Mag-request ng linking sa estudyante"
+
+msgid "Request linking with student"
+msgstr "Mag-request ng linking sa mag-aaral"
+
+msgid "Link me to student"
+msgstr "I-link mo ako sa mag-aaral"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Pakipiliin ang mag-aaral na nais mong mag-request ng link, upang maaaring suriin at aprubahan ng mga administrador ang iyong kahilingan. Tandaan na dapat na sinusunod muna ang tamang administrative procedures upang masiguro na legal na matanggap ng admin ang iyong kahilingan."
+
+msgid "Linking request added"
+msgstr "Idinagdag ang linking request"
+
 msgid "No new linking requests were needed."
 msgstr "Walang kinakailangang bagong kahilingan sa pag-link."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Pumili ng hindi hihigit sa 100 mag-aaral sa isang pagkakataon."
 
+msgid "Report role matrix"
+msgstr "Ulat ng matrix ng tungkulin"
+
+msgid "Report permission categories"
+msgstr "Ulat ng mga kategorya ng pahintulot"
+
+msgid "Permission"
+msgstr "Pahintulot"
+
+msgid "Canonical URL"
+msgstr "Canonical URL"
+
+msgid "Legacy URL"
+msgstr "Legacy URL"
+
+msgid "Permission category"
+msgstr "Kategorya ng pahintulot"
+
+msgid "Teachers time report"
+msgstr "Ulat ng oras ng mga guro"
+
+msgid "Excel export"
+msgstr "I-export sa Excel"
+
 msgid "Invalid date range."
 msgstr "Hindi wastong saklaw ng petsa."
+
+msgid "Time spent between %s and %s"
+msgstr "Oras na ginugol sa pagitan ng %s at %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Ulat ng oras na kinabibilangan ng lahat ng kurso at sesyon, ayon sa guro"
+
+msgid "Time report for course %s"
+msgstr "Ulat ng oras para sa kurso %s"
+
+msgid "Time report for session %s"
+msgstr "Ulat ng oras para sa sesyon %s"
+
+msgid "Time report for teacher %s"
+msgstr "Ulat ng oras para sa guro %s"
+
+msgid "Tutor"
+msgstr "Tagapagturo"
+
+msgid "Total time"
+msgstr "Kabuuang oras"
+
+msgid "Code"
+msgstr "Koda"
+
+msgid "Tutor name"
+msgstr "Pangalan ng tagapagturo"
+
+msgid "Time spent in portal"
+msgstr "Oras na inilaan sa portal"
+
+msgid "First login in platform"
+msgstr "Unang login sa platform"
+
+msgid "Latest login in platform"
+msgstr "Pinakabagong login sa platform"
 
 msgid "Number of students"
 msgstr "Bilang ng mga mag-aaral"
 
+msgid "Number of works"
+msgstr "Bilang ng mga gawain"
+
+msgid "Last work"
+msgstr "Huling gawain"
+
+msgid "h"
+msgstr "h"
+
+msgid "Access denied"
+msgstr "Hindi ma-access"
+
+msgid "Add"
+msgstr "Magdagdag"
+
+msgid "An error occurred. Please try again."
+msgstr "Nagkaroon ng error. Mangyaring subukan muli."
+
+msgid "Back"
+msgstr "Bumalik sa"
+
+msgid "Cancel"
+msgstr "Kanselahin"
+
+msgid "Category exists"
+msgstr "Umiral na kategorya"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Suriin ang gradebook at ang mga dependency nito."
+
+msgid "Course"
+msgstr "Kurso"
+
+msgid "Course list"
+msgstr "Listahan ng kurso"
+
+msgid "Depends on assessments"
+msgstr "Nakadepende sa mga assessments"
+
+msgid "Detail"
+msgstr "Detalye"
+
+msgid "Edit"
+msgstr "I-edit"
+
+msgid "Gradebooks"
+msgstr "Gradebooks"
+
+msgid "Loading"
+msgstr "Naglo-load"
 
 msgid "Mandatory courses"
 msgstr "Mga mandatoryong kurso"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimum na bilang ng mga assessments upang ma-validate"
+
+msgid "Name"
+msgstr "Pangalan"
+
 msgid "Name or course code"
 msgstr "Pangalan o code ng kurso"
+
+msgid "No"
+msgstr "Hindi"
+
+msgid "No results found"
+msgstr "Walang natagpuang resulta"
+
+msgid "Not found"
+msgstr "Hindi natagpuan"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Bilang ng mga assessments upang ma-validate sa dependencies"
 
 msgid "Other courses"
 msgstr "Iba pang mga kurso"
@@ -45224,8 +47099,44 @@ msgstr "Iba pang mga kurso"
 msgid "Other courses passed"
 msgstr "Iba pang mga kursong naipasa"
 
+msgid "Passed"
+msgstr "Nakapasa"
+
+msgid "Reset"
+msgstr "I-reset"
+
+msgid "Save"
+msgstr "I-save"
+
+msgid "Search"
+msgstr "Maghanap"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Lumampas ang kinakailangang bilang sa mga napiling dependency."
+
+msgid "This gradebook has no dependency"
+msgstr "Walang dependency ang gradebook na ito"
+
+msgid "Update successful"
+msgstr "Na-update nang matagumpay"
+
+msgid "Users"
+msgstr "Mga Gumagamit"
+
+msgid "Weight"
+msgstr "Timbang"
+
+msgid "Yes"
+msgstr "Oo"
+
+msgid "Special exports"
+msgstr "Mga espesyal na export"
+
+msgid "Special create full backup"
+msgstr "Special na buong backup"
+
+msgid "Special let me select items"
+msgstr "Special na hayaan mo akong pumili ng mga item"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Ito ay napakabigat na operasyon. Patakbuhin ito sa labas ng normal na oras ng paggamit."
@@ -45238,6 +47149,9 @@ msgstr "Ang pagpili ng session ay kasama rin ang mga dokumento ng base course."
 
 msgid "No documents to export."
 msgstr "Walang dokumentong ie-export."
+
+msgid "Create a backup"
+msgstr "Lumikha ng backup"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Bahagyang iskor: may mga sagot na hindi pa nasusuri."
@@ -45317,6 +47231,12 @@ msgstr "Walang tanong na manually i-grade ang exercise na ito."
 msgid "This exercise is locked by gradebook."
 msgstr "Naka-lock ang exercise na ito ng gradebook."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Magtalaga ng mga user sa URLs mula sa CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Alisin ang mga user mula sa URLs gamit ang CSV file"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Mag-upload ng CSV file na may dalawang column: username at url. Dapat magsimula ang bawat url sa https:// at magtapos sa /. Hindi aalisin ang mga existing assignment."
 
@@ -45358,3 +47278,91 @@ msgstr "Linya %s: inalis ang user '%s' mula sa '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Linya %s: matagumpay na na-assign ang user '%s' sa '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack channel"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Channel ID (hal. C0123456789) para sa mga notification ng kursong ito. Iwanang blangko upang gamitin ang channel ng platform. Imbitahan muna ang Slack app sa channel."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "ang password na ito ay napakasimple. Gumamit ng pass tulad nito"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Ire-restore ang bersyong ito. Mananatili ang kasalukuyang nilalaman sa kasaysayan."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Nagbago ang nilalaman. I-reload ang pahina at subukan muli."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Ang mga dokumentong HTML lamang ang nagpapanatili ng mga bersyon, mula sa unang pagbabago nila."
+
+msgid "Initial content"
+msgstr "Paunang nilalaman"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Mga resource na may pagbabago sa pamagat o nilalaman. Ang teksto lamang ang pinapanatili: hindi kasama ang mga petsa, setting, at gawa ng mga mag-aaral."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Italaga ang mga kurso sa mga URL mula sa CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Alisin ang mga kurso mula sa mga URL gamit ang CSV file"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Mag-upload ng CSV file na may dalawang column: code at url. Dapat magsimula ang bawat url sa https:// at magtapos sa /. Hindi aalisin ang mga umiiral nang assignment."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Mag-upload ng CSV file na may dalawang column: code at url. Dapat magsimula ang bawat url sa https:// at magtapos sa /. Ang mga umiiral nang assignment lamang ang aalisin."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Sigurado ka bang gusto mong alisin ang mga kurso mula sa mga URL nang batch?"
+
+msgid "Back to course assignment page"
+msgstr "Bumalik sa pahina ng pagtatalaga ng kurso"
+
+msgid "Remove courses"
+msgstr "Alisin ang mga kurso"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Linya %s: nawawalang course code o URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Linya %s: hindi nahanap ang kursong '%s'."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Linya %s: ang kursong '%s' ay naitalaga na sa '%s'."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Linya %s: matagumpay na naitalaga ang kursong '%s' sa '%s'."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Linya %s: inalis ang kursong '%s' mula sa '%s'."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Linya %s: walang nahanap na ugnayan sa pagitan ng kurso at URL."
+
+msgid "Number of terms"
+msgstr "Bilang ng mga termino"
+
+msgid "Result (edit before import)"
+msgstr "Resulta (i-edit bago i-import)"
+
+msgid "Detected terms: %s"
+msgstr "Natukoy na mga termino: %s"
+
+msgid "Restore default prompt"
+msgstr "Ibalik ang default na prompt"
+
+msgid "Errors"
+msgstr "Mga error"
+
+msgid "Terms"
+msgstr "Mga termino"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Bumuo ng mga mungkahi sa glossary gamit ang AI, suriin/i-edit ang resulta, pagkatapos ay i-import ito sa glossary ng kurso."
+

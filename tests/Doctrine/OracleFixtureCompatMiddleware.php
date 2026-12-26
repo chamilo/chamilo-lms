@@ -72,9 +72,11 @@ final class OracleFixtureCompatMiddleware implements Middleware
 
     public static function translate(string $sql): string
     {
-        if (1 === preg_match('/\A\s*SET\s+FOREIGN_KEY_CHECKS\s*=\s*[01]\s*;?\s*\z/i', $sql)) {
-            // Oracle cannot switch its constraints off for the session without DDL, which would end the test transaction.
-            return 'SELECT 1 FROM DUAL';
+        if (1 === preg_match('/\A\s*SET\s+FOREIGN_KEY_CHECKS\s*=\s*([01])\s*;?\s*\z/i', $sql, $m)) {
+            // Oracle cannot switch its constraints off for the session without DDL, which would end the test
+            // transaction. Deferring them does the same here, as the transaction of a test is never committed; it
+            // needs a test schema whose foreign keys are DEFERRABLE, and changes nothing otherwise.
+            return '0' === $m[1] ? 'SET CONSTRAINTS ALL DEFERRED' : 'SELECT 1 FROM DUAL';
         }
 
         // GET_LOCK()/RELEASE_LOCK(): a cross-suite lock that a single process does not need.

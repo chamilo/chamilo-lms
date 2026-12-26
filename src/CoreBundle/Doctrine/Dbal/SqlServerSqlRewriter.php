@@ -148,7 +148,7 @@ final class SqlServerSqlRewriter
      */
     private static function run(string $sql, bool $oracle): array
     {
-        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like)/i', $sql)) {
+        if (!$oracle && 1 !== preg_match('/`|(?<![A-Za-z0-9_$])(?:(?:limit|user|session)(?![A-Za-z0-9_$])|date\s*\(|date_format|group\s+by|order\s+by|view|timestampdiff|like|avg\s*\(|length\s*\(|update\s+\w+\s+(?!set\b)\w)/i', $sql)) {
             return [$sql, []];
         }
         if ($oracle && 1 !== preg_match('/`|"|<>|!=|\'\'|\.\s*[A-Za-z_]|(?<![A-Za-z0-9_$])(?:as|not|limit|user|session|date|group|order|like|comment|level|date_format|timestampdiff|field_value|option_value|question'.(null === self::$oracleClobPattern ? '' : '|'.self::$oracleClobPattern).')(?![A-Za-z0-9_$])/i', $sql)) {
@@ -158,14 +158,15 @@ final class SqlServerSqlRewriter
         $swaps = [];
         $tokens = self::quoteIdentifiers(self::tokenize($sql), $oracle);
         if ($oracle) {
-            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens))))))));
+            $tokens = self::quoteMixedCaseAliases(self::adaptClobDistinct(self::adaptClobColumns(self::adaptEqualToStatus(self::adaptNotEqualToString(self::adaptEmptyStringInLists(self::adaptEmptyStringComparisons(self::adaptOracleAliases(self::adaptOracleNames($tokens)))))))));
         }
         $tokens = self::rewriteDateFormat(self::rewriteDateFunction($tokens, $oracle), $oracle);
         if ($oracle) {
             $tokens = self::truncateCastToDate($tokens);
         }
         if (!$oracle) {
-            $tokens = self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG');
+            $tokens = self::averageAsDecimal(self::renameFunction($tokens, 'TIMESTAMPDIFF', 'DATEDIFF_BIG'));
+            $tokens = self::updateThroughAlias(self::renameFunction($tokens, 'LENGTH', 'LEN'));
         } else {
             $tokens = self::rewriteTimestampDiffSeconds($tokens);
         }
@@ -393,11 +394,79 @@ final class SqlServerSqlRewriter
             }
 
             array_splice($out, $refStart);
-            $text = implode('', array_column($reference, 1));
-            $operator = implode('', array_column(\array_slice($tokens, $i, $operatorEnd - $i + 1), 1));
-            $rhs = implode('', array_column(\array_slice($tokens, $right, $rightEnd - $right + 1), 1));
-            $out[] = ['word', '('.$text.' IS NULL OR '.$text.' '.trim(str_replace(["\n", "\t"], ' ', $operator)).' '.$rhs.')'];
+            // Token by token, not one block of text: a CLOB column of the comparison has still to be rewritten.
+            $space = ['space', ' '];
+            array_push(
+                $out,
+                ['punct', '('],
+                ...$reference,
+                ...[$space, ['word', 'IS'], $space, ['word', 'NULL'], $space, ['word', 'OR'], $space],
+                ...$reference,
+                ...[$space],
+                ...\array_slice($tokens, $i, $operatorEnd - $i + 1),
+                ...[$space],
+                ...\array_slice($tokens, $right, $rightEnd - $right + 1),
+                ...[['punct', ')']],
+            );
             $i = $rightEnd;
+        }
+
+        return $out;
+    }
+
+    /**
+     * "status = ?" on a status that was NOT NULL: '' is one of its values (a finished attempt), stored as NULL on Oracle,
+     * and a bound '' is NULL as well. The comparison is written so that the two NULLs match. Only for this column name:
+     * the form gives up the index, which the lookups by name or code need.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function adaptEqualToStatus(array $tokens): array
+    {
+        if ([] === self::$oracleEmptyAsNull) {
+            return $tokens;
+        }
+
+        $tables = self::statementTables($tokens);
+        $out = [];
+        $count = \count($tokens);
+        for ($i = 0; $i < $count; ++$i) {
+            $right = '=' === $tokens[$i][1] ? self::significantAfter($tokens, $i) : null;
+            if (null === $right || 'param' !== $tokens[$right][0]) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            $end = \count($out);
+            while ($end > 0 && \in_array($out[$end - 1][0], ['space', 'comment'], true)) {
+                --$end;
+            }
+            $left = \array_slice($out, 0, $end);
+            $refStart = self::referenceStart($left);
+            $reference = null === $refStart ? [] : \array_slice($left, $refStart);
+            $before = null === $refStart ? [] : \array_slice($left, 0, $refStart);
+            while ([] !== $before && \in_array($before[array_key_last($before)][0], ['space', 'comment'], true)) {
+                array_pop($before);
+            }
+            // A condition only: "UPDATE ... SET status = ?" assigns.
+            $opener = [] === $before ? '' : strtoupper($before[array_key_last($before)][1]);
+            if (!\in_array($opener, ['WHERE', 'AND', 'OR', 'ON', '('], true)
+                || [] === $reference
+                || 'status' !== strtolower(trim($reference[array_key_last($reference)][1], '[]"`'))
+                || !self::referenceIsEmptyAsNull($reference, $tables)
+            ) {
+                $out[] = $tokens[$i];
+
+                continue;
+            }
+
+            array_splice($out, $refStart);
+            $text = implode('', array_column($reference, 1));
+            $out[] = ['word', 'NVL('.$text.', CHR(1)) = NVL('.$tokens[$right][1].', CHR(1))'];
+            $i = $right;
         }
 
         return $out;
@@ -1811,29 +1880,22 @@ final class SqlServerSqlRewriter
                 continue;
             }
 
-            $end = $operand;
-            if ('word' === $tokens[$operand][0]) {
-                // LIKE CONCAT('%', ?, '%'): the whole call.
-                $open = self::significantAfter($tokens, $operand);
-                if (null === $open || '(' !== $tokens[$open][1]) {
-                    continue;
-                }
-                $depth = 0;
-                $count = \count($tokens);
-                for ($j = $open; $j < $count; ++$j) {
-                    if ('(' === $tokens[$j][1]) {
-                        ++$depth;
-                    } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
-                        $end = $j;
-
-                        break;
-                    }
-                }
-                if ($end === $operand) {
-                    continue;
-                }
-            } elseif (!\in_array($tokens[$operand][0], ['param', 'string'], true)) {
+            $end = self::likeOperandEnd($tokens, $operand);
+            if (null === $end) {
                 continue;
+            }
+
+            // "'%' || ? || '%'": the clause goes after the last piece, not after the first one.
+            while (null !== ($pipe = self::significantAfter($tokens, $end)) && str_starts_with($tokens[$pipe][1], '|')) {
+                $piece = self::significantAfter($tokens, $pipe);
+                if (null !== $piece && str_starts_with($tokens[$piece][1], '|')) {
+                    $piece = self::significantAfter($tokens, $piece);
+                }
+                $pieceEnd = null === $piece ? null : self::likeOperandEnd($tokens, $piece);
+                if (null === $pieceEnd) {
+                    break;
+                }
+                $end = $pieceEnd;
             }
 
             $next = self::significantAfter($tokens, $end);
@@ -1845,6 +1907,38 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * The last token of the value that starts at $operand: a parameter, a string or a whole function call.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function likeOperandEnd(array $tokens, int $operand): ?int
+    {
+        if (\in_array($tokens[$operand][0], ['param', 'string'], true)) {
+            return $operand;
+        }
+        if ('word' !== $tokens[$operand][0]) {
+            return null;
+        }
+
+        // LIKE CONCAT('%', ?, '%'): the whole call.
+        $open = self::significantAfter($tokens, $operand);
+        if (null === $open || '(' !== $tokens[$open][1]) {
+            return null;
+        }
+        $depth = 0;
+        $count = \count($tokens);
+        for ($j = $open; $j < $count; ++$j) {
+            if ('(' === $tokens[$j][1]) {
+                ++$depth;
+            } elseif (')' === $tokens[$j][1] && 0 === --$depth) {
+                return $j;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -2006,6 +2100,126 @@ final class SqlServerSqlRewriter
         }
 
         return $tokens;
+    }
+
+    /**
+     * SQL Server averages integers as an integer (the average of 100 and 51 is 75), the other database platforms keep
+     * the decimals: AVG(x) becomes AVG(1.0 * (x)).
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function averageAsDecimal(array $tokens): array
+    {
+        $before = [];
+        $after = [];
+        foreach ($tokens as $i => $token) {
+            if ('word' !== $token[0] || 'AVG' !== strtoupper($token[1])) {
+                continue;
+            }
+            $open = self::significantAfter($tokens, $i);
+            if (null === $open || '(' !== $tokens[$open][1]) {
+                continue;
+            }
+            $start = $open;
+            $first = self::significantAfter($tokens, $open);
+            if (null !== $first && 'DISTINCT' === strtoupper($tokens[$first][1])) {
+                $start = $first;
+            }
+            $depth = 0;
+            for ($k = $open, $count = \count($tokens); $k < $count; ++$k) {
+                if ('(' === $tokens[$k][1]) {
+                    ++$depth;
+                } elseif (')' === $tokens[$k][1] && 0 === --$depth) {
+                    $after[$start] = true;
+                    $before[$k] = ($before[$k] ?? 0) + 1;
+
+                    break;
+                }
+            }
+        }
+        if ([] === $before) {
+            return $tokens;
+        }
+
+        $out = [];
+        foreach ($tokens as $i => $token) {
+            for ($n = $before[$i] ?? 0; $n > 0; --$n) {
+                $out[] = ['punct', ')'];
+            }
+            $out[] = $token;
+            if (isset($after[$i])) {
+                array_push($out, ['space', ' '], ['number', '1.0'], ['space', ' '], ['punct', '*'], ['space', ' '], ['punct', '(']);
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * "UPDATE table a SET a.x = ... WHERE ..." is written "UPDATE a SET a.x = ... FROM table a WHERE ..." on SQL Server.
+     * The FROM clause holds no placeholder, so the values keep their order.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     *
+     * @return list<array{0: string, 1: string, 2?: int}>
+     */
+    private static function updateThroughAlias(array $tokens): array
+    {
+        $update = self::firstWordFrom($tokens, -1);
+        if (null === $update || 'UPDATE' !== strtoupper($tokens[$update][1])) {
+            return $tokens;
+        }
+        $table = self::firstWordFrom($tokens, $update);
+        $alias = null === $table ? null : self::firstWordFrom($tokens, $table);
+        if (null !== $alias && 'AS' === strtoupper($tokens[$alias][1])) {
+            $alias = self::firstWordFrom($tokens, $alias);
+        }
+        $set = null === $alias ? null : self::firstWordFrom($tokens, $alias);
+        if (null === $set || 'SET' !== strtoupper($tokens[$set][1]) || 'SET' === strtoupper($tokens[$alias][1])) {
+            return $tokens;
+        }
+
+        $where = \count($tokens);
+        $depth = 0;
+        for ($k = $set + 1, $count = \count($tokens); $k < $count; ++$k) {
+            if ('(' === $tokens[$k][1]) {
+                ++$depth;
+            } elseif (')' === $tokens[$k][1]) {
+                --$depth;
+            } elseif (0 === $depth && 'WHERE' === strtoupper($tokens[$k][1])) {
+                $where = $k;
+
+                break;
+            }
+        }
+
+        $from = [['word', ' FROM'], ['space', ' '], $tokens[$table], ['space', ' '], $tokens[$alias], ['space', ' ']];
+
+        return array_merge(
+            \array_slice($tokens, 0, $table),
+            [$tokens[$alias], ['space', ' ']],
+            \array_slice($tokens, $set, $where - $set),
+            $from,
+            \array_slice($tokens, $where),
+        );
+    }
+
+    /**
+     * The position of the first token after $position that is neither a space nor a comment.
+     *
+     * @param list<array{0: string, 1: string, 2?: int}> $tokens
+     */
+    private static function firstWordFrom(array $tokens, int $position): ?int
+    {
+        for ($k = $position + 1, $count = \count($tokens); $k < $count; ++$k) {
+            if (!\in_array($tokens[$k][0], ['space', 'comment'], true)) {
+                return $k;
+            }
+        }
+
+        return null;
     }
 
     /**

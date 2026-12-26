@@ -28,9 +28,11 @@ use LogicException;
  * What it deletes in the other tables fires their own trigger. It does nothing when no row is deleted, so a chain of
  * tables costs nothing where there is nothing to remove, and stays far from the 32 levels of nested triggers.
  *
- * The triggers are created with the tables, from the whole schema: a table added later, or a key added later to a table
- * that exists, does not change the trigger of its parent (a key whose parent is not among the tables created throws, so
- * that the cascade is not lost without a word).
+ * The triggers are created with the tables. A table created later (the tables of a plugin) whose key references a table
+ * that exists adds its step to the trigger of that table, or creates the trigger when there is none. The step only runs
+ * while the child table exists, so dropping it needs no change to the trigger. Such a key has to reference the "id",
+ * "iid" or "exe_id" (track_e_exercises) primary key: the columns of another key of the parent are not known, and the cascade would be lost without a
+ * word, so it throws. A key added later to a table that exists does not change any trigger.
  *
  * One statement per trigger, on a single line, as the other statements of a schema dump.
  */
@@ -59,6 +61,9 @@ final class SqlServerCascadeTriggers
 
         /** @var array<string, list<array{Table, ForeignKeyConstraint, string}>> $emulated by the name of the referenced table */
         $emulated = [];
+
+        /** @var list<array{Table, ForeignKeyConstraint, string}> $external the keys on a table that already exists */
+        $external = [];
         foreach ($tables as $table) {
             foreach ($table->getForeignKeys() as $foreignKey) {
                 $action = $foreignKey->hasOption(self::OPTION) ? (string) $foreignKey->getOption(self::OPTION) : '';
@@ -67,7 +72,12 @@ final class SqlServerCascadeTriggers
                 }
                 $parent = strtolower($foreignKey->getForeignTableName());
                 if (!isset($byName[$parent])) {
-                    throw new LogicException('The key '.$foreignKey->getName().' of '.$table->getName().' has to '.$action.' on the rows of '.$foreignKey->getForeignTableName().', which is not among the tables created: its trigger would be lost. Create the schema as a whole, or write the trigger of that table by hand.');
+                    if (!\in_array(array_map('strtolower', $foreignKey->getForeignColumns()), [['id'], ['iid'], ['exe_id']], true)) {
+                        throw new LogicException('The key '.$foreignKey->getName().' of '.$table->getName().' has to '.$action.' on the rows of '.$foreignKey->getForeignTableName().', which is not among the tables created: its trigger can only be extended for a key on the "id", "iid" or "exe_id" column. Create the schema as a whole, or write the trigger of that table by hand.');
+                    }
+                    $external[] = [$table, $foreignKey, $action];
+
+                    continue;
                 }
                 $emulated[$parent][] = [$table, $foreignKey, $action];
             }
@@ -79,7 +89,52 @@ final class SqlServerCascadeTriggers
             $statements[] = self::triggerOf($byName[$parentName], $keys, $platform);
         }
 
+        usort($external, static fn (array $a, array $b): int => [$a[0]->getName(), (string) $a[1]->getName()] <=> [$b[0]->getName(), (string) $b[1]->getName()]);
+        foreach ($external as [$child, $foreignKey, $action]) {
+            $statements[] = self::extensionOf($child, $foreignKey, $action, $platform);
+        }
+
         return $statements;
+    }
+
+    /**
+     * One batch that adds the step of a new child table to the trigger of a table that already exists.
+     */
+    private static function extensionOf(Table $child, ForeignKeyConstraint $foreignKey, string $action, AbstractPlatform $platform): string
+    {
+        $parentName = strtolower(trim($foreignKey->getForeignTableName(), '`"[]'));
+        $parentQuoted = $foreignKey->getQuotedForeignTableName($platform);
+        $childQuoted = $child->getQuotedName($platform);
+        $local = $foreignKey->getQuotedLocalColumns($platform);
+        $pk = $foreignKey->getQuotedForeignColumns($platform);
+        $type = $child->getColumn($foreignKey->getLocalColumns()[0])->getType();
+        $trigger = self::identifier('chamilo_cascade_'.$parentName);
+
+        $empty = 'CREATE TRIGGER '.$trigger.' ON '.$parentQuoted.' INSTEAD OF DELETE AS BEGIN '
+            .'SET NOCOUNT ON; IF NOT EXISTS (SELECT 1 FROM deleted) RETURN; '
+            .'DECLARE @ids TABLE ('.$pk[0].' '.$type->getSQLDeclaration([], $platform).' NOT NULL, PRIMARY KEY ('.$pk[0].')); '
+            .'INSERT INTO @ids ('.$pk[0].') SELECT '.$pk[0].' FROM deleted; '
+            .'DELETE p FROM '.$parentQuoted.' AS p INNER JOIN @ids AS i ON '.self::equal('p', $pk, 'i', $pk).'; '
+            .'END';
+
+        $marker = '/* '.strtolower($child->getName()).'.'.strtolower($foreignKey->getLocalColumns()[0]).' */';
+        $change = self::CASCADE === $action ? 'DELETE c FROM ' : 'UPDATE c SET c.'.$local[0].' = NULL FROM ';
+        $step = $marker.' IF OBJECT_ID('.self::literal($childQuoted).', N\'U\') IS NOT NULL '
+            .$change.$childQuoted.' AS c INNER JOIN @ids AS i ON '.self::equal('c', $local, 'i', $pk).'; ';
+
+        return 'DECLARE @definition NVARCHAR(MAX) = OBJECT_DEFINITION(OBJECT_ID('.self::literal($trigger).', N\'TR\')); '
+            .'IF @definition IS NULL BEGIN EXEC sp_executesql '.self::literal($empty).'; '
+            .'SET @definition = OBJECT_DEFINITION(OBJECT_ID('.self::literal($trigger).', N\'TR\')); END; '
+            .'IF CHARINDEX('.self::literal($marker).', @definition) = 0 BEGIN '
+            // Before the last statement of the body, which deletes the rows of the parent itself.
+            .'SET @definition = STUFF(@definition, CHARINDEX(N\'DELETE p FROM \', @definition), 0, '.self::literal($step).'); '
+            .'SET @definition = STUFF(@definition, CHARINDEX(N\'CREATE\', @definition), 6, N\'ALTER\'); '
+            .'EXEC sp_executesql @definition; END';
+    }
+
+    private static function literal(string $text): string
+    {
+        return 'N\''.str_replace('\'', '\'\'', $text).'\'';
     }
 
     /**

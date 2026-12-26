@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\Doctrine;
 
+use Closure;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsMiddleware;
 use Doctrine\DBAL\Driver;
 use Doctrine\DBAL\Driver\Connection;
@@ -49,10 +50,27 @@ final class SqlServerFixtureCompatMiddleware implements Middleware
                 return new class(parent::connect($params)) extends AbstractConnectionMiddleware {
                     public function prepare(string $sql): Statement
                     {
-                        return new class(parent::prepare(SqlServerFixtureCompatMiddleware::translate($sql))) extends AbstractStatementMiddleware {
+                        $statement = parent::prepare(SqlServerFixtureCompatMiddleware::translate($sql, false));
+
+                        return new class($statement, $this->identitySwitch($sql)) extends AbstractStatementMiddleware {
+                            /**
+                             * @param Closure(Closure): mixed $around
+                             */
+                            public function __construct(
+                                Statement $statement,
+                                private readonly Closure $around
+                            ) {
+                                parent::__construct($statement);
+                            }
+
                             public function bindValue($param, $value, $type = ParameterType::STRING)
                             {
                                 return parent::bindValue($param, PostgreSqlFixtureCompatMiddleware::uuidText($value), $type);
+                            }
+
+                            public function execute($params = null): Result
+                            {
+                                return ($this->around)(fn (): Result => parent::execute($params));
                             }
                         };
                     }
@@ -64,7 +82,41 @@ final class SqlServerFixtureCompatMiddleware implements Middleware
 
                     public function exec(string $sql): int
                     {
-                        return parent::exec(SqlServerFixtureCompatMiddleware::translate($sql));
+                        return $this->identitySwitch($sql)(
+                            fn (): int => parent::exec(SqlServerFixtureCompatMiddleware::translate($sql, false))
+                        );
+                    }
+
+                    /**
+                     * Switches IDENTITY_INSERT on around the statement when it needs it, in statements of their own:
+                     * in one batch with the INSERT, the driver would not raise the error of an INSERT that fails.
+                     *
+                     * @return Closure(Closure): mixed
+                     */
+                    private function identitySwitch(string $sql): Closure
+                    {
+                        $table = SqlServerFixtureCompatMiddleware::explicitIdTable($sql);
+                        if (null !== $table) {
+                            $name = str_replace("'", "''", trim($table, '[]"`'));
+                            $identity = (string) parent::query("SELECT name FROM sys.identity_columns WHERE object_id = OBJECT_ID(N'".$name."')")->fetchOne();
+                            // A table can have a column named id that is not its identity (xapi_verb).
+                            $columns = (string) strstr((string) strstr($sql, '('), ')', true);
+                            $given = '' !== $identity && 1 === preg_match('/(?<![\w])'.preg_quote($identity, '/').'(?![\w])/i', $columns);
+                            $table = $given ? $table : null;
+                        }
+
+                        return function (Closure $statement) use ($table) {
+                            if (null === $table) {
+                                return $statement();
+                            }
+                            parent::exec('SET IDENTITY_INSERT '.$table.' ON');
+
+                            try {
+                                return $statement();
+                            } finally {
+                                parent::exec('SET IDENTITY_INSERT '.$table.' OFF');
+                            }
+                        };
                     }
                 };
             }
@@ -81,14 +133,14 @@ final class SqlServerFixtureCompatMiddleware implements Middleware
         $parts = (array) preg_split("/('(?:[^'\\\\]|\\\\.|'')*')/", $sql, -1, PREG_SPLIT_DELIM_CAPTURE);
         foreach ($parts as $i => $part) {
             if (0 === $i % 2) {
-                $parts[$i] = (string) preg_replace('/(?<![\w\[])'.$word.'(?![\w\]])/i', '['.$word.']', (string) $part);
+                $parts[$i] = (string) preg_replace('/(?<![\w\[`"])'.$word.'(?![\w\]`"])/i', '['.$word.']', (string) $part);
             }
         }
 
         return implode('', $parts);
     }
 
-    public static function translate(string $sql): string
+    public static function translate(string $sql, bool $wrapIdentity = true): string
     {
         if (1 === preg_match('/\A\s*SET\s+FOREIGN_KEY_CHECKS\s*=\s*([01])\s*;?\s*\z/i', $sql, $m)) {
             // Re-enabling does not check the rows again (that would be WITH CHECK): the fixtures are not consistent.
@@ -115,7 +167,20 @@ final class SqlServerFixtureCompatMiddleware implements Middleware
             $sql,
         );
 
-        return self::allowExplicitIdentity($sql);
+        return $wrapIdentity ? self::allowExplicitIdentity($sql) : $sql;
+    }
+
+    /**
+     * The table of an INSERT that gives the id of its row, null for any other statement.
+     */
+    public static function explicitIdTable(string $sql): ?string
+    {
+        if (1 !== preg_match('/\A\s*INSERT\s+INTO\s+([\[\]"`\w.]+)\s*\(([^)]*)\)/i', $sql, $m)
+            || 1 !== preg_match('/(?<![\w])\[?(?:id|iid)\]?(?![\w])/i', $m[2])) {
+            return null;
+        }
+
+        return $m[1];
     }
 
     /**
@@ -125,12 +190,11 @@ final class SqlServerFixtureCompatMiddleware implements Middleware
      */
     private static function allowExplicitIdentity(string $sql): string
     {
-        if (1 !== preg_match('/\A\s*INSERT\s+INTO\s+([\[\]"`\w.]+)\s*\(([^)]*)\)/i', $sql, $m)
-            || 1 !== preg_match('/(?<![\w])\[?(?:id|iid)\]?(?![\w])/i', $m[2])) {
+        $table = self::explicitIdTable($sql);
+        if (null === $table) {
             return $sql;
         }
 
-        $table = $m[1];
         $name = str_replace("'", "''", trim($table, '[]"`'));
         $has = "OBJECTPROPERTY(OBJECT_ID(N'".$name."'), 'TableHasIdentity') = 1";
         $statement = rtrim(trim($sql), ';');

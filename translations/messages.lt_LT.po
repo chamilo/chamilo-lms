@@ -1268,6 +1268,9 @@ msgstr "Pratimo pabaigos mygtukas"
 msgid "Hide question title"
 msgstr "Slėpti klausimo pavadinimą"
 
+msgid "Hide question type"
+msgstr "Slėpti klausimo tipą"
+
 msgid "Question selection type"
 msgstr "Klausimo pasirinkimo tipas"
 
@@ -1387,6 +1390,9 @@ msgstr "Peržiūra mėnesiais"
 
 msgid "Weekly"
 msgstr "Peržiūra savaitėmis"
+
+msgid "At once"
+msgstr "Iš karto"
 
 msgid "Daily"
 msgstr "Peržiūra dienomis"
@@ -3679,6 +3685,9 @@ msgstr "išpakuoti zip failą"
 
 msgid "Export as SCORM"
 msgstr "Eksportuoti SCORM"
+
+msgid "Export as SCORM (offline)"
+msgstr "Eksportuoti kaip SCORM (neprisijungus)"
 
 msgid "All day"
 msgstr "Visą dieną"
@@ -6391,6 +6400,9 @@ msgstr "Specialus pilno atsarginės kopijos kūrimas"
 
 msgid "Special let me select items"
 msgstr "Specialus – leiskite man pasirinkti elementus"
+
+msgid "Documents that are drafts (not published) are included in the export: their file name ends with (#) before the extension."
+msgstr "Į eksportą įtraukiami juodraščiai (nepublikuoti) dokumentai: jų failo pavadinimas baigiasi (#) prieš plėtinį."
 
 msgid "Allow coaches to edit inside course sessions"
 msgstr "Leisti dėstytojams redaguoti kursų sesijose"
@@ -14381,6 +14393,9 @@ msgstr "Libraries and features the server must provide to use Chamilo to its ful
 msgid "PHP version"
 msgstr "PHP versija"
 
+msgid "PHP server API (how PHP is run by the web server)"
+msgstr "PHP serverio API (kaip PHP vykdomas žiniatinklio serveryje)"
+
 msgid "Support"
 msgstr "Palaikymas"
 
@@ -20596,6 +20611,9 @@ msgstr "Patikrinkite savo el. paštą ir sekite instrukcijas."
 
 msgid "Link expired, please try again."
 msgstr "Nuoroda pasibaigė, bandykite dar kartą."
+
+msgid "This link has expired. Please use the link in the most recent notification email."
+msgstr "Ši nuoroda nebegalioja. Naudokite nuorodą iš naujausio pranešimo el. laiško."
 
 msgid "Instructions for the password change procedure"
 msgstr "Instrukcijos slaptažodžio keitimo procedūrai"
@@ -30122,6 +30140,12 @@ msgstr "Siųsti prieigos duomenis vartotojui el. paštu"
 msgid "Course sent to"
 msgstr "Kursas išsiųstas"
 
+msgid "Resend invitation"
+msgstr "Iš naujo siųsti kvietimą"
+
+msgid "Invitation resent to"
+msgstr "Kvietimas iš naujo išsiųstas"
+
 msgid "An error occurred while sending the course."
 msgstr "Įvyko klaida siunčiant kursą."
 
@@ -32965,6 +32989,12 @@ msgstr "Priimdami šį pakvietimą, būsite susietas su prašančiu vartotoju ta
 
 msgid "Showing %d of approximately %d result(s) for %s."
 msgstr "Rodoma %d iš maždaug %d rezultatų(-ų) pagal %s."
+
+msgid "%d/%d items match your search."
+msgstr "%d/%d elementų atitinka jūsų paiešką."
+
+msgid "Showing %d of %d result(s) for %s."
+msgstr "Rodoma %d iš %d rezultatų pagal %s."
 
 msgid "Showing %d accessible result(s) for %s."
 msgstr "Rodoma %d prieinamų rezultatų(-ų) pagal %s."
@@ -38357,6 +38387,9 @@ msgstr "Pasirinkite klausimo tipą, kad sukurtumėte klausimą."
 msgid "Click to preview"
 msgstr "Spustelėkite peržiūrai"
 
+msgid "Thresholds need to be set for the question validation to work."
+msgstr "Kad klausimo patvirtinimas veiktų, reikia nustatyti slenksčius."
+
 msgid "Hide preview"
 msgstr "Slėpti peržiūrą"
 
@@ -41552,8 +41585,29 @@ msgstr "Papildomo vartotojo lauko raktas, naudojamas ieškant ir pavadinant sesi
 msgid "JSON configuration for search prefilter fields."
 msgstr "JSON konfigūracija paieškos išankstinio filtro laukams."
 
-msgid "This records the migrations your database already carries, and leaves the newer ones pending so the update can execute them. Your data is not modified."
-msgstr "Tai užfiksuoja migracijas, kurias jūsų duomenų bazė jau turi, ir palieka naujesnes laukiančiomis, kad atnaujinimas galėtų jas įvykdyti. Jūsų duomenys nėra keičiami."
+msgid "Fill in the migration history"
+msgstr "Užpildyti migracijos istoriją"
+
+msgid "Fill in the history"
+msgstr "Užpildyti istoriją"
+
+msgid "Doctrine, which runs the updates of Chamilo, needs a record in the version table for every migration applied to the database. Chamilo 2.0 and 3.0.0 created the database without these records, so the next update would try to apply every migration again over your current database."
+msgstr "Doctrine, kuri vykdo Chamilo atnaujinimus, reikia įrašo versijų lentelėje kiekvienai duomenų bazėje pritaikytai migracijai. Chamilo 2.0 ir 3.0.0 sukūrė duomenų bazę be šių įrašų, todėl kitas atnaujinimas bandytų vėl pritaikyti visas migracijas jūsų dabartinei duomenų bazei."
+
+msgid "Your database structure already includes the changes of %s migrations."
+msgstr "Jūsų duomenų bazės struktūra jau apima %s migracijų pakeitimus."
+
+msgid "The changes of %s newer migrations are not applied yet."
+msgstr "%s naujesnių migracijų pakeitimai dar nepritaikyti."
+
+msgid "This action adds the %s missing records to the version table. These migrations are not executed again, and your data is not modified."
+msgstr "Šis veiksmas prideda %s trūkstamų įrašų į versijų lentelę. Šios migracijos vėl nevykdomos, o jūsų duomenys nekeičiami."
+
+msgid "After this action, the update applies only the %s pending migrations."
+msgstr "Po šio veiksmo atnaujinimas pritaikys tik %s laukiančias migracijas."
+
+msgid "After this action, your platform is up to date, and future updates work normally."
+msgstr "Po šio veiksmo jūsų platforma bus atnaujinta, o būsimi atnaujinimai veiks įprastai."
 
 msgid "%s migrations recorded. Your platform can now be updated normally."
 msgstr "Užregistruota migracijų: %s. Dabar platformą galima atnaujinti įprastai."
@@ -41561,11 +41615,23 @@ msgstr "Užregistruota migracijų: %s. Dabar platformą galima atnaujinti įpras
 msgid "%s migrations recorded, and %s are still pending. Run the update to execute them."
 msgstr "%s migracijų užfiksuota ir %s vis dar laukia. Paleiskite atnaujinimą, kad jas įvykdytumėte."
 
-msgid "No migration history: click to fix (or updates might break)"
-msgstr "Nėra migracijų istorijos: spustelėkite, kad pataisytumėte (kitaip atnaujinimai gali sugesti)"
+msgid "Migration history is empty: fill in the missing records"
+msgstr "Migracijos istorija tuščia: užpildykite trūkstamus įrašus"
+
+msgid "Migration history is inconsistent: %s. Review it before you run the update"
+msgstr "Migracijos istorija nenuosekli: %s. Peržiūrėkite ją prieš paleisdami atnaujinimą"
+
+msgid "%s migrations older than the last executed one are not recorded"
+msgstr "%s migracijų, senesnių už paskutinę įvykdytą, nėra įrašyta"
+
+msgid "%s records match no migration of this version"
+msgstr "%s įrašų neatitinka jokios šios versijos migracijos"
 
 msgid "Migration history is recorded"
 msgstr "Migracijų istorija užregistruota"
+
+msgid "%s migrations pending: execute them from the command line"
+msgstr "%s migracijų laukia: vykdykite jas iš komandinės eilutės"
 
 msgid "%s is present in the project root: delete it to close the upgrade endpoints"
 msgstr "%s yra projekto šakniniame kataloge: ištrinkite jį, kad uždarytumėte atnaujinimo galinius taškus"
@@ -43181,6 +43247,1464 @@ msgstr "kursas"
 
 msgid "You have been enrolled in %s"
 msgstr "Jūs buvote užregistruotas į %s"
+
+msgid "Delete CMS pages"
+msgstr "Ištrinti TVS puslapius"
+
+msgid "The following page will be deleted:"
+msgstr "Bus ištrintas šis puslapis:"
+
+msgid "Pages in different languages are not automatically linked. Select only related pages."
+msgstr "Puslapiai skirtingomis kalbomis automatiškai nesusiejami. Pasirinkite tik susijusius puslapius."
+
+msgid "Select additional pages from other languages"
+msgstr "Pasirinkite papildomus puslapius kitomis kalbomis"
+
+msgid "No other language pages were found in this category."
+msgstr "Šioje kategorijoje nerasta puslapių kitomis kalbomis."
+
+msgid "Other language pages could not be loaded. You can still delete only the current page."
+msgstr "Nepavyko įkelti puslapių kitomis kalbomis. Vis tiek galite ištrinti tik dabartinį puslapį."
+
+msgid "Selected pages to delete:"
+msgstr "Pasirinkti ištrinti puslapiai:"
+
+msgid "Delete selected pages"
+msgstr "Ištrinti pasirinktus puslapius"
+
+msgid "The following pages will be deleted:"
+msgstr "Bus ištrinti šie puslapiai:"
+
+msgid "A maximum of 100 pages can be deleted at once."
+msgstr "Vienu metu galima ištrinti ne daugiau kaip 100 puslapių."
+
+msgid "Chart color palette"
+msgstr "Diagramų spalvų paletė"
+
+msgid "Upload a .color file to customize chart colors in the current visual theme."
+msgstr "Įkelkite .color failą, kad pritaikytumėte diagramų spalvas dabartinėje vaizdinėje temoje."
+
+msgid "One color per line: R,G,B,Alpha (RGB 0-255, Alpha 0-100; maximum 256 colors)."
+msgstr "Viena spalva eilutėje: R,G,B,Alpha (RGB 0–255, Alpha 0–100; daugiausia 256 spalvos)."
+
+msgid "Custom chart palette"
+msgstr "Pasirinktinė diagramų paletė"
+
+msgid "Default chart palette"
+msgstr "Numatytoji diagramų paletė"
+
+msgid "Upload chart palette"
+msgstr "Įkelti diagramų paletę"
+
+msgid "Restore default palette"
+msgstr "Atkurti numatytąją paletę"
+
+msgid "Remove chart palette"
+msgstr "Pašalinti diagramų paletę"
+
+msgid "Restore the default chart palette for this theme?"
+msgstr "Atkurti numatytąją diagramų paletę šiai temai?"
+
+msgid "Chart palette uploaded"
+msgstr "Diagramų paletė įkelta"
+
+msgid "Default chart palette restored"
+msgstr "Numatytoji diagramų paletė atkurta"
+
+msgid "Select a .color file smaller than 16 KB."
+msgstr "Pasirinkite .color failą, mažesnį nei 16 KB."
+
+msgid "The active visual theme has no assets directory. Install its theme files or select another theme to upload a chart palette."
+msgstr "Aktyvioje vaizdinėje temoje nėra assets katalogo. Įdiekite jos temos failus arba pasirinkite kitą temą, kad įkeltumėte diagramų paletę."
+
+msgid "Selecting a color theme only previews its colors. Click 'Select as current theme' to activate it."
+msgstr "Spalvų temos pasirinkimas tik peržiūri jos spalvas. Spustelėkite „Pasirinkti kaip dabartinę temą“, kad ją suaktyvintumėte."
+
+msgid "Chart palettes and logos belong to the active visual theme, not the previewed color theme."
+msgstr "Diagramų paletės ir logotipai priklauso aktyviai vaizdinei temai, o ne peržiūrimai spalvų temai."
+
+msgid "Color theme (preview)"
+msgstr "Spalvų tema (peržiūra)"
+
+msgid "The themes storage is not writable. Check its file permissions before saving."
+msgstr "Temų saugykla nėra rašoma. Prieš išsaugodami patikrinkite failų teises."
+
+msgid "The recording will be saved with the correction."
+msgstr "Įrašas bus išsaugotas kartu su pataisa."
+
+msgid "Create linked exercise"
+msgstr "Sukurti susietą pratimą"
+
+msgid "Questions will be shared between both exercises. Editing a shared question affects both exercises. Continue?"
+msgstr "Klausimai bus bendrinami abiem pratimams. Redaguojant bendrinamą klausimą, jis paveiks abu pratimus. Tęsti?"
+
+msgid "Linked exercise created"
+msgstr "Susietas pratimas sukurtas"
+
+msgid "My Files: total storage quota per user (MB)"
+msgstr "Mano failai: bendra saugojimo kvota vienam naudotojui (MB)"
+
+msgid "Maximum total size in MB of personal files owned by each user. 0 means unlimited. This does not affect course quotas or BuyCourses benefits."
+msgstr "Didžiausias bendras kiekvieno naudotojo asmeninių failų dydis MB. 0 reiškia neribotą. Tai neturi įtakos kurso kvotoms ar BuyCourses naudoms."
+
+msgid "Dropbox: total storage quota per user (MB)"
+msgstr "Dropbox: bendra saugojimo kvota vienam naudotojui (MB)"
+
+msgid "Maximum combined size of files uploaded by one user across courses. 0 means unlimited. Recipients do not incur a second charge."
+msgstr "Didžiausias bendras vieno naudotojo įkeltų failų dydis visuose kursuose. 0 reiškia neribotą. Gavėjams antrą kartą neskaičiuojama."
+
+msgid "Dropbox: total storage quota per course (MB)"
+msgstr "Dropbox: bendra saugojimo kvota vienam kursui (MB)"
+
+msgid "Maximum combined size of Dropbox files for one course, including sessions. 0 means unlimited. Separate from the Documents course quota."
+msgstr "Didžiausias bendras Dropbox failų dydis vienam kursui, įskaitant sesijas. 0 reiškia neribotą. Atskirai nuo Dokumentų kurso kvotos."
+
+msgid "Dropbox storage quotas are enabled. Please upload files from the new Dropbox interface."
+msgstr "Dropbox saugojimo kvotos įjungtos. Įkelkite failus per naują Dropbox sąsają."
+
+msgid "Your Dropbox storage quota has been reached. Delete some sent files or contact an administrator to increase the limit."
+msgstr "Pasiekta jūsų Dropbox saugojimo kvota. Ištrinkite kai kuriuos išsiųstus failus arba kreipkitės į administratorių, kad padidintų limitą."
+
+msgid "The Dropbox storage quota for this course has been reached. Delete some sent files or contact a teacher or administrator."
+msgstr "Pasiekta šio kurso Dropbox saugojimo kvota. Ištrinkite kai kuriuos išsiųstus failus arba kreipkitės į dėstytoją ar administratorių."
+
+msgid "This file exceeds the maximum size allowed for Dropbox. Choose a smaller file."
+msgstr "Šis failas viršija didžiausią leistiną Dropbox dydį. Pasirinkite mažesnį failą."
+
+msgid "Show maximum score per question during the test"
+msgstr "Rodyti maksimalų balą už klausimą testo metu"
+
+msgid "Expired certificates"
+msgstr "Pasibaigę sertifikatai"
+
+msgid "Disable account"
+msgstr "Išjungti paskyrą"
+
+msgid "Disable selected accounts"
+msgstr "Išjungti pasirinktas paskyras"
+
+msgid "Are you sure you want to disable the selected accounts?"
+msgstr "Ar tikrai norite išjungti pasirinktas paskyras?"
+
+msgid "Disabled users cannot sign in until an administrator reactivates their account."
+msgstr "Išjungti naudotojai negali prisijungti, kol administratorius vėl neaktyvins jų paskyros."
+
+msgid "SVG only (maximum 256 KB)"
+msgstr "Tik SVG (daugiausia 256 KB)"
+
+msgid "The web updater must temporarily write to the whole Chamilo installation at %s to replace application code. Grant the web server write access only for the update, then restore restricted ownership and permissions. Do not use chmod 777."
+msgstr "Žiniatinklio atnaujinimo priemonė turi laikinai rašyti į visą Chamilo diegimą %s, kad pakeistų programos kodą. Suteikite žiniatinklio serveriui rašymo prieigą tik atnaujinimui, tada atkurkite ribotą nuosavybę ir teises. Nenaudokite chmod 777."
+
+msgid "Example Linux command (review before running): %s"
+msgstr "Pavyzdinė Linux komanda (peržiūrėkite prieš vykdydami): %s"
+
+msgid "Composer dependencies have changed or vendor/autoload.php is missing. The web updater deliberately preserves vendor/ and cannot finish this update without matching PHP dependencies. Deploy them separately as the deployment owner; do not run Composer as the web server user."
+msgstr "Composer priklausomybės pasikeitė arba trūksta vendor/autoload.php. Žiniatinklio atnaujinimo priemonė sąmoningai išsaugo vendor/ ir negali užbaigti šio atnaujinimo be atitinkančių PHP priklausomybių. Diekite jas atskirai kaip diegimo savininkas; nevykdykite Composer kaip žiniatinklio serverio naudotojas."
+
+msgid "The staged update does not contain compiled frontend entrypoints. Use a release package with public/build assets; Yarn is not required on a correctly packaged production server."
+msgstr "Paruoštame atnaujinime nėra sukompiliuotų frontend įėjimo taškų. Naudokite leidimo paketą su public/build ištekliais; Yarn nereikalingas teisingai supakuotame gamybos serveryje."
+
+msgid "The update package requires additional deployment steps before the installation can be considered complete. Review the warnings and install a complete release package."
+msgstr "Atnaujinimo paketas reikalauja papildomų diegimo veiksmų, kol diegimas gali būti laikomas baigtu. Peržiūrėkite įspėjimus ir įdiekite pilną leidimo paketą."
+
+msgid "The PHP CLI used by the web updater is missing the mbstring extension (mb_ord, mb_strlen or mb_detect_encoding). Install or enable mbstring for the CLI PHP version, check php --ini and php -m, then retry cache:clear."
+msgstr "PHP CLI, kurį naudoja žiniatinklio atnaujinimo priemonė, trūksta mbstring plėtinio (mb_ord, mb_strlen arba mb_detect_encoding). Įdiekite arba įjunkite mbstring CLI PHP versijai, patikrinkite php --ini ir php -m, tada bandykite cache:clear iš naujo."
+
+msgid "Temporary update permissions"
+msgstr "Laikinos atnaujinimo teisės"
+
+msgid "The web server must temporarily write to the Chamilo code to apply this update. Review the actual installation path and account before running commands. Never use chmod 777."
+msgstr "Žiniatinklio serveris turi laikinai rašyti į Chamilo kodą, kad pritaikytų šį atnaujinimą. Prieš vykdydami komandas peržiūrėkite tikrąjį diegimo kelią ir paskyrą. Niekada nenaudokite chmod 777."
+
+msgid "Restore permissions after the update"
+msgstr "Atkurti teises po atnaujinimo"
+
+msgid "These commands use the original root and var directory owners captured at the first apply-plan check. They are examples only: do not run recursive ownership changes on installations with mixed file ownership. Restore ACLs and file modes separately if necessary."
+msgstr "Šios komandos naudoja originalius root ir var katalogų savininkus, užfiksuotus pirmojo apply-plan patikrinimo metu. Tai tik pavyzdžiai: nevykdykite rekursyvių nuosavybės pakeitimų diegimuose su mišria failų nuosavybe. Jei reikia, atskirai atkurkite ACL ir failų režimus."
+
+msgid "The original ownership snapshot could not be saved. Record ownership manually before changing permissions."
+msgstr "Originalios nuosavybės momentinės kopijos nepavyko išsaugoti. Prieš keisdami teises, rankiniu būdu užrašykite nuosavybę."
+
+msgid "Only use these example commands if the installation originally had uniform ownership. Restore any mixed ownership or ACLs from your own backup."
+msgstr "Naudokite šias pavyzdines komandas tik tada, jei diegimas iš pradžių turėjo vienodą nuosavybę. Bet kokią mišrią nuosavybę ar ACL atkurkite iš savo atsarginės kopijos."
+
+msgid "Database migrations can modify the database. Select them only after confirming backups and permissions."
+msgstr "Duomenų bazės migracijos gali keisti duomenų bazę. Pasirinkite jas tik patvirtinę atsargines kopijas ir teises."
+
+msgid "These commands can modify the cache or the database. Confirm backups before continuing."
+msgstr "Šios komandos gali keisti talpyklą arba duomenų bazę. Prieš tęsdami patvirtinkite atsargines kopijas."
+
+msgid "I understand that database migrations can modify the database."
+msgstr "Suprantu, kad duomenų bazės migracijos gali keisti duomenų bazę."
+
+msgid "Post-apply actions are blocked because the release package readiness checks failed. Resolve those errors and review post-apply checks again."
+msgstr "Veiksmai po pritaikymo užblokuoti, nes nepavyko leidimo paketo parengties patikros. Išspręskite tas klaidas ir dar kartą peržiūrėkite patikras po pritaikymo."
+
+msgid "The import finished, but some content could not be restored: %s"
+msgstr "Importas baigtas, bet dalies turinio nepavyko atkurti: %s"
+
+msgid "SCORM learning paths were not imported. To import them, enable SCORM import within course import in the learning path settings."
+msgstr "SCORM mokymosi keliai nebuvo importuoti. Norėdami juos importuoti, mokymosi kelio nustatymuose įjunkite SCORM importą kurso importo metu."
+
+msgid "Number of users by language"
+msgstr "Naudotojų skaičius pagal kalbą"
+
+msgid "All languages"
+msgstr "Visos kalbos"
+
+msgid "Select a ZIP file smaller than 10 MB."
+msgstr "Pasirinkite ZIP failą, mažesnį nei 10 MB."
+
+msgid "Color theme imported"
+msgstr "Spalvų tema importuota"
+
+msgid "Theme renamed"
+msgstr "Tema pervadinta"
+
+msgid "Delete color theme"
+msgstr "Ištrinti spalvų temą"
+
+msgid "Delete this theme permanently? This is only possible when it is not in use."
+msgstr "Ištrinti šią temą visam laikui? Tai įmanoma tik tada, kai ji nenaudojama."
+
+msgid "Theme deleted"
+msgstr "Tema ištrinta"
+
+msgid "Import color theme ZIP"
+msgstr "Importuoti spalvų temos ZIP"
+
+msgid "New theme name"
+msgstr "Naujos temos pavadinimas"
+
+msgid "Import theme ZIP"
+msgstr "Importuoti temos ZIP"
+
+msgid "Export theme ZIP"
+msgstr "Eksportuoti temos ZIP"
+
+msgid "Rename theme"
+msgstr "Pervadinti temą"
+
+msgid "Delete theme"
+msgstr "Ištrinti temą"
+
+msgid "Certificates whose validity period has ended."
+msgstr "Sertifikatai, kurių galiojimo laikotarpis baigėsi."
+
+msgid "External ID"
+msgstr "Išorinis ID"
+
+msgid "Generate TXT"
+msgstr "Generuoti TXT"
+
+msgid "Generate XLSX"
+msgstr "Generuoti XLSX"
+
+msgid "Allow inviting non-friends to social groups"
+msgstr "Leisti kviesti ne draugus į socialines grupes"
+
+msgid "By default (off), the admin or moderator of a social group can only invite their own friends to it. Enable this to let them invite any user of the platform."
+msgstr "Pagal numatymą (išjungta) socialinės grupės administratorius ar moderatorius gali kviesti tik savo draugus. Įjunkite, kad jie galėtų kviesti bet kurį platformos naudotoją."
+
+msgid "Some of the selected users cannot be invited and were skipped"
+msgstr "Kai kurių pasirinktų naudotojų pakviesti negalima, jie buvo praleisti"
+
+msgid "Your first message in this thread must contain at least %d words (currently %d)."
+msgstr "Pirmoji jūsų žinutė šioje gijoje turi turėti bent %d žodžių (dabar %d)."
+
+msgid "Your next messages in this thread must contain at least %d words (currently %d)."
+msgstr "Tolesnės jūsų žinutės šioje gijoje turi turėti bent %d žodžių (dabar %d)."
+
+msgid "Share of the thread's posts"
+msgstr "Gijos įrašų dalis"
+
+msgid "AI course analyzer is disabled for this course."
+msgstr "DI kurso analizatorius šiam kursui išjungtas."
+
+msgid "AI-assisted skills mapping"
+msgstr "DI padedamas gebėjimų susiejimas"
+
+msgid "Add selected skills to referential and Gradebook"
+msgstr "Pridėti pasirinktus gebėjimus prie referencijos ir pažymių knygos"
+
+msgid "Analyzing course, please wait…"
+msgstr "Analizuojamas kursas, palaukite…"
+
+msgid "Back to AI course analyzer"
+msgstr "Atgal į DI kurso analizatorių"
+
+msgid "Course content and existing skills may be sent to an external AI provider. Only continue if sharing is authorized."
+msgstr "Kurso turinys ir esami gebėjimai gali būti siunčiami išoriniam DI teikėjui. Tęskite tik jei dalijimasis yra leidžiamas."
+
+msgid "Criteria"
+msgstr "Kriterijai"
+
+msgid "Existing skill"
+msgstr "Esamas gebėjimas"
+
+msgid "Match course content with existing skills or propose new skills for administrator approval."
+msgstr "Susiekite kurso turinį su esamais gebėjimais arba pasiūlykite naujus gebėjimus administratoriaus patvirtinimui."
+
+msgid "New skill"
+msgstr "Naujas gebėjimas"
+
+msgid "Only a platform administrator can create new skills."
+msgstr "Naujus gebėjimus gali kurti tik platformos administratorius."
+
+msgid "Parent skill"
+msgstr "Tėvinis gebėjimas"
+
+msgid "Review all suggestions before adding skills. AI suggestions never change the referential automatically."
+msgstr "Prieš pridėdami gebėjimus peržiūrėkite visus pasiūlymus. DI pasiūlymai niekada automatiškai nekeičia referencijos."
+
+msgid "Review suggested skills"
+msgstr "Peržiūrėti pasiūlytus gebėjimus"
+
+msgid "Suggest skills for this course"
+msgstr "Pasiūlyti gebėjimus šiam kursui"
+
+msgid "The selected session is used for analysis. Approved skills are attached to the main course Gradebook."
+msgstr "Analizei naudojama pasirinkta sesija. Patvirtinti gebėjimai priskiriami pagrindinei kurso pažymių knygai."
+
+msgid "You can review suggestions, but you do not have permission to assign skills to Gradebook."
+msgstr "Galite peržiūrėti pasiūlymus, bet neturite teisės priskirti gebėjimų pažymių knygai."
+
+msgid "Invalid JSON syntax"
+msgstr "Netinkama JSON sintaksė"
+
+msgid "Conversations"
+msgstr "Pokalbiai"
+
+msgid "Published and archived trees are read-only. To make changes, duplicate the tree, edit the new draft, and publish it. Publishing a new tree automatically archives the previously published tree for the same portal."
+msgstr "Paskelbti ir archyvuoti medžiai yra tik skaitomi. Norėdami keisti, nukopijuokite medį, redaguokite naują juodraštį ir paskelbkite jį. Paskelbus naują medį, anksčiau paskelbtas to paties portalo medis automatiškai archyvuojamas."
+
+msgid "Use View conversations on any tree to review its conversation logs, even when the count is zero."
+msgstr "Naudokite „Peržiūrėti pokalbius“ bet kuriame medyje, kad peržiūrėtumėte jo pokalbių žurnalus, net kai skaičius yra nulis."
+
+msgid "Download an example file, edit its questions and options, then import it. The examples work without an existing ticket project; add ticket escalation after importing if needed."
+msgstr "Atsisiųskite pavyzdinį failą, redaguokite jo klausimus ir parinktis, tada importuokite. Pavyzdžiai veikia be esamo bilietų projekto; prireikus po importo pridėkite bilietų eskalavimą."
+
+msgid "Download JSON example"
+msgstr "Atsisiųsti JSON pavyzdį"
+
+msgid "Download CSV example"
+msgstr "Atsisiųsti CSV pavyzdį"
+
+msgid "Page backgrounds"
+msgstr "Puslapių fonai"
+
+msgid "Images shown at the bottom of some pages, repeated horizontally. Upload a PNG, JPEG or WebP image (2 MB maximum) to replace one, or hide it."
+msgstr "Vaizdai, rodomi kai kurių puslapių apačioje, kartojami horizontaliai. Įkelkite PNG, JPEG arba WebP vaizdą (daugiausia 2 MB), kad pakeistumėte, arba paslėpkite jį."
+
+msgid "Uploaded image"
+msgstr "Įkeltas vaizdas"
+
+msgid "Image of the theme"
+msgstr "Temos vaizdas"
+
+msgid "Restore the image of the theme"
+msgstr "Atkurti temos vaizdą"
+
+msgid "Select a PNG, JPEG or WebP image smaller than 2 MB."
+msgstr "Pasirinkite PNG, JPEG arba WebP vaizdą, mažesnį nei 2 MB."
+
+msgid "Delete the uploaded image and restore the image of the theme?"
+msgstr "Ištrinti įkeltą vaizdą ir atkurti temos vaizdą?"
+
+msgid "Theme image restored"
+msgstr "Temos vaizdas atkurtas"
+
+msgid "Login page (visitors who are not signed in)"
+msgstr "Prisijungimo puslapis (lankytojai, kurie neprisijungę)"
+
+msgid "Interface of signed-in users"
+msgstr "Prisijungusių naudotojų sąsaja"
+
+msgid "Too many results. Please refine your search."
+msgstr "Per daug rezultatų. Patikslinkite paiešką."
+
+msgid "Password fortress: visual preview"
+msgstr "Slaptažodžio tvirtovė: vaizdinė peržiūra"
+
+msgid "Try an example password to explore the visual indicator. Do not enter a real password here."
+msgstr "Išbandykite pavyzdinį slaptažodį, kad pamatytumėte vaizdinį indikatorių. Čia neįveskite tikro slaptažodžio."
+
+msgid "Example password"
+msgstr "Pavyzdinis slaptažodis"
+
+msgid "Show or hide example password"
+msgstr "Rodyti arba slėpti pavyzdinį slaptažodį"
+
+msgid "Illustration only. Passwords are not submitted or stored, and the existing security rules still apply."
+msgstr "Tik iliustracija. Slaptažodžiai nesiunčiami ir nesaugomi, o esamos saugumo taisyklės vis tiek taikomos."
+
+msgid "Illustration only. The configured password policy is enforced by the existing form validation."
+msgstr "Tik iliustracija. Sukonfigūruotą slaptažodžių politiką taiko esama formos validacija."
+
+msgid "Unprotected"
+msgstr "Neapsaugota"
+
+msgid "Fence"
+msgstr "Tvora"
+
+msgid "Palisade"
+msgstr "Palysadas"
+
+msgid "Stone walls"
+msgstr "Akmens sienos"
+
+msgid "Castle"
+msgstr "Pilis"
+
+msgid "Fortified castle"
+msgstr "Įtvirtinta pilis"
+
+msgid "Visual guide only"
+msgstr "Tik vaizdinis vadovas"
+
+msgid "Treasure stolen"
+msgstr "Lobiai pavogti"
+
+msgid "Attack blocked"
+msgstr "Ataka blokuota"
+
+msgid "Automation"
+msgstr "Automatizavimas"
+
+msgid "Configure actions to run when the course opens or closes."
+msgstr "Konfigūruokite veiksmus, kurie vykdomi kursui atsidarius arba užsidarius."
+
+msgid "Course opens now"
+msgstr "Kursas atsidaro dabar"
+
+msgid "Course ends now"
+msgstr "Kursas baigiasi dabar"
+
+msgid "Add action"
+msgstr "Pridėti veiksmą"
+
+msgid "Configured actions"
+msgstr "Sukonfigūruoti veiksmai"
+
+msgid "No actions configured"
+msgstr "Nėra sukonfigūruotų veiksmų"
+
+msgid "Make content visible"
+msgstr "Padaryti turinį matomą"
+
+msgid "Make content invisible"
+msgstr "Padaryti turinį nematomą"
+
+msgid "Send survey invitation"
+msgstr "Siųsti kvietimą į apklausą"
+
+msgid "Send certificates to students"
+msgstr "Siųsti sertifikatus studentams"
+
+msgid "Change course visibility"
+msgstr "Keisti kurso matomumą"
+
+msgid "Execute the configured course actions now? Completed actions will not run again."
+msgstr "Vykdyti sukonfigūruotus kurso veiksmus dabar? Atlikti veiksmai nebebus vykdomi dar kartą."
+
+msgid "Unable to load automation"
+msgstr "Nepavyko įkelti automatizavimo"
+
+msgid "Automation action failed"
+msgstr "Automatizavimo veiksmas nepavyko"
+
+msgid "pending"
+msgstr "laukia"
+
+msgid "running"
+msgstr "vykdoma"
+
+msgid "success"
+msgstr "sėkmė"
+
+msgid "This action is already configured."
+msgstr "Šis veiksmas jau sukonfigūruotas."
+
+msgid "Personality survey"
+msgstr "Asmenybės apklausa"
+
+msgid "Personality surveys use preference categories and do not generate grades."
+msgstr "Asmenybės apklausos naudoja preferencijų kategorijas ir nevertina pažymiais."
+
+msgid "Personality categories"
+msgstr "Asmenybės kategorijos"
+
+msgid "Define preference categories before adding personality questions. Each answer option must belong to a category."
+msgstr "Prieš pridėdami asmenybės klausimus apibrėžkite preferencijų kategorijas. Kiekvienas atsakymo variantas turi priklausyti kategorijai."
+
+msgid "Personality category"
+msgstr "Asmenybės kategorija"
+
+msgid "Select a personality category for every answer option. The survey will display a preference profile, not a grade."
+msgstr "Kiekvienam atsakymo variantui pasirinkite asmenybės kategoriją. Apklausa rodys preferencijų profilį, o ne pažymį."
+
+msgid "Every personality option must have a valid category."
+msgstr "Kiekvienas asmenybės variantas turi turėti galiojančią kategoriją."
+
+msgid "Could not add category"
+msgstr "Nepavyko pridėti kategorijos"
+
+msgid "Category choice"
+msgstr "Kategorijos pasirinkimas"
+
+msgid "Most / least agreement"
+msgstr "Didžiausias / mažiausias sutikimas"
+
+msgid "Agreement scale"
+msgstr "Sutikimo skalė"
+
+msgid "Preference ranking"
+msgstr "Preferencijų reitingavimas"
+
+msgid "Survey type"
+msgstr "Apklausos tipas"
+
+msgid "Preference scores are descriptive, not grades or a clinical assessment."
+msgstr "Preferencijų balai yra aprašomieji, ne pažymiai ir ne klinikinis vertinimas."
+
+msgid "Preference score"
+msgstr "Preferencijų balas"
+
+msgid "Your personality profile"
+msgstr "Jūsų asmenybės profilis"
+
+msgid "Personality profile — all learners"
+msgstr "Asmenybės profilis — visi besimokantieji"
+
+msgid "Most like me"
+msgstr "Labiausiai panašu į mane"
+
+msgid "Least like me"
+msgstr "Mažiausiai panašu į mane"
+
+msgid "Use the arrows to rank these options from most to least preferred."
+msgstr "Naudokite rodykles, kad surikiuotumėte šias parinktis nuo labiausiai iki mažiausiai pageidaujamų."
+
+msgid "Select rating"
+msgstr "Pasirinkite įvertinimą"
+
+msgid "Download configuration for debugging"
+msgstr "Atsisiųsti konfigūraciją derinimui"
+
+msgid "The download excludes confidential values. Review the file before sharing it."
+msgstr "Atsisiuntimas neapima konfidencialių reikšmių. Peržiūrėkite failą prieš jį dalydamiesi."
+
+msgid "The selected file is empty."
+msgstr "Pasirinktas failas tuščias."
+
+msgid "ZIP uploads are unavailable on this server."
+msgstr "ZIP įkėlimai šioje serveryje nepasiekiami."
+
+msgid "The selected ZIP file is invalid."
+msgstr "Pasirinktas ZIP failas netinkamas."
+
+msgid "The selected ZIP file contains no non-empty files."
+msgstr "Pasirinktame ZIP faile nėra netuščių failų."
+
+msgid "Teachers can use JavaScript in WYSIWYG editors"
+msgstr "Mokytojai gali naudoti JavaScript WYSIWYG redaktoriuose"
+
+msgid "When disabled, apply the teacher HTMLPurifier profile to content that was explicitly marked as trusted teacher HTML. Scripts and unsafe HTML attributes are removed from those paths. This is a global setting for all access URLs."
+msgstr "Kai išjungta, mokytojo HTMLPurifier profilis taikomas turiniui, kuris buvo aiškiai pažymėtas kaip patikimas mokytojo HTML. Scenarijai ir nesaugūs HTML atributai iš tų kelių pašalinami. Tai globalus nustatymas visiems prieigos URL."
+
+msgid "Already attempted"
+msgstr "Jau bandyta"
+
+msgid "Show learners the time spent in the course"
+msgstr "Rodyti besimokantiesiems kurse praleistą laiką"
+
+msgid "Time spent clock can be changed by course"
+msgstr "Praleisto laiko laikrodis gali būti keičiamas pagal kursą"
+
+msgid "Display, on every page of a course including the learning paths, a clock showing learners the total time they have spent in the course, as counted by the course tracking. It keeps running while the learner is active and stops after the maximum inactivity time considered by the tracking."
+msgstr "Kiekviename kurso puslapyje, įskaitant mokymosi kelius, rodyti laikrodį, kuris besimokantiesiems rodo bendrą kurse praleistą laiką, skaičiuojamą pagal kurso stebėjimą. Jis veikia, kol besimokantysis aktyvus, ir sustoja po maksimalaus stebėjimo laikomo neaktyvumo laiko."
+
+msgid "When enabled, teachers can choose in the course settings whether their course shows learners the time spent in the course, instead of following the platform setting."
+msgstr "Kai įjungta, mokytojai kurso nustatymuose gali pasirinkti, ar jų kursas rodo besimokantiesiems kurse praleistą laiką, o ne laikytis platformos nustatymo."
+
+msgid "Access conditions before a test"
+msgstr "Prieigos sąlygos prieš testą"
+
+msgid "Lets teachers keep a test, such as a final exam, closed until the learner has spent a minimum time in the course and has filled in a required profile field."
+msgstr "Leidžia mokytojams laikyti testą, pvz., baigiamąjį egzaminą, uždarytą, kol besimokantysis praleidžia minimalų laiką kurse ir užpildo privalomą profilio lauką."
+
+msgid "You do not meet the conditions to start this test yet."
+msgstr "Dar neatitinkate sąlygų pradėti šį testą."
+
+msgid "Access conditions"
+msgstr "Prieigos sąlygos"
+
+msgid "The learner can only start the test once these conditions are met. Teachers are not concerned."
+msgstr "Besimokantysis gali pradėti testą tik tada, kai šios sąlygos įvykdytos. Mokytojams tai netaikoma."
+
+msgid "Time spent in the course, as the course reports count it. 0 sets no minimum."
+msgstr "Kurse praleistas laikas, kaip jį skaičiuoja kurso ataskaitos. 0 reiškia, kad minimumo nėra."
+
+msgid "Minimum time in the course before starting the test (in minutes)"
+msgstr "Minimalus laikas kurse prieš pradedant testą (minutėmis)"
+
+msgid "Profile field required before starting the test"
+msgstr "Profilio laukas, privalomas prieš pradedant testą"
+
+msgid "The learner can choose not to fill in this field"
+msgstr "Besimokantysis gali pasirinkti neužpildyti šio lauko"
+
+msgid "Question asked to the learner, answered with Yes or No. No starts the test without the field."
+msgstr "Klausimas, užduodamas besimokančiajam, atsakomas Taip arba Ne. Ne pradeda testą be lauko."
+
+msgid "Question asked before filling in the field"
+msgstr "Klausimas, užduodamas prieš pildant lauką"
+
+msgid "You must spend {0} more in this course before starting this test."
+msgstr "Prieš pradedant šį testą turite dar praleisti {0} šiame kurse."
+
+msgid "Time spent in the course: {0} of {1}"
+msgstr "Kurse praleistas laikas: {0} iš {1}"
+
+msgid "Your {0} is required to start this test."
+msgstr "Jūsų {0} privalomas, kad pradėtumėte šį testą."
+
+msgid "Digits only"
+msgstr "Tik skaitmenys"
+
+msgid "Please enter at least 3 digits."
+msgstr "Įveskite bent 3 skaitmenis."
+
+msgid "The value could not be saved."
+msgstr "Reikšmės išsaugoti nepavyko."
+
+msgid "{0} h {1} min"
+msgstr "{0} val. {1} min."
+
+msgid "Access conditions in JSON"
+msgstr "Prieigos sąlygos JSON formatu"
+
+msgid "The saved JSON is invalid. Edit it, or save the fields above to replace it."
+msgstr "Išsaugotas JSON netinkamas. Redaguokite jį arba išsaugokite aukščiau esančius laukus, kad jį pakeistumėte."
+
+msgid "Edit the JSON"
+msgstr "Redaguoti JSON"
+
+msgid "The JSON of the access conditions must be a JSON object."
+msgstr "Prieigos sąlygų JSON turi būti JSON objektas."
+
+msgid "Enable the CAS sign-in button when the server and portal URL are correctly configured."
+msgstr "Įjunkite CAS prisijungimo mygtuką, kai serveris ir portalo URL sukonfigūruoti teisingai."
+
+msgid "Use false to disable automatic creation, platform to use CAS attributes, or extldap to use the configured LDAP directory."
+msgstr "Naudokite false, kad išjungtumėte automatinį kūrimą, platform — kad naudotumėte CAS atributus, arba extldap — kad naudotumėte sukonfigūruotą LDAP katalogą."
+
+msgid "Select CAS1, CAS2 (default), or CAS3. TLS is always required. The legacy SAML 1.1 protocol is not supported."
+msgstr "Pasirinkite CAS1, CAS2 (numatytasis) arba CAS3. TLS visada privalomas. Senasis SAML 1.1 protokolas nepalaikomas."
+
+msgid "Update the first name, last name and email from the configured LDAP directory over verified LDAPS. Roles and passwords are never synchronized by CAS."
+msgstr "Atnaujinti vardą, pavardę ir el. paštą iš sukonfigūruoto LDAP katalogo per patvirtintą LDAPS. Vaidmenys ir slaptažodžiai per CAS niekada nesinchronizuojami."
+
+msgid "User authentication method not allowed"
+msgstr "Naudotojo autentifikavimo metodas neleidžiamas"
+
+msgid "Two-factor authentication is required for this account."
+msgstr "Šiai paskyrai privaloma dviejų veiksnių autentifikacija."
+
+msgid "Migration completed with warnings"
+msgstr "Migracija baigta su įspėjimais"
+
+msgid "Recoverable data issues recorded:"
+msgstr "Užfiksuotos atitaisomos duomenų problemos:"
+
+msgid "Review affected content before use. The full report is available on the server at:"
+msgstr "Prieš naudodami peržiūrėkite paveiktą turinį. Visą ataskaitą rasite serveryje adresu:"
+
+msgid "Unable to summarize migration data issues. Ask the server administrator to check var/log/migration-data-issues."
+msgstr "Nepavyko apibendrinti migracijos duomenų problemų. Paprašykite serverio administratoriaus patikrinti var/log/migration-data-issues."
+
+msgid "Download the migration report (global administrator login required)"
+msgstr "Atsisiųsti migracijos ataskaitą (reikalingas globalaus administratoriaus prisijungimas)"
+
+msgid "Assign scores"
+msgstr "Priskirti balus"
+
+msgid "Assign these scores to the selected questions?"
+msgstr "Priskirti šiuos balus pasirinktiems klausimams?"
+
+msgid "Below-full-score attempts"
+msgstr "Bandymų su nepilnu balu"
+
+msgid "Edit classification"
+msgstr "Redaguoti klasifikaciją"
+
+msgid "Full-score attempts"
+msgstr "Bandymų su pilnu balu"
+
+msgid "Occurrences"
+msgstr "Pasikartojimai"
+
+msgid "Only unused single-answer questions owned by this context can receive bulk scores."
+msgstr "Masinius balus gali gauti tik nenaudojami vieno atsakymo klausimai, priklausantys šiam kontekstui."
+
+msgid "Question classification updated"
+msgstr "Klausimo klasifikacija atnaujinta"
+
+msgid "Question scores updated"
+msgstr "Klausimų balai atnaujinti"
+
+msgid "Questions in test"
+msgstr "Klausimai teste"
+
+msgid "Statistics count completed, graded attempts in this course and session, using the current maximum question score. Partial scores count as below full score."
+msgstr "Statistika skaičiuoja baigtus, įvertintus bandymus šiame kurse ir sesijoje, naudojant dabartinį maksimalų klausimo balą. Daliniai balai skaičiuojami kaip žemesni už pilną balą."
+
+msgid "Antivirus scan report"
+msgstr "Antivirusinės skenavimo ataskaita"
+
+msgid "Enable antivirus upload scanning"
+msgstr "Įjungti antivirusinį įkėlimų skenavimą"
+
+msgid "Require a successful ClamAV scan for protected upload paths. Configure the daemon before enabling this setting. This setting is global for all access URLs."
+msgstr "Reikalauti sėkmingo ClamAV skenavimo apsaugotiems įkėlimo keliams. Prieš įjungdami šį nustatymą sukonfigūruokite demoną. Šis nustatymas globalus visiems prieigos URL."
+
+msgid "Infected"
+msgstr "Užkrėsta"
+
+msgid "Scan error"
+msgstr "Skenavimo klaida"
+
+msgid "Threat"
+msgstr "Grėsmė"
+
+msgid "Size (bytes)"
+msgstr "Dydis (baitais)"
+
+msgid "Export includes up to 10000 matching scans. Dates are in UTC."
+msgstr "Eksportas apima iki 10000 atitinkančių skenavimų. Datos nurodytos UTC."
+
+msgid "File upload rejected by antivirus."
+msgstr "Failo įkėlimas atmestas antivirusinės."
+
+msgid "File upload rejected: antivirus scan could not be completed."
+msgstr "Failo įkėlimas atmestas: nepavyko užbaigti antivirusinio skenavimo."
+
+msgid "File upload rejected: antivirus audit is unavailable."
+msgstr "Failo įkėlimas atmestas: antivirusinė audito funkcija nepasiekiama."
+
+msgid "Session ID"
+msgstr "Sesijos ID"
+
+msgid "Each row represents a scan, not necessarily a separate upload."
+msgstr "Kiekviena eilutė reiškia skenavimą, nebūtinai atskirą įkėlimą."
+
+msgid "Total scans"
+msgstr "Iš viso skenavimų"
+
+msgid "No threat detected"
+msgstr "Grėsmių neaptikta"
+
+msgid "HTTP upload"
+msgstr "HTTP įkėlimas"
+
+msgid "Resource storage"
+msgstr "Išteklių saugykla"
+
+msgid "Asset storage"
+msgstr "Ištekliaus (asset) saugykla"
+
+msgid "ZIP entry"
+msgstr "ZIP įrašas"
+
+msgid "SCORM package"
+msgstr "SCORM paketas"
+
+msgid "SCORM entry"
+msgstr "SCORM įrašas"
+
+msgid "((user_first_name)),<br /><br />You have obtained the certificate of the course ((course_title)).<br />You can view it here: ((certificate_link))"
+msgstr "((user_first_name)),<br /><br />Jūs gavote kurso ((course_title)) sertifikatą.<br />Galite jį peržiūrėti čia: ((certificate_link))"
+
+msgid "Learners who reached the minimum certification score ({0}%) are highlighted in green."
+msgstr "Besimokantieji, pasiekę minimalų sertifikavimo balą ({0}%), paryškinti žaliai."
+
+msgid "List by documents"
+msgstr "Sąrašas pagal dokumentus"
+
+msgid "List by users"
+msgstr "Sąrašas pagal naudotojus"
+
+msgid "%s Completed"
+msgstr "%s baigta"
+
+msgid "Received invitations"
+msgstr "Gauti kvietimai"
+
+msgid "Quick test: %s"
+msgstr "Greitasis testas: %s"
+
+msgid "Quick test: Document"
+msgstr "Greitasis testas: Dokumentas"
+
+msgid "Invitation history"
+msgstr "Kvietimų istorija"
+
+msgid "No invitation history found"
+msgstr "Kvietimų istorijos nerasta"
+
+msgid "Invitation history records messages accepted by Chamilo, not confirmed email delivery."
+msgstr "Kvietimų istorija fiksuoja Chamilo priimtas žinutes, o ne patvirtintą el. laiškų pristatymą."
+
+msgid "Additional email addresses"
+msgstr "Papildomi el. pašto adresai"
+
+msgid "Enter up to 50 external email addresses separated by commas, semicolons or line breaks. Existing invitations are not resent unless requested."
+msgstr "Įveskite iki 50 išorinių el. pašto adresų, atskirtų kableliais, kabliataškiais arba eilučių lūžiais. Esami kvietimai nepersiunčiami, nebent to prašoma."
+
+msgid "Automatically invite newly enrolled learners"
+msgstr "Automatiškai kviesti naujai įrašytus besimokančiuosius"
+
+msgid "New enrollments are processed by the scheduled survey invitation command while the survey is open."
+msgstr "Nauji įrašymai apdorojami planuojama apklausų kvietimų komanda, kol apklausa atvira."
+
+msgid "Some external invitations could not be sent. Check the mail configuration and retry the failed recipients."
+msgstr "Kai kurių išorinių kvietimų nepavyko išsiųsti. Patikrinkite pašto konfigūraciją ir bandykite dar kartą nepavykusiems gavėjams."
+
+msgid "Subscription column in the learner sessions report"
+msgstr "Prenumeratos stulpelis besimokančiųjų sesijų ataskaitoje"
+
+msgid "In the reporting page of a learner, add a column to the list of session courses to subscribe the learner to a course of the session or unsubscribe them from it, one course at a time or several at once."
+msgstr "Mokinio ataskaitų puslapyje pridėti stulpelį sesijos kursų sąraše, kad mokinį būtų galima įtraukti į sesijos kursą arba iš jo pašalinti – po vieną kursą arba kelis vienu metu."
+
+msgid "Sessions progress summary in the learner report"
+msgstr "Sesijų pažangos santrauka mokinio ataskaitoje"
+
+msgid "In the reporting page of a learner, show the average progress in each session, the time spent during the last week with an exportable detail, and a summary of the time spent per week over the last 52 weeks."
+msgstr "Mokinio ataskaitų puslapyje rodyti vidutinę pažangą kiekvienoje sesijoje, per pastarąją savaitę praleistą laiką su eksportuojama detale ir savaitinio laiko santrauką per pastarąsias 52 savaites."
+
+msgid "Show the theoretical time of courses"
+msgstr "Rodyti teorinį kursų laiką"
+
+msgid "Show the expected time to spend in each course next to the time actually spent, in the reporting page of a learner and in the session summary page. The expected time is read from the course extra field with the identifier 'theoretical_time', which has to be created first."
+msgstr "Mokinio ataskaitų puslapyje ir sesijos santraukos puslapyje šalia faktiškai praleisto laiko rodyti numatomą laiką kiekviename kurse. Numatomas laikas skaitomas iš kurso papildomo lauko su identifikatoriumi „theoretical_time“, kurį pirmiausia reikia sukurti."
+
+msgid "The original calculated variables are unavailable. Existing variations are preserved if the calculation is unchanged."
+msgstr "Pradiniai apskaičiuoti kintamieji nepasiekiami. Esamos variacijos išsaugomos, jei skaičiavimas nepakeistas."
+
+msgid "Theoretical time"
+msgstr "Teorinis laikas"
+
+msgid "Synthesis"
+msgstr "Sintezė"
+
+msgid "Average progress in sessions"
+msgstr "Vidutinė pažanga sesijose"
+
+msgid "Time spent in courses last week"
+msgstr "Laikas, praleistas kursuose per pastarąją savaitę"
+
+msgid "Session progress"
+msgstr "Sesijos pažanga"
+
+msgid "Weekly time spent summary"
+msgstr "Savaitinio praleisto laiko santrauka"
+
+msgid "Time report"
+msgstr "Laiko ataskaita"
+
+msgid "Starting access date"
+msgstr "Pradžios prieigos data"
+
+msgid "Ending access date"
+msgstr "Pabaigos prieigos data"
+
+msgid "Email preview"
+msgstr "El. laiško peržiūra"
+
+msgid "This preview uses your own recipient details. Remote images and links are disabled."
+msgstr "Šioje peržiūroje naudojami jūsų paties gavėjo duomenys. Nuotoliniai vaizdai ir nuorodos išjungti."
+
+msgid "The email preview is unavailable."
+msgstr "El. laiško peržiūra nepasiekiama."
+
+msgid "Complete all learning paths before notifying the teacher."
+msgstr "Prieš pranešdami mokytojui, užbaikite visus mokymosi kelius."
+
+msgid "No teacher is available to receive the notification."
+msgstr "Nėra mokytojo, galinčio gauti pranešimą."
+
+msgid "Enroll the new user as a learner (optional)."
+msgstr "Įtraukti naują naudotoją kaip mokinį (neprivaloma)."
+
+msgid "The user was created, but some enrollments could not be completed. Check the course and session subscriptions."
+msgstr "Naudotojas sukurtas, bet kai kurių įtraukimų nepavyko užbaigti. Patikrinkite kurso ir sesijos prenumeratas."
+
+msgid "Enrollment-relative announcement"
+msgstr "Su įtraukimu susijęs pranešimas"
+
+msgid "Enrollment-relative announcements"
+msgstr "Su įtraukimu susiję pranešimai"
+
+msgid "Add enrollment-relative announcement"
+msgstr "Pridėti su įtraukimu susijusį pranešimą"
+
+msgid "Days after enrollment"
+msgstr "Dienos po įtraukimo"
+
+msgid "Messages are scheduled from each learner’s registration date. Dates before the announcement was created are skipped."
+msgstr "Žinutės planuojamos nuo kiekvieno mokinio registracijos datos. Datos iki pranešimo sukūrimo praleidžiamos."
+
+msgid "Enter a valid subject, message and number of days within the session duration."
+msgstr "Įveskite galiojančią temą, žinutę ir dienų skaičių sesijos trukmės ribose."
+
+msgid "Needs review"
+msgstr "Reikia peržiūros"
+
+msgid "Delete announcement and delivery history"
+msgstr "Ištrinti pranešimą ir pristatymo istoriją"
+
+msgid "Based on learner enrollment"
+msgstr "Pagal mokinio įtraukimą"
+
+msgid "Browser local time"
+msgstr "Naršyklės vietinis laikas"
+
+msgid "Fixed-date announcements processed"
+msgstr "Apdoroti fiksuotos datos pranešimai"
+
+msgid "Invalid dispatch date."
+msgstr "Neteisinga išsiuntimo data."
+
+msgid "Reference date"
+msgstr "Atskaitos data"
+
+msgid "Remove attachment"
+msgstr "Pašalinti priedą"
+
+msgid "Schedule type"
+msgstr "Planavimo tipas"
+
+msgid "Send pending announcements"
+msgstr "Siųsti laukiančius pranešimus"
+
+msgid "Send pending announcements for this session?"
+msgstr "Siųsti laukiančius pranešimus šiai sesijai?"
+
+msgid "Some announcement deliveries need review."
+msgstr "Kai kuriems pranešimų pristatymams reikia peržiūros."
+
+msgid "Allow multiple files per submission"
+msgstr "Leisti kelis failus vienam pateikimui"
+
+msgid "Maximum number of submissions"
+msgstr "Didžiausias pateikimų skaičius"
+
+msgid "0 means unlimited. The platform single-submission setting takes precedence."
+msgstr "0 reiškia neribotą. Pirmenybę turi platformos vieno pateikimo nustatymas."
+
+msgid "Submissions used: {0} of {1}"
+msgstr "Panaudota pateikimų: {0} iš {1}"
+
+msgid "You have reached the maximum number of submissions."
+msgstr "Pasiekėte didžiausią pateikimų skaičių."
+
+msgid "Select up to 10 files. Multiple files will be submitted together as one ZIP archive."
+msgstr "Pasirinkite iki 10 failų. Keli failai bus pateikti kartu kaip vienas ZIP archyvas."
+
+msgid "The file upload failed."
+msgstr "Failo įkėlimas nepavyko."
+
+msgid "File type not allowed."
+msgstr "Failo tipas neleidžiamas."
+
+msgid "Multiple files are not enabled for this assignment."
+msgstr "Šiai užduočiai keli failai neįjungti."
+
+msgid "Select between 2 and 10 files for one submission."
+msgstr "Pasirinkite nuo 2 iki 10 failų vienam pateikimui."
+
+msgid "ZIP uploads are not allowed by the campus upload policy."
+msgstr "ZIP įkėlimai neleidžiami pagal miestelio įkėlimo politiką."
+
+msgid "The submission archive could not be created."
+msgstr "Nepavyko sukurti pateikimo archyvo."
+
+msgid "Enable training follow-up emails"
+msgstr "Įjungti mokymų stebėjimo el. laiškus"
+
+msgid "Enable recurring training reminders on this access URL. Configure the app:send-training-follow-ups command separately. Disabled by default."
+msgstr "Įjungti pasikartojančius mokymų priminimus šiuo prieigos URL. Atskirai sukonfigūruokite komandą app:send-training-follow-ups. Pagal numatytuosius nustatymus išjungta."
+
+msgid "Training follow-up interval (days)"
+msgstr "Mokymų stebėjimo intervalas (dienomis)"
+
+msgid "Minimum number of days between reminders and before the first reminder after enrollment or access starts (1 to 365)."
+msgstr "Minimalus dienų skaičius tarp priminimų ir prieš pirmąjį priminimą po įrašymo ar prieigos pradžios (nuo 1 iki 365)."
+
+msgid "Training follow-up recipients"
+msgstr "Mokymų stebėjimo gavėjai"
+
+msgid "Remind learners with incomplete learning paths, without an issued certificate when configured, or matching either condition."
+msgstr "Priminti mokiniams su nebaigtais mokymosi keliais, be išduoto sertifikato, kai sukonfigūruota, arba atitinkančius bet kurią sąlygą."
+
+msgid "Training follow-up email subject"
+msgstr "Mokymų stebėjimo el. laiško tema"
+
+msgid "Reusable plain-text email subject. Supports the same placeholders as the email body."
+msgstr "Pakartotinai naudojama paprasto teksto el. laiško tema. Palaiko tuos pačius vietos rezervavimo ženklus kaip el. laiško turinys."
+
+msgid "Training follow-up email template"
+msgstr "Mokymų stebėjimo el. laiško šablonas"
+
+msgid "Reusable plain-text email body. Placeholders: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+msgstr "Pakartotinai naudojamas paprasto teksto el. laiško turinys. Vietos rezervavimo ženklai: ((user_first_name)), ((user_last_name)), ((user_complete_name)), ((course_name)), ((session_name)), ((session_end_date)), ((remaining_days)), ((lp_progress)), ((portal_url))."
+
+msgid "Certificate not issued"
+msgstr "Sertifikatas neišduotas"
+
+msgid "Either condition"
+msgstr "Bet kuri sąlyga"
+
+msgid "Question and answer forum"
+msgstr "Klausimų ir atsakymų forumas"
+
+msgid "Learners must answer before viewing other replies. Replies unlock after 30 minutes."
+msgstr "Mokiniai turi atsakyti prieš peržiūrėdami kitus atsakymus. Atsakymai atrakunami po 30 minučių."
+
+msgid "Other replies unlock 30 minutes after your first answer."
+msgstr "Kiti atsakymai atrakunami praėjus 30 minučių po jūsų pirmojo atsakymo."
+
+msgid "Available at"
+msgstr "Pasiekiama"
+
+msgid "Answer the question first. Other replies unlock after 30 minutes."
+msgstr "Pirmiausia atsakykite į klausimą. Kiti atsakymai atrakunami po 30 minučių."
+
+msgid "The question and answer editing window has ended."
+msgstr "Klausimų ir atsakymų redagavimo langas baigėsi."
+
+msgid "Allow learners to edit their posts if they should be able to revise their answers during the first 30 minutes."
+msgstr "Leisti mokiniams redaguoti savo įrašus, jei jie turėtų galėti peržiūrėti savo atsakymus per pirmąsias 30 minučių."
+
+msgid "Generate audio narration for each page"
+msgstr "Generuoti garso naraciją kiekvienam puslapiui"
+
+msgid "Audio provider"
+msgstr "Garso teikėjas"
+
+msgid "Audio narration supports up to five pages and 4096 characters per page. Text is sent to the selected audio provider."
+msgstr "Garso naracija palaiko iki penkių puslapių ir 4096 simbolius puslapyje. Tekstas siunčiamas pasirinktam garso teikėjui."
+
+msgid "Select an audio provider and a maximum of five pages."
+msgstr "Pasirinkite garso teikėją ir ne daugiau kaip penkis puslapius."
+
+msgid "The learning path was saved, but audio narration is incomplete. Generated: {0}. Missing: {1}."
+msgstr "Mokymosi kelias buvo išsaugotas, bet garso naracija nebaigta. Sugeneruota: {0}. Trūksta: {1}."
+
+msgid "AI-generated narration"
+msgstr "DI sugeneruota naracija"
+
+msgid "Select words"
+msgstr "Pasirinkti žodžius"
+
+msgid "Not marked"
+msgstr "Nežymėta"
+
+msgid "Word groups"
+msgstr "Žodžių grupės"
+
+msgid "Text to classify"
+msgstr "Tekstas klasifikavimui"
+
+msgid "Choose a group, then select words. Select a marked word again to clear it."
+msgstr "Pasirinkite grupę, tada pažymėkite žodžius. Pažymėtą žodį pasirinkite dar kartą, kad jį išvalytumėte."
+
+msgid "Enter one group per line and a plain text passage. Changing either clears the word selections."
+msgstr "Įveskite po vieną grupę eilutėje ir paprasto teksto ištrauką. Pakeitus bet kurį, žodžių pasirinkimai išvalomi."
+
+msgid "Correctly marked words earn points. Incorrectly marked distractors deduct points, down to zero."
+msgstr "Teisingai pažymėti žodžiai duoda taškų. Neteisingai pažymėti trikdžiai atima taškus iki nulio."
+
+msgid "Define between 1 and 8 word groups, enter 2 to 300 words and mark at least one word."
+msgstr "Apibrėžkite nuo 1 iki 8 žodžių grupių, įveskite nuo 2 iki 300 žodžių ir pažymėkite bent vieną žodį."
+
+msgid "Identify and classify words in a text."
+msgstr "Identifikuoti ir klasifikuoti žodžius tekste."
+
+msgid "Edit this word selection question using the modern exercise editor."
+msgstr "Redaguoti šį žodžių pasirinkimo klausimą naudojant modernų pratimų redaktorių."
+
+msgid "Insert GeoGebra"
+msgstr "Įterpti GeoGebra"
+
+msgid "GeoGebra material URL"
+msgstr "GeoGebra medžiagos URL"
+
+msgid "Enter a valid GeoGebra material URL."
+msgstr "Įveskite galiojantį GeoGebra medžiagos URL."
+
+msgid "Scratch example project"
+msgstr "Scratch pavyzdinis projektas"
+
+msgid "Scratch project"
+msgstr "Scratch projektas"
+
+msgid "Preview Scratch project"
+msgstr "Peržiūrėti Scratch projektą"
+
+msgid "Open in Scratch"
+msgstr "Atidaryti Scratch"
+
+msgid "For a Scratch assignment, add a public project link in Enrich question and ask learners to submit their own project URL."
+msgstr "Scratch užduočiai pridėkite viešą projekto nuorodą skiltyje Praturtinti klausimą ir paprašykite mokinių pateikti savo projekto URL."
+
+msgid "Share your project on Scratch and paste its public project URL as your answer."
+msgstr "Bendrinkite savo projektą Scratch ir įklijuokite jo viešą projekto URL kaip atsakymą."
+
+msgid "Alternative formats"
+msgstr "Alternatyvūs formatai"
+
+msgid "Upload another version of this media file. The original file will be kept."
+msgstr "Įkelkite kitą šio medijos failo versiją. Originalus failas bus išsaugotas."
+
+msgid "Format label"
+msgstr "Formato etiketė"
+
+msgid "Upload format"
+msgstr "Įkelti formatą"
+
+msgid "Remove the alternative formats before replacing the original file."
+msgstr "Prieš pakeisdami originalų failą, pašalinkite alternatyvius formatus."
+
+msgid "Require password change after administrator reset"
+msgstr "Reikalauti slaptažodžio keitimo po administratoriaus atstatymo"
+
+msgid "Temporary password validity (hours)"
+msgstr "Laikino slaptažodžio galiojimas (valandomis)"
+
+msgid "Require a new password after an administrator creates or resets a local password in the user administration forms or CSV import."
+msgstr "Reikalauti naujo slaptažodžio, kai administratorius sukuria arba atstato vietinį slaptažodį naudotojų administravimo formose ar CSV importu."
+
+msgid "A positive value enables temporary passwords for administrative local password creation and resets. Zero disables expiration; the separate renewal setting may still require a password change."
+msgstr "Teigiama reikšmė įjungia laikinus slaptažodžius administraciniam vietinių slaptažodžių kūrimui ir atstatymui. Nulis išjungia galiojimo pabaigą; atskiras atnaujinimo nustatymas vis tiek gali reikalauti slaptažodžio keitimo."
+
+msgid "This temporary password has expired. Contact an administrator or request a password reset."
+msgstr "Šis laikinas slaptažodis baigė galioti. Susisiekite su administratoriumi arba paprašykite slaptažodžio atstatymo."
+
+msgid "Password change required."
+msgstr "Reikalingas slaptažodžio keitimas."
+
+msgid "Choose a password different from your temporary password."
+msgstr "Pasirinkite slaptažodį, skirtingą nuo laikino slaptažodžio."
+
+msgid "Change your temporary password before continuing."
+msgstr "Prieš tęsdami pakeiskite laikiną slaptažodį."
+
+msgid "Require 2FA for these roles"
+msgstr "Reikalauti 2FA šioms rolėms"
+
+msgid "JSON. Roles listed here must set up two-factor authentication before using the platform. Requires Enable 2FA. Leave empty to keep 2FA optional. Exempt service accounts explicitly."
+msgstr "JSON. Čia nurodytos rolės turi nustatyti dviejų veiksnių autentifikavimą prieš naudodamos platformą. Reikia įjungti „Enable 2FA“. Palikite tuščią, kad 2FA liktų neprivalomas. Aiškiai atleiskite paslaugų paskyras."
+
+msgid "Invalid JSON for required 2FA roles."
+msgstr "Neteisingas JSON privalomoms 2FA rolėms."
+
+msgid "Required 2FA configuration must contain roles and only supported keys."
+msgstr "Privaloma 2FA konfigūracija turi turėti roles ir tik palaikomus raktus."
+
+msgid "Invalid required 2FA roles or option types."
+msgstr "Neteisingos privalomos 2FA rolės arba parinkčių tipai."
+
+msgid "Invalid or duplicate required 2FA role."
+msgstr "Neteisinga arba dubliuojama privaloma 2FA rolė."
+
+msgid "Invalid required 2FA exemption."
+msgstr "Neteisinga privaloma 2FA išimtis."
+
+msgid "Enable 2FA must be turned on to require it for roles."
+msgstr "Kad būtų galima reikalauti 2FA rolėms, turi būti įjungta „Enable 2FA“."
+
+msgid "Your role requires two-factor authentication."
+msgstr "Jūsų rolė reikalauja dviejų veiksnių autentifikavimo."
+
+msgid "Regenerate recovery codes"
+msgstr "Iš naujo generuoti atkūrimo kodus"
+
+msgid "Too many authentication attempts. Try again later."
+msgstr "Per daug autentifikavimo bandymų. Bandykite vėliau."
+
+msgid "Two-factor authentication"
+msgstr "Dviejų veiksnių autentifikavimas"
+
+msgid "Save these recovery codes in a safe place. Each code can be used only once."
+msgstr "Išsaugokite šiuos atkūrimo kodus saugioje vietoje. Kiekvieną kodą galima naudoti tik vieną kartą."
+
+msgid "Your role requires two-factor authentication. Set it up to continue."
+msgstr "Jūsų rolė reikalauja dviejų veiksnių autentifikavimo. Nustatykite jį, kad galėtumėte tęsti."
+
+msgid "QR code for your authenticator app"
+msgstr "QR kodas jūsų autentifikavimo programėlei"
+
+msgid "Manual setup key"
+msgstr "Rankinio nustatymo raktas"
+
+msgid "Set up two-factor authentication before"
+msgstr "Nustatykite dviejų veiksnių autentifikavimą iki"
+
+msgid "Regenerating recovery codes invalidates all previous recovery codes."
+msgstr "Atkūrimo kodų generavimas iš naujo panaikina visus ankstesnius atkūrimo kodus."
+
+msgid "Enter an authentication code or a recovery code."
+msgstr "Įveskite autentifikavimo kodą arba atkūrimo kodą."
+
+msgid "Authentication code"
+msgstr "Autentifikavimo kodas"
+
+msgid "Remind me later"
+msgstr "Priminti vėliau"
+
+msgid "Reset 2FA"
+msgstr "Atstatyti 2FA"
+
+msgid "Two-factor authentication has been reset."
+msgstr "Dviejų veiksnių autentifikavimas atstatytas."
+
+msgid "Resetting two-factor authentication removes the current authenticator, recovery codes and remember-me tokens."
+msgstr "Dviejų veiksnių autentifikavimo atstatymas pašalina dabartinį autentifikatorių, atkūrimo kodus ir „prisiminti mane“ žetonus."
+
+msgid "Require re-enrolment"
+msgstr "Reikalauti pakartotinės registracijos"
+
+msgid "Authentication code or recovery code"
+msgstr "Autentifikavimo kodas arba atkūrimo kodas"
+
+msgid "Set up two-factor authentication"
+msgstr "Nustatyti dviejų veiksnių autentifikavimą"
+
+msgid "Users matching the new role policy will be asked to set up two-factor authentication."
+msgstr "Naudotojų, atitinkančių naują rolių politiką, bus prašoma nustatyti dviejų veiksnių autentifikavimą."
+
+msgid "Course tool access rules"
+msgstr "Kurso įrankių prieigos taisyklės"
+
+msgid "Optional JSON rules for forum access by course ID and private administrator-managed user extra fields. Use dedicated tool_access_ fields. All conditions must match. Platform administrators are exempt. Leave empty to disable."
+msgstr "Pasirenkamos JSON taisyklės forumo prieigai pagal kurso ID ir privačius administratoriaus valdomus naudotojo papildomus laukus. Naudokite specialius tool_access_ laukus. Turi sutapti visos sąlygos. Platformos administratoriai atleidžiami. Palikite tuščią, kad išjungtumėte."
+
+msgid "Invalid course tool access rules."
+msgstr "Neteisingos kurso įrankių prieigos taisyklės."
+
+msgid "Use an existing course and a private administrator-managed tool access field of the correct type."
+msgstr "Naudokite esamą kursą ir privatų administratoriaus valdomą įrankio prieigos lauką teisingo tipo."
+
+msgid "You are not allowed to access this course tool."
+msgstr "Jums neleidžiama pasiekti šio kurso įrankio."
+
+msgid "Allow learners to request aggregate study advice when explicitly enabled in their course."
+msgstr "Leisti besimokantiesiems prašyti apibendrintų mokymosi patarimų, kai tai aiškiai įjungta jų kurse."
+
+msgid "Allow learners to request their own Student Success analysis"
+msgstr "Leisti besimokantiesiems prašyti savo Student Success analizės"
+
+msgid "Allow teachers to read learner-requested analyses. Disabled by default for privacy."
+msgstr "Leisti dėstytojams skaityti besimokančiųjų prašytas analizes. Pagal numatymą išjungta privatumo sumetimais."
+
+msgid "Always"
+msgstr "Visada"
+
+msgid "Analyse my progress"
+msgstr "Analizuoti mano pažangą"
+
+msgid "Analysis content is retained for %s days when scheduled cleanup is enabled."
+msgstr "Analizės turinys saugomas %s dienas, kai įjungtas planinis valymas."
+
+msgid "Analysis content is retained until you delete it."
+msgstr "Analizės turinys saugomas, kol jį ištrinsite."
+
+msgid "Automatic"
+msgstr "Automatinis"
+
+msgid "Calendar day, week or month."
+msgstr "Kalendoriaus diena, savaitė arba mėnuo."
+
+msgid "Completed analyses per learner and course context per quota period. Zero means unlimited."
+msgstr "Atliktos analizės vienam besimokančiajam ir kurso kontekstui per kvotos laikotarpį. Nulis reiškia neribotai."
+
+msgid "Daily usage for the current portal (UTC). Token totals may include conservative estimates for pending or unreported requests."
+msgstr "Dabartinio portalo dienos naudojimas (UTC). Žetonų sumos gali apimti konservatyvius įvertinimus laukiančioms ar nepraneštoms užklausoms."
+
+msgid "Days to retain analysis content. Zero means keep until deleted."
+msgstr "Dienos, kiek saugoti analizės turinį. Nulis reiškia saugoti, kol bus ištrinta."
+
+msgid "Delete all my analyses"
+msgstr "Ištrinti visas mano analizes"
+
+msgid "Enable learner self-service analysis"
+msgstr "Įjungti besimokančiojo savarankišką analizę"
+
+msgid "Enable the course analyser before learner self-service analysis."
+msgstr "Prieš besimokančiojo savarankišką analizę įjunkite kurso analizatorių."
+
+msgid "Estimated requests"
+msgstr "Numatomos užklausos"
+
+msgid "Generated with AI. It may contain mistakes. If something seems wrong, talk to your teacher."
+msgstr "Sugeneruota dirbtinio intelekto. Gali būti klaidų. Jei kas atrodo neteisinga, pasitarkite su mokytoju."
+
+msgid "High priority"
+msgstr "Aukštas prioritetas"
+
+msgid "I understand"
+msgstr "Suprantu"
+
+msgid "Learner analysis age threshold"
+msgstr "Besimokančiojo analizės amžiaus slenkstis"
+
+msgid "Learner analysis audience"
+msgstr "Besimokančiojo analizės auditorija"
+
+msgid "Learner analysis cooldown minutes"
+msgstr "Besimokančiojo analizės atvėsimo minutės"
+
+msgid "Learner analysis monthly token budget"
+msgstr "Besimokančiojo analizės mėnesinis žetonų biudžetas"
+
+msgid "Learner analysis quota period"
+msgstr "Besimokančiojo analizės kvotos laikotarpis"
+
+msgid "Learner analysis retention days"
+msgstr "Besimokančiojo analizės saugojimo dienos"
+
+msgid "Learner analysis usage"
+msgstr "Besimokančiojo analizės naudojimas"
+
+msgid "Learner-requested analyses"
+msgstr "Besimokančiojo užsakytos analizės"
+
+msgid "Looking at your results…"
+msgstr "Peržiūrimi jūsų rezultatai…"
+
+msgid "Low priority"
+msgstr "Žemas prioritetas"
+
+msgid "Maximum learner analyses"
+msgstr "Maksimalus besimokančiojo analizių skaičius"
+
+msgid "Medium priority"
+msgstr "Vidutinis prioritetas"
+
+msgid "Minimum elapsed minutes between completed analyses."
+msgstr "Minimalus minučių skaičius tarp atliktų analizių."
+
+msgid "My learning coach"
+msgstr "Mano mokymosi treneris"
+
+msgid "Optional per-portal token budget. Usage may be estimated. Zero means unlimited."
+msgstr "Neprivalomas žetonų biudžetas portalui. Naudojimas gali būti įvertintas. Nulis reiškia neribotai."
+
+msgid "Personal analyses are not enabled in this course."
+msgstr "Asmeninės analizės šiame kurse neįjungtos."
+
+msgid "Personal analyses are paused while you are taking a test."
+msgstr "Asmeninės analizės pristabdytos, kol laikote testą."
+
+msgid "Please accept the current privacy notice first."
+msgstr "Pirmiausia priimkite galiojantį privatumo pranešimą."
+
+msgid "Prepare this course for learner analyses"
+msgstr "Paruošti šį kursą besimokančiųjų analizėms"
+
+msgid "Privacy notice"
+msgstr "Privatumo pranešimas"
+
+msgid "Quota period ends: %s"
+msgstr "Kvotos laikotarpis baigiasi: %s"
+
+msgid "Request personal study advice based on a sample of your learning activity."
+msgstr "Prašyti asmeninių mokymosi patarimų pagal jūsų mokymosi veiklos imtį."
+
+msgid "Share learner analyses with teachers"
+msgstr "Dalytis besimokančiųjų analizėmis su mokytojais"
+
+msgid "Study tips"
+msgstr "Mokymosi patarimai"
+
+msgid "Summary"
+msgstr "Santrauka"
+
+msgid "The AI service configured by your institution receives aggregate activity counts and learning path progress. It does not receive your name, email, files, answers or teacher instructions."
+msgstr "Jūsų įstaigos sukonfigūruota DI paslauga gauna apibendrintus veiklos skaičius ir mokymosi kelio pažangą. Ji negauna jūsų vardo, el. pašto, failų, atsakymų ar mokytojo nurodymų."
+
+msgid "The analysis could not be completed. Please try again later."
+msgstr "Analizės nepavyko užbaigti. Bandykite dar kartą vėliau."
+
+msgid "The analysis is not available right now. Please try again later or ask your teacher."
+msgstr "Analizė dabar nepasiekiama. Bandykite vėliau arba kreipkitės į mokytoją."
+
+msgid "This course is prepared for learner analyses."
+msgstr "Šis kursas paruoštas besimokančiųjų analizėms."
+
+msgid "Tokens"
+msgstr "Žetonai"
+
+msgid "Too many results. Select a shorter date range."
+msgstr "Per daug rezultatų. Pasirinkite trumpesnį datų intervalą."
+
+msgid "Topics to reinforce"
+msgstr "Temos, kurias reikia sustiprinti"
+
+msgid "Try again from %s"
+msgstr "Bandykite dar kartą nuo %s"
+
+msgid "Unlimited analyses"
+msgstr "Neribotos analizės"
+
+msgid "Use a young learner prompt automatically, always or never."
+msgstr "Automatiškai, visada arba niekada naudoti jauno besimokančiojo užklausą."
+
+msgid "What you're doing well"
+msgstr "Kas jums sekasi gerai"
+
+msgid "You can delete your analyses from the history below. Deleting a result does not reset your quota."
+msgstr "Galite ištrinti savo analizes iš istorijos žemiau. Rezultato ištrynimas neatstato jūsų kvotos."
+
+msgid "You have used all your analyses for this period."
+msgstr "Išnaudojote visas šio laikotarpio analizes."
+
+msgid "You just received an analysis. Try the suggested next steps before requesting another."
+msgstr "Ką tik gavote analizę. Prieš prašydami kitos, išbandykite siūlomus tolesnius veiksmus."
+
+msgid "Young learner age threshold, between 1 and 18."
+msgstr "Jauno mokinio amžiaus riba, nuo 1 iki 18."
+
+msgid "Your analyses are not shared with teachers through course reporting."
+msgstr "Jūsų analizės nėra dalijamos su mokytojais per kurso ataskaitas."
+
+msgid "Your analysis is already being prepared…"
+msgstr "Jūsų analizė jau ruošiama…"
+
+msgid "Your next steps"
+msgstr "Tolesni jūsų žingsniai"
+
+msgid "Your teacher has not prepared this course for personal analyses yet."
+msgstr "Jūsų mokytojas dar neparuošė šio kurso asmeninėms analizėms."
+
+msgid "Your teachers may see analyses created after you accept this notice."
+msgstr "Jūsų mokytojai gali matyti analizes, sukurtas po to, kai sutiksite su šiuo pranešimu."
+
+msgid "%s analyses remaining out of %s"
+msgstr "Liko %s analizės (-ių) iš %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Deleting messages: %s of %s"
+msgstr "Trinamos žinutės: %s iš %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s"
+msgstr "Ištrintos žinutės: %s"
+
+#: assets/vue/views/message/MessageList.vue
+msgid "Messages deleted: %s. Deletion not confirmed: %s. Refresh and try again."
+msgstr "Ištrintos žinutės: %s. Ištrynimas nepatvirtintas: %s. Atnaujinkite ir bandykite dar kartą."
 
 msgid "Too many registration attempts from your network. Please try again later."
 msgstr "Per daug registracijos bandymų iš jūsų tinklo. Bandykite dar kartą vėliau."
@@ -44872,6 +46396,18 @@ msgstr "Ženkliukas paruoštas išsaugoti"
 msgid "Select an image (upload or Badge Studio) to enable saving."
 msgstr "Pasirinkite paveikslėlį (įkėlimas arba Badge Studio), kad būtų galima išsaugoti."
 
+msgid "Activities audit"
+msgstr "Veiklos auditas"
+
+msgid "Important activities"
+msgstr "Svarbios veiklos"
+
+msgid "Data type"
+msgstr "Duomenų tipas"
+
+msgid "Reports catalog"
+msgstr "Ataskaitų katalogas"
+
 #: assets/vue/views/admin/ActivitiesAudit.vue
 msgid "Resource"
 msgstr "Išteklius"
@@ -44892,6 +46428,18 @@ msgstr "Apsaugotos įvykių reikšmės praleidžiamos. Raktinių žodžių paie�
 msgid "IP addresses are hidden; keyword search excludes event values."
 msgstr "IP adresai paslėpti; raktinių žodžių paieška neapima įvykių reikšmių."
 
+msgid "Login attempts"
+msgstr "Prisijungimo bandymai"
+
+msgid "Simple IDS"
+msgstr "Paprastas IDS"
+
+msgid "Detection type"
+msgstr "Aptikimo tipas"
+
+msgid "All event types"
+msgstr "Visi įvykių tipai"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Latest 100 records"
 msgstr "Naujausi 100 įrašų"
@@ -44907,6 +46455,18 @@ msgstr "Užklausų URL, parametrai ir duomenys praleidžiami siekiant apsaugoti 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "IP addresses are hidden."
 msgstr "IP adresai paslėpti."
+
+msgid "IDS is currently disabled. Set IDS_ENABLED=true in your .env to activate scanning."
+msgstr "IDS šiuo metu išjungtas. Nustatykite IDS_ENABLED=true faile .env, kad įjungtumėte nuskaitymą."
+
+msgid "Events by day (last 7 days)"
+msgstr "Įvykiai pagal dieną (paskutinės 7 dienos)"
+
+msgid "Events by type (last 30 days)"
+msgstr "Įvykiai pagal tipą (paskutinės 30 dienų)"
+
+msgid "Top attacking IPs (last 30 days)"
+msgstr "Geriausi puolantys IP (paskutinės 30 dienų)"
 
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Attempts by day (last 7 days)"
@@ -44936,6 +46496,9 @@ msgstr "Unikalūs IP per dieną (paskutinės 30 dienų)"
 msgid "Failed attempts"
 msgstr "Nepavykę bandymai"
 
+msgid "Failed"
+msgstr "Nepavyko"
+
 #: assets/vue/views/admin/SecurityReports.vue
 msgid "Unique IPs"
 msgstr "Unikalūs IP"
@@ -44950,8 +46513,14 @@ msgstr "Anonimizuoti šią paskyrą? Asmens duomenys bus pakeisti negrįžtamai.
 msgid "Delete this account? The account will be marked as deleted, not permanently erased."
 msgstr "Ištrinti šią paskyrą? Paskyra bus pažymėta kaip ištrinta, o ne visam laikui panaikinta."
 
+msgid "Remove legal agreement"
+msgstr "Pašalinti teisinį susitarimą"
+
 msgid "Remove the legal agreement and its withdrawal request? Other account removal requests will be kept."
 msgstr "Pašalinti teisinį susitarimą ir jo atšaukimo prašymą? Kiti paskyros šalinimo prašymai bus išsaugoti."
+
+msgid "Request type"
+msgstr "Užklausos tipas"
 
 msgid "Requests for users shared with other portals are restricted to global administrators."
 msgstr "Prašymai dėl naudotojų, bendrinamų su kitais portalais, skirti tik globaliems administratoriams."
@@ -44962,8 +46531,26 @@ msgstr "Teisė būti pamirštam"
 msgid "The request could not be processed. It may have changed or the action may be restricted."
 msgstr "Prašymo nepavyko apdoroti. Jis galėjo pasikeisti arba veiksmas gali būti apribotas."
 
+msgid "User consent list"
+msgstr "Naudotojų sutikimų sąrašas"
+
+msgid "%count% file(s) could not be read (permissions) and were skipped."
+msgstr "%count% failo(-ų) nepavyko perskaityti (leidimai) ir jie buvo praleisti."
+
 msgid "A full scan can take several minutes."
 msgstr "Pilnas skenavimas gali užtrukti kelias minutes."
+
+msgid "A previous scan (started at %date%) was interrupted before it finished — the process is no longer running. You can safely start a new one."
+msgstr "Ankstesnis skenavimas (pradėtas %date%) buvo nutrauktas nebaigus — procesas nebevyksta. Galite saugiai pradėti naują."
+
+msgid "A scan is currently running (started at %date%). A full scan can take several minutes; this page can be safely reloaded to check progress."
+msgstr "Šiuo metu vyksta skenavimas (pradėtas %date%). Pilnas skenavimas gali trukti kelias minutes; šį puslapį galima saugiai įkelti iš naujo, norint patikrinti eigą."
+
+msgid "Alert history"
+msgstr "Įspėjimų istorija"
+
+msgid "Alerting is currently paused for maintenance. It will automatically resume at %date%."
+msgstr "Įspėjimai šiuo metu pristabdyti priežiūrai. Jie automatiškai atsinaujins %date%."
 
 msgid "Are you sure you want to reset the selected users passwords?"
 msgstr "Ar tikrai norite iš naujo nustatyti pasirinktų naudotojų slaptažodžius?"
@@ -44977,17 +46564,71 @@ msgstr "Prieš bandydami šią operaciją dar kartą, patikrinkite dabartinę at
 msgid "Commonly used password detected"
 msgstr "Aptiktas dažnai naudojamas slaptažodis"
 
+msgid "Currently processing"
+msgstr "Šiuo metu apdorojama"
+
+msgid "E-mail settings need to be configured"
+msgstr "El. pašto nustatymai turi būti sukonfigūruoti"
+
+msgid "Establish new baseline"
+msgstr "Nustatyti naują bazinę liniją"
+
+msgid "Every scan that found something, kept even after the drift is resolved or a new baseline is established — unlike the report above, a clean scan or a rebaseline never clears this."
+msgstr "Kiekvienas skenavimas, radęs ką nors, išsaugomas net ir išsprendus nukrypimą ar nustacius naują pradinę būklę — skirtingai nei aukščiau pateikta ataskaita, švarus skenavimas ar pakartotinis pradinės būklės nustatymas niekada neišvalo šios istorijos."
+
+msgid "File integrity"
+msgstr "Failų vientisumas"
+
+msgid "Files scanned"
+msgstr "Nuskaityti failai"
+
 msgid "Forced password reset"
 msgstr "Priverstinis slaptažodžio nustatymas iš naujo"
+
+msgid "Git remote changed"
+msgstr "Git nuotolinis šaltinis pakeistas"
 
 msgid "Invalid user IDs."
 msgstr "Netinkami naudotojų ID."
 
+msgid "Last scan"
+msgstr "Paskutinis nuskaitymas"
+
 msgid "Leave this field empty to scan all active users."
 msgstr "Palikite šį lauką tuščią, kad nuskaitytumėte visus aktyvius naudotojus."
 
+msgid "No alert has been recorded yet."
+msgstr "Dar nėra užfiksuota jokių įspėjimų."
+
+msgid "No baseline existed yet: this scan established one. Changes will be reported starting from the next scan."
+msgstr "Dar nebuvo bazinės linijos: šis nuskaitymas ją nustatė. Pakeitimai bus pranešami pradedant nuo kito nuskaitymo."
+
 msgid "No baseline exists yet. The first scan will establish one."
 msgstr "Bazinė linija dar neegzistuoja. Pirmasis skenavimas ją sukurs."
+
+msgid "No changes detected since the baseline."
+msgstr "Nuo bazinės linijos pakeitimų neaptikta."
+
+msgid "No scan has run yet. Run one from here, or from the command line with app:file-integrity:scan."
+msgstr "Dar nėra atliktas joks nuskaitymas. Paleiskite jį iš čia arba iš komandinės eilutės su app:file-integrity:scan."
+
+msgid "Password strength checker"
+msgstr "Slaptažodžio stiprumo tikrintojas"
+
+msgid "Password to confirm pausing alerts"
+msgstr "Slaptažodis įspėjimų pristabdymui patvirtinti"
+
+msgid "Password to confirm the new baseline"
+msgstr "Slaptažodis naujai pradinei būklei patvirtinti"
+
+msgid "Pause alerting for 1 hour (for maintenance)"
+msgstr "Pristabdyti įspėjimus 1 valandai (priežiūrai)"
+
+msgid "Pause for 1 hour"
+msgstr "Pristabdyti 1 valandai"
+
+msgid "Permissions changed"
+msgstr "Leidimai pakeisti"
 
 msgid "Request password change"
 msgstr "Prašyti pakeisti slaptažodį"
@@ -44995,20 +46636,44 @@ msgstr "Prašyti pakeisti slaptažodį"
 msgid "Run a new scan"
 msgstr "Paleisti naują skenavimą"
 
+msgid "Run a scan now"
+msgstr "Paleisti nuskaitymą dabar"
+
 msgid "Run password strength scan"
 msgstr "Paleisti slaptažodžių stiprumo skenavimą"
 
 msgid "Scanning passwords..."
 msgstr "Skenuojami slaptažodžiai..."
 
+msgid "Schedule the scan from a system crontab, for example"
+msgstr "Suplanuoti nuskaitymą iš sistemos crontab, pavyzdžiui"
+
 msgid "Some users were skipped or the operation failed."
 msgstr "Kai kurie naudotojai buvo praleisti arba operacija nepavyko."
+
+msgid "Stop"
+msgstr "Stabdyti"
+
+msgid "The Git remote configuration (.git/config) has changed. Verify this was expected."
+msgstr "Git nuotolinė konfigūracija (.git/config) pasikeitė. Patikrinkite, ar tai buvo numatyta."
+
+msgid "The scan stopped early because a subdirectory could not be read (check file permissions). Results below may be partial."
+msgstr "Nuskaitymas sustojo anksčiau, nes nepavyko perskaityti pakatalogio (patikrinkite failų leidimus). Žemiau pateikti rezultatai gali būti daliniai."
+
+msgid "This entry was truncated at capture time; see the CEF log for the complete list."
+msgstr "Šis įrašas buvo sutrumpintas fiksavimo metu; visą sąrašą rasite CEF žurnale."
+
+msgid "This report compares the installed files (everything except var/ and .git/, though .git/config is still watched to catch a hijacked remote) against a trusted baseline, to detect unexpected additions, modifications or deletions."
+msgstr "Šioje ataskaitoje palyginami įdiegti failai (viskas, išskyrus var/ ir .git/, nors .git/config vis dar stebimas, kad būtų aptiktas užgrobtas nuotolinis serveris) su patikima bazine linija, siekiant aptikti netikėtus pridėjimus, modifikacijas ar ištrynimus."
 
 msgid "This report lists active users whose current password matches a list of commonly used passwords. The password itself is never displayed."
 msgstr "Šioje ataskaitoje pateikiami aktyvūs naudotojai, kurių dabartinis slaptažodis sutampa su dažnai naudojamų slaptažodžių sąrašu. Pats slaptažodis niekada nerodomas."
 
 msgid "This scan can take time because every active user password has to be checked against a list of commonly used passwords. Passwords are never displayed."
 msgstr "Šis skenavimas gali užtrukti, nes kiekvieno aktyvaus naudotojo slaptažodis turi būti patikrintas pagal dažnai naudojamų slaptažodžių sąrašą. Slaptažodžiai niekada nerodomi."
+
+msgid "This will trust every current file as correct, including any unreviewed change. Continue?"
+msgstr "Tai patikės kiekvieną dabartinį failą kaip teisingą, įskaitant bet kokį neperžiūrėtą pakeitimą. Tęsti?"
 
 msgid "User IDs to scan"
 msgstr "Skenuojami naudotojų ID"
@@ -45022,8 +46687,17 @@ msgstr "Iki šiol rasti naudotojai su dažnai naudojamais slaptažodžiais"
 msgid "Verified users"
 msgstr "Patikrinti naudotojai"
 
+msgid "You can review the latest report below. Running a scan, pausing alerting, or establishing a new baseline requires a global administrator."
+msgstr "Naujausią ataskaitą galite peržiūrėti žemiau. Nuskaitymo vykdymas, įspėjimų pristabdymas ar naujos bazinės linijos nustatymas reikalauja globalaus administratoriaus."
+
+msgid "files"
+msgstr "failai"
+
 msgid "Acronym"
 msgstr "Akronimas"
+
+msgid "The sum of all values must be 100"
+msgstr "Visų reikšmių suma turi būti 100"
 
 msgid "This grading model is in use."
 msgstr "Šis vertinimo modelis yra naudojamas."
@@ -45076,6 +46750,9 @@ msgstr "Neteisingi užklausos parametrai."
 msgid "Multilingual HTML documents are not supported by AI editing."
 msgstr "Daugiakalbių HTML dokumentų DI redagavimas nepalaiko."
 
+msgid "Next"
+msgstr "Kitas"
+
 msgid "No actionable recommendations or document changes found."
 msgstr "Nerasta įgyvendinamų rekomendacijų ar dokumento pakeitimų."
 
@@ -45096,6 +46773,9 @@ msgstr "Laukia peržiūros"
 
 msgid "Preview available"
 msgstr "Peržiūra pasiekiama"
+
+msgid "Previous"
+msgstr "Ankstesnis"
 
 msgid "Restore original version"
 msgstr "Atkurti originalią versiją"
@@ -45120,6 +46800,12 @@ msgstr "Pasirinkite bent vieną rekomendaciją."
 
 msgid "Selected recommendations"
 msgstr "Pasirinktos rekomendacijos"
+
+msgid "Session"
+msgstr "Sesija"
+
+msgid "Status"
+msgstr "Būsena"
 
 msgid "The AI analysis could not be completed."
 msgstr "DI analizės nepavyko užbaigti."
@@ -45178,6 +46864,9 @@ msgstr "Originalus dokumentas"
 msgid "Proposed document"
 msgstr "Pasiūlytas dokumentas"
 
+msgid "Open document"
+msgstr "Atverti dokumentą"
+
 msgid "The analysis reached the configured limit of %limit% standalone documents. Other documents may not have been included."
 msgstr "Analizė pasiekė sukonfigūruotą %limit% atskirų dokumentų limitą. Kiti dokumentai galėjo būti neįtraukti."
 
@@ -45193,8 +46882,53 @@ msgstr "Režimas: TXT (teksto apdorojimas)"
 msgid "Write your question for the AI..."
 msgstr "Parašykite klausimą DI..."
 
+msgid "Navigation"
+msgstr "Navigacija"
+
+msgid "Documents"
+msgstr "Dokumentai"
+
+msgid "AI analyzer"
+msgstr "DI analizatorius"
+
+msgid "Course homepage"
+msgstr "Kursų pradžios puslapis"
+
+msgid "In progress"
+msgstr "Vykdoma"
+
+msgid "Added"
+msgstr "Pridėta"
+
+msgid "Removed"
+msgstr "Pašalinta"
+
 msgid "Mode: unsupported"
 msgstr "Režimas: nepalaikomas"
+
+msgid "AI provider"
+msgstr "DI teikėjas"
+
+msgid "Prompt"
+msgstr "Užklausa"
+
+msgid "Answer"
+msgstr "Atsakymas"
+
+msgid "Student linking requests"
+msgstr "Studento susiejimo užklausos"
+
+msgid "Linked to student"
+msgstr "Susietas su studentu"
+
+msgid "Student linking request accepted"
+msgstr "Studentų susiejimo užklausa priimta"
+
+msgid "Student linking request rejected"
+msgstr "Studento susiejimo užklausa atmesta"
+
+msgid "Student link removed"
+msgstr "Studento nuoroda pašalinta"
 
 msgid "This student linking request is no longer available."
 msgstr "Ši studento susiejimo užklausa nebegalioja."
@@ -45202,26 +46936,167 @@ msgstr "Ši studento susiejimo užklausa nebegalioja."
 msgid "This student is already linked to the Human Resources Manager."
 msgstr "Šis studentas jau susietas su žmogiškųjų išteklių vadovu."
 
+msgid "Request linking to student"
+msgstr "Užklausti susiejimo su studentu"
+
+msgid "Request linking with student"
+msgstr "Užklausti susiejimo su studentu"
+
+msgid "Link me to student"
+msgstr "Susieti mane su studentu"
+
+msgid "Please select the student you want to request a link to, so the administrators can review and approve your request. Please note that proper administrative procedures should have been followed first to ensure the admin can legally accept your request."
+msgstr "Pasirinkite studentą, su kuriuo norite užklausos nuorodos, kad administratoriai galėtų peržiūrėti ir patvirtinti jūsų užklausą. Atminkite, kad pirmiausia turėjo būti laikomasi tinkamų administracinių procedūrų, kad administratorius galėtų teisėtai priimti jūsų užklausą."
+
+msgid "Linking request added"
+msgstr "Susiejimo užklausa pridėta"
+
 msgid "No new linking requests were needed."
 msgstr "Naujų susiejimo užklausų nereikėjo."
 
 msgid "Select no more than 100 students at a time."
 msgstr "Pasirinkite ne daugiau kaip 100 studentų vienu metu."
 
+msgid "Report role matrix"
+msgstr "Vaidmenų matricos ataskaita"
+
+msgid "Report permission categories"
+msgstr "Leidimų kategorijų ataskaita"
+
+msgid "Permission"
+msgstr "Leidimas"
+
+msgid "Canonical URL"
+msgstr "Kanoninis URL"
+
+msgid "Legacy URL"
+msgstr "Senas URL"
+
+msgid "Permission category"
+msgstr "Leidimų kategorija"
+
+msgid "Teachers time report"
+msgstr "Dėstytojų laiko ataskaita"
+
+msgid "Excel export"
+msgstr "Eksportuoti į Excel"
+
 msgid "Invalid date range."
 msgstr "Neteisingas datų intervalas."
+
+msgid "Time spent between %s and %s"
+msgstr "Praleistas laikas tarp %s ir %s"
+
+msgid "Time report including all courses and sessions, by teacher"
+msgstr "Laiko ataskaita visiems kursams ir sesijoms, pagal dėstytoją"
+
+msgid "Time report for course %s"
+msgstr "Laiko ataskaita kursui %s"
+
+msgid "Time report for session %s"
+msgstr "Laiko ataskaita sesijai %s"
+
+msgid "Time report for teacher %s"
+msgstr "Laiko ataskaita dėstytojui %s"
+
+msgid "Tutor"
+msgstr "Tutor"
+
+msgid "Total time"
+msgstr "Bendras laikas"
+
+msgid "Code"
+msgstr "Kurso kodas"
+
+msgid "Tutor name"
+msgstr "Tutoriaus vardas"
+
+msgid "Time spent in portal"
+msgstr "Praleistas laikas sistemoje"
+
+msgid "First login in platform"
+msgstr "Pirmasis prisijungimas prie platformos"
+
+msgid "Latest login in platform"
+msgstr "Paskutinis prisijungimas prie platformos"
 
 msgid "Number of students"
 msgstr "Studentų skaičius"
 
+msgid "Number of works"
+msgstr "Darbų skaičius"
+
+msgid "Last work"
+msgstr "Paskutinis darbas"
+
+msgid "h"
+msgstr "val."
+
+msgid "Access denied"
+msgstr "Prieiga uždrausta"
+
+msgid "Add"
+msgstr "Įrašyti"
+
+msgid "An error occurred. Please try again."
+msgstr "Įvyko klaida. Pabandykite dar kartą."
+
+msgid "Back"
+msgstr "Grįžti"
+
+msgid "Cancel"
+msgstr "Atsisakyti"
+
+msgid "Category exists"
+msgstr "Kategorija jau egzistuoja"
+
 msgid "Check the gradebook and its dependencies."
 msgstr "Patikrinkite pažymių knygelę ir jos priklausomybes."
+
+msgid "Course"
+msgstr "Kursas"
+
+msgid "Course list"
+msgstr "Kursų sąrašas"
+
+msgid "Depends on assessments"
+msgstr "Priklauso nuo vertinimų"
+
+msgid "Detail"
+msgstr "Detalės"
+
+msgid "Edit"
+msgstr "Redaguoti"
+
+msgid "Gradebooks"
+msgstr "Pažymių knygos"
+
+msgid "Loading"
+msgstr "Įkeliama"
 
 msgid "Mandatory courses"
 msgstr "Privalomi kursai"
 
+msgid "Minimum number of assessments to validate"
+msgstr "Minimalus vertinimų skaičius patvirtinimui"
+
+msgid "Name"
+msgstr "Vardas"
+
 msgid "Name or course code"
 msgstr "Pavadinimas arba kurso kodas"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "No results found"
+msgstr "Rezultatų nėra"
+
+msgid "Not found"
+msgstr "Nerastas"
+
+msgid "Number of assessments to validate in dependencies"
+msgstr "Vertinimų skaičius patvirtinimui priklausomybėse"
 
 msgid "Other courses"
 msgstr "Kiti kursai"
@@ -45229,8 +47104,44 @@ msgstr "Kiti kursai"
 msgid "Other courses passed"
 msgstr "Kiti išlaikyti kursai"
 
+msgid "Passed"
+msgstr "Praeitas"
+
+msgid "Reset"
+msgstr "Atstatyti"
+
+msgid "Save"
+msgstr "Išsaugoti"
+
+msgid "Search"
+msgstr "Paieška"
+
 msgid "The required number exceeds the selected dependencies."
 msgstr "Reikalingas skaičius viršija pasirinktas priklausomybes."
+
+msgid "This gradebook has no dependency"
+msgstr "Ši pažymio knyga neturi priklausomybių"
+
+msgid "Update successful"
+msgstr "Atnaujinimas sėkmingas"
+
+msgid "Users"
+msgstr "Vartotojai"
+
+msgid "Weight"
+msgstr "Svoris"
+
+msgid "Yes"
+msgstr "taip"
+
+msgid "Special exports"
+msgstr "Specialūs eksportai"
+
+msgid "Special create full backup"
+msgstr "Specialus pilno atsarginės kopijos kūrimas"
+
+msgid "Special let me select items"
+msgstr "Specialus – leiskite man pasirinkti elementus"
 
 msgid "This is a very heavy operation. Run it outside normal usage hours."
 msgstr "Tai labai sunki operacija. Vykdykite ją ne įprastomis naudojimo valandomis."
@@ -45243,6 +47154,9 @@ msgstr "Pasirinkus sesiją, taip pat įtraukiami bazinio kurso dokumentai."
 
 msgid "No documents to export."
 msgstr "Nėra dokumentų eksportuoti."
+
+msgid "Create a backup"
+msgstr "sukurti archyvą"
 
 msgid "Partial score: some answers have not been reviewed yet."
 msgstr "Dalinis įvertinimas: kai kurie atsakymai dar neperžiūrėti."
@@ -45322,6 +47236,12 @@ msgstr "Šiame pratime nėra klausimų, kuriuos reikėtų vertinti rankiniu būd
 msgid "This exercise is locked by gradebook."
 msgstr "Šis pratimas užrakintas pažymių knygele."
 
+msgid "Assign users to URLs from CSV"
+msgstr "Priskirti naudotojus URL iš CSV"
+
+msgid "Remove users from URLs with a CSV file"
+msgstr "Pašalinti naudotojus iš URL naudojant CSV failą"
+
 msgid "Upload a CSV file with two columns: username and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
 msgstr "Įkelkite CSV failą su dviem stulpeliais: vartotojo vardas ir url. Kiekvienas url turi prasidėti https:// ir baigtis /. Esami priskyrimai nebus pašalinti."
 
@@ -45363,3 +47283,91 @@ msgstr "Eilutė %s: vartotojas '%s' pašalintas iš '%s'."
 
 msgid "Line %s: user '%s' successfully assigned to '%s'."
 msgstr "Eilutė %s: vartotojas '%s' sėkmingai priskirtas '%s'."
+
+msgid "Slack"
+msgstr "Slack"
+
+msgid "Slack channel"
+msgstr "Slack kanalas"
+
+msgid "Channel ID (e.g. C0123456789) for this course's notifications. Leave empty to use the platform channel. Invite the Slack app to the channel first."
+msgstr "Kanalo ID (pvz., C0123456789) šio kurso pranešimams. Palikite tuščią, kad būtų naudojamas platformos kanalas. Pirmiausia pakvieskite Slack programėlę į kanalą."
+
+msgid "this password  is too simple. Use a pass like this"
+msgstr "šis slaptažodis per paprastas, naudokite pvz. tokį"
+
+msgid "This version will be restored. The current content stays in the history."
+msgstr "Ši versija bus atkurta. Dabartinis turinys liks istorijoje."
+
+msgid "The content has changed. Reload the page and try again."
+msgstr "Turinys pasikeitė. Įkelkite puslapį iš naujo ir bandykite dar kartą."
+
+msgid "Only HTML documents keep versions, from their first change on."
+msgstr "Versijas saugo tik HTML dokumentai, nuo pirmo jų pakeitimo."
+
+msgid "Initial content"
+msgstr "Pradinis turinys"
+
+msgid "Resources with changes to their title or content. Only the text is kept: dates, settings and the work of the learners are not included."
+msgstr "Ištekliai, kurių pavadinimas ar turinys pasikeitė. Saugomas tik tekstas: datos, nustatymai ir mokinių darbai neįtraukiami."
+
+msgid "Assign courses to URLs from CSV"
+msgstr "Priskirti kursus URL iš CSV"
+
+msgid "Remove courses from URLs with a CSV file"
+msgstr "Pašalinti kursus iš URL naudojant CSV failą"
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Existing assignments will not be removed."
+msgstr "Įkelkite CSV failą su dviem stulpeliais: code ir url. Kiekvienas url turi prasidėti https:// ir baigtis /. Esami priskyrimai nebus pašalinti."
+
+msgid "Upload a CSV file with two columns: code and url. Each url must start with https:// and end with /. Only existing assignments will be removed."
+msgstr "Įkelkite CSV failą su dviem stulpeliais: code ir url. Kiekvienas url turi prasidėti https:// ir baigtis /. Bus pašalinti tik esami priskyrimai."
+
+msgid "Are you sure you want to remove courses from URLs in batch?"
+msgstr "Ar tikrai norite masiškai pašalinti kursus iš URL?"
+
+msgid "Back to course assignment page"
+msgstr "Grįžti į kursų priskyrimo puslapį"
+
+msgid "Remove courses"
+msgstr "Pašalinti kursus"
+
+msgid "Line %s: missing course code or URL."
+msgstr "Eilutė %s: trūksta kurso kodo arba URL."
+
+msgid "Line %s: course '%s' not found."
+msgstr "Eilutė %s: kursas „%s“ nerastas."
+
+msgid "Line %s: course '%s' is already assigned to '%s'."
+msgstr "Eilutė %s: kursas „%s“ jau priskirtas „%s“."
+
+msgid "Line %s: course '%s' successfully assigned to '%s'."
+msgstr "Eilutė %s: kursas „%s“ sėkmingai priskirtas „%s“."
+
+msgid "Line %s: course '%s' removed from '%s'."
+msgstr "Eilutė %s: kursas „%s“ pašalintas iš „%s“."
+
+msgid "Line %s: no relation found between course and URL."
+msgstr "Eilutė %s: ryšys tarp kurso ir URL nerastas."
+
+msgid "Number of terms"
+msgstr "Terminų skaičius"
+
+msgid "Result (edit before import)"
+msgstr "Rezultatas (redaguokite prieš importuojant)"
+
+msgid "Detected terms: %s"
+msgstr "Aptikti terminai: %s"
+
+msgid "Restore default prompt"
+msgstr "Atkurti numatytąjį raginimą"
+
+msgid "Errors"
+msgstr "Klaidos"
+
+msgid "Terms"
+msgstr "Terminai"
+
+msgid "Generate glossary suggestions with AI, review/edit the result, then import it into the course glossary."
+msgstr "Generuokite žodyno pasiūlymus su DI, peržiūrėkite/redaguokite rezultatą, tada importuokite jį į kurso žodyną."
+

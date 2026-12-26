@@ -146,7 +146,8 @@ final readonly class ExerciseLiveResultsProvider implements ProviderInterface
         $since = (new DateTime())->sub(new DateInterval(\sprintf('PT%dM', $minutes)));
 
         $idQueryBuilder = $this->entityManager->createQueryBuilder()
-            ->select('DISTINCT attempt.exeId AS attemptId')
+            // The sort columns are selected too: with DISTINCT, SQL Server and Oracle refuse to sort by anything else.
+            ->select('DISTINCT attempt.exeId AS attemptId, attempt.status AS status, attempt.exeDate AS exeDate')
             ->from(TrackEExercise::class, 'attempt')
             ->leftJoin('attempt.attempts', 'answer')
             ->andWhere('IDENTITY(attempt.quiz) = :exerciseId')

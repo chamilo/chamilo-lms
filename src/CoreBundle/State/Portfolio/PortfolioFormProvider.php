@@ -20,12 +20,12 @@ use Chamilo\CoreBundle\Entity\ResourceLink;
 use Chamilo\CoreBundle\Entity\Session;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Helpers\CidReqHelper;
+use Chamilo\CoreBundle\Helpers\CourseUserListHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\ExtraFieldValuesRepository;
 use Chamilo\CoreBundle\Repository\Node\PortfolioRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -51,6 +51,7 @@ final readonly class PortfolioFormProvider implements ProviderInterface
         private UserHelper $userHelper,
         private SettingsManager $settingsManager,
         private CidReqHelper $cidReqHelper,
+        private CourseUserListHelper $courseUserList,
     ) {}
 
     /**
@@ -251,40 +252,16 @@ final readonly class PortfolioFormProvider implements ProviderInterface
      */
     private function loadCourseUsers(Course $course, ?Session $session): array
     {
-        if (!class_exists(CourseManager::class)) {
-            return [];
-        }
-
-        $rows = CourseManager::get_user_list_from_course_code(
-            $course->getCode(),
-            $session?->getId() ?? 0,
-            null,
-            null,
-            null,
-            false,
-            false,
-            false,
-            [],
-            [],
-            [],
-            true,
-        );
+        $rows = $this->courseUserList->getRows($course, $session, null, true);
 
         $result = [];
-        foreach ($rows as $row) {
-            $id = (int) ($row['user_id'] ?? $row['id'] ?? 0);
-            if ($id <= 0) {
-                continue;
-            }
-            $name = trim((string) ($row['complete_name'] ?? $row['fullname'] ?? ''));
-            if ('' === $name) {
-                $name = trim((string) ($row['firstname'] ?? '').' '.(string) ($row['lastname'] ?? ''));
-            }
+        foreach ($rows as $id => $row) {
+            $name = trim($row['firstname'].' '.$row['lastname']);
             $result[$id] = [
                 'id' => $id,
-                'label' => '' !== $name ? $name : (string) ($row['username'] ?? $id),
-                'fullName' => '' !== $name ? $name : (string) ($row['username'] ?? $id),
-                'username' => (string) ($row['username'] ?? ''),
+                'label' => '' !== $name ? $name : $row['username'],
+                'fullName' => '' !== $name ? $name : $row['username'],
+                'username' => $row['username'],
             ];
         }
         uasort($result, static fn (array $a, array $b): int => strcasecmp($a['label'], $b['label']));

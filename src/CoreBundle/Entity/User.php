@@ -55,7 +55,6 @@ use Symfony\Component\Serializer\Attribute\Groups;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Mapping\ClassMetadata;
-use UserManager;
 
 #[ApiResource(
     types: ['http://schema.org/Person'],
@@ -997,7 +996,7 @@ class User implements UserInterface, EquatableInterface, ResourceInterface, Reso
         }
         $classString = empty($classList) ? null : ' ['.implode(', ', $classList).']';
 
-        return UserManager::formatUserFullName($this).$classString;
+        return api_get_person_name($this->getFirstname(), $this->getLastname()).$classString;
     }
 
     public function getClasses(): Collection

@@ -19,7 +19,8 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Fhaculty\Graph\Set\Vertices;
 use Fhaculty\Graph\Vertex;
-use SessionManager;
+
+use const ENT_QUOTES;
 
 /**
  * @extends ServiceEntityRepository<SequenceResource>
@@ -66,7 +67,7 @@ class SequenceResourceRepository extends ServiceEntityRepository
             foreach ($from as $subVertex) {
                 $vertexId = $subVertex->getId();
                 $sessionInfo = api_get_session_info($vertexId);
-                $sessionInfo['admin_link'] = '<a href="'.SessionManager::getAdminPath($vertexId).'">'.$sessionInfo['name'].'</a>';
+                $sessionInfo['admin_link'] = $this->getSessionLink($vertexId, (string) $sessionInfo['name']);
                 $result['requirements'][] = $sessionInfo;
             }
 
@@ -74,12 +75,22 @@ class SequenceResourceRepository extends ServiceEntityRepository
             foreach ($to as $subVertex) {
                 $vertexId = $subVertex->getId();
                 $sessionInfo = api_get_session_info($vertexId);
-                $sessionInfo['admin_link'] = '<a href="'.SessionManager::getAdminPath($vertexId).'">'.$sessionInfo['name'].'</a>';
+                $sessionInfo['admin_link'] = $this->getSessionLink($vertexId, (string) $sessionInfo['name']);
                 $result['dependencies'][] = $sessionInfo;
             }
         }
 
         return $result;
+    }
+
+    private function getSessionLink(int $sessionId, string $title): string
+    {
+        return \sprintf(
+            '<a href="%ssession/resume_session.php?id_session=%d">%s</a>',
+            api_get_path(WEB_CODE_PATH),
+            $sessionId,
+            htmlspecialchars($title, ENT_QUOTES, 'UTF-8', false)
+        );
     }
 
     /**

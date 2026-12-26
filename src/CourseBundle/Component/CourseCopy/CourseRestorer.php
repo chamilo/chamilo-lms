@@ -25,6 +25,7 @@ use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\CoreBundle\Helpers\ChamiloHelper;
 use Chamilo\CoreBundle\Helpers\ResourceUploadDirectory;
 use Chamilo\CoreBundle\Repository\AssetRepository;
+use Chamilo\CoreBundle\Repository\CourseRelUserRepository;
 use Chamilo\CoreBundle\Repository\ResourceLinkRepository;
 use Chamilo\CoreBundle\Repository\ResourceNodeRepository;
 use Chamilo\CoreBundle\Tool\User;
@@ -77,7 +78,6 @@ use Chamilo\CourseBundle\Repository\CLinkCategoryRepository;
 use Chamilo\CourseBundle\Repository\CLinkRepository;
 use Chamilo\CourseBundle\Repository\CWikiCategoryRepository;
 use Chamilo\CourseBundle\Repository\CWikiRepository;
-use CourseManager;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -147,6 +147,12 @@ class CourseRestorer
     public bool $set_tools_invisible_by_default;
 
     public array $skip_content;
+
+    /**
+     * True when the content comes from a course of this platform and not from a backup: its files are not searched
+     * in the backups that an unfinished import can have left.
+     */
+    public bool $isCopy = false;
 
     // Track if documents were already restored during this restore run.
     private bool $documentsRestored = false;
@@ -329,14 +335,9 @@ class CourseRestorer
 
         // Resolve teacher for forum/thread/post ownership
         $this->first_teacher_id = api_get_user_id();
-        $teacher_list = CourseManager::get_teacher_list_from_course_code($course_info['code']);
-        if (!empty($teacher_list)) {
-            foreach ($teacher_list as $t) {
-                $this->first_teacher_id = (int) $t['user_id'];
-
-                break;
-            }
-        }
+        $this->first_teacher_id = Container::$container->get(CourseRelUserRepository::class)
+            ->getTeacherIds($this->destination_course_id)[0] ?? $this->first_teacher_id
+        ;
 
         if (empty($this->course)) {
             $this->dlog('No source course found');
@@ -723,6 +724,10 @@ class CourseRestorer
 
         // Resolve the import root deterministically:
         $resolveImportRoot = function (): string {
+            if ($this->isCopy) {
+                return '';
+            }
+
             $metaRoot = (string) ($this->course->resources['__meta']['archiver_root'] ?? '');
             if ('' !== $metaRoot && is_dir($metaRoot) && (is_file($metaRoot.'/course_info.dat') || is_dir($metaRoot.'/document'))) {
                 $this->dlog('resolveImportRoot: using meta.archiver_root', ['dir' => $metaRoot]);

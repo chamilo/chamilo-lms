@@ -79,6 +79,7 @@ class SessionCourseCopyController extends AbstractController
             $legacyCourse = $builder->build((int) $origin->getId(), $course->getCode());
 
             $restorer = new CourseRestorer($legacyCourse);
+            $restorer->isCopy = true;
             $restorer->restore($course->getCode(), (int) $destination->getId());
         } catch (Throwable) {
             return $this->json(['error' => 'Copy failed'], 500);

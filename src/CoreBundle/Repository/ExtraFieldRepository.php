@@ -82,4 +82,30 @@ class ExtraFieldRepository extends ServiceEntityRepository
     {
         return $this->findOneBy(['variable' => $variable, 'itemType' => $itemType]);
     }
+
+    /**
+     * Creates a text field at the end of those of its type, hidden and that the users cannot change.
+     */
+    public function createTextField(int $itemType, string $variable, string $label): ExtraField
+    {
+        $lastOrder = (int) $this->createQueryBuilder('f')
+            ->select('MAX(f.fieldOrder)')
+            ->where('f.itemType = :itemType')
+            ->setParameter('itemType', $itemType)
+            ->getQuery()
+            ->getSingleScalarResult()
+        ;
+        $field = (new ExtraField())
+            ->setItemType($itemType)
+            ->setValueType(ExtraField::FIELD_TYPE_TEXT)
+            ->setVariable($variable)
+            ->setDisplayText($label)
+            ->setDefaultValue('')
+            ->setFieldOrder($lastOrder + 1)
+        ;
+        $this->getEntityManager()->persist($field);
+        $this->getEntityManager()->flush();
+
+        return $field;
+    }
 }

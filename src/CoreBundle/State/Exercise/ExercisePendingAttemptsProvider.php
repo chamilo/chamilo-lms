@@ -15,7 +15,6 @@ use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Chamilo\CoreBundle\Service\Reporting\ReportIpVisibility;
 use Chamilo\CoreBundle\Settings\SettingsManager;
-use CourseManager;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
@@ -597,31 +596,13 @@ SQL;
      */
     private function getCourseOptions(bool $includeSessions): array
     {
-        $courses = [];
-
-        if ($this->isPlatformAdmin()) {
-            if (class_exists('CourseManager')) {
-                $courses = CourseManager::get_courses_list();
-            }
-        } else {
-            $courses = $this->getManagedCourses($includeSessions);
-        }
+        $courses = $this->isPlatformAdmin()
+            ? $this->courseRepository->getTitles()
+            : $this->getManagedCourses($includeSessions);
 
         $options = [];
         foreach ($courses as $course) {
-            if (!\is_array($course)) {
-                continue;
-            }
-
-            $courseId = (int) ($course['real_id'] ?? $course['id'] ?? 0);
-            if ($courseId <= 0) {
-                continue;
-            }
-
-            $options[$courseId] = [
-                'label' => (string) ($course['title'] ?? ''),
-                'value' => $courseId,
-            ];
+            $options[$course['id']] = ['label' => $course['title'], 'value' => $course['id']];
         }
 
         uasort($options, static fn (array $a, array $b): int => strcasecmp((string) $a['label'], (string) $b['label']));

@@ -18,6 +18,7 @@ use Chamilo\CoreBundle\Helpers\RowLock;
 use Chamilo\CoreBundle\Helpers\SessionAccessHelper;
 use Chamilo\CoreBundle\Helpers\UserHelper;
 use Chamilo\CoreBundle\Repository\Node\AccessUrlRepository;
+use Chamilo\CoreBundle\Repository\SessionCategoryRepository;
 use Chamilo\CoreBundle\Repository\SessionRepository;
 use Chamilo\CoreBundle\Service\Enrollment\SessionSubscriptionWriter;
 use Chamilo\CoreBundle\Service\Session\SessionCategoryWriter;
@@ -29,7 +30,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use InvalidArgumentException;
 use Psr\Log\LoggerInterface;
 use Security;
-use SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -61,6 +61,7 @@ final class SessionCategoryAdminController extends AbstractController
         private readonly SessionSubscriptionWriter $sessionSubscriptions,
         private readonly SessionWriter $sessionWriter,
         private readonly SessionCategoryWriter $categoryWriter,
+        private readonly SessionCategoryRepository $categoryRepository,
     ) {}
 
     #[Route('', name: 'list', methods: ['GET'], priority: 10)]
@@ -75,9 +76,9 @@ final class SessionCategoryAdminController extends AbstractController
         if (mb_strlen($q) > 150 || !\in_array($sort, ['title', 'nbr_session', 'date_start', 'date_end'], true) || !\in_array($order, ['ASC', 'DESC'], true)) {
             return $this->response(['error' => 'Invalid selection.'], 400);
         }
-        $result = SessionManager::getSessionCategoryPage($q, $sort, $order, $limit, ($page - 1) * $limit);
+        $result = $this->categoryRepository->getPageByUrl((int) $url->getId(), $q, $sort, 'DESC' === $order, $limit, ($page - 1) * $limit);
         $items = [];
-        foreach (\array_slice($result['rows'], 0, $limit) as $row) {
+        foreach ($result['rows'] as $row) {
             $id = (int) $row['id'];
             $category = $this->category($id, $url);
             $members = $this->members($id);
@@ -146,8 +147,8 @@ final class SessionCategoryAdminController extends AbstractController
     public function assignment(int $id, Request $request): JsonResponse
     {
         $url = $this->scope($request);
-        $categories = SessionManager::get_all_session_category() ?: [];
-        $options = array_map(static fn (array $row): array => ['id' => (int) $row['id'], 'title' => $row['title']], $categories);
+        $categories = $this->categoryRepository->getRowsByUrl((int) $url->getId());
+        $options = array_map(static fn (array $row): array => ['id' => $row['id'], 'title' => $row['title']], $categories);
         if (!$id) {
             return $this->response(['categories' => $options, 'canList' => $this->canList()]);
         }

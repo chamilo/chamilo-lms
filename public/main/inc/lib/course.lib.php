@@ -2,6 +2,7 @@
 
 /* For licensing terms, see /license.txt*/
 
+use Chamilo\CoreBundle\Helpers\CourseUsersUrlHelper;
 use Chamilo\CoreBundle\Entity\AccessUrlRelCourse;
 use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
@@ -357,82 +358,10 @@ class CourseManager
      */
     public static function canUserSubscribeToCourse(string $courseCode): bool
     {
-        if (api_is_anonymous()) {
-            return false;
-        }
-
         $course = Container::getCourseRepository()->findOneBy(['code' => $courseCode]);
 
-        if (null === $course) {
-            return false;
-        }
-
-        $visibility = (int) $course->getVisibility();
-
-        if (in_array($visibility, [
-            Course::CLOSED,
-            Course::HIDDEN,
-        ])) {
-            return false;
-        }
-
-        if (Course::REGISTERED === $visibility && false === $course->getSubscribe()) {
-            return false;
-        }
-
-        $userId = api_get_user_id();
-
-        $alreadySubscribed = Database::getManager()->getConnection()->createQueryBuilder()
-            ->select('1')
-            ->from(Database::get_main_table(TABLE_MAIN_COURSE_USER))
-            ->where('user_id = :userId')
-            ->andWhere('relation_type <> :relationType')
-            ->andWhere('c_id = :courseId')
-            ->setParameter('userId', (int) $userId)
-            ->setParameter('relationType', COURSE_RELATION_TYPE_RRHH)
-            ->setParameter('courseId', (int) $course->getId())
-            ->setMaxResults(1)
-            ->executeQuery()
-            ->fetchOne();
-        if (false !== $alreadySubscribed) {
-            return false;
-        }
-
-        if (SUBSCRIBE_NOT_ALLOWED === (int) $course->getSubscribe()) {
-            return false;
-        }
-
-        $extraFieldValue = new ExtraFieldValue('course');
-        $value = $extraFieldValue->get_values_by_handler_and_field_variable(
-            $course->getId(),
-            'max_subscribed_students'
-        );
-        if (!empty($value) && isset($value['value']) && '' !== $value['value']) {
-            $maxStudents = (int) $value['value'];
-            $count = CourseManager::get_user_list_from_course_code(
-                $courseCode,
-                0,
-                null,
-                null,
-                STUDENT,
-                true,
-                false
-            );
-
-            if ($count >= $maxStudents) {
-                return false;
-            }
-        }
-
-        if ('true' === api_get_setting('catalog.course_subscription_in_user_s_session')) {
-            $user = api_get_user_entity($userId);
-            $sessions = $user->getCurrentlyAccessibleSessions();
-            if (empty($sessions) && $user->getSessionsAsStudent()) {
-                return false;
-            }
-        }
-
-        return true;
+        return null !== $course
+            && Container::$container->get(CourseSubscriptionWriter::class)->canCurrentUserSubscribe($course);
     }
 
     /**
@@ -522,18 +451,13 @@ class CourseManager
      */
     public static function getCourseUsersUrl(int $courseId, int $sessionId = 0, string $subPage = '', array $extraQuery = []): string
     {
-        $query = ['cid' => $courseId];
-        if ($sessionId > 0) {
-            $query['sid'] = $sessionId;
-        }
-        $query = http_build_query($query + $extraQuery);
-
         $course = Container::getEntityManager()->getRepository(Course::class)->find($courseId);
-        if ($course instanceof Course && $course->hasResourceNode()) {
-            return api_get_path(WEB_PATH).'resources/course-users/'.$course->getResourceNode()->getId().'/'.$subPage.'?'.$query;
+        if ($course instanceof Course) {
+            return Container::$container->get(CourseUsersUrlHelper::class)->getUrl($course, $sessionId, $subPage, $extraQuery);
         }
 
-        return api_get_path(WEB_PATH).'course/'.$courseId.'/home?'.$query;
+        return api_get_path(WEB_PATH).'course/'.$courseId.'/home?'
+            .http_build_query(['cid' => $courseId] + ($sessionId > 0 ? ['sid' => $sessionId] : []) + $extraQuery);
     }
 
     /**
@@ -733,22 +657,7 @@ class CourseManager
      */
     public static function getSubscribePickerCourses(string $firstLetter, array $selectedCodes, int $accessUrlId = -1): array
     {
-        $qb = Database::getManager()->createQueryBuilder()
-            ->select('c.code', 'c.visualCode AS visual_code', 'c.title')
-            ->from(Course::class, 'c')
-            ->where('c.deletedAt IS NULL')
-            ->andWhere('c.visualCode LIKE :letter')
-            ->setParameter('letter', addcslashes($firstLetter, '%_\\').'%')
-            ->orderBy('c.visualCode')
-            ->addOrderBy('c.id');
-
-        if (-1 !== $accessUrlId) {
-            $qb->innerJoin(AccessUrlRelCourse::class, 'rel', 'WITH', 'rel.course = c')
-                ->andWhere('IDENTITY(rel.url) = :urlId')
-                ->setParameter('urlId', $accessUrlId);
-        }
-
-        $rows = $qb->getQuery()->getArrayResult();
+        $rows = Container::getCourseRepository()->getPickerRows($firstLetter, -1 === $accessUrlId ? null : $accessUrlId);
         if ([] === $selectedCodes) {
             return $rows;
         }
@@ -4120,6 +4029,7 @@ class CourseManager
                 $baseCourse = $cb->build(0, $source_course_code, true);
 
                 $baseRestorer = new CourseRestorer($baseCourse);
+                $baseRestorer->isCopy = true;
                 $baseRestorer->copySessionContent = false;
                 $baseRestorer->skip_content = $params;
 
@@ -4140,6 +4050,7 @@ class CourseManager
                 $sessionCourse = $cb->build($source_session_id, $source_course_code, false);
 
                 $sessionRestorer = new CourseRestorer($sessionCourse);
+                $sessionRestorer->isCopy = true;
                 $sessionRestorer->copySessionContent = true;
                 $sessionRestorer->skip_content = $params;
 
@@ -6356,6 +6267,7 @@ class CourseManager
             $course = $cb->build();
 
             $cr = new CourseRestorer($course);
+            $cr->isCopy = true;
             $cr->set_file_option();
             $cr->restore($courseCode);
         } catch (\Throwable $e) {

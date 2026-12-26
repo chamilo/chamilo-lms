@@ -10,11 +10,11 @@ use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\Sequence;
 use Chamilo\CoreBundle\Entity\SequenceResource;
 use Chamilo\CoreBundle\Entity\Session;
-use CourseManager;
+use Chamilo\CoreBundle\Helpers\AccessUrlHelper;
+use Chamilo\CoreBundle\Repository\Node\CourseRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
-use SessionManager;
 
 /**
  * @extends ServiceEntityRepository<Sequence>
@@ -23,39 +23,30 @@ use SessionManager;
  */
 class SequenceRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly CourseRepository $courseRepository,
+        private readonly SessionRepository $sessionRepository,
+        private readonly AccessUrlHelper $accessUrlHelper,
+    ) {
         parent::__construct($registry, Sequence::class);
     }
 
-    public static function getItems(string $type): array
+    /**
+     * @return array<int, string> titles of the courses, or of the sessions of the current URL, by their id
+     */
+    public function getItems(int $type): array
     {
-        $list = [];
+        $rows = match ($type) {
+            SequenceResource::COURSE_TYPE => $this->courseRepository->getTitles(),
+            SequenceResource::SESSION_TYPE => $this->sessionRepository->getTitlesByUrl($this->accessUrlHelper->getCurrentId()),
+            default => [],
+        };
 
-        switch ($type) {
-            case SequenceResource::COURSE_TYPE:
-                $courseListFromDatabase = CourseManager::get_course_list();
-
-                if (!empty($courseListFromDatabase)) {
-                    foreach ($courseListFromDatabase as $item) {
-                        $list[$item['id']] = $item['title'].' ('.$item['id'].')';
-                    }
-                }
-
-                break;
-
-            case SequenceResource::SESSION_TYPE:
-                $sessionList = SessionManager::get_sessions_list();
-                if (!empty($sessionList)) {
-                    foreach ($sessionList as $sessionItem) {
-                        $list[$sessionItem['id']] = $sessionItem['title'].' ('.$sessionItem['id'].')';
-                    }
-                }
-
-                break;
-        }
-
-        return $list;
+        return array_map(
+            static fn (array $row): string => $row['title'].' ('.$row['id'].')',
+            array_column($rows, null, 'id')
+        );
     }
 
     /**

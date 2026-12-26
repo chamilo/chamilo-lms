@@ -7,6 +7,7 @@ declare(strict_types=1);
 namespace Chamilo\CoreBundle\Repository\Node;
 
 use Chamilo\CoreBundle\Entity\AccessUrl;
+use Chamilo\CoreBundle\Entity\AccessUrlRelUser;
 use Chamilo\CoreBundle\Entity\Course;
 use Chamilo\CoreBundle\Entity\CourseRelUser;
 use Chamilo\CoreBundle\Entity\ExtraField;
@@ -2000,5 +2001,65 @@ class UserRepository extends ResourceRepository implements PasswordUpgraderInter
             // Oracle, which stores it as a CLOB.
             ->setParameter('extraFieldValue', preg_replace('/([!%_])/', '!$1', $extraFieldValue), Types::STRING)
         ;
+    }
+
+    /**
+     * Users whose last name starts with the letters, without the deleted ones nor the anonymous user.
+     *
+     * @param list<int>|null $onlyIds     null for any user
+     * @param int|null       $accessUrlId null for the users of every URL
+     *
+     * @return list<array{user_id: int, lastname: string|null, firstname: string|null, username: string, official_code: string|null}>
+     */
+    public function getPickerRows(
+        string $firstLetters,
+        ?array $onlyIds = null,
+        bool $byOfficialCode = false,
+        ?int $accessUrlId = null
+    ): array {
+        if ([] === $onlyIds) {
+            return [];
+        }
+        $qb = $this->createQueryBuilder('u')
+            ->select('u.id AS user_id', 'u.lastname', 'u.firstname', 'u.username', 'u.officialCode AS official_code')
+            ->where('u.id <> 2')
+            ->andWhere('u.lastname LIKE :letters')
+            ->andWhere('u.active <> :deleted')
+            ->setParameter('letters', addcslashes($firstLetters, '%_\\').'%')
+            ->setParameter('deleted', User::SOFT_DELETED)
+        ;
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+                ->andWhere('rel.url = :url')
+                ->setParameter('url', $accessUrlId)
+            ;
+        }
+        if (null !== $onlyIds) {
+            $qb->andWhere('u.id IN (:ids)')->setParameter('ids', $onlyIds);
+        }
+        $order = $byOfficialCode ? ['u.officialCode', 'u.lastname', 'u.firstname', 'u.id'] : ['u.lastname', 'u.id'];
+        foreach ($order as $column) {
+            $qb->addOrderBy($column);
+        }
+
+        return $qb->getQuery()->getArrayResult();
+    }
+
+    /**
+     * @param int|null $accessUrlId null for the users of every URL
+     *
+     * @return list<User>
+     */
+    public function findByStatus(int $status, ?int $accessUrlId = null): array
+    {
+        $qb = $this->createQueryBuilder('u')->where('u.status = :status')->setParameter('status', $status)->orderBy('u.id');
+        if (null !== $accessUrlId) {
+            $qb->innerJoin(AccessUrlRelUser::class, 'rel', Join::WITH, 'rel.user = u')
+                ->andWhere('rel.url = :url')
+                ->setParameter('url', $accessUrlId)
+            ;
+        }
+
+        return $qb->getQuery()->getResult();
     }
 }

@@ -146,21 +146,25 @@ class ChamiloPens extends Plugin
      */
     public function save()
     {
+        $clean_pens_version = Database::escape_string($this->_pens_version);
+        $clean_package_type = Database::escape_string($this->_package_type);
         $clean_package_type_version = Database::escape_string($this->_package_type_version);
+        $clean_package_format = Database::escape_string($this->_package_format);
         $clean_package_id = Database::escape_string($this->_package_id);
         $clean_client = Database::escape_string($this->_client);
         $clean_vendor_data = Database::escape_string($this->_vendor_data);
+        $clean_package_name = Database::escape_string($this->_package_name);
         $created_at = api_get_utc_datetime();
         $table = Database::get_main_table(self::TABLE_NAME);
         $sql_query = "INSERT INTO $table (pens_version, package_type, package_type_version, package_format, package_id, client, vendor_data, package_name, created_at) VALUES (".
-            "'".$this->_pens_version."', ".
-            "'".$this->_package_type."', ".
+            "'".$clean_pens_version."', ".
+            "'".$clean_package_type."', ".
             "'".$clean_package_type_version."', ".
-            "'".$this->_package_format."', ".
+            "'".$clean_package_format."', ".
             "'".$clean_package_id."', ".
             "'".$clean_client."', ".
             "'".$clean_vendor_data."', ".
-            "'".$this->_package_name."', ".
+            "'".$clean_package_name."', ".
             "'".$created_at."') ON DUPLICATE KEY UPDATE ".
             "pens_version = VALUES(pens_version), ".
             "package_type = VALUES(package_type), ".
@@ -183,7 +187,7 @@ class ChamiloPens extends Plugin
     public static function findByPackageId($package_id)
     {
         $table = Database::get_main_table(self::TABLE_NAME);
-        $sql_query = "SELECT * FROM $table WHERE package_id = '".$package_id."';";
+        $sql_query = "SELECT * FROM $table WHERE package_id = '".Database::escape_string($package_id)."';";
         $results = Database::query($sql_query);
         $number = Database::num_rows($results);
         if ($number == 1) {

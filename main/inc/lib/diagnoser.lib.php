@@ -856,7 +856,7 @@ class Diagnoser
 
             if (!$windows) {
                 $err = [];
-                $du = exec('du -s '.$dir, $err);
+                $du = exec('du -s '.escapeshellarg($dir), $err);
                 list($size, $none) = explode("\t", $du);
                 unset($none);
                 $size = intval($size);

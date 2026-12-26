@@ -13,6 +13,7 @@ use Chamilo\CoreBundle\Entity\SessionRelCourseRelUser;
 use Chamilo\CoreBundle\Entity\User;
 use Chamilo\CoreBundle\Framework\Container;
 use Chamilo\Tests\ChamiloTestTrait;
+use Database;
 use Doctrine\ORM\EntityManagerInterface;
 use MySpace;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -32,6 +33,7 @@ final class QuestionStatsCourseAccessTest extends KernelTestCase
         self::bootKernel();
         Container::setContainer(self::getContainer());
         $this->em = self::getContainer()->get('doctrine')->getManager();
+        Database::setManager($this->em);
         if (!class_exists(MySpace::class)) {
             require_once __DIR__.'/../../../public/main/inc/lib/myspace.lib.php';
         }
@@ -105,6 +107,44 @@ final class QuestionStatsCourseAccessTest extends KernelTestCase
         self::assertFalse($this->isManaged($course, $sessionLearner));
         self::assertFalse($this->isManaged($otherCourse, $courseCoach));
         self::assertFalse($this->isManaged($otherCourse, $generalCoach));
+    }
+
+    /**
+     * The reporting pages also open for these two roles, which follow only what is assigned to them.
+     */
+    public function testHrManagersAndSessionAdministratorsReachOnlyTheirAssignedCourses(): void
+    {
+        $assignedCourse = $this->createCourse('QS assigned '.uniqid());
+        $sessionCourse = $this->createCourse('QS session '.uniqid());
+        $otherCourse = $this->createCourse('QS other '.uniqid());
+        $hrManager = $this->createUser('qstats_hr_'.uniqid(), '', '', 'ROLE_HR');
+        $sessionAdmin = $this->createUser('qstats_sadmin_'.uniqid(), '', '', 'ROLE_SESSION_MANAGER');
+        $formerHrManager = $this->createTeacher('formerhr');
+
+        foreach ([$hrManager, $formerHrManager] as $user) {
+            $this->em->persist(
+                (new CourseRelUser())->setCourse($assignedCourse)->setUser($user)->setRelationType(1)->setStatus(4)
+            );
+        }
+        $session = $this->createSession('Question stats '.uniqid());
+        $session->addCourse($sessionCourse);
+        $session->addUserInSession(Session::DRH, $hrManager);
+        $session->addUserInSession(Session::SESSION_ADMIN, $sessionAdmin);
+        $this->em->persist($session);
+        $otherSession = $this->createSession('Question stats other '.uniqid());
+        $otherSession->addCourse($otherCourse);
+        $this->em->persist($otherSession);
+        $this->em->flush();
+
+        self::assertTrue($this->isManaged($assignedCourse, $hrManager));
+        self::assertTrue($this->isManaged($sessionCourse, $hrManager));
+        self::assertFalse($this->isManaged($otherCourse, $hrManager));
+
+        self::assertTrue($this->isManaged($sessionCourse, $sessionAdmin));
+        self::assertFalse($this->isManaged($assignedCourse, $sessionAdmin));
+        self::assertFalse($this->isManaged($otherCourse, $sessionAdmin));
+
+        self::assertFalse($this->isManaged($assignedCourse, $formerHrManager), 'The assignment goes with the role.');
     }
 
     private function createTeacher(string $name): User

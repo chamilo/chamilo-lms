@@ -114,7 +114,8 @@ final class ResourceAccessResolver
         if ($linkSession instanceof Session) {
             return $linkSession->hasUserAsGeneralCoach($user)
                 || $linkSession->hasCourseCoachInCourse($user, $linkCourse)
-                || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT);
+                || $linkSession->hasUserInCourse($user, $linkCourse, Session::STUDENT)
+                || ($linkSession->hasUserAsHrManager($user) && $linkSession->hasCourse($linkCourse));
         }
 
         return $linkCourse->hasUserAsTeacher($user)
@@ -155,8 +156,8 @@ final class ResourceAccessResolver
 
     /**
      * Base-course content is shared with every session of the course, so a user enrolled in the
-     * course only through a session (student or course coach, or general coach of a session
-     * holding it) takes part in it too — the same terms CourseAccessResolver grants the session
+     * course only through a session (student or course coach, or general coach or HR manager of a
+     * session holding it) takes part in it too — the same terms CourseAccessResolver grants the session
      * context roles on.
      */
     private function isSubscribedToCourseThroughSession(User $user, Course $course): bool
@@ -166,7 +167,12 @@ final class ResourceAccessResolver
             return true;
         }
 
-        foreach ($user->getSessionsAsGeneralCoach() as $session) {
+        $sessions = $user->getSessionsAsGeneralCoach();
+        if ($user->isHRM()) {
+            $sessions = [...$sessions, ...$user->getSessions(Session::HRM)];
+        }
+
+        foreach ($sessions as $session) {
             if ($session->hasCourse($course)) {
                 return true;
             }

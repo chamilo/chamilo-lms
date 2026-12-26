@@ -390,10 +390,29 @@ foreach ($userCanonRoles as $canon) {
 $user_data['roles'] = array_values(array_unique($selectedOptionKeys));
 $form->setDefaults($user_data);
 
+// The password, the e-mail and the roles give access to the account: only the users who can login as its owner can
+// change them.
+$canManageCredentials = $user_id === api_get_user_id() || api_can_login_as($user_id);
+if (!$canManageCredentials) {
+    foreach (['reset_password', 'password'] as $elementName) {
+        while ($form->elementExists($elementName)) {
+            $form->removeElement($elementName);
+        }
+    }
+    $form->freeze(['email', 'roles']);
+}
+
 $error_drh = false;
 // Validate form
 if ($form->validate()) {
     $user = $form->getSubmitValues(1);
+    if (!$canManageCredentials) {
+        $user['reset_password'] = 0;
+        $user['password'] = '';
+        $user['email'] = $user_data['email'];
+        $user['roles'] = $user_data['roles'];
+        unset($user['auth_source']);
+    }
     $reset_password = (int) $user['reset_password'];
     if (2 == $reset_password && empty($user['password'])) {
         Display::addFlash(Display::return_message(get_lang('The password is too short')));
@@ -406,7 +425,7 @@ if ($form->validate()) {
         api_not_allowed(true);
     }
     $roles = array_values(array_unique(array_map('api_normalize_role_code', $roles)));
-    $newStatus = api_status_from_roles($roles);
+    $newStatus = $canManageCredentials ? api_status_from_roles($roles) : (int) $userObj->getStatus();
     if ($newStatus === DRH && CourseManager::is_user_subscribed_in_course((int) $user_id)) {
         $error_drh = true;
     } else {

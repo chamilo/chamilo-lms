@@ -6,7 +6,7 @@ declare(strict_types=1);
 
 namespace Chamilo\Tests\CoreBundle\Traits;
 
-use Chamilo\CoreBundle\Traits\ControllerTrait;
+use Chamilo\CourseBundle\Controller\ToolBaseController;
 use PHPUnit\Framework\TestCase;
 
 use const STREAM_PF_UNIX;
@@ -67,14 +67,18 @@ final class ControllerTraitEchoBufferTest extends TestCase
      */
     private function echoBuffer($stream, int $start, int $length): string
     {
-        $controller = new class {
-            use ControllerTrait {
-                echoBuffer as public;
+        $controller = new class extends ToolBaseController {
+            /**
+             * @param resource $stream
+             */
+            public function send($stream, int $start, int $length): void
+            {
+                $this->echoBuffer($stream, $start, $length);
             }
         };
 
         ob_start();
-        $controller->echoBuffer($stream, $start, $length);
+        $controller->send($stream, $start, $length);
 
         return (string) ob_get_clean();
     }
